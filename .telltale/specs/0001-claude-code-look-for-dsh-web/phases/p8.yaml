@@ -1,0 +1,164 @@
+# telltale: the log of phase 8 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 8
+entries:
+- n: 1
+  at: "2026-12-19T16:01:05Z"
+  plan: |-
+    Owner feedback round 1 (live review 2026-12-19), no canvas: owner gave the target per item.
+    Files:
+    - .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css: hero meta chips shrink with ellipsis instead of overflowing under the model (row 50), 4px gaps; send square takes the accent with white ink, dimmed accent when disabled (row 41).
+    - .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css: 1px --cui-menu-line hairline under the wide header (row 28).
+    - .forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx: the dock probe carries the reserve mark only while the panel docks (pinned and fits), so a window too narrow to dock keeps no 348px gap (rows 51, 52).
+    - src/client/styles.css: sidebar column edge in --cui-menu-line (was rgba(255,255,255,.16), #434343 on the fill; Claude's is ~#333); session rows hide the quick-action group (archive, pin) so hover shows only the ··· menu, which already holds Pin/Unpin and Archive (row 24); session titles stop dsh's hover marquee and keep the ellipsis; menu rows at most 32px (min(32px, row height) so dense 30 and compact 24 stay) and menu icons dimmed to grey by opacity so danger rows stay pink (rows 58, 62).
+    Unsettled, decided here: disabled send = accent at 45% opacity; header and sidebar lines share --cui-menu-line; icon greying by opacity, not colour. Items 5 (icons) and 7 (Markdown) go to P9/P10 canvases.
+- n: 2
+  decision: 51
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    dsh's panel asks for its 348px reserve whenever docking is the preference, even where the window has no room to dock; the copy's whole-reserve inset then left a 348px gap beside a hidden panel (owner screenshot); the dock probe now marks the reserve only while the panel docks (pinned and fits)
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (RESIZE=1408,865)` {"narrow":{"inset":"0px","reserve":"0px","probe":["1401,48,0,0",false],"panel":null},"docked":{"inset":"348px","reserve":"348px","panel":["1101,48,300,817","1"]}}
+  action: departed
+  proposal: |-
+    ASSUMED: The ui-session-panel copy's dock probe carries data-session-panel-reserve only while the panel docks (docking preference on and the probe reports room), so the Conversation keeps no end reserve when the panel shows as an overlay or not at all.
+  options:
+  - |-
+    keep stock's always-on reserve with stock's partial inset: the transcript shifts by part of the reserve beside a hidden panel
+  lean: reserve only while docked
+- n: 3
+  decision: 41
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    Owner asked for the accent on the send square (Claude's look) instead of the approved primary-ink square
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the composer's send square fills with --dsw-alias-brand-primary with #ffffff ink, 8px radius, and shows at 45% opacity while there is nothing to send; the sending spinner and stop keep dsh's look.
+  options:
+  - "accent ink on a grey square: weaker call to action"
+  lean: accent fill
+- n: 4
+  decision: 50
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    On the home screen the chips could not shrink, so the permission chip ran under the model chip when the card was short of width (owner screenshot, 'Default workspace'); the start group now gives way: every chip on it may shrink with its label ending in an ellipsis, the model chip keeps its width, chip gaps 4px
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (RESIZE=1100,800, home)` {"start":"373,454,369,28","bs":["373,454,78,28","458,454,130,28","602,454,140,28"],"endBtn":"765,454,235,28"}
+  action: departed
+  proposal: |-
+    ASSUMED: On the home screen's meta row the model chip keeps its natural width and the start group takes the rest: its chips (workspace, agent preset, options, permission, plan) shrink as needed, labels ending in an ellipsis, icons never shrink; chip gaps 4px.
+  options:
+  - "wrap the meta row onto two lines: taller composer"
+  lean: shrink with ellipsis
+- n: 5
+  decision: 24
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    Owner asked that a session row's hover show only the ··· menu (it already holds Pin/Unpin and Archive); the quick-action group (archive, pin buttons) is hidden, and dsh's hover marquee, which slid the title's start out of view, is off for session titles
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (HOVER over the row)` {"vis":["Session actions for "],"marquee":true,"travel":"none","to":"ellipsis"}
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens a session row's hover or keyboard focus shows only its ··· menu button (the stock quick-action group with archive and pin stays hidden; both stay in the ··· menu), and the title keeps its ellipsis with dsh's hover marquee switched off.
+  options:
+  - |-
+    keep archive and pin as hover buttons: duplicates the menu and the pin marker
+  lean: "··· only"
+- n: 6
+  decision: 58
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    Menus kept dsh's 34px rows and bright icons although the approved P6 canvas drew 32px rows with grey icons (owner noticed drift); rows are now min(32px, the menu's row height) so dense and compact menus keep 30/24px, and icons are greyed by 0.62 opacity so destructive rows keep their hue
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (session ··· menu)` {"item":"243,391,137,32","iconOp":"0.62"}
+  action: departed
+  proposal: |-
+    ASSUMED: Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height), icons at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+  options:
+  - |-
+    colour icons label-secondary: needs a danger-row hook dsh does not expose
+  lean: opacity
+- n: 7
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T16:08:55Z"
+  attempt: 1
+  claim: |-
+    Turning the plugin off restores stock for both copies and on brings them back (second run, 30s after the rebuild)
+  evidence: |-
+    `node gen/cdp.mjs <dev url> /dev/null gen/toggle.js` {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","inset":"227.8px","scope":false},"onAgain":{"header":"ConversationRoot_header","scope":true}}
+  action: decided
+- n: 8
+  decision: 28
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:09:01Z"
+  attempt: 1
+  claim: |-
+    Owner asked for Claude's hairline under the conversation header; it is 1px --cui-menu-line (#333333 dark, #e6e6e6 light) on the wide non-blank header
+  evidence: "`node gen/cdp.mjs <dev url>` {\"hdr\":\"1px solid rgb(51, 51, 51)\"}"
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the conversation header (not the blank home header) has a 1px --cui-menu-line bottom border, falling back to --dsw-alias-border-l1.
+  options:
+  - "no line, as the P3 canvas drew: header and transcript run together"
+  lean: hairline
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T16:09:01Z"
+  attempt: 1
+  claim: |-
+    dsh draws the sidebar column's edge in rgba(255,255,255,.16), #434343 on the fill; Claude's line in the owner's screenshot is ~#333 (sampled 48-53 grey); the edge now takes --cui-menu-line at every width
+  evidence: "`node gen/cdp.mjs <dev url>` {\"edge\":\"1px solid rgb(51, 51, 51)\"}"
+  action: decided
+  proposal: |-
+    ASSUMED: The sidebar column's end border colour is --cui-menu-line (#333333 dark, #e6e6e6 light) at every width, set on the parent of [data-slot=sidebar].
+  options:
+  - "keep dsh's 16% white edge: brighter than Claude's"
+  lean: menu line grey
+- n: 10
+  decision: 39
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T16:18:12Z"
+  attempt: 1
+  claim: |-
+    The header hairline the owner asked for contradicts row 39's 'no bottom rule' (p8#8 cited row 28 by mistake); the header, the sidebar edge and the docked panel's start rule now share --cui-menu-line so the lines meet in one grey
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+  options:
+  - no rule, as the P3 canvas drew
+  lean: hairline
+- n: 11
+  at: "2026-12-19T16:18:12Z"
+  note: |-
+    Review fixes (live after rebuild): send hover keeps the accent at 0.88 opacity (was turning label-primary under white ink); send ink is --dsw-alias-label-on-color, not a literal white; the stop square shares the accent (same control class), a deliberate change from row 14's label-primary square; home chips: only wrappers, buttons and text-only spans shrink, icon and chevron spans keep the chip's own sizing (svgs 16/12/16/14/16/14 px at 1100px); hover hides only dsh-client-ui-workspace's archive and pin buttons inside sidebar.workspaces.session.row.action, other plugins' row actions still show (hover shows [Session actions] only in this profile); sidebar edge rule moved inside @media (min-width: 768px); the docked panel's start rule takes --cui-menu-line so it meets the header line in one grey. Kept and logged: menu rows use min(32px, row height) on the item only, so scrolling menus size their viewport by dsh's 34px (a sliver of the next row shows); checkmarks are greyed with other menu icons; below 768px the panel never fits (the probe needs ~1140px), so the docks && fits reserve mark matches stock's no-inset there without a media switch; on home the end group (model only) does not shrink; hero chip gap 4px (was 10px, the owner's screenshot showed wide gaps).
+- n: 12
+  at: "2026-12-19T16:18:12Z"
+  review: |-
+    16 findings: 8 fixed (send hover, ink token, home chip icon spans, other plugins' row actions, sidebar edge width scope, panel rule grey, row 39 now logged p8#10, result screenshot next), 6 logged in note p8#11 (stop accent, menu viewport, checkmarks, narrow reserve, home end group, gap), 2 not the build (untracked agent tooling outside the commit; proposal wording — rows amended with full text)

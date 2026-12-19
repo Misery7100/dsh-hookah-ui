@@ -1,0 +1,174 @@
+# telltale: the log of phase 9 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 9
+entries:
+- n: 1
+  at: "2026-12-19T21:52:15Z"
+  plan: |-
+    P9 Lucide icons under Light, Dark and System (owner approved canvas p9 2026-12-19).
+    Files:
+    - src/client/icons.json (new): dsh glyph -> Lucide name ('name:fill' paints solid, null keeps dsh artwork).
+    - build.mjs: an esbuild virtual module 'virtual:lucide' built from lucide-static SVGs + icons.json; fails on an unknown glyph or Lucide name.
+    - src/client/icons.js (new): swap the sprite symbols' content in place for every glyph the active theme does not replace; restore on dispose.
+    - src/client/index.jsx: run it under ctx.inject(['theme']).
+    - package.json/package-lock.json: devDependency lucide-static 1.94.0, ship THIRD_PARTY_NOTICES.md.
+    - THIRD_PARTY_NOTICES.md (new), README.md: Lucide licence and the icon note.
+    Rows: 2 (no runtime monkey-patching; manifest unchanged), 3 (plugin off restores stock), 8 (copies only where layout fights; not needed here).
+    Unsettled, decided in this phase: the mechanism. The canvas said a ui-theme package copy, but ui-theme keeps the theme/font settings on its own row (id ui-theme), and the profile layer restates that row's name, so a copy under another id would lose them. Swapping symbol content in place keeps them. Also: stroke 1.75 regular / 2 medium; 7 glyphs keep dsh artwork (drag-dots-fill joins the six: its 8x14 box squeezes a square Lucide grip).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T21:52:27Z"
+  attempt: 1
+  claim: |-
+    A ui-theme package copy under a new row id would drop the owner's theme and font settings: they live on the ui-theme row's config, and the profile layer restates that row with the stock name, so the copy cannot take over the id
+  evidence: |-
+    `sed -n 8,11p ~/.dsh/profiles/claude-ui/cordis.patch.yml` - id: ui-theme / name: "@deepseek-ai/dsh-client-ui-theme" / config: / preference: dark
+  action: decided
+  proposal: |-
+    ASSUMED: Lucide icons come from the main plugin, not a package copy: for every symbol in dsh's icon sprite (svg[data-dsh-icon-sprite], ids dsw-icon-<glyph>-<regular|medium>) that the active theme's icons do not replace, the plugin swaps the symbol's attributes and children for the Lucide drawing of src/client/icons.json, re-applies when ui-theme re-creates a symbol, and restores dsh's drawing when the plugin is disposed. Light, Dark and System all show Lucide; a theme with its own icons wins.
+  options:
+  - |-
+    ui-theme package copy (canvas): settings split across two rows, and they reset while the copy runs
+  - |-
+    copy row with !!js config read from the stock row: writes still go to the copy's row, so the two drift
+  - |-
+    in-place symbol swap from the main plugin: no copy, settings untouched, about 60 lines
+  lean: |-
+    in-place symbol swap from the main plugin: no copy, settings untouched, about 60 lines
+- n: 3
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T21:57:15Z"
+  attempt: 1
+  claim: |-
+    package.json gained only the devDependency lucide-static 1.94.0 and THIRD_PARTY_NOTICES.md in files; the dsh fields are unchanged. No dsh function or object is replaced: the icon swap rewrites the content of symbols in ui-theme's sprite, as CSS restyles its markup, and no installed dsh file is touched
+  evidence: |-
+    `git diff package.json` +"THIRD_PARTY_NOTICES.md" +"lucide-static": "1.94.0", dsh.bundle/dsh.client/engines unchanged
+  action: decided
+- n: 4
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T21:57:15Z"
+  attempt: 1
+  claim: |-
+    The icon swap runs inside a ctx.effect whose disposer restores every swapped symbol's dsh attributes and children; turning the plugin off live put the sprite back to dsh's drawings without a reload, and on again re-applied Lucide
+  evidence: |-
+    `npm test` client.test.mjs pass (swap, themed glyph skipped, dispose restores id,viewBox and children); live toggle: on lucide 222, off lucide 0 copyVB "0 0 16 16", on again lucide 222
+  action: decided
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T21:57:15Z"
+  attempt: 1
+  claim: |-
+    build.mjs still bundles src/client/index.jsx with esbuild; the Lucide drawings enter as the virtual module virtual:lucide from an esbuild plugin, so no generated file is committed and npm test still catches a stale lib/client.js
+  evidence: "`npm test` ℹ pass 5 ℹ fail 0"
+  action: decided
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T21:57:15Z"
+  attempt: 1
+  claim: |-
+    The spec has no row for which icons the plugin replaces or how they are drawn; the canvas fixed it as a table, which the build now reads
+  evidence: src/client/icons.json
+  action: decided
+  proposal: |-
+    ASSUMED: src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks.
+  options:
+  - |-
+    Lucide default stroke 2 for both weights: heavier than Claude's icons at 14-16 px
+  - "non-scaling 1 px strokes like dsh: thinner than Lucide is drawn for"
+  lean: "1.75 regular, 2 medium"
+- n: 7
+  at: "2026-12-19T21:57:15Z"
+  note: |-
+    Deliberately not applied: the canvas p9 'How it is built' (a ui-theme package copy and a patched icon-sprite.ts). See p9#2: the copy would split the owner's theme settings; the in-place swap meets the same outcome (Lucide under Light, Dark and System, a theme's own icons win, plugin off restores).
+- n: 8
+  decision: 6
+  grade: LOCKED
+  class: drift
+  at: "2026-12-19T22:03:24Z"
+  attempt: 1
+  claim: |-
+    Row 6 says icons come from ui-primitives or are drawn fresh; the owner-approved P9 canvas and this build draw 111 glyphs from Lucide (lucide-static, ISC), a third-party set, which the row does not allow
+  evidence: src/client/icons.json:1-5
+  action: halted
+  proposal: |-
+    LOCKED: No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
+  options:
+  - |-
+    amend row 6 to allow Lucide (ISC): keeps the approved canvas; Lucide is not an Anthropic asset, so the row's reason still holds
+  - "keep row 6 and drop Lucide: back to dsh's icons, P9 undone"
+  lean: |-
+    amend row 6 to allow Lucide (ISC): keeps the approved canvas; Lucide is not an Anthropic asset, so the row's reason still holds
+- n: 9
+  decision: 2
+  grade: LOCKED
+  class: spec-gap
+  at: "2026-12-19T22:03:24Z"
+  attempt: 1
+  claim: |-
+    Row 2 forbids monkey-patching dsh packages at runtime but does not say whether rewriting ui-theme's rendered icon-sprite symbols counts; p9#3 read it as allowed (no function or object is replaced), which is the owner's call on a LOCKED row
+  evidence: src/client/icons.js:24-30
+  action: halted
+  proposal: |-
+    LOCKED: Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+  options:
+  - "amend row 2 to name the sprite-symbol rewrite: the P9 build stands"
+  - |-
+    keep row 2 strict: icons need a ui-theme package copy, which splits the theme settings (p9#2)
+  lean: "amend row 2 to name the sprite-symbol rewrite: the P9 build stands"
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T22:03:36Z"
+  attempt: 1
+  claim: |-
+    The swap relies on ui-theme internals dsh's docs do not name: the sprite marker svg[data-dsh-icon-sprite] and the symbol ids dsw-icon-<glyph>-<weight> (the same ids ThemeDefinition.icons keys on); build.mjs checks glyph names by searching the installed ui-primitives artwork.ts source
+  evidence: src/client/icons.js:15-24
+  action: decided
+  proposal: |-
+    ASSUMED: The icon swap finds ui-theme's sprite by svg[data-dsh-icon-sprite] and its symbols by the ThemeDefinition.icons ids dsw-icon-<glyph>-<regular|medium>. If a dsh update renames either, the swap finds nothing and dsh's own icons show (no error); build.mjs fails when icons.json names a glyph that the installed ui-primitives src/client/icons/artwork.ts no longer declares.
+- n: 11
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T22:03:36Z"
+  attempt: 1
+  claim: |-
+    Section 7 keeps narrow screens unrestyled, but icons are not layout: the swap has no width gate, so below 768 px dsh shows Lucide too
+  evidence: src/client/icons.js:11-12
+  action: decided
+  proposal: |-
+    ASSUMED: Lucide icons apply at every width, like the colour tokens; only layout changes stop below 768 px (row 36).
+  options:
+  - |-
+    gate the swap on (min-width: 768px): swap and restore on every resize across the line, about 10 more lines, and icons change shape when a window narrows
+  - "every width: one icon set on every screen"
+  lean: "every width: one icon set on every screen"
+- n: 12
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T22:03:36Z"
+  attempt: 1
+  claim: |-
+    Row 4 names esbuild as the only devDependency and the bundle as JSX + CSS text from index.jsx; the build now also reads lucide-static (exact-pinned devDependency) through an esbuild plugin that serves virtual:lucide
+  evidence: build.mjs:30-52
+  action: departed
+  proposal: |-
+    ASSUMED: The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx, plus the Lucide drawings of src/client/icons.json read from lucide-static 1.94.0 (an exact-pinned devDependency) as the virtual module virtual:lucide, bundled to CJS with react, react/jsx-runtime and @deepseek-ai/*/client external (any other @deepseek-ai import is bundled or listed in dsh.client.external), then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step; npm test fails when it is stale.
+- n: 13
+  at: "2026-12-19T22:03:36Z"
+  review: |-
+    12 findings: 2 fixed (test now covers re-swap after ui-theme re-creates a symbol, kept and filled glyphs; ResultP9 screenshots on the canvas), plus the package-lock pin; 5 logged (p9#8 halt row 6, p9#9 halt row 2, p9#10 sprite internals, p9#11 width, p9#12 row 4); 5 already logged (p9#2 mechanism and precedence, p9#6 table, stroke and notices, p9#7 canvas copy and drag-dots). Out of scope: uncommitted P8 changes and tooling files in the diff (base b0fc6c7).

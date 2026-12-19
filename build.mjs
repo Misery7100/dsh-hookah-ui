@@ -10,32 +10,6 @@ import { dirname, join, resolve } from 'node:path'
 const check = process.argv.includes('--check')
 const stale = []
 
-const { outputFiles } = await build({
-  entryPoints: ['src/client/index.jsx'],
-  bundle: true,
-  format: 'cjs',
-  platform: 'browser',
-  target: 'es2022',
-  jsx: 'automatic',
-  loader: { '.css': 'text' },
-  external: ['react', 'react/jsx-runtime', '@deepseek-ai/*/client'],
-  write: false,
-})
-
-const body = outputFiles[0].text
-const out = `window.__ModuleLoader__.load({
-  id: 'dsh-claude-ui',
-  factory: require => {
-    var module = { exports: {} }, exports = module.exports;
-${body}
-    return module.exports
-  },
-})
-`
-
-if (!check) writeFileSync('lib/client.js', out)
-else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
-
 // Package copies. `stubs` are imports of inlined third-party code that the
 // upstream build tree-shook away; they get an empty module.
 const FORKS = [
@@ -52,6 +26,59 @@ const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-claude-u
   { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
 const fail = message => { console.error(message); process.exit(1) }
+
+// Lucide drawings for the icon swap (spec 0001 P9): src/client/icons.json maps
+// each dsh glyph to a lucide-static icon ("name:fill" paints it solid, null
+// keeps dsh's artwork); the bundle imports them as virtual:lucide.
+const lucide = {
+  name: 'lucide',
+  setup(b) {
+    b.onResolve({ filter: /^virtual:lucide$/ }, () => ({ path: 'lucide', namespace: 'lucide' }))
+    b.onLoad({ filter: /.*/, namespace: 'lucide' }, () => {
+      const artwork = readFileSync(join(dshRoot, 'node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/icons/artwork.ts'), 'utf8')
+      const icons = {}
+      for (const [glyph, target] of Object.entries(JSON.parse(readFileSync('src/client/icons.json', 'utf8')))) {
+        if (!artwork.includes(`\n  '${glyph}': {`)) fail(`src/client/icons.json: "${glyph}" is not a dsh icon glyph`)
+        if (target === null) continue
+        const [name, mode] = target.split(':')
+        const file = `node_modules/lucide-static/icons/${name}.svg`
+        if (!existsSync(file)) fail(`src/client/icons.json: "${name}" is not a Lucide icon (${file})`)
+        const svg = readFileSync(file, 'utf8')
+        const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/\n\s*/g, '')
+        icons[glyph] = { body, fill: mode === 'fill' }
+      }
+      return { contents: `export default ${JSON.stringify(icons)}`, loader: 'js' }
+    })
+  },
+}
+
+const { outputFiles } = await build({
+  entryPoints: ['src/client/index.jsx'],
+  bundle: true,
+  format: 'cjs',
+  platform: 'browser',
+  target: 'es2022',
+  jsx: 'automatic',
+  loader: { '.css': 'text' },
+  external: ['react', 'react/jsx-runtime', '@deepseek-ai/*/client'],
+  write: false,
+  plugins: [lucide],
+})
+
+const body = outputFiles[0].text
+const out = `window.__ModuleLoader__.load({
+  id: 'dsh-claude-ui',
+  factory: require => {
+    var module = { exports: {} }, exports = module.exports;
+${body}
+    return module.exports
+  },
+})
+`
+
+if (!check) writeFileSync('lib/client.js', out)
+else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
+
 
 for (const { pkg, stubs } of FORKS) {
   const upstream = join(dshRoot, 'node_modules/@deepseek-ai', pkg)

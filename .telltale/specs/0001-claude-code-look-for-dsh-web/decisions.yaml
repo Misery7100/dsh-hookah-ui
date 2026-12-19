@@ -11,7 +11,7 @@ decisions:
 - id: 2
   grade: LOCKED
   text: |-
-    Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime and no installed dsh file is changed; the plugin may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
   paths:
   - package.json
   - cordis.patch.yml
@@ -23,6 +23,13 @@ decisions:
     why: |-
       Owner 2026-12-19 approved package copies (row 8) and this amendment; p7#11.
     from: p7#11
+  - at: "2026-12-19T22:10:41Z"
+    field: text
+    was: |-
+      Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime and no installed dsh file is changed; the plugin may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    why: |-
+      Owner 2026-12-19: approved naming the icon-sprite symbol rewrite in row 2 after the P9 halt.
+    from: p9#9
 - id: 3
   grade: LOCKED
   text: |-
@@ -40,7 +47,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx bundled to CJS with react, react/jsx-runtime and @deepseek-ai/*/client external (any other @deepseek-ai import is bundled or listed in dsh.client.external), then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step; npm test fails when it is stale.
+    The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx, plus the Lucide drawings of src/client/icons.json read from lucide-static 1.94.0 (an exact-pinned devDependency) as the virtual module virtual:lucide, bundled to CJS with react, react/jsx-runtime and @deepseek-ai/*/client external (any other @deepseek-ai import is bundled or listed in dsh.client.external), then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step; npm test fails when it is stale.
   paths:
   - build.mjs
   - lib/client.js
@@ -52,6 +59,12 @@ decisions:
     why: |-
       P1 review: only /client faces are in the shared baseline; other @deepseek-ai imports would fail at runtime require.
     from: p1#18
+  - at: "2026-12-19T22:10:53Z"
+    field: text
+    was: |-
+      The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx bundled to CJS with react, react/jsx-runtime and @deepseek-ai/*/client external (any other @deepseek-ai import is bundled or listed in dsh.client.external), then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step; npm test fails when it is stale.
+    why: P9 added lucide-static and the virtual:lucide module.
+    from: p9#12
 - id: 5
   grade: ASSUMED
   text: |-
@@ -69,7 +82,7 @@ decisions:
 - id: 6
   grade: LOCKED
   text: |-
-    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives or are drawn fresh. Reason: trademark and font licensing.
+    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
   history:
   - at: "2026-12-19T01:32:23Z"
     field: text
@@ -78,6 +91,13 @@ decisions:
     why: |-
       Owner chose option A on 2026-12-19: the package is private and personal; repo and package get renamed later, once all phases are built.
     from: p1#12
+  - at: "2026-12-19T22:09:16Z"
+    field: text
+    was: |-
+      No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives or are drawn fresh. Reason: trademark and font licensing.
+    why: |-
+      Owner 2026-12-19: approved amending row 6 to allow Lucide (ISC) after the P9 halt.
+    from: p9#8
 - id: 7
   grade: ASSUMED
   text: |-
@@ -108,7 +128,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Mixed restyle via package copies (owner, 2026-12-19): colour and spacing come from --dsw-* tokens and CSS on data-*/aria-* attributes under data-slot anchors, never hashed CSS-module class names. Where dsh's layout fights the canvas, the plugin ships its own copy of the dsh client package that renders it, built from the installed dsh's shipped MIT source with the plugin's patches/<package>.patch applied, and loaded by the plugin's bundle patch, which disables the stock row by id and inserts a row naming the copy; the copy keeps the stock package name and LICENSE, so the dependents' inject edges resolve to it. A copy changes markup, styles and copy text only and keeps every stock slot, service, store and event contract. A Slot registration that shadows a shipped cell is listed in its phase log.
+    Mixed restyle via package copies (owner, 2026-12-19): colour and spacing come from --dsw-* tokens and CSS on data-*/aria-* attributes under data-slot anchors, never hashed CSS-module class names. Where dsh's layout fights the canvas, the plugin ships its own copy of the dsh client package that renders it, built from the installed dsh's shipped MIT source with the plugin's patches/<package>.patch applied, and loaded by the plugin's bundle patch, which disables the stock row by id and inserts a row naming the copy; the copy keeps the stock package name and LICENSE, so the dependents' inject edges resolve to it. A copy changes markup, styles and copy text, and in the conversation copy the composer editor's state shape for live Markdown (one paragraph per line, inline styles on Markdown runs) without changing the text it projects or sends; it keeps every stock slot, service, store and event contract, except the markdownLabels field the conversation copy adds to the conversation.user.text factory's inject (P10). A Slot registration that shadows a shipped cell is listed in its phase log.
   paths:
   - "src/client/**"
   history:
@@ -145,6 +165,13 @@ decisions:
       Mixed restyle (owner, 2026-12-19): tokens first; a region is replaced by the plugin's own copy of dsh's occupant (MIT source of the installed dsh version, file header naming source path and version, notice in THIRD_PARTY_NOTICES.md) only when every input its stock registration uses is a framework standard prop or a public service; the session header and composer bar take private store and inject inputs, so they, the sidebar session list, menus, dialogs and the transcript flow are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors, never hashed CSS-module class names. A Slot registration that shadows a shipped cell is listed in its phase log.
     why: |-
       Owner 2026-12-19 approved package copies after a spike showed dsh swaps a whole client package by row (disable stock row, insert a row naming the copy; the copy keeps the package name).
+  - at: "2026-12-19T22:37:28Z"
+    field: text
+    was: |-
+      Mixed restyle via package copies (owner, 2026-12-19): colour and spacing come from --dsw-* tokens and CSS on data-*/aria-* attributes under data-slot anchors, never hashed CSS-module class names. Where dsh's layout fights the canvas, the plugin ships its own copy of the dsh client package that renders it, built from the installed dsh's shipped MIT source with the plugin's patches/<package>.patch applied, and loaded by the plugin's bundle patch, which disables the stock row by id and inserts a row naming the copy; the copy keeps the stock package name and LICENSE, so the dependents' inject edges resolve to it. A copy changes markup, styles and copy text only and keeps every stock slot, service, store and event contract. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: |-
+      P10 live Markdown changes the composer editor's state shape and adds one inject field (p10#6); review p10#14.
+    from: p10#2
 - id: 9
   grade: ASSUMED
   text: |-
@@ -211,7 +238,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-label-primary with --dsw-alias-bg-base ink (dimmed 14 % fill and tertiary ink when disabled, 0.88 opacity on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+    In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-brand-primary with --dsw-alias-label-on-color ink (45 % opacity when disabled, 0.88 on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
   paths:
   - src/client/styles.css
   from: p1#5
@@ -223,6 +250,12 @@ decisions:
     why: |-
       P4: the send/stop button is drawn by the ui-conversation copy's CSS on wide screens, docked and hero alike; narrow screens keep the accent.
     from: p4#9
+  - at: "2026-12-19T16:18:26Z"
+    field: text
+    was: |-
+      In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-label-primary with --dsw-alias-bg-base ink (dimmed 14 % fill and tertiary ink when disabled, 0.88 opacity on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+    why: Owner asked for the accent send (p8#3).
+    from: p8#3
 - id: 15
   grade: ASSUMED
   text: |-
@@ -427,10 +460,17 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    A copy that changes markup renders dsh's stock markup below 768 px, switching on useMediaQuery('(min-width: 768px)'); its CSS changes sit inside @media (min-width: 768px).
+    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px).
   paths:
   - "patches/**"
   from: p7#8
+  history:
+  - at: "2026-12-19T22:37:29Z"
+    field: text
+    was: |-
+      A copy that changes markup renders dsh's stock markup below 768 px, switching on useMediaQuery('(min-width: 768px)'); its CSS changes sit inside @media (min-width: 768px).
+    why: "UserText and the editor have no injected useMediaQuery; review p10#14."
+    from: p10#12
 - id: 37
   grade: ASSUMED
   text: |-
@@ -457,10 +497,17 @@ decisions:
 - id: 39
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with no bottom rule: title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
   paths:
   - "patches/**"
   from: p7#15
+  history:
+  - at: "2026-12-19T16:18:26Z"
+    field: text
+    was: |-
+      On screens 768 px and wider every session header (not the blank home header) is one 48 px row with no bottom rule: title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+    why: "Owner asked for Claude's header hairline (p8#10)."
+    from: p8#10
 - id: 40
   grade: ASSUMED
   text: |-
@@ -469,8 +516,20 @@ decisions:
 - id: 41
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) with 14px radius, 28px buttons and a primary-ink send square (dimmed fill when disabled); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink.
+    On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink. The home screen card (row 50) switches between one and two rows the same way.
   from: p4#5
+  history:
+  - at: "2026-12-19T16:18:31Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) with 14px radius, 28px buttons and a primary-ink send square (dimmed fill when disabled); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink.
+    why: Send square takes the accent (p8#3, row 14).
+  - at: "2026-12-19T22:37:29Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) with 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink.
+    why: "P10 two-row composer (owner-approved canvas); review p10#14."
+    from: p10#10
 - id: 42
   grade: ASSUMED
   text: |-
@@ -514,7 +573,7 @@ decisions:
 - id: 50
   grade: ASSUMED
   text: |-
-    On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter; the copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+    On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. The copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
   from: p4#10
   history:
   - at: "2026-12-19T15:22:24Z"
@@ -523,10 +582,16 @@ decisions:
       Until P6 the home hero composer takes the P4 card skin (radius, + and send look) on wide screens and keeps dsh's stock hero layout (text above, chips and send in a row inside the card). Supersedes p4#4.
     why: P6 builds the hero layout (p6#7).
     from: p6#7
+  - at: "2026-12-19T16:18:26Z"
+    field: text
+    was: |-
+      On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter; the copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+    why: "Owner screenshot: home chips overlapped the model (p8#4)."
+    from: p8#4
 - id: 51
   grade: ASSUMED
   text: |-
-    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
+    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room), so an overlay or hidden panel leaves no gap.
   paths:
   - patches/dsh-client-ui-conversation.patch
   from: p5#2
@@ -537,6 +602,12 @@ decisions:
       On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
     why: P5 review moved the expression to the resolved property (p6#14).
     from: p6#14
+  - at: "2026-12-19T16:18:26Z"
+    field: text
+    was: |-
+      On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
+    why: "Owner screenshot: 348px gap beside a hidden panel (p8#2)."
+    from: p8#2
 - id: 52
   grade: ASSUMED
   text: |-
@@ -578,10 +649,17 @@ decisions:
 - id: 58
   grade: ASSUMED
   text: |-
-    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow, rows of 8px radius at dsh's own row heights; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
   paths:
   - src/client/styles.css
   from: p6#5
+  history:
+  - at: "2026-12-19T16:18:26Z"
+    field: text
+    was: |-
+      Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow, rows of 8px radius at dsh's own row heights; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+    why: Owner noticed menus drifted from the P6 canvas (p8#6).
+    from: p8#6
 - id: 59
   grade: ASSUMED
   text: |-
@@ -604,6 +682,92 @@ decisions:
   paths:
   - src/client/styles.css
   from: p6#12
+- id: 63
+  grade: ASSUMED
+  text: |-
+    On wide screens a session row's hover or keyboard focus shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
+  paths:
+  - src/client/styles.css
+  from: p8#5
+- id: 64
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule.
+  paths:
+  - src/client/styles.css
+  from: p8#9
+- id: 65
+  grade: ASSUMED
+  text: |-
+    Lucide icons come from the main plugin, not a package copy: for every symbol in dsh's icon sprite (svg[data-dsh-icon-sprite], ids dsw-icon-<glyph>-<regular|medium>) that the active theme's icons do not replace, the plugin swaps the symbol's attributes and children for the Lucide drawing of src/client/icons.json, re-applies when ui-theme re-creates a symbol, and restores dsh's drawing when the plugin is disposed. Light, Dark and System all show Lucide; a theme with its own icons wins.
+  paths:
+  - src/client/icons.js
+  from: p9#2
+- id: 66
+  grade: ASSUMED
+  text: |-
+    src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks.
+  paths:
+  - src/client/icons.json
+  - build.mjs
+  from: p9#6
+- id: 67
+  grade: ASSUMED
+  text: |-
+    The icon swap finds ui-theme's sprite by svg[data-dsh-icon-sprite] and its symbols by the ThemeDefinition.icons ids dsw-icon-<glyph>-<regular|medium>. If a dsh update renames either, the swap finds nothing and dsh's own icons show (no error); build.mjs fails when icons.json names a glyph that the installed ui-primitives src/client/icons/artwork.ts no longer declares.
+  paths:
+  - src/client/icons.js
+  from: p9#10
+- id: 68
+  grade: ASSUMED
+  text: |-
+    Lucide icons apply at every width, like the colour tokens; only layout changes stop below 768 px (row 36).
+  paths:
+  - src/client/icons.js
+  from: p9#11
+- id: 69
+  grade: ASSUMED
+  text: |-
+    On wide screens a message bubble's text (not ellipsis previews, not collapseWhitespace text) renders through primitives MarkdownText (compact variant, bubble's own size and colour, headings 18/16/15px). Each business node becomes a private-use placeholder U+E000<index>U+E001 in the Markdown source, and its conversation.user.text.node slot renders into the placeholder's spot through a portal; when any placeholder does not come out as plain text outside code (inside a code block, say), the message falls back to dsh's stock run rendering, so a masked secret never shows raw.
+  paths:
+  - ".forks/dsh-client-ui-conversation/src/client/user-text/**"
+  - patches/dsh-client-ui-conversation.patch
+  from: p10#5
+- id: 70
+  grade: ASSUMED
+  text: |-
+    The copy's conversation.user.text factory injects markdownLabels(), built from ctx.locale.bind('conversation') reading the shared vocabulary keys copy, copied, codeBlock.title, codeBlock.wrap, codeBlock.unwrap and markdown.footnotes; the copy adds no dictionary keys. This adds one field to UserTextInjected, the copy's only contract change in P10.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p10#6
+- id: 71
+  grade: ASSUMED
+  text: |-
+    The wide composer card gets data-cui-multiline while the draft is more than one line (Range height over 1.5 line heights, or 2+ paragraphs). In two-row mode it returns to one row only when the single line is also narrower than the one-row text width (input width minus its padding, + and send/stop with 8px gaps, minus 8px). Measured on editor updates and on resize of the card and the editor root; CSS order moves + and send under the draft, so the DOM and focus stay put.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p10#7
+- id: 72
+  grade: ASSUMED
+  text: |-
+    In the conversation copy's composer, Shift+Enter (outside IME composition) and paste start a new paragraph per line; the projection already joins paragraphs with a newline, so the sent text is what was typed. A RootNode transform (markdown.ts, skipped while composing) re-splits runs of plain text nodes by Markdown run and gives each an inline style of custom-property references (--cui-md-strong, --cui-md-em, --cui-md-mono, --cui-md-mono-size, --cui-md-code-bg, --cui-md-mark) that only the wide composer CSS defines; text-ref nodes and chips are left alone. An update listener sets data-cui-md (h1, h2, h3, li, quote, fence, code) and data-cui-md-edge (top, bottom) on each paragraph element.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p10#8
+- id: 73
+  grade: ASSUMED
+  text: |-
+    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote rule) #555555 / #c8c8c8; the copy's CSS falls back to dsh tokens when they are absent.
+  paths:
+  - src/client/styles.css
+  from: p10#11
+- id: 74
+  grade: ASSUMED
+  text: |-
+    Markdown heading sizes are em of the surrounding text so they follow the Settings text size: composer # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54; bubble h1 1.29em, h2 1.14em, h3 1.07em (18/16/15 px at 14 px), h4-h6 as dsh's compact variant draws them (text size, bold).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p10#13
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"
@@ -634,3 +798,7 @@ declined:
   at: "2026-12-19T14:31:29Z"
   why: |-
     Superseded by p5#15: P3's business-blue mapping already makes the panel's drop line and links the accent; the P5 rule was removed and row 18 holds as written.
+- from: p8#8
+  at: "2026-12-19T16:18:26Z"
+  why: |-
+    Cited row 28 by mistake; the header rule is row 39's, answered from p8#10.

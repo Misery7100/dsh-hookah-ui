@@ -1,4 +1,5 @@
-// lib/client.js loads under a stub ModuleLoader, and apply/dispose leave the page as found (row 3).
+// lib/client.js loads under a stub ModuleLoader, and apply/dispose leave the page as found (row 3),
+// icon sprite included (P9).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -19,9 +20,20 @@ function topLevel(list) {
 test('bundle registers, scopes, and cleans up', () => {
   let entry
   const head = { children: [], appendChild(el) { this.children.push(el); el.remove = () => head.children.splice(head.children.indexOf(el), 1) } }
-  const document = { documentElement: { dataset: {} }, head, createElement: () => ({ dataset: {} }) }
+  // A sprite with two weights of a swapped glyph and one glyph the active theme draws itself.
+  const symbol = id => {
+    const a = new Map([['id', id], ['viewBox', '0 0 16 16']])
+    return { get id() { return a.get('id') }, isConnected: true, innerHTML: '<path d="dsh"></path>', attr: k => a.get(k),
+      get attributes() { return [...a].map(([name, value]) => ({ name, value })) }, setAttribute: (k, v) => a.set(k, String(v)), removeAttribute: k => a.delete(k) }
+  }
+  const sprite = { children: ['copy-outline-regular', 'copy-outline-medium', 'like-outline-regular', 'like-fill-regular', 'tree-corner-regular'].map(g => symbol(`dsw-icon-${g}`)) }
+  const [copyRegular, copyMedium, likeRegular, likeFill, treeCorner] = sprite.children
+  const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }),
+    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : null }
+  const watchers = []
+  const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
   const window = { __ModuleLoader__: { load: e => { entry = e } } }
-  vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document })
+  vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver })
 
   assert.equal(entry.id, 'dsh-claude-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
@@ -31,10 +43,26 @@ test('bundle registers, scopes, and cleans up', () => {
   })
   assert.equal(JSON.stringify(mod.inject), '["slots"]')
 
-  let dispose
+  const disposers = []
   const cells = []
   const slots = { inject: (key, fn) => fn(), register: (options, component) => cells.push([options.name, typeof component]) }
-  mod.apply({ effect: fn => { dispose = fn() }, slots })
+  const theme = { getTheme: () => ({ active: { icons: { 'dsw-icon-like-outline-regular': '<svg viewBox="0 0 16 16"></svg>' } } }) }
+  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.equal(JSON.stringify(deps), '["theme"]'); fn({ ...ctx, theme }) } }
+  mod.apply(ctx)
+  assert.equal(copyRegular.attr('viewBox'), '0 0 24 24')
+  assert.equal(copyRegular.attr('stroke-width'), '1.75')
+  assert.equal(copyMedium.attr('stroke-width'), '2')
+  assert.match(copyRegular.innerHTML, /^<rect /)
+  assert.equal(likeRegular.innerHTML, '<path d="dsh"></path>')
+  assert.equal(likeFill.attr('fill'), 'currentColor')
+  assert.equal(copyRegular.attr('fill'), 'none')
+  assert.equal(treeCorner.innerHTML, '<path d="dsh"></path>')
+  // ui-theme re-creates a symbol (a theme switch): the sprite watch swaps the new one.
+  const recreated = symbol('dsw-icon-copy-outline-regular')
+  sprite.children[0] = recreated
+  copyRegular.isConnected = false
+  watchers.find(w => w.target === sprite).fn()
+  assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   assert.deepEqual(cells.map(c => c.join(' ')), [
     'sidebar.brand.mark function', 'sidebar.brand.name function',
     'sidebar.session.action function', 'sidebar.session.row.trailing function',
@@ -51,7 +79,12 @@ test('bundle registers, scopes, and cleans up', () => {
       assert.match(selector.trim(), /^html\[data-claude-ui\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
   }
 
-  dispose()
+  disposers.forEach(dispose => dispose())
   assert.equal(head.children.length, 0)
+  for (const s of sprite.children) {
+    assert.equal(s.innerHTML, '<path d="dsh"></path>')
+    assert.equal(s.attributes.map(a => a.name).join(), 'id,viewBox')
+  }
+  assert.equal(recreated.attr('viewBox'), '0 0 16 16')
   assert.equal('claudeUi' in document.documentElement.dataset, false)
 })

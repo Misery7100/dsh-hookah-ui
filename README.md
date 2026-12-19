@@ -3,10 +3,17 @@
 A dsh 0.3.x plugin that reskins the dsh web client: neutral dark and light
 palettes, system UI fonts, a two-line session sidebar, and a one-row
 conversation header with a narrower transcript and quieter tool groups, and a
-one-line composer with its chips on a meta row underneath, and the session
+composer that stays one line until the draft wraps (then + and send move under
+the text), with its chips on a meta row underneath, and the session
 panel as a full-height column beside the transcript. The home screen uses the
 same composer; menus, tooltips, toasts, dialogs and Settings get solid fills,
 hairlines and smaller corners, and links and focus rings take the accent.
+Icons are drawn from Lucide under Light, Dark and System; a theme that brings
+its own icons keeps them. Markdown shows as you type it (headings, bold,
+italic, inline code, lists, quotes, shaded code fences, with the markers kept
+and dimmed; the text sent is what you typed; Shift+Enter and paste make one
+paragraph per line), and your own messages render as Markdown with dsh's
+renderer, references kept as chips.
 Below 768 px dsh keeps its own layout.
 
 Design and decisions: spec 0001 under `.telltale/specs/` (`telltale show 1`).
@@ -25,6 +32,14 @@ Restart dsh for that profile. `npm run build` needs dsh installed: it finds it w
 
 Both plugins rebind the same `--dsw-*` theme tokens. Install one or the other in a
 profile, not both.
+
+## Icons
+
+`src/client/icons.json` maps each dsh icon glyph to a Lucide icon (`"name:fill"`
+paints it solid, `null` keeps dsh's drawing). `npm run build` reads the drawings
+from `lucide-static` and fails on an unknown glyph or Lucide name. At runtime the
+plugin swaps the drawings inside dsh's icon sprite and puts dsh's back when it is
+turned off. Lucide's licence is in `THIRD_PARTY_NOTICES.md`.
 
 ## Package copies
 

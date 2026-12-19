@@ -1,0 +1,181 @@
+# telltale: the log of phase 10 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 10
+entries:
+- n: 1
+  at: "2026-12-19T22:11:26Z"
+  plan: |-
+    P10 Markdown and composer layout (owner approved canvas p10 2026-12-19). All edits in the conversation copy (.forks/dsh-client-ui-conversation, saved to patches/dsh-client-ui-conversation.patch) plus one test.
+    Files:
+    - skeleton/InputBar.tsx: measure the draft (ResizeObserver + Range) and set data-cui-multiline on the docked card when it holds 2+ lines or its one line would not fit the one-row width; hysteresis so it does not flip back and forth.
+    - skeleton/InputBar.module.css: two-row layout under .cuiCard[data-cui-multiline]; Markdown looks for the editor (line kinds via p[data-md], strong/em/code, dimmed markers), wide only, reset below 768 px.
+    - input/editor/markdown-parse.ts (new, pure): classify lines (heading 1-3, list, quote, fence open/close, code) and inline runs (bold, italic, code, markers).
+    - input/editor/markdown.ts (new): Lexical wiring: a ParagraphNode transform that turns line breaks into paragraphs (one line = one paragraph), a RootNode transform that sets text formats and marker styles (text unchanged), an update listener that writes data-md on each paragraph element; skipped while composing.
+    - input/editor/runtime.ts: register it.
+    - user-text/UserText.tsx + UserText.module.css: owner messages through primitives MarkdownText (compact); @ references stay chips via placeholder code spans filled by portals; falls back to today's rendering if a placeholder is missing.
+    - locales.ts: code block labels (copy, copied, code, wrap, unwrap, footnotes) in the 8 locales.
+    - test/markdown.test.mjs (new): bundles markdown-parse.ts with esbuild and checks classify/inline.
+    Rows: 8 (copy changes markup, styles, copy text; this also changes editor state shape: departure to log), 36 (wide only), 14/16 (composer card), 3 (plugin off restores stock).
+    Unsettled, decided here: Shift+Enter and paste produce one paragraph per line (needed for line styling; projection already joins paragraphs with newlines); inline formats live in editor state as Lexical text formats; user-message references via portals.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T22:11:34Z"
+  attempt: 1
+  claim: |-
+    Row 8 lets a copy change markup, styles and copy text only; live Markdown also changes the composer's editor state (one paragraph per line, Lexical text formats on Markdown runs), while the projected text dsh sends stays the same
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/input/editor/projection.ts:106-119
+  action: departed
+  proposal: |-
+    ASSUMED: Mixed restyle via package copies (owner, 2026-12-19): colour and spacing come from --dsw-* tokens and CSS on data-*/aria-* attributes under data-slot anchors, never hashed CSS-module class names. Where dsh's layout fights the canvas, the plugin ships its own copy of the dsh client package that renders it, built from the installed dsh's shipped MIT source with the plugin's patches/<package>.patch applied, and loaded by the plugin's bundle patch, which disables the stock row by id and inserts a row naming the copy; the copy keeps the stock package name and LICENSE, so the dependents' inject edges resolve to it. A copy changes markup, styles and copy text, and in the conversation copy the composer editor's state shape for live Markdown (one paragraph per line, text formats on Markdown runs) without changing the text it projects or sends; it keeps every stock slot, service, store and event contract. A Slot registration that shadows a shipped cell is listed in its phase log.
+- n: 3
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:28:45Z"
+  attempt: 1
+  claim: |-
+    P10 adds four colour tokens (--cui-mark, --cui-icode, --cui-fence, --cui-qline) inside the existing scoped light and dark token blocks of styles.css; the copy's Markdown and two-row CSS sits in the copy's CSS modules. Turning the plugin off restored stock dsh without a reload (second run; the first run after a rebuild showed the copies, the known flake)
+  evidence: |-
+    `node gen/cdp.mjs $URL p10-toggle.png "$(cat gen/toggle10.js)"` {"on":{...,"md":true,"cuiCard":true},"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel",...,"scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{...,"md":true,"cuiCard":true}}
+  action: decided
+- n: 4
+  decision: 36
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T22:28:45Z"
+  attempt: 1
+  claim: |-
+    Everything P10 shows is wide-only: the two-row switch runs only when claude (wide composer) is true; the Markdown CSS and the custom properties markdown.ts styles runs with are defined only inside @media (min-width: 768px), so a narrow screen shows plain text; bubbles render Markdown only while (min-width: 768px) matches
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/user-text/UserText.tsx:20-27
+  action: decided
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T22:28:45Z"
+  attempt: 1
+  claim: |-
+    Owner messages hold business nodes (file, folder, session, skill, plugin, goal, quote, secret mask) that dsh renders through the keyed slot conversation.user.text.node; Markdown rendering must keep them as chips and must never show a masked secret, which the spec does not say how to do
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/user-text/UserText.tsx:29-66
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens a message bubble's text (not ellipsis previews, not collapseWhitespace text) renders through primitives MarkdownText (compact variant, bubble's own size and colour, headings 18/16/15px). Each business node becomes a private-use placeholder U+E000<index>U+E001 in the Markdown source, and its conversation.user.text.node slot renders into the placeholder's spot through a portal; when any placeholder does not come out as plain text outside code (inside a code block, say), the message falls back to dsh's stock run rendering, so a masked secret never shows raw.
+  options:
+  - |-
+    Markdown only for messages with no business nodes: simpler, but any @file reference turns the whole message back to raw text
+  - |-
+    Markdown per text segment between chips: breaks lists and code blocks that contain a chip
+  lean: placeholders with portals and a stock fallback
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T22:28:46Z"
+  attempt: 1
+  claim: |-
+    The code-block and footnote labels MarkdownText needs are not in the conversation copy's dictionary; the shared common vocabulary every bound namespace carries has them (copy, copied, codeBlock.*, markdown.footnotes)
+  evidence: ".forks/dsh-client-ui-conversation/src/client/apply.ts:166-174"
+  action: decided
+  proposal: |-
+    ASSUMED: The copy's conversation.user.text factory injects markdownLabels(), built from ctx.locale.bind('conversation') reading the shared vocabulary keys copy, copied, codeBlock.title, codeBlock.wrap, codeBlock.unwrap and markdown.footnotes; the copy adds no dictionary keys. This adds one field to UserTextInjected, the copy's only contract change in P10.
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T22:28:57Z"
+  attempt: 1
+  claim: |-
+    The approved canvas says one row while the draft fits one line and two rows once it wraps, but not how to decide it without flapping at the edge (two rows widen the text, so a draft that just wrapped fits one line again)
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:171-205
+  action: decided
+  proposal: |-
+    ASSUMED: The wide composer card gets data-cui-multiline while the draft is more than one line (Range height over 1.5 line heights, or 2+ paragraphs). In two-row mode it returns to one row only when the single line is also narrower than the one-row text width (input width minus its padding, + and send/stop with 8px gaps, minus 8px). Measured on editor updates and on resize of the card and the editor root; CSS order moves + and send under the draft, so the DOM and focus stay put.
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T22:28:58Z"
+  attempt: 1
+  claim: |-
+    The composer editor is a Lexical plain-text editor where Shift+Enter and paste put line breaks inside one paragraph, so no element exists per line for line styles; inline Markdown also needs sub-node styling, and Lexical text formats would change the DOM tags (strong, em, code) at every width
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/input/editor/keymap.ts:318-330
+  action: decided
+  proposal: |-
+    ASSUMED: In the conversation copy's composer, Shift+Enter (outside IME composition) and paste start a new paragraph per line; the projection already joins paragraphs with a newline, so the sent text is what was typed. A RootNode transform (markdown.ts, skipped while composing) re-splits runs of plain text nodes by Markdown run and gives each an inline style of custom-property references (--cui-md-strong, --cui-md-em, --cui-md-mono, --cui-md-mono-size, --cui-md-code-bg, --cui-md-mark) that only the wide composer CSS defines; text-ref nodes and chips are left alone. An update listener sets data-cui-md (h1, h2, h3, li, quote, fence, code) and data-cui-md-edge (top, bottom) on each paragraph element.
+  options:
+  - |-
+    Lexical text formats for bold, italic and code: visible on narrow screens too, and copy as rich text
+  - |-
+    a transparent overlay layer like dsh-composer-live: the owner asked for it built into the redesign, not a second text layer
+  lean: inline custom-property styles
+- n: 9
+  at: "2026-12-19T22:28:58Z"
+  note: |-
+    Deliberately not applied: syntax colours while typing (canvas CH10) and a hairline border on bubble code blocks (canvas ucode): bubbles use dsh's own CodeBlock look, the one agent replies use. Live check: typed '## Plan', bold, inline code, a list, a quote and a js fence into the Taking-over session's composer; line kinds came out 'h2 p li quote fence/top code fence/bottom p' and the card switched to two rows and back. The test draft was deleted; drafts do not persist across reloads (a fresh load read an empty editor). Screenshots: p10-md-crop.png, p10-bubble-crop.png in the session scratchpad.
+- n: 10
+  decision: 41
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T22:37:12Z"
+  attempt: 1
+  claim: |-
+    Row 41 says the wide docked card is one line; P10 (design section 10, owner-approved canvas) makes it two rows once the draft wraps, and the hero card (row 50, 'the P4 one-line card') switches the same way since both are the wide composer
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:588-606
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; rule in row for p10#7); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink. The home screen card (row 50) switches between one and two rows the same way.
+  options:
+  - |-
+    two rows on the docked composer only, the home card stays one line: the home draft then scrolls sideways-wrapped inside one row
+  lean: both wide composers switch
+- n: 11
+  decision: 57
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T22:37:12Z"
+  attempt: 1
+  claim: P10 adds four plugin colour roles for live Markdown that no row lists
+  evidence: src/client/styles.css:74-77
+  action: departed
+  proposal: |-
+    ASSUMED: Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote rule) #555555 / #c8c8c8; the copy's CSS falls back to dsh tokens when they are absent.
+- n: 12
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T22:37:12Z"
+  attempt: 1
+  claim: |-
+    Row 36 says a copy switches on useMediaQuery('(min-width: 768px)'); the user-text factory gets no useMediaQuery, so UserText reads window.matchMedia through useSyncExternalStore, and the editor reads matchMedia at event and transform time
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/user-text/UserText.tsx:20-27
+  action: departed
+  proposal: |-
+    ASSUMED: A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px).
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T22:37:12Z"
+  attempt: 1
+  claim: |-
+    Headings while typing and in bubbles have no size in the spec beyond the canvas's ## at 16px in a bubble; fixed px would not follow the Settings text size (row 27), and h4-h6 need a look
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:618-634
+  action: decided
+  proposal: |-
+    ASSUMED: Markdown heading sizes are em of the surrounding text so they follow the Settings text size: composer # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54; bubble h1 1.29em, h2 1.14em, h3 1.07em (18/16/15 px at 14 px), h4-h6 as dsh's compact variant draws them (text size, bold).
+- n: 14
+  at: "2026-12-19T22:37:17Z"
+  review: |-
+    17 findings: 7 fixed (Shift+Enter, paste split and the Markdown transform/listener now run only at 768px and wider; paste keeps CR characters verbatim; heading and fence sizes in em so they follow the Settings text size; bubble code blocks get the row-30 hairline and 10px radius via .md-code-block; README describes the composer switch and Markdown; ResultP10 board with three 1600x1000 live screenshots on the canvas, owner acceptance pending); 4 logged (p10#10 rows 41/50 two-row card incl. hero, p10#11 new --cui-* roles, p10#12 row 36 matchMedia mechanism, p10#13 heading sizes and h4-h6); 5 already logged (p10#2 row 8 editor state, p10#6 markdownLabels contract field, amended into row 8 on answer; p10#5 placeholders and raw previews; p10#7 two-row rule; p10#8 editor mechanism); 1 out of scope (tooling files .agents/, .claude/, skills-lock.json in the diff, never committed).

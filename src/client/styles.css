@@ -71,6 +71,10 @@ html[data-claude-ui] body {
   --dsw-alias-toast-label: #1f1f1f;
   --cui-menu-line: #e6e6e6;
   --cui-dialog: #ffffff;
+  --cui-mark: #a3a3a3;
+  --cui-icode: #e8e8e8;
+  --cui-fence: #e6e6e6;
+  --cui-qline: #c8c8c8;
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, #ffffff);
 }
 
@@ -109,6 +113,10 @@ html[data-claude-ui] body[data-ds-dark-theme] {
   --dsw-alias-toast-label: #e8e8e8;
   --cui-menu-line: #333333;
   --cui-dialog: #1f1f1f;
+  --cui-mark: #7a7a7a;
+  --cui-icode: #383838;
+  --cui-fence: #1f1f1f;
+  --cui-qline: #555555;
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, #181818);
 }
 
@@ -305,6 +313,24 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   grid-area: act;
   justify-self: end;
 }
+/* P8 (owner): hover shows only the ··· menu, which holds Pin/Unpin and
+   Archive; dsh's own archive and pin hover buttons stay hidden, other
+   plugins' row actions still show. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > * {
+  display: none;
+}
+/* P8 (owner): titles keep their ellipsis; dsh's hover marquee would slide
+   the start of the title out of view. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2)[data-marquee] {
+  text-overflow: ellipsis;
+  mask-image: none;
+  animation: none;
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2)[data-marquee] > * {
+  display: inline;
+  animation: none;
+  transform: none;
+}
 @media (hover: hover) {
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"]:is(:hover, :has([aria-expanded="true"])) > :nth-child(1),
 html[data-claude-ui][data-input-modality="keyboard"] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"]:focus-within > :nth-child(1) {
@@ -456,8 +482,11 @@ html[data-claude-ui] [data-tool] [data-disclosure-row] [data-shimmer-decoration]
   color: var(--dsw-alias-label-primary);
 }
 
-/* Code blocks: hairline, 10 px radius; fills come from the tokens above. */
-html[data-claude-ui] [data-slot="conversation.chat.markdown.fence"] > div {
+/* Code blocks: hairline, 10 px radius; fills come from the tokens above.
+   P10: also in the owner's own message bubbles (md-code-block is dsh's global
+   class on the code block card). */
+html[data-claude-ui] [data-slot="conversation.chat.markdown.fence"] > div,
+html[data-claude-ui] [data-message-bubble] .md-code-block {
   --dsl-code-block-border-radius: 10px;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 10px;
@@ -556,8 +585,16 @@ html[data-claude-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
     border-radius: 12px;
     box-shadow: 0 0 0 1px var(--cui-menu-line), 0 8px 24px rgba(0, 0, 0, 0.24);
   }
+  /* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
+     30px and compact 24px rows keep theirs). Icons read grey through opacity,
+     so destructive rows keep their hue. */
   html[data-claude-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) {
     border-radius: 8px;
+    min-height: min(32px, var(--dsh-menu-row-height, 32px));
+  }
+
+  html[data-claude-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) svg {
+    opacity: 0.62;
   }
 
   html[data-claude-ui] [role='tooltip'] {
@@ -613,5 +650,13 @@ html[data-claude-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 @media (min-width: 768px) and (hover: hover) {
   html[data-claude-ui] [data-shortcut-modal='settings'] :is(button[aria-haspopup='menu'], :has(> button[aria-pressed] ~ button[aria-pressed] ~ button[aria-pressed]) > button[aria-pressed]):hover {
     background: var(--cui-hover);
+  }
+}
+
+/* P8 (owner): the sidebar's edge in Claude's line grey (dsh draws it in
+   rgba(255, 255, 255, 0.16), #434343 on the fill). */
+@media (min-width: 768px) {
+  html[data-claude-ui] :has(> [data-slot="sidebar"]) {
+    border-right-color: var(--cui-menu-line);
   }
 }

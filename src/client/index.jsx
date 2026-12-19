@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import css from './styles.css'
 import { statusLine } from './status-line.js'
+import { installIcons } from './icons.js'
 
 export const inject = ['slots']
 
@@ -63,6 +64,7 @@ export function apply(ctx) {
       delete root.dataset.claudeUi
     }
   }, 'claude-ui scope')
+  ctx.inject(['theme'], installIcons)
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
   cell('sidebar.brand.mark', { priority: -1 }, BrandMark)

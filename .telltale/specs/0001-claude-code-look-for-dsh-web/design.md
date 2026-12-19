@@ -1,6 +1,6 @@
 # Spec 0001 — Claude Code look for dsh web
 
-- **Status:** 🚧 In progress — all phases (P1–P7) built 2026-12-19; owner testing on profile claude-ui
+- **Status:** 🚧 In progress — P1–P10 built 2026-12-19; owner live review of P8–P10 pending. P10 is the last phase of this spec: further work gets new specs
 - **Scope:** One installable dsh bundle package, `dsh-claude-ui`, that reskins the
   dsh 0.3.0-rc.2 Web client (`dsh web`) to look and behave as close as possible to the
   Claude Code desktop/web app (dark reference: the owner's screenshot of 2026-12-18).
@@ -207,3 +207,6 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 - **P4 — Composer.** Canvas, then composer card and meta row.
 - **P5 — Right panel.** Canvas, then session panel sections.
 - **P6 — Home & overlays.** Canvas, then hero, menus, dialogs, settings.
+- **P8 — Owner feedback, round 1.** No canvas: fixes the owner specified on live review (2026-12-19) against the approved canvases and Claude Code screenshots. Home meta row chips shrink instead of overlapping the model; a hairline under the conversation header and Claude's edge grey on the sidebar; session rows show only `···` on hover and no scrolling title; menus with grey icons and 32px rows as the P6 canvas drew; the send square takes the accent; the session panel reserves its column only while it docks.
+- **P9 — Icons.** Canvas, then an icon set closer to Claude Code through ui-theme's icon replacements.
+- **P10 — Markdown and composer layout.** Canvas (approved 2026-12-19), then: the docked composer stays one row while the draft fits one line and switches to two rows (the draft at full width, + and send under it) once it wraps; live Markdown in the composer, built into the conversation copy (not the third-party dsh-composer-live), with the typed text sent unchanged; rendered Markdown in the owner's own messages. The last phase of this spec: later work gets new specs.

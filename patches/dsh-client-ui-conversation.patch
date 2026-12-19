@@ -1,3 +1,357 @@
+diff --git a/src/client/apply.ts b/src/client/apply.ts
+index fb8b1a5..96c88a6 100644
+--- a/src/client/apply.ts
++++ b/src/client/apply.ts
+@@ -163,6 +163,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+   uiConversation.userText.register(sessionReferenceRule)
+   uiConversation.userText.register(collapseWhitespaceRule)
+   uiConversation.userText.register(trimWhitespaceRule)
++  // dsh-claude-ui P10: the shared vocabulary every bound namespace carries.
++  const userTextMarkdownLabels = () => {
++    const tr = ctx.locale.bind(NS)
++    return {
++      code: { copyLabel: tr('copy'), copiedLabel: tr('copied'), toolbarLabels: { codeLabel: tr('codeBlock.title'), wrapLabel: tr('codeBlock.wrap'), unwrapLabel: tr('codeBlock.unwrap') } },
++      footnotes: tr('markdown.footnotes'),
++    }
++  }
+   slots.registerFactory({
+     name: 'conversation.user.text',
+     scope: 'session',
+@@ -179,6 +187,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+       },
+       createUserTextEvaluator: () => uiConversation.userText.createEvaluator(),
+       reportTransformFailure: (error) => { console.error('[ui-conversation] user-text transformation failed:', error) },
++      markdownLabels: userTextMarkdownLabels,
+     }),
+   }, UserText)
+   slots.inject('conversation.user.text.node', function* () {
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index ea9c713..b696213 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
+ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+ import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
+ import type { FileUploadReceiptId } from '@deepseek-ai/dsh-client-file-upload/client'
+-import type { FileDragActions, ImageLightboxLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { FileDragActions, ImageLightboxLabels, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+ import type {
+   MaybeSnapshotSelectorHook, ObservableSnapshot, SnapshotSelectorHook,
+@@ -179,6 +179,8 @@ export interface UserTextInjected {
+   createUserTextEvaluator: () => UserTextEvaluator
+   /** Report a failed rule while the original text remains visible. */
+   reportTransformFailure: (error: unknown) => void
++  /** dsh-claude-ui P10: code block and footnote labels for Markdown message text. */
++  markdownLabels: () => MarkdownLabels
+ }
+ 
+ /** JSON-only owner data common to every business text node. */
+diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
+index 31c4a40..eec24fc 100644
+--- a/src/client/input/editor/keymap.ts
++++ b/src/client/input/editor/keymap.ts
+@@ -320,8 +320,16 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
+       // the DOM event that application shortcuts need.
+       if (event !== null && (event.altKey || event.getModifierState('AltGraph')
+         || (event.ctrlKey && event.metaKey) || (event.shiftKey && (event.ctrlKey || event.metaKey)))) return true
+-      // Plain Shift+Enter keeps its native line break, including during composition.
+-      if (event?.shiftKey === true) return false
++      // Plain Shift+Enter keeps its native line break during composition.
++      // dsh-claude-ui P10: otherwise it starts a new paragraph (one per line), so
++      // live Markdown can style each line; the projection joins them with \n.
++      if (event?.shiftKey === true) {
++        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 768px)').matches) return false
++        event.preventDefault()
++        const selection = $getSelection()
++        if ($isRangeSelection(selection)) selection.insertParagraph()
++        return true
++      }
+       if (event !== null && isComposingEvent(event, recentlyComposing)) {
+         // The IME consumes this Enter (candidate pick); neither submit nor
+         // break the line. No preventDefault: the browser owns the gesture.
+diff --git a/src/client/input/editor/markdown-parse.ts b/src/client/input/editor/markdown-parse.ts
+new file mode 100644
+index 0000000..731c5e5
+--- /dev/null
++++ b/src/client/input/editor/markdown-parse.ts
+@@ -0,0 +1,86 @@
++/**
++ * dsh-claude-ui (spec 0001 P10): the pure half of live Markdown in the
++ * composer. Classifies draft lines and splits a line's text into styled runs;
++ * it never changes the text, only says how each part of it looks.
++ */
++
++/** How one line of the draft looks. */
++export type LineKind = 'p' | 'h1' | 'h2' | 'h3' | 'li' | 'quote' | 'fence' | 'code'
++
++/** Run flags: b bold, i italic, c inline code, m a dimmed Markdown marker. */
++export interface Run { readonly text: string, readonly flags: string }
++
++const FENCE = /^ {0,3}(```|~~~)/
++const HEADING = /^(#{1,6}) +\S/
++const LIST = /^ *([-*+]|\d{1,9}[.)]) +/
++const QUOTE = /^ *> ?/
++
++/**
++ * Line kinds of a whole draft, in order: a fence line opens or closes a code
++ * block, and every line after an open fence is code until it closes (an
++ * unclosed fence shades the rest).
++ * @param lines - the draft's lines.
++ * @returns one kind per line.
++ */
++export function lineKinds(lines: readonly string[]): LineKind[] {
++  let fenced = false
++  return lines.map((line) => {
++    if (FENCE.test(line)) { fenced = !fenced; return 'fence' }
++    if (fenced) return 'code'
++    const heading = HEADING.exec(line)
++    if (heading !== null) return heading[1]!.length === 1 ? 'h1' : heading[1]!.length === 2 ? 'h2' : 'h3'
++    if (LIST.test(line)) return 'li'
++    if (QUOTE.test(line)) return 'quote'
++    return 'p'
++  })
++}
++
++/**
++ * Length of the line's leading block marker ("## ", "- ", "> "), dimmed as a marker.
++ * @param kind - the line's kind.
++ * @param line - the line's text.
++ * @returns the marker's length, 0 when none.
++ */
++export function leadLength(kind: LineKind, line: string): number {
++  const re = kind === 'li' ? LIST : kind === 'quote' ? QUOTE : kind.startsWith('h') ? /^#{1,6} +/ : null
++  return re === null ? 0 : (re.exec(line)?.[0].length ?? 0)
++}
++
++const INLINE = /`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\*(?=[^\s*])(.+?)(?<=[^\s*])\*|(?<![\p{L}\p{N}_])_(?=\S)(.+?)(?<=\S)_(?![\p{L}\p{N}_])/gu
++
++/**
++ * Split text into runs of the same look: `code`, **bold**, *italic* and
++ * _italic_, with their markers dimmed. Bold and italic nest; code does not.
++ * @param text - the text to split.
++ * @param flags - flags every run inherits.
++ * @returns runs whose texts join back to `text`, adjacent equal flags merged.
++ */
++export function inlineRuns(text: string, flags = ''): Run[] {
++  const out: Run[] = []
++  const push = (t: string, f: string) => {
++    if (t === '') return
++    const last = out.at(-1)
++    if (last !== undefined && last.flags === f) out[out.length - 1] = { text: last.text + t, flags: f }
++    else out.push({ text: t, flags: f })
++  }
++  let at = 0
++  for (const match of text.matchAll(new RegExp(INLINE.source, INLINE.flags))) {
++    const start = match.index
++    push(text.slice(at, start), flags)
++    const [whole, code, bold, star, under] = match
++    if (code !== undefined) {
++      push('`', flags + 'cm')
++      push(code, flags + 'c')
++      push('`', flags + 'cm')
++    } else {
++      const inner = bold ?? star ?? under ?? ''
++      const mark = whole.slice(0, (whole.length - inner.length) / 2)
++      push(mark, flags + 'm')
++      for (const run of inlineRuns(inner, flags + (bold !== undefined ? 'b' : 'i'))) push(run.text, run.flags)
++      push(mark, flags + 'm')
++    }
++    at = start + whole.length
++  }
++  push(text.slice(at), flags)
++  return out
++}
+diff --git a/src/client/input/editor/markdown.ts b/src/client/input/editor/markdown.ts
+new file mode 100644
+index 0000000..45a12c4
+--- /dev/null
++++ b/src/client/input/editor/markdown.ts
+@@ -0,0 +1,131 @@
++/**
++ * dsh-claude-ui (spec 0001 P10): live Markdown in the composer. A root
++ * transform gives plain text nodes an inline style per Markdown run (the text
++ * never changes, so the projected and sent draft is what was typed); an update
++ * listener marks each paragraph's element with its line kind for CSS. Styles
++ * are custom-property references that only the wide composer defines, so a
++ * narrow screen shows plain text (row 36).
++ */
++import { $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, $createTextNode, RootNode } from 'lexical'
++import type { ElementNode, LexicalEditor, TextNode } from 'lexical'
++import { mergeRegister } from '@lexical/utils'
++import { inlineRuns, leadLength, lineKinds } from './markdown-parse.ts'
++import type { LineKind } from './markdown-parse.ts'
++
++/** Live Markdown runs only on the wide composer (row 36); narrow screens edit as stock. */
++const WIDE = '(min-width: 768px)'
++
++const STYLE: Record<string, string> = {
++  b: 'font-weight: var(--cui-md-strong);',
++  i: 'font-style: var(--cui-md-em);',
++  c: 'font-family: var(--cui-md-mono); font-size: var(--cui-md-mono-size); background: var(--cui-md-code-bg); border-radius: 4px;',
++  m: 'color: var(--cui-md-mark);',
++}
++
++function styleOf(flags: string): string {
++  return 'bicm'.split('').filter(f => flags.includes(f)).map(f => STYLE[f]).join(' ')
++}
++
++const isPlain = (node: unknown): node is TextNode => $isTextNode(node) && node.isSimpleText()
++
++/** Re-split one run of adjacent plain text nodes to match its Markdown runs; keeps the selection. */
++function $restyle(nodes: TextNode[], lead: number, plain: boolean): void {
++  const text = nodes.map(n => n.getTextContent()).join('')
++  const head = text.slice(0, lead)
++  const runs = plain
++    ? [{ text, flags: '' }]
++    : [...(head === '' ? [] : [{ text: head, flags: 'm' }]), ...inlineRuns(text.slice(lead))]
++  const want = runs.map(r => [r.text, styleOf(r.flags)] as const)
++  if (want.length === nodes.length && want.every(([t, s], k) => nodes[k]!.getTextContent() === t && nodes[k]!.getStyle() === s)) return
++  const selection = $getSelection()
++  const keys = nodes.map(n => n.getKey())
++  const global = (key: string, offset: number) => {
++    const at = keys.indexOf(key)
++    return at < 0 ? -1 : nodes.slice(0, at).reduce((sum, n) => sum + n.getTextContentSize(), 0) + offset
++  }
++  const anchor = $isRangeSelection(selection) && selection.anchor.type === 'text' ? global(selection.anchor.key, selection.anchor.offset) : -1
++  const focus = $isRangeSelection(selection) && selection.focus.type === 'text' ? global(selection.focus.key, selection.focus.offset) : -1
++  const format = nodes[0]!.getFormat()
++  const made: TextNode[] = []
++  let previous: TextNode | null = null
++  for (const [t, s] of want) {
++    const node: TextNode = previous === null ? nodes[0]!.setTextContent(t).setStyle(s) : $createTextNode(t).setStyle(s).setFormat(format)
++    if (previous !== null) previous.insertAfter(node)
++    made.push(node)
++    previous = node
++  }
++  for (const extra of nodes.slice(1)) extra.remove()
++  if (!$isRangeSelection(selection) || (anchor < 0 && focus < 0)) return
++  const place = (offset: number): [TextNode, number] => {
++    let left = offset
++    for (const node of made) {
++      if (left <= node.getTextContentSize()) return [node, left]
++      left -= node.getTextContentSize()
++    }
++    const last = made.at(-1)!
++    return [last, last.getTextContentSize()]
++  }
++  if (anchor >= 0) { const [n, o] = place(anchor); selection.anchor.set(n.getKey(), o, 'text') }
++  if (focus >= 0) { const [n, o] = place(focus); selection.focus.set(n.getKey(), o, 'text') }
++}
++
++function $paragraphs(): ElementNode[] {
++  return $getRoot().getChildren().filter($isElementNode)
++}
++
++/**
++ * Install live Markdown on the composer editor.
++ * @param editor - the composer's editor.
++ * @returns the unregister disposer.
++ */
++export function registerMarkdown(editor: LexicalEditor): () => void {
++  return mergeRegister(
++    editor.registerNodeTransform(RootNode, () => {
++      if (editor.isComposing() || !matchMedia(WIDE).matches) return
++      const blocks = $paragraphs()
++      const kinds = lineKinds(blocks.map(b => b.getTextContent()))
++      blocks.forEach((block, k) => {
++        const kind = kinds[k]!
++        const code = kind === 'fence' || kind === 'code'
++        let run: TextNode[] = []
++        let start = true
++        let runStart = true
++        const flush = () => {
++          if (run.length > 0) $restyle(run, runStart ? leadLength(kind, block.getTextContent()) : 0, code)
++          run = []
++        }
++        for (const child of block.getChildren()) {
++          if (isPlain(child)) {
++            if (run.length === 0) runStart = start
++            run.push(child)
++          } else flush()
++          start = false
++        }
++        flush()
++      })
++    }),
++    editor.registerUpdateListener(({ editorState }) => {
++      if (!matchMedia(WIDE).matches) return
++      editorState.read(() => {
++        const blocks = $paragraphs()
++        const kinds: LineKind[] = lineKinds(blocks.map(b => b.getTextContent()))
++        let open = false
++        blocks.forEach((block, k) => {
++          const element = editor.getElementByKey(block.getKey())
++          const kind = kinds[k]!
++          const role = kind === 'fence' ? (open ? 'close' : 'open') : undefined
++          if (kind === 'fence') open = !open
++          if (element === null) return
++          const shaded = kind === 'fence' || kind === 'code'
++          const next = kinds[k + 1]
++          const edge = [role === 'open' && 'top', shaded && (role === 'close' || (next !== 'code' && next !== 'fence')) && 'bottom']
++            .filter(Boolean).join(' ')
++          if (kind === 'p') element.removeAttribute('data-cui-md')
++          else element.setAttribute('data-cui-md', kind)
++          if (edge === '') element.removeAttribute('data-cui-md-edge')
++          else element.setAttribute('data-cui-md-edge', edge)
++        })
++      })
++    }),
++  )
++}
+diff --git a/src/client/input/editor/runtime.ts b/src/client/input/editor/runtime.ts
+index a99edf3..ca28824 100644
+--- a/src/client/input/editor/runtime.ts
++++ b/src/client/input/editor/runtime.ts
+@@ -22,6 +22,7 @@ import { ReferenceChipNode, $createReferenceChipNode } from './chip-node.tsx'
+ import { CommandChipNode, $createCommandChipNode, registerCommandChipSeat } from './command-chip-node.tsx'
+ import { registerCommandChipSelection } from './command-chip-selection.ts'
+ import { registerTextRefDecoration, rescanTextRefs, TextRefNode } from './text-ref.ts'
++import { registerMarkdown } from './markdown.ts'
+ import type { EditorProjection } from './projection.ts'
+ import { $composerLayout, $projectComposer, detectOffsetOfClipboardOffset } from './projection.ts'
+ import { $replaceDetectSpanWithNodes, $replaceDetectSpanWithText } from './span-map.ts'
+@@ -125,6 +126,7 @@ export class DraftEditorRuntime {
+       registerCommandChipSeat(this.editor),
+       registerCommandChipSelection(this.editor),
+       registerTextRefDecoration(this.editor, () => this.deps.lexicon()),
++      registerMarkdown(this.editor),
+       () => {
+         this.lexiconOff?.()
+         this.lexiconOff = undefined
+@@ -271,16 +273,28 @@ export class DraftEditorRuntime {
+     const clean = text.replace(REFERENCE_PLACEHOLDER_RE, '')
+     if (clean === '') return
+     this.applyEdit(() => {
+-      const selection = $getSelection()
+-      if ($isRangeSelection(selection)) {
+-        selection.insertText(clean)
++      // dsh-claude-ui P10: one paragraph per pasted line, so live Markdown can style each line.
++      const insert = () => {
++        // Narrow screens keep dsh's own single insert (row 36).
++        const [first = '', ...rest] = matchMedia('(min-width: 768px)').matches ? clean.split('\n') : [clean]
++        $getSelection()?.insertText(first)
++        for (const line of rest) {
++          const at = $getSelection()
++          if (!$isRangeSelection(at)) return
++          at.insertParagraph()
++          if (line !== '') $getSelection()?.insertText(line)
++        }
++      }
++      if ($isRangeSelection($getSelection())) {
++        insert()
+         return
+       }
+       // No selection yet (never-focused surface): land at the document end,
+       // growing the first paragraph when the tree is empty.
+       const root = $getRoot()
+       if (root.getChildrenSize() === 0) root.append($createParagraphNode())
+-      root.selectEnd().insertText(clean)
++      root.selectEnd()
++      insert()
+     }, PASTE_TAG)
+   }
+ 
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
 index 1783694..41855a1 100644
 --- a/src/client/queue/QueueDock.module.css
@@ -150,10 +504,10 @@ index 9ba7c15..5babf4f 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..71ee84d 100644
+index 59b93ac..11bddaa 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,81 @@
+@@ -284,6 +284,82 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
@@ -166,7 +520,8 @@ index 59b93ac..71ee84d 100644
 +    align-items: center;
 +    min-height: 48px;
 +    padding: 0 12px;
-+    border-bottom: none;
++    /* P8: Claude's hairline under the header. */
++    border-bottom: 1px solid var(--cui-menu-line, var(--dsw-alias-border-l1));
 +  }
 +
 +  .titleRow:has(> .tabs) .titleCluster {
@@ -235,7 +590,7 @@ index 59b93ac..71ee84d 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +866,36 @@
+@@ -791,3 +867,36 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -449,10 +804,10 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..68825e8 100644
+index fc64245..30f8708 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,249 @@
+@@ -461,3 +461,370 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -485,15 +840,16 @@ index fc64245..68825e8 100644
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
++  /* P8: the accent square with white ink, dimmed while there is nothing to send. */
 +  .cuiSkin .primary {
-+    background: var(--dsw-alias-label-primary);
-+    color: var(--dsw-alias-bg-base);
++    background: var(--dsw-alias-brand-primary);
++    color: var(--dsw-alias-label-on-color);
 +  }
 +
 +  .cuiSkin .primary:disabled:not([data-sending]) {
-+    opacity: 1;
-+    background: color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
-+    color: var(--dsw-alias-label-tertiary);
++    opacity: 0.45;
++    background: var(--dsw-alias-brand-primary);
++    color: var(--dsw-alias-label-on-color);
 +  }
 +
 +  .cuiCard {
@@ -574,6 +930,91 @@ index fc64245..68825e8 100644
 +  .cuiCard .primary svg {
 +    width: 14px;
 +    height: 14px;
++  }
++
++  /* P10: two rows once the draft is more than one line: the draft spans the
++     card, + and send/stop sit on a row under it. CSS order keeps the DOM (and
++     focus) as it is. */
++  .cuiCard[data-cui-multiline] > .scroll {
++    flex: 1 0 100%;
++  }
++
++  .cuiCard[data-cui-multiline] > .cuiAdd,
++  .cuiCard[data-cui-multiline] > .cuiActions {
++    order: 1;
++    margin-top: 6px;
++  }
++
++  .cuiCard[data-cui-multiline] > .cuiActions {
++    margin-left: auto;
++  }
++
++  .cuiCard[data-cui-multiline] > .cuiMeta {
++    order: 2;
++  }
++
++  /* P10: live Markdown. markdown.ts styles runs with these properties and
++     marks lines with data-cui-md; neither shows below 768px. */
++  .cuiSkin .input {
++    --cui-md-strong: 600;
++    --cui-md-em: italic;
++    --cui-md-mono: var(--ds-font-family-code);
++    --cui-md-mono-size: 0.93em;
++    --cui-md-code-bg: var(--cui-icode, rgb(127 127 127 / 18%));
++    --cui-md-mark: var(--cui-mark, var(--dsw-alias-label-caption));
++  }
++
++  .cuiSkin .input p[data-cui-md^='h'] {
++    font-weight: 600;
++  }
++
++  .cuiSkin .input p[data-cui-md='h1'] {
++    font-size: 1.43em;
++    line-height: 1.4;
++  }
++
++  .cuiSkin .input p[data-cui-md='h2'] {
++    font-size: 1.21em;
++    line-height: 1.47;
++  }
++
++  .cuiSkin .input p[data-cui-md='h3'] {
++    font-size: 1.07em;
++    line-height: 1.53;
++  }
++
++  .cuiSkin .input p[data-cui-md='quote'] {
++    padding-left: 8px;
++    border-left: 2px solid var(--cui-qline, var(--dsw-alias-border-l1));
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .cuiSkin .input p[data-cui-md='fence'],
++  .cuiSkin .input p[data-cui-md='code'] {
++    margin: 0 -6px;
++    padding: 0 10px;
++    background: var(--cui-fence, rgb(127 127 127 / 14%));
++    font-family: var(--ds-font-family-code);
++    font-size: 0.93em;
++    line-height: 1.54;
++  }
++
++  .cuiSkin .input p[data-cui-md='fence'] {
++    color: var(--cui-md-mark);
++  }
++
++  .cuiSkin .input p[data-cui-md-edge~='top'] {
++    margin-top: 2px;
++    padding-top: 6px;
++    border-top-left-radius: 8px;
++    border-top-right-radius: 8px;
++  }
++
++  .cuiSkin .input p[data-cui-md-edge~='bottom'] {
++    margin-bottom: 2px;
++    padding-bottom: 6px;
++    border-bottom-left-radius: 8px;
++    border-bottom-right-radius: 8px;
 +  }
 +
 +  /* The meta row: 10px of card below the line, then the row itself. */
@@ -678,7 +1119,7 @@ index fc64245..68825e8 100644
 +  }
 +
 +  .cuiSkin .primary:hover:not(:disabled) {
-+    background: var(--dsw-alias-label-primary);
++    background: var(--dsw-alias-brand-primary);
 +    opacity: 0.88;
 +  }
 +}
@@ -691,19 +1132,54 @@ index fc64245..68825e8 100644
 +    display: contents;
 +  }
 +
++  /* P8: the hero chips shrink (labels end in an ellipsis) rather than run
++     under the model chip when the row is short of width. */
 +  .cuiHeroMeta > * {
-+    flex: none;
-+    gap: 10px;
++    flex: 0 1 auto;
++    min-width: 0;
++    gap: 4px;
 +    margin: 0;
 +    padding: 0;
++  }
++
++  /* On home the end holds only the model chip: it keeps its width and the
++     start gives way. */
++  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart {
++    flex: 1 1 0;
++  }
++
++  .cuiMeta:has(.cuiHeroMeta) .cuiMetaEnd {
++    flex: 0 0 auto;
++  }
++
++  /* Wrappers and buttons may shrink; inside a button only text-only spans
++     do (icon and chevron spans keep the chip's own sizing). */
++  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart :not(button, button *, svg, svg *) {
++    min-width: 0;
++    flex-shrink: 1;
++  }
++
++  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart button {
++    min-width: 0;
++    flex-shrink: 1;
++    max-width: 100%;
++    overflow: hidden;
 +  }
 +
 +  .cuiHeroMeta button {
 +    font-weight: 400;
 +  }
++
++  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart button span:not(:has(svg)) {
++    min-width: 0;
++    flex-shrink: 1;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..d5de7bc 100644
+index 9ccf870..efd49e1 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -759,7 +1235,55 @@ index 9ccf870..d5de7bc 100644
    const Portal = useDocumentPortal()
    // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
    // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
-@@ -437,6 +450,101 @@ export const InputBar = memo(function InputBar({
+@@ -154,6 +167,9 @@ export const InputBar = memo(function InputBar({
+   }, [])
+   const cardRef = useRef<HTMLDivElement | null>(null)
+   const scrollRef = useRef<HTMLDivElement | null>(null)
++  // dsh-claude-ui P10: the card keeps one row (+, draft, send) while the draft
++  // fits one line there, and moves + and send under the draft once it does not.
++  const [multiline, setMultiline] = useState(false)
+ 
+   const continuable = subagent?.address.mode === 'continuable'
+   const disabled = removed || inert || !live || blocked !== undefined
+@@ -204,6 +220,37 @@ export const InputBar = memo(function InputBar({
+   // A read-only phase can move focus to the body. Restore the composer's
+   // keyboard position without reopening the mobile keyboard or taking focus
+   // from a control the user selected meanwhile.
++  useLayoutEffect(() => {
++    if (!claude || editor === null) { setMultiline(false); return }
++    const measure = () => {
++      const input = editor.getRootElement()
++      const card = cardRef.current
++      if (input === null || card === null) return
++      const range = document.createRange()
++      range.selectNodeContents(input)
++      const box = range.getBoundingClientRect()
++      const line = parseFloat(getComputedStyle(input).lineHeight) || 24
++      const oneLine = box.height < line * 1.5 && input.querySelectorAll(':scope > p').length <= 1
++      setMultiline((was) => {
++        if (!oneLine) return true
++        if (!was) return false
++        // Two rows now and the draft is one line: go back only when it also fits beside + and send.
++        const side = [card.querySelector(`.${css.cuiAdd}`), card.querySelector(`.${css.cuiActions}`)]
++          .reduce((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
++        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
++        return box.width > input.clientWidth - pad - side - 8
++      })
++    }
++    const watch = new ResizeObserver(measure)
++    if (cardRef.current !== null) watch.observe(cardRef.current)
++    const offRoot = editor.registerRootListener((root, previous) => {
++      if (previous !== null) watch.unobserve(previous)
++      if (root !== null) watch.observe(root)
++      measure()
++    })
++    const off = editor.registerUpdateListener(measure)
++    return () => { watch.disconnect(); offRoot(); off() }
++  }, [claude, editor])
+   const busyPhaseSeen = useRef(false)
+   useEffect(() => {
+     if (machineBusy) {
+@@ -437,6 +484,101 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -861,16 +1385,18 @@ index 9ccf870..d5de7bc 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,7 +569,7 @@ export const InputBar = memo(function InputBar({
+@@ -461,8 +603,9 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
 -        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
 +        className={clsx(css.card, wide && css.cuiSkin, claude && css.cuiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
          data-composer-card
++        data-cui-multiline={claude && multiline ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
-@@ -489,6 +597,7 @@ export const InputBar = memo(function InputBar({
+         onMouseDown={onCardMouseDown}
+@@ -489,6 +632,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -878,7 +1404,7 @@ index 9ccf870..d5de7bc 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -506,105 +615,64 @@ export const InputBar = memo(function InputBar({
+@@ -506,105 +650,64 @@ export const InputBar = memo(function InputBar({
            hint={hint}
            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
          />
@@ -1071,3 +1597,148 @@ index 0000000..3a80309
 +import { createContext } from 'react'
 +
 +export const CuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
+diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
+index f43e80d..bb136ed 100644
+--- a/src/client/user-text/UserText.module.css
++++ b/src/client/user-text/UserText.module.css
+@@ -10,3 +10,34 @@
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ }
++
++/* dsh-claude-ui P10: Markdown in the message bubble; the bubble's pre-wrap
++   would turn the renderer's source newlines into blank lines. */
++.markdown {
++  display: block;
++  white-space: normal;
++}
++
++/* dsh's compact variant is the small grey caption text; a bubble keeps its
++   own size and colour, with headings a step up (canvas P10: ## is 16px at the
++   14px default; em so they follow the Settings text size). */
++.markdown > [data-markdown-variant] {
++  font-size: inherit;
++  line-height: inherit;
++  color: inherit;
++}
++
++.markdown [data-markdown-variant] h1 {
++  font-size: 1.29em;
++  line-height: 1.44;
++}
++
++.markdown [data-markdown-variant] h2 {
++  font-size: 1.14em;
++  line-height: 1.5;
++}
++
++.markdown [data-markdown-variant] h3 {
++  font-size: 1.07em;
++  line-height: 1.47;
++}
+diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
+index 05cc9f0..20cf7cd 100644
+--- a/src/client/user-text/UserText.tsx
++++ b/src/client/user-text/UserText.tsx
+@@ -1,7 +1,9 @@
+ /** User-text presentation delegates evaluation to its data-layer document and renders JSON business nodes. */
+-import { Fragment, useEffect, useMemo } from 'react'
++import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
++import type { ReactNode } from 'react'
++import { createPortal } from 'react-dom'
+ import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+-import { HoverCardGroup, ReferenceChip, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { HoverCardGroup, MarkdownText, ReferenceChip, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { UserTextNodeProps } from '../contract/slots.ts'
+ import type { UserTextNode } from '../contract/user-text.ts'
+ import css from './UserText.module.css'
+@@ -14,10 +16,63 @@ type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'
+  * @param props - original text, confirmed facts, display policy, and framework seats.
+  * @returns ordered inline nodes with raw-text fallbacks for missing registrations.
+  */
++// dsh-claude-ui (spec 0001 P10): message bubbles render their text as Markdown
++// with dsh's own renderer on wide screens. Every business node (file, session,
++// secret mask, ...) becomes a private-use placeholder in the Markdown source and
++// its slot renders into the placeholder's spot through a portal; if any
++// placeholder does not come out as plain text (inside a code block, say), the
++// message falls back to dsh's own run rendering, so a masked secret never shows.
++const WIDE = '(min-width: 768px)'
++const subscribeWide = (listener: () => void) => {
++  const query = window.matchMedia(WIDE)
++  query.addEventListener('change', listener)
++  return () => { query.removeEventListener('change', listener) }
++}
++const isWide = () => window.matchMedia(WIDE).matches
++const PLACEHOLDER = /\uE000(\d+)\uE001/u
++
++function MarkdownUserText({ source, slots, markdownLabels, fallback }: {
++  source: string
++  slots: readonly ReactNode[]
++  markdownLabels: FactoryComponentPropsOf<'conversation.user.text'>['markdownLabels']
++  fallback: ReactNode
++}) {
++  const labels = useMemo(markdownLabels, [markdownLabels])
++  const host = useRef<HTMLDivElement | null>(null)
++  const [targets, setTargets] = useState<readonly HTMLElement[] | 'failed' | undefined>(slots.length === 0 ? [] : undefined)
++  useLayoutEffect(() => {
++    if (slots.length === 0 || host.current === null) return
++    const found: HTMLElement[] = []
++    const walker = document.createTreeWalker(host.current, NodeFilter.SHOW_TEXT)
++    const texts: Text[] = []
++    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) texts.push(node as Text)
++    for (const textNode of texts) {
++      if (textNode.parentElement?.closest('pre, code') != null) continue
++      let rest = textNode
++      for (let match = PLACEHOLDER.exec(rest.data); match !== null; match = PLACEHOLDER.exec(rest.data)) {
++        const spot = rest.splitText(match.index)
++        rest = spot.splitText(match[0].length)
++        const target = document.createElement('span')
++        spot.replaceWith(target)
++        found[Number(match[1])] = target
++      }
++    }
++    setTargets(slots.every((_, k) => found[k] !== undefined) ? found : 'failed')
++    // Once per source: the parent keys this component by it, and a second walk finds nothing.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [])
++  if (targets === 'failed') return fallback
++  return <div ref={host} className={css.markdown}>
++    <MarkdownText text={source} labels={labels} variant="compact" />
++    {targets === undefined ? null : slots.map((slot, k) => createPortal(slot, targets[k]!, String(k)))}
++  </div>
++}
++
+ export function UserText({
+   text, facts, interactive = false, ellipsis = false,
+-  useUserTextRevision, createUserTextEvaluator, reportTransformFailure, renderSlot,
++  useUserTextRevision, createUserTextEvaluator, reportTransformFailure, renderSlot, markdownLabels,
+ }: FactoryComponentPropsOf<'conversation.user.text'>) {
++  const wide = useSyncExternalStore(subscribeWide, isWide)
+   useUserTextRevision(revision => revision)
+   const evaluate = useMemo(createUserTextEvaluator, [createUserTextEvaluator])
+   let nodes: readonly UserTextNode[] | undefined
+@@ -42,6 +97,24 @@ export function UserText({
+       })}
+     </Fragment>
+   })}</>, [nodes, text, interactive, renderSlot])
++  const markdown = useMemo(() => {
++    if (!wide || ellipsis || facts.collapseWhitespace === true || nodes === undefined) return undefined
++    const slots: ReactNode[] = []
++    const source = nodes.map((node) => {
++      const raw = text.slice(node.start, node.end)
++      if (node.id === 'text') return (node.data.display ?? raw).replace(/[\uE000\uE001]/gu, '')
++      const owner = { node, raw, interactive } as UserTextOwner
++      slots.push(renderSlot('conversation.user.text.node', owner, { entryKey: node.id, fallback: <UserTextRun text={raw} /> }))
++      return `\uE000${slots.length - 1}\uE001`
++    }).join('')
++    return { source, slots }
++  }, [wide, ellipsis, facts.collapseWhitespace, nodes, text, interactive, renderSlot])
++  if (markdown !== undefined) {
++    return <HoverCardGroup as="div" className={css.root}>
++      <MarkdownUserText key={markdown.source} source={markdown.source} slots={markdown.slots}
++        markdownLabels={markdownLabels} fallback={content} />
++    </HoverCardGroup>
++  }
+   return <HoverCardGroup as="span" className={ellipsis ? css.ellipsis : css.root}>{content}</HoverCardGroup>
+ }
+ 
