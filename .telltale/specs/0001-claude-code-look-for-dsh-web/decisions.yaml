@@ -1,0 +1,636 @@
+# telltale: the graded decision rows of spec 0001. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 1
+decisions:
+- id: 1
+  grade: LOCKED
+  text: |-
+    Canvas first: every screen phase (P1-P6) opens with a design canvas artifact of that screen, and no code for the screen is written until the owner approves the canvas. Owner feedback on the canvas is folded in before the build starts.
+- id: 2
+  grade: LOCKED
+  text: |-
+    Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime and no installed dsh file is changed; the plugin may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+  paths:
+  - package.json
+  - cordis.patch.yml
+  history:
+  - at: "2026-12-19T13:21:18Z"
+    field: text
+    was: |-
+      Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is forked, patched, or monkey-patched at runtime.
+    why: |-
+      Owner 2026-12-19 approved package copies (row 8) and this amendment; p7#11.
+    from: p7#11
+- id: 3
+  grade: LOCKED
+  text: |-
+    Every CSS rule in the plugin's own bundle is scoped under html[data-claude-ui]: the client apply sets that attribute and appends one <style data-plugin="claude-ui"> inside ctx.effect, and the effect's disposer removes both. A package copy's CSS lives in the copy's CSS modules and loads and unloads with the copy's row; rules there that read the plugin's --cui-* roles carry a stock fallback, for when only the plugin's own row is switched off. Turning the plugin off with its bundle switch restores stock dsh without a page reload.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-19T13:22:02Z"
+    field: text
+    was: |-
+      Every CSS rule the plugin installs is scoped under html[data-claude-ui]. The client apply sets that attribute and appends one <style data-plugin="claude-ui"> inside ctx.effect, and the effect's disposer removes both, so disabling the plugin restores stock dsh without a page reload.
+    why: |-
+      Owner 2026-12-19 approved package copies (row 8) and this amendment; p7#12.
+    from: p7#12
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx bundled to CJS with react, react/jsx-runtime and @deepseek-ai/*/client external (any other @deepseek-ai import is bundled or listed in dsh.client.external), then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step; npm test fails when it is stale.
+  paths:
+  - build.mjs
+  - lib/client.js
+  history:
+  - at: "2026-12-19T01:32:44Z"
+    field: text
+    was: |-
+      The browser bundle is built by build.mjs with esbuild (devDependency only): JSX + CSS text from src/client/index.jsx bundled to CJS with react, react/jsx-runtime and @deepseek-ai/* /client modules external, then wrapped as window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => {...; return module.exports}}). lib/client.js is committed so the package installs without a build step.
+    why: |-
+      P1 review: only /client faces are in the shared baseline; other @deepseek-ai imports would fail at runtime require.
+    from: p1#18
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-19T01:32:50Z"
+    field: text
+    was: |-
+      Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, placeholder #8b8b8b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316. Light palette is set in P1's canvas.
+    why: |-
+      P1: the placeholder paints label-caption, not label-tertiary; light set came from the approved P1 canvas.
+    from: p1#13
+- id: 6
+  grade: LOCKED
+  text: |-
+    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives or are drawn fresh. Reason: trademark and font licensing.
+  history:
+  - at: "2026-12-19T01:32:23Z"
+    field: text
+    was: |-
+      No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the UI. The sidebar brand slot shows dsh's own name; icons come from ui-primitives or are drawn fresh. Reason: trademark and font licensing, since the package may be published.
+    why: |-
+      Owner chose option A on 2026-12-19: the package is private and personal; repo and package get renamed later, once all phases are built.
+    from: p1#12
+- id: 7
+  grade: ASSUMED
+  text: |-
+    dsh-claude-ui is declared incompatible with dsh-dream-skin: the README says to install one or the other in a profile, not both; no detection or out-specifying CSS.
+  history:
+  - at: "2026-12-19T01:32:51Z"
+    field: text
+    was: |-
+      Coexistence with dsh-dream-skin (installed in the owner's web profile), which rebinds the same --dsw-* tokens.
+    why: P1 decided option A.
+    from: p1#6
+  - at: "2026-12-19T01:32:54Z"
+    field: grade
+    was: OPEN
+    why: P1 settled it as option A.
+  - at: "2026-12-19T01:32:54Z"
+    field: options
+    was:
+    - |-
+      A: declare incompatible; README says disable dream-skin; costs nothing, owner toggles skins by hand
+    - |-
+      B: detect html[data-dsh-material] and out-specify it; costs a second selector set that tracks dream-skin's releases
+    why: P1 settled it as option A.
+  - at: "2026-12-19T01:32:54Z"
+    field: lean
+    was: A
+    why: P1 settled it as option A.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Mixed restyle via package copies (owner, 2026-12-19): colour and spacing come from --dsw-* tokens and CSS on data-*/aria-* attributes under data-slot anchors, never hashed CSS-module class names. Where dsh's layout fights the canvas, the plugin ships its own copy of the dsh client package that renders it, built from the installed dsh's shipped MIT source with the plugin's patches/<package>.patch applied, and loaded by the plugin's bundle patch, which disables the stock row by id and inserts a row naming the copy; the copy keeps the stock package name and LICENSE, so the dependents' inject edges resolve to it. A copy changes markup, styles and copy text only and keeps every stock slot, service, store and event contract. A Slot registration that shadows a shipped cell is listed in its phase log.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-19T01:32:44Z"
+    field: text
+    was: |-
+      Restyle order: rebind --dsw-* alias tokens first; structural CSS second, selecting only by data-slot, data-slot-item, data-plugin and other data-* attributes dsh renders, never by hashed CSS-module class names; Slot registrations last, and only where tokens and CSS cannot reach the target layout. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: |-
+      P1: dsh aliases resolve to a blue-tinted static ramp; rebinding the ramp reaches every alias.
+    from: p1#2
+  - at: "2026-12-19T01:53:43Z"
+    field: text
+    was: |-
+      Restyle order: rebind --dsw-* tokens first (the --dsw-static-neutral-bluish-* ramp to untinted greys of the same lightness, then the role tokens); structural CSS second, selecting only by data-slot, data-slot-item, data-plugin, aria-* and other data-* attributes dsh renders, never by hashed CSS-module class names; Slot registrations last, and only where tokens and CSS cannot reach the target layout. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: "P2: session-row parts carry only hashed classes."
+    from: p2#5
+  - at: "2026-12-19T01:53:43Z"
+    field: text
+    was: |-
+      Restyle order: rebind --dsw-* tokens first (the --dsw-static-neutral-bluish-* ramp to untinted greys of the same lightness, then the role tokens); structural CSS second, selecting by data-slot, data-slot-item, data-plugin, data-row-key, aria-* and other data-* attributes dsh renders, never by hashed CSS-module class names; inside [data-row-key^='session:'] rows the stock parts are addressed by child position (1 dot cell, 2 title, 3 time strip, 4 actions strip) and by data-state and data-slot inside them; Slot registrations last, and only where tokens and CSS cannot reach the target layout. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: |-
+      P2 review: workspace rows, panel list, header and footer have the same shape.
+    from: p2#13
+  - at: "2026-12-19T03:02:23Z"
+    field: text
+    was: |-
+      Restyle order: rebind --dsw-* tokens first (the --dsw-static-neutral-bluish-* ramp to untinted greys of the same lightness, then the role tokens); structural CSS second, selecting by data-slot, data-slot-item, data-plugin, data-row-key, aria-* and other data-* attributes dsh renders, never by hashed CSS-module class names; under [data-slot="sidebar"] (and later screens' data-slot roots) stock parts that carry only hashed classes are addressed by child position (:nth-child, :first-child), element type and :has() on data-slot or data-* anchors, e.g. session-row children 1 dot cell, 2 title, 3 time strip, 4 actions strip; Slot registrations last, and only where tokens and CSS cannot reach the target layout. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: |-
+      Owner chose the mixed approach (p3#10); a copy only works where the slot's inputs are public (p3#12).
+    from: p3#12
+  - at: "2026-12-19T12:54:50Z"
+    field: text
+    was: |-
+      Mixed restyle (owner, 2026-12-19): tokens first; a region is replaced by the plugin's own copy of dsh's occupant (MIT source of the installed dsh version, file header naming source path and version, notice in THIRD_PARTY_NOTICES.md) only when every input its stock registration uses is a framework standard prop or a public service; the session header and composer bar take private store and inject inputs, so they, the sidebar session list, menus, dialogs and the transcript flow are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors, never hashed CSS-module class names. A Slot registration that shadows a shipped cell is listed in its phase log.
+    why: |-
+      Owner 2026-12-19 approved package copies after a spike showed dsh swaps a whole client package by row (disable stock row, insert a row naming the copy; the copy keeps the package name).
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Development and acceptance run in a dedicated profile named claude-ui (created with --from-default-profile web), served on http://127.0.0.1:3181 with --no-open. The owner's web profile is not modified by any phase; installing there is the owner's act.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Fonts are set through --dsh-font-family-text-default and --dsh-font-family-code-default on html[data-claude-ui], so a font the user picks in Settings still wins. Text stack: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif. Code stack: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei', with no bare monospace tail. Size stays on dsh's --dsh-content-font-size (default 14px), which the plugin does not set.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-19T01:32:44Z"
+    field: text
+    was: |-
+      Fonts: text stack ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif at 14px; code stack ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace. Set through --dsh-font-family-text and --dsh-font-family-code, so the user's own font settings still win.
+    why: |-
+      P1: --dsh-font-family-text/-code are the user's Settings fonts; the built-in stacks are the -default tokens.
+    from: p1#4
+  - at: "2026-12-19T01:32:44Z"
+    field: text
+    was: |-
+      Fonts are set through --dsh-font-family-text-default and --dsh-font-family-code-default on html[data-claude-ui], so a font the user picks in Settings still wins. Text stack: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif. Code stack: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace. Size stays on dsh's --dsh-content-font-size (default 14px), which the plugin does not set.
+    why: |-
+      P1 review: stock omits a bare monospace tail on purpose (Windows CJK falls back to SimSun) and keeps CJK fallbacks.
+    from: p1#17
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Tool calls keep dsh's own step-process grouping and its localized labels (e.g. 'Edited files and ran commands'); the plugin restyles each group title as a grey line with the chevron after the words and adds no grouping code and no 'Ran N commands' counts, because the group title lives inside the stock transcript flow.
+  history:
+  - at: "2026-12-19T03:02:23Z"
+    field: grade
+    was: OPEN
+    why: "P3: settled for dsh's own step groups (p3#2, p3#11)."
+  - at: "2026-12-19T03:02:23Z"
+    field: options
+    was:
+    - |-
+      A: register a conversation.chat.node cell keyed tool-call that renders the group summary and expands to the stock ToolCallTree; costs owning a keyed cell
+    - |-
+      B: CSS-only, hide all but the first row of a run and add a counter with ::before; costs fragile sibling selectors and no real count
+    why: "P3: settled for dsh's own step groups (p3#2, p3#11)."
+  - at: "2026-12-19T03:02:23Z"
+    field: lean
+    was: A
+    why: "P3: settled for dsh's own step groups (p3#2, p3#11)."
+  - at: "2026-12-19T03:02:23Z"
+    field: text
+    was: |-
+      How consecutive tool calls collapse into one 'Ran N commands >' line (P3).
+    why: "P3: the group title has no slot; dsh's groups and words stay."
+    from: p3#11
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Claude Code features with no dsh counterpart (Remote Control, Create PR, Outputs count, usage meter data) are not invented. Their positions show the nearest existing dsh feature or stay empty; the canvas marks which.
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The token layer also sets --dsw-specific-sidebar-fill, --dsw-specific-bubble, --dsw-specific-input-major, --dsw-specific-sidebar-nav-item-active and --dsw-specific-sidebar-nav-item-active-accent, the tokens behind the canvas's sidebar, bubble, composer and active-nav roles.
+  paths:
+  - src/client/styles.css
+  from: p1#16
+- id: 14
+  grade: ASSUMED
+  text: |-
+    In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-label-primary with --dsw-alias-bg-base ink (dimmed 14 % fill and tertiary ink when disabled, 0.88 opacity on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+  paths:
+  - src/client/styles.css
+  from: p1#5
+  history:
+  - at: "2026-12-19T13:54:42Z"
+    field: text
+    was: |-
+      In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains; P4 restyles the send/stop button to #e8e8e8 fill with dark ink (light theme #1f1f1f with white ink) by structural CSS.
+    why: |-
+      P4: the send/stop button is drawn by the ui-conversation copy's CSS on wide screens, docked and hero alike; narrow screens keep the accent.
+    from: p4#9
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value.
+  paths:
+  - src/client/styles.css
+  from: p1#8
+- id: 16
+  grade: ASSUMED
+  text: |-
+    On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
+  paths:
+  - src/client/styles.css
+  from: p1#14
+  history:
+  - at: "2026-12-19T13:54:42Z"
+    field: text
+    was: |-
+      The context meter's #f7b316 (light #e0a100) is set in P4 by structural CSS on the composer's meter; the P1 token layer leaves the ring on --dsw-alias-label-tertiary.
+    why: |-
+      P4: the composer lives in the ui-conversation copy (P7), so the meter is drawn there as a bar; plugin structural CSS would need hashed classes (row 8).
+    from: p4#2
+  - at: "2026-12-19T15:22:24Z"
+    field: text
+    was: |-
+      On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens and the hero keep the ring.
+    why: Stock hero hides its dock, so there was no ring to keep (p6#13).
+    from: p6#13
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey.
+  paths:
+  - src/client/styles.css
+  from: p1#15
+  history:
+  - at: "2026-12-19T14:31:20Z"
+    field: text
+    was: |-
+      Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours.
+    why: P5 canvas, approved 2026-12-19, draws done in grey (p5#11).
+- id: 18
+  grade: ASSUMED
+  text: |-
+    DeepSeek-blue aliases: link, state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
+  paths:
+  - src/client/styles.css
+  from: p1#19
+  history:
+  - at: "2026-12-19T03:02:23Z"
+    field: text
+    was: |-
+      DeepSeek-blue aliases outside the P1 canvas (link, state-business-primary, toast-action, label-deep-diving, label-deep-diving-shimmer, chart-messages, trajectory-accent, bg-document-selection) stay stock until the phase whose screen shows them gives them a value: P3 for transcript links, P6 for toasts, focus rings and overlays.
+    why: "P3 scoped the conversation's blue aliases."
+    from: p3#16
+  - at: "2026-12-19T15:22:24Z"
+    field: text
+    was: |-
+      DeepSeek-blue aliases outside the P1 canvas (link, state-business-primary, toast-action, label-deep-diving, label-deep-diving-shimmer, chart-messages, trajectory-accent, bg-document-selection) stay stock until the phase whose screen shows them gives them a value, scoped to that screen. P3, on [data-conversation-content] only: link and state-business-primary take the accent (--dsw-alias-brand-primary), label-deep-diving takes label-secondary and -shimmer label-primary. P6 for toasts, focus rings and overlays.
+    why: P6 gives the blue its values app-wide (p6#3, review fix p6#16).
+    from: p6#3
+- id: 19
+  grade: ASSUMED
+  text: |-
+    dsh-claude-ui registers sidebar.brand.mark and sidebar.brand.name with priority -1, shadowing client-ui-brand-official's DeepSeek mark and wordmark; the name renders the text 'dsh', the mark a 16px outline glyph drawn fresh.
+  paths:
+  - "src/client/**"
+  from: p2#2
+- id: 20
+  grade: ASSUMED
+  text: |-
+    The Search nav row is a sidebar.session.action hoc layer (id claude-ui-search) that renders the stock New session row, then a Search row whose click calls .click() on [data-sidebar-workspace-header] button[aria-expanded]; the header magnifier stays in the DOM, hidden at rest and shown on hover, focus-within, or while its search is open.
+  paths:
+  - "src/client/**"
+  from: p2#3
+- id: 21
+  grade: ASSUMED
+  text: |-
+    The session status line is English only: 'Running', 'Waiting for approval', 'Plan awaiting review', 'Waiting for answer', 'Run failed · <time> ago', 'Unread · <time> ago', else '<time> ago' or 'now'; time units min, h, d, mo, y as dsh's own rows use them; subagent counts are not shown.
+  paths:
+  - "src/client/**"
+  from: p2#4
+- id: 22
+  grade: ASSUMED
+  text: |-
+    The sidebar footer shows the stock account button restyled (round avatar, 'Signed in to DeepSeek'); no separate settings gear is added, and Settings stays in the account menu and on its shortcut.
+  paths:
+  - "src/client/**"
+  from: p2#9
+- id: 23
+  grade: ASSUMED
+  text: |-
+    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, the P4 meter, the session panel's attention glyph); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+  paths:
+  - "src/client/**"
+  from: p2#14
+  history:
+  - at: "2026-12-19T03:02:23Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, later the P4 meter); --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    why: P3 reuses the roles in the header and turn outline.
+    from: p3#15
+  - at: "2026-12-19T14:31:24Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, later the P4 meter); --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    why: "P5 adds the session panel's readers (p5#12)."
+    from: p5#12
+- id: 24
+  grade: ASSUMED
+  text: |-
+    The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1); on hover-capable devices the whole time strip, including other plugins' trailing icons and the pin marker, stays visible on line 2 while the actions take line 1.
+  paths:
+  - "src/client/**"
+  from: p2#15
+- id: 25
+  grade: ASSUMED
+  text: |-
+    Every P2 structural rule sits inside @media (min-width: 768px); the rule that swaps the status dot for the row actions also requires @media (hover: hover).
+  paths:
+  - "src/client/**"
+  from: p2#16
+- id: 26
+  grade: ASSUMED
+  text: |-
+    A running row's line 2 reads 'Running · <time> ago' (time omitted when unknown); pending rows read their waiting label alone, as the canvas shows.
+  paths:
+  - "src/client/**"
+  from: p2#19
+- id: 27
+  grade: ASSUMED
+  text: |-
+    Transcript text size follows dsh Settings (default 14/24); the plugin does not override --dsh-content-font-size, and the owner can pick 15 px there to match the canvas.
+  paths:
+  - src/client/styles.css
+  from: p3#4
+- id: 28
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the header's views strip sits in the title row between the mode and the utilities, takes the row's free width and right-aligns its views; dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
+  paths:
+  - src/client/styles.css
+  from: p3#5
+  history:
+  - at: "2026-12-19T13:22:12Z"
+    field: text
+    was: |-
+      In the one-row header the tab row is min-width 288px (room for two tabs by dsh's 48 + 120 per tab rule) with its tabs right-aligned; a third or later view stays in the views ··· menu.
+    why: "P7: the copy puts the views strip inside the title row."
+    from: p7#3
+- id: 29
+  grade: ASSUMED
+  text: |-
+    User bubble padding, the code-block language label and the turn-tail actions stay stock; the bubble keeps dsh's content-width-based max width rather than the canvas's 72 %.
+  paths:
+  - src/client/styles.css
+  from: p3#13
+- id: 30
+  grade: ASSUMED
+  text: |-
+    Code blocks and command output fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius.
+  paths:
+  - src/client/styles.css
+  from: p3#14
+- id: 31
+  grade: ASSUMED
+  text: |-
+    The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
+  paths:
+  - src/client/styles.css
+  from: p3#17
+- id: 32
+  grade: ASSUMED
+  text: |-
+    cordis.patch.yml swaps a package copy with two rows: the stock row by id with a disabled: !!js guard (row from p7#13), and an insert row '<stock row id>-copy' named './forks/<package>/lib/index.js', which dsh resolves from the plugin's own folder (a package-subpath name loads nothing); dsh reads the file only at startup, so it must be restarted after cordis.patch.yml changes.
+  paths:
+  - cordis.patch.yml
+  from: p7#2
+- id: 33
+  grade: ASSUMED
+  text: |-
+    forks/ and .forks/ are not committed; npm run build makes them from the installed dsh (found by npm root -g, or DSH_ROOT), and must be rerun after every dsh update; npm test (build.mjs --check) fails while lib/client.js, a copy, a patch or a work tree is stale or built for another dsh version.
+  paths:
+  - ".gitignore"
+  - build.mjs
+  from: p7#5
+- id: 34
+  grade: ASSUMED
+  text: |-
+    Third-party code an upstream bundle inlined is restored from that package's shipped lib/client.js.map sourcesContent into .forks/.vendor/<package>/node_modules at build; imports the upstream build tree-shook away are listed per copy in build.mjs FORKS stubs and get an empty CommonJS module; the copy bundles with esbuild (cjs, local-css) keeping only the shell's shared modules external: react, react-dom, react/jsx-runtime, zod, @deepseek-ai/cordis, @deepseek-ai/dsh-client-store, @deepseek-ai/dsh-client-ui-slots/client, @deepseek-ai/dsh-client-ui-primitives/client.
+  paths:
+  - build.mjs
+  from: p7#6
+- id: 35
+  grade: ASSUMED
+  text: |-
+    Each built copy has forks/<package>/node_modules linked to the installed dsh's node_modules, so its host half resolves dsh packages to the same modules dsh loads.
+  paths:
+  - build.mjs
+  from: p7#7
+- id: 36
+  grade: ASSUMED
+  text: |-
+    A copy that changes markup renders dsh's stock markup below 768 px, switching on useMediaQuery('(min-width: 768px)'); its CSS changes sit inside @media (min-width: 768px).
+  paths:
+  - "patches/**"
+  from: p7#8
+- id: 37
+  grade: ASSUMED
+  text: |-
+    The build writes forks/<package>/upstream.json ({manifest: <stock package.json path>, version}); in cordis.patch.yml the stock row is disabled and the copy row enabled only while <profile>/node_modules/dsh-claude-ui/forks/<package>/upstream.json exists and its version equals the version in that manifest; otherwise the stock package runs (checked live with a faked version: stock header, plugin still on). A copy that depends on another copy is guarded on both: the ui-session-panel copy runs only while the dsh-client-ui-session-panel and dsh-client-ui-conversation copies both match.
+  paths:
+  - cordis.patch.yml
+  - build.mjs
+  from: p7#13
+  history:
+  - at: "2026-12-19T14:31:15Z"
+    field: text
+    was: |-
+      The build writes forks/<package>/upstream.json ({manifest: <stock package.json path>, version}); in cordis.patch.yml the stock row is disabled and the copy row enabled only while <profile>/node_modules/dsh-claude-ui/forks/<package>/upstream.json exists and its version equals the version in that manifest; otherwise the stock package runs (checked live with a faked version: stock header, plugin still on).
+    why: |-
+      P5: the session panel copy depends on the conversation copy's inset (p5#9).
+    from: p5#9
+- id: 38
+  grade: ASSUMED
+  text: |-
+    A copy's work tree .forks/<package> is a git repo whose one commit is the installed dsh's package; the build remakes it when dsh's version changed (old tree kept as .forks/<package>@<old version>) or when patches/<package>.patch changed since the last build (stops if the tree has unsaved edits too); it applies the patch with git apply --reject and stops while any .rej file remains, leaving the patch untouched; otherwise it rewrites the patch from the tree's diff.
+  paths:
+  - build.mjs
+  from: p7#14
+- id: 39
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with no bottom rule: title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+  paths:
+  - "patches/**"
+  from: p7#15
+- id: 40
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the copy sets --dsh-composer-card-max-width to --dsh-chat-content-width on the conversation body (not the embedded body), so the composer card, its meta row and the dock cards share the transcript column's width.
+  from: p4#3
+- id: 41
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) with 14px radius, 28px buttons and a primary-ink send square (dimmed fill when disabled); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink.
+  from: p4#5
+- id: 42
+  grade: ASSUMED
+  text: |-
+    When the meta row is tight the composer.dock stats shrink first (min-width 0, overflow hidden); each ui-chat pill keeps its own ellipsis.
+  from: p4#6
+- id: 43
+  grade: ASSUMED
+  text: |-
+    On the wide docked composer the meta row is a size container and the model seat collapses to its icon (--dsh-composer-model-text-display none) when the row is 560px or narrower; the permission chip's own 460px container rule now reads the meta row.
+  from: p4#11
+- id: 44
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the to-do panel and the queue dock are hairline cards (--dsw-alias-border-l1) with a 12px radius on the page fill (--dsw-alias-bg-base), no elevation or backdrop blur; the queue sits 8px above the composer instead of joining it.
+  from: p4#12
+- id: 45
+  grade: ASSUMED
+  text: |-
+    Embedded conversation bodies follow the viewport like the main one: on viewports 768 px and wider their docked composer uses the one-line layout; only the card width rule (p4#3) is skipped for them, so their composer keeps the embedded width.
+  from: p4#13
+- id: 46
+  grade: ASSUMED
+  text: |-
+    The wide docked composer has no mic or branch of its own; the conversation.input.activity seat (experimental voice input) sits before stop/send on the line and, while active, takes the line's free width with the + and the meta row's chips hidden, as stock hides its tools.
+  from: p4#14
+- id: 47
+  grade: ASSUMED
+  text: |-
+    On wide screens the composer card shows a 1px ring of --dsw-alias-label-primary at 18 % while its draft has focus (no ring when a meta-row chip has focus); other focus rings stay with P6 (row 18).
+  from: p4#15
+- id: 48
+  grade: ASSUMED
+  text: |-
+    The meta row's workspace name is the title of the workspace whose sessionIds include the session (workspaceDisplayTitle for the default workspace); while no workspace owns it, nothing shows.
+  from: p4#16
+- id: 49
+  grade: ASSUMED
+  text: |-
+    The wide docked composer's meta row is the last child of [data-composer-card]: the card element is transparent and a ::before paints the card fill and focus ring behind the line only (inset bottom = the 36px meta row), so every seat keeps the stock card ancestry.
+  from: p4#19
+- id: 50
+  grade: ASSUMED
+  text: |-
+    On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter; the copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+  from: p4#10
+  history:
+  - at: "2026-12-19T15:22:24Z"
+    field: text
+    was: |-
+      Until P6 the home hero composer takes the P4 card skin (radius, + and send look) on wide screens and keeps dsh's stock hero layout (text above, chips and send in a row inside the card). Supersedes p4#4.
+    why: P6 builds the hero layout (p6#7).
+    from: p6#7
+- id: 51
+  grade: ASSUMED
+  text: |-
+    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p5#2
+  history:
+  - at: "2026-12-19T15:22:25Z"
+    field: text
+    was: |-
+      On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
+    why: P5 review moved the expression to the resolved property (p6#14).
+    from: p6#14
+- id: 52
+  grade: ASSUMED
+  text: |-
+    On wide screens the docked session panel is a full-height 300px column under the header: top 0, right 0, height var(--dsh-conversation-viewport-height), padding 4px 18px 18px 16px, 1px --dsw-alias-border-l1 left rule, --dsw-alias-bg-base fill, no radius, no shadow; the overlay (narrow chat) stays a card with 12px radius, sidebar fill and a 1px border-l1 ring.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  from: p5#3
+- id: 53
+  grade: ASSUMED
+  text: |-
+    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  from: p5#4
+- id: 54
+  grade: ASSUMED
+  text: |-
+    On wide screens the docked session panel's entrance and exit are a 160ms opacity fade with no slide; the overlay keeps dsh's slide.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  from: p5#10
+- id: 55
+  grade: ASSUMED
+  text: |-
+    The session panel shows dsh's own sections only (Environment, Subagents, Background jobs and those other plugins add); no Outputs or Changes section, since dsh has no per-session changed-files data.
+  from: p5#13
+- id: 56
+  grade: ASSUMED
+  text: |-
+    The session panel fold row, overlay padding and the transcript scrollbar position stay as dsh draws them.
+  from: p5#14
+- id: 57
+  grade: ASSUMED
+  text: |-
+    Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff.
+  paths:
+  - src/client/styles.css
+  from: p6#4
+- id: 58
+  grade: ASSUMED
+  text: |-
+    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow, rows of 8px radius at dsh's own row heights; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+  paths:
+  - src/client/styles.css
+  from: p6#5
+- id: 59
+  grade: ASSUMED
+  text: |-
+    Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
+  paths:
+  - src/client/styles.css
+  from: p6#6
+- id: 60
+  grade: ASSUMED
+  text: "The model chip's version tag keeps the model plugin's own styling."
+  from: p6#8
+- id: 61
+  grade: ASSUMED
+  text: The plugin off/on check runs at least 30s after the last npm run build.
+  from: p6#11
+- id: 62
+  grade: ASSUMED
+  text: |-
+    Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; never by hashed classes.
+  paths:
+  - src/client/styles.css
+  from: p6#12
+declined:
+- from: p2#7
+  at: "2026-12-19T02:33:31Z"
+  why: |-
+    Owner 2026-12-19: mis-cited row 1; keep no gear (Settings stays in the account menu), recorded as row 22 from p2#9.
+- from: p2#17
+  at: "2026-12-19T02:33:32Z"
+  why: |-
+    Owner 2026-12-19: mis-cited row 1; running time on line 2 is recorded as row 26 from p2#19 and built.
+- from: p3#2
+  at: "2026-12-19T03:02:23Z"
+  why: Superseded by p3#11, folded into row 11.
+- from: p3#10
+  at: "2026-12-19T03:02:23Z"
+  why: Superseded by p3#12, folded into row 8.
+- from: p3#3
+  at: "2026-12-19T03:02:23Z"
+  why: Superseded by p3#17 (width cap and drag note).
+- from: p7#4
+  at: "2026-12-19T13:22:12Z"
+  why: |-
+    Superseded by p7#14 after review found the patch could be reverted or deleted.
+- from: p4#4
+  at: "2026-12-19T13:54:43Z"
+  why: |-
+    Superseded by p4#10: the approved canvas gives the hero the same card skin; the hero keeps its stock layout until P6.
+- from: p5#5
+  at: "2026-12-19T14:31:29Z"
+  why: |-
+    Superseded by p5#15: P3's business-blue mapping already makes the panel's drop line and links the accent; the P5 rule was removed and row 18 holds as written.

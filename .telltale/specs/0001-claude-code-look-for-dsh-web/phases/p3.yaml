@@ -1,0 +1,232 @@
+# telltale: the log of phase 3 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-19T02:43:19Z"
+  plan: |-
+    P3 conversation, CSS only, all rules in a new P3 section of src/client/styles.css inside @media (min-width: 768px) (row 25 extended), scoped under html[data-claude-ui] (row 3), hooks by data-*/aria-* plus child position and element type under data-slot anchors (row 8). Files: src/client/styles.css (P3 section); test/client.test.mjs only if the scope check needs it; README untouched; no index.jsx change expected. Parts, as the approved P3 canvas: (1) header one 48 px row: [data-slot=conversation.header] > header grid, display: contents on the title row, title cluster and utilities so title, More actions (contextMenu.button factory), mode label, a 1fr gap, the tablist parent of [data-conversation-tabs], utilities and [data-conversation-header-corner] share row 1; tabs become a segmented control (aria-selected tab on --cui-hover); no bottom border; only when the header holds [data-conversation-tabs]. (2) column: --dsh-chat-user-width: 760px on [data-conversation-content][data-conversation-variant=main]; the user's own width preference is written inline there and still wins. (3) turn line [data-turn-process]: grey 14/20, chevron after the words pointing right, down when aria-expanded, no rule. (4) step groups button[data-process-activity]: leading span display: contents so the icon stays before the label and the chevron moves after it; running groups ([data-shimmer] inside) get an orange 4-dot spinner instead of the icon. (5) tool rows [data-tool] [data-disclosure-row]: grey, summary in mono. (6) bash output and code fences ([data-slot=conversation.chat.markdown.fence] > div, [data-code-block-banner]): --cui code fill, hairline, 10 px radius, label in mono. (7) user bubble [data-message-bubble]: 14 px radius, 10/16 padding, 72 % max width. (8) turn trigger [data-turn-trigger]: no card, grey line. (9) turn tail [data-turn-tail]: smaller grey actions. (10) changed-files card [data-changed-files]: hairline card, 12 px radius, rows separated by hairlines. (11) turn navigator nav button[data-index]: greyer dashes. (12) assistant text 15/24. Decisions the spec does not settle: (a) row 11 is OPEN with lean A (own a keyed tool-call cell); the approved canvas keeps dsh's own groups and words instead: decide row 11 for stock groups, log options; (b) the 760 px width default vs the user's width preference: decided above, unlisted row; (c) the changed-files card cannot be checked live (profile claude-ui has no turn that edited files): style from dsh source, say so in the visual note; (d) row 18: transcript link colour gets the accent in P3. One new colour role: --cui-code (#1f1f1f dark / #f7f7f7 light) for code and output fills, added to row 23's set.
+- n: 2
+  decision: 11
+  grade: OPEN
+  class: discovery
+  at: "2026-12-19T02:43:30Z"
+  attempt: 1
+  claim: |-
+    dsh 0.3.0-rc.2 already folds consecutive tool calls into step-process groups with done labels ('Ran commands', 'Edited files and ran commands', 'Called tools'), and the owner-approved P3 canvas keeps those groups and words, so neither option A nor B is needed
+  evidence: |-
+    `grep -n "done.commands\|done.edit" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/src/client/locale.ts` 270: 'message.stepProcess.done.edit': 'Edited files', 271: 'message.stepProcess.done.commands': 'Ran commands'
+  action: decided
+  proposal: |-
+    ASSUMED: Tool calls keep dsh's own step-process grouping and its localized labels (e.g. 'Edited files and ran commands'); the plugin restyles each group title as a grey line with the chevron after the words and adds no grouping code and no 'Ran N commands' counts.
+  options:
+  - |-
+    A: own a keyed conversation.chat.node tool-call cell with counts: real counts, owns the cell and its expand behaviour
+  - "B: CSS-only counter via sibling selectors: fragile, no real count"
+  - "C: keep dsh groups and words, restyle only: no counts, nothing owned"
+  lean: "C: keep dsh groups and words, restyle only"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T02:43:30Z"
+  attempt: 1
+  claim: |-
+    the transcript width comes from dsh's --dsh-chat-user-width (the user's drag preference, written inline on the conversation body) or else clamp(680px, 64% of the column, 880px); §5 asks for a 760 px column
+  evidence: |-
+    `grep -n "dsh-chat-user-width" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css` 551: --dsh-chat-user-width,
+  action: decided
+  proposal: |-
+    ASSUMED: The plugin sets --dsh-chat-user-width: 760px on [data-conversation-content][data-conversation-variant="main"]; a width the user drags in dsh is written inline on that element and still wins.
+  options:
+  - "force 760 px over the user's drag: ignores a dsh feature"
+  - "760 px as default, user drag wins"
+  lean: "760 px as default, user drag wins"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T02:46:10Z"
+  attempt: 1
+  claim: |-
+    transcript text size is dsh's Settings text-size preference, written inline on body as --dsh-content-font-size (14 px default) on every theme apply; the P3 canvas draws 15/24
+  evidence: |-
+    `sed -n 89,91p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts` for (const [role, name] of Object.entries(FONT_SIZE_VARIABLES)) { body.style.setProperty(name, `${snapshot.fontSizes[role as FontRole]}px`)
+  action: decided
+  proposal: |-
+    ASSUMED: Transcript text size follows dsh Settings (default 14/24); the plugin does not override --dsh-content-font-size, and the owner can pick 15 px there to match the canvas.
+  options:
+  - "override with !important to 15 px: the Settings text size stops working"
+  - "leave the Settings value: 14 px by default"
+  lean: "leave the Settings value: 14 px by default"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T02:47:50Z"
+  attempt: 1
+  claim: |-
+    dsh shows floor((tab row width - 48) / 120) view tabs and folds the rest into the views ··· menu, so a content-width tab row in the one-row header shows only Chat
+  evidence: |-
+    `grep -n "setVisibleViewLimit(Math.max" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/ConversationSession.tsx` 136: for (const size of entry.borderBoxSize) setVisibleViewLimit(Math.max(1, Math.floor((Math.round(size.inlineSize) - 48) / 120)))
+  action: decided
+  proposal: |-
+    ASSUMED: In the one-row header the tab row is min-width 288px (room for two tabs by dsh's 48 + 120 per tab rule) with its tabs right-aligned; a third or later view stays in the views ··· menu.
+  options:
+  - "min-width 408px for three tabs: less room for the title"
+  - "288px, two tabs: Chat and Trajectory, the rest in ···"
+  lean: "288px, two tabs: Chat and Trajectory, the rest in ···"
+- n: 6
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:50:39Z"
+  attempt: 1
+  claim: |-
+    every P3 selector starts with html[data-claude-ui]; the P3 rules sit in their own @media (min-width: 768px) block plus a token block, and dispose still removes the style and attribute
+  evidence: "`npm test` ✔ bundle registers, scopes, and cleans up; pass 3, fail 0"
+  action: decided
+- n: 7
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:50:39Z"
+  attempt: 1
+  claim: |-
+    P3 adds no text, glyph or font: only CSS on dsh's own header, transcript and card markup; the orange running spinner is four CSS dots, not a brand mark
+  evidence: src/client/styles.css:345-560
+  action: decided
+- n: 8
+  at: "2026-12-19T02:50:39Z"
+  note: |-
+    Plan change: code and output fills use dsh's own tokens --dsw-alias-markdown-code-block and -banner (#1f1f1f dark / #f7f7f7 light) instead of the --cui-code role the plan named, so row 23's set gains nothing (row 8: tokens first). Row 18: --dsw-alias-link takes the accent (#d17b5f dark, #c4633f light) for transcript links; it is a global alias, so links on other screens also turn accent now rather than in P6.
+- n: 9
+  at: "2026-12-19T02:51:30Z"
+  note: |-
+    §6 visual check P3: live headless-Chromium captures (1600×1000, profile claude-ui, session 'Taking over test-3 coordinator handoff') on the canvas P3 page as board ResultP3 (canvas version 1797648680-45dd): dark with turn 2's tool group open, dark around the 'Execution requested' trigger, light with the group open. Header measured 48 px; tabs Chat and Trajectory both shown; transcript column 760 px. Not captured live, because profile claude-ui has no running or file-editing turn: the running 4-dot spinner, the changed-files card, bash output and the scroll-to-bottom button; their CSS follows dsh source (ChatGroupSeat.tsx, ChangedFiles.tsx). Under 768 px the conversation stays stock (700 px capture). Owner acceptance pending.
+- n: 10
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T02:58:23Z"
+  attempt: 1
+  claim: |-
+    owner decision 2026-12-19 (mixed approach): CSS workarounds such as display: contents across dsh's header containers fight the layout; dsh's single and keyed slots accept a full replacement, and dsh's UI packages are MIT with source shipped, so where the stock layout fights the canvas the plugin registers its own copy of dsh's occupant instead of reshaping it with CSS
+  evidence: |-
+    `grep -n "'conversation.session.header': { kind" /home/misery7100/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 450:      'conversation.session.header': { kind: 'single', scope
+  action: departed
+  proposal: |-
+    ASSUMED: Mixed restyle (owner, 2026-12-19): tokens first; regions whose stock layout fights the canvas (session header, composer, right panel) are replaced by registering the plugin's own copy of dsh's occupant (copied from the MIT source of the installed dsh version, file header naming the source path and version, notice in THIRD_PARTY_NOTICES.md) in the same slot with priority -1; behaviour-heavy parts (sidebar session list, menus, dialogs, transcript flow) stay stock and are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors.
+  options:
+  - "CSS only: cheapest, workarounds stay"
+  - |-
+    copy and replace every region, sidebar included: closest match, most code to keep in sync
+  - "mixed: copy where layout fights, CSS where stock carries behaviour"
+  lean: "mixed: copy where layout fights, CSS where stock carries behaviour"
+- n: 11
+  decision: 11
+  grade: OPEN
+  class: discovery
+  at: "2026-12-19T02:58:23Z"
+  attempt: 1
+  claim: |-
+    the step-group title ('Edited files and ran commands') has no slot: ChatGroupSeat renders it inside the conversation.chat.flow occupant, which shares dsh-client-ui-chat's internal stores (turnProcessOpen) with the stock turn-process node, so a copy would have to fork the whole transcript flow and its store
+  evidence: |-
+    `grep -n "import { turnProcessOpen }" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx` 13:import { turnProcessOpen } from '../stores.ts'
+  action: decided
+  proposal: |-
+    ASSUMED: Tool calls keep dsh's own step-process grouping and its localized labels (e.g. 'Edited files and ran commands'); the plugin restyles each group title as a grey line with the chevron after the words and adds no grouping code and no 'Ran N commands' counts, because the group title lives inside the stock transcript flow.
+  options:
+  - "copy the transcript flow and its stores: counts, but owns the whole flow"
+  - keep stock groups, CSS only
+  lean: keep stock groups, CSS only
+- n: 12
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T02:59:41Z"
+  attempt: 1
+  claim: |-
+    a copied occupant only works where the slot's inputs are public: the stock session header and composer bar registrations pass private store, inject and locale inputs (conversationStore with the selected view, view pins, activateView, input hub), so a plugin copy registered in the same slot cannot read or switch the selected tab or drive the composer
+  evidence: |-
+    `grep -n "store: conversationStore" /home/misery7100/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 466:    store: conversationStore,
+  action: departed
+  proposal: |-
+    ASSUMED: Mixed restyle (owner, 2026-12-19): tokens first; a region is replaced by the plugin's own copy of dsh's occupant (MIT source of the installed dsh version, file header naming source path and version, notice in THIRD_PARTY_NOTICES.md) only when every input its stock registration uses is a framework standard prop or a public service; the session header and composer bar take private store and inject inputs, so they, the sidebar session list, menus, dialogs and the transcript flow are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors.
+  options:
+  - |-
+    fork ui-conversation whole: replaces dsh's conversation package, out of scope (spec §1: no forking @deepseek-ai packages)
+  - copy only where inputs are public, CSS elsewhere
+  lean: copy only where inputs are public, CSS elsewhere
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T03:01:36Z"
+  attempt: 1
+  claim: |-
+    §5.3/approved canvas items the review listed as unbuilt already match stock dsh 0.3.0-rc.2: the user bubble is 10/16 padded, the code-block language label is already in the code font, and turn-tail actions are already small grey icons revealed on hover; only the 72 % bubble max width differs (stock sizes the bubble from the content width)
+  evidence: |-
+    `grep -o "Ju0oDa_language{[^}]*}" /tmp/claude-1000/s/164736202773/scratchpad/dom-css.txt` .Ju0oDa_language{color:var(--dsw-alias-label-tertiary);font-family:var(--ds-font-family-code);flex:none}
+  action: decided
+  proposal: |-
+    ASSUMED: User bubble padding, the code-block language label and the turn-tail actions stay stock; the bubble keeps dsh's content-width-based max width rather than the canvas's 72 %.
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T03:01:36Z"
+  attempt: 1
+  claim: |-
+    row 5 names no code fill; the P3 canvas draws code and command output on #1f1f1f dark / #f7f7f7 light
+  evidence: src/client/styles.css:337-344
+  action: decided
+  proposal: |-
+    ASSUMED: Code blocks and command output fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius.
+- n: 15
+  decision: 23
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T03:01:36Z"
+  attempt: 1
+  claim: |-
+    P3 reuses row 23's roles beyond the sidebar: --cui-hover paints the header tab hover and selected tab, --cui-selected the turn-outline dashes
+  evidence: src/client/styles.css:428-436
+  action: departed
+  proposal: |-
+    ASSUMED: The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, later the P4 meter); --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+- n: 16
+  decision: 18
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-19T03:01:36Z"
+  attempt: 1
+  claim: |-
+    P3 first set --dsw-alias-link on body, turning links outside the transcript (plugin market, settings, workspace browser) accent before their phase, and left the running line (label-deep-diving, -shimmer) and reference chips (state-business-primary) blue on the conversation screen
+  evidence: src/client/styles.css:345-354
+  action: departed
+  proposal: |-
+    ASSUMED: On [data-conversation-content] only: --dsw-alias-link and --dsw-alias-state-business-primary take the accent (--dsw-alias-brand-primary), --dsw-alias-label-deep-diving takes label-secondary and -shimmer label-primary; other screens keep their blue aliases until their phase.
+- n: 17
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T03:01:48Z"
+  attempt: 1
+  claim: |-
+    dsh starts a width drag from its own adaptive width (clamp 680-880 px) when no width is saved, so with the plugin's 760 px default the first drag of the column edge jumps to dsh's width before following the pointer
+  evidence: |-
+    `sed -n 203,206p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/ConversationWidthControls.tsx` const onStart = useCallback((): number => { if (container === null) return 680; return resolveContentWidth(container.offsetWidth, readWidthPreference())
+  action: decided
+  proposal: |-
+    ASSUMED: The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
+- n: 18
+  at: "2026-12-19T03:01:48Z"
+  note: |-
+    Review p3 follow-ups without a new row: (a) §6's tool-call grouping test does not apply: no grouping code exists (p3#2, p3#11), and P3 adds no other logic, so no new unit test. (b) The tool-row summary turns mono only on rows that render a separator (bash samples, program calls); read, edit and search rows keep the text font, because their summary has no hook to tell it from the title. (c) §5.2 item 3 prose names only data-slot, data-slot-item and data-plugin as hooks; row 8 (amended in P2, again proposed in p3#12) is what governs, and P3 also hooks data-turn-process, data-process-activity, data-step-process-*, data-changed-files and data-conversation-tabs. (d) @keyframes claude-ui-pulse is the one document-global at-rule, as in P2 (p2#20 b). (e) Fixed font sizes on tool summaries, the trigger time and the changed-files card were removed, so dsh's Settings text size scales them again; the 13px header tabs are chrome, as stock's tabs are. (f) The changed-files fold toggle and the single-file header are now matched separately (header = first button, or the button inside the first span).
+- n: 19
+  at: "2026-12-19T03:02:07Z"
+  review: |-
+    20 findings: 7 fixed in code (row 18 aliases scoped to the conversation and the running line and chips given values, Settings text size restored on tool summaries, trigger time and changed-files card, fold toggle and single-file header matched separately, width default capped by dsh's column - 176 px limit, README); 9 logged (p3#11, p3#12, p3#13-17, p3#18); 4 already logged (p3#2, p3#5, p3#9, p2#20 b). Owner switched to the mixed approach mid-phase (p3#10); the header copy was tried and dropped because its inputs are private (p3#12).

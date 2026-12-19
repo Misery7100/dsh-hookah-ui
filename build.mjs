@@ -1,0 +1,175 @@
+// Bundles src/client to CJS and wraps it in the dsh ModuleLoader envelope,
+// then builds the package copies (spec 0001 row 8): each dsh client package in
+// FORKS is copied from the installed dsh, patched with patches/<pkg>.patch,
+// rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
+import { build } from 'esbuild'
+import { execFileSync, execSync } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+
+const check = process.argv.includes('--check')
+const stale = []
+
+const { outputFiles } = await build({
+  entryPoints: ['src/client/index.jsx'],
+  bundle: true,
+  format: 'cjs',
+  platform: 'browser',
+  target: 'es2022',
+  jsx: 'automatic',
+  loader: { '.css': 'text' },
+  external: ['react', 'react/jsx-runtime', '@deepseek-ai/*/client'],
+  write: false,
+})
+
+const body = outputFiles[0].text
+const out = `window.__ModuleLoader__.load({
+  id: 'dsh-claude-ui',
+  factory: require => {
+    var module = { exports: {} }, exports = module.exports;
+${body}
+    return module.exports
+  },
+})
+`
+
+if (!check) writeFileSync('lib/client.js', out)
+else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
+
+// Package copies. `stubs` are imports of inlined third-party code that the
+// upstream build tree-shook away; they get an empty module.
+const FORKS = [
+  { pkg: 'dsh-client-ui-conversation', stubs: ['@lexical/dragon'] },
+  { pkg: 'dsh-client-ui-session-panel', stubs: [] },
+]
+// The upstream bundles' runtime requires: the shell's shared module baseline.
+const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
+  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client']
+const COPIED = ['package.json', 'LICENSE', 'locale', 'src', 'lib/index.js']
+
+const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-claude-ui', '-c', 'user.email=build@localhost', ...args],
+  { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+
+const fail = message => { console.error(message); process.exit(1) }
+
+for (const { pkg, stubs } of FORKS) {
+  const upstream = join(dshRoot, 'node_modules/@deepseek-ai', pkg)
+  const { name, version } = JSON.parse(readFileSync(join(upstream, 'package.json'), 'utf8'))
+  const work = `.forks/${pkg}`
+  const patch = `patches/${pkg}.patch`
+  const saved = existsSync(patch) ? readFileSync(patch, 'utf8') : ''
+  // The patch text the work tree was last made from or saved to.
+  const applied = `${work}/.git/claude-ui-applied.patch`
+  const base = existsSync(`${work}/.git`) ? git(work, 'log', '--format=%s', '-1').trim() : null
+  const diffOf = () => { git(work, 'add', '-N', '.'); return git(work, 'diff', '--binary', 'HEAD') }
+
+  // Work tree: a git repo whose one commit is the shipped package; edits stay
+  // uncommitted and are saved to patches/<pkg>.patch on every build. It is
+  // made again when dsh changed, or when the patch changed outside the build
+  // (git pull, a hand edit).
+  let remake = base !== `upstream ${version}`
+  if (!remake && existsSync(applied) && readFileSync(applied, 'utf8') !== saved) {
+    if (diffOf() !== readFileSync(applied, 'utf8')) {
+      fail(`${patch} and ${work} both changed since the last build: keep one (copy your edits out, or git checkout ${patch}), delete ${work}, then run npm run build`)
+    }
+    remake = true
+  }
+  if (remake) {
+    if (check) { stale.push(`${work} (dsh ${version}, ${patch})`); continue }
+    if (base === `upstream ${version}`) rmSync(work, { recursive: true })
+    else if (base !== null) {
+      rmSync(`${work}@${base.split(' ')[1]}`, { recursive: true, force: true })
+      renameSync(work, `${work}@${base.split(' ')[1]}`)
+    }
+    mkdirSync(work, { recursive: true })
+    for (const f of COPIED) cpSync(join(upstream, f), join(work, f), { recursive: true })
+    git(work, 'init', '-q')
+    git(work, 'add', '-A')
+    git(work, 'commit', '-qm', `upstream ${version}`)
+    if (saved) {
+      try { git(work, 'apply', '--reject', '--whitespace=nowarn', resolve(patch)) } catch (error) {
+        if (!/\.rej\b|Rejected hunk/.test(error.stderr)) {
+          rmSync(work, { recursive: true })
+          fail(`${patch} does not apply to ${name} ${version}; the patch is unchanged:\n${error.stderr}`)
+        }
+      }
+    }
+  }
+
+  // A hunk that did not apply leaves a .rej file; the patch is not rewritten until it is merged.
+  const rejects = git(work, 'ls-files', '--others').split('\n').filter(f => f.endsWith('.rej'))
+  if (rejects.length) {
+    fail(`${patch} did not apply cleanly to ${name} ${version}. In ${work}, merge each hunk of ${rejects.join(', ')} by hand and delete the .rej file, then run npm run build. ${patch} is unchanged until then.`)
+  }
+  const diff = diffOf()
+  if (diff !== saved) {
+    if (check) stale.push(patch)
+    else if (diff) { mkdirSync('patches', { recursive: true }); writeFileSync(patch, diff) } else rmSync(patch)
+  }
+  if (!check) writeFileSync(applied, diff)
+
+  // Third-party code the upstream bundle inlined (lexical with dsh's patch,
+  // clsx) is not installed anywhere: restore it from the shipped source map.
+  const vendor = `.forks/.vendor/${pkg}/node_modules`
+  if (!check || !existsSync(vendor)) {
+    rmSync(vendor, { recursive: true, force: true })
+    const map = JSON.parse(readFileSync(join(upstream, 'lib/client.js.map'), 'utf8'))
+    map.sources.forEach((source, i) => {
+      if (!source.includes('/node_modules/.pnpm/')) return
+      const rest = source.slice(source.lastIndexOf('/node_modules/') + 14)
+      const parts = rest.split('/')
+      const dep = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0]
+      const file = rest.slice(dep.length + 1)
+      mkdirSync(dirname(join(vendor, dep, file)), { recursive: true })
+      writeFileSync(join(vendor, dep, file), map.sourcesContent[i])
+      // ponytail: one entry file per inlined package (true for lexical and clsx); a multi-file package needs its real main.
+      if (!existsSync(join(vendor, dep, 'package.json'))) writeFileSync(join(vendor, dep, 'package.json'), JSON.stringify({ name: dep, main: file }))
+    })
+    for (const dep of stubs) {
+      mkdirSync(join(vendor, dep), { recursive: true })
+      writeFileSync(join(vendor, dep, 'index.js'), 'module.exports = {}\n')
+      writeFileSync(join(vendor, dep, 'package.json'), JSON.stringify({ name: dep, main: 'index.js' }))
+    }
+  }
+
+  const copy = `forks/${pkg}`
+  // ponytail: esbuild names CSS-module classes <file>_<class>; two copies with the same file and class would clash. Prefix per copy then.
+  const result = await build({
+    entryPoints: [`${work}/src/client/index.ts`],
+    bundle: true,
+    write: false,
+    outdir: 'out',
+    format: 'cjs',
+    platform: 'browser',
+    target: 'es2022',
+    jsx: 'automatic',
+    external: SHARED,
+    nodePaths: [vendor, join(dshRoot, 'node_modules')],
+    loader: { '.module.css': 'local-css' },
+    logLevel: 'error',
+  })
+  const js = result.outputFiles.find(f => f.path.endsWith('.js')).text
+  const css = result.outputFiles.find(f => f.path.endsWith('.css'))?.text ?? ''
+  const client = `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory:require=>{var module={exports:{}};var exports=module.exports;
+${js}
+return module.exports},meta:()=>({stylesheets:{${JSON.stringify(`src/client/${pkg}.css`)}:{text:()=>${JSON.stringify(css)}}}})});
+`
+  if (check) {
+    if (!existsSync(join(copy, 'lib/client.js')) || readFileSync(join(copy, 'lib/client.js'), 'utf8') !== client) stale.push(copy)
+    continue
+  }
+  rmSync(copy, { recursive: true, force: true })
+  mkdirSync(join(copy, 'lib'), { recursive: true })
+  for (const f of ['package.json', 'LICENSE', 'locale', 'lib/index.js']) cpSync(join(work, f), join(copy, f), { recursive: true })
+  writeFileSync(join(copy, 'lib/client.js'), client)
+  // cordis.patch.yml runs the copy only while this dsh version is installed.
+  writeFileSync(join(copy, 'upstream.json'), `${JSON.stringify({ manifest: join(upstream, 'package.json'), version }, null, 2)}\n`)
+  // The host half imports dsh packages (schemastery): resolve them from dsh's own tree.
+  symlinkSync(join(dshRoot, 'node_modules'), join(copy, 'node_modules'))
+}
+
+if (stale.length) {
+  console.error(`stale: ${stale.join(', ')}: run npm run build`)
+  process.exit(1)
+}

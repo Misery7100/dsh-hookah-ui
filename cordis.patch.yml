@@ -1,0 +1,25 @@
+- insert:
+    - id: claude-ui
+      name: dsh-claude-ui
+
+# Package copies (spec 0001 row 8): run the plugin's rebuilt copy of a dsh
+# client package in place of the stock one. The copy keeps the package name,
+# so plugins that depend on it resolve to the copy. The copy runs only while
+# the dsh it was built from (forks/<package>/upstream.json) is installed;
+# otherwise the stock row stays on. Paths: baseUrl is the profile folder; a
+# relative row name resolves from this plugin's folder. dsh reads this file at
+# startup: restart dsh after changing it.
+- id: ui-conversation
+  disabled: !!js "(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"
+- insert:
+    - id: ui-conversation-copy
+      name: ./forks/dsh-client-ui-conversation/lib/index.js
+      disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"
+# The session panel's full-height column needs the conversation copy's end
+# inset, so its copy runs only while both copies match the installed dsh.
+- id: ui-session-panel
+  disabled: !!js "(() => { const fs = process.getBuiltinModule('node:fs'); const ok = path => { try { const u = JSON.parse(fs.readFileSync(new URL(path, baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } }; return ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-session-panel/upstream.json') && ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/upstream.json') })()"
+- insert:
+    - id: ui-session-panel-copy
+      name: ./forks/dsh-client-ui-session-panel/lib/index.js
+      disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); const ok = path => { try { const u = JSON.parse(fs.readFileSync(new URL(path, baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } }; return ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-session-panel/upstream.json') && ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/upstream.json') })()"

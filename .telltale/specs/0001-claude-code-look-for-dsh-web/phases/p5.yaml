@@ -1,0 +1,205 @@
+# telltale: the log of phase 5 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-19T14:08:44Z"
+  plan: |-
+    P5 session panel, canvas approved 2026-12-19. Built as a second package copy (rows 8, 32-39) plus one rule in the ui-conversation copy.
+    Files: build.mjs (FORKS gains dsh-client-ui-session-panel, no stubs: its bundle inlines nothing), cordis.patch.yml (ui-session-panel stock row disabled by the upstream.json guard, ui-session-panel-copy inserted, row 32/37 shape), patches/dsh-client-ui-session-panel.patch (new, generated): SessionPanel.module.css (docked panel = full-height 300px column under the header: top 0, right 0, height = chat viewport, hairline left rule, page fill, no radius or shadow; overlay card 12px radius, hairline, sidebar fill; section title 14/500 primary with the count as grey text; hairline section rules; accent drop line), ActivitySection/ActivityStatusIcon/ProjectRow module CSS (row hover --cui-hover, status colours accent/amber/error pink/grey), all inside @media (min-width: 768px) (row 36). patches/dsh-client-ui-conversation.patch: on the main body, while the panel's reserve is asked and fits, the end inset equals the whole reserve (not twice the missing gutter), so the transcript, composer and composer seat give the column its width and never run under it. test/forks.test.mjs runs over forks/* already; README copy list.
+    Rows: 8 and 32-39 (copy mechanics), 36 (wide only), 3 (copy CSS with --cui-* fallbacks), 23 (--cui-hover), 18 (drop line blue -> accent on this screen).
+    Unsettled, decided here: (a) the inset rule couples the two copies (session panel's reserve, conversation's inset) and changes where the column sits on wide windows (centred in the space left of the panel instead of the page); (b) the panel's scrollbar and the transcript's stay where dsh puts them; (c) stats/meta untouched.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    A full-height docked column needs the Conversation body to give its whole width: stock's end inset is only twice the missing gutter, so on wide windows the transcript and the composer seat (full-width, z 9) would run under the column and take its presses
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:654-661
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
+  options:
+  - |-
+    keep stock inset and stop the column above the composer: the column is not full height, as the canvas draws it
+  - |-
+    whole-reserve inset in the conversation copy: transcript centres left of the panel; couples the two copies
+  lean: whole-reserve inset in the conversation copy
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    The docked session panel is now a 300px full-height column under the header (top 0, right 0, height = conversation viewport), hairline left rule, page fill, no radius or shadow; checked live at 1600x1000: panel 1293,48 300x952, composer card 383..1143, a press at (1400,960) reaches the panel
+  evidence: |-
+    `node gen/cdp.mjs <dev url> ... (hitLow, seat, inset)` {"seat":[280,912,965,88],"hitLow":"panel","hitMid":"panel","inset":"348px"}
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens the docked session panel is a full-height 300px column under the header: top 0, right 0, height var(--dsh-conversation-viewport-height), padding 4px 18px 18px 16px, 1px --dsw-alias-border-l1 left rule, --dsw-alias-bg-base fill, no radius, no shadow; the overlay (narrow chat) stays a card with 12px radius, sidebar fill and a 1px border-l1 ring.
+  options:
+  - "keep stock floating card: no change, unlike the approved canvas"
+  lean: full-height column
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Section titles read 14px/500 primary with the count as plain grey 14px text, sections part with a 1px border-l1 hairline, activity text is 14px, row hover uses --cui-hover, needs-action uses --cui-amber, done is tertiary grey, running's status glyph takes the accent, and the section drop line is the accent instead of business blue
+  evidence: patches/dsh-client-ui-session-panel.patch
+  action: decided
+  proposal: |-
+    ASSUMED: Wide-screen session panel sections: title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-tertiary text, no pill; 1px --dsw-alias-border-l1 rule between sections; activity text 14px; row hover --cui-hover; attention --cui-amber; done --dsw-alias-label-tertiary; running glyph --dsw-alias-brand-primary; drop line --dsw-alias-brand-primary.
+  options:
+  - "keep stock 12px grey titles and count pill: unlike the canvas"
+  lean: canvas styling
+- n: 5
+  decision: 18
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    The session panel's section drop line is now the accent; links and focus rings elsewhere on the panel keep dsh blue (focus ring is dsh's --dsw-focus-ring-color)
+  evidence: patches/dsh-client-ui-session-panel.patch
+  action: departed
+  options:
+  - "recolour the focus ring too: touches every screen's focus ring, P6"
+  lean: drop line only
+- n: 6
+  decision: 36
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Every P5 rule sits inside @media (min-width: 768px); at 700px the panel is dsh's own (hidden at that width) and the composer is stock
+  evidence: |-
+    `node gen/cdp.mjs <dev url> p5-live-700.png (RESIZE=700,900)` {"p":null,"card":"16,770,661,100","inset":"0px","radius":null}
+  action: decided
+- n: 7
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Turning the plugin off swaps both copies back to stock without a reload (stock header, stock panel class, stock inset), and on brings both copies back
+  evidence: |-
+    `node gen/cdp.mjs <dev url> /dev/null gen/toggle.js` {"on":{"header":"ConversationRoot_header","panel":"SessionPanel_panel","inset":"348px"},"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","inset":"227.8px"},"onAgain":{"header":"ConversationRoot_header","panel":"SessionPanel_panel","inset":"348px"}}
+  action: decided
+- n: 8
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:17:24Z"
+  attempt: 1
+  claim: |-
+    The second copy follows row 8: built from the installed dsh's MIT source into forks/dsh-client-ui-session-panel, swapped by two guarded rows (stock id ui-session-panel), no runtime monkey-patching
+  evidence: "`npm test` ℹ pass 5 ℹ fail 0"
+  action: decided
+- n: 9
+  decision: 37
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    The session panel copy's guard also requires the conversation copy's upstream.json to match, because the full-height column depends on that copy's whole-reserve inset; with the panel copy on stock ui-conversation the transcript and composer seat would run under the column
+  evidence: cordis.patch.yml
+  action: departed
+  proposal: |-
+    ASSUMED: A copy that depends on another copy's markup or CSS is guarded on both copies' upstream.json: the ui-session-panel copy row runs only while forks/dsh-client-ui-session-panel and forks/dsh-client-ui-conversation both match the installed dsh; otherwise the stock ui-session-panel runs.
+  options:
+  - |-
+    independent guards: simpler, panel copy can run under stock conversation and overlap it
+  lean: joint guard
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    Docked show and hide fade only: stock slides the panel by --panel-edge (8px), which at right: 0 crosses the scrollport edge and gives the body a sideways scroll range for 160ms
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/SessionPanel.module.css:432-440
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens the docked session panel's entrance and exit are a 160ms opacity fade with no slide; the overlay keeps dsh's slide.
+  options:
+  - "keep stock slide: a brief sideways scroll bar on every toggle"
+  lean: fade only
+- n: 11
+  decision: 17
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    In the session panel the done glyph is label-secondary grey (#9b9b9b dark), not success green, as the approved P5 canvas draws it; other screens keep row 17's green
+  evidence: patches/dsh-client-ui-session-panel.patch
+  action: departed
+  options:
+  - "keep green done glyphs in the panel: unlike the canvas"
+  lean: grey, as the canvas
+- n: 12
+  decision: 23
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    P5 adds two --cui-* readers: every hover fill in the session panel (activity rows, project rows, fold row, row with an open menu) reads --cui-hover, and the attention glyph reads --cui-amber; both with stock fallbacks
+  evidence: patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: --cui-hover is also read by every session panel hover fill (activity rows, project rows, the fold row, a row whose menu is open), and --cui-amber by the panel's attention glyph; each read keeps its stock alias as the fallback.
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    The right panel ships no Outputs or Changes section: dsh tracks changes per turn (the edited-files card's Review opens the right sidebar's changes tab), not per session; the approved P5 canvas records the choice, the spec's §5.3 row still names them
+  evidence: ".telltale/specs/0001-claude-code-look-for-dsh-web/design.md:170"
+  action: decided
+  proposal: |-
+    ASSUMED: The session panel shows dsh's own sections only (Environment, Subagents, Background jobs and those other plugins add); no Outputs or Changes section, since dsh has no per-session changed-files data.
+  options:
+  - |-
+    build a Changes section from turn summaries: new data code, per-turn totals summed client-side
+  lean: dsh sections only
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T14:31:00Z"
+  attempt: 1
+  claim: |-
+    Kept stock where the canvas differs: the fold row keeps its chevron and 12px text (canvas: text-only 13px Expand), the overlay keeps stock padding, the transcript's scrollbar stays at the scrollport's end edge right of the docked column, and the drag handle shows only when two or more sections can move
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/SessionPanel.module.css:471-480
+  action: decided
+  proposal: |-
+    ASSUMED: The session panel fold row, overlay padding and the transcript scrollbar position stay as dsh draws them.
+  options:
+  - "restyle fold to text-only: hides the expand affordance glyph"
+  lean: keep stock
+- n: 15
+  at: "2026-12-19T14:31:00Z"
+  note: |-
+    Correction to p5#5: P3 already maps the business blue and links to the accent inside [data-conversation-content], which contains the panel, so the panel's drop line and links are the accent without a P5 rule; the redundant drop-line rule was removed. Review fixes: inset written on the non-inherited --dsh-chat-end-inset-resolved (stock's restyle note), docked fade, joint guard, grip in the start padding and chevron at the row end, label-secondary greys (count, times, done, project icons and path), 32px rows with 10px gap and 8px radius, sections 14/10, running = 8px pulsing accent dot on [data-state=ongoing] only, all panel hovers on --cui-hover. Live after the fixes: docked 1293,48 300x952, inset 348px (resolved 348px), folds at x 1553, rows 32px/8px; overlay at 1100 x 805,60 280 wide; 700px stock; plugin off/on swaps both copies (second run; first run right after a rebuild still showed the copies).
+- n: 16
+  at: "2026-12-19T14:31:00Z"
+  review: |-
+    15 findings: 10 fixed (1 inset restyle, 2 docked slide, 3 copy coupling, 4 control placement, 5 project icons, 7 running dot, 10 hover greys, 13 row size/section padding/greys, 15 redundant drop line, 8 ResultP5 board next), 5 logged (p5#9-14: 6 row 17, 9 Outputs/Changes, 11 scrollbar, 12 already p5#2, 14 row 23)

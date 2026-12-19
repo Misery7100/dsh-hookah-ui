@@ -1,0 +1,262 @@
+# telltale: the log of phase 2 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-19T01:39:00Z"
+  plan: |-
+    P2 sidebar plan (canvas page P2, approved 2026-12-19).
+    Files:
+    - src/client/styles.css: P2 section, all under html[data-claude-ui] (row 3), selectors on data-slot, data-row-key, role, aria-selected, aria-expanded, data-state, data-icon, data-sidebar-* (row 8): brand row; New session and panel rows as plain nav rows; Workspaces label with header icons shown on hover or focus-within; workspace rows as grey group labels with the stock chevron after the name, folder icon hidden; session rows as a two-line grid (title + status dot on line 1, status line on line 2, actions replace the dot on hover, focus or open menu); selected row #404040 / #e6e6e6 on aria-selected (row 15); dot colours per canvas (running pulsing accent dot replacing the spinner, needs-you amber, failed error, unread primary); footer avatar circle.
+    - src/client/index.jsx: inject ['slots']; register sidebar.brand.mark and sidebar.brand.name with priority -1 (shadow client-ui-brand-official, single cells; row 6 'dsh'); a sidebar.session.action hoc layer id claude-ui-search that renders children then a Search row which clicks the Workspaces header search button; a sidebar.session.row.trailing cell id claude-ui-status that draws the status line from useSessionStatus + useSessions.
+    - src/client/status-line.js: pure statusLine(status, updatedAt, now) -> text; test/status-line.test.mjs covers it.
+    - test/client.test.mjs: inject becomes ['slots']; apply registers through a stub ctx.slots.
+    Decisions the spec does not settle:
+    1. Single-cell brand slots: priority -1 shadows the shipped brand; logged as a shadowing registration (row 8).
+    2. Search row reaches the stock search by DOM (the header's search button, found as [data-sidebar-workspace-header] button[aria-expanded]); fallback per canvas is the magnifier staying in the header.
+    3. Status-line words are English only; dsh's own row strings are not reachable from a plugin.
+    4. Subagent counts are not in useSessionStatus; a row with only running subagents shows its time.
+    5. Row internals carry only hashed classes; positions inside a session row are reached by child order (> :nth-child) under [data-row-key^='session:'], which row 8 does not name.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T01:39:22Z"
+  attempt: 1
+  claim: |-
+    sidebar.brand.mark and sidebar.brand.name are single cells occupied by client-ui-brand-official; showing 'dsh' means shadowing both with a lower priority value
+  evidence: |-
+    `grep -n 'client-ui-brand-official OfficialBrand' ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-cordis-client-runner/src/client/slot-catalog.ts` 6336: OfficialBrandMark / 6376: OfficialBrandName
+  action: departed
+  proposal: |-
+    ASSUMED: dsh-claude-ui registers sidebar.brand.mark and sidebar.brand.name with priority -1, shadowing client-ui-brand-official's DeepSeek mark and wordmark; the name renders the text 'dsh', the mark a 16px outline glyph drawn fresh.
+  options:
+  - |-
+    CSS-hide the shipped brand and paint text with ::after: no registration, text not in the accessibility tree
+  - |-
+    register both cells with priority -1: real text and glyph, one shadowing pair
+  lean: register both cells with priority -1
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T01:39:22Z"
+  attempt: 1
+  claim: |-
+    dsh offers no public way to open the Workspaces search from another control; the search lives inside sidebar.workspaces as a header button with only hashed classes, reachable as [data-sidebar-workspace-header] button[aria-expanded]
+  evidence: |-
+    `sed -n 1268p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-workspace/src/client/rows/WorkspaceBrowser.tsx` <div className={clsx(css.sectionHeader, ...)} data-sidebar-workspace-header="">
+  action: decided
+  proposal: |-
+    ASSUMED: The Search nav row is a sidebar.session.action hoc layer (id claude-ui-search) that renders the stock New session row, then a Search row whose click calls .click() on [data-sidebar-workspace-header] button[aria-expanded]; the header magnifier stays in the DOM, hidden at rest and shown on hover, focus-within, or while its search is open.
+  options:
+  - "magnifier stays in the header (canvas fallback): no Search nav row"
+  - |-
+    hoc Search row clicking the header button: matches the canvas, one DOM query
+  lean: hoc Search row clicking the header button
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T01:39:22Z"
+  attempt: 1
+  claim: |-
+    the status line needs status words, but dsh's own row strings (Running, Waiting for approval, ...) live in client-ui-workspace's private locale and useSessionStatus carries no subagent count
+  evidence: |-
+    `sed -n 18p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-session-status/src/client/status.ts` readonly running: boolean | undefined
+  action: decided
+  proposal: |-
+    ASSUMED: The session status line is English only: 'Running', 'Waiting for approval', 'Plan awaiting review', 'Waiting for answer', 'Run failed · <time> ago', 'Unread · <time> ago', else '<time> ago' or 'now'; time units min, h, d, mo, y as dsh's own rows use them; subagent counts are not shown.
+  options:
+  - "English strings in the plugin: one locale, no subagent count"
+  - |-
+    keep dsh's compact label and timestamp only: localized, but one word on line 2
+  lean: "English strings in the plugin: one locale, no subagent count"
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T01:39:23Z"
+  attempt: 1
+  claim: |-
+    inside a session row only the row itself carries data-row-key, role and aria-selected; its dot cell, title, time strip and actions strip have only hashed classes, so they are reached by child position
+  evidence: |-
+    `sed -n 646,690p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-workspace/src/client/rows/Rows.tsx | grep -c className` 9
+  action: departed
+  proposal: |-
+    ASSUMED: Inside [data-row-key^='session:'] rows, structural CSS addresses the stock children by position (> :nth-child(1) dot cell, (2) title, (3) time strip, (4) actions strip) and by the data-state and data-slot attributes inside them; never by hashed class names.
+  options:
+  - |-
+    slot-only rebuild of the row: replaces shipped rows, loses drag, rename, hover card
+  - |-
+    child-position selectors under the row's data-row-key: keeps every stock behaviour
+  lean: "child-position selectors under the row's data-row-key"
+- n: 6
+  at: "2026-12-19T01:39:25Z"
+  note: |-
+    Correction to p2#5 evidence: the className count over Rows.tsx 646-690 is 6, not 9; the claim stands.
+- n: 7
+  decision: 1
+  grade: LOCKED
+  class: discovery
+  at: "2026-12-19T01:41:55Z"
+  attempt: 1
+  claim: |-
+    the approved P2 canvas puts a settings gear in the footer, but stock dsh opens Settings only from the account menu or the settings.open shortcut, and ShortcutsService exposes no public invoke a plugin could call
+  evidence: |-
+    `grep -n -E '^\s+[a-zA-Z]+\(.*\)(: [^{]+)? \{' ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-shortcuts/src/client/index.ts` 50: constructor / 88: register / 94: registerFixed / 100: observeFixedInput / 119: describeBinding
+  action: halted
+  proposal: |-
+    ASSUMED: The sidebar footer shows the stock account button restyled (round avatar, 'Signed in to DeepSeek'); no separate settings gear is added, and Settings stays in the account menu and on its shortcut.
+  options:
+  - |-
+    gear that clicks the account menu then its Settings item: two DOM clicks through a menu
+  - "no gear, account menu as stock: one control fewer than the canvas"
+  lean: no gear, account menu as stock
+- n: 8
+  at: "2026-12-19T01:42:10Z"
+  note: |-
+    p2#7 cites row 1 by mistake: row 1 orders canvas approval before code and does not require parity with every canvas element, so no LOCKED row is contradicted. The same claim is re-logged as an unlisted gap in the next entry; the owner sees the gear choice in the P2 report.
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T01:42:10Z"
+  attempt: 1
+  claim: |-
+    the approved P2 canvas puts a settings gear in the footer, but stock dsh opens Settings only from the account menu or the settings.open shortcut, and ShortcutsService exposes no public invoke a plugin could call
+  evidence: |-
+    `grep -n -E '^\s+[a-zA-Z]+\(.*\)(: [^{]+)? \{' ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-shortcuts/src/client/index.ts` 50: constructor / 88: register / 94: registerFixed / 100: observeFixedInput / 119: describeBinding
+  action: decided
+  proposal: |-
+    ASSUMED: The sidebar footer shows the stock account button restyled (round avatar, 'Signed in to DeepSeek'); no separate settings gear is added, and Settings stays in the account menu and on its shortcut.
+  options:
+  - |-
+    gear that clicks the account menu then its Settings item: two DOM clicks through a menu
+  - "no gear, account menu as stock: one control fewer than the canvas"
+  lean: no gear, account menu as stock
+- n: 10
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T01:46:59Z"
+  attempt: 1
+  claim: |-
+    P2 CSS and slot cells stay inside the scope: every selector in the installed stylesheet starts with html[data-claude-ui] (checked per top-level selector), @keyframes are named claude-ui-*, and dispose removes the style and attribute
+  evidence: "`npm test` ✔ bundle registers, scopes, and cleans up; pass 3, fail 0"
+  action: decided
+- n: 11
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T01:46:59Z"
+  attempt: 1
+  claim: |-
+    the sidebar brand shows the text 'dsh' and a freshly drawn outline glyph in the wide sidebar and the 56 px rail; no Claude or Anthropic name or mark is rendered
+  evidence: src/client/index.jsx:12-13
+  action: decided
+- n: 12
+  at: "2026-12-19T01:47:44Z"
+  note: |-
+    §6 visual check P2: live headless-Chromium captures of profile claude-ui (hover-capable pointer forced with --blink-settings) sit on the canvas P2 page as board ResultP2 (canvas version 1797644854-0888): dark resting, dark with pointer on a session row, collapsed rail, light (body data-ds-dark-theme removed in the page). Sampled: sidebar #1f1f1f, selected row #404040, hovered row #2a2a2a. Only idle and blank sessions exist in profile claude-ui, so running, pending, unread and failed rows are covered by test/status-line.test.mjs and by the stock data-state dots, not by a live capture. Owner acceptance pending.
+- n: 13
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T01:52:32Z"
+  attempt: 1
+  claim: |-
+    beyond session rows, the sidebar's workspace rows, panel list, Workspaces header and footer also expose their parts only through hashed classes, so the P2 CSS reaches them by child position, element type and :has() on data-slot anchors
+  evidence: src/client/styles.css:146-222
+  action: departed
+  proposal: |-
+    ASSUMED: Under [data-slot="sidebar"], structural CSS may address stock parts by child position (:nth-child, :first-child), element type (nav, button, span, svg) and :has() on data-slot or data-* anchors, as long as no selector names a hashed CSS-module class; the session-row rule of p2#5 is one case of this.
+  options:
+  - |-
+    slot replacements for header, workspace rows and footer: shadows shipped cells, loses stock behaviour
+  - |-
+    child-position and element selectors under stable anchors: keeps stock behaviour, breaks if dsh reorders children
+  lean: child-position and element selectors under stable anchors
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T01:52:32Z"
+  attempt: 1
+  claim: |-
+    the P2 canvas uses colours row 5 does not list: row hover #2a2a2a / #ededed, selected-row line 2 #b0b0b0 / #4f4f4f, needs-you dot in the meter amber, and an avatar filled like the selected row; stock rows hover with --dsw-alias-interactive-bg-hover
+  evidence: src/client/styles.css:57-60
+  action: decided
+  proposal: |-
+    ASSUMED: The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, later the P4 meter); --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+  options:
+  - |-
+    reuse stock interactive-bg-hover: rows hover at #303030, not the canvas #2a2a2a
+  - "plugin-own --cui-* roles from the canvas"
+  lean: "plugin-own --cui-* roles from the canvas"
+- n: 15
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T01:52:33Z"
+  attempt: 1
+  claim: |-
+    sidebar.session.row.trailing is documented as non-interactive icons hidden while the row is hovered; P2 puts the status text there, and because line 2 no longer shares space with the actions, the time strip (status text, other plugins' trailing icons, pin) stays visible on hover
+  evidence: src/client/styles.css:255-263
+  action: decided
+  proposal: |-
+    ASSUMED: The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1); on hover-capable devices the whole time strip, including other plugins' trailing icons and the pin marker, stays visible on line 2 while the actions take line 1.
+  options:
+  - "hide the strip on hover as stock does: line 2 blanks on every hover"
+  - keep the strip on line 2 during hover
+  lean: keep the strip on line 2 during hover
+- n: 16
+  decision: unlisted
+  grade: UNLISTED
+  class: drift
+  at: "2026-12-19T01:52:33Z"
+  attempt: 1
+  claim: |-
+    §7 keeps layouts under 768 px stock-functional and unrestyled, but the P2 rules carry no width guard, and the dot-hide rule keys on :hover, which a touch tap latches
+  evidence: src/client/styles.css:100-323
+  action: decided
+  proposal: |-
+    ASSUMED: Every P2 structural rule sits inside @media (min-width: 768px); the rule that swaps the status dot for the row actions also requires @media (hover: hover).
+- n: 17
+  decision: 1
+  grade: LOCKED
+  class: drift
+  at: "2026-12-19T01:52:33Z"
+  attempt: 1
+  claim: |-
+    the approved P2 canvas shows a running row as 'Running · 2m'; statusLine returns 'Running' with no time
+  evidence: src/client/status-line.js:23
+  action: halted
+  proposal: |-
+    ASSUMED: A running row's line 2 reads 'Running · <time> ago' (time omitted when unknown); pending rows read their waiting label alone, as the canvas shows.
+- n: 18
+  at: "2026-12-19T01:52:41Z"
+  note: |-
+    p2#17 cites row 1 by mistake, as p2#7 did: row 1 orders canvas approval before code and is not a parity rule, so no LOCKED row is contradicted. The fix brings the build to the approved canvas; the next entry re-logs the drift as unlisted.
+- n: 19
+  decision: unlisted
+  grade: UNLISTED
+  class: drift
+  at: "2026-12-19T01:52:41Z"
+  attempt: 1
+  claim: |-
+    the approved P2 canvas shows a running row as 'Running · 2m'; statusLine returns 'Running' with no time
+  evidence: src/client/status-line.js:23
+  action: decided
+  proposal: |-
+    ASSUMED: A running row's line 2 reads 'Running · <time> ago' (time omitted when unknown); pending rows read their waiting label alone, as the canvas shows.
+- n: 20
+  at: "2026-12-19T01:52:42Z"
+  note: |-
+    Review p2 follow-ups without a new row: (a) §5.3 prose describes line 2 as 'subtitle + repo'; the approved P2 canvas replaced it with 'status · time' because dsh sessions carry no repo or branch (row 12), and the build follows the canvas. (b) @keyframes claude-ui-pulse is a document-global at-rule that row 3's html[data-claude-ui] scope cannot reach; the claude-ui- prefix keeps it from colliding, and the client test checks the prefix. (c) Wide sidebar vs rail is told by the account button's data-collapsed attribute (set by the account menu, not the sidebar); three rules lacked that guard (nav hover, nav-button hover, keyboard-focus dot swap) and get it now. (d) The scrollport's grid-template-rows override is replaced by a -8px top margin on the panel nav, which does not depend on the grid's track count. (e) README linked the spec folder whose name contains 'claude' (row 6); it now names spec 0001 under .telltale/specs/ instead.
+- n: 21
+  at: "2026-12-19T01:53:32Z"
+  review: |-
+    16 findings: 4 already logged (p2#4, p2#3, p2#9, p2#12); 12 new, all logged in p2#13-20; 6 of them also fixed in code (768px and hover guards, rail guards on three rules, scrollport override replaced, running time on line 2, README without the spec folder name, plus a test for the running time)

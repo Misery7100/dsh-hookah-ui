@@ -1,0 +1,212 @@
+# telltale: the log of phase 7 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 7
+entries:
+- n: 1
+  at: "2026-12-19T12:55:42Z"
+  plan: |-
+    P7 package copies. Files: build.mjs (row 8: per copy, make a work tree .forks/<pkg> = git repo whose first commit is the installed dsh's shipped package, apply patches/<pkg>.patch, regenerate the patch from the work tree on every build, restore third-party code upstream inlined from lib/client.js.map sourcesContent, esbuild to cjs + local-css with upstream's 8 runtime externals, wrap as __ModuleLoader__.load with meta.stylesheets, write forks/<pkg>/{package.json, lib/index.js, lib/client.js, locale, LICENSE} plus a node_modules link to dsh's node_modules for the host half; --check rebuilds in memory and fails on a stale copy or a dsh version change); patches/dsh-client-ui-conversation.patch (row 8, rows 3/19 canvas: header one row: title, More actions, mode, tabs flex-end, utilities, corner; below 768 px tabs wrap to a second row as stock (row on mobile stays stock)); cordis.patch.yml (row 8: disable row ui-conversation, insert ui-conversation-copy named dsh-claude-ui/forks/dsh-client-ui-conversation); package.json (exports ./forks/*); .gitignore (.forks/, forks/); src/client/styles.css (row 8: delete the P3 header display:contents/order workaround; tab pill look moves into the copy's ConversationRoot.module.css); test/forks.test.mjs (copy keeps the stock name and the installed version; patch rows present); README (build required; after a dsh update run npm run build). Live checks: header one row at 1600x1000 dark and light, 700 px stays two rows, plugin bundle removed from the profile's bundle list brings stock back live, re-added brings the copy back. Not settled by the spec, decided and logged in this phase with proposed rows (mechanics under the owner-approved plan, none reverses an owner choice): work-tree + regenerated patch model; copies built, not committed; third-party restored from the source map with explicit stubs for imports upstream tree-shook (@lexical/dragon); host half resolved through a node_modules link; version drift caught by npm test, no runtime fallback; esbuild's <file>_<class> CSS names (collision risk across copies). Tool-group counts (ui-chat copy, row 11) are not in P7.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T13:00:16Z"
+  attempt: 1
+  claim: |-
+    a bundle-patch row naming the copy by package subpath (dsh-claude-ui/forks/<pkg>) loads nothing and logs nothing; a relative path in a bundle patch resolves from the bundle's own package folder, so ./forks/<pkg>/lib/index.js loads the copy in any profile; bundle-patch edits need a dsh restart (profile-patch edits apply live)
+  evidence: |-
+    `dsh --profile claude-ui --dump-config | grep -A1 ui-conversation-copy` - id: ui-conversation-copy / name: file:///home/misery7100/.dsh/profiles/claude-ui/node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/lib/index.js
+  action: departed
+  proposal: |-
+    ASSUMED: The plugin's cordis.patch.yml swaps a copy with two rows: '- id: <stock row id>' with 'disabled: true', and an insert row '<stock row id>-copy' named './forks/<package>/lib/index.js' (resolved from the plugin's folder); dsh must be restarted after cordis.patch.yml changes.
+- n: 3
+  decision: 28
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    in the copy the tab strip sits inside the title row and takes the free width (flex 1 1 0), so dsh's floor((width - 48) / 120) rule shows every view that fits; the fixed 288px floor was a CSS-only workaround for a content-sized strip
+  evidence: patches/dsh-client-ui-conversation.patch:33-42
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the header's view strip sits in the title row between the mode and the utilities, takes the row's free width and right-aligns its views; dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
+  options:
+  - "keep min-width 288px: always two views, the title gives way first"
+  lean: free width
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    row 8 names the copy's patch but not how it is edited or kept: the build keeps a work tree .forks/<pkg> that is a git repo whose only commit is the installed dsh's package (upstream <version>), applies patches/<pkg>.patch with git apply --3way when it creates the tree, and rewrites the patch from git diff HEAD on every build; a dsh version change moves the old tree to .forks/<pkg>@<old version> and rebuilds the tree, stopping on a conflict
+  evidence: build.mjs:53-82
+  action: decided
+  proposal: |-
+    ASSUMED: A copy is edited in its work tree .forks/<package> (a git repo whose one commit, 'upstream <version>', is the installed dsh's package); npm run build rewrites patches/<package>.patch from that tree's diff; when the installed dsh version differs from the tree's, the build moves the tree to .forks/<package>@<old version>, makes a new one, applies the patch with git apply --3way, and exits 1 on a conflict.
+  options:
+  - |-
+    commit the whole copied source: 19k lines of dsh code in history, updates by hand
+  - "patch only, no work tree: edits need a separate save step"
+  lean: work tree + regenerated patch
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    copies are build output, not committed: forks/ and .forks/ are gitignored, because each copy links node_modules to the installed dsh and must match its version anyway; npm test fails while a copy, its patch or the work tree is stale or built for another dsh version
+  evidence: ".gitignore"
+  action: departed
+  proposal: |-
+    ASSUMED: forks/ and .forks/ are not committed; npm run build makes them from the installed dsh (found by npm root -g, or DSH_ROOT), and must be rerun after every dsh update; npm test (build.mjs --check) fails while lib/client.js, a copy, a patch or a work tree is stale or built for another dsh version.
+  options:
+  - |-
+    commit forks/: 1 MB per copy per change, still needs a build for the node_modules link
+  lean: not committed
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    the copy cannot be rebuilt from its src alone: upstream inlined third-party code that dsh does not install (lexical with a pnpm patch, @lexical/*, clsx); the shipped lib/client.js.map carries their exact sources, and one import (@lexical/dragon) was tree-shaken out upstream and needs an empty module
+  evidence: build.mjs:84-106
+  action: decided
+  proposal: |-
+    ASSUMED: Third-party code an upstream bundle inlined is restored from that package's shipped lib/client.js.map sourcesContent into .forks/.vendor/<package>/node_modules at build; imports the upstream build tree-shook away are listed per copy in build.mjs FORKS stubs and get an empty CommonJS module; the copy bundles with esbuild (cjs, local-css) keeping only the shell's shared modules external: react, react-dom, react/jsx-runtime, zod, @deepseek-ai/cordis, @deepseek-ai/dsh-client-store, @deepseek-ai/dsh-client-ui-slots/client, @deepseek-ai/dsh-client-ui-primitives/client.
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    the copy's host half (lib/index.js) imports @deepseek-ai/schemastery, which the plugin folder cannot resolve; a node_modules link from the copy to the installed dsh's node_modules resolves it to the same module dsh uses
+  evidence: build.mjs:131-132
+  action: decided
+  proposal: |-
+    ASSUMED: Each built copy has forks/<package>/node_modules linked to the installed dsh's node_modules, so its host half resolves dsh packages to the same modules dsh loads.
+  options:
+  - "bundle the host half: a second schemastery instance next to dsh's"
+  lean: link
+- n: 8
+  decision: 25
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T13:06:46Z"
+  attempt: 1
+  claim: |-
+    a copy changes markup at every width, but the spec keeps narrow screens stock: the copy's header reads the global useMediaQuery standard prop and renders dsh's own two-row markup below 768 px (More actions in the utilities, views on a second row), the one-row markup at 768 px and wider
+  evidence: patches/dsh-client-ui-conversation.patch:96-100
+  action: departed
+  proposal: |-
+    ASSUMED: A copy that changes markup renders dsh's stock markup below 768 px, switching on useMediaQuery('(min-width: 768px)'); its CSS changes sit inside @media (min-width: 768px).
+- n: 9
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T13:06:47Z"
+  attempt: 1
+  claim: |-
+    the P3 header display:contents/order workaround is gone from styles.css; the header is one 48 px row from the copy's own markup at 1600x1000 dark and light, stock two rows at 700 px; plugin off brings stock back live, on brings the copy back
+  evidence: |-
+    `node gen/cdp.mjs (toggle.js) on 127.0.0.1:3181` {"on":{"header":"ConversationRoot_header","scope":true},"off":{"header":"wSkVaW_header","scope":false},"onAgain":{"header":"ConversationRoot_header","scope":true}}
+  action: decided
+- n: 10
+  at: "2026-12-19T13:06:52Z"
+  note: |-
+    Deliberately not built in P7: (a) a runtime fallback to the stock package when dsh is updated but the copy is not rebuilt; a row's disabled: !!js could gate it, but what the loader context offers was not checked; npm test and the README cover it. (b) Per-copy prefixes on CSS-module class names: esbuild names them <file>_<class>, which could clash only between two copies with the same file and class; ponytail comment in build.mjs. (c) The views tabs inside the copy still mark data-conversation-tabs; the window-chrome geometry and the browser coverage lane anchor on it (stock comment), and it now sits in the title row on wide screens. (d) Tool-group counts (ui-chat copy, row 11) wait for the next phase.
+- n: 11
+  decision: 2
+  grade: LOCKED
+  class: drift
+  at: "2026-12-19T13:17:29Z"
+  attempt: 1
+  claim: |-
+    row 2 forbids forking or patching any @deepseek-ai/* package, and the Scope paragraph, §1 and §5.2 say the plugin only consumes public seams; P7 runs a patched rebuild of @deepseek-ai/dsh-client-ui-conversation in place of the stock row, as the owner-approved row 8 directs, but row 2 and the prose were never amended
+  evidence: cordis.patch.yml:9-17
+  action: halted
+  proposal: |-
+    LOCKED: No @deepseek-ai/* package is monkey-patched at runtime and no installed dsh file is changed; the plugin may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+  options:
+  - |-
+    amend row 2 as proposed: the owner's 2026-12-19 approval of package copies made explicit
+  - "keep row 2: remove the copy, back to the P3 CSS header"
+  lean: amend row 2
+- n: 12
+  decision: 3
+  grade: LOCKED
+  class: drift
+  at: "2026-12-19T13:17:29Z"
+  attempt: 1
+  claim: |-
+    row 3 requires every plugin rule under html[data-claude-ui] in one style tag data-plugin=claude-ui; the copy installs its own stylesheet through meta.stylesheets with CSS-module selectors, which dsh adds and removes with the copy's row, so turning the plugin off still restores stock (checked live)
+  evidence: patches/dsh-client-ui-conversation.patch:9-84
+  action: halted
+  proposal: |-
+    LOCKED: The plugin's own CSS lives in one <style data-plugin="claude-ui"> with every rule under html[data-claude-ui]; a package copy's CSS lives in the copy's CSS modules and loads and unloads with the copy's row; turning the plugin off (its bundle switch) restores stock dsh without a reload. Rules in a copy that read the plugin's --cui-* roles give a stock fallback, for when only the plugin's own row is switched off.
+  options:
+  - amend row 3 as proposed
+  - |-
+    move the copy's look into styles.css under html[data-claude-ui] and keep only layout in the copy
+  lean: amend row 3
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T13:17:48Z"
+  attempt: 1
+  claim: |-
+    disabling the stock row unconditionally leaves no conversation package when the copy is unbuilt, and runs a stale copy after a dsh update; a row's disabled: !!js runs with Node globals and the loader context, whose baseUrl is the profile folder, so both swap rows can test the copy's build record
+  evidence: |-
+    `dsh probe: disabled: !!js writing String(baseUrl)` file:///home/misery7100/.dsh/profiles/claude-ui/
+  action: decided
+  proposal: |-
+    ASSUMED: The build writes forks/<package>/upstream.json ({manifest: <stock package.json path>, version}); in cordis.patch.yml the stock row is disabled and the copy row enabled only while <profile>/node_modules/dsh-claude-ui/forks/<package>/upstream.json exists and its version equals the version in that manifest; otherwise the stock package runs (checked live with a faked version: stock header, plugin still on).
+  options:
+  - |-
+    no guard: an unbuilt install or a dsh update without a rebuild breaks the conversation screen
+  lean: guard
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T13:17:48Z"
+  attempt: 1
+  claim: |-
+    p7#4's model rewrote the patch from the work tree on every build, so a patch changed by git pull was reverted, and after a dsh update git apply --3way could not merge in a fresh repo and the next build deleted the patch
+  evidence: build.mjs:52-105
+  action: decided
+  proposal: |-
+    ASSUMED: A copy's work tree .forks/<package> is a git repo whose one commit is the installed dsh's package; the build remakes it when dsh's version changed (old tree kept as .forks/<package>@<old version>) or when patches/<package>.patch changed since the last build (stops if the tree has unsaved edits too); it applies the patch with git apply --reject and stops while any .rej file remains, leaving the patch untouched; otherwise it rewrites the patch from the tree's diff.
+  options:
+  - |-
+    p7#4 as first built: simpler, loses a pulled patch and can delete the patch after a failed update
+  lean: remake on change, stop on .rej
+- n: 15
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T13:17:48Z"
+  attempt: 1
+  claim: |-
+    with one view (developer tools off) the stock header kept its two-row padding and rule while More actions had moved left; the one-row header now applies to every header with a session on wide screens
+  evidence: patches/dsh-client-ui-conversation.patch:13-18
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider every session header (not the blank home header) is one 48 px row with no bottom rule: title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+- n: 16
+  at: "2026-12-19T13:17:48Z"
+  note: |-
+    Review p7 follow-ups without a new row: (a) package.json export ./forks/* removed (p7#2 found it loads nothing). (b) test/forks.test.mjs now asserts the guarded stock and copy rows, upstream.json's version, and runs the copy's factory under stub modules (exports apply and inject). (c) The copy requires react-dom, zod, @deepseek-ai/cordis and @deepseek-ai/dsh-client-store at runtime with no dsh.client.external, exactly like the stock manifest it copies: these are in the shell's shared baseline. (d) build.mjs --check still runs git add -N in the copy's own work-tree index (outside the plugin's git) and restores .forks/.vendor only when missing. (e) The host half finds dsh through npm root -g or DSH_ROOT; a profile served by another dsh install falls back to stock through the guard. (f) §5.1's file list and the prose Scope/§1/§5.2 wait for the owner's answer on rows 2 and 3.
+- n: 17
+  at: "2026-12-19T13:17:48Z"
+  review: |-
+    19 findings: 7 fixed in code (stock-row guard for unbuilt or stale copies p7#13, pulled-patch and failed-apply handling p7#14, one-row header with one view p7#15, --cui-* fallbacks, unused export removed, tests extended, --check vendor), 2 halted for the owner (rows 2 and 3: p7#11, p7#12), 4 noted (p7#16), 6 already logged (p7#3, p7#4, p7#5, p7#6, p7#7, p7#8, p7#10)

@@ -1,0 +1,301 @@
+# telltale: the log of phase 1 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-19T00:47:34Z"
+  plan: |-
+    P1 foundation plan.
+    Files:
+    - package.json: name dsh-claude-ui 0.1.0, exports . -> index.js, ./client -> lib/client.js, dsh.bundle.patch ./cordis.patch.yml, dsh.client {platform web, inject [], immediately false}, engines.dsh '>=0.3.0-rc.2 <0.4.0', scripts build/test, devDependency esbuild (rows 2, 4).
+    - cordis.patch.yml: insert {id claude-ui, name dsh-claude-ui} (row 2).
+    - index.js: Host face, export function apply() {} (row 2).
+    - src/client/index.jsx: inject [], apply(ctx) sets html[data-claude-ui] and appends <style data-plugin=claude-ui> inside ctx.effect; disposer removes both (row 3).
+    - src/client/styles.css: token layer only, all under html[data-claude-ui]: dark + light alias values from the approved canvas, fonts (rows 3, 5, 10). No structural CSS, no slot cells in P1 (row 8).
+    - build.mjs: esbuild CJS bundle, CSS imported as text, wrapped in window.__ModuleLoader__.load (row 4); lib/client.js committed.
+    - test/client.test.mjs: node --test evaluates lib/client.js under a stub loader, asserts {inject, apply}, apply sets attr + style, dispose removes both (row 3 proof).
+    - README.md: install, dev loop, declared incompatible with dsh-dream-skin (row 7, option A).
+    Outside repo: dsh plugin --profile claude-ui add <repo>; claude-ui profile patch dismisses the Preview Notice (row 9). Screenshot 1600x1000 vs canvas.
+    Decisions the spec does not settle:
+    1. Neutral ramp: dsh aliases point at --dsw-static-neutral-bluish-* (blue cast); plan rebinds that ramp to neutral greys so ~100 aliases follow, then sets the canvas roles on their aliases. Departs row 8 (alias-only).
+    2. Fonts go through --dsh-font-family-text-default/-code-default, not --dsh-font-family-text/-code, so a user font preference still wins. Departs row 10 wording.
+    3. Stock send button is --dsw-alias-button-info-fill (blue) with white ink; P1 sets it to the accent, P4 restyles it to the canvas's #e8e8e8. Unlisted.
+    4. Row 7 decided as A (lean).
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:47:41Z"
+  attempt: 1
+  claim: |-
+    dsh dark and light aliases resolve to the --dsw-static-neutral-bluish-* ramp (blue-tinted greys), so rebinding aliases one by one leaves every unlisted alias blue-tinted
+  evidence: |-
+    `grep -c "dsw-static-neutral-bluish" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/design-platform.css` 159
+  action: departed
+  proposal: |-
+    ASSUMED: The token layer first rebinds the --dsw-static-neutral-bluish-* ramp (00 to 1000) to untinted greys of the same lightness under html[data-claude-ui] body, then sets the canvas roles on their alias tokens; per-alias rebinding of the remaining ~100 aliases is not done.
+  options:
+  - |-
+    alias-only: about 100 alias lines, blue cast stays wherever one is missed
+  - |-
+    ramp + role aliases: about 25 ramp lines plus the canvas roles, nothing left tinted
+  lean: ramp + role aliases
+- n: 3
+  at: "2026-12-19T00:47:51Z"
+  note: "Correction to p1#2 evidence: the grep count is 169, not 159."
+- n: 4
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:47:51Z"
+  attempt: 1
+  claim: |-
+    --dsh-font-family-text/-code are the user's Settings font lists written on body; the built-in stacks are --dsh-font-family-text-default/-code-default on :root, so setting the non-default names would override the user's own font choice
+  evidence: |-
+    `sed -n 26,31p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/base.css` "User font lists (--dsh-font-family-text/-code, written on body by the theme boot script and ThemePresenter) lead the built-in stacks."
+  action: departed
+  proposal: |-
+    ASSUMED: Fonts are set through --dsh-font-family-text-default and --dsh-font-family-code-default on html[data-claude-ui] (text: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif; code: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace), so a font the user picks in Settings still wins.
+  options:
+  - |-
+    set --dsh-font-family-text/-code: forces the stack, ignores the user's Settings font
+  - "set the -default tokens: stack applies unless the user chose a font"
+  lean: set the -default tokens
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T00:47:59Z"
+  attempt: 1
+  claim: |-
+    the stock send button fills with --dsw-alias-button-info-fill (DeepSeek blue) and draws its arrow in --dsw-alias-label-on-color (white), so the canvas's #e8e8e8 send button cannot be reached by tokens alone
+  evidence: |-
+    `sed -n 398,405p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css` "background: var(--dsw-alias-button-info-fill); ... color: var(--dsw-alias-label-on-color);"
+  action: decided
+  proposal: |-
+    ASSUMED: In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains; P4 restyles the send/stop button to #e8e8e8 fill with dark ink (light theme #1f1f1f with white ink) by structural CSS.
+  options:
+  - "leave blue until P4: off-palette blue in every P1 screenshot"
+  - |-
+    info-fill to #e8e8e8 now: white arrow on near-white fill, button unreadable until P4
+  - "info-fill to accent now: on-palette, white arrow stays readable"
+  lean: info-fill to accent now
+- n: 6
+  decision: 7
+  grade: OPEN
+  class: spec-gap
+  at: "2026-12-19T00:47:59Z"
+  attempt: 1
+  claim: |-
+    row 7 left open for P1: two skins rebinding the same --dsw-* tokens on body cannot both win, and option B would chase dream-skin's selectors on every release of it
+  evidence: "`grep -c \"dsh-dream-skin\" ~/.dsh/profiles/web/package.json` 1"
+  action: decided
+  proposal: |-
+    ASSUMED: dsh-claude-ui is declared incompatible with dsh-dream-skin: the README says to remove one before adding the other; no detection or out-specifying CSS.
+  options:
+  - "A: declare incompatible in README, zero code"
+  - |-
+    B: detect html[data-dsh-material] and out-specify, CSS that tracks another package's selectors
+  lean: A
+- n: 7
+  at: "2026-12-19T00:48:02Z"
+  note: |-
+    Correction to p1#6 evidence: the grep count is 2 (dependency and bundle list), not 1; the claim stands.
+- n: 8
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:50:14Z"
+  attempt: 1
+  claim: |-
+    the selected session row paints --dsw-alias-interactive-bg-hover, the same token as every hover, so #404040 cannot be set by a token without darkening all hovers; P1 renders it #303030 (sampled from p1-home.png at 200,345)
+  evidence: |-
+    `grep -n -A2 "sessionRow.selected" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-workspace/src/client/rows/Rows.module.css` "24:.sessionRow.selected { 25: background-color: var(--dsw-alias-interactive-bg-hover);"
+  action: departed
+  proposal: |-
+    ASSUMED: The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value.
+  options:
+  - |-
+    rebind interactive-bg-hover to reach #404040: every hover in the app gets heavier
+  - |-
+    P2 structural CSS on [aria-selected=true]: one selector on a stable attribute
+  lean: "P2 structural CSS on [aria-selected=true]"
+- n: 9
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T00:50:41Z"
+  attempt: 1
+  claim: |-
+    apply sets html[data-claude-ui] and one <style data-plugin=claude-ui> in ctx.effect; the disposer removes both; every rule in the installed CSS starts with html[data-claude-ui]
+  evidence: "`npm test` ✔ bundle registers, scopes, and cleans up; pass 1, fail 0"
+  action: decided
+- n: 10
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T00:50:41Z"
+  attempt: 1
+  claim: |-
+    package dsh-claude-ui declares dsh.bundle.patch ./cordis.patch.yml (insert id claude-ui, name dsh-claude-ui), dsh.client {platform web, inject [], immediately false}, engines.dsh >=0.3.0-rc.2 <0.4.0; linked into profile claude-ui, the page renders html[data-claude-ui]
+  evidence: |-
+    `chromium --headless=new --dump-dom <claude-ui url> | grep -o "<html[^>]*>"` <html lang="en" data-ds-theme-source="dark" data-claude-ui="" ...>
+  action: decided
+- n: 11
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T00:50:45Z"
+  attempt: 1
+  claim: |-
+    build.mjs bundles src/client/index.jsx with esbuild (CSS as text, react and @deepseek-ai/* external) and wraps it in window.__ModuleLoader__.load({id: 'dsh-claude-ui', factory: require => ...}); lib/client.js is 4769 bytes and committed
+  evidence: "`npm test` pass 1, fail 0"
+  action: decided
+- n: 12
+  decision: 6
+  grade: LOCKED
+  class: spec-gap
+  at: "2026-12-19T00:58:01Z"
+  attempt: 1
+  claim: |-
+    dsh's Plugin Manager renders each bundle's manifest name, description and README, so the package name dsh-claude-ui that LOCKED row 2 requires puts the 'Claude' product name in the UI that LOCKED row 6 forbids
+  evidence: |-
+    `sed -n 154,156p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-plugin-manager/src/index.ts` const name = stringField(manifest, 'name') / const version = ... / const description = stringField(manifest, 'description')
+  action: halted
+  proposal: |-
+    LOCKED: Row 6's ban on the 'Claude' product name covers the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs); the package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README never use the 'Claude' name.
+  options:
+  - "A: scope row 6 to the restyled shell, package name exempt; no rename"
+  - |-
+    B: rename the package (amends row 2), e.g. dsh-cc-ui; reinstall in profile claude-ui
+  lean: A
+- n: 13
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:58:16Z"
+  attempt: 1
+  claim: |-
+    the composer placeholder paints --dsw-alias-label-caption, not --dsw-alias-label-tertiary, so P1's tertiary #8b8b8b never reaches it and the caption stays #858585 (3.6:1 on #303030)
+  evidence: |-
+    `awk 'NR>=235 && NR<=240' ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css | grep color` color: var(--dsw-alias-label-caption);
+  action: departed
+  proposal: |-
+    ASSUMED: Dark --dsw-alias-label-tertiary is #8b8b8b (5.2:1 on #181818, below secondary #9b9b9b); --dsw-alias-label-caption, which paints the composer placeholder, is #9b9b9b dark (4.75:1 on #303030) and #6b6b6b light (4.85:1 on #f4f4f4).
+  options:
+  - |-
+    stock tertiary #b1b1b1: brighter than secondary #9b9b9b, hierarchy inverted
+  - |-
+    tertiary #8b8b8b + caption #9b9b9b/#6b6b6b: hierarchy kept, placeholder passes 4.5:1
+  lean: "tertiary #8b8b8b + caption #9b9b9b/#6b6b6b"
+- n: 14
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T00:58:16Z"
+  attempt: 1
+  claim: |-
+    the context meter ring strokes --dsw-alias-label-tertiary and has no token of its own, so #f7b316 cannot be set by the token layer without recolouring every tertiary label
+  evidence: |-
+    `sed -n 46,48p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/ContextMeter.module.css` .fill { fill: none; stroke: var(--dsw-alias-label-tertiary);
+  action: departed
+  proposal: |-
+    ASSUMED: The context meter's #f7b316 (light #e0a100) is set in P4 by structural CSS on the composer's meter; the P1 token layer leaves the ring on --dsw-alias-label-tertiary.
+  options:
+  - "rebind label-tertiary to amber: every tertiary label turns amber"
+  - "P4 structural CSS on the meter: one rule, composer phase"
+  lean: P4 structural CSS on the meter
+- n: 15
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:58:16Z"
+  attempt: 1
+  claim: |-
+    the edited-files card's +/- counts paint --dsw-alias-state-success-primary and --dsw-alias-state-error-primary; P1 set only the file-diff markers, so the counts stayed stock green and red
+  evidence: |-
+    `sed -n 30,31p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-deliverables/src/client/ChangedFiles.module.css` .added { color: var(--dsw-alias-state-success-primary); } .deleted { color: var(--dsw-alias-state-error-primary); }
+  action: departed
+  proposal: |-
+    ASSUMED: Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours.
+  options:
+  - "markers only: counts stay stock green and red"
+  - "markers + state tokens: counts match, app-wide errors turn #dd9d9a"
+  lean: markers + state tokens
+- n: 16
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:58:29Z"
+  attempt: 1
+  claim: |-
+    the canvas roles sidebar, user bubble, composer and active nav item are painted by --dsw-specific-* tokens, not --dsw-alias-* tokens
+  evidence: |-
+    `sed -n 71p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css` background: var(--dsw-specific-input-major);
+  action: departed
+  proposal: |-
+    ASSUMED: The token layer also sets --dsw-specific-sidebar-fill, --dsw-specific-bubble, --dsw-specific-input-major, --dsw-specific-sidebar-nav-item-active and --dsw-specific-sidebar-nav-item-active-accent, the tokens behind the canvas's sidebar, bubble, composer and active-nav roles.
+  options:
+  - "alias tokens only: sidebar, bubble and composer keep stock fills"
+  - "alias + the five specific tokens: canvas roles reached"
+  lean: alias + the five specific tokens
+- n: 17
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T00:58:29Z"
+  attempt: 1
+  claim: |-
+    row 10's code stack ends in a bare monospace and both stacks drop stock's 'PingFang SC' and 'Microsoft YaHei' fallbacks; stock base.css omits a bare monospace tail on purpose, because Windows CJK otherwise falls back to SimSun
+  evidence: |-
+    `sed -n 1,5p ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/base.css` Code font stack deliberately omits a bare `monospace` tail (Windows CJK falls back to SimSun otherwise).
+  action: departed
+  proposal: |-
+    ASSUMED: Text stack ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif; code stack ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei', with no bare monospace tail. Size stays on dsh's --dsh-content-font-size (default 14px), which the plugin does not set so the user's Settings size wins.
+  options:
+  - "row 10 as written: bare monospace, SimSun on Windows CJK"
+  - row 10 plus stock CJK fallbacks, no bare monospace
+  lean: row 10 plus stock CJK fallbacks, no bare monospace
+- n: 18
+  decision: 4
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-19T00:58:29Z"
+  attempt: 1
+  claim: |-
+    build.mjs marks every @deepseek-ai/* import external, where row 4 says only the /client faces; a non-/client import would build and then fail at runtime require
+  evidence: build.mjs:13
+  action: departed
+  proposal: |-
+    ASSUMED: build.mjs marks react, react/jsx-runtime and @deepseek-ai/*/client external; any other @deepseek-ai import is bundled or listed in dsh.client.external.
+- n: 19
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T00:58:36Z"
+  attempt: 1
+  claim: |-
+    p1#5 said no DeepSeek blue remains, but link, state-business-primary (focus rings, badges), toast-action, label-deep-diving(-shimmer), chart-messages, trajectory-accent and bg-document-selection still resolve to DeepSeek blue; neither the canvas nor row 5 gives them a value
+  evidence: src/client/styles.css:54-73
+  action: decided
+  proposal: |-
+    ASSUMED: DeepSeek-blue aliases outside the P1 canvas (link, state-business-primary, toast-action, label-deep-diving, label-deep-diving-shimmer, chart-messages, trajectory-accent, bg-document-selection) stay stock until the phase whose screen shows them gives them a value: P3 for transcript links, P6 for toasts, focus rings and overlays.
+  options:
+  - |-
+    accent for all now: orange links and focus rings with no canvas behind them
+  - "stock until their phase: blue stays in a few places through P2"
+  lean: stock until their phase
+- n: 20
+  at: "2026-12-19T00:58:36Z"
+  note: |-
+    Review p1 follow-ups without a row: (a) the single ramp overrode stock's dark-only --dsw-static-neutral-bluish-60 (249,250,251) with #f6f6f6; fixed by a dark #fafafa line, matching p1#2's same-lightness proposal. (b) Accent #d17b5f sits on --dsw-alias-brand-primary as the canvas maps it (switches, attachment cards, plugin manager); the StateDot spinner stays label-tertiary until P3 gives it the accent. (c) npm test rebuilt lib/client.js before testing, so it could not catch a stale committed bundle; now build.mjs --check compares and npm test runs that before node --test. (d) p1#11 said lib/client.js is committed: nothing is committed yet, the owner has not asked for a commit; it is ready to commit with this phase. (e) Profile claude-ui's patch also pins ui-theme preference dark, copied from the web profile, so screenshots match the dark reference. (f) .agents/, .claude/, skills-lock.json predate P1 and are not phase work; keep them out of a P1 commit.
+- n: 21
+  at: "2026-12-19T01:00:05Z"
+  note: |-
+    §6 visual check: 1600x1000 headless-Chromium screenshots of profile claude-ui (dark and light, after the review fixes) sit on the P1 canvas as boards ResultDark and ResultLight beside the mock (canvas version 1797641988-d475). Sampled: dark canvas #181818, sidebar #1f1f1f, composer #303030, placeholder ink #9b9b9b; light canvas #ffffff, sidebar #f7f7f7, composer #f4f4f4, placeholder ink #6b6b6b. Owner acceptance pending.
+- n: 22
+  at: "2026-12-19T01:00:05Z"
+  review: |-
+    20 findings: 4 already logged (p1#2, p1#4, p1#5, p1#8); 16 new, all logged in p1#12-21; 8 of them also fixed in code or canvas (placeholder caption, diff state tokens, bluish-60 dark, font fallbacks, /client-only externals, stale-bundle check, description and README without the Claude name, screenshots on canvas); 1 halt: p1#12 row 6 vs row 2 (package name in Plugin Manager)

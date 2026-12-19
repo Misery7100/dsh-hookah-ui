@@ -1,0 +1,215 @@
+# telltale: the log of phase 6 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 6
+entries:
+- n: 1
+  at: "2026-12-19T15:02:24Z"
+  plan: |-
+    P6 home and overlays, canvas approved 2026-12-19.
+    Files:
+    - src/client/styles.css: (1) app-wide colour roles per theme (P1 precedent, all widths): --dsw-alias-link, --dsw-alias-state-business-primary and --dsw-alias-toast-action take the accent (the P3 conversation-only mapping moves app-wide and is deleted); menu fill #262626 dark / #ffffff light on --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill, --dsw-menu-backdrop-filter none; tooltip #000/#e8e8e8 dark, #1f1f1f/#fff light; toast fill = menu fill, label primary; new plugin roles --cui-menu-line #333333/#e6e6e6 and --cui-dialog #1f1f1f/#ffffff. (2) wide-only shapes (row 36): menus ([role=menu],[role=listbox] surfaces) 12px radius, --dsw-elevation-stroke-color = --cui-menu-line, --dsh-menu-row-height 32px, items 8px radius; tooltips 6px radius; toasts 12px radius + hairline; modal dialogs ([role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, hairline; Settings ([data-shortcut-modal=settings], settings.* slots, child positions; no hashed classes, row 8 hook rule): nav rows 32px/8px radius, hairline between nav and content and under the header, groups ([data-slot=settings.general.group]) as 12px hairline cards without fill.
+    - .forks/dsh-client-ui-conversation (patch): InputBar uses the P4 claude layout for the hero variant too (meter hidden on home); the hero's workspace row (WorkspaceChip, hero.workspace picker slot, hero.agentPreset, hero.options) is portalled by ConversationContent into a target the InputBar meta row exposes through a React context (new skeleton/cuiHeroMeta.ts), rendered once and in place when no target exists (narrow, or another composer.bar provider); HeroShell: brand mark hidden, title 28px/400, Preview as a grey outline tag, all >=768px.
+    Rows: 3 (scoped under html[data-claude-ui], copy CSS with fallbacks), 5/23 (colour roles), 8/32-39 (copy), 36 (wide-only shapes), 18 (blue goes app-wide: supersedes its conversation-only scope), 50 (hero skin only -> hero layout now).
+    Unsettled, decided here: (a) Settings by CSS on stable hooks, no settings-general copy (canvas: CSS first); (b) app-wide business-primary -> accent also colours switches, checkboxes and selection marks in Settings; (c) colours change at every width, shapes only >=768px.
+- n: 2
+  at: "2026-12-19T15:02:29Z"
+  note: |-
+    Readiness: of the three listed, (a) is the approved P6 canvas map ('Settings: plugin CSS first; a package copy only where CSS cannot reach the layout') and (c) follows P1's colour precedent and row 36; only (b), switches and checkboxes turning accent, is new and it is not load-bearing. Proceeding.
+- n: 3
+  decision: 18
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Links, the business blue (focus rings, switches, checkboxes, selection marks) and toast actions take the accent app-wide in the token blocks; the P3 conversation-only mapping is removed
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: --dsw-alias-link, --dsw-alias-state-business-primary and --dsw-alias-toast-action are --dsw-alias-brand-primary app-wide in both themes; no DeepSeek blue remains.
+  options:
+  - "keep blue outside the conversation: two accents on screen"
+  lean: accent app-wide
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Overlay colours change at every width in the token blocks: menu fill #262626/#ffffff with no backdrop blur (also the menu group header fill), tooltip #000000 on #e8e8e8 dark and #1f1f1f on #ffffff light, toast fill = menu fill with primary label; plugin roles --cui-menu-line #333333/#e6e6e6 and --cui-dialog #1f1f1f/#ffffff
+  evidence: src/client/styles.css
+  action: decided
+  proposal: |-
+    ASSUMED: Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff.
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Overlay shapes on wide screens: [role=menu]/[role=listbox] 12px radius, 1px --cui-menu-line ring + 0 8px 24px shadow, 32px rows with 8px item radius; [role=tooltip] 6px; [role=alert] toasts 12px with the hairline; [role=dialog][aria-modal=true] 16px, --cui-dialog fill, hairline; checked live: context menu 12px, fill rgb(38,38,38), item 32px/8px; toast 12px rgb(38,38,38); Settings 16px rgb(31,31,31)
+  evidence: src/client/styles.css
+  action: decided
+  proposal: |-
+    ASSUMED: Wide-screen overlay shapes by role: menus and listboxes 12px radius with a 1px --cui-menu-line ring and 32px rows of 8px radius; tooltips 6px; toasts (role=alert) 12px with the ring; modal dialogs 16px with --cui-dialog fill and the ring.
+  options:
+  - |-
+    rebind --dsw-radius-lg / --dsw-radius-panel globally: reaches surfaces the canvas does not cover
+  lean: per-role rules
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Settings is restyled by CSS on stable hooks ([data-shortcut-modal=settings], its settings.header/settings.close slots, the nav tag, aria-haspopup and aria-pressed): header line, ruled nav with 32px rows, card fill transparent with the menu line, dropdowns and theme tiles outlined; the font-size stepper and row action buttons have no stable hook and keep dsh's fill
+  evidence: src/client/styles.css
+  action: decided
+  proposal: |-
+    ASSUMED: Settings is styled by plugin CSS, not a package copy: hairline under the title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and 12px radius, dropdowns (button[aria-haspopup=menu]) and theme tiles (button[aria-pressed]) outlined; controls without a stable hook keep dsh's fill.
+  options:
+  - |-
+    copy dsh-client-ui-settings-general: exact header, but controls in other settings packages still need CSS
+  lean: CSS on stable hooks
+- n: 7
+  decision: 50
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    The home screen now uses the P4 composer layout: the hero's workspace row (workspace chip, picker slot, agent preset, options) is portalled into the meta row through a context target in the copy, rendered once and in place when no target exists; no context meter on home; headline 28px/400 without the brand mark, Preview as a grey outline tag; checked live: card 760x84 at 557,498, meta chips test-3 / Standard mode / Workspace Write / model, picker opens below its chip; at 700px stock (row above the card, mark shown)
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (RESIZE=700,900)` {"card":"16,442,661,116","cls":"InputBar_card","row":true,"fish":"flex"}
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes via skeleton/cuiHeroMeta.ts, in place when absent), then permission and plan, with the model on the right and no context meter; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card.
+  options:
+  - |-
+    render the row inside InputBar via a new slot prop: another composer.bar provider would drop the row
+  lean: context target and portal
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    The model chip's version tag (1214) keeps dsh's coloured pill on the home meta row; the canvas drew it as grey text
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: decided
+  proposal: |-
+    ASSUMED: The model chip's version tag keeps the model plugin's own styling.
+  options:
+  - "restyle the tag grey: needs a hook into the model plugin's markup"
+  lean: keep
+- n: 9
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Turning the plugin off brings stock back for both copies and the overlays without a reload, and on brings them back
+  evidence: |-
+    `node gen/cdp.mjs <dev url> /dev/null gen/toggle.js` {"on":{"header":"ConversationRoot_header","panel":"SessionPanel_panel"},"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false},"onAgain":{"header":"ConversationRoot_header"}}
+  action: decided
+- n: 10
+  decision: 36
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T15:12:44Z"
+  attempt: 1
+  claim: |-
+    Every P6 shape rule sits inside @media (min-width: 768px); at 700px the home is stock
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (RESIZE=700,900)` {"cls":"InputBar_card","row":true,"fish":"flex"}
+  action: decided
+- n: 11
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T15:12:49Z"
+  attempt: 1
+  claim: |-
+    The plugin off/on check fails once right after npm run build (off still shows the copies) and passes on the next run 20-30s later; seen in P4, P5 and P6, so dsh's reload of rebuilt copies takes longer than the switch's settle time
+  evidence: |-
+    `node gen/cdp.mjs <dev url> /dev/null gen/toggle.js` second run: {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","inset":"227.8px"}}
+  action: decided
+  proposal: |-
+    ASSUMED: The plugin off/on check runs at least 30s after the last npm run build.
+  options:
+  - "run it right after the build: fails once"
+  lean: wait before the check
+- n: 12
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T15:22:06Z"
+  attempt: 1
+  claim: |-
+    Overlays and Settings are portalled surfaces with no data-slot anchor, so P6 hooks them by roles, data attributes dsh's primitives set and element types: [data-menu-material] menu cards, body > [role=alert] toasts, [role=presentation] > [role=dialog][aria-modal=true] modals, [role=tooltip], [data-shortcut-modal=settings] and its settings.* slots, > nav, button[aria-haspopup=menu], and the row of three button[aria-pressed] theme tiles
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; never by hashed classes.
+  options:
+  - |-
+    copy the primitives package: it is in the shared baseline every plugin loads, so it cannot be copied
+  lean: roles and data attributes
+- n: 13
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T15:22:06Z"
+  attempt: 1
+  claim: |-
+    The wide home screen shows no context meter: the stock hero hides its dock (display none), so there was no ring to keep; row 16's 'the hero keeps the ring' never held
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: The context meter is a 28x6 bar on the wide conversation composer; narrow screens keep dsh's ring, and the home screen shows no meter, as stock.
+  options:
+  - "show the bar on home: no session usage to show yet"
+  lean: no meter on home
+- n: 14
+  decision: 51
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T15:22:06Z"
+  attempt: 1
+  claim: |-
+    The conversation copy writes the whole-reserve inset on the non-inherited --dsh-chat-end-inset-resolved (stock's own pattern), not on --dsh-chat-end-inset as row 51 reads (P5 review fix, p5#15)
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:889
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre left of the docked panel column.
+  options:
+  - "inheriting property: restyles the body subtree on every docking change"
+  lean: resolved property
+- n: 15
+  decision: 41
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T15:22:06Z"
+  attempt: 1
+  claim: |-
+    After review, the hero meta row only sets weight 400 on other plugins' buttons (agent preset, options), as row 41 does for input chips; only the copy's own workspace chip takes the grey 13px look (HeroShell .workspace)
+  evidence: |-
+    `node gen/cdp.mjs <dev url> (home chip)` {"chip":["565,554,87,28","rgb(155, 155, 155)","400"]}
+  action: decided
+- n: 16
+  at: "2026-12-19T15:22:06Z"
+  note: |-
+    Review fixes (live after rebuild): menu rules moved from [role=menu]/[role=listbox] to [data-menu-material] cards (no second ring on inner scrollers; context menu 12px, ring rgb(51,51,51)); dsh's row heights kept (dense 30px and compact 24px menus were growing to 32px; stock rows 34px); toasts hooked as body > [role=alert] (inline role=alert errors untouched; toast 12px with ring); modals as [role=presentation] > [role=dialog][aria-modal=true] (the image lightbox backdrop is no longer painted); Settings outlines only the three-tile theme row among aria-pressed buttons (the API-key reveal eye is untouched); --dsw-alias-state-business-tertiary becomes an accent tint (14% on white light, 22% on #181818 dark) so the Plan chip and command-chip tint lose their navy; README copy list names the home screen. Settings dialog 16px rgb(31,31,31), Dark tile ring rgb(232,232,232).
+- n: 17
+  at: "2026-12-19T15:22:06Z"
+  review: |-
+    19 findings: 9 fixed (toast scope, lightbox, inner menu scrollers, dense menu rows, business-tertiary blue, aria-pressed eye, hero chips on other plugins, README copy list, ResultP6 screenshot next), 10 logged (p6#3 row 18, p6#4-5 colours/roles and every-width colours, p6#6 Settings coverage and radius-xl, p6#7 row 50 hero, p6#8 model tag, p6#12 row 8 hooks, p6#13 row 16, p6#14 row 51, p6#15 row 41)

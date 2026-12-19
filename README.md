@@ -1,0 +1,51 @@
+# dsh-claude-ui
+
+A dsh 0.3.x plugin that reskins the dsh web client: neutral dark and light
+palettes, system UI fonts, a two-line session sidebar, and a one-row
+conversation header with a narrower transcript and quieter tool groups, and a
+one-line composer with its chips on a meta row underneath, and the session
+panel as a full-height column beside the transcript. The home screen uses the
+same composer; menus, tooltips, toasts, dialogs and Settings get solid fills,
+hairlines and smaller corners, and links and focus rings take the accent.
+Below 768 px dsh keeps its own layout.
+
+Design and decisions: spec 0001 under `.telltale/specs/` (`telltale show 1`).
+
+## Install
+
+```sh
+npm install && npm run build      # builds lib/client.js and the package copies in forks/
+dsh plugin --profile <profile> add link:$PWD
+```
+
+Restart dsh for that profile. `npm run build` needs dsh installed: it finds it with
+`npm root -g`, or set `DSH_ROOT` to the folder of the `@deepseek-ai/dsh` package. Remove with `dsh plugin --profile <profile> remove dsh-claude-ui`.
+
+## Not compatible with dsh-dream-skin
+
+Both plugins rebind the same `--dsw-*` theme tokens. Install one or the other in a
+profile, not both.
+
+## Package copies
+
+Where dsh's layout does not fit, the plugin runs its own copy of a dsh client
+package (MIT): `cordis.patch.yml` disables the stock row and loads
+`./forks/<package>` instead. The copy keeps the package name, so other plugins
+still find it. Turning the plugin off brings the stock package back. Copies:
+`dsh-client-ui-conversation` (header, composer, home screen) and
+`dsh-client-ui-session-panel` (session panel).
+
+- `npm run build` copies the package from the installed dsh into `.forks/<package>`
+  (a git work tree whose one commit is dsh's code), applies
+  `patches/<package>.patch`, and builds `forks/<package>`.
+- Edit the copy in `.forks/<package>/src`, then run `npm run build`: the patch is
+  rewritten from the work tree's diff.
+- After a dsh update, run `npm run build` and restart dsh. The old work tree moves
+  to `.forks/<package>@<old version>`, the patch is applied to the new version, and
+  the build stops on a conflict: fix it in `.forks/<package>`, then build again.
+
+## Develop
+
+```sh
+npm test    # fails when lib/client.js, a copy, or a patch is stale, then runs the tests
+```

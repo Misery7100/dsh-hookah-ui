@@ -1,0 +1,1073 @@
+diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
+index 1783694..41855a1 100644
+--- a/src/client/queue/QueueDock.module.css
++++ b/src/client/queue/QueueDock.module.css
+@@ -246,3 +246,21 @@
+   cursor: default;
+   opacity: 0.45;
+ }
++
++/* dsh-claude-ui (spec 0001 P4): on wide screens the queue is its own hairline
++   card with a 12px radius above the composer instead of a tab joined to it. */
++@media (min-width: 768px) {
++  .panel {
++    margin-bottom: 8px;
++    border-radius: 12px;
++  }
++
++  .panel::before {
++    background: var(--dsw-alias-bg-base);
++    backdrop-filter: none;
++  }
++
++  .panel::after {
++    border-bottom: 0.5px solid var(--dsw-alias-border-l1);
++  }
++}
+diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
+index 9c7cf9c..ae24150 100644
+--- a/src/client/skeleton/ContextMeter.module.css
++++ b/src/client/skeleton/ContextMeter.module.css
+@@ -222,3 +222,28 @@
+   align-self: safe start;
+   justify-self: safe end;
+ }
++
++/* dsh-claude-ui (spec 0001 P4): the wide docked composer's meter is a 28 x 6
++   bar; grey below 60 %, amber from 60 %, error pink from 85 %. */
++@media (min-width: 768px) {
++  .cuiBar {
++    display: inline-flex;
++    width: 28px;
++    height: 6px;
++    border-radius: 3px;
++    overflow: hidden;
++    background: var(--dsw-alias-border-l3);
++  }
++
++  .cuiBarFill {
++    background: var(--dsw-alias-label-tertiary);
++  }
++
++  .cuiBar[data-level='warn'] .cuiBarFill {
++    background: var(--cui-amber, var(--dsw-alias-label-tertiary));
++  }
++
++  .cuiBar[data-level='high'] .cuiBarFill {
++    background: var(--dsw-alias-state-error-primary);
++  }
++}
+diff --git a/src/client/skeleton/ContextMeter.tsx b/src/client/skeleton/ContextMeter.tsx
+index 37a761a..0692abe 100644
+--- a/src/client/skeleton/ContextMeter.tsx
++++ b/src/client/skeleton/ContextMeter.tsx
+@@ -52,9 +52,11 @@ export interface ContextMeterProps {
+   t: ComposerBarProps['t']
+   /** The owning bar's application-document portal, which holds the breakdown panel. */
+   Portal: ReturnType<ComposerBarProps['useDocumentPortal']>
++  /** dsh-claude-ui: draw a 28 x 6 bar instead of the ring (wide docked composer). */
++  bar?: boolean
+ }
+ 
+-export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
++export function ContextMeter({ useProjection, t, Portal, bar = false }: ContextMeterProps) {
+   const pressure = useProjection('contextPressure')
+   const breakdown = useProjection('contextBreakdown')
+   const [open, setOpen] = useState(false)
+@@ -105,7 +107,15 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
+           aria-expanded={open}
+           onClick={() => { setOpen(!open) }}
+         >
+-          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
++          {bar ? (
++            <span
++              className={css.cuiBar}
++              data-level={percent >= 85 ? 'high' : percent >= 60 ? 'warn' : undefined}
++              aria-hidden
++            >
++              <span className={css.cuiBarFill} style={{ width: `${Math.min(100, percent)}%` }} />
++            </span>
++          ) : <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
+             <circle className={css.track} cx="7" cy="7" r={RADIUS} />
+             <circle
+               className={css.fill}
+@@ -115,7 +125,7 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
+               strokeDasharray={`${CIRCUMFERENCE * percent / 100} ${CIRCUMFERENCE}`}
+               transform="rotate(-90 7 7)"
+             />
+-          </svg>
++          </svg>}
+           <span>{reading}</span>
+         </button>
+       </Tooltip>
+diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
+index 9ba7c15..5babf4f 100644
+--- a/src/client/skeleton/ConversationContent.tsx
++++ b/src/client/skeleton/ConversationContent.tsx
+@@ -1,10 +1,12 @@
+ import { useCallback, useEffect, useRef, useState } from 'react'
+ import clsx from 'clsx'
++import { createPortal } from 'react-dom'
+ import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+ import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
+ import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
+ import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
+ import css from './ConversationRoot.module.css'
++import { CuiHeroMetaTarget } from './cuiHeroMeta.ts'
+ 
+ function ConversationSessionView({ renderSlot }: ConversationViewsProps) {
+   return renderSlot('conversation.session', {})
+@@ -131,6 +133,7 @@ export function ConversationContent(props: ConversationContentProps) {
+     ? undefined
+     : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
+ 
++  const [heroMetaTarget, setHeroMetaTarget] = useState<HTMLElement | null>(null)
+   const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
+   const heroWorkspaceRow = (
+     <div className={css.heroWorkspaceRow}>
+@@ -190,7 +193,7 @@ export function ConversationContent(props: ConversationContentProps) {
+   const composerBar = (
+     <div className={clsx(css.composerStack, hero && css.composerHero)}>
+       {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
+-      {hero && heroWorkspaceRow}
++      {hero && (heroMetaTarget === null ? heroWorkspaceRow : createPortal(heroWorkspaceRow, heroMetaTarget))}
+       {zone !== undefined && renderSlot('conversation.input.dock', zone)}
+       {inputBar}
+     </div>
+@@ -213,6 +216,7 @@ export function ConversationContent(props: ConversationContentProps) {
+   )
+ 
+   return (
++    <CuiHeroMetaTarget.Provider value={setHeroMetaTarget}>
+     <div
+       ref={setBody}
+       className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
+@@ -233,5 +237,6 @@ export function ConversationContent(props: ConversationContentProps) {
+       })}
+       <WidthControls container={body} phase={phase} />
+     </div>
++    </CuiHeroMetaTarget.Provider>
+   )
+ }
+diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
+index 59b93ac..71ee84d 100644
+--- a/src/client/skeleton/ConversationRoot.module.css
++++ b/src/client/skeleton/ConversationRoot.module.css
+@@ -284,6 +284,81 @@
+   background: var(--dsw-alias-state-business-primary);
+ }
+ 
++/* dsh-claude-ui (spec 0001 P3 canvas): on wide screens the header is one
++   48 px row: title, More actions and mode on the left, the views as a
++   segmented control on the right, then the utilities and the corner. The
++   --cui-* fallbacks apply when only the plugin's own row is switched off. */
++@media (min-width: 768px) {
++  .header:not(.headerBlank) {
++    align-items: center;
++    min-height: 48px;
++    padding: 0 12px;
++    border-bottom: none;
++  }
++
++  .titleRow:has(> .tabs) .titleCluster {
++    flex: 0 1 auto;
++    gap: 8px;
++  }
++
++  .titleRow .crumbCurrent {
++    max-width: 480px;
++  }
++
++  .titleRow .headerActions {
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  /* dsh fits floor((width - 48) / 120) views; the strip takes the free width. */
++  .titleRow > .tabs {
++    flex: 1 1 0;
++    flex-wrap: nowrap;
++    align-items: center;
++    justify-content: flex-end;
++    gap: 4px;
++    width: auto;
++    margin: 0 0 0 12px;
++    padding: 0;
++  }
++
++  .titleRow > .tabs .viewTabs {
++    flex-wrap: nowrap;
++    gap: 2px;
++    min-height: 0;
++  }
++
++  .titleRow > .tabs .tab {
++    min-height: 0;
++    margin: 0;
++    padding: 3px 10px;
++    border-radius: 6px;
++    font-size: 13px;
++    font-weight: 400;
++    line-height: 18px;
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .titleRow > .tabs .tab::after {
++    display: none;
++  }
++
++  .titleRow > .tabs .tabActive {
++    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    color: var(--dsw-alias-label-primary);
++  }
++
++  .titleRow:has(> .tabs) .headerUtilities {
++    margin-left: 8px;
++  }
++}
++
++@media (min-width: 768px) and (hover: hover) {
++  .titleRow > .tabs .tab:hover {
++    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    color: var(--dsw-alias-label-primary);
++  }
++}
++
+ /* The More launcher centers its 22px box on the tab's 16px text line. */
+ .viewsMoreAnchor {
+   flex: none;
+@@ -791,3 +866,36 @@
+ .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
+   visibility: hidden;
+ }
++
++/* dsh-claude-ui (spec 0001 P4): on wide screens the composer card, its meta
++   row and the dock cards share the transcript column's width instead of
++   overhanging it by 16px on each side. */
++@media (min-width: 768px) {
++  .body:not(.embeddedBody) {
++    --dsh-composer-card-max-width: var(--dsh-chat-content-width);
++  }
++}
++
++/* dsh-claude-ui (spec 0001 P5): the docked Session panel is a full-height
++   column. While it asks for its reserve and the start gutter can give it,
++   the body's end inset is the whole reserve (stock: twice the missing
++   gutter only), so the transcript, the composer and the composer seat sit
++   in the space left of the column and never run under it. The step term is
++   stock: no inset at all when the reserve exceeds the maximum, where the
++   panel shows as an overlay instead. It sets the non-inherited resolved
++   value, as stock does, so a docking request does not restyle the body. */
++@media (min-width: 768px) {
++  .body:not(.embeddedBody) {
++    --dsh-chat-end-inset-resolved: min(
++      max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
++      var(--dsh-chat-end-reserve, 0px)
++    );
++  }
++}
++
++/* dsh-claude-ui (spec 0001 P6): 24px between the home headline and the card. */
++@media (min-width: 768px) {
++  .composerHero {
++    gap: 24px;
++  }
++}
+diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
+index d294135..2d5fcc8 100644
+--- a/src/client/skeleton/ConversationSession.tsx
++++ b/src/client/skeleton/ConversationSession.tsx
+@@ -110,7 +110,11 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
+ export function ConversationSessionHeader({
+   sessionId, hideChrome, useSessions, useConversationViews, useStore,
+   renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
+-}: ConversationSessionHeaderProps) {
++  useMediaQuery,
++}: ConversationSessionHeaderProps & { useMediaQuery: (query: string) => boolean }) {
++  // dsh-claude-ui: wide screens get one header row (title, More actions, mode, views, utilities);
++  // below 768 px the stock two-row markup renders unchanged.
++  const wide = useMediaQuery('(min-width: 768px)')
+   const { getTriggerProps } = useContextMenu()
+   const tabs = useConversationViews(value => value)
+   const selectedId = useStore(s => s.view)
+@@ -140,7 +144,7 @@ export function ConversationSessionHeader({
+     })
+     observer.observe(row, { box: 'border-box' })
+     return () => { observer.disconnect() }
+-  }, [showTabs, hasEntryActions])
++  }, [showTabs, hasEntryActions, wide])
+   const { visibleTabs, moreTabs } = useMemo(() => {
+     const preferred = [
+       ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
+@@ -151,6 +155,43 @@ export function ConversationSessionHeader({
+     return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
+   }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
+   const currentInMore = moreTabs.some(tab => tab.id === active?.id)
++  const more = renderFactorySlot('contextMenu.button', {
++    target: { kind: 'sessionHeader', value: { sessionId } },
++    label: t('header.more'), size: 'sm',
++  })
++  const tabStrip = showTabs && (
++    // data-conversation-tabs: marks the tab strip, which the window-chrome
++    // geometry and the browser coverage lane anchor on.
++    <div ref={tabRow} className={css.tabs}>
++      <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
++        {visibleTabs.map(viewTab => (
++          <button
++            key={viewTab.id}
++            type="button"
++            role="tab"
++            aria-selected={viewTab.id === active?.id}
++            className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
++            onClick={() => { selectView(viewTab.id) }}
++          >
++            <ViewTabLabel label={viewTab.label} />
++          </button>
++        ))}
++      </div>
++      {hasEntryActions && (
++        <ViewsMoreMenu
++          label={t('session.moreViews')}
++          current={currentInMore}
++          entries={moreTabs.map(viewTab => ({
++            id: viewTab.id, label: viewTab.label,
++            pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
++          }))}
++          onOpen={selectView}
++          onPinnedChange={setPinned}
++          renderSlot={renderSlot}
++        />
++      )}
++    </div>
++  )
+   return (
+     <>
+       <div className={css.titleRow}>
+@@ -211,16 +252,15 @@ export function ConversationSessionHeader({
+                 })}
+                 {ancestry.length === 0 && <span className={css.crumbCurrent}>{sessionId}</span>}
+               </nav>
++              {wide && more}
+               <div className={css.headerActions}>
+                 {renderSlot('conversation.session.header.actions', {})}
+               </div>
+             </div>
++            {wide && tabStrip}
+             <div className={css.headerUtilities}>
+               {renderSlot('conversation.session.header.utilities', {})}
+-              {renderFactorySlot('contextMenu.button', {
+-                target: { kind: 'sessionHeader', value: { sessionId } },
+-                label: t('header.more'), size: 'sm',
+-              })}
++              {!wide && more}
+             </div>
+           </>
+         )}
+@@ -228,39 +268,7 @@ export function ConversationSessionHeader({
+           {renderSlot('conversation.session.header.corner', {})}
+         </div>
+       </div>
+-      {showTabs && (
+-        // data-conversation-tabs: marks the tab strip, which the window-chrome
+-        // geometry and the browser coverage lane anchor on.
+-        <div ref={tabRow} className={css.tabs}>
+-          <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
+-            {visibleTabs.map(viewTab => (
+-              <button
+-                key={viewTab.id}
+-                type="button"
+-                role="tab"
+-                aria-selected={viewTab.id === active?.id}
+-                className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
+-                onClick={() => { selectView(viewTab.id) }}
+-              >
+-                <ViewTabLabel label={viewTab.label} />
+-              </button>
+-            ))}
+-          </div>
+-          {hasEntryActions && (
+-            <ViewsMoreMenu
+-              label={t('session.moreViews')}
+-              current={currentInMore}
+-              entries={moreTabs.map(viewTab => ({
+-                id: viewTab.id, label: viewTab.label,
+-                pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
+-              }))}
+-              onOpen={selectView}
+-              onPinnedChange={setPinned}
+-              renderSlot={renderSlot}
+-            />
+-          )}
+-        </div>
+-      )}
++      {!wide && tabStrip}
+     </>
+   )
+ }
+diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
+index b77a34c..7eab3ad 100644
+--- a/src/client/skeleton/HeroShell.module.css
++++ b/src/client/skeleton/HeroShell.module.css
+@@ -235,3 +235,40 @@
+   line-height: 18px;
+   color: var(--dsw-alias-state-error-primary);
+ }
++
++/* dsh-claude-ui (spec 0001 P6): wide screens show the headline alone at 28px
++   regular, with Preview as a grey outline tag; the brand mark is hidden. */
++@media (min-width: 768px) {
++  .fishHitbox {
++    display: none;
++  }
++
++  .headline {
++    font-size: 28px;
++    line-height: 36px;
++    font-weight: 400;
++    letter-spacing: -0.01em;
++  }
++
++  /* The workspace chip sits on the composer's meta row: its grey 13px. */
++  .workspace,
++  .folder {
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .workspace {
++    font-weight: 400;
++  }
++
++  .previewBadge {
++    padding: 0 7px;
++    border-radius: 6px;
++    background: transparent;
++    box-shadow: inset 0 0 0 1px var(--cui-menu-line, var(--dsw-alias-border-l1));
++    color: var(--dsw-alias-label-secondary);
++    font-family: inherit;
++    font-size: 11px;
++    font-weight: 400;
++    line-height: 18px;
++  }
++}
+diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
+index fc64245..68825e8 100644
+--- a/src/client/skeleton/InputBar.module.css
++++ b/src/client/skeleton/InputBar.module.css
+@@ -461,3 +461,249 @@
+ .activity { display: flex; align-items: center; flex: none; }
+ .activity:empty { display: none; }
+ .activityExpanded { flex: 1; min-width: 0; }
++
++/* dsh-claude-ui (spec 0001 P4). Wide screens only (row 36).
++   .cuiSkin: every composer card (docked and hero) takes the canvas look:
++   14px radius, no elevation, a hairline ring while the draft has focus, a
++   transparent + and a primary-ink send square.
++   .cuiCard: the docked composer is also one line (+, the draft, send/stop)
++   with the meta row at the card's foot; ::before paints the card behind the
++   line only, so the meta row reads as sitting under the card while staying
++   inside [data-composer-card] for the seats that look the card up. */
++@media (min-width: 768px) {
++  .cuiSkin {
++    border-radius: 14px;
++    box-shadow: none;
++  }
++
++  .cuiSkin:not(.cuiCard):has(.scroll :focus) {
++    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
++  }
++
++  .cuiSkin .add,
++  .cuiSkin .primary {
++    border-radius: 8px;
++  }
++
++  .cuiSkin .add {
++    background: transparent;
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .cuiSkin .primary {
++    background: var(--dsw-alias-label-primary);
++    color: var(--dsw-alias-bg-base);
++  }
++
++  .cuiSkin .primary:disabled:not([data-sending]) {
++    opacity: 1;
++    background: color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
++    color: var(--dsw-alias-label-tertiary);
++  }
++
++  .cuiCard {
++    --cui-meta-height: 36px;
++    isolation: isolate;
++    flex-direction: row;
++    flex-wrap: wrap;
++    align-items: flex-end;
++    gap: 0 8px;
++    padding: 10px 10px 0 8px;
++    background: transparent;
++  }
++
++  .cuiCard::before {
++    position: absolute;
++    z-index: -1;
++    inset: 0 0 var(--cui-meta-height) 0;
++    border-radius: inherit;
++    background: var(--dsw-specific-input-major);
++    content: '';
++    pointer-events: none;
++  }
++
++  .cuiCard:has(.scroll :focus)::before {
++    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
++  }
++
++  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */
++  .cuiCard > * {
++    flex: 1 0 100%;
++    min-width: 0;
++  }
++
++  .cuiCard > .cuiAdd {
++    display: flex;
++    flex: none;
++  }
++
++  .cuiCard > .cuiAdd[hidden] {
++    display: none;
++  }
++
++  .cuiCard > .scroll {
++    flex: 1 1 0;
++    margin-right: 0;
++  }
++
++  .cuiCard > .cuiActions {
++    display: flex;
++    flex: none;
++    align-items: center;
++    gap: 8px;
++  }
++
++  .cuiCard > .cuiActions:has(> .activityExpanded) {
++    flex: 1 1 0;
++  }
++
++  .cuiCard .input {
++    min-height: 28px;
++    padding: 2px 4px 2px 6px;
++  }
++
++  .cuiCard .placeholder {
++    inset: 2px 4px auto 6px;
++  }
++
++  .cuiCard .accessory {
++    padding: 0 4px 8px;
++  }
++
++  .cuiCard .add,
++  .cuiCard .primary {
++    width: 28px;
++    height: 28px;
++  }
++
++  .cuiCard .primary svg {
++    width: 14px;
++    height: 14px;
++  }
++
++  /* The meta row: 10px of card below the line, then the row itself. */
++  .cuiCard > .cuiMeta {
++    box-sizing: border-box;
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    gap: 12px;
++    height: var(--cui-meta-height);
++    margin: 10px -10px 0 -8px;
++    padding: 8px 8px 0;
++    container-type: inline-size;
++  }
++
++  .cuiMetaStart,
++  .cuiMetaEnd,
++  .cuiSeats {
++    display: flex;
++    align-items: center;
++    min-width: 0;
++  }
++
++  .cuiMetaStart {
++    flex: 0 1 auto;
++    gap: 10px;
++  }
++
++  .cuiMetaEnd {
++    flex: 1 1 0;
++    justify-content: flex-end;
++    gap: 12px;
++  }
++
++  .cuiSeats {
++    flex: none;
++    gap: 12px;
++  }
++
++  .cuiMetaStart[hidden],
++  .cuiSeats[hidden] {
++    display: none;
++  }
++
++  .cuiMeta .modes {
++    gap: 10px;
++  }
++
++  /* ui-chat's session stats shrink first when the row is tight. */
++  .cuiStats {
++    display: flex;
++    flex: 0 1 auto;
++    min-width: 0;
++    overflow: hidden;
++    white-space: nowrap;
++  }
++
++  .cuiWorkspace {
++    display: inline-flex;
++    align-items: center;
++    gap: 6px;
++    min-width: 0;
++    color: var(--dsw-alias-label-secondary);
++    font-size: 13px;
++    line-height: 18px;
++    white-space: nowrap;
++  }
++
++  .cuiWorkspace > span {
++    overflow: hidden;
++    text-overflow: ellipsis;
++  }
++
++  /* Other plugins' chips keep their components; only weight and ink follow
++     the canvas: grey regular chips, the model in primary ink. */
++  .cuiMeta [data-slot^='conversation.input.'] button {
++    font-weight: 400;
++  }
++
++  .cuiMeta [data-slot='conversation.input.model'] button {
++    color: var(--dsw-alias-label-primary);
++  }
++}
++
++/* The stock row collapses the model to its icon by measuring the row inside
++   the card; on the meta row the same switch follows the row's width.
++   ponytail: fixed 560px threshold, measure like control-row-layout.ts if
++   chips of other widths make it wrong. */
++@media (min-width: 768px) {
++  @container (max-width: 560px) {
++    .cuiSeats {
++      --dsh-composer-model-text-display: none;
++      --dsh-composer-model-icon-display: block;
++    }
++  }
++}
++
++@media (min-width: 768px) and (hover: hover) {
++  .cuiSkin .add:hover:not(:disabled) {
++    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    color: var(--dsw-alias-label-primary);
++  }
++
++  .cuiSkin .primary:hover:not(:disabled) {
++    background: var(--dsw-alias-label-primary);
++    opacity: 0.88;
++  }
++}
++
++/* dsh-claude-ui (spec 0001 P6): on the wide home screen the hero's workspace
++   row (workspace chip, agent preset, options) sits at the start of the meta
++   row, its chips at the meta row's 13px regular weight. */
++@media (min-width: 768px) {
++  .cuiHeroMeta {
++    display: contents;
++  }
++
++  .cuiHeroMeta > * {
++    flex: none;
++    gap: 10px;
++    margin: 0;
++    padding: 0;
++  }
++
++  .cuiHeroMeta button {
++    font-weight: 400;
++  }
++}
+diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
+index 9ccf870..d5de7bc 100644
+--- a/src/client/skeleton/InputBar.tsx
++++ b/src/client/skeleton/InputBar.tsx
+@@ -13,11 +13,11 @@
+  * trigger instead of a parallel tree.
+  */
+ 
+-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
+ import clsx from 'clsx'
+ import {
+-  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
++  focusWithoutRing, IconFolderCloseRegular, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ // Type-only: the `useMobile` standard prop merge.
+ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+@@ -39,9 +39,11 @@ import {
+ import { resolveSubmitMode } from '../input/submission-policy.ts'
+ import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
+ import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
++import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
+ import { ContextMeter } from './ContextMeter.tsx'
+ import { observeControlRow } from './control-row-layout.ts'
+ import css from './InputBar.module.css'
++import { CuiHeroMetaTarget } from './cuiHeroMeta.ts'
+ 
+ export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
+ 
+@@ -53,13 +55,24 @@ export const InputBar = memo(function InputBar({
+   useAccess, useMobile, useDocumentPortal,
+   useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
+   workspacePickerOpen = false, onRequestWorkspace,
+-  placeholder, accessory,
+-}: InputBarProps) {
++  placeholder, accessory, useMediaQuery, useWorkspaces,
++}: InputBarProps & { useMediaQuery: (query: string) => boolean }) {
+   const input = useInput(s => s)
+   const notice = useNotices(s => s)
+   const busyEnter = useBusyEnter(s => s)
+   const stopKeys = useStopShortcut(keys => keys)
+   const mobile = useMobile()
++  // dsh-claude-ui: on wide screens every card takes the canvas skin; the
++  // docked composer also puts + and send on the draft's line and moves the
++  // chips to a meta row at the card's foot (still inside [data-composer-card],
++  // so seats that look the card up keep finding it). Narrow screens keep stock.
++  const wide = useMediaQuery('(min-width: 768px)')
++  const claude = wide && (variant === 'composer' || variant === 'hero')
++  const heroMeta = claude && variant === 'hero'
++  const setHeroMetaTarget = useContext(CuiHeroMetaTarget)
++  const workspaceTitle = useWorkspaces(s => sessionId === undefined
++    ? undefined
++    : s.items.find(workspace => workspace.sessionIds.includes(sessionId))?.title)
+   const Portal = useDocumentPortal()
+   // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
+   // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
+@@ -437,6 +450,101 @@ export const InputBar = memo(function InputBar({
+       ? t('placeholder.steerQueue')
+       : planActive ? t('placeholder.plan') : t('placeholder.default'))
+ 
++  const addControl = (
++    <Tooltip label={t('input.commands')} side="top" delayMs={500} portal>
++      <button
++        type="button"
++        className={css.add}
++        aria-label={t('input.commands')}
++        aria-haspopup="listbox"
++        aria-expanded={commandMenuOpen}
++        disabled={locked || toggleCommandMenu === undefined}
++        onMouseDown={keepFocus}
++        onClick={onToggleCommandMenu}
++      >
++        <IconPlusOutlineMedium size={14} />
++      </button>
++    </Tooltip>
++  )
++  const fileInput = (
++    <input
++      ref={fileInputRef}
++      type="file"
++      multiple
++      accept={continuable ? IMAGE_MEDIA_TYPES.join(',') : undefined}
++      disabled={!canAcceptDrop}
++      hidden
++      onChange={onPickFiles}
++    />
++  )
++  const modeSeats = (
++    <div className={css.modes}>
++      {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
++      {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
++    </div>
++  )
++  const leftSeat = input === undefined || sessionId === undefined
++    ? null
++    : renderSlot('conversation.input.left', {})
++  const rightSeat = input === undefined || sessionId === undefined
++    ? null
++    : renderSlot('conversation.input.right', {})
++  const modelSeat = sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })
++  const activitySeat = input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
++    {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
++  </div>
++  const stopControl = interruptible && !cancelDenied && (
++    <Tooltip label={t('input.stop')} shortcutKeys={stopKeys} side="top" delayMs={500} disabled={stopAction === undefined} portal>
++      <button
++        type="button"
++        className={css.primary}
++        aria-label={t('input.stop')}
++        disabled={stopAction === undefined}
++        onMouseDown={keepFocus}
++        onClick={stopAction}
++      >
++        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
++          <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
++        </svg>
++      </button>
++    </Tooltip>
++  )
++  const primaryControl = (primaryStops ? cancelDenied : promptDenied) ? null : (
++    <Tooltip label={primaryStops ? t('input.stop') : primaryLabel} shortcutKeys={primaryStops ? stopKeys : undefined} side="top" delayMs={500} disabled={primaryDisabled} portal>
++      <button
++        type="button"
++        className={css.primary}
++        aria-label={primaryLabel}
++        aria-busy={sending}
++        data-sending={sending ? '' : undefined}
++        disabled={primaryDisabled}
++        onMouseDown={keepFocus}
++        onClick={onPrimary}
++      >
++        {primaryStops ? (
++          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
++            <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
++          </svg>
++        ) : sending ? (
++          <svg className={css.sendingSpinner} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
++            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
++            <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
++          </svg>
++        ) : primaryRetries ? (
++          <IconTriangleRightFillRegular size={16} className={css.continueIcon} />
++        ) : (
++          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
++            <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor" />
++          </svg>
++        )}
++      </button>
++    </Tooltip>
++  )
++  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
++    ? renderSlot('conversation.composer.dock', {})
++    : null
++  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} bar={claude} />
++
+   return (
+     <div className={clsx(css.root, variant === 'hero' && css.hero)}>
+       {toast !== null && (
+@@ -461,7 +569,7 @@ export const InputBar = memo(function InputBar({
+       <div
+         ref={cardRef}
+         tabIndex={-1}
+-        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
++        className={clsx(css.card, wide && css.cuiSkin, claude && css.cuiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
+         data-composer-card
+         onClick={workspaceTrigger ? onRequestWorkspace : undefined}
+         onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
+@@ -489,6 +597,7 @@ export const InputBar = memo(function InputBar({
+             thing that scrolls. Chips are decorator portals inside the same
+             surface, so wrapping, caret geometry, and scrolling are the
+             browser's own. */}
++        {claude ? <div className={css.cuiAdd} hidden={activity}>{addControl}{fileInput}</div> : null}
+         <DraftEditor
+           classNames={css}
+           editor={editor}
+@@ -506,105 +615,64 @@ export const InputBar = memo(function InputBar({
+           hint={hint}
+           showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
+         />
+-        <div ref={rowRef} className={css.row}>
+-          <div className={css.tools} hidden={activity}>
+-            <Tooltip label={t('input.commands')} side="top" delayMs={500} portal>
+-              <button
+-                type="button"
+-                className={css.add}
+-                aria-label={t('input.commands')}
+-                aria-haspopup="listbox"
+-                aria-expanded={commandMenuOpen}
+-                disabled={locked || toggleCommandMenu === undefined}
+-                onMouseDown={keepFocus}
+-                onClick={onToggleCommandMenu}
+-              >
+-                <IconPlusOutlineMedium size={14} />
+-              </button>
+-            </Tooltip>
+-            <input
+-              ref={fileInputRef}
+-              type="file"
+-              multiple
+-              accept={continuable ? IMAGE_MEDIA_TYPES.join(',') : undefined}
+-              disabled={!canAcceptDrop}
+-              hidden
+-              onChange={onPickFiles}
+-            />
+-            <div className={css.modes}>
+-              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
+-              {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
++        <div ref={rowRef} className={claude ? css.cuiActions : css.row}>
++          {claude ? (
++            <>
++              {activitySeat}
++              {stopControl}
++              {primaryControl}
++            </>
++          ) : (
++            <>
++              <div className={css.tools} hidden={activity}>
++                {addControl}
++                {fileInput}
++                {modeSeats}
++                {leftSeat}
++              </div>
++              <div className={clsx(css.trailing, activity && css.trailingActive)}>
++                <div className={css.standardControls} hidden={activity}>
++                  {rightSeat}
++                  {modelSeat}
++                </div>
++                {activitySeat}
++                {stopControl}
++                {primaryControl}
++              </div>
++            </>
++          )}
++        </div>
++        {claude ? (
++          <div className={css.cuiMeta} data-composer-dock>
++            <div className={css.cuiMetaStart} hidden={activity}>
++              {heroMeta && setHeroMetaTarget !== undefined
++                ? <span className={css.cuiHeroMeta} ref={setHeroMetaTarget} />
++                : workspaceTitle === undefined ? null : (
++                <span className={css.cuiWorkspace}>
++                  <IconFolderCloseRegular size={14} />
++                  <span>{workspaceDisplayTitle(workspaceTitle, t('workspace.defaultName'))}</span>
++                </span>
++              )}
++              {modeSeats}
++              {leftSeat}
+             </div>
+-            {input === undefined || sessionId === undefined
+-              ? null
+-              : renderSlot('conversation.input.left', {})}
+-          </div>
+-          <div className={clsx(css.trailing, activity && css.trailingActive)}>
+-            <div className={css.standardControls} hidden={activity}>
+-              {input === undefined || sessionId === undefined
+-                ? null
+-                : renderSlot('conversation.input.right', {})}
+-              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
++            <div className={css.cuiMetaEnd}>
++              <div className={css.cuiStats}>{dockSeat}</div>
++              <div className={css.cuiSeats} hidden={activity}>
++                {rightSeat}
++                {modelSeat}
++              </div>
++              {heroMeta ? null : meter}
+             </div>
+-            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
+-              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
+-            </div>}
+-            {interruptible && !cancelDenied && (
+-              <Tooltip label={t('input.stop')} shortcutKeys={stopKeys} side="top" delayMs={500} disabled={stopAction === undefined} portal>
+-                <button
+-                  type="button"
+-                  className={css.primary}
+-                  aria-label={t('input.stop')}
+-                  disabled={stopAction === undefined}
+-                  onMouseDown={keepFocus}
+-                  onClick={stopAction}
+-                >
+-                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+-                    <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
+-                  </svg>
+-                </button>
+-              </Tooltip>
+-            )}
+-            {(primaryStops ? cancelDenied : promptDenied) ? null : (
+-              <Tooltip label={primaryStops ? t('input.stop') : primaryLabel} shortcutKeys={primaryStops ? stopKeys : undefined} side="top" delayMs={500} disabled={primaryDisabled} portal>
+-                <button
+-                  type="button"
+-                  className={css.primary}
+-                  aria-label={primaryLabel}
+-                  aria-busy={sending}
+-                  data-sending={sending ? '' : undefined}
+-                  disabled={primaryDisabled}
+-                  onMouseDown={keepFocus}
+-                  onClick={onPrimary}
+-                >
+-                  {primaryStops ? (
+-                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+-                      <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
+-                    </svg>
+-                  ) : sending ? (
+-                    <svg className={css.sendingSpinner} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+-                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+-                      <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+-                    </svg>
+-                  ) : primaryRetries ? (
+-                    <IconTriangleRightFillRegular size={16} className={css.continueIcon} />
+-                  ) : (
+-                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+-                      <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor" />
+-                    </svg>
+-                  )}
+-                </button>
+-              </Tooltip>
+-            )}
+           </div>
+-        </div>
+-      </div>
+-      <div className={css.dock} data-composer-dock>
+-        {variant === 'composer' && input !== undefined && sessionId !== undefined
+-          ? renderSlot('conversation.composer.dock', {})
+-          : null}
+-        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
++        ) : null}
+       </div>
++      {claude ? null : (
++        <div className={css.dock} data-composer-dock>
++          {dockSeat}
++          {meter}
++        </div>
++      )}
+     </div>
+   )
+ })
+diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
+index 46b5826..efa9ea8 100644
+--- a/src/client/skeleton/TodoPanel.module.css
++++ b/src/client/skeleton/TodoPanel.module.css
+@@ -123,3 +123,14 @@
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ }
++
++/* dsh-claude-ui (spec 0001 P4): on wide screens the to-do card is a hairline
++   card with a 12px radius on the page fill. */
++@media (min-width: 768px) {
++  .root {
++    border-radius: 12px;
++    background: var(--dsw-alias-bg-base);
++    backdrop-filter: none;
++    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
++  }
++}
+diff --git a/src/client/skeleton/cuiHeroMeta.ts b/src/client/skeleton/cuiHeroMeta.ts
+new file mode 100644
+index 0000000..3a80309
+--- /dev/null
++++ b/src/client/skeleton/cuiHeroMeta.ts
+@@ -0,0 +1,8 @@
++/** dsh-claude-ui (spec 0001 P6): on the wide home screen the composer's meta
++ * row hosts the hero's workspace row. The composer bar hands its target
++ * element up through this context; ConversationContent portals the row into
++ * it, and renders the row in place while no target exists (narrow screens,
++ * or another provider of conversation.composer.bar). */
++import { createContext } from 'react'
++
++export const CuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)

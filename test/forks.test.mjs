@@ -1,0 +1,38 @@
+// Package copies (spec 0001 row 8): each copy keeps the stock package name and
+// version, cordis.patch.yml swaps it in only while that dsh version is
+// installed, and its bundle loads with only the shell's shared modules.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import vm from 'node:vm'
+
+const patch = readFileSync('cordis.patch.yml', 'utf8')
+const SHARED = new Set(['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
+  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client'])
+
+for (const pkg of readdirSync('forks')) {
+  test(`${pkg} copy is swapped in under the stock name`, () => {
+    const manifest = JSON.parse(readFileSync(`forks/${pkg}/package.json`, 'utf8'))
+    assert.equal(manifest.name, `@deepseek-ai/${pkg}`)
+    const upstream = JSON.parse(readFileSync(`forks/${pkg}/upstream.json`, 'utf8'))
+    assert.equal(upstream.version, manifest.version)
+    const row = pkg.replace(/^dsh-client-/, '')
+    const guard = `JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version`
+    const stockRow = patch.slice(patch.indexOf(`- id: ${row}\n`)).split('\n- ')[0]
+    const copyRow = patch.slice(patch.indexOf(`- id: ${row}-copy\n`)).split('\n- ')[0]
+    assert.ok(stockRow.includes(`forks/${pkg}/upstream.json`) && stockRow.includes(guard) && stockRow.includes('disabled: !!js "('))
+    assert.ok(copyRow.includes(`name: ./forks/${pkg}/lib/index.js`) && copyRow.includes(guard) && copyRow.includes('disabled: !!js "!('))
+
+    let entry
+    vm.runInNewContext(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } } })
+    assert.equal(entry.id, manifest.name)
+    assert.ok(Object.values(entry.meta().stylesheets)[0].text().length > 0)
+    // Every shared module answers with a permissive stub: the copy's module body runs and exports the plugin face.
+    const stub = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => '' : key === '__esModule' ? false : stub, apply: () => stub, construct: () => stub })
+    const mod = entry.factory(() => stub)
+    assert.equal(typeof mod.apply, 'function')
+    assert.ok(Array.isArray(mod.inject))
+    const required = new Set([...readFileSync(`forks/${pkg}/lib/client.js`, 'utf8').matchAll(/require\("([^"]+)"\)/g)].map(m => m[1]))
+    assert.deepEqual([...required].filter(id => !SHARED.has(id)), [])
+  })
+}
