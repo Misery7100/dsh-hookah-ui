@@ -1,0 +1,11 @@
+# telltale: the log of spec 0003 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 3
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-20T01:18:01Z"
+  note: |-
+    Canvas P1 drawn 2026-12-20: canvas page '0003 · P1 Question card' (boards S3P1Session, S3P1Parts, S3P1Map, S3P1Stock), version 1797729470-0fd1. Waiting for the owner's approval before rows and the build.

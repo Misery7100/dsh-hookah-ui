@@ -24,7 +24,7 @@ for (const pkg of readdirSync('forks')) {
     assert.ok(copyRow.includes(`name: ./forks/${pkg}/lib/index.js`) && copyRow.includes(guard) && copyRow.includes('disabled: !!js "!('))
 
     let entry
-    vm.runInNewContext(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } } })
+    vm.runInNewContext(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), { crypto: globalThis.crypto, window: { __ModuleLoader__: { load: e => { entry = e } } } })
     assert.equal(entry.id, manifest.name)
     assert.ok(Object.values(entry.meta().stylesheets)[0].text().length > 0)
     // Every shared module answers with a permissive stub: the copy's module body runs and exports the plugin face.

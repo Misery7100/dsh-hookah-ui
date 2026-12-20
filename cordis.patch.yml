@@ -23,3 +23,11 @@
     - id: ui-session-panel-copy
       name: ./forks/dsh-client-ui-session-panel/lib/index.js
       disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); const ok = path => { try { const u = JSON.parse(fs.readFileSync(new URL(path, baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } }; return ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-session-panel/upstream.json') && ok('node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/upstream.json') })()"
+# The question card (spec 0003 row 1). Alone it keeps dsh's placement over the
+# composer; with the conversation copy the card sits above a usable composer.
+- id: ui-user-questions
+  disabled: !!js "(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-user-questions/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"
+- insert:
+    - id: ui-user-questions-copy
+      name: ./forks/dsh-client-ui-user-questions/lib/index.js
+      disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-user-questions/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"

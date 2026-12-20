@@ -1,0 +1,167 @@
+# telltale: the log of phase 1 of spec 0003: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 3
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T01:29:04Z"
+  plan: |-
+    Files: build.mjs (FORKS gains dsh-client-ui-user-questions; row 1); cordis.patch.yml (ui-user-questions stock row disabled and ui-user-questions-copy insert, same upstream.json guard as the conversation copy, no dependency on the other copies; row 1); .forks/dsh-client-ui-user-questions -> patches/dsh-client-ui-user-questions.patch: QuestionComposer.tsx (letter spans next to dsh's numbers, a review check, the free-text row's letter and wide placeholder, data attributes for the footer's primary button, the single-select auto-submit on the last question, the chip; rows 3, 5-8), PlanReviewPanel.tsx (chip; rows 3, 8), QuestionComposer.module.css and PlanReviewPanel.module.css (wide overrides; rows 3-9); .forks/dsh-client-ui-conversation ConversationContent.tsx (wide: chain without fallback, then the composer bar; row 2); README (one line). Unsettled, decided here: (1) the wide test in JS is a small useSyncExternalStore hook over matchMedia('(min-width: 768px)') in each copy (two copies, no shared module between them); (2) 'Something else' and 'Needs your input' are English literals, as the copies add no dictionaries (spec 0002 p2#2 precedent); (3) when a single-select choice on the last question cannot send because an earlier question is unanswered, it only selects, and the Submit button shows (row 7 sends only when all are answered or skipped); (4) the card copy's guard does not depend on the conversation copy: alone it keeps the stock placement with the new look.
+- n: 2
+  at: "2026-12-20T01:30:04Z"
+  note: |-
+    Plan change for row 2: no JS in the conversation copy. dsh's chain keeps the composer mounted in a [data-chain-overlay-fallback] anchor with inline display none (dsh-client-ui-renderer scoped-slots.tsx renderChainResult); on wide screens the copy's ConversationRoot.module.css shows that anchor (display: contents !important) and orders the elected entry first in the flex-column seat. Tree positions stay dsh's, so no remount at 768px. The matchMedia hook stays only in the card copy (placeholder, last-question submit).
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:32:01Z"
+  attempt: 1
+  claim: |-
+    --cui-hover (#2a2a2a dark) is the sidebar's hover over the page; over the card's #303030 fill it reads darker than the card, where the canvas row fill #383838 is lighter
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: inside the question card, hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent) (about #383838 on dark, #eaeaea on light, the canvas values)
+  options:
+  - "--cui-hover: darker than the card in dark"
+  - "4% label-primary tint: matches the canvas in both themes"
+  lean: "4% label-primary tint"
+- n: 4
+  at: "2026-12-20T01:45:46Z"
+  note: |-
+    Live check 2026-12-20 on the claude-ui profile (owner allowed test runs): a real 2-question call in Greeting. Card 760px above the 'Needs your input' chip and a usable composer (typing worked while waiting); letters A-D, Recommended accent tag, 'Something else' row; typed text shows Next; a click on B moved to 2 of 2; multi-select shows Submit; Submit sent 'Espresso' and 'Nuts' and the agent replied. At 700px the stock card and placement return. Plugin off then on: stock card styles, then the copy, first try. Not checked live: plan review (needs plan mode), light theme, row hover (the test browser lacked hover emulation).
+- n: 5
+  at: "2026-12-20T01:54:13Z"
+  note: |-
+    Review fixes: (1) placement now follows §5.1: ConversationContent.tsx renders the chain without a fallback and then the composer bar on wide screens (matchMedia), so DOM, Tab and screen-reader order is card then composer; the CSS reorder from p1#2 is removed. Crossing 768px remounts the composer bar (drafts are stored, so text survives). (2) plan review strip, summary and footer take the question card's paddings (10px 10px 0 20px, 2px 20px 10px, 4px 12px 12px 14px). (3) a reviewed typed answer shows the check in its badge. (4) only the header's buttons grow to 28px; expand toggles keep 24px. (5) the plan strip's amber dot rule outranks StateDot's on specificity.
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    With an empty draft the visible composer's primary button is dsh's Stop while a question waits, beside the card; dsh blocks Esc-stop then, not this button
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:436"
+  action: decided
+  proposal: |-
+    ASSUMED: while a question waits, the composer below it keeps dsh's Stop button; stopping the turn cancels the question
+  options:
+  - "keep Stop: one click ends the turn, as in Claude Code"
+  - "hide Stop while a question waits: the card's close is the only way out"
+  lean: "keep Stop: one click ends the turn, as in Claude Code"
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    The wide pager reads 'N of M' as an English template in every locale, like the 'Something else' and 'Needs your input' literals (plan p1#1 point 2)
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:854"
+  action: decided
+  proposal: |-
+    ASSUMED: the card copy's new wording ('N of M', 'Something else', 'Needs your input') is English in every locale until the plugin ships dictionaries
+  options:
+  - "English literals: no dictionary in the copies"
+  - |-
+    keep dsh's 'N / M' and t('custom.placeholder'): locale-neutral, off the canvas
+  lean: "English literals: no dictionary in the copies"
+- n: 8
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    An optionless question has no choice to click, so its primary button shows from the start (disabled until text is typed), and a choice on the last question shows Submit when an earlier question is still open
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:874-875
+  action: departed
+  proposal: |-
+    ASSUMED: the primary button also shows on optionless questions (disabled until typed) and on the last question once an option is selected
+  options:
+  - "show from the start: the field's action is visible"
+  - "show only after typing: matches row 7's wording, hides how to send"
+  lean: "show from the start: the field's action is visible"
+- n: 9
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    dsh's optionless block field (1px border-l4 frame on module-platform fill) reads as a foreign box inside the card's fill, so on wide screens it takes the card's own tint
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:809-827
+  action: departed
+  proposal: |-
+    ASSUMED: optionless questions keep dsh's block field, restyled on wide screens: no border, 10px radius, 6% label-primary tint, 22% inset ring on focus, label-secondary placeholder
+  options:
+  - "restyle: matches the option rows"
+  - "stock frame: unchanged dsh look"
+  lean: "restyle: matches the option rows"
+- n: 10
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    The chip shows whenever a live card is mounted (minimized, sending, and after a timed call has continued, when the user can still answer late); it is a role=status region, so screen readers announce it once per mount; ring 12px with 1.5px stroke, 7px gap to the text, 8px below the card, left-aligned at content width
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/cui.tsx:19-30"
+  action: departed
+  proposal: |-
+    ASSUMED: the chip shows with every live (not review) card on wide screens, as a role=status region, ring 12px with a 1.5px stroke and a 5px dot, 8px below the card, left-aligned
+  options:
+  - "with every live card: simplest, the card itself still asks"
+  - "only while the call actually waits: needs the wait state in the chip"
+  lean: "with every live card: simplest, the card itself still asks"
+- n: 11
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:54:13Z"
+  attempt: 1
+  claim: |-
+    In the embedded conversation variant the composer card is content width + 32px while the question card stays at content width, so there the card is 32px narrower than the composer
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:902-908
+  action: departed
+  proposal: |-
+    ASSUMED: the question card matches the composer's width in the main conversation; in the embedded variant it stays at content width (32px narrower)
+  options:
+  - "leave it: embedded questions are rare"
+  - "widen the frame in the embedded variant: one more rule"
+  lean: "leave it: embedded questions are rare"
+- n: 12
+  at: "2026-12-20T01:54:14Z"
+  note: |-
+    Values the rows leave open, as built: option label weight 400 (stock 500), options gap 2px, Recommended padding 1px 6px, minimized header 10px 10px 10px 20px, detail margin 0 20px 8px, wait status 12px/16, feedback 12px, field caret in the brand colour, 24px checkbox seat. The diff also carries the session-panel nits (running dot, ringless done/failed icons, resize line on focus only), logged as spec 0001 p0#9 and spec 0002 p0#6.
+- n: 13
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:57:42Z"
+  attempt: 1
+  claim: |-
+    A message sent from the visible composer while a question waits follows dsh's Enter setting: it queues by default (seen live: 'Thanks' sat in dsh's queue row under the card and went out after the answer), and steers the running turn when the owner chose steer
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/input/submission-policy.ts:36-38
+  action: departed
+  proposal: |-
+    ASSUMED: while a question waits, the composer below the card sends by dsh's Enter setting: queued by default, steering when the owner set Enter to steer
+  options:
+  - "follow dsh's setting: no special case"
+  - "force queue while a question waits: one more rule in the copy"
+  lean: "follow dsh's setting: no special case"
+- n: 14
+  at: "2026-12-20T01:57:42Z"
+  note: |-
+    Retest after the review fixes, live in Greeting: the card precedes the composer in DOM order (compareDocumentPosition); a one-question single-choice call showed Submit (Recommended preselected by dsh), one click on 'Morning' sent the answer at once; 'Thanks' typed and sent while the card waited was queued and delivered after the answer. Not checked live: the review card (answered question rows in dsh 0.3.0-rc.2 rendered no review button in this session, rows read '1/1 answered' and '2/2 answered'), the plan review card, the light theme, row hover.
+- n: 15
+  at: "2026-12-20T01:57:42Z"
+  review: |-
+    20 findings: 5 fixed (placement order per §5.1, plan review paddings, review check on typed answers, header-only 28px buttons, plan dot specificity), 8 logged (p1#6-13), 7 already logged (p1#1 plan, p1#3, p1#4; session-panel nits in 0001 p0#9 and 0002 p0#6)

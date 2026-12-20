@@ -51,8 +51,9 @@ Where dsh's layout does not fit, the plugin runs its own copy of a dsh client
 package (MIT): `cordis.patch.yml` disables the stock row and loads
 `./forks/<package>` instead. The copy keeps the package name, so other plugins
 still find it. Turning the plugin off brings the stock package back. Copies:
-`dsh-client-ui-conversation` (header, composer, home screen) and
-`dsh-client-ui-session-panel` (session panel).
+`dsh-client-ui-conversation` (header, composer, home screen),
+`dsh-client-ui-session-panel` (session panel) and `dsh-client-ui-user-questions`
+(question card).
 
 - `npm run build` copies the package from the installed dsh into `.forks/<package>`
   (a git work tree whose one commit is dsh's code), applies

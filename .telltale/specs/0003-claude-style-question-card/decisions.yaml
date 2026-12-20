@@ -1,0 +1,114 @@
+# telltale: the graded decision rows of spec 0003. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 3
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The question card is a package copy of @deepseek-ai/dsh-client-ui-user-questions, built like the other copies (build.mjs FORKS, patches/dsh-client-ui-user-questions.patch, forks/dsh-client-ui-user-questions) and swapped in by cordis.patch.yml rows ui-user-questions (stock, disabled while the copy matches the installed dsh) and ui-user-questions-copy, with the same upstream.json version guard. Carrier, drafts, answer format and locale keys stay dsh's.
+  paths:
+  - build.mjs
+  - cordis.patch.yml
+  - patches/dsh-client-ui-user-questions.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the conversation copy renders the conversation.composer chain's elected entry (no fallback) and then the composer bar, read with matchMedia('(min-width: 768px)'), so the card comes first in DOM, Tab and screen-reader order and the bar stays visible and usable; a send from it follows dsh's Enter setting (queued by default, steering when the owner set Enter to steer). Below 768 px the chain behaves as stock (overlay: the bar hidden but mounted).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T01:57:59Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the conversation copy renders the conversation.composer chain's elected entry above the composer bar, which stays visible and usable (its send queues while the turn runs), instead of hiding the bar; below 768 px the chain behaves as stock (overlay: the bar hidden but mounted).
+    why: "Built and seen live: a queued send while the card waited"
+    from: p1#13
+- id: 3
+  grade: ASSUMED
+  text: |-
+    While a question or plan review card is live (not a review card), the card copy draws a 'Needs your input' chip 8px under the card on wide screens: left-aligned, 13px/18 --cui-amber text on a 12% amber tint, 999px radius, 3px 10px 3px 7px padding, a 12px amber ring (1.5px stroke) with a 5px dot, 7px from the text; it is a role=status region.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T01:57:59Z"
+    field: text
+    was: |-
+      While a question or plan review waits, the card copy draws a 'Needs your input' chip under the card (wide screens): 13px/18 --cui-amber text on a 12% amber tint, 999px radius, 3px 10px 3px 7px padding, a 12px amber ring with a 5px dot.
+    why: Values as built
+    from: p1#10
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Wide-screen card shell: the composer card's width in the main conversation (in the embedded variant it stays at content width, 32px narrower than the composer), 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T01:57:59Z"
+    field: text
+    was: |-
+      Wide-screen card shell: the composer card's width, 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px.
+    why: Embedded variant measured
+    from: p1#11
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T01:57:59Z"
+    field: text
+    was: |-
+      Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover and keyboard focus fill the row with --cui-hover. Multi-select rows keep dsh's checkbox in the badge's place.
+    why: "--cui-hover is darker than the card in dark"
+    from: p1#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The free-text row is the last lettered option, 'Something else' in label-secondary until typed into; it is dsh's inline answer field (Enter continues as stock). Optionless questions keep dsh's block field, restyled on wide screens: no border, 10px radius, 6% label-primary tint, 22% inset ring on focus, label-secondary placeholder.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T01:58:00Z"
+    field: text
+    was: |-
+      The free-text row is the last lettered option, 'Something else' in label-secondary until typed into; it is dsh's inline answer field (Enter continues as stock). Optionless questions keep dsh's block field.
+    why: Stock frame reads as a foreign box in the card
+    from: p1#9
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Wide-screen footer: pager '‹ N of M ›' in 13px label-secondary with 24px chevron buttons; Skip as a quiet text button; the primary Next/Submit button shows for multi-select questions, optionless questions (disabled until typed), a typed answer, and the last question once an option is selected; choosing a single-select option answers it and moves on, and on the last question sends every answer when all are answered or skipped (dsh's Submit).
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T01:58:00Z"
+    field: text
+    was: |-
+      Wide-screen footer: pager '‹ N of M ›' in 13px label-secondary with 24px chevron buttons; Skip as a quiet text button; the primary Next/Submit button shows only for multi-select questions and when the current question's answer is typed text; choosing a single-select option answers it and moves on, and on the last question sends every answer when all are answered or skipped (dsh's Submit).
+    why: Optionless questions and the last question need a visible send
+    from: p1#8
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Review mode (an answered question reopened from its tool call) keeps dsh's behaviour; the chosen option's badge shows a check, the other options dim to label-secondary, and the footer shows only the pager. The plan review card uses the same shell: strip with an amber dot and 'Plan review', title 15px/24 weight 500, description 14px/20 label-secondary, Request changes as an outline button and Approve as the primary.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Below 768 px the question card, the plan review card and the composer placement are stock.
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+- id: 10
+  grade: ASSUMED
+  text: |-
+    while a question waits, the composer below it keeps dsh's Stop button; stopping the turn cancels the question
+  from: p1#6
+- id: 11
+  grade: ASSUMED
+  text: |-
+    the card copy's new wording ('N of M', 'Something else', 'Needs your input') is English in every locale until the plugin ships dictionaries
+  from: p1#7

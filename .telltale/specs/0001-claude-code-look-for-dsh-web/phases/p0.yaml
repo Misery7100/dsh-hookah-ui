@@ -129,3 +129,14 @@ entries:
   options:
   - "colour done green too: more colour, unlike the approved canvas"
   lean: canvas glyphs
+- n: 10
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:46:16Z"
+  attempt: 1
+  claim: |-
+    cordis.patch.yml gained the ui-user-questions / ui-user-questions-copy swap rows for spec 0003's question card copy: a row-8 package copy of dsh-client-ui-user-questions built from the installed MIT source under its stock name, with the same upstream.json version guard; nothing else of dsh is forked or patched at runtime
+  evidence: |-
+    `npm test` ℹ pass 8 ℹ fail 0 (test/forks.test.mjs checks each copy: stock name, version guard on both rows, shared-only requires)
+  action: decided

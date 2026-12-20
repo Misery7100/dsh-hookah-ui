@@ -455,11 +455,12 @@ index 37a761a..0692abe 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..5babf4f 100644
+index 9ba7c15..b1969c2 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
-@@ -1,10 +1,12 @@
- import { useCallback, useEffect, useRef, useState } from 'react'
+@@ -1,10 +1,20 @@
+-import { useCallback, useEffect, useRef, useState } from 'react'
++import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
  import clsx from 'clsx'
 +import { createPortal } from 'react-dom'
  import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
@@ -468,10 +469,26 @@ index 9ba7c15..5babf4f 100644
  import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
  import css from './ConversationRoot.module.css'
 +import { CuiHeroMetaTarget } from './cuiHeroMeta.ts'
++
++// dsh-claude-ui (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
++const WIDE = '(min-width: 768px)'
++const subscribeWide = (change: () => void): (() => void) => {
++  const query = matchMedia(WIDE)
++  query.addEventListener('change', change)
++  return () => { query.removeEventListener('change', change) }
++}
  
  function ConversationSessionView({ renderSlot }: ConversationViewsProps) {
    return renderSlot('conversation.session', {})
-@@ -131,6 +133,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -19,6 +29,7 @@ function NoConversationWidthControls() {
+  * @param props - Factory input, standard Session sources, and Conversation seats.
+  * @returns the Conversation view, Composer, and optional width controls.
+  */
++
+ export function ConversationContent(props: ConversationContentProps) {
+   const {
+     sessionId, phase, hero, useSession, useSessions, useSessionStatus,
+@@ -131,6 +142,7 @@ export function ConversationContent(props: ConversationContentProps) {
      ? undefined
      : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
  
@@ -479,7 +496,7 @@ index 9ba7c15..5babf4f 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,7 +193,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +202,28 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -488,7 +505,33 @@ index 9ba7c15..5babf4f 100644
        {zone !== undefined && renderSlot('conversation.input.dock', zone)}
        {inputBar}
      </div>
-@@ -213,6 +216,7 @@ export function ConversationContent(props: ConversationContentProps) {
+   )
+ 
+-  const composer = renderSlotChain(
+-    'conversation.composer',
+-    { sessionId, session, pendingInteraction },
+-    { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
+-  )
++  // dsh-claude-ui (spec 0003 row 2): on wide screens a takeover such as a
++  // question renders before the composer, which stays visible and usable;
++  // narrower screens keep dsh's overlay, where the takeover hides the bar.
++  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
++  const composer = wide
++    ? (
++      <>
++        {renderSlotChain('conversation.composer', { sessionId, session, pendingInteraction }, { fallbackOnly: sessionId === undefined })}
++        {composerBar}
++      </>
++    )
++    : renderSlotChain(
++      'conversation.composer',
++      { sessionId, session, pendingInteraction },
++      { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
++    )
+ 
+   // Sticky wraps the whole chain output (fallback + elected overlay), not
+   // only `.composerStack`: overlay:true renders those as siblings, and sticky
+@@ -213,6 +236,7 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -496,7 +539,7 @@ index 9ba7c15..5babf4f 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -233,5 +237,6 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -233,5 +257,6 @@ export function ConversationContent(props: ConversationContentProps) {
        })}
        <WidthControls container={body} phase={phase} />
      </div>
