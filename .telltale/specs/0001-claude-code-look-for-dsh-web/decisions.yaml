@@ -695,10 +695,17 @@ decisions:
 - id: 53
   grade: ASSUMED
   text: |-
-    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done and failed glyphs drop their ring (done label-secondary check, failed error-colour cross); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   from: p5#4
+  history:
+  - at: "2026-12-20T01:27:12Z"
+    field: text
+    was: |-
+      Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    why: "Owner 2026-12-20: states must differ at a glance"
+    from: p0#9
 - id: 54
   grade: ASSUMED
   text: |-

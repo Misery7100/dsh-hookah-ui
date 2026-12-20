@@ -113,3 +113,19 @@ entries:
   options:
   - "keep dsh's order (More actions before the mode)"
   lean: title, preset, More actions
+- n: 9
+  decision: 53
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T01:27:12Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: panel states were indistinguishable. The running dot rule targeted .statusSlot > [data-state=ongoing], which never matched dsh's loader in place, so running rows kept the grey spinner; done, inactive and canceled were all grey ringed glyphs. Running is now an accent dot drawn by a wrapper in ActivityStatusIcon, and done and failed drop the ring as on the P5 canvas
+  evidence: |-
+    `cdp.mjs Greeting 1600x1000, panel icons and the running rule applied to a test element` done icons rgb(155, 155, 155) with circle display none; .ActivityStatusIcon_running: 8px x 8px, background rgb(209, 123, 95), animation ActivityStatusIcon_cui-running-pulse
+  action: departed
+  proposal: |-
+    ASSUMED: Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done and failed glyphs drop their ring (done label-secondary check, failed error-colour cross); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+  options:
+  - "colour done green too: more colour, unlike the approved canvas"
+  lean: canvas glyphs

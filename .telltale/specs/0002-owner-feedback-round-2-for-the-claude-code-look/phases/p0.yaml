@@ -75,3 +75,7 @@ entries:
   options:
   - "brighten to 22% on focus (previous row): owner rejected"
   lean: "12% always"
+- n: 6
+  at: "2026-12-20T01:27:12Z"
+  note: |-
+    Owner 2026-12-20: the resize handle's 2px line on hover was too bright and unlike dsh's sidebar edge, which shows only the col-resize cursor. The line now shows only on keyboard focus (:focus-visible); hover and drag show the cursor alone.

@@ -1,8 +1,8 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..78f40de 100644
+index 0d74952..44f7318 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
-@@ -290,3 +290,55 @@ button.rowBody:focus-visible {
+@@ -290,3 +290,32 @@ button.rowBody:focus-visible {
      color: var(--dsw-alias-label-primary);
    }
  }
@@ -28,24 +28,6 @@ index 0d74952..78f40de 100644
 +  .time {
 +    color: var(--dsw-alias-label-secondary);
 +  }
-+
-+  .statusSlot > [data-state='ongoing'] {
-+    width: 8px !important;
-+    height: 8px !important;
-+    border-radius: 50%;
-+    background: var(--dsw-alias-brand-primary);
-+    animation: cui-activity-pulse 1s ease-in-out infinite alternate;
-+  }
-+
-+  .statusSlot > [data-state='ongoing'] > * {
-+    display: none;
-+  }
-+}
-+
-+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
-+  .statusSlot > [data-state='ongoing'] {
-+    animation: none;
-+  }
 +}
 +
 +@media (min-width: 768px) and (hover: hover) {
@@ -53,22 +35,43 @@ index 0d74952..78f40de 100644
 +    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
-+
-+@keyframes cui-activity-pulse {
-+  from { opacity: 0.35; }
-+  to { opacity: 1; }
-+}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..6586a0c 100644
+index c5d661c..2575768 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
-@@ -21,3 +21,14 @@
+@@ -21,3 +21,51 @@
  .icon[data-activity-icon='inactive'] {
    color: var(--dsw-alias-label-tertiary);
  }
 +
-+/* dsh-claude-ui (spec 0001 P5): needs action in the plugin's amber, done in grey. */
++.running {
++  display: contents;
++}
++
++/* dsh-claude-ui (spec 0001 P5): needs action in the plugin's amber, done in grey.
++   Owner 2026-12-20: states must differ at a glance, as on the canvas: running
++   is a pulsing accent dot, done and failed drop the ring. */
 +@media (min-width: 768px) {
++  .running {
++    display: block;
++    width: 8px;
++    height: 8px;
++    margin: 3px;
++    flex: none;
++    border-radius: 50%;
++    background: var(--dsw-alias-brand-primary);
++    animation: cui-running-pulse 1s ease-in-out infinite alternate;
++  }
++
++  .running > * {
++    display: none;
++  }
++
++  .icon[data-activity-icon='done'] circle,
++  .icon[data-activity-icon='failed'] circle {
++    display: none;
++  }
++
 +  .icon[data-activity-icon='attention'] {
 +    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
 +  }
@@ -77,6 +80,31 @@ index c5d661c..6586a0c 100644
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +}
++
++@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
++  .running {
++    animation: none;
++  }
++}
++
++@keyframes cui-running-pulse {
++  from { opacity: 0.35; }
++  to { opacity: 1; }
++}
+diff --git a/src/client/ActivityStatusIcon.tsx b/src/client/ActivityStatusIcon.tsx
+index ecd6d43..3605b0f 100644
+--- a/src/client/ActivityStatusIcon.tsx
++++ b/src/client/ActivityStatusIcon.tsx
+@@ -45,7 +45,8 @@ export interface ActivityStatusIconProps {
+  * @returns the aria-hidden status indicator.
+  */
+ export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProps): ReactNode {
+-  if (status === 'running') return <StateDot state="ongoing" size={size} />
++  // dsh-claude-ui: the wrapper lets wide screens draw an accent dot in place of the loader.
++  if (status === 'running') return <span className={css.running} data-activity-icon="running"><StateDot state="ongoing" size={size} /></span>
+   if (status === 'attention') {
+     return (
+       <svg
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
 index 0e99b68..91a1795 100644
 --- a/src/client/ProjectRow.module.css
@@ -98,7 +126,7 @@ index 0e99b68..91a1795 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..ff1fe8b 100644
+index 8f2f736..a0bcde3 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -279,8 +307,8 @@ index 8f2f736..ff1fe8b 100644
 +    touch-action: none;
 +  }
 +
-+  .panel[data-session-panel='docked'] > .resize:hover,
-+  .panel[data-session-panel='docked'] > .resize:active,
++  /* Like dsh's sidebar edge: the cursor alone on hover and drag; a line only
++     for keyboard focus. */
 +  .panel[data-session-panel='docked'] > .resize:focus-visible {
 +    outline: none;
 +    background: linear-gradient(to right, transparent 2px, var(--dsw-alias-label-tertiary) 2px, var(--dsw-alias-label-tertiary) 4px, transparent 4px);
