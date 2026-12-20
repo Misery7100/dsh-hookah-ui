@@ -42,7 +42,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions) that is missing or differs. Missing: 'dsh-claude-ui: the package copies are not built, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
+    index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions, workspace) that is missing or differs. Missing: 'dsh-hookah-ui: the package copies are not built, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-hookah-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
   paths:
   - index.js
   history:
@@ -53,6 +53,12 @@ decisions:
     why: |-
       Build: a missing copy cannot name the installed version; one line for the first mismatch (p3#5)
     from: p3#2
+  - at: "2026-12-20T17:03:57Z"
+    field: text
+    was: |-
+      index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions) that is missing or differs. Missing: 'dsh-claude-ui: the package copies are not built, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
+    why: "Spec 0006 added the fourth copy; the warning text names it"
+    from: p4#5
 - id: 7
   grade: ASSUMED
   text: |-
@@ -82,26 +88,72 @@ decisions:
     why: Settled in P3
     from: p3#3
 - id: 8
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    The new name of the repository and package, which replaces dsh-claude-ui; the owner picks it.
-  options:
-  - "owner's choice, asked at the start of P4"
+    The repository and npm package are named dsh-hookah-ui: GitHub Misery7100/dsh-hookah-ui, origin git@github.com:Misery7100/dsh-hookah-ui; the local folder follows.
+  history:
+  - at: "2026-12-20T16:56:45Z"
+    field: text
+    was: |-
+      The new name of the repository and package, which replaces dsh-claude-ui; the owner picks it.
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository
+  - at: "2026-12-20T16:56:45Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository
+  - at: "2026-12-20T16:56:45Z"
+    field: options
+    was:
+    - "owner's choice, asked at the start of P4"
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository
+  - at: "2026-12-20T17:06:16Z"
+    field: text
+    was: The repository and npm package are named dsh-hookah-ui.
+    why: |-
+      Owner 2026-12-20: GitHub repository renamed (answers the p4#4 halt); origin moved and fetched
 - id: 9
-  grade: OPEN
-  text: What the rename covers.
-  options:
-  - |-
-    package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
-  - |-
-    also every internal identifier: no 'claude' left anywhere; touches every rule, both test files and every patch
-  lean: |-
-    package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+  grade: ASSUMED
+  text: |-
+    The rename covers every name in shipped code, tests and patches: the package and repository become dsh-hookah-ui; html[data-claude-ui] becomes html[data-hookah-ui] and the style element's data-plugin="claude-ui" becomes "hookah-ui"; the Loader row id claude-ui becomes hookah-ui; data-cui-* attributes become data-hui-*; --cui-* custom properties become --hui-*; claude-ui-* keyframes and ids become hookah-ui-*; cui-prefixed code identifiers (cuiNest, cuiCard and the like) become hui-prefixed; localStorage keys dsh-claude-ui:* become dsh-hookah-ui:* (folded families unfold once); comments in shipped code and patches name no 'Claude'. Rows written before the rename keep the old names and are read through this mapping. The local dev profile claude-ui and the spec folder names stay.
+  history:
+  - at: "2026-12-20T16:56:46Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository: option B, no 'claude' left in shipped code
+  - at: "2026-12-20T16:56:46Z"
+    field: options
+    was:
+    - |-
+      package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+    - |-
+      also every internal identifier: no 'claude' left anywhere; touches every rule, both test files and every patch
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository: option B, no 'claude' left in shipped code
+  - at: "2026-12-20T16:56:46Z"
+    field: lean
+    was: |-
+      package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository: option B, no 'claude' left in shipped code
+  - at: "2026-12-20T16:56:46Z"
+    field: text
+    was: What the rename covers.
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository
 - id: 10
   grade: ASSUMED
   text: |-
     index.js exports updateWarning(forks: URL): string | null, the startup warning for the copies in that folder; apply() calls it on ./forks/ and console.warns a non-null result. npm test checks updateWarning on temp folders.
   from: p3#6
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The rename also covers: the build's work-tree marker .git/hookah-ui-applied.patch (moved by hand in this machine's four work trees; no other clone has work trees); file names cui.tsx to hui.tsx and cuiHeroMeta.ts to huiHeroMeta.ts; InputBar's local flag claude to restyled; data-claude-ui-status to data-hookah-ui-status; effect labels 'hookah-ui scope' and 'hookah-ui: Lucide icons'; the session panel's localStorage key dsh-claude-ui.sessionPanelWidth to dsh-hookah-ui.sessionPanelWidth (the docked panel's width resets once); comments that cited the Claude reference as a reason keep the owner's date and drop the reference.
+  from: p4#3
 declined:
 - from: p1#2
   at: "2026-12-20T05:06:06Z"

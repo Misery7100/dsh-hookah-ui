@@ -1,4 +1,4 @@
-# dsh-claude-ui
+# dsh-hookah-ui
 
 A dsh 0.3.x plugin that reskins the dsh web client: neutral dark and light
 palettes, system UI fonts, a two-line session sidebar, and a one-row
@@ -30,7 +30,7 @@ dsh plugin --profile <profile> add link:$PWD
 ```
 
 Restart dsh for that profile. `npm run build` needs dsh installed: it finds it with
-`npm root -g`, or set `DSH_ROOT` to the folder of the `@deepseek-ai/dsh` package. Remove with `dsh plugin --profile <profile> remove dsh-claude-ui`.
+`npm root -g`, or set `DSH_ROOT` to the folder of the `@deepseek-ai/dsh` package. Remove with `dsh plugin --profile <profile> remove dsh-hookah-ui`.
 
 ## Not compatible with dsh-dream-skin
 
@@ -68,7 +68,7 @@ A copy runs only while dsh is the version it was built from; otherwise that
 package shows stock dsh. At startup the plugin says so in dsh's output:
 
 ```text
-dsh-claude-ui: the package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in /path/to/dsh-claude-ui, then restart dsh.
+dsh-hookah-ui: the package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in /path/to/dsh-hookah-ui, then restart dsh.
 ```
 
 1. Run `npm run build` in this folder. Each old work tree moves to

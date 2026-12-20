@@ -1,12 +1,12 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..96c88a6 100644
+index fb8b1a5..d795e7a 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -163,6 +163,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
-+  // dsh-claude-ui P10: the shared vocabulary every bound namespace carries.
++  // dsh-hookah-ui P10: the shared vocabulary every bound namespace carries.
 +  const userTextMarkdownLabels = () => {
 +    const tr = ctx.locale.bind(NS)
 +    return {
@@ -26,7 +26,7 @@ index fb8b1a5..96c88a6 100644
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..b696213 100644
+index ea9c713..82d0673 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -42,13 +42,13 @@ index ea9c713..b696213 100644
    createUserTextEvaluator: () => UserTextEvaluator
    /** Report a failed rule while the original text remains visible. */
    reportTransformFailure: (error: unknown) => void
-+  /** dsh-claude-ui P10: code block and footnote labels for Markdown message text. */
++  /** dsh-hookah-ui P10: code block and footnote labels for Markdown message text. */
 +  markdownLabels: () => MarkdownLabels
  }
  
  /** JSON-only owner data common to every business text node. */
 diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
-index 31c4a40..eec24fc 100644
+index 31c4a40..6940252 100644
 --- a/src/client/input/editor/keymap.ts
 +++ b/src/client/input/editor/keymap.ts
 @@ -320,8 +320,16 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
@@ -58,7 +58,7 @@ index 31c4a40..eec24fc 100644
 -      // Plain Shift+Enter keeps its native line break, including during composition.
 -      if (event?.shiftKey === true) return false
 +      // Plain Shift+Enter keeps its native line break during composition.
-+      // dsh-claude-ui P10: otherwise it starts a new paragraph (one per line), so
++      // dsh-hookah-ui P10: otherwise it starts a new paragraph (one per line), so
 +      // live Markdown can style each line; the projection joins them with \n.
 +      if (event?.shiftKey === true) {
 +        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 768px)').matches) return false
@@ -72,12 +72,12 @@ index 31c4a40..eec24fc 100644
          // break the line. No preventDefault: the browser owns the gesture.
 diff --git a/src/client/input/editor/markdown-parse.ts b/src/client/input/editor/markdown-parse.ts
 new file mode 100644
-index 0000000..731c5e5
+index 0000000..12d6898
 --- /dev/null
 +++ b/src/client/input/editor/markdown-parse.ts
 @@ -0,0 +1,86 @@
 +/**
-+ * dsh-claude-ui (spec 0001 P10): the pure half of live Markdown in the
++ * dsh-hookah-ui (spec 0001 P10): the pure half of live Markdown in the
 + * composer. Classifies draft lines and splits a line's text into styled runs;
 + * it never changes the text, only says how each part of it looks.
 + */
@@ -164,12 +164,12 @@ index 0000000..731c5e5
 +}
 diff --git a/src/client/input/editor/markdown.ts b/src/client/input/editor/markdown.ts
 new file mode 100644
-index 0000000..45a12c4
+index 0000000..dd6e528
 --- /dev/null
 +++ b/src/client/input/editor/markdown.ts
 @@ -0,0 +1,131 @@
 +/**
-+ * dsh-claude-ui (spec 0001 P10): live Markdown in the composer. A root
++ * dsh-hookah-ui (spec 0001 P10): live Markdown in the composer. A root
 + * transform gives plain text nodes an inline style per Markdown run (the text
 + * never changes, so the projected and sent draft is what was typed); an update
 + * listener marks each paragraph's element with its line kind for CSS. Styles
@@ -186,10 +186,10 @@ index 0000000..45a12c4
 +const WIDE = '(min-width: 768px)'
 +
 +const STYLE: Record<string, string> = {
-+  b: 'font-weight: var(--cui-md-strong);',
-+  i: 'font-style: var(--cui-md-em);',
-+  c: 'font-family: var(--cui-md-mono); font-size: var(--cui-md-mono-size); background: var(--cui-md-code-bg); border-radius: 4px;',
-+  m: 'color: var(--cui-md-mark);',
++  b: 'font-weight: var(--hui-md-strong);',
++  i: 'font-style: var(--hui-md-em);',
++  c: 'font-family: var(--hui-md-mono); font-size: var(--hui-md-mono-size); background: var(--hui-md-code-bg); border-radius: 4px;',
++  m: 'color: var(--hui-md-mark);',
 +}
 +
 +function styleOf(flags: string): string {
@@ -290,17 +290,17 @@ index 0000000..45a12c4
 +          const next = kinds[k + 1]
 +          const edge = [role === 'open' && 'top', shaded && (role === 'close' || (next !== 'code' && next !== 'fence')) && 'bottom']
 +            .filter(Boolean).join(' ')
-+          if (kind === 'p') element.removeAttribute('data-cui-md')
-+          else element.setAttribute('data-cui-md', kind)
-+          if (edge === '') element.removeAttribute('data-cui-md-edge')
-+          else element.setAttribute('data-cui-md-edge', edge)
++          if (kind === 'p') element.removeAttribute('data-hui-md')
++          else element.setAttribute('data-hui-md', kind)
++          if (edge === '') element.removeAttribute('data-hui-md-edge')
++          else element.setAttribute('data-hui-md-edge', edge)
 +        })
 +      })
 +    }),
 +  )
 +}
 diff --git a/src/client/input/editor/runtime.ts b/src/client/input/editor/runtime.ts
-index a99edf3..ca28824 100644
+index a99edf3..5440718 100644
 --- a/src/client/input/editor/runtime.ts
 +++ b/src/client/input/editor/runtime.ts
 @@ -22,6 +22,7 @@ import { ReferenceChipNode, $createReferenceChipNode } from './chip-node.tsx'
@@ -326,7 +326,7 @@ index a99edf3..ca28824 100644
 -      const selection = $getSelection()
 -      if ($isRangeSelection(selection)) {
 -        selection.insertText(clean)
-+      // dsh-claude-ui P10: one paragraph per pasted line, so live Markdown can style each line.
++      // dsh-hookah-ui P10: one paragraph per pasted line, so live Markdown can style each line.
 +      const insert = () => {
 +        // Narrow screens keep dsh's own single insert (row 36).
 +        const [first = '', ...rest] = matchMedia('(min-width: 768px)').matches ? clean.split('\n') : [clean]
@@ -353,7 +353,7 @@ index a99edf3..ca28824 100644
    }
  
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..41855a1 100644
+index 1783694..bde5bbb 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -246,3 +246,21 @@
@@ -361,7 +361,7 @@ index 1783694..41855a1 100644
    opacity: 0.45;
  }
 +
-+/* dsh-claude-ui (spec 0001 P4): on wide screens the queue is its own hairline
++/* dsh-hookah-ui (spec 0001 P4): on wide screens the queue is its own hairline
 +   card with a 12px radius above the composer instead of a tab joined to it. */
 +@media (min-width: 768px) {
 +  .panel {
@@ -379,7 +379,7 @@ index 1783694..41855a1 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
-index 9c7cf9c..373114f 100644
+index 9c7cf9c..d9f05e8 100644
 --- a/src/client/skeleton/ContextMeter.module.css
 +++ b/src/client/skeleton/ContextMeter.module.css
 @@ -222,3 +222,34 @@
@@ -387,7 +387,7 @@ index 9c7cf9c..373114f 100644
    justify-self: safe end;
  }
 +
-+/* dsh-claude-ui (spec 0001 P4): the wide docked composer's meter is a 28 x 6
++/* dsh-hookah-ui (spec 0001 P4): the wide docked composer's meter is a 28 x 6
 +   bar; grey below 60 %, amber from 60 %, error pink from 85 %. */
 +@media (min-width: 768px) {
 +  /* Owner 2026-12-20: the percentage takes the meta row's one grey; hover
@@ -396,7 +396,7 @@ index 9c7cf9c..373114f 100644
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
-+  .cuiBar {
++  .huiBar {
 +    display: inline-flex;
 +    width: 28px;
 +    height: 6px;
@@ -405,27 +405,27 @@ index 9c7cf9c..373114f 100644
 +    background: var(--dsw-alias-border-l3);
 +  }
 +
-+  .cuiBarFill {
++  .huiBarFill {
 +    background: var(--dsw-alias-label-tertiary);
 +  }
 +
-+  .cuiBar[data-level='warn'] .cuiBarFill {
-+    background: var(--cui-amber, var(--dsw-alias-label-tertiary));
++  .huiBar[data-level='warn'] .huiBarFill {
++    background: var(--hui-amber, var(--dsw-alias-label-tertiary));
 +  }
 +
-+  .cuiBar[data-level='high'] .cuiBarFill {
++  .huiBar[data-level='high'] .huiBarFill {
 +    background: var(--dsw-alias-state-error-primary);
 +  }
 +}
 diff --git a/src/client/skeleton/ContextMeter.tsx b/src/client/skeleton/ContextMeter.tsx
-index 37a761a..0692abe 100644
+index 37a761a..e529ad4 100644
 --- a/src/client/skeleton/ContextMeter.tsx
 +++ b/src/client/skeleton/ContextMeter.tsx
 @@ -52,9 +52,11 @@ export interface ContextMeterProps {
    t: ComposerBarProps['t']
    /** The owning bar's application-document portal, which holds the breakdown panel. */
    Portal: ReturnType<ComposerBarProps['useDocumentPortal']>
-+  /** dsh-claude-ui: draw a 28 x 6 bar instead of the ring (wide docked composer). */
++  /** dsh-hookah-ui: draw a 28 x 6 bar instead of the ring (wide docked composer). */
 +  bar?: boolean
  }
  
@@ -441,11 +441,11 @@ index 37a761a..0692abe 100644
 -          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
 +          {bar ? (
 +            <span
-+              className={css.cuiBar}
++              className={css.huiBar}
 +              data-level={percent >= 85 ? 'high' : percent >= 60 ? 'warn' : undefined}
 +              aria-hidden
 +            >
-+              <span className={css.cuiBarFill} style={{ width: `${Math.min(100, percent)}%` }} />
++              <span className={css.huiBarFill} style={{ width: `${Math.min(100, percent)}%` }} />
 +            </span>
 +          ) : <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
              <circle className={css.track} cx="7" cy="7" r={RADIUS} />
@@ -461,7 +461,7 @@ index 37a761a..0692abe 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..d85db34 100644
+index 9ba7c15..abd585e 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,20 @@
@@ -474,9 +474,9 @@ index 9ba7c15..d85db34 100644
  import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
  import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
  import css from './ConversationRoot.module.css'
-+import { CuiHeroMetaTarget } from './cuiHeroMeta.ts'
++import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
 +
-+// dsh-claude-ui (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
++// dsh-hookah-ui (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
 +const WIDE = '(min-width: 768px)'
 +const subscribeWide = (change: () => void): (() => void) => {
 +  const query = matchMedia(WIDE)
@@ -518,7 +518,7 @@ index 9ba7c15..d85db34 100644
 -    { sessionId, session, pendingInteraction },
 -    { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
 -  )
-+  // dsh-claude-ui (spec 0005 rows 1, 2): on wide screens a takeover such as a
++  // dsh-hookah-ui (spec 0005 rows 1, 2): on wide screens a takeover such as a
 +  // question renders in the scrolling transcript, after the last turn, so it
 +  // scrolls like a message; the composer seat keeps the bar and a "Needs your
 +  // input" chip that brings the takeover back into view. Narrower screens keep
@@ -538,7 +538,7 @@ index 9ba7c15..d85db34 100644
 +      const card = box.getBoundingClientRect()
 +      const top = scroller.getBoundingClientRect().top
 +      const floor = scroller.querySelector('[data-composer-seat]')?.getBoundingClientRect().top ?? top + scroller.clientHeight
-+      box.toggleAttribute('data-cui-seen', card.height > 0 && card.top < floor - 24 && card.bottom > top + 24)
++      box.toggleAttribute('data-hui-seen', card.height > 0 && card.top < floor - 24 && card.bottom > top + 24)
 +    }
 +    let last = box.offsetHeight
 +    const observer = new ResizeObserver(() => {
@@ -556,7 +556,7 @@ index 9ba7c15..d85db34 100644
 +  }, [wide])
 +  const takeover = wide
 +    ? (
-+      <div ref={takeoverRef} className={css.cuiTakeover} data-cui-takeover="">
++      <div ref={takeoverRef} className={css.huiTakeover} data-hui-takeover="">
 +        {renderSlotChain('conversation.composer', { sessionId, session, pendingInteraction }, { fallbackOnly: sessionId === undefined })}
 +      </div>
 +    )
@@ -564,13 +564,13 @@ index 9ba7c15..d85db34 100644
 +  const composer = wide
 +    ? (
 +      <>
-+        <div className={css.cuiNeedsRow}>
++        <div className={css.huiNeedsRow}>
 +          <button
 +            type="button"
-+            className={css.cuiNeeds}
++            className={css.huiNeeds}
 +            onClick={() => { takeoverRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}
 +          >
-+            <span className={css.cuiNeedsRing} aria-hidden="true" />
++            <span className={css.huiNeedsRing} aria-hidden="true" />
 +            Needs your input
 +          </button>
 +        </div>
@@ -589,7 +589,7 @@ index 9ba7c15..d85db34 100644
    )
  
    return (
-+    <CuiHeroMetaTarget.Provider value={setHeroMetaTarget}>
++    <HuiHeroMetaTarget.Provider value={setHeroMetaTarget}>
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
@@ -604,28 +604,28 @@ index 9ba7c15..d85db34 100644
        })}
        <WidthControls container={body} phase={phase} />
      </div>
-+    </CuiHeroMetaTarget.Provider>
++    </HuiHeroMetaTarget.Provider>
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..c290e41 100644
+index 59b93ac..43850dc 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,112 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
-+/* dsh-claude-ui (spec 0001 P3 canvas): on wide screens the header is one
++/* dsh-hookah-ui (spec 0001 P3 canvas): on wide screens the header is one
 +   48 px row: title, More actions and mode on the left, the views as a
 +   segmented control on the right, then the utilities and the corner. The
-+   --cui-* fallbacks apply when only the plugin's own row is switched off. */
++   --hui-* fallbacks apply when only the plugin's own row is switched off. */
 +@media (min-width: 768px) {
 +  .header:not(.headerBlank) {
 +    align-items: center;
 +    min-height: 48px;
 +    padding: 0 12px;
-+    /* P8: Claude's hairline under the header. */
-+    border-bottom: 1px solid var(--cui-menu-line, var(--dsw-alias-border-l1));
++    /* P8: a hairline under the header. */
++    border-bottom: 1px solid var(--hui-menu-line, var(--dsw-alias-border-l1));
 +  }
 +
 +  /* Spec 0002 row 10: the view dropdown, a quiet 28px button. */
@@ -644,7 +644,7 @@ index 59b93ac..c290e41 100644
 +  }
 +
 +  .viewsDropdown[aria-expanded='true'] {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +
 +  /* Spec 0002 row 8: dsh pulls the corner 16 px into the end padding. */
@@ -705,7 +705,7 @@ index 59b93ac..c290e41 100644
 +  }
 +
 +  .titleRow > .tabs .tabActive {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +    color: var(--dsw-alias-label-primary);
 +  }
 +
@@ -716,7 +716,7 @@ index 59b93ac..c290e41 100644
 +
 +@media (min-width: 768px) and (hover: hover) {
 +  .titleRow > .tabs .tab:hover {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +    color: var(--dsw-alias-label-primary);
 +  }
 +}
@@ -729,7 +729,7 @@ index 59b93ac..c290e41 100644
    visibility: hidden;
  }
 +
-+/* dsh-claude-ui (spec 0001 P4): on wide screens the composer card, its meta
++/* dsh-hookah-ui (spec 0001 P4): on wide screens the composer card, its meta
 +   row and the dock cards share the transcript column's width instead of
 +   overhanging it by 16px on each side. */
 +@media (min-width: 768px) {
@@ -738,7 +738,7 @@ index 59b93ac..c290e41 100644
 +  }
 +}
 +
-+/* dsh-claude-ui (spec 0001 P5): the docked Session panel is a full-height
++/* dsh-hookah-ui (spec 0001 P5): the docked Session panel is a full-height
 +   column. While it asks for its reserve and the start gutter can give it,
 +   the body's end inset is the whole reserve (stock: twice the missing
 +   gutter only), so the transcript, the composer and the composer seat sit
@@ -752,23 +752,23 @@ index 59b93ac..c290e41 100644
 +  .body:not(.embeddedBody) {
 +    --dsh-chat-end-inset-resolved: min(
 +      max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
-+      var(--cui-chat-panel-inset, var(--dsh-chat-end-reserve, 0px))
++      var(--hui-chat-panel-inset, var(--dsh-chat-end-reserve, 0px))
 +    );
 +  }
 +}
 +
-+/* dsh-claude-ui (spec 0001 P6): 24px between the home headline and the card. */
++/* dsh-hookah-ui (spec 0001 P6): 24px between the home headline and the card. */
 +@media (min-width: 768px) {
 +  .composerHero {
 +    gap: 24px;
 +  }
 +}
 +
-+/* dsh-claude-ui (spec 0005 rows 1, 2): on wide screens the composer chain's
++/* dsh-hookah-ui (spec 0005 rows 1, 2): on wide screens the composer chain's
 +   takeover (question card, plan review) sits in the transcript column after
 +   the last turn, and the composer seat carries a "Needs your input" chip while
-+   one waits; a reopened answer (data-cui-review) waits for nothing. */
-+.cuiTakeover {
++   one waits; a reopened answer (data-hui-review) waits for nothing. */
++.huiTakeover {
 +  flex: none;
 +  align-self: center;
 +  box-sizing: border-box;
@@ -778,18 +778,18 @@ index 59b93ac..c290e41 100644
 +
 +/* The chain always renders its slot wrapper (display: contents); only an
 +   entry inside it counts as a takeover. */
-+.cuiTakeover:not(:has(> * > *)) {
++.huiTakeover:not(:has(> * > *)) {
 +  display: none;
 +}
 +
-+.cuiNeedsRow {
++.huiNeedsRow {
 +  display: none;
 +}
 +
 +@media (min-width: 768px) {
-+  /* Owner 2026-12-20: only while the takeover is out of view (data-cui-seen is
++  /* Owner 2026-12-20: only while the takeover is out of view (data-hui-seen is
 +   set from ConversationContent as the body scrolls). */
-+.scrollBody:has(> .cuiTakeover > * > *):not(:has(> .cuiTakeover [data-cui-review])):not(:has(> .cuiTakeover[data-cui-seen])) .cuiNeedsRow {
++.scrollBody:has(> .huiTakeover > * > *):not(:has(> .huiTakeover [data-hui-review])):not(:has(> .huiTakeover[data-hui-seen])) .huiNeedsRow {
 +    display: flex;
 +    align-self: center;
 +    box-sizing: border-box;
@@ -797,7 +797,7 @@ index 59b93ac..c290e41 100644
 +    padding: 0 var(--dsh-composer-side-clearance) 8px;
 +  }
 +
-+  .cuiNeeds {
++  .huiNeeds {
 +    display: inline-flex;
 +    align-items: center;
 +    gap: 7px;
@@ -805,15 +805,15 @@ index 59b93ac..c290e41 100644
 +    border: 0;
 +    border-radius: 999px;
 +    /* Opaque: the chip sits in the seat's fade band, over the transcript. */
-+    background: color-mix(in srgb, var(--cui-amber, var(--dsw-alias-state-warn-primary)) 12%, var(--dsw-alias-bg-base));
-+    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
++    background: color-mix(in srgb, var(--hui-amber, var(--dsw-alias-state-warn-primary)) 12%, var(--dsw-alias-bg-base));
++    color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
 +    font: inherit;
 +    font-size: 13px;
 +    line-height: 18px;
 +    cursor: pointer;
 +  }
 +
-+  .cuiNeedsRing {
++  .huiNeedsRing {
 +    width: 7px;
 +    height: 7px;
 +    flex: none;
@@ -824,7 +824,7 @@ index 59b93ac..c290e41 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..db37eb7 100644
+index d294135..c8908cc 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
 @@ -2,7 +2,7 @@
@@ -841,7 +841,7 @@ index d294135..db37eb7 100644
  }
  
 +/**
-+ * dsh-claude-ui (spec 0002 row 10): on wide screens one button names the active
++ * dsh-hookah-ui (spec 0002 row 10): on wide screens one button names the active
 + * View; its menu is the views actions slot given every View, so each View is a
 + * row with a check on the active one, followed by the plugin rows.
 + */
@@ -872,7 +872,7 @@ index d294135..db37eb7 100644
 -}: ConversationSessionHeaderProps) {
 +  useMediaQuery,
 +}: ConversationSessionHeaderProps & { useMediaQuery: (query: string) => boolean }) {
-+  // dsh-claude-ui: wide screens get one header row (title, More actions, mode, views, utilities);
++  // dsh-hookah-ui: wide screens get one header row (title, More actions, mode, views, utilities);
 +  // below 768 px the stock two-row markup renders unchanged.
 +  const wide = useMediaQuery('(min-width: 768px)')
    const { getTriggerProps } = useContextMenu()
@@ -1006,7 +1006,7 @@ index d294135..db37eb7 100644
    )
  }
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
-index b77a34c..7eab3ad 100644
+index b77a34c..0bfcfbe 100644
 --- a/src/client/skeleton/HeroShell.module.css
 +++ b/src/client/skeleton/HeroShell.module.css
 @@ -235,3 +235,40 @@
@@ -1014,7 +1014,7 @@ index b77a34c..7eab3ad 100644
    color: var(--dsw-alias-state-error-primary);
  }
 +
-+/* dsh-claude-ui (spec 0001 P6): wide screens show the headline alone at 28px
++/* dsh-hookah-ui (spec 0001 P6): wide screens show the headline alone at 28px
 +   regular, with Preview as a grey outline tag; the brand mark is hidden. */
 +@media (min-width: 768px) {
 +  .fishHitbox {
@@ -1042,7 +1042,7 @@ index b77a34c..7eab3ad 100644
 +    padding: 0 7px;
 +    border-radius: 6px;
 +    background: transparent;
-+    box-shadow: inset 0 0 0 1px var(--cui-menu-line, var(--dsw-alias-border-l1));
++    box-shadow: inset 0 0 0 1px var(--hui-menu-line, var(--dsw-alias-border-l1));
 +    color: var(--dsw-alias-label-secondary);
 +    font-family: inherit;
 +    font-size: 11px;
@@ -1051,7 +1051,7 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..52bca2c 100644
+index fc64245..5ef8f97 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -461,3 +461,385 @@
@@ -1059,48 +1059,48 @@ index fc64245..52bca2c 100644
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
 +
-+/* dsh-claude-ui (spec 0001 P4). Wide screens only (row 36).
-+   .cuiSkin: every composer card (docked and hero) takes the canvas look:
++/* dsh-hookah-ui (spec 0001 P4). Wide screens only (row 36).
++   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
 +   transparent + and a primary-ink send square.
-+   .cuiCard: the docked composer is also one line (+, the draft, send/stop)
++   .huiCard: the docked composer is also one line (+, the draft, send/stop)
 +   with the meta row at the card's foot; ::before paints the card behind the
 +   line only, so the meta row reads as sitting under the card while staying
 +   inside [data-composer-card] for the seats that look the card up. */
 +@media (min-width: 768px) {
-+  .cuiSkin {
++  .huiSkin {
 +    border-radius: 14px;
 +    box-shadow: none;
 +  }
 +
-+  .cuiSkin:not(.cuiCard):has(.scroll :focus) {
++  .huiSkin:not(.huiCard):has(.scroll :focus) {
 +    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
 +  }
 +
-+  .cuiSkin .add,
-+  .cuiSkin .primary {
++  .huiSkin .add,
++  .huiSkin .primary {
 +    border-radius: 8px;
 +  }
 +
-+  .cuiSkin .add {
++  .huiSkin .add {
 +    background: transparent;
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
 +  /* P8: the accent square with white ink, dimmed while there is nothing to send. */
-+  .cuiSkin .primary {
++  .huiSkin .primary {
 +    background: var(--dsw-alias-brand-primary);
 +    color: var(--dsw-alias-label-on-color);
 +  }
 +
-+  .cuiSkin .primary:disabled:not([data-sending]) {
++  .huiSkin .primary:disabled:not([data-sending]) {
 +    opacity: 0.45;
 +    background: var(--dsw-alias-brand-primary);
 +    color: var(--dsw-alias-label-on-color);
 +  }
 +
-+  .cuiCard {
-+    --cui-meta-height: 36px;
++  .huiCard {
++    --hui-meta-height: 36px;
 +    isolation: isolate;
 +    flex-direction: row;
 +    flex-wrap: wrap;
@@ -1111,10 +1111,10 @@ index fc64245..52bca2c 100644
 +  }
 +
 +  /* Spec 0002 row 1: the hairline shows always; focus does not change it. */
-+  .cuiCard::before {
++  .huiCard::before {
 +    position: absolute;
 +    z-index: -1;
-+    inset: 0 0 var(--cui-meta-height) 0;
++    inset: 0 0 var(--hui-meta-height) 0;
 +    border-radius: inherit;
 +    background: var(--dsw-specific-input-major);
 +    /* Inset: outside the card 12% over the page comes out as the fill grey itself. */
@@ -1124,56 +1124,56 @@ index fc64245..52bca2c 100644
 +  }
 +
 +  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */
-+  .cuiCard > * {
++  .huiCard > * {
 +    flex: 1 0 100%;
 +    min-width: 0;
 +  }
 +
-+  .cuiCard > .cuiAdd {
++  .huiCard > .huiAdd {
 +    display: flex;
 +    flex: none;
 +  }
 +
-+  .cuiCard > .cuiAdd[hidden] {
++  .huiCard > .huiAdd[hidden] {
 +    display: none;
 +  }
 +
-+  .cuiCard > .scroll {
++  .huiCard > .scroll {
 +    flex: 1 1 0;
 +    margin-right: 0;
 +  }
 +
-+  .cuiCard > .cuiActions {
++  .huiCard > .huiActions {
 +    display: flex;
 +    flex: none;
 +    align-items: center;
 +    gap: 8px;
 +  }
 +
-+  .cuiCard > .cuiActions:has(> .activityExpanded) {
++  .huiCard > .huiActions:has(> .activityExpanded) {
 +    flex: 1 1 0;
 +  }
 +
-+  .cuiCard .input {
++  .huiCard .input {
 +    min-height: 28px;
 +    padding: 2px 4px 2px 6px;
 +  }
 +
-+  .cuiCard .placeholder {
++  .huiCard .placeholder {
 +    inset: 2px 4px auto 6px;
 +  }
 +
-+  .cuiCard .accessory {
++  .huiCard .accessory {
 +    padding: 0 4px 8px;
 +  }
 +
-+  .cuiCard .add,
-+  .cuiCard .primary {
++  .huiCard .add,
++  .huiCard .primary {
 +    width: 28px;
 +    height: 28px;
 +  }
 +
-+  .cuiCard .primary svg {
++  .huiCard .primary svg {
 +    width: 14px;
 +    height: 14px;
 +  }
@@ -1181,82 +1181,82 @@ index fc64245..52bca2c 100644
 +  /* P10: two rows once the draft is more than one line: the draft spans the
 +     card, + and send/stop sit on a row under it. CSS order keeps the DOM (and
 +     focus) as it is. */
-+  .cuiCard[data-cui-multiline] > .scroll {
++  .huiCard[data-hui-multiline] > .scroll {
 +    flex: 1 0 100%;
 +  }
 +
-+  .cuiCard[data-cui-multiline] > .cuiAdd,
-+  .cuiCard[data-cui-multiline] > .cuiActions {
++  .huiCard[data-hui-multiline] > .huiAdd,
++  .huiCard[data-hui-multiline] > .huiActions {
 +    order: 1;
 +    margin-top: 6px;
 +  }
 +
-+  .cuiCard[data-cui-multiline] > .cuiActions {
++  .huiCard[data-hui-multiline] > .huiActions {
 +    margin-left: auto;
 +  }
 +
-+  .cuiCard[data-cui-multiline] > .cuiMeta {
++  .huiCard[data-hui-multiline] > .huiMeta {
 +    order: 2;
 +  }
 +
 +  /* P10: live Markdown. markdown.ts styles runs with these properties and
-+     marks lines with data-cui-md; neither shows below 768px. */
-+  .cuiSkin .input {
-+    --cui-md-strong: 600;
-+    --cui-md-em: italic;
-+    --cui-md-mono: var(--ds-font-family-code);
-+    --cui-md-mono-size: 0.93em;
-+    --cui-md-code-bg: var(--cui-icode, rgb(127 127 127 / 18%));
-+    --cui-md-mark: var(--cui-mark, var(--dsw-alias-label-caption));
++     marks lines with data-hui-md; neither shows below 768px. */
++  .huiSkin .input {
++    --hui-md-strong: 600;
++    --hui-md-em: italic;
++    --hui-md-mono: var(--ds-font-family-code);
++    --hui-md-mono-size: 0.93em;
++    --hui-md-code-bg: var(--hui-icode, rgb(127 127 127 / 18%));
++    --hui-md-mark: var(--hui-mark, var(--dsw-alias-label-caption));
 +  }
 +
-+  .cuiSkin .input p[data-cui-md^='h'] {
++  .huiSkin .input p[data-hui-md^='h'] {
 +    font-weight: 600;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='h1'] {
++  .huiSkin .input p[data-hui-md='h1'] {
 +    font-size: 1.43em;
 +    line-height: 1.4;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='h2'] {
++  .huiSkin .input p[data-hui-md='h2'] {
 +    font-size: 1.21em;
 +    line-height: 1.47;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='h3'] {
++  .huiSkin .input p[data-hui-md='h3'] {
 +    font-size: 1.07em;
 +    line-height: 1.53;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='quote'] {
++  .huiSkin .input p[data-hui-md='quote'] {
 +    padding-left: 16px;
-+    border-left: 4px solid var(--cui-qline, var(--dsw-alias-border-l1));
++    border-left: 4px solid var(--hui-qline, var(--dsw-alias-border-l1));
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='fence'],
-+  .cuiSkin .input p[data-cui-md='code'] {
++  .huiSkin .input p[data-hui-md='fence'],
++  .huiSkin .input p[data-hui-md='code'] {
 +    /* Spec 0002 row 3: no negative margin, or .scroll scrolls sideways. */
 +    padding: 0 10px;
-+    background: var(--cui-fence, rgb(127 127 127 / 14%));
++    background: var(--hui-fence, rgb(127 127 127 / 14%));
 +    font-family: var(--ds-font-family-code);
 +    font-size: 0.93em;
 +    line-height: 1.54;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md='fence'] {
-+    color: var(--cui-md-mark);
++  .huiSkin .input p[data-hui-md='fence'] {
++    color: var(--hui-md-mark);
 +  }
 +
-+  .cuiSkin .input p[data-cui-md-edge~='top'] {
++  .huiSkin .input p[data-hui-md-edge~='top'] {
 +    margin-top: 2px;
 +    padding-top: 6px;
 +    border-top-left-radius: 8px;
 +    border-top-right-radius: 8px;
 +  }
 +
-+  .cuiSkin .input p[data-cui-md-edge~='bottom'] {
++  .huiSkin .input p[data-hui-md-edge~='bottom'] {
 +    margin-bottom: 2px;
 +    padding-bottom: 6px;
 +    border-bottom-left-radius: 8px;
@@ -1264,53 +1264,53 @@ index fc64245..52bca2c 100644
 +  }
 +
 +  /* The meta row: 10px of card below the line, then the row itself. */
-+  .cuiCard > .cuiMeta {
++  .huiCard > .huiMeta {
 +    box-sizing: border-box;
 +    display: flex;
 +    align-items: center;
 +    justify-content: space-between;
 +    gap: 12px;
-+    height: var(--cui-meta-height);
++    height: var(--hui-meta-height);
 +    margin: 10px -10px 0 -8px;
 +    padding: 8px 8px 0;
 +    container-type: inline-size;
 +  }
 +
-+  .cuiMetaStart,
-+  .cuiMetaEnd,
-+  .cuiSeats {
++  .huiMetaStart,
++  .huiMetaEnd,
++  .huiSeats {
 +    display: flex;
 +    align-items: center;
 +    min-width: 0;
 +  }
 +
-+  .cuiMetaStart {
++  .huiMetaStart {
 +    flex: 0 1 auto;
 +    gap: 10px;
 +  }
 +
-+  .cuiMetaEnd {
++  .huiMetaEnd {
 +    flex: 1 1 0;
 +    justify-content: flex-end;
 +    gap: 12px;
 +  }
 +
-+  .cuiSeats {
++  .huiSeats {
 +    flex: none;
 +    gap: 12px;
 +  }
 +
-+  .cuiMetaStart[hidden],
-+  .cuiSeats[hidden] {
++  .huiMetaStart[hidden],
++  .huiSeats[hidden] {
 +    display: none;
 +  }
 +
-+  .cuiMeta .modes {
++  .huiMeta .modes {
 +    gap: 10px;
 +  }
 +
 +  /* ui-chat's session stats shrink first when the row is tight. */
-+  .cuiStats {
++  .huiStats {
 +    display: flex;
 +    flex: 0 1 auto;
 +    min-width: 0;
@@ -1321,7 +1321,7 @@ index fc64245..52bca2c 100644
 +    --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
 +  }
 +
-+  .cuiWorkspace {
++  .huiWorkspace {
 +    display: inline-flex;
 +    align-items: center;
 +    gap: 6px;
@@ -1332,7 +1332,7 @@ index fc64245..52bca2c 100644
 +    white-space: nowrap;
 +  }
 +
-+  .cuiWorkspace > span {
++  .huiWorkspace > span {
 +    overflow: hidden;
 +    text-overflow: ellipsis;
 +  }
@@ -1340,7 +1340,7 @@ index fc64245..52bca2c 100644
 +  /* Other plugins' chips keep their components; only weight follows the
 +     canvas. The model stays grey like the permission chip (owner
 +     2026-12-20): stock ink, hover fills only the background. */
-+  .cuiMeta [data-slot^='conversation.input.'] button {
++  .huiMeta [data-slot^='conversation.input.'] button {
 +    font-weight: 400;
 +  }
 +}
@@ -1351,7 +1351,7 @@ index fc64245..52bca2c 100644
 +   chips of other widths make it wrong. */
 +@media (min-width: 768px) {
 +  @container (max-width: 560px) {
-+    .cuiSeats {
++    .huiSeats {
 +      --dsh-composer-model-text-display: none;
 +      --dsh-composer-model-icon-display: block;
 +    }
@@ -1360,34 +1360,34 @@ index fc64245..52bca2c 100644
 +  /* Spec 0001 row 42: too tight for the stats to read; hide them rather than
 +     clip each pill to its icon and a letter. */
 +  @container (max-width: 480px) {
-+    .cuiStats {
++    .huiStats {
 +      display: none;
 +    }
 +  }
 +}
 +
 +@media (min-width: 768px) and (hover: hover) {
-+  .cuiSkin .add:hover:not(:disabled) {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++  .huiSkin .add:hover:not(:disabled) {
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +
-+  .cuiSkin .primary:hover:not(:disabled) {
++  .huiSkin .primary:hover:not(:disabled) {
 +    background: var(--dsw-alias-brand-primary);
 +    opacity: 0.88;
 +  }
 +}
 +
-+/* dsh-claude-ui (spec 0001 P6): on the wide home screen the hero's workspace
++/* dsh-hookah-ui (spec 0001 P6): on the wide home screen the hero's workspace
 +   row (workspace chip, agent preset, options) sits at the start of the meta
 +   row, its chips at the meta row's 13px regular weight. */
 +@media (min-width: 768px) {
-+  .cuiHeroMeta {
++  .huiHeroMeta {
 +    display: contents;
 +  }
 +
 +  /* P8: the hero chips shrink (labels end in an ellipsis) rather than run
 +     under the model chip when the row is short of width. */
-+  .cuiHeroMeta > * {
++  .huiHeroMeta > * {
 +    flex: 0 1 auto;
 +    min-width: 0;
 +    gap: 4px;
@@ -1397,22 +1397,22 @@ index fc64245..52bca2c 100644
 +
 +  /* On home the end holds only the model chip: it keeps its width and the
 +     start gives way. */
-+  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart {
++  .huiMeta:has(.huiHeroMeta) .huiMetaStart {
 +    flex: 1 1 0;
 +  }
 +
-+  .cuiMeta:has(.cuiHeroMeta) .cuiMetaEnd {
++  .huiMeta:has(.huiHeroMeta) .huiMetaEnd {
 +    flex: 0 0 auto;
 +  }
 +
 +  /* Wrappers and buttons may shrink; inside a button only text-only spans
 +     do (icon and chevron spans keep the chip's own sizing). */
-+  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart :not(button, button *, svg, svg *) {
++  .huiMeta:has(.huiHeroMeta) .huiMetaStart :not(button, button *, svg, svg *) {
 +    min-width: 0;
 +    flex-shrink: 1;
 +  }
 +
-+  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart button {
++  .huiMeta:has(.huiHeroMeta) .huiMetaStart button {
 +    min-width: 0;
 +    flex-shrink: 1;
 +    max-width: 100%;
@@ -1421,18 +1421,18 @@ index fc64245..52bca2c 100644
 +
 +  /* Owner 2026-12-20: grey like the permission chip, and like it hover only
 +     fills the background; the colour stays. */
-+  .cuiHeroMeta button,
-+  .cuiHeroMeta button:hover {
++  .huiHeroMeta button,
++  .huiHeroMeta button:hover {
 +    font-weight: 400;
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
 +  /* The agent preset colours its icon itself; icons follow the chip. */
-+  .cuiHeroMeta button svg {
++  .huiHeroMeta button svg {
 +    color: inherit;
 +  }
 +
-+  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart button span:not(:has(svg)) {
++  .huiMeta:has(.huiHeroMeta) .huiMetaStart button span:not(:has(svg)) {
 +    min-width: 0;
 +    flex-shrink: 1;
 +    overflow: hidden;
@@ -1441,7 +1441,7 @@ index fc64245..52bca2c 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..71d466f 100644
+index 9ccf870..0fcd387 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -1466,7 +1466,7 @@ index 9ccf870..71d466f 100644
  import { ContextMeter } from './ContextMeter.tsx'
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
-+import { CuiHeroMetaTarget } from './cuiHeroMeta.ts'
++import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
@@ -1483,14 +1483,14 @@ index 9ccf870..71d466f 100644
    const busyEnter = useBusyEnter(s => s)
    const stopKeys = useStopShortcut(keys => keys)
    const mobile = useMobile()
-+  // dsh-claude-ui: on wide screens every card takes the canvas skin; the
++  // dsh-hookah-ui: on wide screens every card takes the canvas skin; the
 +  // docked composer also puts + and send on the draft's line and moves the
 +  // chips to a meta row at the card's foot (still inside [data-composer-card],
 +  // so seats that look the card up keep finding it). Narrow screens keep stock.
 +  const wide = useMediaQuery('(min-width: 768px)')
-+  const claude = wide && (variant === 'composer' || variant === 'hero')
-+  const heroMeta = claude && variant === 'hero'
-+  const setHeroMetaTarget = useContext(CuiHeroMetaTarget)
++  const restyled = wide && (variant === 'composer' || variant === 'hero')
++  const heroMeta = restyled && variant === 'hero'
++  const setHeroMetaTarget = useContext(HuiHeroMetaTarget)
 +  const workspaceTitle = useWorkspaces(s => sessionId === undefined
 +    ? undefined
 +    : s.items.find(workspace => workspace.sessionIds.includes(sessionId))?.title)
@@ -1501,7 +1501,7 @@ index 9ccf870..71d466f 100644
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
-+  // dsh-claude-ui P10: the card keeps one row (+, draft, send) while the draft
++  // dsh-hookah-ui P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
  
@@ -1512,7 +1512,7 @@ index 9ccf870..71d466f 100644
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
 +  useLayoutEffect(() => {
-+    if (!claude || editor === null) { setMultiline(false); return }
++    if (!restyled || editor === null) { setMultiline(false); return }
 +    const measure = () => {
 +      const input = editor.getRootElement()
 +      const card = cardRef.current
@@ -1536,7 +1536,7 @@ index 9ccf870..71d466f 100644
 +        if (!oneLine) return true
 +        if (!was) return false
 +        // Two rows now and the draft is one line: go back only when it also fits beside + and send.
-+        const side = [card.querySelector(`.${css.cuiAdd}`), card.querySelector(`.${css.cuiActions}`)]
++        const side = [card.querySelector(`.${css.huiAdd}`), card.querySelector(`.${css.huiActions}`)]
 +          .reduce((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
 +        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
 +        return width > input.clientWidth - pad - side - 8
@@ -1551,7 +1551,7 @@ index 9ccf870..71d466f 100644
 +    })
 +    const off = editor.registerUpdateListener(measure)
 +    return () => { watch.disconnect(); offRoot(); off() }
-+  }, [claude, editor])
++  }, [restyled, editor])
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
@@ -1652,7 +1652,7 @@ index 9ccf870..71d466f 100644
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
 +    ? renderSlot('conversation.composer.dock', {})
 +    : null
-+  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} bar={claude} />
++  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} bar={restyled} />
 +
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
@@ -1662,9 +1662,9 @@ index 9ccf870..71d466f 100644
          ref={cardRef}
          tabIndex={-1}
 -        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
-+        className={clsx(css.card, wide && css.cuiSkin, claude && css.cuiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
++        className={clsx(css.card, wide && css.huiSkin, restyled && css.huiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
          data-composer-card
-+        data-cui-multiline={claude && multiline ? '' : undefined}
++        data-hui-multiline={restyled && multiline ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
@@ -1672,7 +1672,7 @@ index 9ccf870..71d466f 100644
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
-+        {claude ? <div className={css.cuiAdd} hidden={activity}>{addControl}{fileInput}</div> : null}
++        {restyled ? <div className={css.huiAdd} hidden={activity}>{addControl}{fileInput}</div> : null}
          <DraftEditor
            classNames={css}
            editor={editor}
@@ -1708,8 +1708,8 @@ index 9ccf870..71d466f 100644
 -            <div className={css.modes}>
 -              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
-+        <div ref={rowRef} className={claude ? css.cuiActions : css.row}>
-+          {claude ? (
++        <div ref={rowRef} className={restyled ? css.huiActions : css.row}>
++          {restyled ? (
 +            <>
 +              {activitySeat}
 +              {stopControl}
@@ -1735,13 +1735,13 @@ index 9ccf870..71d466f 100644
 +            </>
 +          )}
 +        </div>
-+        {claude ? (
-+          <div className={css.cuiMeta} data-composer-dock>
-+            <div className={css.cuiMetaStart} hidden={activity}>
++        {restyled ? (
++          <div className={css.huiMeta} data-composer-dock>
++            <div className={css.huiMetaStart} hidden={activity}>
 +              {heroMeta && setHeroMetaTarget !== undefined
-+                ? <span className={css.cuiHeroMeta} ref={setHeroMetaTarget} />
++                ? <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
 +                : workspaceTitle === undefined ? null : (
-+                <span className={css.cuiWorkspace}>
++                <span className={css.huiWorkspace}>
 +                  <IconFolderCloseRegular size={14} />
 +                  <span>{workspaceDisplayTitle(workspaceTitle, t('workspace.defaultName'))}</span>
 +                </span>
@@ -1759,9 +1759,9 @@ index 9ccf870..71d466f 100644
 -                ? null
 -                : renderSlot('conversation.input.right', {})}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
-+            <div className={css.cuiMetaEnd}>
-+              <div className={css.cuiStats}>{dockSeat}</div>
-+              <div className={css.cuiSeats} hidden={activity}>
++            <div className={css.huiMetaEnd}>
++              <div className={css.huiStats}>{dockSeat}</div>
++              <div className={css.huiSeats} hidden={activity}>
 +                {rightSeat}
 +                {modelSeat}
 +              </div>
@@ -1827,7 +1827,7 @@ index 9ccf870..71d466f 100644
 -        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
 +        ) : null}
        </div>
-+      {claude ? null : (
++      {restyled ? null : (
 +        <div className={css.dock} data-composer-dock>
 +          {dockSeat}
 +          {meter}
@@ -1837,7 +1837,7 @@ index 9ccf870..71d466f 100644
    )
  })
 diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
-index 46b5826..efa9ea8 100644
+index 46b5826..07a3bab 100644
 --- a/src/client/skeleton/TodoPanel.module.css
 +++ b/src/client/skeleton/TodoPanel.module.css
 @@ -123,3 +123,14 @@
@@ -1845,7 +1845,7 @@ index 46b5826..efa9ea8 100644
    white-space: nowrap;
  }
 +
-+/* dsh-claude-ui (spec 0001 P4): on wide screens the to-do card is a hairline
++/* dsh-hookah-ui (spec 0001 P4): on wide screens the to-do card is a hairline
 +   card with a 12px radius on the page fill. */
 +@media (min-width: 768px) {
 +  .root {
@@ -1855,22 +1855,22 @@ index 46b5826..efa9ea8 100644
 +    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
 +  }
 +}
-diff --git a/src/client/skeleton/cuiHeroMeta.ts b/src/client/skeleton/cuiHeroMeta.ts
+diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts
 new file mode 100644
-index 0000000..3a80309
+index 0000000..3192de7
 --- /dev/null
-+++ b/src/client/skeleton/cuiHeroMeta.ts
++++ b/src/client/skeleton/huiHeroMeta.ts
 @@ -0,0 +1,8 @@
-+/** dsh-claude-ui (spec 0001 P6): on the wide home screen the composer's meta
++/** dsh-hookah-ui (spec 0001 P6): on the wide home screen the composer's meta
 + * row hosts the hero's workspace row. The composer bar hands its target
 + * element up through this context; ConversationContent portals the row into
 + * it, and renders the row in place while no target exists (narrow screens,
 + * or another provider of conversation.composer.bar). */
 +import { createContext } from 'react'
 +
-+export const CuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
++export const HuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
-index f43e80d..4df6306 100644
+index f43e80d..4b4dffe 100644
 --- a/src/client/user-text/UserText.module.css
 +++ b/src/client/user-text/UserText.module.css
 @@ -10,3 +10,13 @@
@@ -1878,7 +1878,7 @@ index f43e80d..4df6306 100644
    white-space: nowrap;
  }
 +
-+/* dsh-claude-ui P10: Markdown in the message bubble; the bubble's pre-wrap
++/* dsh-hookah-ui P10: Markdown in the message bubble; the bubble's pre-wrap
 +   would turn the renderer's source newlines into blank lines. */
 +.markdown {
 +  display: block;
@@ -1888,7 +1888,7 @@ index f43e80d..4df6306 100644
 +}
 +
 diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
-index 05cc9f0..9c49975 100644
+index 05cc9f0..6f7f4d2 100644
 --- a/src/client/user-text/UserText.tsx
 +++ b/src/client/user-text/UserText.tsx
 @@ -1,7 +1,9 @@
@@ -1907,7 +1907,7 @@ index 05cc9f0..9c49975 100644
   * @param props - original text, confirmed facts, display policy, and framework seats.
   * @returns ordered inline nodes with raw-text fallbacks for missing registrations.
   */
-+// dsh-claude-ui (spec 0001 P10, spec 0002 row 4): message bubbles render their
++// dsh-hookah-ui (spec 0001 P10, spec 0002 row 4): message bubbles render their
 +// text as Markdown with dsh's own renderer and the body variant agent replies
 +// use, on wide screens. Every business node (file, session,
 +// secret mask, ...) becomes a private-use placeholder in the Markdown source and
@@ -1997,7 +1997,7 @@ index 05cc9f0..9c49975 100644
  }
  
 +/**
-+ * dsh-claude-ui (owner 2026-12-20): a line after a '> ' quote starts its own
++ * dsh-hookah-ui (owner 2026-12-20): a line after a '> ' quote starts its own
 + * paragraph, as the composer's live preview shows it; Markdown would otherwise
 + * pull it into the quote. Lines inside code fences are left alone.
 + * @param md - the bubble's Markdown source.

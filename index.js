@@ -19,12 +19,12 @@ export function updateWarning(forks) {
   for (const pkg of COPIES) {
     let upstream
     try { upstream = JSON.parse(readFileSync(new URL(`${pkg}/upstream.json`, forks), 'utf8')) } catch {
-      return `dsh-claude-ui: the package copies are not built, ${LOOK}. ${fix}`
+      return `dsh-hookah-ui: the package copies are not built, ${LOOK}. ${fix}`
     }
     let installed = 'another version'
     try { installed = JSON.parse(readFileSync(upstream.manifest, 'utf8')).version } catch {}
     if (installed !== upstream.version) {
-      return `dsh-claude-ui: the package copies were built for dsh ${upstream.version}, but dsh ${installed} is running, ${LOOK}. ${fix}`
+      return `dsh-hookah-ui: the package copies were built for dsh ${upstream.version}, but dsh ${installed} is running, ${LOOK}. ${fix}`
     }
   }
   return null

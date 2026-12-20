@@ -1,6 +1,6 @@
 # Spec 0001 — Claude Code look for dsh web
 
-- **Status:** 🚧 In progress — P1–P10 built 2026-12-19; owner live review of P8–P10 pending. P10 is the last phase of this spec: further work gets new specs
+- **Status:** ✅ Built — P1–P10 built and reviewed live by the owner; follow-up work in specs 0002–0007 (closed by spec 0004 P4, 2026-12-20)
 - **Scope:** One installable dsh bundle package, `dsh-claude-ui`, that reskins the
   dsh 0.3.0-rc.2 Web client (`dsh web`) to look and behave as close as possible to the
   Claude Code desktop/web app (dark reference: the owner's screenshot of 2026-12-18).

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { updateWarning } from '../index.js'
 
 const forks = (built, installed) => {
-  const root = mkdtempSync(join(tmpdir(), 'claude-ui-'))
+  const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
   for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace']) {
     mkdirSync(join(root, 'forks', pkg), { recursive: true })
     const manifest = join(root, `${pkg}.json`)
@@ -28,6 +28,6 @@ test('dsh updated: names both versions and the fix', () => {
 })
 
 test('copies never built: says so', () => {
-  const root = mkdtempSync(join(tmpdir(), 'claude-ui-'))
+  const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
   assert.match(updateWarning(pathToFileURL(join(root, 'forks/'))), /package copies are not built/)
 })

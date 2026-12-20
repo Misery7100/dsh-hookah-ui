@@ -25,24 +25,24 @@ function useMinute() {
 function StatusLine({ sessionId, useSessionStatus, useSessions }) {
   const status = useSessionStatus(map => map.get(sessionId))
   const updatedAt = useSessions(list => list.byId[sessionId]?.updatedAt)
-  return <span data-claude-ui-status="">{statusLine(status, updatedAt, useMinute())}</span>
+  return <span data-hookah-ui-status="">{statusLine(status, updatedAt, useMinute())}</span>
 }
 
 export function apply(ctx) {
   ctx.effect(() => {
     const root = document.documentElement
     const style = document.createElement('style')
-    style.dataset.plugin = 'claude-ui'
+    style.dataset.plugin = 'hookah-ui'
     style.textContent = css
-    root.dataset.claudeUi = ''
+    root.dataset.hookahUi = ''
     document.head.appendChild(style)
     return () => {
       style.remove()
-      delete root.dataset.claudeUi
+      delete root.dataset.hookahUi
     }
-  }, 'claude-ui scope')
+  }, 'hookah-ui scope')
   ctx.inject(['theme'], installIcons)
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
-  cell('sidebar.session.row.trailing', { id: 'claude-ui-status', order: -1 }, StatusLine)
+  cell('sidebar.session.row.trailing', { id: 'hookah-ui-status', order: -1 }, StatusLine)
 }

@@ -1,0 +1,67 @@
+# telltale: the graded decision rows of spec 0007. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 7
+decisions:
+- id: 1
+  grade: OPEN
+  text: |-
+    How a copy's guard (cordis.patch.yml and index.js) finds the version of the running dsh's stock package, with no path recorded at build time; upstream.json keeps only { version }.
+  paths:
+  - cordis.patch.yml
+  - index.js
+  - build.mjs
+  options:
+  - |-
+    createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
+  - "a version or package path the loader context exposes: none known yet"
+  lean: |-
+    createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
+- id: 2
+  grade: OPEN
+  text: |-
+    How a copy's host half (forks/<pkg>/lib/index.js) resolves its dsh imports (@deepseek-ai/schemastery) without a node_modules symlink.
+  paths:
+  - build.mjs
+  options:
+  - |-
+    bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
+  - |-
+    resolve the imports at runtime from the dsh tree row 1 finds: one schemastery instance, one more moving part
+  lean: |-
+    bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
+- id: 3
+  grade: ASSUMED
+  text: |-
+    P1's proof: npm pack, install the tarball into a second dsh profile that never saw the repository, start dsh there on another port; html[data-hookah-ui] is set, [data-hui-row] rows and the composer card's huiCard class are present, and dsh logs no dsh-hookah-ui warning.
+- id: 4
+  grade: ASSUMED
+  text: |-
+    package.json files adds forks/; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+  paths:
+  - package.json
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Startup warning for an installed package (no build.mjs beside index.js), replacing spec 0004 row 6's text only there: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.' A checkout keeps row 6's messages.
+  paths:
+  - index.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    THIRD_PARTY_NOTICES.md gains a dsh section: forks/ and patches/ hold code modified from @deepseek-ai/dsh packages 0.3.0-rc.2, followed by DeepSeek's MIT licence text as in dsh's LICENSE (Copyright (c) 2026 DeepSeek).
+  paths:
+  - THIRD_PARTY_NOTICES.md
+- id: 7
+  grade: ASSUMED
+  text: |-
+    README.md is rewritten for users, at most about 80 lines: what the theme is, described on its own terms with no other vendor's product name (spec 0001 row 6); install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; a short development section (npm run build, patches, npm test).
+  paths:
+  - README.md
+- id: 8
+  grade: ASSUMED
+  text: |-
+    package.json gains repository, homepage and bugs pointing at github.com/Misery7100/dsh-hookah-ui, and keywords dsh, dsh-plugin, theme; the description stays 'Neutral dark and light reskin of the dsh web client'.
+  paths:
+  - package.json

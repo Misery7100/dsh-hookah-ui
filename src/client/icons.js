@@ -51,5 +51,5 @@ export function installIcons(ctx) {
         symbol.innerHTML = children
       }
     }
-  }, 'claude-ui: Lucide icons')
+  }, 'hookah-ui: Lucide icons')
 }

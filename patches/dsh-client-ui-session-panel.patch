@@ -1,5 +1,5 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..44f7318 100644
+index 0d74952..f64394c 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
 @@ -290,3 +290,32 @@ button.rowBody:focus-visible {
@@ -7,7 +7,7 @@ index 0d74952..44f7318 100644
    }
  }
 +
-+/* dsh-claude-ui (spec 0001 P5): 32px rows with 14px text, the plugin's
++/* dsh-hookah-ui (spec 0001 P5): 32px rows with 14px text, the plugin's
 +   hover fill, times in label-secondary; running is an 8px accent dot that
 +   pulses, as on the sidebar (P2). */
 +@media (min-width: 768px) {
@@ -32,11 +32,11 @@ index 0d74952..44f7318 100644
 +
 +@media (min-width: 768px) and (hover: hover) {
 +  .rowInteractive:hover {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..10c9794 100644
+index c5d661c..c517771 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
 @@ -21,3 +21,53 @@
@@ -48,7 +48,7 @@ index c5d661c..10c9794 100644
 +  display: contents;
 +}
 +
-+/* dsh-claude-ui (spec 0001 row 53): states differ at a glance. Owner
++/* dsh-hookah-ui (spec 0001 row 53): states differ at a glance. Owner
 +   2026-12-20: running is a pulsing accent dot; done and failed keep dsh's
 +   ringed check and cross in success green and error red, at 16px; needs
 +   action takes the plugin's amber. */
@@ -67,7 +67,7 @@ index c5d661c..10c9794 100644
 +    border-radius: 50%;
 +    corner-shape: round;
 +    background: var(--dsw-alias-brand-primary);
-+    animation: cui-running-pulse 1s ease-in-out infinite alternate;
++    animation: hui-running-pulse 1s ease-in-out infinite alternate;
 +  }
 +
 +  .running > * {
@@ -75,11 +75,11 @@ index c5d661c..10c9794 100644
 +  }
 +
 +  .icon[data-activity-icon='attention'] {
-+    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
++    color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
 +  }
 +
 +  .icon[data-activity-icon='failed'] {
-+    color: var(--cui-red, var(--dsw-alias-state-error-primary));
++    color: var(--hui-red, var(--dsw-alias-state-error-primary));
 +  }
 +}
 +
@@ -89,12 +89,12 @@ index c5d661c..10c9794 100644
 +  }
 +}
 +
-+@keyframes cui-running-pulse {
++@keyframes hui-running-pulse {
 +  from { opacity: 0.35; }
 +  to { opacity: 1; }
 +}
 diff --git a/src/client/ActivityStatusIcon.tsx b/src/client/ActivityStatusIcon.tsx
-index ecd6d43..3605b0f 100644
+index ecd6d43..57343ad 100644
 --- a/src/client/ActivityStatusIcon.tsx
 +++ b/src/client/ActivityStatusIcon.tsx
 @@ -45,7 +45,8 @@ export interface ActivityStatusIconProps {
@@ -102,13 +102,13 @@ index ecd6d43..3605b0f 100644
   */
  export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProps): ReactNode {
 -  if (status === 'running') return <StateDot state="ongoing" size={size} />
-+  // dsh-claude-ui: the wrapper lets wide screens draw an accent dot in place of the loader.
++  // dsh-hookah-ui: the wrapper lets wide screens draw an accent dot in place of the loader.
 +  if (status === 'running') return <span className={css.running} data-activity-icon="running"><StateDot state="ongoing" size={size} /></span>
    if (status === 'attention') {
      return (
        <svg
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..91a1795 100644
+index 0e99b68..cf6e5ad 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
 @@ -39,3 +39,15 @@
@@ -116,7 +116,7 @@ index 0e99b68..91a1795 100644
    content: '·' / '';
  }
 +
-+/* dsh-claude-ui (spec 0001 P5): the folder row reads at the panel's 14px. */
++/* dsh-hookah-ui (spec 0001 P5): the folder row reads at the panel's 14px. */
 +@media (min-width: 768px) {
 +  .folder {
 +    font-size: 14px;
@@ -128,7 +128,7 @@ index 0e99b68..91a1795 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..a0bcde3 100644
+index 8f2f736..db4e9d7 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -136,15 +136,15 @@ index 8f2f736..a0bcde3 100644
    --panel-clear: 40px;
    --panel-edge: 8px;
 -  --panel-min-width: 300px;
-+  /* dsh-claude-ui (spec 0002 row 12): the width the resize handle sets, capped
++  /* dsh-hookah-ui (spec 0002 row 12): the width the resize handle sets, capped
 +     by the room a 480px transcript leaves (40 + 8 + 16 + 16 + 480 = 560px),
 +     never under 260px. The probe and the panel share the Chat aside layer, so
 +     100cqw is the scrollport's width there; the body reads the width it publishes. */
-+  --panel-min-width: clamp(260px, var(--cui-panel-width, 300px), calc(round(nearest, 100cqw, 1px) - 560px));
++  --panel-min-width: clamp(260px, var(--hui-panel-width, 300px), calc(round(nearest, 100cqw, 1px) - 560px));
 +}
 +
 +:global([data-conversation-content]) {
-+  --panel-min-width: clamp(260px, var(--cui-panel-width, 300px), calc(var(--dsh-conversation-viewport-width, 0px) - 560px));
++  --panel-min-width: clamp(260px, var(--hui-panel-width, 300px), calc(var(--dsh-conversation-viewport-width, 0px) - 560px));
  }
  
  /* Whether the Conversation body's largest end reserve covers the docked
@@ -153,7 +153,7 @@ index 8f2f736..a0bcde3 100644
    --dsh-session-panel-reserve-room: clamp(
      0px,
 -    calc((round(nearest, 100cqw, 1px) - var(--dsh-chat-content-width, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
-+    /* dsh-claude-ui (spec 0002 row 11): docks while a 480px transcript fits; the
++    /* dsh-hookah-ui (spec 0002 row 11): docks while a 480px transcript fits; the
 +       plugin narrows a wider one while the reserve holds. */
 +    calc((round(nearest, 100cqw, 1px) - min(var(--dsh-chat-content-width, 0px), 480px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
      1px
@@ -163,10 +163,10 @@ index 8f2f736..a0bcde3 100644
     cannot give it. */
  :global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
    --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
-+  /* dsh-claude-ui: the docked column takes only its own width, so the
++  /* dsh-hookah-ui: the docked column takes only its own width, so the
 +     conversation copy centres the transcript on that, not on the reserve,
 +     whose 48px gap stays as the transcript's minimum room. */
-+  --cui-chat-panel-inset: var(--panel-min-width);
++  --hui-chat-panel-inset: var(--panel-min-width);
  }
  
  .panel {
@@ -175,7 +175,7 @@ index 8f2f736..a0bcde3 100644
    }
  }
 +
-+/* dsh-claude-ui (spec 0001 P5). Wide screens only (row 36). The docked
++/* dsh-hookah-ui (spec 0001 P5). Wide screens only (row 36). The docked
 +   panel is a full-height 300px column under the header with a hairline on
 +   its left and the page fill; the Conversation body gives it that width
 +   (the ui-conversation copy's end inset), so the transcript and the composer
@@ -191,7 +191,7 @@ index 8f2f736..a0bcde3 100644
 +    height: var(--dsh-conversation-viewport-height, 100dvh);
 +    max-height: none;
 +    padding: 4px calc(18px - 2px - var(--dsh-scrollbar-width)) 18px 16px;
-+    border-left: 1px solid var(--cui-menu-line, var(--dsw-alias-border-l1)); /* P8: the header's line grey */
++    border-left: 1px solid var(--hui-menu-line, var(--dsw-alias-border-l1)); /* P8: the header's line grey */
 +    border-radius: 0;
 +    background: var(--dsw-alias-bg-base);
 +    box-shadow: none;
@@ -201,11 +201,11 @@ index 8f2f736..a0bcde3 100644
 +  /* At the end edge a slide would cross the scrollport and give the body a
 +     sideways scroll range for the length of the motion: the column fades only. */
 +  .panel[data-session-panel='docked'][data-session-panel-motion='enter'] {
-+    animation-name: cui-panel-fade-in;
++    animation-name: hui-panel-fade-in;
 +  }
 +
 +  .panel[data-session-panel='docked'][data-session-panel-motion='exit'] {
-+    animation-name: cui-panel-fade-out;
++    animation-name: hui-panel-fade-out;
 +  }
 +
 +  .panel[data-session-panel='overlay'] {
@@ -277,17 +277,17 @@ index 8f2f736..a0bcde3 100644
 +    :has(> [data-row-part='menu']:not(:empty)):not(:has(> [data-row-part='menu'] > [data-slot-factory]:only-child:empty))
 +  )),
 +  .fold:where(:hover) {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
 +
 +@media (min-width: 768px) {
 +  .panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])) {
-+    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
 +
-+/* dsh-claude-ui (spec 0002 row 12): the resize handle, on the docked
++/* dsh-hookah-ui (spec 0002 row 12): the resize handle, on the docked
 +   column's start edge only (over its hairline), wide screens only. */
 +.resize {
 +  display: none;
@@ -317,17 +317,17 @@ index 8f2f736..a0bcde3 100644
 +  }
 +}
 +
-+@keyframes cui-panel-fade-in {
++@keyframes hui-panel-fade-in {
 +  from { opacity: 0; }
 +  to { opacity: 1; }
 +}
 +
-+@keyframes cui-panel-fade-out {
++@keyframes hui-panel-fade-out {
 +  from { opacity: 1; }
 +  to { opacity: 0; }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..f164742 100644
+index 530f999..c614ac9 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,6 +1,7 @@
@@ -343,9 +343,9 @@ index 530f999..f164742 100644
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
-+// dsh-claude-ui (spec 0002 row 12): the docked panel's width, 260-420px, kept
++// dsh-hookah-ui (spec 0002 row 12): the docked panel's width, 260-420px, kept
 +// across reloads and shared by every mounted panel (dsh mounts several).
-+const PANEL_WIDTH_KEY = 'dsh-claude-ui.sessionPanelWidth'
++const PANEL_WIDTH_KEY = 'dsh-hookah-ui.sessionPanelWidth'
 +const clampPanelWidth = (width: number): number => Math.min(420, Math.max(260, Math.round(width)))
 +function readPanelWidth(): number {
 +  try {
@@ -366,13 +366,13 @@ index 530f999..f164742 100644
 +const currentWidth = (): number => (sharedWidth ??= readPanelWidth())
 +function setPanelWidth(width: number): void {
 +  sharedWidth = width
-+  document.documentElement.style.setProperty('--cui-panel-width', `${width}px`)
++  document.documentElement.style.setProperty('--hui-panel-width', `${width}px`)
 +  for (const listener of widthListeners) listener()
 +}
 +function usePanelWidth(): number {
 +  useEffect(() => {
-+    if (mountedPanels++ === 0) document.documentElement.style.setProperty('--cui-panel-width', `${currentWidth()}px`)
-+    return () => { if (--mountedPanels === 0) document.documentElement.style.removeProperty('--cui-panel-width') }
++    if (mountedPanels++ === 0) document.documentElement.style.setProperty('--hui-panel-width', `${currentWidth()}px`)
++    return () => { if (--mountedPanels === 0) document.documentElement.style.removeProperty('--hui-panel-width') }
 +  }, [])
 +  return useSyncExternalStore(subscribeWidth, currentWidth)
 +}
@@ -440,7 +440,7 @@ index 530f999..f164742 100644
          className={css.dockProbe}
          data-session-panel-probe=""
 -        data-session-panel-reserve={docks ? '' : undefined}
-+        data-session-panel-reserve={docks && fits ? '' : undefined /* dsh-claude-ui P8: reserve only while it docks */}
++        data-session-panel-reserve={docks && fits ? '' : undefined /* dsh-hookah-ui P8: reserve only while it docks */}
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
        {owner !== undefined && (
@@ -453,7 +453,7 @@ index 530f999..f164742 100644
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
-index 2e4b036..abbc84a 100644
+index 2e4b036..b762dce 100644
 --- a/src/client/visibility.ts
 +++ b/src/client/visibility.ts
 @@ -146,7 +146,9 @@ export class SessionPanelState {
@@ -461,7 +461,7 @@ index 2e4b036..abbc84a 100644
      this.report(sessionId, probe, false)
      const measure: ResizeObserverCallback = (entries) => {
 -      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width >= 1)
-+      // dsh-claude-ui (spec 0002 p0): the probe is 0 or 1px, but at a fractional
++      // dsh-hookah-ui (spec 0002 p0): the probe is 0 or 1px, but at a fractional
 +      // pixel ratio 1px lays out as e.g. 0.998px (DPR 1.8); any width past 0.5px is room.
 +      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width > 0.5)
      }

@@ -1,5 +1,5 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..b97698d 100644
+index 67b302e..ed5326b 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
 @@ -107,3 +107,56 @@
@@ -7,7 +7,7 @@ index 67b302e..b97698d 100644
    align-items: center;
  }
 +
-+/* dsh-claude-ui (spec 0003 row 8, spec 0005 rows 1, 3, 6): the plan review in
++/* dsh-hookah-ui (spec 0003 row 8, spec 0005 rows 1, 3, 6): the plan review in
 +   the question card's shell on wide screens, in the transcript column. */
 +@media (min-width: 768px) {
 +  .frame {
@@ -33,7 +33,7 @@ index 67b302e..b97698d 100644
 +  }
 +
 +  .card .strip > [data-state='warning'] {
-+    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
++    color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
 +  }
 +
 +  .summary {
@@ -60,7 +60,7 @@ index 67b302e..b97698d 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..446620b 100644
+index 4df2d81..008f398 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
 @@ -642,3 +642,260 @@
@@ -68,7 +68,7 @@ index 4df2d81..446620b 100644
    }
  }
 +
-+/* dsh-claude-ui (spec 0003 rows 3-8): the Claude-style question card on wide
++/* dsh-hookah-ui (spec 0003 rows 3-8): the question card on wide
 +   screens. The card shares the composer card's width, fill and hairline and
 +   sits above it (the conversation copy keeps the composer in view). */
 +@media (min-width: 768px) {
@@ -229,12 +229,12 @@ index 4df2d81..446620b 100644
 +    font-weight: 400;
 +  }
 +
-+  /* Spec 0005 row 5: Recommended is blue, as in Claude Code. */
++  /* Spec 0005 row 5: Recommended is blue. */
 +  .badge {
 +    padding: 1px 6px;
 +    border-radius: 5px;
-+    background: var(--cui-blue-tint, color-mix(in srgb, var(--dsw-alias-button-info-fill) 14%, transparent));
-+    color: var(--cui-blue, var(--dsw-alias-button-info-fill));
++    background: var(--hui-blue-tint, color-mix(in srgb, var(--dsw-alias-button-info-fill) 14%, transparent));
++    color: var(--hui-blue, var(--dsw-alias-button-info-fill));
 +    font-size: 12px;
 +    line-height: 16px;
 +    font-weight: 500;
@@ -271,7 +271,7 @@ index 4df2d81..446620b 100644
 +    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
 +  }
 +
-+  .card[data-cui-review] .option[aria-checked='false'] {
++  .card[data-hui-review] .option[aria-checked='false'] {
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
@@ -325,7 +325,7 @@ index 4df2d81..446620b 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..7a0d4dc 100644
+index fbdd805..87ff51a 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,6 +1,6 @@
@@ -340,7 +340,7 @@ index fbdd805..7a0d4dc 100644
  import { PlanReviewPanel } from './PlanReviewPanel.tsx'
  import { answerBlockText } from './question-reply.ts'
  import css from './QuestionComposer.module.css'
-+import { letterOf, useWide } from './cui.tsx'
++import { letterOf, useWide } from './hui.tsx'
  
  /**
   * Displayed feedback: validation feedback is stored as a dictionary KEY and
@@ -361,8 +361,8 @@ index fbdd805..7a0d4dc 100644
  /**
   * The selection a draft starts with: a recorded answer's own labels, otherwise
 - * the recommended options on a live card and nothing on a settled one.
-+ * nothing. dsh-claude-ui (spec 0005 row 4): a live card no longer starts with the
-+ * Recommended options selected, as in Claude Code.
++ * nothing. dsh-hookah-ui (spec 0005 row 4): a live card no longer starts with the
++ * Recommended options selected.
   * @param question - the question this draft answers.
   * @param answer - the recorded answer for it, when the call settled.
 - * @param settled - whether the card shows recorded answers instead of asking.
@@ -385,7 +385,7 @@ index fbdd805..7a0d4dc 100644
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
 -function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, t }: {
 +function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, t, letter }: {
-+  /** dsh-claude-ui: the row's letter (or a review check) on wide screens, where it reads 'Something else'. */
++  /** dsh-hookah-ui: the row's letter (or a review check) on wide screens, where it reads 'Something else'. */
 +  readonly letter?: ReactNode
    readonly custom: string
    readonly selectedCount: number
@@ -447,7 +447,7 @@ index fbdd805..7a0d4dc 100644
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
-+  // dsh-claude-ui (spec 0005 row 3): the countdown sits in the header on narrow
++  // dsh-hookah-ui (spec 0005 row 3): the countdown sits in the header on narrow
 +  // screens and in the footer, before Skip, on wide ones.
 +  const countdownBits = countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
 +    <>
@@ -480,7 +480,7 @@ index fbdd805..7a0d4dc 100644
        <section
 -        className={clsx(css.card, minimized && css.cardMinimized)}
 +        className={clsx(css.card, folded && css.cardMinimized)}
-+        data-cui-review={review !== undefined || undefined}
++        data-hui-review={review !== undefined || undefined}
          aria-labelledby={`question-${pending.key}-${String(index)}`}
        >
          <header className={css.header}>
@@ -587,7 +587,7 @@ index fbdd805..7a0d4dc 100644
                      {t('action.skip')}
                    </Button>
 -                  <Button
-+                  {/* dsh-claude-ui (row 7): on wide screens a click answers a single choice, so Next and
++                  {/* dsh-hookah-ui (row 7): on wide screens a click answers a single choice, so Next and
 +                      Submit show only for several choices, a typed answer, or a choice on the last question. */}
 +                  {(!wide || !hasOptions || question.multiSelect === true || draft.custom.trim() !== ''
 +                    || (index === questions.length - 1 && draft.selected.length > 0)) && <Button
@@ -603,13 +603,13 @@ index fbdd805..7a0d4dc 100644
                  </div>
                )}
              </footer>
-diff --git a/src/client/cui.tsx b/src/client/cui.tsx
+diff --git a/src/client/hui.tsx b/src/client/hui.tsx
 new file mode 100644
-index 0000000..7d2617c
+index 0000000..c7f18f1
 --- /dev/null
-+++ b/src/client/cui.tsx
++++ b/src/client/hui.tsx
 @@ -0,0 +1,17 @@
-+/** dsh-claude-ui (spec 0003): wide-screen helpers for the Claude-style question card. */
++/** dsh-hookah-ui (spec 0003): wide-screen helpers for the question card. */
 +import { useSyncExternalStore } from 'react'
 +
 +const WIDE = '(min-width: 768px)'
@@ -619,7 +619,7 @@ index 0000000..7d2617c
 +  return () => { query.removeEventListener('change', change) }
 +}
 +
-+/** Whether the screen takes the Claude-style card (768px and wider). */
++/** Whether the screen takes the wide card (768px and wider). */
 +export function useWide(): boolean {
 +  return useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
 +}

@@ -24,7 +24,7 @@ const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/
 const COPIED = ['package.json', 'LICENSE', 'locale', 'src', 'lib/index.js']
 
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
-const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-claude-ui', '-c', 'user.email=build@localhost', ...args],
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-hookah-ui', '-c', 'user.email=build@localhost', ...args],
   { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
 const fail = message => { console.error(message); process.exit(1) }
@@ -69,7 +69,7 @@ const { outputFiles } = await build({
 
 const body = outputFiles[0].text
 const out = `window.__ModuleLoader__.load({
-  id: 'dsh-claude-ui',
+  id: 'dsh-hookah-ui',
   factory: require => {
     var module = { exports: {} }, exports = module.exports;
 ${body}
@@ -89,7 +89,7 @@ for (const { pkg, stubs } of FORKS) {
   const patch = `patches/${pkg}.patch`
   const saved = existsSync(patch) ? readFileSync(patch, 'utf8') : ''
   // The patch text the work tree was last made from or saved to.
-  const applied = `${work}/.git/claude-ui-applied.patch`
+  const applied = `${work}/.git/hookah-ui-applied.patch`
   const base = existsSync(`${work}/.git`) ? git(work, 'log', '--format=%s', '-1').trim() : null
   const diffOf = () => { git(work, 'add', '-N', '.'); return git(work, 'diff', '--binary', 'HEAD') }
 

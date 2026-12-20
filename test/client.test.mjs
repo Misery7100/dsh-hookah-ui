@@ -35,7 +35,7 @@ test('bundle registers, scopes, and cleans up', () => {
   const window = { __ModuleLoader__: { load: e => { entry = e } } }
   vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver })
 
-  assert.equal(entry.id, 'dsh-claude-ui')
+  assert.equal(entry.id, 'dsh-hookah-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
   const mod = entry.factory(id => {
     if (id in shared) return shared[id]
@@ -65,16 +65,16 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   // Spec 0002 rows 5 and 7: no Search row and dsh's own brand, so only the status line.
   assert.deepEqual(cells.map(c => c.join(' ')), ['sidebar.session.row.trailing function'])
-  assert.equal(document.documentElement.dataset.claudeUi, '')
+  assert.equal(document.documentElement.dataset.hookahUi, '')
   assert.equal(head.children.length, 1)
-  assert.equal(head.children[0].dataset.plugin, 'claude-ui')
+  assert.equal(head.children[0].dataset.plugin, 'hookah-ui')
   const css = head.children[0].textContent
   for (const [, prelude] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)) {
     const p = prelude.trim()
-    if (p.startsWith('@keyframes')) assert.match(p, /^@keyframes claude-ui-/)
+    if (p.startsWith('@keyframes')) assert.match(p, /^@keyframes hookah-ui-/)
     if (p.startsWith('@') || /^(from|to|\d+%)(\s*,\s*(from|to|\d+%))*$/.test(p)) continue
     for (const selector of topLevel(p))
-      assert.match(selector.trim(), /^html\[data-claude-ui\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
+      assert.match(selector.trim(), /^html\[data-hookah-ui\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
   }
 
   disposers.forEach(dispose => dispose())
@@ -84,5 +84,5 @@ test('bundle registers, scopes, and cleans up', () => {
     assert.equal(s.attributes.map(a => a.name).join(), 'id,viewBox')
   }
   assert.equal(recreated.attr('viewBox'), '0 0 16 16')
-  assert.equal('claudeUi' in document.documentElement.dataset, false)
+  assert.equal('hookahUi' in document.documentElement.dataset, false)
 })

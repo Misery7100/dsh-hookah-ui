@@ -1,6 +1,6 @@
 # Spec 0004 — Hardening pass for the Claude Code look
 
-- **Status:** 🚧 In progress — P1 (light theme) built 2026-12-20: one fix, the light amber; P2–P4 to come
+- **Status:** ✅ Built — P1–P4 done 2026-12-20; renamed to dsh-hookah-ui. Waits on the owner renaming the GitHub repository (p4#4), then origin and the local folder follow
 - **Scope:** Checks and fixes the look that specs 0001–0003 built, without
   adding screens: the light theme on every restyled screen, the live checks
   nobody has run yet (plan review card, question review card, hover states),

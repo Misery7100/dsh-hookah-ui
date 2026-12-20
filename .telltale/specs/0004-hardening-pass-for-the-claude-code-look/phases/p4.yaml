@@ -1,0 +1,57 @@
+# telltale: the log of phase 4 of spec 0004: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 4
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-20T16:58:20Z"
+  plan: |-
+    Rename to dsh-hookah-ui per rows 8-9 (spec 0004) and the amended LOCKED rows 2, 3, 6 (spec 0001). One script, in order: dsh-claude-ui to dsh-hookah-ui; data-claude-ui to data-hookah-ui; dataset claudeUi to hookahUi; remaining claude-ui (keyframes, ids, data-plugin, Loader id, tmp prefixes, the build's applied-patch marker) to hookah-ui; data-cui- to data-hui-; --cui- to --hui-; cuiX/CuiX identifiers to huiX/HuiX. Files: src/client/** (styles.css, index.jsx, icons.js, status-line.js), index.js, build.mjs, cordis.patch.yml, test/*.mjs, package.json, package-lock.json name, README.md names only, and the four .forks work trees (then npm run build rewrites patches/*.patch, lib/client.js, forks/). Renames cui.tsx to hui.tsx (user-questions) and cuiHeroMeta.ts to huiHeroMeta.ts (conversation), moves each work tree's .git/claude-ui-applied.patch marker. By hand: InputBar.tsx's local 'claude' flag becomes 'restyled'; nine comments that name Claude are reworded without it (row 6). Outside the repo: the claude-ui profile's dependency link is renamed and reinstalled. Not settled by the spec: the InputBar flag name (unlisted, trivial); the README rewrite and npm readiness go to a new spec, not this phase. Check: npm test, a zero count of claude/cui in shipped files, a live load on :3181.
+- n: 2
+  at: "2026-12-20T16:59:48Z"
+  note: |-
+    InputBar.tsx's local flag 'claude' (wide composer or hero card) is now 'restyled'; the user-questions helper file cui.tsx is hui.tsx and the conversation's cuiHeroMeta.ts is huiHeroMeta.ts. The session panel's own keyframes (cui-panel-fade-in/out, cui-running-pulse) became hui-*. Outside the repo: the claude-ui profile's package.json now names dsh-hookah-ui (link to the same folder) and pnpm relinked it. Live :3181 check: html[data-hookah-ui] set, style[data-plugin=hookah-ui] present, 10 [data-hui-row] rows, the forze family toggle, 52px rows, the composer card class huiCard, --hui-amber #d99f38.
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:03:46Z"
+  attempt: 1
+  claim: |-
+    Row 9 names identifiers but not the build's work-tree marker, file names, the bare 'claude' flag, the status span attribute, effect labels, the session panel's width key or how comments lose the Claude reference
+  evidence: build.mjs:92
+  action: departed
+  proposal: |-
+    ASSUMED: The rename also covers: the build's work-tree marker .git/hookah-ui-applied.patch (moved by hand in this machine's four work trees; no other clone has work trees); file names cui.tsx to hui.tsx and cuiHeroMeta.ts to huiHeroMeta.ts; InputBar's local flag claude to restyled; data-claude-ui-status to data-hookah-ui-status; effect labels 'hookah-ui scope' and 'hookah-ui: Lucide icons'; the session panel's localStorage key dsh-claude-ui.sessionPanelWidth to dsh-hookah-ui.sessionPanelWidth (the docked panel's width resets once); comments that cited the Claude reference as a reason keep the owner's date and drop the reference.
+  options:
+  - |-
+    keep build.mjs reading the old marker as a fallback: protects clones that do not exist, keeps 'claude' in build.mjs
+  - "move the marker and log it: one clone, already moved"
+  lean: "move the marker and log it: one clone, already moved"
+- n: 4
+  decision: 8
+  grade: ASSUMED
+  kind: blocked
+  at: "2026-12-20T17:03:46Z"
+  attempt: 1
+  claim: |-
+    The GitHub repository is still Misery7100/dsh-claude-ui and origin points there; the rename on GitHub is the owner's act, after which origin is set to git@github.com:Misery7100/dsh-hookah-ui, fetched once, and the local folder renamed
+  evidence: "`git remote -v` origin git@github.com:Misery7100/dsh-claude-ui (fetch)"
+  action: halted
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:03:46Z"
+  attempt: 1
+  claim: |-
+    Row 6 still lists three copies and 'the composer, session panel and question card'; spec 0006 added the workspace copy and index.js warns for four copies with '...question card and sidebar'
+  evidence: index.js:9-10
+  action: departed
+  proposal: |-
+    ASSUMED: index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions, workspace) that is missing or differs. Missing: 'dsh-hookah-ui: the package copies are not built, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-hookah-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
+- n: 6
+  at: "2026-12-20T17:03:46Z"
+  review: |-
+    10 findings: 0 fixed in code, 1 fixed in prose (spec 0001 Status line), 3 logged (p4#7 row 9 extras incl. findings 1, 4-8; p4#8 blocked on the GitHub rename, findings 3 and 9; p4#9 row 6 four copies, finding 10)

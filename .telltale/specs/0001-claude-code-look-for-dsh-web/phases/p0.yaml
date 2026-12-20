@@ -522,3 +522,34 @@ entries:
     Ungrouped flicker fix (owner 2026-12-20): the sidebar scrollport's last grid row becomes minmax(max-content, 1fr) and the workspace section grows into it, so the list box no longer shrinks mid-collapse; both rules sit under html[data-claude-ui], no keyframes
   evidence: "`npm test` pass 16 fail 0"
   action: decided
+- n: 40
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:59:48Z"
+  attempt: 1
+  claim: |-
+    Rename (spec 0004 P4): package.json name and cordis.patch.yml's Loader row (id hookah-ui, name dsh-hookah-ui) and copy guards (node_modules/dsh-hookah-ui/forks/...) follow the amended row; copies still swap in under their stock names
+  evidence: "`npm test` pass 16 fail 0"
+  action: decided
+- n: 41
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:59:48Z"
+  attempt: 1
+  claim: |-
+    Rename (spec 0004 P4): every plugin rule is scoped under html[data-hookah-ui], the style element is data-plugin=hookah-ui, keyframes carry hookah-ui-; the bundle test asserts all three; live load on :3181 shows data-hookah-ui set, no data-claude-ui, --hui-amber resolved
+  evidence: "`npm test` pass 16 fail 0"
+  action: decided
+- n: 42
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:59:48Z"
+  attempt: 1
+  claim: |-
+    Rename (spec 0004 P4): no 'claude' (any case) in lib/, forks/, patches/, src/, test/, index.js, cordis.patch.yml, build.mjs or package.json; the one remaining match is the Portuguese word 'circuito' in an upstream locale string
+  evidence: |-
+    `grep -rliE "claude" lib forks patches index.js cordis.patch.yml src test build.mjs package.json` (no output)
+  action: decided

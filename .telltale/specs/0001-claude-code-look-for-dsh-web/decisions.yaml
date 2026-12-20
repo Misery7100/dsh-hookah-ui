@@ -11,7 +11,7 @@ decisions:
 - id: 2
   grade: LOCKED
   text: |-
-    Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    Delivered as one npm package named dsh-hookah-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id hookah-ui, name dsh-hookah-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
   paths:
   - package.json
   - cordis.patch.yml
@@ -30,10 +30,16 @@ decisions:
     why: |-
       Owner 2026-12-19: approved naming the icon-sprite symbol rewrite in row 2 after the P9 halt.
     from: p9#9
+  - at: "2026-12-20T16:57:25Z"
+    field: text
+    was: |-
+      Delivered as one npm package named dsh-claude-ui that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id claude-ui, name dsh-claude-ui, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (spec 0004 rows 8-9)
 - id: 3
   grade: LOCKED
   text: |-
-    Every CSS rule in the plugin's own bundle is scoped under html[data-claude-ui]: the client apply sets that attribute and appends one <style data-plugin="claude-ui"> inside ctx.effect, and the effect's disposer removes both. A package copy's CSS lives in the copy's CSS modules and loads and unloads with the copy's row; rules there that read the plugin's --cui-* roles carry a stock fallback, for when only the plugin's own row is switched off. Turning the plugin off with its bundle switch restores stock dsh without a page reload.
+    Every CSS rule in the plugin's own bundle is scoped under html[data-hookah-ui]: the client apply sets that attribute and appends one <style data-plugin="hookah-ui"> inside ctx.effect, and the effect's disposer removes both. A package copy's CSS lives in the copy's CSS modules and loads and unloads with the copy's row; rules there that read the plugin's --hui-* roles carry a stock fallback, for when only the plugin's own row is switched off. Turning the plugin off with its bundle switch restores stock dsh without a page reload.
   paths:
   - "src/client/**"
   history:
@@ -44,6 +50,12 @@ decisions:
     why: |-
       Owner 2026-12-19 approved package copies (row 8) and this amendment; p7#12.
     from: p7#12
+  - at: "2026-12-20T16:57:25Z"
+    field: text
+    was: |-
+      Every CSS rule in the plugin's own bundle is scoped under html[data-claude-ui]: the client apply sets that attribute and appends one <style data-plugin="claude-ui"> inside ctx.effect, and the effect's disposer removes both. A package copy's CSS lives in the copy's CSS modules and loads and unloads with the copy's row; rules there that read the plugin's --cui-* roles carry a stock fallback, for when only the plugin's own row is switched off. Turning the plugin off with its bundle switch restores stock dsh without a page reload.
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (spec 0004 rows 8-9)
 - id: 4
   grade: ASSUMED
   text: |-
@@ -82,7 +94,7 @@ decisions:
 - id: 6
   grade: LOCKED
   text: |-
-    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
+    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name in anything the package ships: the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs), the package name dsh-hookah-ui, its description, README, code, comments and patches. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
   history:
   - at: "2026-12-19T01:32:23Z"
     field: text
@@ -98,6 +110,12 @@ decisions:
     why: |-
       Owner 2026-12-19: approved amending row 6 to allow Lucide (ISC) after the P9 halt.
     from: p9#8
+  - at: "2026-12-20T16:57:25Z"
+    field: text
+    was: |-
+      No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
+    why: |-
+      Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (spec 0004 rows 8-9)
 - id: 7
   grade: ASSUMED
   text: |-
