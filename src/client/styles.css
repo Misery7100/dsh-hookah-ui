@@ -694,3 +694,10 @@ html[data-claude-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
     border-right-color: var(--cui-menu-line);
   }
 }
+
+/* Model names (spec 0001, owner 2026-12-20): no provider badge chip, such as
+   DeepSeek's release tag, beside the name in the model menu or the
+   composer's model button. */
+html[data-claude-ui] [data-model-id] [data-tone] {
+  display: none;
+}

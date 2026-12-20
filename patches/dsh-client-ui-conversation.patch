@@ -379,10 +379,10 @@ index 1783694..41855a1 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
-index 9c7cf9c..ae24150 100644
+index 9c7cf9c..373114f 100644
 --- a/src/client/skeleton/ContextMeter.module.css
 +++ b/src/client/skeleton/ContextMeter.module.css
-@@ -222,3 +222,28 @@
+@@ -222,3 +222,34 @@
    align-self: safe start;
    justify-self: safe end;
  }
@@ -390,6 +390,12 @@ index 9c7cf9c..ae24150 100644
 +/* dsh-claude-ui (spec 0001 P4): the wide docked composer's meter is a 28 x 6
 +   bar; grey below 60 %, amber from 60 %, error pink from 85 %. */
 +@media (min-width: 768px) {
++  /* Owner 2026-12-20: the percentage takes the meta row's one grey; hover
++     fills only the background. */
++  .trigger {
++    color: var(--dsw-alias-label-secondary);
++  }
++
 +  .cuiBar {
 +    display: inline-flex;
 +    width: 28px;
@@ -930,7 +936,7 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..89e033d 100644
+index fc64245..5871df9 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -461,3 +461,378 @@
@@ -1195,6 +1201,9 @@ index fc64245..89e033d 100644
 +    min-width: 0;
 +    overflow: hidden;
 +    white-space: nowrap;
++    /* Owner 2026-12-20: one grey on the meta row; the pills read tertiary
++       ink at rest, the chips secondary. Their dialogs are portalled out. */
++    --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
 +  }
 +
 +  .cuiWorkspace {
@@ -1213,14 +1222,11 @@ index fc64245..89e033d 100644
 +    text-overflow: ellipsis;
 +  }
 +
-+  /* Other plugins' chips keep their components; only weight and ink follow
-+     the canvas: grey regular chips, the model in primary ink. */
++  /* Other plugins' chips keep their components; only weight follows the
++     canvas. The model stays grey like the permission chip (owner
++     2026-12-20): stock ink, hover fills only the background. */
 +  .cuiMeta [data-slot^='conversation.input.'] button {
 +    font-weight: 400;
-+  }
-+
-+  .cuiMeta [data-slot='conversation.input.model'] button {
-+    color: var(--dsw-alias-label-primary);
 +  }
 +}
 +

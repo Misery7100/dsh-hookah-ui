@@ -171,3 +171,70 @@ entries:
     --cui-red joins the --cui-* roles inside the existing html[data-claude-ui] theme blocks of src/client/styles.css, and the session-panel copy reads it with a stock fallback: var(--cui-red, var(--dsw-alias-state-error-primary))
   evidence: src/client/styles.css:109
   action: decided
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T02:07:12Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: hide the provider's badge chip (DeepSeek's listing tags V4.1-Flash with '1214') beside model names in the model menu and the composer's model button; dsh-client-ui-model-selection draws it as a Tag with data-tone inside the [data-model-id] label
+  evidence: |-
+    `grep -c "Tag className={css.badge}" dsh-client-ui-model-selection/src/client/ModelSelect.tsx` (in the installed dsh 0.3.0-rc.2) 2; live: the menu and the model button both render [data-model-id] [data-tone] tags, display none after the rule
+  action: decided
+  proposal: |-
+    ASSUMED: model names show without the provider's badge chip, in the model menu and the composer's model button: html[data-claude-ui] [data-model-id] [data-tone] is display: none
+  options:
+  - |-
+    hide with CSS in the plugin bundle: one rule, comes back with the plugin off
+  - "copy dsh-client-ui-model-selection: a fifth package copy for one chip"
+  lean: |-
+    hide with CSS in the plugin bundle: one rule, comes back with the plugin off
+- n: 15
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:07:13Z"
+  attempt: 1
+  claim: |-
+    The badge rule is scoped under html[data-claude-ui] in the plugin's own stylesheet, so turning the plugin off shows the chip again
+  evidence: src/client/styles.css
+  action: decided
+- n: 16
+  decision: 41
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T04:28:06Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: dim the model name on the home screen and in the docked composer like the Workspace Write chip; the copy had raised the model button to primary ink
+  evidence: |-
+    `grep -c "conversation.input.model'] button" patches/dsh-client-ui-conversation.patch` 0
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400, and the model keeps its stock grey ink (label-secondary, like the permission chip; hover fills only the background). The home screen card (row 50) switches between one and two rows the same way.
+  options:
+  - |-
+    keep the model in primary ink: the P4 canvas look, brighter than its neighbours
+  - "grey like the other chips: one rule removed, the stock trigger ink"
+  lean: "grey like the other chips: one rule removed, the stock trigger ink"
+- n: 17
+  decision: 41
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T04:32:10Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the meta row showed two greys; the ui-chat stats pills and the context meter's percentage read label-tertiary (139) at rest while the chips and model read label-secondary (155)
+  evidence: |-
+    `grep -c "color: var(--dsw-alias-label-tertiary)" ../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/src/client/chat/StatsPills.module.css` 1
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400, and every item's text and icons share one grey, label-secondary: the chips and the model by their stock ink, the ui-chat stats pills by mapping --dsw-alias-label-tertiary to label-secondary on the stats wrapper, and the context meter's percentage by its trigger rule; hover fills only the background. The home screen card (row 50) switches between one and two rows the same way.
+  options:
+  - |-
+    all tertiary (139): dims the chips and the model below the owner-approved grey
+  - |-
+    all secondary (155): stats and meter brighten one step, hover keeps the fill only
+  lean: |-
+    all secondary (155): stats and meter brighten one step, hover keeps the fill only

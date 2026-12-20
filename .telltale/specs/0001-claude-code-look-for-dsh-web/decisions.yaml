@@ -555,7 +555,7 @@ decisions:
 - id: 41
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink. The home screen card (row 50) switches between one and two rows the same way.
+    On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400, and every item's text and icons share one grey, label-secondary: the chips and the model by their stock ink, the ui-chat stats pills by mapping --dsw-alias-label-tertiary to label-secondary on the stats wrapper, and the context meter's percentage by its trigger rule; hover fills only the background. The home screen card (row 50) switches between one and two rows the same way.
   from: p4#5
   history:
   - at: "2026-12-19T16:18:31Z"
@@ -569,6 +569,18 @@ decisions:
       On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) with 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink.
     why: "P10 two-row composer (owner-approved canvas); review p10#14."
     from: p10#10
+  - at: "2026-12-20T04:28:06Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400 and the model is primary ink. The home screen card (row 50) switches between one and two rows the same way.
+    why: "Owner 2026-12-20: model name grey like the permission chip"
+    from: p0#16
+  - at: "2026-12-20T04:32:10Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the docked composer card is one line (+, the draft, activity seat, stop, send) while the draft fits one line beside + and send, and two rows once it does not (the draft at full width, then + at the start and activity, stop and send at the end; the switch rule is the P10 two-row row); 14px radius, 28px buttons and an accent send square (row 14); a meta row under it holds, at the start, the session's workspace title (useWorkspaces, read-only) then the permission, plan and input.left seats, and at the end the composer.dock stats (clipped first), input.right, the model seat and the context meter. Other plugins' chips keep their components; on the meta row their buttons are weight 400, and the model keeps its stock grey ink (label-secondary, like the permission chip; hover fills only the background). The home screen card (row 50) switches between one and two rows the same way.
+    why: "Owner 2026-12-20: one grey across the meta row"
+    from: p0#17
 - id: 42
   grade: ASSUMED
   text: |-
@@ -866,6 +878,13 @@ decisions:
       Markdown heading sizes are em of the surrounding text so they follow the Settings text size: composer # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54; bubble h1 1.29em, h2 1.14em, h3 1.07em (18/16/15 px at 14 px), h4-h6 as dsh's compact variant draws them (text size, bold).
     why: |-
       Superseded by spec 0002 (owner feedback round 2, 2026-12-20); see spec 0002 p1#20, spec 0002 row 4
+- id: 75
+  grade: ASSUMED
+  text: |-
+    model names show without the provider's badge chip, in the model menu and the composer's model button: html[data-claude-ui] [data-model-id] [data-tone] is display: none
+  paths:
+  - src/client/styles.css
+  from: p0#14
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"
