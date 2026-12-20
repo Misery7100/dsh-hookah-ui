@@ -631,7 +631,7 @@ decisions:
 - id: 51
   grade: ASSUMED
   text: |-
-    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (48px plus the panel width, 308–468px per spec 0002 row 12) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room, spec 0002 row 11), so an overlay or hidden panel leaves no gap.
+    On wide screens, while the session panel docks, the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the docked column's own width (--cui-chat-panel-inset, which the ui-session-panel copy publishes as the panel width, 260–420px per spec 0002 row 12), falling back to --dsh-chat-end-reserve, when the reserve fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre between the sidebar and the docked column. The reserve stays 40 + 8 + panel width and still decides the fit and the transcript's widest width, so the transcript keeps at least about 36px from the column. The ui-session-panel copy's dock probe asks for the reserve only while the panel docks, so an overlay or hidden panel leaves no gap.
   paths:
   - patches/dsh-client-ui-conversation.patch
   from: p5#2
@@ -654,6 +654,12 @@ decisions:
       On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room), so an overlay or hidden panel leaves no gap.
     why: |-
       Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 rows 11 and 12
+  - at: "2026-12-20T00:49:22Z"
+    field: text
+    was: |-
+      On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (48px plus the panel width, 308–468px per spec 0002 row 12) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room, spec 0002 row 11), so an overlay or hidden panel leaves no gap.
+    why: "Owner 2026-12-20: transcript off-centre beside the docked column"
+    from: p0#4
 - id: 52
   grade: ASSUMED
   text: |-

@@ -504,7 +504,7 @@ index 9ba7c15..5babf4f 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..cae5e5e 100644
+index 59b93ac..44eab33 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,106 @@
@@ -614,7 +614,7 @@ index 59b93ac..cae5e5e 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +891,36 @@
+@@ -791,3 +891,38 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -632,7 +632,9 @@ index 59b93ac..cae5e5e 100644
 +   column. While it asks for its reserve and the start gutter can give it,
 +   the body's end inset is the whole reserve (stock: twice the missing
 +   gutter only), so the transcript, the composer and the composer seat sit
-+   in the space left of the column and never run under it. The step term is
++   in the space left of the column and never run under it. The inset is the
++   column's own width when the session panel copy publishes it, so the
++   transcript centres between the sidebar and the column. The step term is
 +   stock: no inset at all when the reserve exceeds the maximum, where the
 +   panel shows as an overlay instead. It sets the non-inherited resolved
 +   value, as stock does, so a docking request does not restyle the body. */
@@ -640,7 +642,7 @@ index 59b93ac..cae5e5e 100644
 +  .body:not(.embeddedBody) {
 +    --dsh-chat-end-inset-resolved: min(
 +      max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
-+      var(--dsh-chat-end-reserve, 0px)
++      var(--cui-chat-panel-inset, var(--dsh-chat-end-reserve, 0px))
 +    );
 +  }
 +}

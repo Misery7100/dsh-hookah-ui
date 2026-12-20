@@ -37,3 +37,19 @@ entries:
   evidence: |-
     `cdp.mjs toggle10.js, run 2 after the P2 build` {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{"header":"ConversationRoot_header","scope":true,"lucide":222}}
   action: decided
+- n: 4
+  decision: 51
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T00:49:18Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: with the panel docked the transcript sat off-centre (103px start gap, 151px end gap at 1600px). An end inset of the whole reserve (40 + 8 + panel width) centres the column as if the panel were 48px wider than the full-height column it is; the inset must be the column's own width
+  evidence: |-
+    `cdp.mjs Greeting at 1600x1000 and 1150x900, after the fix` {"panel":[1293,1593],"card":[407,1167],"startGap":127,"endGap":127,"inset":"300px"} and {"panel":[843,1143],"card":[320,803],"startGap":40,"endGap":40}
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens, while the session panel docks, the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the docked column's own width (--cui-chat-panel-inset, which the ui-session-panel copy publishes as the panel width, 260–420px per spec 0002 row 12), falling back to --dsh-chat-end-reserve, when the reserve fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre between the sidebar and the docked column. The reserve stays 40 + 8 + panel width and still decides the fit and the transcript's widest width, so the transcript keeps at least about 36px from the column. The ui-session-panel copy's dock probe asks for the reserve only while the panel docks, so an overlay or hidden panel leaves no gap.
+  options:
+  - "keep the whole reserve as the inset: transcript sits 24px left of centre"
+  lean: "the column's own width"

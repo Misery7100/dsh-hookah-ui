@@ -98,7 +98,7 @@ index 0e99b68..91a1795 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..17dc81c 100644
+index 8f2f736..ff1fe8b 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -129,7 +129,18 @@ index 8f2f736..17dc81c 100644
      1px
    );
  }
-@@ -691,3 +701,155 @@
+@@ -57,6 +67,10 @@
+    cannot give it. */
+ :global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
+   --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
++  /* dsh-claude-ui: the docked column takes only its own width, so the
++     conversation copy centres the transcript on that, not on the reserve,
++     whose 48px gap stays as the transcript's minimum room. */
++  --cui-chat-panel-inset: var(--panel-min-width);
+ }
+ 
+ .panel {
+@@ -691,3 +705,155 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
