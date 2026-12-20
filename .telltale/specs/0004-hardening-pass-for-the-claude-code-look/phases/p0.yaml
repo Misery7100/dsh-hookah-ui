@@ -1,0 +1,31 @@
+# telltale: the log of spec 0004 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 4
+phase: 0
+entries:
+- n: 1
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T05:23:50Z"
+  attempt: 1
+  claim: |-
+    This dsh can open the question review card, but only for timed ask_user_question calls, an opt-in tool setting the owner's claude-ui profile does not set; turning it on there would make the owner's agent time out its questions
+  evidence: |-
+    `grep -c "Only a timed call has a panel" ../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-tool/src/client/tool/toolviews/ask-question-row.tsx` 1
+  action: departed
+  proposal: |-
+    ASSUMED: The question review card stays unchecked live; it shares the shell checked on the plan review card and the live question card, and is checked when a profile with timed questions exists.
+  options:
+  - |-
+    second throwaway profile with timed questions on another port: about 30 minutes, a second dsh to run
+  - |-
+    leave it unchecked: its shell is already checked through the plan and question cards
+  lean: |-
+    leave it unchecked: its shell is already checked through the plan and question cards
+- n: 2
+  at: "2026-12-20T05:23:50Z"
+  note: |-
+    Correction to p2#8: the review-card finding is logged as p0 entry above, not p2#7 (p2#7 is the review note).

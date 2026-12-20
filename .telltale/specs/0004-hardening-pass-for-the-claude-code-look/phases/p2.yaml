@@ -1,0 +1,57 @@
+# telltale: the log of phase 2 of spec 0004: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 4
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T05:06:15Z"
+  plan: |-
+    P2 live checks. Files: only where a check finds something: src/client/styles.css and the copies' CSS through their patches (rows 4, 5). Runs: (1) plan review card: switch Greeting to plan mode via the preset chip, prompt for a short plan, inspect the card (row 4, at most three prompts); (2) question review card: find what opens review in the user-questions copy and dsh, open it or log it unreachable; (3) hover with cdp.mjs HOVER on sidebar session row, nav row, composer chip, meta row item, a menu item, a question option row, a session panel row, a header button, reading colour and background before and on hover (row 5). Unsettled: none; the preset menu decides how plan mode is entered.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T05:18:49Z"
+  attempt: 1
+  claim: |-
+    Ran live: the plan review card (via /plan on and exit_plan_mode in Greeting; its shell matches the question card: 14px corners, ring, amber 'Plan review' dot, 'Needs your input' chip; stopped, not approved, then /plan off); hover on all listed targets. The question review card is not reachable: dsh offers Review only for timed ask_user_question calls, an opt-in tool config this profile does not enable, and enabling it would make the owner's agent time out its questions
+  evidence: |-
+    `grep -c "Opt-in timed" ../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-tool-ask-user/src/timed.ts` 1
+  action: decided
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T05:18:49Z"
+  attempt: 1
+  claim: |-
+    Hover, measured live in dark: permission chip, model button, context meter, header Chat and icon buttons, permission menu item: fill rgba(255,255,255,.08), text and icons unchanged; sidebar session row and nav row, session panel row: --cui-hover #2a2a2a on the row's wrapper, text unchanged; question option row: 4% label tint, text unchanged; the static stats pill has no hover, as stock
+  evidence: src/client/styles.css
+  action: decided
+- n: 4
+  at: "2026-12-20T05:18:49Z"
+  note: |-
+    Found while checking: with the plan pane open the conversation narrows to about 420px and the composer meta row clipped the stats to their icons and one letter. Fixed under spec 0001 row 42 (0001 p0#28): the stats hide at a meta row of 480px or narrower (live: 470px none, 500px flex).
+- n: 5
+  at: "2026-12-20T05:18:53Z"
+  note: "Correction to p2#4: the spec 0001 entry for row 42 is p0#27, not p0#28."
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T05:23:43Z"
+  attempt: 1
+  claim: |-
+    Review found the composer '+' turned label-primary on hover while stock fills only the background; the copy's colour change is removed. Live: '+' at rest rgb(155,155,155), hovered fill #2a2a2a with icon still rgb(155,155,155). Also measured since p2#3: home workspace, preset, permission and model chips and the model and preset menu items: fill only, text unchanged
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:772-775
+  action: decided
+- n: 7
+  at: "2026-12-20T05:23:43Z"
+  note: |-
+    Review notes. (1) The stats-hide rule is a narrow-column change, outside spec 0004's own scope; it is recorded against spec 0001 row 42 (0001 p0#27), where the owner grades it. (2) .cuiStats wraps the whole conversation.composer.dock slot, so anything another plugin puts there hides with the stats below 480px; today only ui-chat's StatsPills registers there. (3) This phase's diff also carries P1's light --cui-amber change: P1 is not committed yet. (4) npm test after P2: build --check clean, node --test 8 of 8 pass.
+- n: 8
+  at: "2026-12-20T05:23:44Z"
+  review: |-
+    9 findings: 1 fixed (+ hover), 2 measured (home chips, menu items: pass), 1 logged (p2#7, review card), 5 already logged or noted (0001 p0#27, p2#8)

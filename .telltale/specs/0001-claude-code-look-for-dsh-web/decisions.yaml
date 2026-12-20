@@ -362,7 +362,7 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, the P4 meter, the session panel's attention glyph); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #a16207 (needs-you dot, the P4 meter, the session panel's attention glyph, the question card's 'Needs your input' chip); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
   paths:
   - "src/client/**"
   from: p2#14
@@ -379,6 +379,12 @@ decisions:
       The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, later the P4 meter); --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
     why: "P5 adds the session panel's readers (p5#12)."
     from: p5#12
+  - at: "2026-12-20T05:01:52Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, the P4 meter, the session panel's attention glyph); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    why: "Spec 0004 P1: light amber contrast"
+    from: p0#25
 - id: 24
   grade: ASSUMED
   text: |-

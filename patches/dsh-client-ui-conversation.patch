@@ -936,10 +936,10 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..3503170 100644
+index fc64245..52bca2c 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,378 @@
+@@ -461,3 +461,385 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -1241,12 +1241,19 @@ index fc64245..3503170 100644
 +      --dsh-composer-model-icon-display: block;
 +    }
 +  }
++
++  /* Spec 0001 row 42: too tight for the stats to read; hide them rather than
++     clip each pill to its icon and a letter. */
++  @container (max-width: 480px) {
++    .cuiStats {
++      display: none;
++    }
++  }
 +}
 +
 +@media (min-width: 768px) and (hover: hover) {
 +  .cuiSkin .add:hover:not(:disabled) {
 +    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
-+    color: var(--dsw-alias-label-primary);
 +  }
 +
 +  .cuiSkin .primary:hover:not(:disabled) {

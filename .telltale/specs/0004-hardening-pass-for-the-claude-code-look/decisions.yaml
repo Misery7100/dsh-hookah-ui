@@ -1,0 +1,79 @@
+# telltale: the graded decision rows of spec 0004. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 4
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    P1 checks the light theme at 1600x1000 on: home, a session with replies, the owner's bubbles, code blocks, quotes and tool groups, the composer and its meta row, the model, permission and preset menus, the sidebar (rows, menus, status dots), the docked session panel (status icons), the question card, and the settings dialog; dark is re-measured on the same elements after the fixes and must not change.
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Light-theme tests never change the profile's theme setting (the owner's open dsh shares it); the test browser shows light by removing body[data-ds-dark-theme] in its own page only.
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A colour tuned for dark that also applies in light (a literal white tint such as rgb(255 255 255 / n) outside the dark token block) becomes a --cui-* token with a value in each theme block (html[data-claude-ui] body for light, html[data-claude-ui] body[data-ds-dark-theme] for dark). Light text keeps a readable floor on white: primary and secondary text 4.5:1, tertiary text, accent text (links, the Recommended tag) and status colours 3:1; the owner-approved P1 light palette stands wherever it meets that floor (secondary #6b6b6b 5.3:1, tertiary #858585 3.7:1, accent #c4633f 4.0:1).
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-session-panel.patch
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-20T05:06:06Z"
+    field: text
+    was: |-
+      A colour tuned for dark that also applies in light (a literal white tint such as rgb(255 255 255 / n) outside the dark token block) becomes a --cui-* token with a value in each theme block (html[data-claude-ui] body for light, html[data-claude-ui] body[data-ds-dark-theme] for dark); light text roles reach at least the contrast dsh's own light theme gives the same role.
+    why: |-
+      Review: an explicit readability floor instead of matching dsh's own light contrast
+    from: p1#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    P2 runs live: a plan-mode run in the test-3 'Greeting' session until a plan review card shows (at most three prompts); the question review card, or a log entry saying this dsh offers no way to open it; and hover, with the one-page runner's emulation, on sidebar session and nav rows, composer chips and meta row items, menu items, question option rows, session panel rows and header buttons.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Where the owner's rule of 2026-12-20 applies (composer chips, meta row, home chips), hover fills only the background and leaves text and icon colour unchanged; any other hover keeps the colour change dsh gives it unless P2 finds it reads wrong against its neighbours.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest; when one is missing or its version differs, it writes one console.warn at startup: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' (<built> is the copy's version, or 'nothing' when a copy is missing).
+  paths:
+  - index.js
+- id: 7
+  grade: OPEN
+  text: |-
+    Whether the update warning also shows in the browser, as well as at dsh startup.
+  options:
+  - |-
+    startup warning only: one place, no client code; the owner may not watch dsh's output
+  - |-
+    also a browser toast: seen where the look changed; needs the running dsh version on the client
+  lean: |-
+    startup warning only: one place, no client code; the owner may not watch dsh's output
+- id: 8
+  grade: OPEN
+  text: |-
+    The new name of the repository and package, which replaces dsh-claude-ui; the owner picks it.
+  options:
+  - "owner's choice, asked at the start of P4"
+- id: 9
+  grade: OPEN
+  text: What the rename covers.
+  options:
+  - |-
+    package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+  - |-
+    also every internal identifier: no 'claude' left anywhere; touches every rule, both test files and every patch
+  lean: |-
+    package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+declined:
+- from: p1#2
+  at: "2026-12-20T05:06:06Z"
+  why: |-
+    The amber value lives in spec 0001 row 23 (amended from 0001 p0#25 to #a16207 light); row 3 here keeps the rule, not the value

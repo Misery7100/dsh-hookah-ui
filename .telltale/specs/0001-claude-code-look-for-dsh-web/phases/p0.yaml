@@ -348,3 +348,44 @@ entries:
     The quote rule and the --cui-qline values sit in the plugin's html[data-claude-ui] blocks of its own stylesheet, so turning the plugin off restores dsh's quote
   evidence: src/client/styles.css
   action: decided
+- n: 25
+  decision: 23
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T05:01:52Z"
+  attempt: 1
+  claim: |-
+    Spec 0004 P1: light --cui-amber #e0a100 reads 2.3:1 on white as chip text, below dsh's own light warn label (2.8:1); it becomes #a16207 (spec 0004 p1#2)
+  evidence: src/client/styles.css:60
+  action: departed
+  proposal: |-
+    ASSUMED: The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #a16207 (needs-you dot, the P4 meter, the session panel's attention glyph, the question card's 'Needs your input' chip); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+- n: 26
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T05:01:53Z"
+  attempt: 1
+  claim: |-
+    The light amber value sits in the plugin's html[data-claude-ui] body token block, so turning the plugin off restores dsh's colours
+  evidence: src/client/styles.css:60
+  action: decided
+- n: 27
+  decision: 42
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T05:17:16Z"
+  attempt: 1
+  claim: |-
+    Spec 0004 P2, live: with the plan pane open the conversation is about 420px wide and the stats clip to their icons plus one letter ('C') with no ellipsis, while the other meta items fit
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:716-724
+  action: departed
+  proposal: |-
+    ASSUMED: When the meta row is tight the composer.dock stats shrink first (min-width 0, overflow hidden); each ui-chat pill keeps its own ellipsis; at a meta row of 480px or narrower (the size container of row 43) the stats are hidden, since they would clip to a letter.
+  options:
+  - "keep shrinking: a pill reads as an icon and one letter"
+  - |-
+    hide the stats at 480px or narrower: the row stays clean; stats return when there is room
+  lean: |-
+    hide the stats at 480px or narrower: the row stays clean; stats return when there is room

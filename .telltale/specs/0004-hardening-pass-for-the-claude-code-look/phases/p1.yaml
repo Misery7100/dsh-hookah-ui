@@ -1,0 +1,62 @@
+# telltale: the log of phase 1 of spec 0004: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 4
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T04:57:25Z"
+  plan: |-
+    P1 light theme. Files: src/client/styles.css (light token values, literal tints into tokens; rows 1, 3), the three copies' CSS through their patches only where a copy rule carries a dark-only literal (row 3), lib/client.js rebuilt. Method: one-page CDP runs that remove body[data-ds-dark-theme] in the test page only (row 2), screenshot and read computed colours on each row-1 screen; list findings; fix; re-measure the same elements in dark (must not change). Unsettled: none load-bearing; how far light greys may move is bounded by row 3 (at least dsh's own light contrast).
+- n: 2
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T05:01:25Z"
+  attempt: 1
+  claim: |-
+    Light --cui-amber #e0a100 gives 2.3:1 on white as the 'Needs your input' chip text, below dsh's own light warn label #dd8629 (2.8:1); a deeper orange would look like the light brand #c4633f that marks running work
+  evidence: src/client/styles.css:60
+  action: departed
+  proposal: |-
+    ASSUMED: light --cui-amber is #a16207 (4.9:1 on white), a deep gold that stays apart from the light brand #c4633f; dark stays #f7b316
+  options:
+  - "#d97706 amber-600: 3.2:1, reads orange like the running accent"
+  - "#a16207 deep gold: 4.9:1, distinct hue"
+  - "a separate text-only amber token: two tokens for one role"
+  lean: "#a16207 deep gold: 4.9:1, distinct hue"
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T05:05:56Z"
+  attempt: 1
+  claim: |-
+    Review: dsh's own light secondary (5.80:1), link (4.24:1) and tertiary (3.71:1) sit just above the owner-approved P1 light palette (5.33, 4.04, 3.69 on white); 'at least the contrast dsh's own light theme gives the same role' would move that palette for gaps under 0.5:1 that nobody asked for, while the real outlier was the amber chip at 2.3:1
+  evidence: src/client/styles.css:46
+  action: departed
+  proposal: |-
+    ASSUMED: A colour tuned for dark that also applies in light (a literal white tint such as rgb(255 255 255 / n) outside the dark token block) becomes a --cui-* token with a value in each theme block (html[data-claude-ui] body for light, html[data-claude-ui] body[data-ds-dark-theme] for dark). Light text keeps a readable floor on white: primary and secondary text 4.5:1, tertiary text, accent text (links, the Recommended tag) and status colours 3:1; the owner-approved P1 light palette stands wherever it meets that floor (secondary #6b6b6b 5.3:1, tertiary #858585 3.7:1, accent #c4633f 4.0:1).
+  options:
+  - |-
+    keep 'at least dsh's own contrast': darken secondary, link and tertiary away from the approved palette
+  - |-
+    an explicit floor (4.5:1 text, 3:1 tertiary, accent and status): the approved palette stands, only real outliers move
+  lean: |-
+    an explicit floor (4.5:1 text, 3:1 tertiary, accent and status): the approved palette stands, only real outliers move
+- n: 4
+  at: "2026-12-20T05:05:56Z"
+  note: |-
+    Screens checked in light (test page only, body[data-ds-dark-theme] removed, row 2): home with the model and permission menus open; the 'Taking over' session with the sidebar row menu open; the settings dialog (General); Greeting with a live question card, the dots, a quote, a js code block and a list. Measured in light: label-primary #1f1f1f, secondary #6b6b6b, tertiary #858585, caption #6b6b6b, --cui-qline rgb(0 0 0 / 10%), code block rgb(247,247,247) with border rgb(235,235,235), --cui-red #d1242f, --cui-hover #ededed, --cui-selected #e6e6e6. The preset menu shot was taken but not separately reviewed. Dark re-measured after the change: --cui-amber #f7b316, unchanged; no other token moved.
+- n: 5
+  at: "2026-12-20T05:05:56Z"
+  note: |-
+    The light amber also recolours the sidebar needs-you dot, the chip's ring and 12% fill (both measured live after the change: rgb(161,98,7), chip readable on its gold tint), the session panel's attention glyph, the context meter's warn fill and the plan review card's warning strip. The last three are non-text marks that only gain contrast at 4.9:1; none was reachable in light this phase (no attention subagent, context under 60%, no plan review).
+- n: 6
+  at: "2026-12-20T05:05:56Z"
+  note: |-
+    Menu, toast and dialog shadows stay literal rgba(0,0,0,.24) / (.32) in both themes: a black shadow is not a dark-only tint; in light it shows as the soft lift the model, permission and row menus have in the light screenshots.
+- n: 7
+  at: "2026-12-20T05:05:57Z"
+  review: |-
+    7 findings: 1 fixed earlier in the phase (amber chip, p1#2), 4 logged (p1#3 rule for findings 1, 2, 6; p1#4 screens and dark re-measure; p1#5 amber surfaces; p1#6 shadows), 1 already logged (finding 7, p1#2), 1 not applicable
