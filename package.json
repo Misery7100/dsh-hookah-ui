@@ -47,6 +47,9 @@
     "test": "node build.mjs --check && node --test",
     "prepublishOnly": "npm run build && npm test"
   },
+  "config": {
+    "dsh": "0.3.0-rc.2"
+  },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "lucide-static": "1.94.0"

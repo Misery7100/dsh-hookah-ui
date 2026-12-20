@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.1.0] - 2026-12-20
+
+### Added
+
+- A neutral dark and light theme for the dsh web client, with system fonts and Lucide icons. Below 768 px dsh keeps its own layout.
+
+- A session sidebar of two-line rows with status dots and corner pins, and child sessions nested one level under their parent.
+
+- A one-row conversation header, a narrower transcript, your own messages rendered as Markdown, and a question card inside the conversation.
+
+- A composer that stays one line until the draft wraps, shows Markdown as you type it, and keeps its chips on a row underneath.
+
+- The session panel docks as a column beside the transcript and can be resized.
+
+- The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
+
+[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Misery7100/dsh-hookah-ui/releases/tag/v0.1.0

@@ -1,0 +1,137 @@
+# telltale: the log of phase 1 of spec 0008: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 8
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T17:26:02Z"
+  plan: |-
+    Files: package.json config.dsh (row 1); build.mjs: fail when installed dsh differs from config.dsh (row 1); .github/workflows/ci.yml (rows 2, 4); .github/workflows/release.yml (rows 3, 4); CHANGELOG.md (row 5); README.md Releasing section (row 6). Proof: a fresh copy of the repo (no .forks, forks, node_modules) runs npm ci, npm run build, git diff --exit-code, npm test, npm pack, as CI would; zizmor lints both workflows (actionlint is not installed). Unsettled, decided here: the tag-on-main check is inline in verify (forze keeps it in .github/scripts; one 6-line use does not need a file); the changelog entry lists what 0.1.0 is, not the history of specs 0001-0007; no Dependabot (spec §7).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T17:27:09Z"
+  attempt: 1
+  claim: |-
+    The first version is published by hand (row 7), so the v0.1.0 tag would make the publish job fail on an existing version and the GitHub release would never be made
+  evidence: |-
+    .telltale/specs/0008-release-workflow-changelog-tag-driven-npm-publish-github-rel/design.md:118-121
+  action: decided
+  proposal: |-
+    ASSUMED: The publish job skips npm publish, with a notice, when npm view dsh-hookah-ui@<version> already returns that version, and the GitHub release still follows; so v0.1.0 can be tagged after the hand publish.
+  options:
+  - |-
+    create the v0.1.0 GitHub release by hand: one more owner step, the workflow stays fail-fast
+  - "skip when already published: one if in the publish step"
+  lean: skip when already published
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T17:27:09Z"
+  attempt: 1
+  claim: |-
+    A tag pushed before the changelog names its version would publish to npm and then fail in github-release, leaving a release with no notes (§8 accepted this)
+  evidence: |-
+    .telltale/specs/0008-release-workflow-changelog-tag-driven-npm-publish-github-rel/design.md:135-137
+  action: decided
+  proposal: |-
+    ASSUMED: The verify job also fails when CHANGELOG.md has no '## [<version>]' heading, before anything is published.
+  options:
+  - "accept the risk (§8): nothing to build"
+  - "check in verify: one grep"
+  lean: check in verify
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T17:27:09Z"
+  attempt: 1
+  claim: |-
+    setup-node's npm cache would feed the release build from a cache any workflow on the repository can write (zizmor cache-poisoning); the two devDependencies install in seconds without it
+  evidence: |-
+    `node -p "Object.keys(require(\"./package.json\").devDependencies)"` [ "esbuild", "lucide-static" ]
+  action: departed
+  proposal: "ASSUMED: ci.yml does not cache npm; the rest of row 2 stands."
+  options:
+  - "cache with a zizmor ignore, as forze does: faster by seconds"
+  - no cache
+  lean: no cache
+- n: 5
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T17:28:23Z"
+  attempt: 1
+  claim: |-
+    build.mjs refuses a dsh other than config.dsh in both modes, with the row's message
+  evidence: |-
+    `DSH_ROOT=<dir with version 0.3.0-rc.3> node build.mjs --check` package.json config.dsh is 0.3.0-rc.2, but dsh 0.3.0-rc.3 is installed: install dsh 0.3.0-rc.2, or set config.dsh to 0.3.0-rc.3 after a dsh update. exit=1
+  action: decided
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T17:28:23Z"
+  attempt: 1
+  claim: |-
+    CI's steps run clean in a fresh copy (no .forks, forks or node_modules): build leaves no diff, tests pass, the tarball packs; zizmor finds nothing
+  evidence: |-
+    `npm ci && npm run build && git diff --exit-code && npm test && npm pack` DIFF-CLEAN; pass 23 fail 0; dsh-hookah-ui-0.1.0.tgz, total files: 60; `zizmor .github/workflows` No findings to report
+  action: decided
+- n: 7
+  at: "2026-12-20T17:28:23Z"
+  note: |-
+    Not exercised before a live run: the release workflow itself (OIDC exchange, environment npm, changelog-reader, gh release). The publish step's already-on-npm test was run in bash -eo pipefail against esbuild@0.0.999 (publish), esbuild@0.28.2 (skip) and dsh-hookah-ui@0.1.0 (publish: the name is free on npm).
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:33:06Z"
+  attempt: 1
+  claim: |-
+    Review: pushing only the tag leaves origin/main behind, so verify's is-ancestor check fails; the changelog's foot links also need the new version
+  evidence: README.md:66-68
+  action: departed
+  proposal: |-
+    ASSUMED: README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>' and update the links at its foot, commit on main, git tag vX.Y.Z, then git push origin main vX.Y.Z; the release workflow does the rest. The dsh-update bullet also says to set config.dsh first (row 1).
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T17:33:06Z"
+  attempt: 1
+  claim: |-
+    forze has no setup-node; its pin comes from dotdash's manager.yml, 8fccf151 = actions/setup-node v7.2.0 upstream
+  evidence: |-
+    `git ls-remote https://github.com/actions/setup-node refs/tags/v7.2.0` (reviewer) 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+  action: departed
+  proposal: |-
+    ASSUMED: Every action in .github/workflows is pinned to a full commit SHA with its version in a comment, the pins the owner's repositories use (forze, and dotdash for setup-node): actions/checkout v7.0.1, actions/setup-node v7.2.0, actions/upload-artifact v7, actions/download-artifact v8, step-security/harden-runner v2.24.0, mindsers/changelog-reader-action v2.4.0, softprops/action-gh-release v3.0.5.
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T17:33:06Z"
+  attempt: 1
+  claim: |-
+    The spec is silent on prerelease tags: a vX.Y.Z-rc.N tag publishes under npm's latest dist-tag and makes a normal GitHub release
+  evidence: ".github/workflows/release.yml:73-81"
+  action: decided
+  proposal: |-
+    ASSUMED: Every v* tag publishes under npm's latest dist-tag and makes a normal GitHub release; prereleases are not handled until one is planned.
+  options:
+  - |-
+    prerelease tags publish with --tag next and a GitHub prerelease: two lines, for a release kind nobody has planned
+  - treat every tag alike
+  lean: treat every tag alike
+- n: 11
+  at: "2026-12-20T17:33:06Z"
+  note: |-
+    Review findings settled without change: Unreleased keeps six '- ...' placeholder categories (the repo's keep-a-changelog house rule); harden-runner opens every job and the npm environment carries its package URL, as forze's do; upload-artifact fails on no tarball; for a version published by hand the GitHub release attaches CI's tarball, not npm's bytes (same source, same build, possibly different timestamps); README Compatibility and THIRD_PARTY_NOTICES name 0.3.0-rc.2 and are edited with config.dsh on a dsh update.
+- n: 12
+  at: "2026-12-20T17:33:06Z"
+  review: |-
+    12 findings: 2 fixed in README (push main with the tag; changelog foot links), 6 logged (p1#8 row 6, p1#9 row 4, p1#10 prereleases unlisted, p1#11 note for 8/11/12/3/RELIES-ON), 4 already logged (p1#1-4)

@@ -1,0 +1,102 @@
+# telltale: the graded decision rows of spec 0008. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 8
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    package.json config.dsh names the dsh version the package copies are built for (0.3.0-rc.2). build.mjs fails, building or checking, when the installed dsh's version differs: 'package.json config.dsh is <pinned>, but dsh <installed> is installed: install dsh <pinned>, or set config.dsh to <installed> after a dsh update.'
+  paths:
+  - package.json
+  - build.mjs
+- id: 2
+  grade: ASSUMED
+  text: |-
+    .github/workflows/ci.yml runs on push to main, pull_request, workflow_call and workflow_dispatch with permissions contents: read; one ubuntu-latest job: step-security/harden-runner (audit), actions/checkout (persist-credentials: false), actions/setup-node (Node 26, package-manager-cache: false), npm install -g --ignore-scripts @deepseek-ai/dsh@<config.dsh>, npm ci, npm run build, git diff --exit-code, npm test, npm pack, and the tarball uploaded as artifact 'package'.
+  paths:
+  - ".github/workflows/ci.yml"
+  history:
+  - at: "2026-12-20T17:25:57Z"
+    field: text
+    was: |-
+      .github/workflows/ci.yml runs on push to main, pull_request, workflow_call and workflow_dispatch with permissions contents: read; one ubuntu-latest job: step-security/harden-runner (audit), actions/checkout, actions/setup-node (Node 24, npm cache), npm install -g --ignore-scripts @deepseek-ai/dsh@<config.dsh>, npm ci, npm run build, git diff --exit-code, npm test.
+    why: |-
+      Draft revision before P1: Node 26 (local dev runs 26.13.1, bundles npm 12, meets dsh's engines); CI packs the tarball so the release reuses it instead of building twice
+  - at: "2026-12-20T17:33:15Z"
+    field: text
+    was: |-
+      .github/workflows/ci.yml runs on push to main, pull_request, workflow_call and workflow_dispatch with permissions contents: read; one ubuntu-latest job: step-security/harden-runner (audit), actions/checkout (persist-credentials: false), actions/setup-node (Node 26, npm cache), npm install -g --ignore-scripts @deepseek-ai/dsh@<config.dsh>, npm ci, npm run build, git diff --exit-code, npm test, npm pack, and the tarball uploaded as artifact 'package'.
+    why: "P1: no cache on the release path"
+    from: p1#4
+- id: 3
+  grade: ASSUMED
+  text: |-
+    .github/workflows/release.yml runs on push of tags v*, permissions contents: read, as four jobs: verify (checkout with history; the tag commit is on origin/main; the tag equals v + package.json version); ci (needs verify, calls ci.yml); publish (needs ci, environment npm, permissions contents: read and id-token: write, Node 26, downloads artifact 'package', npm publish <tarball> --ignore-scripts, no token); github-release (needs publish, permissions contents: write, body from the version's CHANGELOG.md entry, tarball attached).
+  paths:
+  - ".github/workflows/release.yml"
+  history:
+  - at: "2026-12-20T17:25:57Z"
+    field: text
+    was: |-
+      .github/workflows/release.yml runs on push of tags v*, permissions contents: read, as four jobs: ci (calls ci.yml); build (tag commit on main, tag equals v + package.json version, the CI steps, npm pack, tarball uploaded as an artifact); publish (environment npm, permissions contents: read and id-token: write, npm 11.5.1 or later, npm publish <tarball> --access public, no token); github-release (permissions contents: write, body from the version's CHANGELOG.md entry, tarball attached).
+    why: |-
+      Draft revision before P1: the tarball comes from the CI job, so there is no separate build job; a tarball publish skips lifecycle scripts; an unscoped package is public without --access
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Every action in .github/workflows is pinned to a full commit SHA with its version in a comment, the pins the owner's repositories use (forze, and dotdash for setup-node): actions/checkout v7.0.1, actions/setup-node v7.2.0, actions/upload-artifact v7, actions/download-artifact v8, step-security/harden-runner v2.24.0, mindsers/changelog-reader-action v2.4.0, softprops/action-gh-release v3.0.5.
+  paths:
+  - ".github/workflows/**"
+  history:
+  - at: "2026-12-20T17:33:16Z"
+    field: text
+    was: |-
+      Every action in .github/workflows is pinned to a full commit SHA with its version in a comment, the same pins forze uses: actions/checkout v7.0.1, actions/setup-node v7.2.0, actions/upload-artifact v7, actions/download-artifact v8, step-security/harden-runner v2.24.0, mindsers/changelog-reader-action v2.4.0, softprops/action-gh-release v3.0.5.
+    why: P1 review
+    from: p1#9
+- id: 5
+  grade: ASSUMED
+  text: |-
+    CHANGELOG.md follows Keep a Changelog 1.1.0 and SemVer: '## [Unreleased]' first, then '## [0.1.0] - 2026-12-20' describing the first release, with compare and tag links at the foot.
+  paths:
+  - CHANGELOG.md
+- id: 6
+  grade: ASSUMED
+  text: |-
+    README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>' and update the links at its foot, commit on main, git tag vX.Y.Z, then git push origin main vX.Y.Z; the release workflow does the rest. The dsh-update bullet also says to set config.dsh first (row 1).
+  paths:
+  - README.md
+  history:
+  - at: "2026-12-20T17:33:16Z"
+    field: text
+    was: |-
+      README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>', commit on main, then git tag vX.Y.Z and git push origin vX.Y.Z; the release workflow does the rest.
+    why: P1 review
+    from: p1#8
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The owner's one-time steps, outside the build: publish 0.1.0 by hand (npm login, npm publish; npm adds a trusted publisher only to a package that exists); add the trusted publisher on npmjs.com (GitHub Actions, Misery7100/dsh-hookah-ui, workflow release.yml, environment npm); create the GitHub environment npm; make the repository public.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The publish job skips npm publish, with a notice, when npm view dsh-hookah-ui@<version> already returns that version, and the GitHub release still follows; so v0.1.0 can be tagged after the hand publish.
+  paths:
+  - ".github/workflows/release.yml"
+  from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The verify job also fails when CHANGELOG.md has no '## [<version>]' heading, before anything is published.
+  paths:
+  - ".github/workflows/release.yml"
+  from: p1#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Every v* tag publishes under npm's latest dist-tag and makes a normal GitHub release; prereleases are not handled until one is planned.
+  paths:
+  - ".github/workflows/release.yml"
+  from: p1#10

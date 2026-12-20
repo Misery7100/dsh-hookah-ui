@@ -29,6 +29,11 @@ const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-hookah-u
 
 const fail = message => { console.error(message); process.exit(1) }
 
+// package.json config.dsh is the dsh the copies are built for; CI installs it (spec 0008 row 1).
+const pinned = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')).config.dsh
+const installed = JSON.parse(readFileSync(join(dshRoot, 'package.json'), 'utf8')).version
+if (installed !== pinned) fail(`package.json config.dsh is ${pinned}, but dsh ${installed} is installed: install dsh ${pinned}, or set config.dsh to ${installed} after a dsh update.`)
+
 // Lucide drawings for the icon swap (spec 0001 P9): src/client/icons.json maps
 // each dsh glyph to a lucide-static icon ("name:fill" paints it solid, null
 // keeps dsh's artwork); the bundle imports them as virtual:lucide.

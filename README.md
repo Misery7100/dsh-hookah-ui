@@ -56,12 +56,20 @@ npm test                          # fails when a build output or patch is stale
 - Each package copy is a git work tree in `.forks/<package>` made from the
   installed dsh plus `patches/<package>.patch`. Edit its `src/`, run
   `npm run build`, and the patch is rewritten from the work tree's diff.
-- After a dsh update, run `npm run build`: old work trees move to
-  `.forks/<package>@<old version>` and the patches are applied to the new code.
+- After a dsh update, set `config.dsh` in `package.json` to its version and run
+  `npm run build`: old work trees move to `.forks/<package>@<old version>` and
+  the patches are applied to the new code.
   If it reports `did not apply cleanly`, merge the hunk from the `.rej` file it
   names by hand, delete the `.rej`, and build again.
-- `npm publish` builds and tests first. Each dsh release needs a rebuild and a
-  new publish for the copies to switch on.
+
+### Releasing
+
+1. Set `version` in `package.json`; move the Unreleased notes in `CHANGELOG.md`
+   under `## [X.Y.Z] - <date>` and update the links at its foot.
+2. Commit on main, then `git push origin main vX.Y.Z` after `git tag vX.Y.Z`.
+
+The release workflow checks the tag, runs CI, publishes the tarball CI built to
+npm by trusted publishing, and makes a GitHub release from the changelog entry.
 
 Design notes and decisions live in `.telltale/specs/`.
 

@@ -573,3 +573,13 @@ entries:
     Spec 0007 P2: package.json gains keywords, homepage, bugs, repository and a prepublishOnly script; name, dsh.bundle.patch, dsh.client and engines.dsh unchanged
   evidence: "`npm test` pass 22 fail 0"
   action: decided
+- n: 45
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T17:28:23Z"
+  attempt: 1
+  claim: |-
+    Spec 0008 P1: package.json gains config.dsh (0.3.0-rc.2), the dsh the copies are built for; still one npm package dsh-hookah-ui with dsh.bundle.patch, dsh.client and engines.dsh unchanged
+  evidence: "`npm pack` in a fresh copy: dsh-hookah-ui-0.1.0.tgz, total files: 60"
+  action: decided
