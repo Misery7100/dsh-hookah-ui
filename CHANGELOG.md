@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- ...
+- The Trajectory view sits on the page background, like the header and the chat, instead of a raised grey that read as a layer above the conversation.
 
 ### Security
 
