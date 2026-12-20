@@ -881,10 +881,10 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..2f2c736 100644
+index fc64245..2dc4441 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,372 @@
+@@ -461,3 +461,373 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -947,13 +947,14 @@ index fc64245..2f2c736 100644
 +    inset: 0 0 var(--cui-meta-height) 0;
 +    border-radius: inherit;
 +    background: var(--dsw-specific-input-major);
-+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
++    /* Inset: outside the card 12% over the page comes out as the fill grey itself. */
++    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
 +    content: '';
 +    pointer-events: none;
 +  }
 +
 +  .cuiCard:has(.scroll :focus)::before {
-+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
++    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
 +  }
 +
 +  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */

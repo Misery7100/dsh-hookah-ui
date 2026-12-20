@@ -43,3 +43,19 @@ entries:
   evidence: |-
     `cdp-dpr.mjs DPR=1.8 at 1222x800, saved width 640` {"dpr":1.7999999523162842,"probeW":"1px","open":["docked","915,48,300,752",["555px","16px","","348px"]],"collapsed":["docked","915,48,300,752",["640px","16px","","348px"]]}
   action: decided
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T00:52:39Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the composer border still showed only on focus. The 12% ring drawn outside the card blends over the dark page (24) to 48, the card fill's own grey, so at rest it reads as a 1px larger card, not a border; drawn inset over the fill it is 70 against fill 48 and page 24
+  evidence: |-
+    `cdp.mjs Greeting 1600x1000, composer blurred, pixels across the card edge` before: (24,24,24),(48,48,48),(48,48,48); after: (24,24,24),(70,70,70),(48,48,48)
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the composer card always carries a 1px hairline drawn inside its edge: box-shadow inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before, raised to 22% while the draft has focus (owner item 1).
+  options:
+  - "raise the outside ring's alpha: changes the colour on light theme too"
+  lean: inset ring
