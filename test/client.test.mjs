@@ -69,8 +69,13 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(head.children.length, 1)
   assert.equal(head.children[0].dataset.plugin, 'hookah-ui')
   const css = head.children[0].textContent
-  for (const [, prelude] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)) {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  // Spec 0009 row 1: one unbalanced brace or :is( list swallows every later rule.
+  const count = (s, ch) => s.split(ch).length - 1
+  assert.equal(count(bare, '{'), count(bare, '}'), 'unbalanced braces')
+  for (const [, prelude] of bare.matchAll(/([^{}]+)\{/g)) {
     const p = prelude.trim()
+    assert.equal(count(p, '('), count(p, ')'), `unbalanced parentheses: ${p.slice(0, 60)}`)
     if (p.startsWith('@keyframes')) assert.match(p, /^@keyframes hookah-ui-/)
     if (p.startsWith('@') || /^(from|to|\d+%)(\s*,\s*(from|to|\d+%))*$/.test(p)) continue
     for (const selector of topLevel(p))

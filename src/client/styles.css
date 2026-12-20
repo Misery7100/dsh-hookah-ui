@@ -842,3 +842,196 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 html[data-hookah-ui] [data-model-id] [data-tone] {
   display: none;
 }
+
+/* ---- Spec 0009: dsh-context's dashboards and dsh's change-requests card
+   (approved 0009 P1 canvas: flat, heatmap A, session tiles B). CSS only, on
+   their own class names (row 1): a renamed class falls back to its stock look. */
+
+/* Palette (row 2): dsh-context's Tailwind 500s, toned down and colour-blind
+   checked in its three colour orders, set on its own elements so dsh's stay.
+   Heatmap A (row 3): the theme's clay. */
+html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) {
+  --color-indigo-500: #4e61d2; --color-amber-500: #b17000; --color-green-500: #43b966; --color-purple-500: #9d4bb5;
+  --color-orange-500: #d75a07; --color-blue-500: #1174b4; --color-teal-500: #15b898; --color-pink-500: #be3c7a;
+  --color-violet-500: #aa83fd; --color-red-500: #ef5350;
+  --hui-heat: var(--dsw-alias-brand-primary);
+}
+html[data-hookah-ui] body:not([data-ds-dark-theme]) :is([class^="lc-"], [class*=" lc-"]) {
+  --color-indigo-500: #586dd4; --color-amber-500: #cd8301; --color-green-500: #0d7435; --color-purple-500: #782f8d;
+  --color-orange-500: #c05008; --color-blue-500: #005ba9; --color-teal-500: #0ba694; --color-pink-500: #a7336b;
+  --color-violet-500: #9f7deb; --color-red-500: #d1242f;
+  --hui-heat: var(--dsw-alias-brand-primary);
+}
+html[data-hookah-ui] body {
+  --lc-shadow-card: none; --lc-shadow-tile: none; --lc-shadow-hover: none;
+  --lc-control-track: var(--dsw-alias-bg-layer-2);
+}
+html[data-hookah-ui] .lc-heat-cell { border-radius: 5px }
+html[data-hookah-ui] .lc-heat-0 { background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent) }
+html[data-hookah-ui] .lc-heat-1 { background: color-mix(in srgb, var(--hui-heat) 30%, transparent) }
+html[data-hookah-ui] .lc-heat-2 { background: color-mix(in srgb, var(--hui-heat) 52%, transparent) }
+html[data-hookah-ui] .lc-heat-3 { background: color-mix(in srgb, var(--hui-heat) 76%, transparent) }
+html[data-hookah-ui] .lc-heat-4 { background: var(--hui-heat) }
+
+/* Chrome (row 10): quiet segmented controls and chips, hairline grid, quiet
+   axes, rounded bar ends, thinner rings. */
+html[data-hookah-ui] :is(.lc-gran, .lc-kinds) { border: 0; border-radius: 8px; padding: 2px; background: var(--dsw-alias-bg-layer-2) }
+html[data-hookah-ui] .lc-gran-btn { border-radius: 6px }
+html[data-hookah-ui] :is(.lc-gran-on, .lc-gran-on:hover, .lc-kinds .lc-kind-all.lc-gran-on, .lc-kinds .lc-kind-all.lc-gran-on:hover),
+html[data-hookah-ui] body:not([data-ds-dark-theme]) :is(.lc-ov-chip-on, .lc-ov-chip-on:hover) {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 13%, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] .lc-grid { border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 70%, transparent) }
+html[data-hookah-ui] :is(.lc-axis, .lc-ov-usage-tick, .lc-tstrip-axis) { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .lc-ov-usage-bar { border-radius: 3px 3px 0 0; max-width: 8px }
+html[data-hookah-ui] .lc-ov-usage-tokens { background: var(--color-blue-500) }
+html[data-hookah-ui] .lc-ov-usage-cost { background: var(--color-teal-500) }
+html[data-hookah-ui] .lc-ov-usage-swatch { border-radius: 2px }
+html[data-hookah-ui] .lc-donut-seg { stroke-width: 3 }
+html[data-hookah-ui] :is(.lc-sl-dot, .lc-ov-tally-dot) { border-radius: 50% }
+
+/* Cards and stat tiles: base shape; outside .lc-root (the /context modal)
+   stat tiles keep an outline (row 13). Context and Fleet are flat (row 16). */
+html[data-hookah-ui] .lc-card { border-radius: 12px; padding: 16px 18px; box-shadow: none }
+html[data-hookah-ui] .lc-card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px }
+html[data-hookah-ui] .lc-stat { background: transparent; border: 1px solid var(--dsw-alias-border-l2); border-radius: 10px; padding: 10px 12px; gap: 2px; box-shadow: none }
+html[data-hookah-ui] .lc-stat-label { font-size: 12px; font-weight: 500 }
+html[data-hookah-ui] .lc-stat-sub { font-size: 12px }
+html[data-hookah-ui] .lc-stat-value { text-align: left }
+html[data-hookah-ui] .lc-core-kv { border-radius: 10px }
+html[data-hookah-ui] .lc-duration { opacity: .6 }
+
+/* Insights (row 4), Context and Fleet (row 16): flat sections 32px apart,
+   each anchored by a hairline under its title; 32px side gutters. */
+html[data-hookah-ui] .lc-ov-pagecontent { padding: 0 32px 32px }
+html[data-hookah-ui] :is(.lc-ov-page .lc-card, .lc-ov-kpi, .lc-root :is(.lc-card, .lc-stat, .lc-core-kv)) { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; padding-right: 0 }
+/* Page rhythm only where Context and Fleet are a conversation view, not in
+   dsh-context's narrow right-pane tab; light-theme cards keep dark's 16px. */
+html[data-hookah-ui] [data-slot="conversation.view"] .lc-root { padding: 24px 32px 32px }
+html[data-hookah-ui] [data-slot="conversation.view"] .lc-root .lc-cols { gap: 32px; margin-bottom: 32px }
+html[data-hookah-ui] [data-slot="conversation.view"] .lc-root .lc-card { padding-top: 16px; padding-bottom: 16px }
+html[data-hookah-ui] .lc-pulse { gap: 32px }
+html[data-hookah-ui] :is(.lc-ov-page, .lc-root) .lc-card-title { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--dsw-alias-border-l2) }
+html[data-hookah-ui] :is(.lc-ov-first, .lc-ov-stats, .lc-ov-body) { gap: 32px }
+html[data-hookah-ui] :is(.lc-ov-first, .lc-ov-stats) { margin-bottom: 32px }
+
+/* Stat tiles (row 5): grey label, large figure, the note pinned to the bottom. */
+html[data-hookah-ui] .lc-ov-kpis { gap: 16px }
+html[data-hookah-ui] .lc-ov-kpi { align-items: flex-start; justify-content: flex-start; gap: 6px; padding-top: 14px; padding-bottom: 14px }
+html[data-hookah-ui] .lc-ov-kpi .lc-stat-label { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .lc-ov-kpi .lc-stat-value { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .lc-ov-kpi .lc-stat-sub { margin-top: auto; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-tertiary); white-space: normal }
+
+/* Breakdown cards (row 6): a 176px thin donut and a one-line legend: dot,
+   name, amount, share. The sizes beat dsh-context's inline styles. */
+html[data-hookah-ui] .lc-col-donut .lc-donut-row { gap: 32px; align-items: center }
+html[data-hookah-ui] .lc-col-donut .lc-donut { width: 176px !important; height: 176px !important }
+html[data-hookah-ui] .lc-col-donut .lc-donut-center b { font-size: 20px !important }
+html[data-hookah-ui] .lc-col-donut .lc-donut-center span { font-size: 12px !important }
+html[data-hookah-ui] .lc-donut svg { width: 100%; height: 100% }
+html[data-hookah-ui] .lc-donut-center b { font-weight: 500; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .lc-donut-center span { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .lc-sl { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 460px }
+html[data-hookah-ui] .lc-sl-row {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 48px; align-items: center; column-gap: 10px;
+  margin: 0 -8px; padding: 0 8px; min-height: 28px; font-size: 13px; border-radius: 6px;
+}
+html[data-hookah-ui] .lc-sl-main { display: contents }
+html[data-hookah-ui] .lc-sl-label { font-weight: 400; color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .lc-sl-sub { order: 2; margin: 0; font-size: 12px; color: var(--dsw-alias-label-tertiary); text-align: right }
+html[data-hookah-ui] .lc-sl-pct { order: 3; font-weight: 500; color: var(--dsw-alias-label-secondary); min-width: 0 }
+
+/* Session grid B (row 7): soft tiles, the thing you click; no last-message
+   line or creation date; the figures sit level along a row's bottom. */
+html[data-hookah-ui] .lc-ov-grid { gap: 16px }
+html[data-hookah-ui] .lc-ov-session {
+  min-height: 0; border-radius: 12px; border-color: transparent; padding: 14px 16px; gap: 10px;
+  background: var(--dsw-alias-bg-layer-1); box-shadow: none;
+}
+html[data-hookah-ui] .lc-ov-session:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: transparent }
+html[data-hookah-ui] .lc-ov-session.lc-ov-session-current { border-color: color-mix(in srgb, var(--color-blue-500) 65%, transparent) }
+html[data-hookah-ui] .lc-ov-session-head { align-items: baseline; gap: 12px }
+html[data-hookah-ui] .lc-ov-session-title { font-size: 14px; line-height: 20px; font-weight: 500 }
+html[data-hookah-ui] .lc-ov-session-times { flex-direction: row }
+html[data-hookah-ui] .lc-ov-session-time { font-size: 12px; color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] :is(.lc-ov-session-created, .lc-ov-session-preview) { display: none }
+html[data-hookah-ui] .lc-ov-session-crumb { margin-top: -6px; font-size: 12px }
+html[data-hookah-ui] .lc-ov-crumb-project { font-family: inherit; font-size: 12px; line-height: 16px; padding: 0; background: none; border-radius: 0; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .lc-ov-session-body { margin-top: auto; gap: 20px }
+html[data-hookah-ui] .lc-ov-session-body .lc-donut { width: 84px !important; height: 84px !important }
+html[data-hookah-ui] .lc-ov-session-body .lc-donut-center b { font-size: 13px !important }
+html[data-hookah-ui] .lc-ov-session-body .lc-donut-center span { font-size: 10px !important }
+html[data-hookah-ui] .lc-ov-mini-stats { gap: 5px }
+html[data-hookah-ui] .lc-ov-mini-stat { font-size: 12px }
+html[data-hookah-ui] .lc-ov-mini-label { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .lc-ov-mini-value { font-weight: 400; color: var(--dsw-alias-label-primary) }
+
+/* Ranked lists (row 8): no stripes, a neutral underline; while a list has
+   more to scroll its edge fades, driven by the scroll position. */
+html[data-hookah-ui] .lc-ov-page { --lc-list-stripe: transparent }
+html[data-hookah-ui] .lc-ov-tally { border-radius: 6px }
+html[data-hookah-ui] .lc-ov-tally-bar { background: var(--dsw-alias-label-tertiary) !important; opacity: .35 }
+html[data-hookah-ui] .lc-ov-tally-name { font-size: 12px; color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .lc-ov-tile-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--dsw-alias-label-tertiary) 45%, transparent) transparent }
+@property --hui-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --hui-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px }
+@keyframes hookah-ui-scroll-fade {
+  0% { --hui-fade-top: 0px; --hui-fade-end: 32px }
+  10%, 90% { --hui-fade-top: 24px; --hui-fade-end: 32px }
+  100% { --hui-fade-top: 24px; --hui-fade-end: 0px }
+}
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui] .lc-ov-tile-body {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--hui-fade-top), #000 calc(100% - var(--hui-fade-end)), transparent);
+    animation: hookah-ui-scroll-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* Text (row 9): dsh-context's bold styles drop to medium; :where keeps this
+   rule weaker than the targeted rules above, so order comes from size and grey. */
+html[data-hookah-ui] body :where(.lc-card-title, .lc-stat-label, .lc-stat-value, .lc-stat-q, .lc-stat-tip-head, .lc-sl-label, .lc-sl-pct, .lc-pi-label, .lc-pi-value, .lc-ledger-label, .lc-ledger-total, .lc-ledger-chip b, .lc-ledger-chip-label, .lc-core-kv b, .lc-core-kv-events-list, .lc-ledger-team-count, .lc-strip-pair b, .lc-settings-group-title, .lc-bar-tip-head, .lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-bar-tip-stat-fig, .lc-bar-tip-brief-tag, .lc-chip-label, .lc-chip-on, .lc-timeline-flag-label, .lc-turn, .lc-ms-count, .lc-detail-metric, .lc-kind, .lc-event-tokens, .lc-fa-n, .lc-fa-lang, .lc-fa-badge, .lc-fa-delta, .lc-fa-read, .lc-cmd-rail-h, .lc-cmd-kpi b, .lc-cmd-attn-k, .lc-cmd-attn-n, .lc-cmd-tool, .lc-cmd-dur-3, .lc-modal-title, .lc-gate-version-value, .lc-map-cat-label, .lc-br-cat-label, .lc-br-delta, .lc-br-tdelta, .lc-ts-card-head, .lc-ts-call-state, .lc-ts-param-name, .lc-ts-param-req, .lc-ts-desc-md div :is(h1,h2,h3,h4,h5,h6), .lc-att-ext, .lc-agent-pct, .lc-inspector-caption, .lc-comms-avatar, .lc-pulse-work-id, .lc-pulse-work-kind-badge, .lc-bal-option-head, .lc-ov-balance-value, .lc-ov-update-version, .lc-skilld-name, .lc-ov-list-title, .lc-ov-session-title, .lc-ov-mini-value, .lc-psec-figure b, .lc-psec-stat-tip-head, .lc-psec-stat-tip-head b, .lc-psec-rank-meta>b, .lc-psec-stat b, .lc-dp-today, .lc-recom-fallback, .lc-recom-brand, .lc-recom-promo, .lc-agent-label, .lc-comms-party-name, .lc-comms-outcome, .lc-comms-detail-caption, .lc-comms-person-direction, .lc-pulse-eyebrow, .lc-pulse-stat dd, .lc-pulse-task-lane-label, .lc-pulse-task-chip, .lc-pulse-lane-name, .lc-pulse-lane-linked, .lc-pulse-event-dot, .lc-pulse-delegation-label, .lc-pulse-work-group-owner, .lc-pulse-work-group-name, .lc-pulse-work-owner > span:not(.lc-comms-avatar), .lc-pulse-work-owner-name, .lc-pulse-work-subject, .lc-pulse-work-kind) { font-weight: 500 }
+html[data-hookah-ui] :is(.lc-ov-page, .lc-root) :is(b, strong) { font-weight: 500 }
+/* Bold styles that out-rank the pass above: named one by one. */
+html[data-hookah-ui] :is(.lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-ts-desc-md div :is(h1, h2, h3, h4, h5, h6), .lc-comms-party-to::before) { font-weight: 500 }
+html[data-hookah-ui] :is(.lc-card-sub, .lc-card-rate) { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] :is(.lc-ov-tally-count, .lc-ov-tally-note) { color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .lc-ov-tally-more { color: var(--dsw-alias-label-tertiary) }
+
+/* Fleet (rows 11, 16, 17): a bare header over a hairline, no glow or
+   gradients; agent cards and work items are soft tiles (things you click);
+   its JavaScript agent hues blended toward the surface where drawn. */
+html[data-hookah-ui] .lc-pulse-header { background: transparent; border-color: transparent; border-bottom-color: var(--dsw-alias-border-l2); box-shadow: none; border-radius: 0; padding-top: 0; padding-left: 0; padding-right: 0 }
+html[data-hookah-ui] .lc-pulse-header::after { display: none }
+html[data-hookah-ui] .lc-pulse-eyebrow { color: var(--dsw-alias-label-secondary); letter-spacing: .08em; font-weight: 500 }
+html[data-hookah-ui] .lc-pulse-stat { border-color: transparent; background: transparent; padding-left: 0; padding-right: 0 }
+html[data-hookah-ui] .lc-col-graph .lc-agent-card {
+  --lc-fleet-tint: linear-gradient(transparent, transparent); border-radius: 10px;
+  --hui-agent-edge: color-mix(in oklch, var(--lc-member-hue, var(--dsw-alias-border-l2)) 70%, var(--dsw-alias-bg-layer-2));
+  background: var(--dsw-alias-bg-layer-1); border-color: transparent; border-top-color: var(--hui-agent-edge);
+}
+/* The tile's states, restated over the tile: the current agent's outline,
+   the pinned (selected) card, the linked hover highlight. */
+html[data-hookah-ui] .lc-col-graph .lc-agent-card.lc-agent-self { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-border-l2)); border-top-color: var(--hui-agent-edge) }
+html[data-hookah-ui] .lc-col-graph .lc-agent-card:is(.lc-agent-pinned, .lc-member-pinned) { background: var(--lc-fleet-tile-selected); border-color: var(--lc-fleet-selected-border); border-top-color: var(--hui-agent-edge) }
+html[data-hookah-ui] .lc-col-graph :is(.lc-agent-card:focus-visible, .lc-agent-card.lc-agent-hover) { background: var(--dsw-alias-interactive-bg-hover) }
+html[data-hookah-ui] .lc-col-graph .lc-agent-card:hover { transform: none; background: var(--dsw-alias-interactive-bg-hover) }
+html[data-hookah-ui] .lc-pulse-work-item { background: var(--dsw-alias-bg-layer-1); border: 1px solid transparent; border-radius: 10px; transform: none; box-shadow: none }
+html[data-hookah-ui] .lc-pulse-work-item:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: transparent; transform: none; box-shadow: none }
+html[data-hookah-ui] .lc-pulse-work-item.lc-pulse-work-focused { border-color: var(--dsw-alias-border-l4); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent) }
+/* Context Browser rows (rows 16, 17): untinted soft tiles. */
+html[data-hookah-ui] .lc-br-cat-row { --lc-cat-tint: linear-gradient(transparent, transparent) }
+html[data-hookah-ui] .lc-br-cat { background: var(--dsw-alias-bg-layer-1); border-color: transparent }
+html[data-hookah-ui] .lc-pulse-task-filter { --lc-task-hue: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] :is(.lc-agents-links, .lc-pulse-arrows, .lc-pulse-lane-tracks, .lc-comms-avatar, .lc-pulse-event-dot) { filter: saturate(.7) }
+
+/* Change requests (row 12), dsh's experimental forge card: flat on the
+   session panel, colour only on status icons and diff counts. Matched by its
+   stable data attribute, then its CSS-module class suffixes. */
+html[data-hookah-ui] [data-forge-change] { background: transparent; --forge-card-surface: var(--dsw-alias-bg-layer-1) }
+html[data-hookah-ui] [data-forge-change] + [data-forge-change] { border-top: 1px solid var(--dsw-alias-border-l2); border-radius: 0 }
+html[data-hookah-ui] [data-forge-change] [class*="_tinted"][data-tone="open"] { color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] [data-forge-change] [class*="_rowValue"]:is([data-tone="error"], [data-tone="success"]) { color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] [data-forge-change] :is([class$="_action"], [class*="_issue"]:not([data-state="closed"])) { color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] [data-forge-change] [class$="_action"] { text-decoration: underline; text-decoration-color: var(--dsw-alias-border-l2); text-underline-offset: 3px }

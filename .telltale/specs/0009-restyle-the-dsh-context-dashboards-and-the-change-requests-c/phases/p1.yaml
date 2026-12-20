@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0009: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 9
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T19:39:08Z"
+  note: |-
+    Canvas page '0009 · P1 Dashboards & change requests' (boards S9P1Insights, Context, Fleet, Parts, Flat, Palette, Changes, Map, Depth) approved by the owner 2026-12-20 with flat cards, heatmap A and session grid B; rows 3, 4 and 7 settled from it.

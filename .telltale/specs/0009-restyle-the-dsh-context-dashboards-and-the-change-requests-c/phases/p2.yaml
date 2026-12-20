@@ -1,0 +1,115 @@
+# telltale: the log of phase 2 of spec 0009: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 9
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T19:39:15Z"
+  plan: |-
+    Files: src/client/styles.css gets one new section at the end, 'Spec 0009', consolidated from the approved prototype (scratch proto5.css) without its superseded pass-1/2 rules: palette (row 2), heat (3), Insights flat + gutters + title hairline (4), stat tiles (5), breakdown donuts and legend (6), session tiles B (7), ranked lists + scroll fade in @supports (8), text pass :where (9), chrome + light chip-on (10), Fleet (11), Context cards (13), forge card (12). test/client.test.mjs gains a check that the injected stylesheet's braces balance and that each spec 0009 selector group parses (row 1 guard against the broken :is() list seen in the prototype). Spec 0001 row 3 (LOCKED) governs the file: new keyframe hookah-ui-scroll-fade, new tokens --hui-heat, --hui-fade-top, --hui-fade-end, all under html[data-hookah-ui]; close-out entry owed. Open: @property registration is global by nature (not scoped by a selector) -- the --hui- prefix keeps it in the plugin's namespace; logging it as a choice under spec 0001 row 3. Unsettled for the build: none load-bearing.
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T19:39:50Z"
+  attempt: 1
+  claim: |-
+    dsh-context declares --lc-pulse-violet and --lc-pulse-cyan on .lc-pulse itself, so the prototype's body-level override never applied; the approved Fleet board shows dsh-context's own violet and teal slots, recoloured by row 2's palette
+  evidence: |-
+    `grep -o "\.lc-pulse{--lc-pulse-violet:[^;]*" ~/.dsh/profiles/claude-ui/node_modules/dsh-context/lib/client.js` .lc-pulse{--lc-pulse-violet:var(--color-violet-500,var(--dsw-alias-state-business-primary))
+  action: departed
+  proposal: |-
+    ASSUMED: Fleet keeps dsh-context's --lc-pulse-violet and --lc-pulse-cyan (its violet and teal slots, recoloured by row 2); the pulse header is a plain layer-1 card without its glow; agent cards lose their gradient tint; generated agent and task hues are blended 70% toward bg-layer-2 in oklch where drawn as edges, and the link, arrow, lane, avatar and event-dot layers get filter saturate(.7)
+  options:
+  - "override on .lc-pulse to clay: differs from the approved canvas"
+  - "keep the palette violet: matches the approved canvas"
+  lean: "keep the palette violet: matches the approved canvas"
+- n: 3
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T19:40:54Z"
+  attempt: 1
+  claim: |-
+    dsh-context draws a hairline under card titles in the light theme only; the canvas's Context view drops it, and a light-theme rule written for the whole page would out-rank the Insights title hairline of row 4 (specificity 0,3,2 over 0,3,1)
+  evidence: |-
+    `grep -o "body:not(\[data-ds-dark-theme\]) \.lc-card-title{[^}]*}" ~/.dsh/profiles/claude-ui/node_modules/dsh-context/lib/client.js` body:not([data-ds-dark-theme]) .lc-card-title{...border-bottom...}
+  action: departed
+  proposal: |-
+    ASSUMED: in the light theme, .lc-root .lc-card-title drops dsh-context's light-only title hairline (border-bottom 0, padding-bottom 0) so Context and Fleet titles match dark; Insights titles keep row 4's hairline
+  options:
+  - |-
+    no light rule: Context view light titles keep dsh-context's hairline, unlike the canvas
+  - "light rule scoped to .lc-root: matches the canvas, leaves row 4 intact"
+  lean: "light rule scoped to .lc-root: matches the canvas, leaves row 4 intact"
+- n: 4
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T19:52:30Z"
+  attempt: 1
+  claim: |-
+    dsh-context has 20 more bold styles (650-800) in Fleet than the 74 the row counted, and two stock bold rules out-rank a (0,1,1) :where pass; fixed: the pass is now 'body :where(...)' at (0,1,2) with the Fleet selectors added, and the out-ranking rules plus the ::before one are named in their own 500 rule; .lc-pulse-eyebrow drops 600 to 500
+  evidence: src/client/styles.css:984-990
+  action: departed
+  proposal: |-
+    ASSUMED: Text pass: every bold dsh-context style (94 selectors extracted from its CSS, Fleet included) drops to weight 500 through one 'html[data-hookah-ui] body :where(...)' rule (0,1,2); bold rules that out-rank it (.lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-ts-desc-md div h1-h6, .lc-comms-party-to::before) are named in their own 500 rule; b and strong inside .lc-ov-page and .lc-root are 500; .lc-card-sub and .lc-card-rate label-tertiary; tally counts and notes label-secondary, the 'N more' line label-tertiary
+- n: 5
+  decision: 10
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T19:52:30Z"
+  attempt: 1
+  claim: |-
+    the chosen-segment rule lost to stock '.lc-kinds .lc-kind-all.lc-gran-on' (0,3,0), and the chip-on fill applied in dark as well as light; fixed: the .lc-kinds selector joins the rule and the chip rule is scoped to body:not([data-ds-dark-theme])
+  evidence: src/client/styles.css:879-883
+  action: departed
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T19:52:30Z"
+  attempt: 1
+  claim: |-
+    row 7 is silent on the current session; the soft-tile border-color: transparent removed dsh-context's blue outline on it; restored at its stock value
+  evidence: src/client/styles.css:947
+  action: decided
+  proposal: |-
+    ASSUMED: the current session's tile keeps dsh-context's outline, color-mix(in srgb, var(--color-blue-500) 65%, transparent)
+  options:
+  - "no outline: the 'current' tag alone marks it"
+  - "keep the outline: the open session stays findable in the grid"
+  lean: "keep the outline: the open session stays findable in the grid"
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T19:52:30Z"
+  attempt: 1
+  claim: |-
+    row 4 gives .lc-ov-grid a 32px gap and margin-bottom on .lc-ov-body and .lc-ov-grid, while row 7 sets the grid's gap to 16px and the canvas spacing needs margin only after .lc-ov-first and .lc-ov-stats; the grid is out of row 4's gap rule now
+  evidence: src/client/styles.css:910-911
+  action: departed
+  proposal: |-
+    ASSUMED: Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; .lc-ov-first, .lc-ov-stats and .lc-ov-body have 32px gaps, and .lc-ov-first and .lc-ov-stats a 32px margin-bottom; the page content has 32px side and bottom padding
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T19:52:30Z"
+  attempt: 1
+  claim: |-
+    the build carries every rule of the prototype that rendered the approved canvas, including details no row names: donut and legend rules unscoped (so Context's breakdown cards match), --lc-control-track on body, usage bars at full series colour (cost teal), all .lc-stat labels 12px/500 and values left-aligned, Fleet stat tiles, task-filter hue and work-item fills without hover lift, session tile head/time/crumb/gap details, KPI 14px vertical padding and -0.01em figures, tally 6px corners and 12px names, the tally bar !important over its inline hue, and the solid grid line also on .lc-grid-zero
+  evidence: src/client/styles.css:860-1010
+  action: decided
+  proposal: |-
+    ASSUMED: dsh-context rules not named by rows 2-13 are those of the prototype that rendered the approved 0009 P1 canvas, as written in src/client/styles.css's spec 0009 section; a change to one of them is a canvas change
+- n: 9
+  at: "2026-12-20T19:52:30Z"
+  note: |-
+    Review findings 21-23 already held or style: @property globality logged in spec 0001 p0; the Context/Fleet card rules sit between Chrome and Insights layout and the heatmap inside Palette; the balance asserts went into the existing bundle test and check the whole sheet. Live check 2026-12-20 on claude-ui :3181 (CDP, 1600x1000): Insights dark and light match the canvas (title hairline 1px, KPI fill transparent, tiles layer-1 12px, heat-4 clay, grid gap 16px, current tile blue outline); Context and Fleet dark and light render with filled cards and all Fleet weights 500; forge card checked on a synthetic li[data-forge-change] (transparent, avatar ring #232323, 1px divider, open glyph and values grey/primary, action underlined) since no session here has a change request.
+- n: 10
+  at: "2026-12-20T19:52:30Z"
+  review: |-
+    24 findings: 6 fixed (1-3 row 9 p2#4, 6 and 9 row 10 p2#5, 14 row 4 p2#7), 1 restored (13, p2#6), 12 logged (7, 8, 10-12, 15-20 in p2#7-8), 5 already logged or noted (4 p2#2, 5 p2#3, 21 spec 0001 p0, 22-24 p2#9)

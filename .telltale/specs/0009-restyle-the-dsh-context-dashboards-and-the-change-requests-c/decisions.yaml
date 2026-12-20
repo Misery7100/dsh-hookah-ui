@@ -1,0 +1,163 @@
+# telltale: the graded decision rows of spec 0009. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 9
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Everything in this spec is CSS in src/client/styles.css under html[data-hookah-ui] (spec 0001 row 3): no package copy, no copy of dsh-context, no script; dsh-context's markup, data and wording stay its own
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    dsh-context palette: the ten Tailwind 500 variables it uses are set on dsh-context's own elements only, html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) and the same under body:not([data-ds-dark-theme]). Dark: indigo #4e61d2, amber #b17000, green #43b966, purple #9d4bb5, orange #d75a07, blue #1174b4, teal #15b898, pink #be3c7a, violet #aa83fd, red #ef5350. Light: indigo #586dd4, amber #cd8301, green #0d7435, purple #782f8d, orange #c05008, blue #005ba9, teal #0ba694, pink #a7336b, violet #9f7deb, red #d1242f (dataviz validator: all three orders pass, worst CVD dE 10.6 dark, 11.9 light)
+  paths:
+  - src/client/styles.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Heatmap A, the clay ramp: --hui-heat is var(--dsw-alias-brand-primary); .lc-heat-0 is label-secondary at 12%, .lc-heat-1 to -3 are --hui-heat at 30%, 52%, 76% (color-mix in srgb with transparent), .lc-heat-4 is --hui-heat; cells have 5px corners
+  paths:
+  - src/client/styles.css
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; .lc-ov-first, .lc-ov-stats and .lc-ov-body have 32px gaps, and .lc-ov-first and .lc-ov-stats a 32px margin-bottom; the page content has 32px side and bottom padding
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T19:52:42Z"
+    field: text
+    was: |-
+      Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; sections are 32px apart (gap and margin-bottom on .lc-ov-first, .lc-ov-stats, .lc-ov-body, .lc-ov-grid); the page content has 32px side and bottom padding. The Context and Fleet views keep filled 12px cards
+    why: "row 7 owns the grid's gap"
+    from: p2#7
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Stat tiles: label 13/18 weight 400 label-secondary, figure 26/32 weight 600 tabular and left-aligned, note 12/16 label-tertiary pinned to the bottom (margin-top auto) and allowed to wrap; 16px between tiles
+  paths:
+  - src/client/styles.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Breakdown cards: the donut box is 176px (!important over the inline 96px) with the svg at 100%; centre figure 20px weight 500, its caption 12px label-tertiary; ring stroke-width 3; the legend is one line per part on a grid 8px dot, name (400, label-primary), amount (12px label-tertiary, right-aligned), share (48px, 500, label-secondary), rows 28px min, 32px between donut and legend, legend max-width 460px
+  paths:
+  - src/client/styles.css
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Session grid B, soft tiles: .lc-ov-session has fill bg-layer-1, no visible border, 12px corners, 14px 16px padding, no shadow, no min-height; hover fill interactive-bg-hover; 16px gaps; the last-message preview and the creation date are hidden; the ring is 84px (centre 13px, caption 10px); the figures sit at the card's bottom (margin-top auto), labels label-tertiary, values 400 label-primary; the project is plain 12px label-secondary text, not a code pill
+  paths:
+  - src/client/styles.css
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Ranked lists: on .lc-ov-page --lc-list-stripe is transparent; the tally underline bar is label-tertiary at opacity .35 whatever its series hue; inside @supports (animation-timeline: scroll()), .lc-ov-tile-body masks its edges with a scroll-driven keyframe hookah-ui-scroll-fade on registered properties --hui-fade-top (0 to 24px over the first 10% of the scroll) and --hui-fade-end (32px to 0 over the last 10%); a list that does not scroll never fades; the scrollbar is thin, label-tertiary at 45%
+  paths:
+  - src/client/styles.css
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Text pass: every bold dsh-context style (94 selectors extracted from its CSS, Fleet included) drops to weight 500 through one 'html[data-hookah-ui] body :where(...)' rule (0,1,2); bold rules that out-rank it (.lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-ts-desc-md div h1-h6, .lc-comms-party-to::before) are named in their own 500 rule; b and strong inside .lc-ov-page and .lc-root are 500; .lc-card-sub and .lc-card-rate label-tertiary; tally counts and notes label-secondary, the 'N more' line label-tertiary
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T19:52:42Z"
+    field: text
+    was: |-
+      Text pass: every bold dsh-context style (74 selectors extracted from its CSS) drops to weight 500 through one :where() rule, so any targeted rule after it wins; b and strong inside .lc-ov-page and .lc-root are 500; .lc-card-sub and .lc-card-rate are label-tertiary; tally counts and notes label-secondary, the 'N more' line label-tertiary
+    why: review found 20 Fleet bold styles and two out-ranking rules
+    from: p2#4
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Chrome: segmented controls (.lc-gran, .lc-kinds) are a bg-layer-2 track with 2px padding and 8px corners, the chosen segment label-primary at 13% over layer-2; the light-theme .lc-ov-chip-on filter chip gets the same chosen-segment fill instead of the inverted button fill; plot grid lines are solid border-l2 at 70%; axis labels label-tertiary; usage bars have 3px rounded tops, max 8px wide; dsh-context's shadow variables are none
+  paths:
+  - src/client/styles.css
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Fleet keeps dsh-context's --lc-pulse-violet and --lc-pulse-cyan (its violet and teal slots, recoloured by row 2); the pulse header is a plain layer-1 card without its glow; agent cards lose their gradient tint; generated agent and task hues are blended 70% toward bg-layer-2 in oklch where drawn as edges, and the link, arrow, lane, avatar and event-dot layers get filter saturate(.7)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T19:52:41Z"
+    field: text
+    was: |-
+      Fleet: --lc-pulse-violet is the brand clay and --lc-pulse-cyan the series teal; the pulse header is a plain layer-1 card without its glow; agent cards lose their gradient tint; generated agent and task hues are blended 70% toward bg-layer-2 in oklch where drawn as edges, and the link, arrow, lane, avatar and event-dot layers get filter saturate(.7)
+    why: |-
+      dsh-context declares the pulse accents on .lc-pulse itself; the approved canvas shows its violet
+    from: p2#2
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Change-requests card: li[data-forge-change] has a transparent background and --forge-card-surface var(--dsw-alias-bg-layer-1) (the avatar ring); consecutive cards get a 1px border-l2 hairline between them; the open lifecycle glyph ([class*="_tinted"][data-tone="open"]) is label-secondary; row values with data-tone error or success are label-primary (their row icon keeps the state colour); the Update branch action ([class$="_action"]) and open issue links ([class*="_issue"]:not([data-state="closed"])) are label-secondary, the action with a border-l2 underline; checks marks and diff counts keep dsh's colours
+  paths:
+  - src/client/styles.css
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Context and Fleet views keep filled cards: every .lc-card has 12px corners, 16px 18px padding and no shadow; its title is 14px weight 500 with 12px below; in the light theme .lc-root .lc-card-title drops dsh-context's light-only title hairline (border-bottom 0, padding-bottom 0); .lc-stat tiles are transparent with a 1px border-l2 outline, 10px corners, 10px 12px padding; .lc-core-kv has 10px corners; .lc-duration is at opacity .6. Rows 2, 9 and 10 apply there too, and to the /context modal
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T19:39:08Z"
+    field: text
+    was: |-
+      Fleet, Context and the /context modal share rows 2, 9 and 10 without further rules; no rule targets them beyond rows 10 and 11
+    why: |-
+      row 13 as first written missed the prototype's card rules for the Context view
+  - at: "2026-12-20T19:52:42Z"
+    field: text
+    was: |-
+      Context and Fleet views keep filled cards: every .lc-card has 12px corners, 16px 18px padding and no shadow; its title is 14px weight 500 with 12px below (no light-theme title rule); .lc-stat tiles are transparent with a 1px border-l2 outline, 10px corners, 10px 12px padding; .lc-core-kv has 10px corners; the timeline's duration trace (.lc-duration) is at opacity .6. Rows 2, 9 and 10 apply there too, and to the /context modal, without further rules
+    why: light-only title hairline found in the build
+    from: p2#3
+- id: 14
+  grade: ASSUMED
+  text: |-
+    the current session's tile keeps dsh-context's outline, color-mix(in srgb, var(--color-blue-500) 65%, transparent)
+  from: p2#6
+- id: 15
+  grade: ASSUMED
+  text: |-
+    dsh-context rules not named by rows 2-13 are those of the prototype that rendered the approved 0009 P1 canvas, as written in src/client/styles.css's spec 0009 section; a change to one of them is a canvas change
+  paths:
+  - src/client/styles.css
+  from: p2#8
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Context and Fleet views are flat, like Insights (supersedes row 13's filled cards and row 11's filled pulse header): .lc-root has 24px 32px 32px padding; inside .lc-root, .lc-card, .lc-stat and .lc-core-kv have no fill, no border colour, no shadow and no side padding; .lc-root .lc-card-title gets row 4's hairline (1px border-l2, 10px above and below) in both themes; .lc-root .lc-cols have 32px gap and margin-bottom; .lc-pulse has a 32px gap; .lc-pulse-header has no fill, no border but a 1px border-l2 hairline under it, no corners, no top or side padding; .lc-pulse-stat has no border colour and no side padding; Context Browser rows lose their hue tint (--lc-cat-tint transparent)
+  paths:
+  - src/client/styles.css
+  from: p4#2
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Click targets in Context and Fleet are soft tiles (P3 option A, the Insights session-grid rule): network agent cards, Fleet work items and Context Browser rows (.lc-br-cat) fill bg-layer-1 with no visible border, interactive-bg-hover on hover; agent cards keep row 11's 70%-blended hue on their top edge; work items drop their left hue edge
+  paths:
+  - src/client/styles.css
+  from: p4#3
+- id: 18
+  grade: ASSUMED
+  text: |-
+    Fleet tiles keep dsh-context's states over the soft tile: the current agent (.lc-agent-self) a brand-primary 55% outline, a pinned card (.lc-agent-pinned, .lc-member-pinned) --lc-fleet-tile-selected fill and --lc-fleet-selected-border, a focused or linked-hover card the hover fill, a focused work item (.lc-pulse-work-focused) a border-l4 outline with a 1px business-primary 24% ring; agent cards keep the 70%-blended hue on the top edge in every state (--hui-agent-edge)
+  paths:
+  - src/client/styles.css
+  from: p4#5
+- id: 19
+  grade: ASSUMED
+  text: |-
+    the Context and Fleet page rhythm applies only inside [data-slot="conversation.view"]: .lc-root padding 24px 32px 32px, .lc-cols 32px gap and margin-bottom, .lc-card 16px top and bottom padding in both themes; dsh-context's right-pane tab gets the flat cards, title hairlines and soft tiles but keeps its own spacing
+  paths:
+  - src/client/styles.css
+  from: p4#6
+declined:
+- from: p2#5
+  at: "2026-12-20T19:52:46Z"
+  why: the fix brought the build to row 10 as written

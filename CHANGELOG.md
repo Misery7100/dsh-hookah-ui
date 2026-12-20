@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- ...
+- The dsh-context plugin's Insights, Context and Fleet views take the theme: a toned-down palette, no bold text, flat sections, larger donuts, and soft tiles for what you click. dsh's change-requests card in the session panel sits flat, with colour only on its status icons and diff counts.
 
 ### Deprecated
 

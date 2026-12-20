@@ -1,0 +1,81 @@
+# telltale: the log of phase 4 of spec 0009: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 9
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-20T20:04:33Z"
+  plan: |-
+    Files: src/client/styles.css only, spec 0009 section. Row 16: the Insights flat rules widen to :is(.lc-ov-page, .lc-root) where they share values (card, title hairline); .lc-root padding and .lc-cols/.lc-pulse gaps added; row 13's light-theme .lc-root title rule goes (row 16 gives both themes the hairline); .lc-stat/.lc-core-kv flat inside .lc-root, the generic .lc-stat outline stays for anything outside .lc-root; Fleet header and stat rules rewritten flat; --lc-cat-tint transparent. Row 17: agent card and work item rules rewritten as soft tiles, .lc-br-cat soft tile. Spec 0001 row 3 (LOCKED) close-out owed. Tests: the existing scoping and balance asserts; live check against S9P3Flat option A. Unsettled: none.
+- n: 2
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T20:04:46Z"
+  attempt: 1
+  claim: |-
+    the owner approved P3 option A (p3#1): Context and Fleet flat, which supersedes row 13's filled cards and row 11's filled pulse header
+  evidence: |-
+    .telltale/specs/0009-restyle-the-dsh-context-dashboards-and-the-change-requests-c/phases/p3.yaml
+  action: departed
+  proposal: |-
+    ASSUMED: Context and Fleet views are flat, like Insights (supersedes row 13's filled cards and row 11's filled pulse header): .lc-root has 24px 32px 32px padding; inside .lc-root, .lc-card, .lc-stat and .lc-core-kv have no fill, no border colour, no shadow and no side padding; .lc-root .lc-card-title gets row 4's hairline (1px border-l2, 10px above and below) in both themes; .lc-root .lc-cols have 32px gap and margin-bottom; .lc-pulse has a 32px gap; .lc-pulse-header has no fill, no border but a 1px border-l2 hairline under it, no corners, no top or side padding; .lc-pulse-stat has no border colour and no side padding; Context Browser rows lose their hue tint (--lc-cat-tint transparent)
+- n: 3
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T20:04:46Z"
+  attempt: 1
+  claim: |-
+    P3 option A (p3#1) makes the Context and Fleet click targets soft tiles, which supersedes row 11's layer-2 work items with a 2px left edge
+  evidence: |-
+    .telltale/specs/0009-restyle-the-dsh-context-dashboards-and-the-change-requests-c/phases/p3.yaml
+  action: departed
+  proposal: |-
+    ASSUMED: Click targets in Context and Fleet are soft tiles (P3 option A, the Insights session-grid rule): network agent cards, Fleet work items and Context Browser rows (.lc-br-cat) fill bg-layer-1 with no visible border, interactive-bg-hover on hover; agent cards keep row 11's 70%-blended hue on their top edge; work items drop their left hue edge
+- n: 4
+  at: "2026-12-20T20:06:04Z"
+  note: |-
+    Live check 2026-12-20 on claude-ui :3181 (CDP 1600x1000) against S9P3Flat option A: Context cards transparent with no side padding, title hairline 1px in both themes, .lc-root 32px sides, Context Browser rows layer-1 untinted; Fleet inside .lc-root, header bare over a hairline, agent cards and work items layer-1 soft tiles (white in light), agent top edge blended hue. Screenshots match the approved board.
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-20T20:13:48Z"
+  attempt: 1
+  claim: |-
+    the soft-tile agent card rule (0,3,1) out-ranked dsh-context's own state rules, so the current agent lost its outline, a pinned card its selected fill and the linked hover its fill, and a focused work item lost its ring; restated after the tile rules
+  evidence: src/client/styles.css:1024-1026
+  action: decided
+  proposal: |-
+    ASSUMED: Fleet tiles keep dsh-context's states over the soft tile: the current agent (.lc-agent-self) a brand-primary 55% outline, a pinned card (.lc-agent-pinned, .lc-member-pinned) --lc-fleet-tile-selected fill and --lc-fleet-selected-border, a focused or linked-hover card the hover fill, a focused work item (.lc-pulse-work-focused) a border-l4 outline with a 1px business-primary 24% ring; agent cards keep the 70%-blended hue on the top edge in every state (--hui-agent-edge)
+  options:
+  - |-
+    drop the states: flatter, but the current, pinned and linked agents become indistinguishable
+  - "restate them: the network stays readable"
+  lean: "restate them: the network stays readable"
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-20T20:13:48Z"
+  attempt: 1
+  claim: |-
+    dsh-context also renders .lc-root as its narrow right-pane tab (sidebar.right.pane.tab), and its light theme sets .lc-root .lc-card padding to 8px 9px; the page rhythm (32px gutters and column gaps, 16px card padding) is now scoped to the conversation view; the pane keeps flat cards and title hairlines
+  evidence: src/client/styles.css:919-921
+  action: decided
+  proposal: |-
+    ASSUMED: the Context and Fleet page rhythm applies only inside [data-slot="conversation.view"]: .lc-root padding 24px 32px 32px, .lc-cols 32px gap and margin-bottom, .lc-card 16px top and bottom padding in both themes; dsh-context's right-pane tab gets the flat cards, title hairlines and soft tiles but keeps its own spacing
+  options:
+  - "rhythm everywhere: 32px gutters crowd the narrow pane"
+  - rhythm in the conversation view only
+  lean: rhythm in the conversation view only
+- n: 7
+  at: "2026-12-20T20:13:48Z"
+  note: |-
+    Review p4: the click targets keep their own corners and padding (agent cards and work items 10px, Context Browser rows dsh-context's 8px) rather than the session grid's 12px tiles, as the approved board shows them. The Trajectory rule (spec 0001 p0#47-48, a fix round outside spec 0009) moved out of the spec 0009 section to just before it (src/client/styles.css:846). Comments citing rows 16-17 name the rows p4#2 and p4#3 become once the phase ends. The right-pane tab was not on screen in the dev profile, so its scoping is checked by selector only. Live after the fixes: Context view .lc-root 32px sides, card padding 16px in dark and light; Fleet light: current agent outline brand 55%, a pinned card selected fill, top edge blended hue.
+- n: 8
+  at: "2026-12-20T20:13:48Z"
+  review: |-
+    7 findings: 4 fixed (agent states and focused work item p4#5, pane scope and light card padding p4#6, Trajectory rule moved out of the section p4#7), 3 logged (corners p4#7, row-number comments p4#7, Trajectory already in spec 0001 p0#47-48)
