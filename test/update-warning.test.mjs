@@ -8,7 +8,7 @@ import { updateWarning } from '../index.js'
 
 const forks = (built, installed) => {
   const root = mkdtempSync(join(tmpdir(), 'claude-ui-'))
-  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions']) {
+  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace']) {
     mkdirSync(join(root, 'forks', pkg), { recursive: true })
     const manifest = join(root, `${pkg}.json`)
     writeFileSync(manifest, JSON.stringify({ version: installed }))

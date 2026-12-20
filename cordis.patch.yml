@@ -31,3 +31,10 @@
     - id: ui-user-questions-copy
       name: ./forks/dsh-client-ui-user-questions/lib/index.js
       disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-user-questions/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"
+# The sidebar's session list with child sessions nested (spec 0006 row 9).
+- id: ui-workspace
+  disabled: !!js "(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-workspace/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"
+- insert:
+    - id: ui-workspace-copy
+      name: ./forks/dsh-client-ui-workspace/lib/index.js
+      disabled: !!js "!(() => { const fs = process.getBuiltinModule('node:fs'); try { const u = JSON.parse(fs.readFileSync(new URL('node_modules/dsh-claude-ui/forks/dsh-client-ui-workspace/upstream.json', baseUrl), 'utf8')); return JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version } catch { return false } })()"

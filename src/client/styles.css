@@ -62,6 +62,7 @@ html[data-claude-ui] body {
   /* Spec 0005 row 5: unread dots and the Recommended tag. */
   --cui-blue: #2563eb;
   --cui-blue-tint: rgba(37, 99, 235, 0.10);
+  --cui-rail: #e0e0e0;
   /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
   --dsw-alias-link: var(--dsw-alias-brand-primary);
   --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
@@ -112,6 +113,7 @@ html[data-claude-ui] body[data-ds-dark-theme] {
   --cui-red: #ef5350;
   --cui-blue: #78a9ee;
   --cui-blue-tint: rgba(120, 169, 238, 0.14);
+  --cui-rail: #333333;
   --dsw-menu-surface-fill: #262626;
   --dsw-alias-menu-group-header-fill: #262626;
   --dsw-alias-tooltip-bg: #000000;
@@ -209,6 +211,18 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] > nav {
   margin-top: -8px;
 }
+/* The session list fills the sidebar below the nav instead of hugging its
+   rows. Hugging, the list box shrinks the moment a workspace or family
+   collapses, so rows still gliding up from below are clipped at its new edge
+   and the list turns scrollable for the glide: "Ungrouped" blinks out and back
+   (owner 2026-12-20). Past one viewport the section is still capped at 100cqh
+   and the nav scrolls away first, as stock. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] {
+  grid-template-rows: 8px max-content 2px minmax(max-content, 1fr);
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.workspaces"] > :has(> [data-sidebar-list-area]) {
+  flex-grow: 1;
+}
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > * {
   border-radius: 8px;
 }
@@ -242,7 +256,7 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
 }
 
 /* Workspace rows: grey group label, chevron after the name, no folder. */
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) {
   height: auto;
   min-height: 34px;
   padding-top: 12px;
@@ -251,19 +265,19 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   color: var(--dsw-alias-label-secondary);
   background: transparent;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(1) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(1) {
   display: none;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(2) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(2) {
   display: inline-flex;
   order: 2;
   width: 12px;
   color: inherit;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(2) svg {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(2) svg {
   display: none;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(2)::before {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(2)::before {
   content: '';
   width: 5px;
   height: 5px;
@@ -271,30 +285,30 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   border-bottom: 1.5px solid currentColor;
   transform: translateX(-1px) rotate(-45deg);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"][aria-expanded="true"] > :nth-child(2)::before {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"])[aria-expanded="true"] > :nth-child(2)::before {
   transform: translateY(-2px) rotate(45deg);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(3) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(3) {
   order: 1;
   flex: 0 1 auto;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(3),
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(3) * {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(3),
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(3) * {
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
   color: inherit;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="workspace:"] > :nth-child(4) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-cui-row="workspace"]) > :nth-child(4) {
   order: 3;
   margin-left: auto;
 }
 
 /* Session rows: two lines (title + dot, status line); actions replace the dot. */
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "title dot act" "meta meta meta";
+  grid-template-areas: "title pin act" "meta meta meta";
   align-items: center;
   column-gap: 8px;
   height: auto;
@@ -302,26 +316,50 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   padding: 7px 10px;
   border-radius: 8px;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"]:hover {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]):hover {
   background: var(--cui-hover);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"][aria-selected="true"] {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"])[aria-selected="true"] {
   background: var(--cui-selected);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(1) {
-  grid-area: dot;
-  width: auto;
-  min-width: 7px;
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(1) {
+  /* The dot and the ··· button share the corner cell and swap in place
+     (owner 2026-12-20): the cell is the button's 24 px and, like the
+     button, reaches 4 px into the row's end padding. */
+  grid-area: act;
+  display: flex;
+  align-items: center;
+  width: 24px;
+  margin-right: -4px;
+  justify-content: center;
   justify-self: end;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2) {
+/* The pin takes the corner (owner 2026-12-20), or sits just before the dot
+   when the row has one; an empty status cell gives the corner up. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > [data-cui-pin] {
+  grid-area: act;
+  display: flex;
+  justify-content: center;
+  width: 24px;
+  margin-right: -4px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]):has(> :nth-child(1) [data-state]) > [data-cui-pin] {
+  grid-area: pin;
+  width: auto;
+  margin-right: 0;
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(1):not(:has([data-state])) {
+  display: none;
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(2) {
   grid-area: title;
   margin: 0;
   /* 14/12px (owner 2026-12-20): rows keep 20/18 lines. */
   font-size: 14px;
   line-height: 20px;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(3) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(3) {
   grid-area: meta;
   display: flex;
   align-items: center;
@@ -331,10 +369,10 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"][aria-selected="true"] > :nth-child(3) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"])[aria-selected="true"] > :nth-child(3) {
   color: var(--cui-selected-meta);
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(3) > :first-child {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(3) > :first-child {
   display: none;
 }
 html[data-claude-ui] [data-claude-ui-status] {
@@ -344,71 +382,86 @@ html[data-claude-ui] [data-claude-ui-status] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(4) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(4) {
   grid-area: act;
   justify-self: end;
 }
 /* P8 (owner): hover shows only the ··· menu, which holds Pin/Unpin and
    Archive; dsh's own archive and pin hover buttons stay hidden, other
    plugins' row actions still show. */
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > * {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > * {
   display: none;
 }
 /* P8 (owner): titles keep their ellipsis; dsh's hover marquee would slide
    the start of the title out of view. */
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2)[data-marquee] {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(2)[data-marquee] {
   text-overflow: ellipsis;
   mask-image: none;
   animation: none;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2)[data-marquee] > * {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]) > :nth-child(2)[data-marquee] > * {
   display: inline;
   animation: none;
   transform: none;
 }
 @media (hover: hover) {
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"]:is(:hover, :has([aria-expanded="true"])) > :nth-child(1),
-html[data-claude-ui][data-input-modality="keyboard"] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"]:focus-within > :nth-child(1) {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]):is(:hover, [aria-selected="true"], :has([aria-expanded="true"]:not([data-cui-family]))) > :is(:nth-child(1), [data-cui-pin]),
+html[data-claude-ui][data-input-modality="keyboard"] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"]):focus-within > :is(:nth-child(1), [data-cui-pin]) {
   display: none;
+}
+/* The open session's row always shows its ··· button (owner 2026-12-20). */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-cui-row="session"])[aria-selected="true"] > :nth-child(4) {
+  display: inline-flex;
 }
 }
 
 /* Status dots (spec 0005 row 7): running pulses grey, unread blue, failed
    red, waiting for the user amber (solid, like the others), and the row's
    status line turns amber with it. */
-/* One solid 8px dot for every state, centred on the pin's column (the slot
-   ends 4px left of the pin's centre; owner 2026-12-20). */
-html[data-claude-ui] [data-row-key^="session:"] [data-state] {
-  width: 8px !important;
-  height: 8px !important;
-  margin: 0 -4px 0 4px;
+/* One solid 7px dot for every state (owner 2026-12-20: 8px felt big), in
+   the rows and in their hover cards. */
+html[data-claude-ui] [data-cui-hover] [data-state],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state] {
+  width: 7px !important;
+  height: 7px !important;
+  margin: 0 1.5px;
   border-radius: 50%;
   corner-shape: round;
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state]::after {
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state] {
+  margin: 0;
+}
+html[data-claude-ui] [data-cui-hover] [data-state]::after,
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state]::after {
   inset: 0;
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state="ongoing"] {
+html[data-claude-ui] [data-cui-hover] [data-state="ongoing"],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="ongoing"] {
   background: var(--dsw-alias-label-secondary);
   animation: claude-ui-pulse 1s ease-in-out infinite alternate;
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state="ongoing"] > * {
+html[data-claude-ui] [data-cui-hover] [data-state="ongoing"] > *,
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="ongoing"] > * {
   display: none;
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state="warning"] {
+html[data-claude-ui] [data-cui-hover] [data-state="warning"],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="warning"] {
   color: var(--cui-amber);
 }
-html[data-claude-ui] [data-row-key^="session:"]:has([data-state="warning"]) [data-claude-ui-status] {
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]):has([data-state="warning"]) [data-claude-ui-status] {
   color: var(--cui-amber);
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state="done"] {
+html[data-claude-ui] [data-cui-hover] [data-state="done"],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="done"] {
   color: var(--cui-blue);
 }
-html[data-claude-ui] [data-row-key^="session:"] [data-state="error"] {
+html[data-claude-ui] [data-cui-hover] [data-state="error"],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="error"] {
   color: var(--cui-red);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-claude-ui] [data-row-key^="session:"] [data-state="ongoing"] {
+  html[data-claude-ui] [data-cui-hover] [data-state="ongoing"],
+html[data-claude-ui] :is([data-row-key^="session:"], [data-cui-row="session"]) [data-state="ongoing"] {
     animation: none;
   }
 }

@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions']
-const LOOK = 'so the composer, session panel and question card show stock dsh'
+const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace']
+const LOOK = 'so the composer, session panel, question card and sidebar show stock dsh'
 
 /**
  * The startup warning for the copies in `forks`, or null when all match.

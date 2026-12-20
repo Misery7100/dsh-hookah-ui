@@ -445,3 +445,80 @@ entries:
     Session row text 13/12px and dark --cui-amber #d99f38 in src/client/styles.css, both inside html[data-claude-ui] rules
   evidence: "`npm test` pass 11 fail 0"
   action: decided
+- n: 33
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T15:55:44Z"
+  attempt: 1
+  claim: |-
+    Spec 0006 P2 added --cui-rail tokens and narrowed the hover rule that hides the row dot to ignore the family toggle; both rules stay under html[data-claude-ui], no new keyframes
+  evidence: src/client/styles.css
+  action: decided
+- n: 34
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:02:20Z"
+  attempt: 1
+  claim: |-
+    cordis.patch.yml gains the ui-workspace swap rows for the 4th package copy (spec 0006): a client package built from the installed dsh's MIT source, kept under its stock name, swapped in only while its upstream.json version matches; no dsh file or runtime object is changed
+  evidence: |-
+    `npm test` pass 16 fail 0 (test/forks.test.mjs: dsh-client-ui-workspace copy is swapped in under the stock name)
+  action: decided
+- n: 35
+  decision: 24
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:09:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the pin marker belongs in the row's top-right corner with the status dot, not on line 2
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1) on line 2, with other plugins' trailing icons and the nested-sessions toggle; the pin marker sits on the title line just before the status dot (the workspace copy renders it as the row's last child, data-cui-pin); on hover-capable devices line 2 stays visible while the actions take the title line's right end.
+- n: 36
+  decision: 63
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:09:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the open session's row should always show its ··· button, not only on hover
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the pin and status dot; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
+- n: 37
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-20T16:09:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: collapsing a workspace or a family flashed the leaving rows in stock layout: dsh fades out clones of leaving rows with data-row-key removed (dsh-client-ui-primitives AnimatedRows.tsx:79-80), and every plugin row rule keys on data-row-key
+  evidence: src/client/styles.css
+  action: decided
+  proposal: |-
+    ASSUMED: The workspace copy marks session rows data-cui-row=session and workspace rows data-cui-row=workspace, and every plugin sidebar row rule matches :is([data-row-key^="session:"], [data-cui-row="session"]) (and the workspace pair), so dsh's fading clones keep the plugin's layout.
+- n: 38
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:14:07Z"
+  attempt: 1
+  claim: |-
+    Fix round 2026-12-20: every sidebar row rule now matches :is([data-row-key^="session:"], [data-cui-row="session"]) (and the workspace pair), plus [data-cui-hover] dot rules; all stay under html[data-claude-ui], no new keyframes
+  evidence: "`npm test` pass 16 fail 0"
+  action: decided
+- n: 39
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T16:38:41Z"
+  attempt: 1
+  claim: |-
+    Ungrouped flicker fix (owner 2026-12-20): the sidebar scrollport's last grid row becomes minmax(max-content, 1fr) and the workspace section grows into it, so the list box no longer shrinks mid-collapse; both rules sit under html[data-claude-ui], no keyframes
+  evidence: "`npm test` pass 16 fail 0"
+  action: decided

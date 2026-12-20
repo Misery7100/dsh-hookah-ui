@@ -1,0 +1,19 @@
+# telltale: the log of spec 0005 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 5
+phase: 0
+entries:
+- n: 1
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:09:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the 8px sidebar dot feels a bit big; and with the pin moving to the title line, the dot shares the ··· cell instead of centring on the pin's column
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Sidebar rows: every state is one solid 7 px dot (corner-shape round, its ::after inset 0) centred in the cell the row's ··· button takes on hover, so the two swap in place: waiting --cui-amber with the status line in --cui-amber; running --dsw-alias-label-secondary, pulsing; unread --cui-blue; failed --cui-red. The session hover card's status dots use the same 7 px solid dots and colours.

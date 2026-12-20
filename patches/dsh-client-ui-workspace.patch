@@ -1,0 +1,432 @@
+diff --git a/src/client/families.ts b/src/client/families.ts
+new file mode 100644
+index 0000000..521d047
+--- /dev/null
++++ b/src/client/families.ts
+@@ -0,0 +1,98 @@
++/**
++ * dsh-claude-ui (spec 0006): child sessions nested one level under the
++ * session they were forked or rewound from, when that session is listed in
++ * the same group. Pure, so test/families.test.mjs runs it without a browser.
++ */
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
++
++/** The most urgent child state a folded family shows, as StateDot names it (row 6). */
++export type FamilyRoll = 'warning' | 'error' | 'done' | 'ongoing'
++
++/** Facts a parent row needs about its nested sessions. */
++export interface Family {
++  count: number
++  open: boolean
++  roll?: FamilyRoll
++}
++
++/**
++ * Put each session under the top listed session of its parent chain (rows 1, 2).
++ * A family sits where its first member sits in the caller's order, so the
++ * newest activity of any member places it in 'updated' order (row 7).
++ * @param members - one group's visible rows, in render order.
++ * @param parentOf - the parent session id of any known session.
++ * @param archived - archived ids: they may nest, never take children (row 7).
++ * @returns top-level rows in render order, each with its children in caller order.
++ */
++export function nestFamilies<M extends { id: SessionId, blank: boolean }>(
++  members: readonly M[],
++  parentOf: (id: SessionId) => SessionId | undefined,
++  archived: ReadonlySet<SessionId>,
++): { member: M, children: M[] }[] {
++  const byId = new Map(members.map(m => [m.id, m]))
++  const listed = new Set(members.filter(m => !m.blank && !archived.has(m.id)).map(m => m.id))
++  const rootOf = new Map<SessionId, SessionId>()
++  for (const m of members) {
++    if (m.blank) continue
++    const seen = new Set([m.id])
++    for (let p = parentOf(m.id); p !== undefined && !seen.has(p); p = parentOf(p)) {
++      // An archived parent's children go top level (row 7), not on to its own parent.
++      if (archived.has(p)) break
++      seen.add(p)
++      if (listed.has(p)) rootOf.set(m.id, p)
++    }
++  }
++  // A parent cycle would nest two rows under each other: both stay top level.
++  for (const id of [...rootOf].filter(([, root]) => rootOf.has(root)).map(([id]) => id)) rootOf.delete(id)
++  const children = new Map<SessionId, M[]>()
++  for (const m of members) {
++    const root = rootOf.get(m.id)
++    if (root !== undefined) children.set(root, [...(children.get(root) ?? []), m])
++  }
++  const out: { member: M, children: M[] }[] = []
++  const placed = new Set<SessionId>()
++  for (const m of members) {
++    const root = rootOf.get(m.id) ?? m.id
++    if (placed.has(root)) continue
++    placed.add(root)
++    out.push({ member: byId.get(root) ?? m, children: children.get(root) ?? [] })
++  }
++  return out
++}
++
++/**
++ * The state a folded family's toggle shows (row 6): waiting, then failed,
++ * then unread, then running; none when every child is idle or archived.
++ */
++export function familyRoll(children: readonly {
++  pendingInteraction?: string | undefined
++  failed: boolean
++  completed: boolean
++  running: boolean
++  runningSubagentCount?: number
++  archived: boolean
++}[]): FamilyRoll | undefined {
++  const live = children.filter(c => !c.archived)
++  if (live.some(c => c.pendingInteraction !== undefined)) return 'warning'
++  if (live.some(c => c.completed && c.failed)) return 'error'
++  if (live.some(c => c.completed)) return 'done'
++  if (live.some(c => c.running || (c.runningSubagentCount ?? 0) > 0)) return 'ongoing'
++  return undefined
++}
++
++const FOLDED_KEY = 'dsh-claude-ui:folded'
++
++/** Folded parent ids, from this browser (row 8). */
++// ponytail: ids of deleted sessions stay in the list; prune against the session list if it ever grows large.
++export function readFolded(): SessionId[] {
++  try {
++    const ids: unknown = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]')
++    return Array.isArray(ids) ? ids.filter((id): id is SessionId => typeof id === 'string') : []
++  } catch {
++    return []
++  }
++}
++
++export function writeFolded(ids: readonly SessionId[]): void {
++  try { localStorage.setItem(FOLDED_KEY, JSON.stringify(ids)) } catch { /* private mode: folds last until reload */ }
++}
+diff --git a/src/client/navigation.ts b/src/client/navigation.ts
+index 4a7051e..274db71 100644
+--- a/src/client/navigation.ts
++++ b/src/client/navigation.ts
+@@ -27,6 +27,7 @@ import { pinOrderAccounts, pinOrderSource } from './pin-order.ts'
+ import { RecentSessionViews } from './recent-views.ts'
+ import type { WorkspaceViewStoreActions } from './stores.ts'
+ 
++
+ interface MainSelection {
+   readonly sessionId?: SessionId
+   readonly subagentAddress?: SubagentAddress
+diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
+new file mode 100644
+index 0000000..ec7d0ed
+--- /dev/null
++++ b/src/client/rows/FamilyToggle.module.css
+@@ -0,0 +1,72 @@
++/* dsh-claude-ui (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
++.child {
++  position: relative;
++  margin-inline-start: 16px;
++}
++.rail::after {
++  content: '';
++  position: absolute;
++  top: 2px;
++  bottom: 2px;
++  left: calc(-6px - var(--dsh-sidebar-paint-inset, 0px));
++  width: 1px;
++  background: var(--cui-rail, #333333);
++  pointer-events: none;
++}
++.toggle {
++  display: inline-flex;
++  flex: none;
++  align-items: center;
++  gap: 5px;
++  height: 18px;
++  margin-inline-end: -4px;
++  padding: 0 4px;
++  border: 0;
++  border-radius: 5px;
++  background: none;
++  color: inherit;
++  font: inherit;
++  font-size: 12px;
++  line-height: 16px;
++  cursor: pointer;
++}
++/* Owner 2026-12-20: hover brightens the words, no fill. */
++.toggle:hover,
++.toggle:focus-visible {
++  color: var(--dsw-alias-label-primary);
++}
++.toggle:focus-visible {
++  outline: 1px solid currentColor;
++  outline-offset: 1px;
++}
++.toggle svg {
++  fill: none;
++  stroke: currentColor;
++  stroke-width: 1.6;
++  stroke-linecap: round;
++  stroke-linejoin: round;
++}
++.toggle[aria-expanded='false'] svg {
++  transform: rotate(-90deg);
++}
++.roll {
++  width: 6px;
++  height: 6px;
++  flex: none;
++  border-radius: 50%;
++  corner-shape: round;
++}
++.roll[data-cui-roll='warning'] { background: var(--cui-amber, #d99f38); }
++.roll[data-cui-roll='error'] { background: var(--cui-red, #ef5350); }
++.roll[data-cui-roll='done'] { background: var(--cui-blue, #78a9ee); }
++.roll[data-cui-roll='ongoing'] {
++  background: var(--dsw-alias-label-secondary);
++  animation: pulse 1s ease-in-out infinite alternate;
++}
++@keyframes pulse {
++  from { opacity: 0.35; }
++  to { opacity: 1; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .roll[data-cui-roll='ongoing'] { animation: none; }
++}
+diff --git a/src/client/rows/FamilyToggle.tsx b/src/client/rows/FamilyToggle.tsx
+new file mode 100644
+index 0000000..97f8054
+--- /dev/null
++++ b/src/client/rows/FamilyToggle.tsx
+@@ -0,0 +1,24 @@
++// dsh-claude-ui (spec 0006): the 'N sessions' toggle at the end of a parent row's
++// second line (row 3), with the folded family's most urgent state (row 6). English only.
++import type { Family } from '../families.ts'
++import css from './FamilyToggle.module.css'
++
++export { css as familyCss }
++
++export function FamilyToggle({ family, onToggle }: { family: Family, onToggle: () => void }) {
++  const noun = family.count === 1 ? 'session' : 'sessions'
++  return (
++    <button
++      type="button"
++      className={css.toggle}
++      data-cui-family=""
++      aria-expanded={family.open}
++      aria-label={`${family.open ? 'Hide' : 'Show'} ${family.count} nested ${noun}`}
++      onClick={(e) => { e.stopPropagation(); onToggle() }}
++    >
++      {!family.open && family.roll !== undefined && <span className={css.roll} data-cui-roll={family.roll} />}
++      {family.count} {noun}
++      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
++    </button>
++  )
++}
+diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
+index a040d1b..1c40dee 100644
+--- a/src/client/rows/Rows.tsx
++++ b/src/client/rows/Rows.tsx
+@@ -23,6 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
+ import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
+ import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+ import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
++import { FamilyToggle, familyCss } from './FamilyToggle.tsx'
+ import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
+ import css from './Rows.module.css'
+ 
+@@ -213,6 +214,7 @@ function ProjectRow({
+     <div
+       className={clsx(css.projectRow, menuOpen && css.menuOpen)}
+       data-row-key={`workspace:${group.key}`}
++      data-cui-row="workspace"
+       role="treeitem"
+       aria-expanded={row.expanded}
+       onClick={onToggle}
+@@ -373,7 +375,7 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
+ function PinnedIndicator({ t }: { t: RowTranslate }) {
+   const label = t('row.pinned')
+   return (
+-    <span className={css.pinIndicator} role="img" aria-label={label} title={label}>
++    <span className={css.pinIndicator} data-cui-pin="" role="img" aria-label={label} title={label}>
+       <IconPinFillRegular size={14} />
+     </span>
+   )
+@@ -396,7 +398,7 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+   const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t)
+     .filter(status => !(node.archived && status.state === 'idle'))
+   return (
+-    <div className={css.hoverContent}>
++    <div className={css.hoverContent} data-cui-hover="">
+       <div className={css.hoverTitle}>{displayTitle(node, t)}</div>
+       {cwd !== undefined && <div className={css.hoverPath}>{cwd}</div>}
+       {/* Same placeholder rule as the row's trailing cell: no timestamp
+@@ -518,7 +520,7 @@ export function SearchResultItem({
+  */
+ export function SessionNodeItem({
+   node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
+-  useContextMenu, onReveal, drag, home, useSessionAccess, t,
++  useContextMenu, onReveal, drag, home, useSessionAccess, onToggleFamily, t,
+ }: {
+   useContextMenu: WorkspaceBrowserProps['useContextMenu']
+   renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
+@@ -535,6 +537,8 @@ export function SessionNodeItem({
+   drag?: RowDragProps | undefined
+   /** Host account home; POSIX home-rooted hover paths display as `~`. */
+   home?: string | undefined
++  /** dsh-claude-ui (spec 0006): fold or unfold the sessions nested under this row. */
++  onToggleFamily?: ((id: SessionNode['id']) => void) | undefined
+   t: RowTranslate
+ } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
+   | 'sidebar.workspaces.session.row.action'
+@@ -590,10 +594,12 @@ export function SessionNodeItem({
+     <div
+       ref={rowRef}
+       data-row-key={`session:${node.id}`}
++      data-cui-row="session"
+       className={clsx(
+         css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
+         row.archived && css.archived,
+         drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
++        row.cuiChild && familyCss.child, row.cuiChild && drag?.marker !== 'after' && familyCss.rail,
+       )}
+       role="treeitem"
+       aria-selected={selected}
+@@ -667,7 +673,9 @@ export function SessionNodeItem({
+             {primaryStatus.trailingLabel ?? timeLabel(row.updatedAt, now, t)}
+           </span>
+           {renderSlot('sidebar.session.row.trailing', { sessionId: node.id })}
+-          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
++          {row.cuiFamily !== undefined && onToggleFamily !== undefined && (
++            <FamilyToggle family={row.cuiFamily} onToggle={() => { onToggleFamily(node.id) }} />
++          )}
+         </span>
+       )}
+       {/* The strip's clicks stay in the strip: the trigger and every
+@@ -686,6 +694,8 @@ export function SessionNodeItem({
+           </span>
+         </span>
+       )}
++      {/* dsh-claude-ui: the pin sits on the title line, before the dot (owner 2026-12-20). */}
++      {!row.blank && row.pinned && !row.archived && <PinnedIndicator t={t} />}
+     </div>
+   )
+   return (
+diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
+index c719749..c655008 100644
+--- a/src/client/rows/WorkspaceBrowser.tsx
++++ b/src/client/rows/WorkspaceBrowser.tsx
+@@ -42,6 +42,7 @@ import {
+ import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
+ import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
+ import { WorkspacePickFlow } from '../WorkspacePicker.tsx'
++import { readFolded, writeFolded } from '../families.ts'
+ import css from './WorkspaceBrowser.module.css'
+ 
+ /**
+@@ -373,6 +374,15 @@ function SessionTree({
+   const [storedWatermarks, setStoredWatermarks] = useState<Readonly<Record<string, number>>>({})
+   // Advances on user-driven watermark changes so AnimatedRows settles them; automatic raises animate.
+   const [watermarkMotionKey, setWatermarkMotionKey] = useState(0)
++  // dsh-claude-ui (spec 0006 row 8): folded families, kept in this browser.
++  const [cuiFolded, setCuiFolded] = useState(readFolded)
++  const toggleFamily = useCallback((id: SessionId): void => {
++    setCuiFolded((ids) => {
++      const next = ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]
++      writeFolded(next)
++      return next
++    })
++  }, [])
+   // Transient drag marker state; the selected mode owns the resulting order.
+   const [drag, setDrag] = useState<DragState | null>(null)
+   const sessionDropCommitted = useRef(false)
+@@ -412,8 +422,9 @@ function SessionTree({
+     () => deriveGroups(list, workspaces, rowState, statuses, {
+       expandedGroups,
+       ungroupedOrder: ungroupedSessionIds,
++      cuiFolded,
+     }),
+-    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds],
++    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds, cuiFolded],
+   )
+   useEffect(() => {
+     for (let key = revealGroup; key !== undefined; key = parents.get(key)) {
+@@ -649,6 +660,7 @@ function SessionTree({
+               drag={dragProps}
+               home={home}
+               useSessionAccess={useSessionAccess}
++              onToggleFamily={toggleFamily}
+               t={t}
+             />
+           )
+diff --git a/src/client/tree.ts b/src/client/tree.ts
+index 6c97fc4..2629956 100644
+--- a/src/client/tree.ts
++++ b/src/client/tree.ts
+@@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import { TextSearchIndex, type SearchKeys } from '@deepseek-ai/dsh-util-text-search'
+ import { assertNever } from '@deepseek-ai/dsh-util-values'
+ import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
++import { familyRoll, nestFamilies, type Family } from './families.ts'
+ 
+ /** Group key for Sessions outside every Workspace. */
+ export const UNGROUPED_KEY = ''
+@@ -78,6 +79,10 @@ export interface SessionNode {
+   updatedAt: number
+   /** Workspace root the Session works in; absent when the Host reports none or an empty path. */
+   cwd?: string
++  /** dsh-claude-ui (spec 0006): nested one level under its listed parent. */
++  cuiChild?: true
++  /** dsh-claude-ui (spec 0006): this row heads nested sessions. */
++  cuiFamily?: Family
+ }
+ 
+ /** Session order selected by the Workspace browser. */
+@@ -132,6 +137,8 @@ export interface TreeView {
+   expandedGroups: readonly string[]
+   /** Browser-local order for Sessions without a backing Workspace account. */
+   ungroupedOrder?: readonly string[]
++  /** dsh-claude-ui (spec 0006): parents whose nested sessions are folded. */
++  cuiFolded?: readonly SessionId[]
+ }
+ 
+ interface Group {
+@@ -432,6 +439,29 @@ function sessionNode(
+   }
+ }
+ 
++/**
++ * dsh-claude-ui (spec 0006): each family's parent row, then its children unless
++ * folded; a family holding the open session stays open (row 8).
++ */
++function cuiNest(
++  members: readonly SessionSummary[],
++  list: SessionListState,
++  statuses: SessionStatuses,
++  pinned: ReadonlySet<SessionId>,
++  archived: ReadonlySet<SessionId>,
++  folded: readonly SessionId[] | undefined,
++  current: SessionId | undefined,
++): SessionNode[] {
++  return nestFamilies(members, id => list.byId[id]?.parentId, archived).flatMap(({ member, children }) => {
++    const node = sessionNode(member, list, statuses, pinned, archived)
++    if (children.length === 0) return [node]
++    const kids = children.map(child => ({ ...sessionNode(child, list, statuses, pinned, archived), cuiChild: true as const }))
++    const open = folded?.includes(member.id) !== true || children.some(child => child.id === current)
++    const roll = familyRoll(kids)
++    return [{ ...node, cuiFamily: { count: kids.length, open, ...(roll === undefined ? {} : { roll }) } }, ...(open ? kids : [])]
++  })
++}
++
+ /**
+  * Derive the workspace browser groups with every session as a top-level row.
+  *
+@@ -475,8 +505,7 @@ export function deriveGroups(
+       expanded,
+       containsCurrent: g.key === currentGroup,
+       sessions: expanded
+-        ? sectionMembers(g.sessions, pinned, archived)
+-          .map(session => sessionNode(session, list, statuses, pinned, archived))
++        ? cuiNest(sectionMembers(g.sessions, pinned, archived), list, statuses, pinned, archived, view.cuiFolded, current)
+         : [],
+     })
+   }

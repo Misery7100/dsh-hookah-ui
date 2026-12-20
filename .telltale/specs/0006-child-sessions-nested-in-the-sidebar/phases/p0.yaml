@@ -1,0 +1,24 @@
+# telltale: the log of spec 0006 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 6
+phase: 0
+entries:
+- n: 1
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:34:07Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: forked sessions should not nest; the browser-local fork map made every fork from dsh's Fork action nest under its source
+  evidence: ".forks/dsh-client-ui-workspace/src/client/families.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: Forks never nest: a session's parent is only the parentId dsh records (subagent, side and rewind children, and sessions dsh or a plugin created with a parentSession); the plugin records no fork sources of its own
+  options:
+  - |-
+    keep the browser-local fork map: forks nest in the browser they were made in
+  - "no fork map: only dsh-recorded parents nest"
+  lean: "no fork map: only dsh-recorded parents nest"

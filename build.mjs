@@ -16,6 +16,7 @@ const FORKS = [
   { pkg: 'dsh-client-ui-conversation', stubs: ['@lexical/dragon'] },
   { pkg: 'dsh-client-ui-session-panel', stubs: [] },
   { pkg: 'dsh-client-ui-user-questions', stubs: [] },
+  { pkg: 'dsh-client-ui-workspace', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.
 const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',

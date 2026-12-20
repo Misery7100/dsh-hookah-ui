@@ -1,0 +1,212 @@
+# telltale: the log of phase 2 of spec 0006: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 6
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T15:53:09Z"
+  plan: |-
+    Files: (1) build.mjs FORKS gains dsh-client-ui-workspace (row 9). (2) cordis.patch.yml: ui-workspace off and ui-workspace-copy on while the copy matches the installed dsh, same pattern as the other copies (row 9). (3) index.js COPIES and test/update-warning.test.mjs list the 4th copy (row 9). (4) New .forks/dsh-client-ui-workspace/src/client/cui.ts, pure: nestFamilies() walks parentId to the top listed ancestor in the group (rows 1, 2, 5: side and subagent stay hidden by sessionVisible), orders families and computes each parent's count and rollup state (rows 6, 7, 8). A new file keeps dsh-update merges small. (5) tree.ts: SessionNode gains cuiChild and cuiFamily, TreeView gains cuiFolded, deriveGroups runs nestFamilies after sectionMembers. (6) WorkspaceBrowser.tsx: fold state in localStorage 'dsh-claude-ui:folded' (row 8), passed to deriveGroups and to SessionNodeItem as onToggleFamily. (7) Rows.tsx: the 'N sessions' toggle at the end of line 2 (row 3), aria-level 2 and a child class on children (row 4). (8) Rows.module.css: indent, rail, toggle, 6px rollup dot (rows 6, 10). (9) src/client/styles.css: the rule hiding the dot while a row has [aria-expanded=true] must ignore the family toggle (spec 0001 row 3 scope kept). (10) test/families.test.mjs: nestFamilies cases. Not settled by the spec: (a) manual session order: a family sits at the position of its first member in dsh's order, which is newest activity in 'updated' mode (row 7) and the owner's drag order in 'manual' mode; (b) the flat (ungrouped-by-workspace) list keeps stock flat rows; (c) an archived parent shown by the 'show' filter does not take children (row 7 literal).
+- n: 2
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T15:55:37Z"
+  attempt: 1
+  claim: |-
+    src/client/styles.css gains --cui-rail tokens and lets the dot stay beside an open family toggle; both rules stay scoped under html[data-claude-ui] (spec 0001 row 3 lives in spec 0001; this entry records the spec 0006 side)
+  evidence: src/client/styles.css
+  action: decided
+- n: 3
+  at: "2026-12-20T15:55:44Z"
+  note: |-
+    p2#2 cites row 3 by mistake: the styles.css close-out belongs to spec 0001 row 3, logged there ().
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T15:56:31Z"
+  attempt: 1
+  claim: |-
+    dsh orders a group either by update time or by the owner's drag order; row 7 only covers the first
+  evidence: ".forks/dsh-client-ui-workspace/src/client/tree.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: a family sits at the position of its first member in dsh's own order, which is the newest activity of any member in 'updated' order and the owner's drag order in 'manual' order; children keep dsh's order
+  options:
+  - |-
+    re-sort families by newest updatedAt in both modes: breaks manual drag order
+  - "first member's position: one rule for both modes"
+  lean: "first member's position"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T15:56:31Z"
+  attempt: 1
+  claim: |-
+    the sidebar's flat view (grouping off) derives rows in deriveFlat, which spec 0006 does not mention
+  evidence: ".forks/dsh-client-ui-workspace/src/client/tree.ts"
+  action: decided
+  proposal: |-
+    ASSUMED: the flat view (no workspace grouping) keeps stock flat rows; only grouped workspaces nest children
+  options:
+  - |-
+    nest in the flat view too: a second hook in deriveFlat and its drag order
+  - flat view stays stock
+  lean: flat view stays stock
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T15:56:31Z"
+  attempt: 1
+  claim: |-
+    fork lineage is assumed acyclic, but a corrupt parentId pair would have nested two rows under each other
+  evidence: test/families.test.mjs
+  action: departed
+  proposal: |-
+    ASSUMED: sessions whose top listed ancestor is itself nested (a parent cycle) stay top-level rows
+  options:
+  - "trust the data: duplicate rows on a cycle"
+  - drop nesting for cycle members
+  lean: drop nesting for cycle members
+- n: 7
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T15:58:51Z"
+  attempt: 1
+  claim: |-
+    dsh 0.3.0-rc.2 records no parent for ordinary forks: parentSession is set only for subagents, side conversations and rewind children, so row 1's parentId chain never links a fork to its source
+  evidence: |-
+    `grep -n "Ordinary" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-session/src/types.ts` 115: forks omit this field; historical ordinary forks may retain their source id here.
+  action: departed
+  proposal: |-
+    ASSUMED: a session's parent is its parentId from dsh, else the source recorded in this browser's localStorage key 'dsh-claude-ui:parents' (a JSON object, child id to source id) when the fork was made through dsh's fork action (navigation.forkSession in the workspace copy); forks made in another browser or by an agent do not nest
+  options:
+  - |-
+    browser-local fork map in the workspace copy: about 20 lines, nothing persisted in sessions, other browsers see flat rows
+  - |-
+    patch dsh's host fork command to write parentSession for ordinary forks: persists in session files, works everywhere, a 5th (host-side) package copy and a change to what dsh stores
+  - |-
+    nest side conversations instead (row 5 option A): they already carry a parent
+  lean: browser-local fork map
+- n: 8
+  decision: 7
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T16:08:21Z"
+  attempt: 1
+  claim: |-
+    the parent walk passed over an archived parent to a listed grandparent, so an archived parent's children nested under the grandparent instead of going top level (review finding 4); fixed: the walk stops at an archived session
+  evidence: ".forks/dsh-client-ui-workspace/src/client/families.ts"
+  action: departed
+- n: 9
+  decision: 6
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T16:08:21Z"
+  attempt: 1
+  claim: |-
+    the rollup counted only a child's own running flag; a child whose only activity is running subagents shows a running dot on its row but gave no rollup dot (review finding 8); fixed: runningSubagentCount counts as running
+  evidence: ".forks/dsh-client-ui-workspace/src/client/families.ts"
+  action: departed
+- n: 10
+  decision: 9
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-20T16:08:22Z"
+  attempt: 1
+  claim: |-
+    README's Package copies list and startup-warning example still named three copies and the old wording (review finding 14); fixed
+  evidence: README.md
+  action: departed
+- n: 11
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:08:22Z"
+  attempt: 1
+  claim: |-
+    families nest after dsh's own section split (blank row, then pinned, then the rest), so a pinned parent's family sits in the pinned block by the parent's place there, a pinned child of an unpinned parent pulls its family into the pinned block, and children keep dsh's order (pinned children first) rather than strict newest first (review findings 3, 5, 7)
+  evidence: ".forks/dsh-client-ui-workspace/src/client/tree.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: families are built from dsh's section order (blank row, pinned rows, other rows, each in dsh's own order): a family sits where its first member sits and its children keep that order; a pinned member therefore places its family in the pinned block
+  options:
+  - |-
+    re-sort families and children by updatedAt after nesting: fights dsh's pinned block and manual order
+  - "follow dsh's section order: one rule, pins and manual order keep working"
+  lean: "follow dsh's section order"
+- n: 12
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T16:08:22Z"
+  attempt: 1
+  claim: |-
+    children are flat rows to dsh's Show more cutoff and to manual drag: the cutoff can show a parent with some children behind Show more, and a dragged child is re-nested on render, so its drop marker is not where it lands (review findings 15, 16)
+  evidence: ".forks/dsh-client-ui-workspace/src/client/rows/WorkspaceBrowser.tsx"
+  action: decided
+  proposal: |-
+    ASSUMED: nested children count as rows for dsh's Show more cutoff, and drag reorder stays dsh's flat-row drag; a dropped child is drawn back under its parent
+  options:
+  - |-
+    make the cutoff and drag family-aware: touches dsh's watermark and drag order code
+  - leave both flat
+  lean: leave both flat
+- n: 13
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:08:22Z"
+  attempt: 1
+  claim: |-
+    'holding the open session' counts children only: a folded family whose parent is open stays folded, and folding a family forced open by an open child stores the fold with no visible change until another session opens (review finding 17)
+  evidence: ".forks/dsh-client-ui-workspace/src/client/tree.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: a family is forced open only while one of its children is the open session; the parent being open does not unfold it
+  options:
+  - |-
+    also force open when the parent is open: folding the open session's family would be impossible
+  - children only
+  lean: children only
+- n: 14
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:08:22Z"
+  attempt: 1
+  claim: |-
+    the toggle inherits line 2's colour (selected-meta on the selected row), the rail is drawn per child row with 2px gaps and gives way to dsh's drop-after marker, the toggle's aria-label reads 'Show/Hide N nested sessions' and its words are English only like the plugin's status line; blank rows never nest; archived rows shown by the 'show' filter nest under a listed parent; archived children stay out of the rollup (review findings 9, 11, 19, 21, 22)
+  evidence: ".forks/dsh-client-ui-workspace/src/client/rows/FamilyToggle.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: the toggle takes line 2's colour; the rail is one 1px segment per child row (top and bottom 2px); toggle text and label are English only; archived children never feed the rollup dot
+  options:
+  - "localize through dsh's t(): needs new keys in the copy's locale files"
+  - English only, as the status line
+  lean: English only, as the status line
+- n: 15
+  at: "2026-12-20T16:08:22Z"
+  note: |-
+    Live check 2026-12-20 on :3181, test-3: forked Greeting through the row menu twice (the second a fork of the fork): both nest under Greeting, the fork of a fork under the top ancestor; '2 sessions' folds and unfolds; folded with an unread child it shows a blue (rgb 120,169,238) dot; the fold survives reload; opening a child keeps its family open; rail x 18 = parent x 8 + 10; rail rgb(51,51,51) dark, rgb(224,224,224) light; rows 52px. The first fork predated the fork map and was linked by hand. Review finding 12 (tree-level unit tests) is not done: tree.ts imports dsh runtime modules a node test cannot load without the browser bundle; families.ts carries the logic and its tests.
+- n: 16
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T16:09:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the toggle should change only its text colour on hover, no background (also review finding 10)
+  evidence: ".forks/dsh-client-ui-workspace/src/client/rows/FamilyToggle.module.css"
+  action: departed
+  proposal: |-
+    ASSUMED: Child rows are indented 16px with a 1px rail 10px from the row's left edge, #333333 dark and #e0e0e0 light; the parent's toggle is 12px/16px text in line 2's colour with an 11px chevron; hover and keyboard focus turn it --dsw-alias-label-primary with no fill, focus adds a 1px outline.
+- n: 17
+  at: "2026-12-20T16:14:07Z"
+  review: |-
+    22 findings: 4 fixed (4 archived walk, 8 subagent rollup, 10 toggle hover, 14 README), 13 logged (p2#11-15), 5 already logged (p2#4-7)

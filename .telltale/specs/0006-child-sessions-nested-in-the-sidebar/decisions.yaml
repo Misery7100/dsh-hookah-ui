@@ -1,0 +1,183 @@
+# telltale: the graded decision rows of spec 0006. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 6
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A session nests only when its parentId chain reaches a session that is a visible row in the same workspace group; otherwise it stays a top-level row. Sessions with origin 'subagent' never show in the sidebar.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    One level only: a session whose parent is itself nested goes under the top listed ancestor.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Fold control: a text toggle 'N sessions' plus a chevron at the right of the parent's line 2; no extra row.
+  history:
+  - at: "2026-12-20T15:51:19Z"
+    field: text
+    was: Fold control for a family.
+    why: "Owner 2026-12-20: 0006 P1 approved, A A B"
+  - at: "2026-12-20T15:51:19Z"
+    field: grade
+    was: OPEN
+    why: Owner picked A on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:19Z"
+    field: options
+    was:
+    - |-
+      A: text toggle 'N sessions ⌄' at the right of the parent's line 2 (proposal)
+    - "B: a 24px 'Hide N sessions' row under the children; parent row unchanged"
+    why: Owner picked A on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:19Z"
+    field: lean
+    was: A
+    why: Owner picked A on the canvas, 2026-12-20
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Child rows are full rows, same anatomy as any session row: title line and state line, 52px.
+  history:
+  - at: "2026-12-20T15:51:19Z"
+    field: text
+    was: Child row anatomy.
+    why: "Owner 2026-12-20: 0006 P1 approved, A A B"
+  - at: "2026-12-20T15:51:19Z"
+    field: grade
+    was: OPEN
+    why: Owner picked A on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:19Z"
+    field: options
+    was:
+    - "A: full rows, title and state line, 52px, same as any row"
+    - "B: one-line rows, title and dot, 32px; state text as a tooltip"
+    why: Owner picked A on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:19Z"
+    field: lean
+    was: A
+    why: Owner picked A on the canvas, 2026-12-20
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Side conversations (origin 'side') stay hidden from the sidebar, as in stock dsh; they open from the right panel.
+  history:
+  - at: "2026-12-20T15:51:19Z"
+    field: text
+    was: "Side conversations (origin 'side') in the sidebar."
+    why: "Owner 2026-12-20: 0006 P1 approved, A A B"
+  - at: "2026-12-20T15:51:20Z"
+    field: grade
+    was: OPEN
+    why: Owner picked B on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:20Z"
+    field: options
+    was:
+    - "A: nest under their source, line 2 led by 'Side conversation ·'"
+    - "B: stay hidden as dsh does; they open from the right panel"
+    why: Owner picked B on the canvas, 2026-12-20
+  - at: "2026-12-20T15:51:20Z"
+    field: lean
+    was: B
+    why: Owner picked B on the canvas, 2026-12-20
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A folded family's toggle shows one 6px solid round dot (corner-shape: round) for the most urgent child state, in this order: waiting var(--cui-amber), failed var(--cui-red), unread var(--cui-blue), running label-secondary with the pulse; no dot when every child is idle.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A family sorts by the newest updatedAt of the parent and its children; children sort newest first; a pinned parent pins the whole family; an archived parent's children render as top-level rows.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Fold state is stored in localStorage under 'dsh-claude-ui:folded' as a JSON array of parent session ids; families start open; a family holding the open session renders open whatever the stored state.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Built as a 4th package copy, dsh-client-ui-workspace, patched like the other three: listed in index.js COPIES (startup warning), build.mjs, and cordis.patch.yml.
+  paths:
+  - index.js
+  - cordis.patch.yml
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Child rows are indented 16px with a 1px rail 10px from the row's left edge, #333333 dark and #e0e0e0 light; the parent's toggle is 12px/16px text in line 2's colour with an 11px chevron; hover and keyboard focus turn it --dsw-alias-label-primary with no fill, focus adds a 1px outline.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-20T16:14:15Z"
+    field: text
+    was: |-
+      Child rows are indented 16px with a 1px rail 10px from the row's left edge, #333333 dark and #e0e0e0 light; the parent's toggle is 12px/16px secondary text with an 11px chevron, filling with the hover colour on hover.
+    why: "Owner 2026-12-20 fix round: toggle hover changes only the text colour"
+    from: p2#16
+- id: 11
+  grade: ASSUMED
+  text: |-
+    a family sits at the position of its first member in dsh's own order, which is the newest activity of any member in 'updated' order and the owner's drag order in 'manual' order; children keep dsh's order
+  from: p2#4
+- id: 12
+  grade: ASSUMED
+  text: |-
+    the flat view (no workspace grouping) keeps stock flat rows; only grouped workspaces nest children
+  from: p2#5
+- id: 13
+  grade: ASSUMED
+  text: |-
+    sessions whose top listed ancestor is itself nested (a parent cycle) stay top-level rows
+  from: p2#6
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Forks never nest: a session's parent is only the parentId dsh records (subagent, side and rewind children, and sessions dsh or a plugin created with a parentSession); the plugin records no fork sources of its own.
+  from: p2#7
+  history:
+  - at: "2026-12-20T16:34:14Z"
+    field: text
+    was: |-
+      a session's parent is its parentId from dsh, else the source recorded in this browser's localStorage key 'dsh-claude-ui:parents' (a JSON object, child id to source id) when the fork was made through dsh's fork action (navigation.forkSession in the workspace copy); forks made in another browser or by an agent do not nest
+    why: "Owner 2026-12-20: forked sessions should not nest"
+    from: p0#1
+- id: 15
+  grade: ASSUMED
+  text: |-
+    families are built from dsh's section order (blank row, pinned rows, other rows, each in dsh's own order): a family sits where its first member sits and its children keep that order; a pinned member therefore places its family in the pinned block
+  from: p2#11
+- id: 16
+  grade: ASSUMED
+  text: |-
+    nested children count as rows for dsh's Show more cutoff, and drag reorder stays dsh's flat-row drag; a dropped child is drawn back under its parent
+  from: p2#12
+- id: 17
+  grade: ASSUMED
+  text: |-
+    a family is forced open only while one of its children is the open session; the parent being open does not unfold it
+  from: p2#13
+- id: 18
+  grade: ASSUMED
+  text: |-
+    the toggle takes line 2's colour; the rail is one 1px segment per child row (top and bottom 2px); toggle text and label are English only; archived children never feed the rollup dot
+  from: p2#14
+declined:
+- from: p2#8
+  at: "2026-12-20T16:14:19Z"
+  why: "Drift fixed in P2: the code now follows the row as written"
+- from: p2#9
+  at: "2026-12-20T16:14:19Z"
+  why: "Drift fixed in P2: the code now follows the row as written"
+- from: p2#10
+  at: "2026-12-20T16:14:19Z"
+  why: "Drift fixed in P2: the code now follows the row as written"

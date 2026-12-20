@@ -52,8 +52,9 @@ package (MIT): `cordis.patch.yml` disables the stock row and loads
 `./forks/<package>` instead. The copy keeps the package name, so other plugins
 still find it. Turning the plugin off brings the stock package back. Copies:
 `dsh-client-ui-conversation` (header, composer, home screen),
-`dsh-client-ui-session-panel` (session panel) and `dsh-client-ui-user-questions`
-(question card).
+`dsh-client-ui-session-panel` (session panel), `dsh-client-ui-user-questions`
+(question card) and `dsh-client-ui-workspace` (sidebar sessions, with child
+sessions nested one level under the session dsh records as their parent).
 
 - `npm run build` copies the package from the installed dsh into `.forks/<package>`
   (a git work tree whose one commit is dsh's code), applies
@@ -67,7 +68,7 @@ A copy runs only while dsh is the version it was built from; otherwise that
 package shows stock dsh. At startup the plugin says so in dsh's output:
 
 ```text
-dsh-claude-ui: the package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel and question card show stock dsh. Run npm run build in /path/to/dsh-claude-ui, then restart dsh.
+dsh-claude-ui: the package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in /path/to/dsh-claude-ui, then restart dsh.
 ```
 
 1. Run `npm run build` in this folder. Each old work tree moves to
