@@ -2,7 +2,7 @@
 // the package copies (forks/<pkg>) were built for the dsh that is running,
 // since cordis.patch.yml quietly keeps stock dsh when they were not
 // (spec 0004 row 6).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,15 +19,23 @@ const LOOK = 'so the composer, session panel, question card and sidebar show sto
  * @returns {string | null} the warning text.
  */
 export function updateWarning(forks, installed = pkg => copies.installed(pkg)) {
+  // A checkout has build.mjs beside forks/; an npm install does not (spec 0007 row 5).
+  const checkout = existsSync(new URL('../build.mjs', forks))
   const fix = `Run npm run build in ${dirname(fileURLToPath(forks))}, then restart dsh.`
   for (const pkg of COPIES) {
     let upstream
     try { upstream = JSON.parse(readFileSync(new URL(`${pkg}/upstream.json`, forks), 'utf8')) } catch {
-      return `dsh-hookah-ui: the package copies are not built, ${LOOK}. ${fix}`
+      return checkout
+        ? `dsh-hookah-ui: the package copies are not built, ${LOOK}. ${fix}`
+        : `dsh-hookah-ui: this install has no package copies, ${LOOK}. Install dsh-hookah-ui from npm, which ships them built.`
     }
-    const running = installed(pkg) ?? 'another version'
+    const found = installed(pkg)
+    const running = found ?? 'another version'
     if (running !== upstream.version) {
-      return `dsh-hookah-ui: the package copies were built for dsh ${upstream.version}, but dsh ${running} is running, ${LOOK}. ${fix}`
+      const dsh = found ? `dsh ${found}` : null
+      return checkout
+        ? `dsh-hookah-ui: the package copies were built for dsh ${upstream.version}, but dsh ${running} is running, ${LOOK}. ${fix}`
+        : `dsh-hookah-ui: this release's package copies were built for dsh ${upstream.version}, but ${dsh ?? 'another dsh version'} is running, ${LOOK}. Update dsh-hookah-ui to a release built for ${dsh ?? 'your dsh'}.`
     }
   }
   return null

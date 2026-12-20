@@ -563,3 +563,13 @@ entries:
     Spec 0007 P1: package.json files adds lib/copies.cjs and forks/; cordis.patch.yml keeps the same Loader row and copy-swap rows, only the guards now read versions through lib/copies.cjs; no dsh file or function is changed
   evidence: "`npm test` pass 19 fail 0"
   action: decided
+- n: 44
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T17:19:01Z"
+  attempt: 1
+  claim: |-
+    Spec 0007 P2: package.json gains keywords, homepage, bugs, repository and a prepublishOnly script; name, dsh.bundle.patch, dsh.client and engines.dsh unchanged
+  evidence: "`npm test` pass 22 fail 0"
+  action: decided

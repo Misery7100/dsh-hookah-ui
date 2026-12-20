@@ -86,21 +86,42 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Startup warning for an installed package (no build.mjs beside index.js), replacing spec 0004 row 6's text only there: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.' A checkout keeps row 6's messages.
+    An installed package (no build.mjs beside index.js) warns, when versions differ: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.'; when the running version cannot be read, 'dsh <installed>' reads 'another dsh version' and the last clause 'a release built for your dsh'; when forks/ is missing: 'dsh-hookah-ui: this install has no package copies, so the composer, session panel, question card and sidebar show stock dsh. Install dsh-hookah-ui from npm, which ships them built.' A checkout keeps spec 0004 row 6's messages.
   paths:
   - index.js
+  history:
+  - at: "2026-12-20T17:24:24Z"
+    field: text
+    was: |-
+      Startup warning for an installed package (no build.mjs beside index.js), replacing spec 0004 row 6's text only there: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.' A checkout keeps row 6's messages.
+    why: P2 review
+    from: p2#6
 - id: 6
   grade: ASSUMED
   text: |-
-    THIRD_PARTY_NOTICES.md gains a dsh section: forks/ and patches/ hold code modified from @deepseek-ai/dsh packages 0.3.0-rc.2, followed by DeepSeek's MIT licence text as in dsh's LICENSE (Copyright (c) 2026 DeepSeek).
+    THIRD_PARTY_NOTICES.md has a dsh section (forks/ and patches/ hold code modified from @deepseek-ai/dsh packages 0.3.0-rc.2, with DeepSeek's MIT text) and a section for what dsh's builds of those packages inline, kept in the copies: Lexical 0.49.0 with @lexical/* (conversation copy), clsx 2.1.1 (conversation, user-questions, workspace) and fuzzysort 4.0.2 (workspace), each with its own licence text.
   paths:
   - THIRD_PARTY_NOTICES.md
+  history:
+  - at: "2026-12-20T17:24:24Z"
+    field: text
+    was: |-
+      THIRD_PARTY_NOTICES.md gains a dsh section: forks/ and patches/ hold code modified from @deepseek-ai/dsh packages 0.3.0-rc.2, followed by DeepSeek's MIT licence text as in dsh's LICENSE (Copyright (c) 2026 DeepSeek).
+    why: P2 review
+    from: p2#5
 - id: 7
   grade: ASSUMED
   text: |-
-    README.md is rewritten for users, at most about 80 lines: what the theme is, described on its own terms with no other vendor's product name (spec 0001 row 6); install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; a short development section (npm run build, patches, npm test).
+    README.md is rewritten for users, at most about 80 lines: what the theme is (neutral dark and light), described on its own terms with no other vendor's product name (spec 0001 row 6), opening with 'Unofficial; not made by or affiliated with DeepSeek.'; install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; the dsh-dream-skin conflict (spec 0001 row 7); a short development section (npm run build, patches, npm test); a Licence section pointing to THIRD_PARTY_NOTICES.md.
   paths:
   - README.md
+  history:
+  - at: "2026-12-20T17:24:24Z"
+    field: text
+    was: |-
+      README.md is rewritten for users, at most about 80 lines: what the theme is, described on its own terms with no other vendor's product name (spec 0001 row 6); install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; a short development section (npm run build, patches, npm test).
+    why: P2 review
+    from: p2#7
 - id: 8
   grade: ASSUMED
   text: |-
@@ -111,3 +132,6 @@ declined:
 - from: p1#3
   at: "2026-12-20T17:16:11Z"
   why: "Folded into row 1's amendment from p1#6"
+- from: p2#2
+  at: "2026-12-20T17:24:25Z"
+  why: "Superseded by row 5's amendment from p2#6 (install-from-npm wording)"

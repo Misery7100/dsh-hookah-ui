@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { updateWarning } from '../index.js'
 
-const forks = built => {
+const forks = (built, { checkout = true } = {}) => {
   const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
+  if (checkout) writeFileSync(join(root, 'build.mjs'), '')
   for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace']) {
     mkdirSync(join(root, 'forks', pkg), { recursive: true })
     writeFileSync(join(root, 'forks', pkg, 'upstream.json'), JSON.stringify({ version: built }))
@@ -27,5 +28,21 @@ test('dsh updated: names both versions and the fix', () => {
 
 test('copies never built: says so', () => {
   const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
+  writeFileSync(join(root, 'build.mjs'), '')
   assert.match(updateWarning(pathToFileURL(join(root, 'forks/'))), /package copies are not built/)
+})
+
+test('installed from npm, dsh updated: asks for a matching release', () => {
+  const text = updateWarning(forks('0.3.0-rc.2', { checkout: false }), () => '0.3.0-rc.3')
+  assert.equal(text, "dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.")
+})
+
+test('installed without copies (from git): points to npm', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
+  assert.match(updateWarning(pathToFileURL(join(root, 'forks/'))), /this install has no package copies, .+ Install dsh-hookah-ui from npm, which ships them built\.$/)
+})
+
+test('installed from npm, dsh version unreadable: no made-up version', () => {
+  const text = updateWarning(forks('0.3.0-rc.2', { checkout: false }), () => null)
+  assert.match(text, /but another dsh version is running, .+ Update dsh-hookah-ui to a release built for your dsh\.$/)
 })

@@ -1,6 +1,6 @@
 # Spec 0007 — Ready for npm and a public repository
 
-- **Status:** 🚧 In progress — owner approved 2026-12-20; P1 (portable copies) started
+- **Status:** ✅ Built — P1 (portable copies) and P2 (tarball, warning, notices, README) done 2026-12-20; publishing and visibility are the owner's (spec 0008 automates releases)
 - **Scope:** Makes dsh-hookah-ui installable from npm on a machine that never
   built it, and fit to publish as a public repository: the package copies stop
   depending on paths of the build machine, the tarball carries them, the

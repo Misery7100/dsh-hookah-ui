@@ -1,0 +1,86 @@
+# telltale: the log of phase 2 of spec 0007: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 7
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T17:17:51Z"
+  plan: |-
+    P2 per rows 4-8. package.json (row 4: scripts.prepublishOnly 'npm run build && npm test'; row 8: repository, homepage, bugs, keywords; description unchanged). index.js (row 5): updateWarning tells a checkout from an installed package by a build.mjs beside the forks folder; a checkout keeps spec 0004 row 6's two messages, an installed package gets row 5's text when versions differ. test/update-warning.test.mjs gains the installed case. THIRD_PARTY_NOTICES.md (row 6): a dsh section with DeepSeek's MIT text, naming forks/ and patches/. README.md (row 7): rewritten for users, about 80 lines, no other vendor's product name (spec 0001 row 6 LOCKED): what it is, install from npm, compatibility, the update warning, turning it off, the dsh-dream-skin conflict, a short development section. Not settled by the spec: an installed package whose forks/ is missing (row 5 covers only differing versions); I lean to 'this release has no package copies ... Reinstall dsh-hookah-ui.' and log it unlisted.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T17:18:08Z"
+  attempt: 1
+  claim: |-
+    Row 5 words the installed package's warning for differing versions only; an installed package with no forks/ (a broken install) would otherwise be told to run npm run build in node_modules
+  evidence: index.js:22-25
+  action: decided
+  proposal: |-
+    ASSUMED: An installed package (no build.mjs beside index.js) whose forks/<pkg>/upstream.json is missing warns: 'dsh-hookah-ui: this release has no package copies, so the composer, session panel, question card and sidebar show stock dsh. Reinstall dsh-hookah-ui.'
+  options:
+  - |-
+    reuse the checkout's 'not built ... Run npm run build' text: wrong advice for npm users
+  - a reinstall message
+  lean: a reinstall message
+- n: 3
+  at: "2026-12-20T17:19:01Z"
+  note: |-
+    README names DeepSeek once, in the disclaimer 'Unofficial; not made by or affiliated with DeepSeek', and dsh-dream-skin as the conflicting theme; no other vendor's product name. README is 71 lines.
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T17:19:01Z"
+  attempt: 1
+  claim: |-
+    prepublishOnly runs build and the 22 tests; npm publish --dry-run ran them, then listed 60 files with no .forks/, patches/, src/, test/ or .telltale/ path
+  evidence: |-
+    `npm publish --dry-run` npm notice run dsh-hookah-ui@0.1.0 prepublishOnly; pass 22 fail 0; total files: 60
+  action: decided
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T17:24:16Z"
+  attempt: 1
+  claim: |-
+    dsh's builds of the copied packages inline Lexical 0.49.0 (Meta, MIT; conversation), clsx 2.1.1 (MIT; conversation, user-questions, workspace) and fuzzysort 4.0.2 (MIT; workspace), found in each package's lib/client.js.map; the dsh section alone left them uncredited
+  evidence: THIRD_PARTY_NOTICES.md:35-108
+  action: departed
+  proposal: |-
+    ASSUMED: THIRD_PARTY_NOTICES.md has a dsh section (forks/ and patches/ hold code modified from @deepseek-ai/dsh packages 0.3.0-rc.2, with DeepSeek's MIT text) and a section for what dsh's builds of those packages inline, kept in the copies: Lexical 0.49.0 with @lexical/* (conversation copy), clsx 2.1.1 (conversation, user-questions, workspace) and fuzzysort 4.0.2 (workspace), each with its own licence text.
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:24:16Z"
+  attempt: 1
+  claim: |-
+    Review: row 5's text would read 'dsh another version' when the running version cannot be read, and the p2#2 reinstall advice is wrong for an install from GitHub, where forks/ is never built
+  evidence: index.js:24-40
+  action: departed
+  proposal: |-
+    ASSUMED: An installed package (no build.mjs beside index.js) warns, when versions differ: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.'; when the running version cannot be read, 'dsh <installed>' reads 'another dsh version' and the last clause 'a release built for your dsh'; when forks/ is missing: 'dsh-hookah-ui: this install has no package copies, so the composer, session panel, question card and sidebar show stock dsh. Install dsh-hookah-ui from npm, which ships them built.' A checkout keeps spec 0004 row 6's messages.
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:24:16Z"
+  attempt: 1
+  claim: |-
+    The README also carries a disclaimer naming DeepSeek and a Licence section, which row 7 does not list
+  evidence: README.md:3-4
+  action: departed
+  proposal: |-
+    ASSUMED: README.md is rewritten for users, at most about 80 lines: what the theme is (neutral dark and light), described on its own terms with no other vendor's product name (spec 0001 row 6), opening with 'Unofficial; not made by or affiliated with DeepSeek.'; install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; the dsh-dream-skin conflict (spec 0001 row 7); a short development section (npm run build, patches, npm test); a Licence section pointing to THIRD_PARTY_NOTICES.md.
+- n: 8
+  at: "2026-12-20T17:24:16Z"
+  note: |-
+    Review finding 6, for the owner: .agents/skills/gitmoji-conventional and keep-a-changelog are tracked with skills-lock.json naming github morzecrew/agent-skills as their source, with no licence file beside them. If morzecrew is the owner's organisation this is moot; otherwise they need a licence or removal before the repository goes public.
+- n: 9
+  at: "2026-12-20T17:24:17Z"
+  review: |-
+    6 findings: 3 fixed (1 bundled Lexical/clsx/fuzzysort notices, 2 README says neutral, 4 unreadable version wording), 4 logged (p2#6 row 6, p2#7 row 5 incl. finding 3, p2#8 row 7 finding 5, p2#9 note finding 6 for the owner)
