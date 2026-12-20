@@ -16,7 +16,11 @@ paragraph per line), and your own messages render as Markdown with dsh's
 renderer, references kept as chips.
 Below 768 px dsh keeps its own layout.
 
-Design and decisions: spec 0001 under `.telltale/specs/` (`telltale show 1`).
+Design and decisions: spec 0001 (the look) and spec 0002 (owner feedback round 2:
+no Search row for now, dsh's own DeepSeek Harness brand, 32 px nav rows, a view
+dropdown in the header, and a session panel that docks down to a 480 px transcript
+and resizes from 260 to 420 px by its left edge) under `.telltale/specs/`
+(`telltale show 1`, `telltale show 2`).
 
 ## Install
 

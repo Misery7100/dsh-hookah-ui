@@ -129,28 +129,46 @@ html[data-claude-ui] body[data-ds-dark-theme] {
 /* Below 768 px dsh shows its mobile drawer, kept stock (§7). */
 @media (min-width: 768px) {
 
-/* Brand: "dsh" title (p2#2). */
-html[data-claude-ui] [data-claude-ui-brand] {
-  color: var(--dsw-alias-label-primary);
-  letter-spacing: 0;
-}
-
-/* New session + Search: plain nav rows stacked in the stock row (p2#3). */
+/* New session: a plain nav row like Plugins, Automation tasks and More
+   (spec 0002 row 5: no Search row). */
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) div:has(> [data-slot="sidebar.session.action"]) {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
   margin-bottom: 2px;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button:not([data-claude-ui-search]),
-html[data-claude-ui] [data-claude-ui-search] {
+/* Spec 0002 row 7: the sidebar's top row is the header's 48 px row, brand
+   and collapse button centred on it. */
+/* Web layout only: dsh desktop's macOS top strip (two drag rows) and Windows
+   titlebar keep their own top rows. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])):not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  margin-top: -6px;
+  /* Owner, 2026-12-20: breathing room between the brand and the nav rows. */
+  margin-bottom: 12px;
+  padding-block: 0;
+  align-items: center;
+}
+/* Collapsed rail: the same 48 px top row, its toggle level with the header. */
+html[data-claude-ui] [data-slot="sidebar"]:has([data-collapsed="true"]):not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  margin-top: -18px;
+  align-items: center;
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
   height: auto;
-  min-height: 34px;
-  padding: 7px 8px;
+  min-height: 32px;
+  /* Same box as the nav rows below (they sit 4 px further out). */
+  margin-inline: -4px;
+  padding: 6px 12px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -160,7 +178,11 @@ html[data-claude-ui] [data-claude-ui-search] {
   line-height: 20px;
   cursor: pointer;
 }
-html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button:not([data-claude-ui-search]) span {
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button svg {
+  width: 16px;
+  height: 16px;
+}
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button span {
   justify-content: flex-start;
   gap: 10px;
   width: auto;
@@ -169,11 +191,14 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > *:hover {
   background: var(--cui-hover);
 }
-html[data-claude-ui] [data-slot="sidebar"]:has([data-collapsed="true"]) [data-claude-ui-search] {
-  display: none;
-}
 
 /* Plugins, Automation tasks, More: same 2 px rhythm as the rows above. */
+/* The scrollport clips its content, so the nav must start inside it: move
+   the scrollport up instead of pulling the nav above its top edge, or the
+   first row's hover box loses its top 4 px. */
+html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] {
+  margin-top: -4px;
+}
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] > nav {
   margin-top: -8px;
 }
@@ -181,8 +206,10 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) na
   border-radius: 8px;
 }
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > * > button:first-child {
-  min-height: 34px;
-  padding-block: 7px;
+  /* The button fills its 32 px row, so the label centres in the hover box
+     (spec 0002 p1#14, owner: rows as short as Claude's). */
+  min-height: 32px;
+  padding-block: 5px;
   gap: 10px;
   border-radius: 8px;
 }
@@ -400,9 +427,14 @@ html[data-claude-ui] [data-conversation-content] {
 @media (min-width: 768px) {
 
 /* 760 px column by default, never wider than dsh's column - 176 px limit; a
-   width the user drags is written inline as --dsh-chat-user-width and wins (p3#3). */
+   width the user drags is written inline as --dsh-chat-user-width and wins (p3#3).
+   While the session panel docks (it sets --dsh-chat-end-reserve here), the
+   column narrows to what the reserve leaves, never below 480 px (spec 0002 row 11). */
 html[data-claude-ui] [data-conversation-content][data-conversation-variant="main"] {
-  --dsh-chat-content-width-resolved: var(--dsh-chat-user-width, min(760px, max(320px, calc(var(--dsh-conversation-column-width) - 176px))));
+  --dsh-chat-content-width-resolved: min(
+    var(--dsh-chat-user-width, min(760px, max(320px, calc(var(--dsh-conversation-column-width) - 176px)))),
+    max(480px, calc(var(--dsh-conversation-viewport-width) - var(--dsh-chat-end-reserve, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px))
+  );
 }
 
 /* Header: built as one row in the package copy (forks/dsh-client-ui-conversation,

@@ -63,10 +63,8 @@ test('bundle registers, scopes, and cleans up', () => {
   copyRegular.isConnected = false
   watchers.find(w => w.target === sprite).fn()
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
-  assert.deepEqual(cells.map(c => c.join(' ')), [
-    'sidebar.brand.mark function', 'sidebar.brand.name function',
-    'sidebar.session.action function', 'sidebar.session.row.trailing function',
-  ])
+  // Spec 0002 rows 5 and 7: no Search row and dsh's own brand, so only the status line.
+  assert.deepEqual(cells.map(c => c.join(' ')), ['sidebar.session.row.trailing function'])
   assert.equal(document.documentElement.dataset.claudeUi, '')
   assert.equal(head.children.length, 1)
   assert.equal(head.children[0].dataset.plugin, 'claude-ui')

@@ -106,7 +106,7 @@
  "archive-check-outline": "package-check",
  "sliders-two-outline": "sliders-horizontal",
  "microphone-outline": "mic",
- "apps-add-outline": "grid-2x2-plus",
+ "apps-add-outline": "ellipsis",
  "apps-add-compact-outline": "grid-2x2-plus",
  "wifi-outline": "wifi",
  "wifi-off-outline": "wifi-off",

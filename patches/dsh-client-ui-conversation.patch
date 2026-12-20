@@ -504,10 +504,10 @@ index 9ba7c15..5babf4f 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..11bddaa 100644
+index 59b93ac..cae5e5e 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,82 @@
+@@ -284,6 +284,106 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
@@ -522,6 +522,30 @@ index 59b93ac..11bddaa 100644
 +    padding: 0 12px;
 +    /* P8: Claude's hairline under the header. */
 +    border-bottom: 1px solid var(--cui-menu-line, var(--dsw-alias-border-l1));
++  }
++
++  /* Spec 0002 row 10: the view dropdown, a quiet 28px button. */
++  .viewsDropdown {
++    height: 28px;
++    gap: 6px;
++    padding: 0 8px 0 10px;
++    border-radius: 8px;
++    color: var(--dsw-alias-label-primary);
++    font-size: 13px;
++    line-height: 18px;
++  }
++
++  .viewsDropdown > svg {
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .viewsDropdown[aria-expanded='true'] {
++    background: var(--cui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++
++  /* Spec 0002 row 8: dsh pulls the corner 16 px into the end padding. */
++  .header:not(.headerBlank) .headerCorner {
++    margin-right: 0;
 +  }
 +
 +  .titleRow:has(> .tabs) .titleCluster {
@@ -590,7 +614,7 @@ index 59b93ac..11bddaa 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +867,36 @@
+@@ -791,3 +891,36 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -628,10 +652,48 @@ index 59b93ac..11bddaa 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..2d5fcc8 100644
+index d294135..db37eb7 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
-@@ -110,7 +110,11 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
+@@ -2,7 +2,7 @@
+ 
+ import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react'
+ import clsx from 'clsx'
+-import { Button, IconEllipsisOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { Button, IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import type {
+@@ -44,6 +44,28 @@ function ViewsMoreMenu({ label, current, entries, onOpen, onPinnedChange, render
+   )
+ }
+ 
++/**
++ * dsh-claude-ui (spec 0002 row 10): on wide screens one button names the active
++ * View; its menu is the views actions slot given every View, so each View is a
++ * row with a check on the active one, followed by the plugin rows.
++ */
++function ViewsDropdown({ label, entries, onOpen, onPinnedChange, renderSlot }: Omit<ViewsMoreMenuProps, 'current'>) {
++  const [open, setOpen] = useState(false)
++  const onDismiss = useCallback((): void => { setOpen(false) }, [])
++  const toggleMenu = useCallback((): void => { setOpen(value => !value) }, [])
++  return (
++    <Menu open={open} onClose={onDismiss} portal autoFocus className={css.viewsMoreAnchor} listClassName={css.viewsMoreMenu}
++      anchor={(
++        <Button size="sm" className={css.viewsDropdown} aria-haspopup="menu" aria-expanded={open} onClick={toggleMenu}>
++          <ViewTabLabel label={label} />
++          <IconChevronDownOutlineRegular size={12} />
++        </Button>
++      )}>
++      {renderSlot('conversation.session.header.views.actions', { entries, onOpen, onPinnedChange, onDismiss })}
++    </Menu>
++  )
++}
++
+ /** Approximate 13px text advance: full-width glyphs take one em, other glyphs about half. */
+ const WIDE_GLYPH = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u
+ const WIDE_GLYPH_WIDTH = 13
+@@ -110,7 +132,11 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
  export function ConversationSessionHeader({
    sessionId, hideChrome, useSessions, useConversationViews, useStore,
    renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
@@ -644,7 +706,7 @@ index d294135..2d5fcc8 100644
    const { getTriggerProps } = useContextMenu()
    const tabs = useConversationViews(value => value)
    const selectedId = useStore(s => s.view)
-@@ -140,7 +144,7 @@ export function ConversationSessionHeader({
+@@ -140,7 +166,7 @@ export function ConversationSessionHeader({
      })
      observer.observe(row, { box: 'border-box' })
      return () => { observer.disconnect() }
@@ -653,7 +715,7 @@ index d294135..2d5fcc8 100644
    const { visibleTabs, moreTabs } = useMemo(() => {
      const preferred = [
        ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
-@@ -151,6 +155,43 @@ export function ConversationSessionHeader({
+@@ -151,6 +177,56 @@ export function ConversationSessionHeader({
      return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
    }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
    const currentInMore = moreTabs.some(tab => tab.id === active?.id)
@@ -661,7 +723,20 @@ index d294135..2d5fcc8 100644
 +    target: { kind: 'sessionHeader', value: { sessionId } },
 +    label: t('header.more'), size: 'sm',
 +  })
-+  const tabStrip = showTabs && (
++  const tabStrip = showTabs && (wide && hasEntryActions ? (
++    <div ref={tabRow} className={css.tabs} data-conversation-tabs="">
++      <ViewsDropdown
++        label={active?.label ?? ''}
++        entries={tabs.map(viewTab => ({
++          id: viewTab.id, label: viewTab.label,
++          pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
++        }))}
++        onOpen={selectView}
++        onPinnedChange={setPinned}
++        renderSlot={renderSlot}
++      />
++    </div>
++  ) : (
 +    // data-conversation-tabs: marks the tab strip, which the window-chrome
 +    // geometry and the browser coverage lane anchor on.
 +    <div ref={tabRow} className={css.tabs}>
@@ -693,11 +768,11 @@ index d294135..2d5fcc8 100644
 +        />
 +      )}
 +    </div>
-+  )
++  ))
    return (
      <>
        <div className={css.titleRow}>
-@@ -211,16 +252,15 @@ export function ConversationSessionHeader({
+@@ -211,16 +287,15 @@ export function ConversationSessionHeader({
                  })}
                  {ancestry.length === 0 && <span className={css.crumbCurrent}>{sessionId}</span>}
                </nav>
@@ -717,7 +792,7 @@ index d294135..2d5fcc8 100644
              </div>
            </>
          )}
-@@ -228,39 +268,7 @@ export function ConversationSessionHeader({
+@@ -228,39 +303,7 @@ export function ConversationSessionHeader({
            {renderSlot('conversation.session.header.corner', {})}
          </div>
        </div>
@@ -804,10 +879,10 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..30f8708 100644
+index fc64245..2f2c736 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,370 @@
+@@ -461,3 +461,372 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -863,18 +938,20 @@ index fc64245..30f8708 100644
 +    background: transparent;
 +  }
 +
++  /* Spec 0002 row 1: the hairline shows at rest and brightens on focus. */
 +  .cuiCard::before {
 +    position: absolute;
 +    z-index: -1;
 +    inset: 0 0 var(--cui-meta-height) 0;
 +    border-radius: inherit;
 +    background: var(--dsw-specific-input-major);
++    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
 +    content: '';
 +    pointer-events: none;
 +  }
 +
 +  .cuiCard:has(.scroll :focus)::before {
-+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
++    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
 +  }
 +
 +  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */
@@ -991,7 +1068,7 @@ index fc64245..30f8708 100644
 +
 +  .cuiSkin .input p[data-cui-md='fence'],
 +  .cuiSkin .input p[data-cui-md='code'] {
-+    margin: 0 -6px;
++    /* Spec 0002 row 3: no negative margin, or .scroll scrolls sideways. */
 +    padding: 0 10px;
 +    background: var(--cui-fence, rgb(127 127 127 / 14%));
 +    font-family: var(--ds-font-family-code);
@@ -1179,7 +1256,7 @@ index fc64245..30f8708 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..efd49e1 100644
+index 9ccf870..71d466f 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -1245,7 +1322,7 @@ index 9ccf870..efd49e1 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +220,37 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +220,47 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -1260,6 +1337,16 @@ index 9ccf870..efd49e1 100644
 +      const box = range.getBoundingClientRect()
 +      const line = parseFloat(getComputedStyle(input).lineHeight) || 24
 +      const oneLine = box.height < line * 1.5 && input.querySelectorAll(':scope > p').length <= 1
++      // Spec 0002 row 2: the line's width comes from its text and chips, never the
++      // paragraph's own box, which spans the input (an empty draft measures 0).
++      let right = 0
++      const walker = document.createTreeWalker(input, NodeFilter.SHOW_TEXT)
++      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
++        range.selectNodeContents(node)
++        right = Math.max(right, range.getBoundingClientRect().right)
++      }
++      for (const chip of input.querySelectorAll('[contenteditable="false"]')) right = Math.max(right, chip.getBoundingClientRect().right)
++      const width = right === 0 ? 0 : right - input.getBoundingClientRect().left - parseFloat(getComputedStyle(input).paddingLeft)
 +      setMultiline((was) => {
 +        if (!oneLine) return true
 +        if (!was) return false
@@ -1267,7 +1354,7 @@ index 9ccf870..efd49e1 100644
 +        const side = [card.querySelector(`.${css.cuiAdd}`), card.querySelector(`.${css.cuiActions}`)]
 +          .reduce((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
 +        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
-+        return box.width > input.clientWidth - pad - side - 8
++        return width > input.clientWidth - pad - side - 8
 +      })
 +    }
 +    const watch = new ResizeObserver(measure)
@@ -1283,7 +1370,7 @@ index 9ccf870..efd49e1 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -437,6 +484,101 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +494,101 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -1385,7 +1472,7 @@ index 9ccf870..efd49e1 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,8 +603,9 @@ export const InputBar = memo(function InputBar({
+@@ -461,8 +613,9 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -1396,7 +1483,7 @@ index 9ccf870..efd49e1 100644
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +632,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +642,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -1404,7 +1491,7 @@ index 9ccf870..efd49e1 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -506,105 +650,64 @@ export const InputBar = memo(function InputBar({
+@@ -506,105 +660,64 @@ export const InputBar = memo(function InputBar({
            hint={hint}
            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
          />
@@ -1598,10 +1685,10 @@ index 0000000..3a80309
 +
 +export const CuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
-index f43e80d..bb136ed 100644
+index f43e80d..4df6306 100644
 --- a/src/client/user-text/UserText.module.css
 +++ b/src/client/user-text/UserText.module.css
-@@ -10,3 +10,34 @@
+@@ -10,3 +10,13 @@
    text-overflow: ellipsis;
    white-space: nowrap;
  }
@@ -1611,33 +1698,12 @@ index f43e80d..bb136ed 100644
 +.markdown {
 +  display: block;
 +  white-space: normal;
-+}
-+
-+/* dsh's compact variant is the small grey caption text; a bubble keeps its
-+   own size and colour, with headings a step up (canvas P10: ## is 16px at the
-+   14px default; em so they follow the Settings text size). */
-+.markdown > [data-markdown-variant] {
-+  font-size: inherit;
-+  line-height: inherit;
++  /* Spec 0002 row 4: the bubble's own text colour, not the body variant's. */
 +  color: inherit;
 +}
 +
-+.markdown [data-markdown-variant] h1 {
-+  font-size: 1.29em;
-+  line-height: 1.44;
-+}
-+
-+.markdown [data-markdown-variant] h2 {
-+  font-size: 1.14em;
-+  line-height: 1.5;
-+}
-+
-+.markdown [data-markdown-variant] h3 {
-+  font-size: 1.07em;
-+  line-height: 1.47;
-+}
 diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
-index 05cc9f0..20cf7cd 100644
+index 05cc9f0..a354f6c 100644
 --- a/src/client/user-text/UserText.tsx
 +++ b/src/client/user-text/UserText.tsx
 @@ -1,7 +1,9 @@
@@ -1652,12 +1718,13 @@ index 05cc9f0..20cf7cd 100644
  import type { UserTextNodeProps } from '../contract/slots.ts'
  import type { UserTextNode } from '../contract/user-text.ts'
  import css from './UserText.module.css'
-@@ -14,10 +16,63 @@ type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'
+@@ -14,10 +16,64 @@ type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'
   * @param props - original text, confirmed facts, display policy, and framework seats.
   * @returns ordered inline nodes with raw-text fallbacks for missing registrations.
   */
-+// dsh-claude-ui (spec 0001 P10): message bubbles render their text as Markdown
-+// with dsh's own renderer on wide screens. Every business node (file, session,
++// dsh-claude-ui (spec 0001 P10, spec 0002 row 4): message bubbles render their
++// text as Markdown with dsh's own renderer and the body variant agent replies
++// use, on wide screens. Every business node (file, session,
 +// secret mask, ...) becomes a private-use placeholder in the Markdown source and
 +// its slot renders into the placeholder's spot through a portal; if any
 +// placeholder does not come out as plain text (inside a code block, say), the
@@ -1703,7 +1770,7 @@ index 05cc9f0..20cf7cd 100644
 +  }, [])
 +  if (targets === 'failed') return fallback
 +  return <div ref={host} className={css.markdown}>
-+    <MarkdownText text={source} labels={labels} variant="compact" />
++    <MarkdownText text={source} labels={labels} />
 +    {targets === undefined ? null : slots.map((slot, k) => createPortal(slot, targets[k]!, String(k)))}
 +  </div>
 +}
@@ -1717,7 +1784,7 @@ index 05cc9f0..20cf7cd 100644
    useUserTextRevision(revision => revision)
    const evaluate = useMemo(createUserTextEvaluator, [createUserTextEvaluator])
    let nodes: readonly UserTextNode[] | undefined
-@@ -42,6 +97,24 @@ export function UserText({
+@@ -42,6 +98,26 @@ export function UserText({
        })}
      </Fragment>
    })}</>, [nodes, text, interactive, renderSlot])
@@ -1726,7 +1793,9 @@ index 05cc9f0..20cf7cd 100644
 +    const slots: ReactNode[] = []
 +    const source = nodes.map((node) => {
 +      const raw = text.slice(node.start, node.end)
-+      if (node.id === 'text') return (node.data.display ?? raw).replace(/[\uE000\uE001]/gu, '')
++      // Spec 0002 row 4: text and quote nodes give their original text, so line
++      // breaks and '> ' quotes reach the renderer as Markdown.
++      if (node.id === 'text' || node.id === 'quote') return raw.replace(/[\uE000\uE001]/gu, '')
 +      const owner = { node, raw, interactive } as UserTextOwner
 +      slots.push(renderSlot('conversation.user.text.node', owner, { entryKey: node.id, fallback: <UserTextRun text={raw} /> }))
 +      return `\uE000${slots.length - 1}\uE001`

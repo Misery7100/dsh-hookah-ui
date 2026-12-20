@@ -1,0 +1,222 @@
+# telltale: the log of phase 1 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-19T22:57:22Z"
+  plan: |-
+    P1 owner-named fixes (items 1,2,4,5,6,7-padding,9), no canvas. Files: conversation copy skeleton/InputBar.module.css (row 1 hairline, row 3 fence margins), skeleton/InputBar.tsx (row 2 content-width measure), user-text/UserText.tsx + UserText.module.css (row 4 raw text/quote source, body variant); plugin src/client/index.jsx (rows 5, 7: drop Search and brand cells), src/client/icons.json (row 6), src/client/styles.css (rows 7, 8: sidebar top row 48px centred, header end padding 12px); README. Spec 0001 rows touched: 6 (brand is dsh's own: allowed), 69 (bubble source), 71 (measurement). Unsettled: none beyond row 9 (OPEN, ask owner).
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: "Composer hairline always on (12%), 22% on focus"
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:516-530
+  action: decided
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    Two-row card returns to one row: live, 'random text' then Shift+Enter went two rows, Backspace returned one row, and deleting everything left one row
+  evidence: |-
+    `cdp.mjs type random text; shiftEnter; Backspace x1, x25` {"a":{"multi":false,"ps":"p"},"b":{"multi":true,"ps":"p p"},"c":{"multi":false,"ps":"p"},"e":{"multi":false,"ps":"p"}}
+  action: decided
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    Typing a fence no longer scrolls sideways: the draft's scroll box kept scrollWidth equal to clientWidth with an open fence and a code line
+  evidence: |-
+    `cdp.mjs type ``` then Shift+Enter, const x = 1; read [data-input-scroll] scrollWidth/clientWidth` [742,742] and [742,742]
+  action: decided
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    The Greeting session's Markdown bubble renders like agent replies: h1 21px, h2 19px, h3 18px, h4 14px bold, paragraphs 16px apart, the '> ' line a blockquote on its own line between h4 and the closing paragraph
+  evidence: |-
+    `cdp.mjs Greeting last bubble, tag:fontSize/marginTop` H1:21px/0px P:14px/16px H2:19px/32px P:14px/16px H3:18px/32px P:14px/16px H4:14px/16px BLOCKQUOTE:14px/16px P:14px/0px P:14px/16px
+  action: decided
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    No Search row; New Session, Plugins, Automation tasks and More are each 264x36 at x 8, 2px apart, icons at x 20
+  evidence: |-
+    `cdp.mjs sidebar nav rects` New Session 8,48,264,36; Plugins 8,86,264,36; Automation tasks 8,124,264,36; More 8,162,264,36 (icons 20,58 / 20,96 / 20,134 / 20,172)
+  action: decided
+- n: 7
+  decision: 6
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    More shows Lucide ellipsis (apps-add-outline remapped); live screenshot r2-side4.png shows three dots
+  evidence: src/client/icons.json:109
+  action: decided
+- n: 8
+  decision: 7
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    dsh's DeepSeek Harness mark and name show; the brand centres at y 24 like the header buttons, collapse button 244,10,28,28
+  evidence: |-
+    `cdp.mjs brandIdentity and Collapse sidebar rects` brand 16,12,185,24; collapse 244,10,28,28; header Chat 1359,12,48,24
+  action: decided
+- n: 9
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    Header's last button ends 12px from the window edge: dsh's .headerCorner margin-right -16px is zeroed on the wide header
+  evidence: "`cdp.mjs Open right sidebar rect, window 1600` 1560,10,28,28"
+  action: decided
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    Owner asked mid-build (2026-12-20) for breathing room between the brand and the nav rows, after seeing the level 48px top row
+  evidence: src/client/styles.css:144-153
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens 12px of space separates the sidebar's 48px brand row from the first nav row (New Session starts at y 60 with the sidebar's 6px top inset).
+- n: 11
+  decision: 9
+  grade: OPEN
+  class: irreducible
+  at: "2026-12-19T23:03:47Z"
+  attempt: 1
+  claim: |-
+    Row 9 is OPEN with lean 'ask the owner'; no build change: the test browser shows no highlight markup in replies or messages with the plugin on or off, so P1 asks the owner which they see
+  evidence: |-
+    `cdp.mjs plugin on/off, Greeting, span count per pre` {"on":[0,0,0],"off":[0,0,0],"onAgain":[0,0,0]}
+  action: decided
+- n: 12
+  at: "2026-12-19T23:03:47Z"
+  note: |-
+    Spec 0001 rows touched: row 6 (LOCKED) held, the brand is dsh's own mark and name (allowed); row 69's compact variant and row 74's bubble heading sizes are superseded by this spec's row 4; row 71's measurement by row 2. Spec 0001's rows stay as written; this spec's rows govern where they differ.
+- n: 13
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T23:09:26Z"
+  attempt: 1
+  claim: |-
+    Owner reported a wrong hover (2026-12-20): the nav was pulled 4px above the sidebar scrollport, which clips its content, so Plugins' hover box lost its top 4px and its label sat high; inner nav buttons were also 34px in 36px rows
+  evidence: |-
+    `cdp.mjs elementFromPoint(140, y) after the fix` y97 root, y99/y101/y133 panelRow; rows 8,60 / 8,98 / 8,136 / 8,174 all 264x36; label and icon centres 0px off the row centre
+  action: departed
+  proposal: |-
+    ASSUMED: The sidebar has no Search row (the claude-ui-search cell is removed; owner agreed to drop it until later). New Session, Plugins, Automation tasks and More are each a 264x36 row at x 8, 2px apart, with their buttons filling the row so labels centre in the hover box; the scrollport moves up 4px (margin-top -4px) and the nav sits 8px into it (margin-top -8px), never above the scrollport's clipping edge.
+- n: 14
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T23:17:13Z"
+  attempt: 1
+  claim: |-
+    Owner asked mid-build (2026-12-20) for shorter nav rows, comparing Claude's (about 32px) with ours (36px); the review also found dsh's own .panelRow is min-height 32px with 5px block padding, so the 36px came from the plugin's padding, not from dsh
+  evidence: |-
+    `grep -n "min-height: 32px\|padding-block: 5px" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css` 777:  min-height: 32px; 778:  padding-block: 5px;
+  action: departed
+  proposal: |-
+    ASSUMED: The sidebar has no Search row. On wide screens New Session, Plugins, Automation tasks and More are each a 32px row at x 8, 264px wide, 2px apart, icons 16px at x 20, buttons filling the row so labels centre in the hover box; the sidebar scrollport sits 4px higher (margin-top -4px) and the nav 8px into it (margin-top -8px), never above its clipping edge. Supersedes this phase's p1#13 proposal.
+  options:
+  - "keep 36px rows: no change, but taller than Claude's"
+  lean: "32px rows, as the owner asked"
+- n: 15
+  at: "2026-12-19T23:17:22Z"
+  note: |-
+    Correction to p1#14's evidence: the grep matched line 777 only; line 778 reads 'padding: 5px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));', so stock block padding is 5px as claimed.
+- n: 16
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-19T23:22:35Z"
+  attempt: 1
+  claim: |-
+    Row 8's 12px end padding comes from dsh pulling the header corner 16px into the end padding (margin-right -16px), which lives in the conversation copy's CSS module, so the fix is in the copy, not in src/client/styles.css as the row's path says
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:301-303
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the conversation header has 12px end padding, so its last button sits 12px from the window edge: the conversation copy zeroes dsh's -16px margin-right on .header:not(.headerBlank) .headerCorner (governs patches/dsh-client-ui-conversation.patch).
+- n: 17
+  decision: 2
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:22:35Z"
+  attempt: 1
+  claim: |-
+    Select-all then Backspace also returns the card to one row: two lines typed (two rows), Ctrl+A keydown then Backspace emptied the draft and the card went back to one row, 84px tall
+  evidence: |-
+    `cdp.mjs type random text, Shift+Enter, second line; keydown Ctrl+A; keydown Backspace` {"a":true,"b":[false,"\"\\n\"","383,912,760,84"]}
+  action: decided
+- n: 18
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-19T23:22:35Z"
+  attempt: 1
+  claim: |-
+    Review found row 7 built only for the expanded sidebar: the collapsed rail kept dsh's 18px top padding, its toggle centred at y 36, not 24; now the rail's top row is 48px too. dsh desktop's macOS top strip and Windows titlebar rows are excluded from both rules
+  evidence: |-
+    `cdp.mjs brand rect expanded; Open sidebar rect collapsed; New Session rect` {"a":"16,12,185,24","b":"10,6,36,36","ns":"8,60,264,32"}
+  action: departed
+  proposal: |-
+    ASSUMED: In dsh web on wide screens, the sidebar's top row is 48px tall, expanded and collapsed, with the brand and the collapse or open button vertically centred on it, level with the conversation header's buttons, and 12px of space under it when expanded. dsh desktop's macOS top strip (a second drag row) and Windows titlebar keep dsh's own top rows.
+- n: 19
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:22:35Z"
+  attempt: 1
+  claim: |-
+    The bubble's Markdown takes the bubble's own text colour: .markdown has color: inherit again, not the body variant's label colour; measured equal
+  evidence: |-
+    `cdp.mjs getComputedStyle color of bubble markdown root and bubble` ["rgb(232, 232, 232)","rgb(232, 232, 232)"]
+  action: decided
+- n: 20
+  at: "2026-12-19T23:22:35Z"
+  note: |-
+    Review finding: spec 0001 rows 19 (brand cells 'dsh'), 20 (Search layer), 47 (focus-only composer ring) and 74 (bubble headings under the compact variant) are superseded by this spec's rows 7, 5, 1 and 4; they are amended after this phase ends. README now names spec 0002 (plan p1#1).
+- n: 21
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-19T23:24:50Z"
+  attempt: 1
+  claim: |-
+    Turning the plugin off after the P1 fixes restores stock dsh without a reload: stock header and panel classes, no scope, no Lucide symbols, no live Markdown or card; on again restores the copies (second run; the first run after a rebuild still shows the known flake)
+  evidence: |-
+    `cdp.mjs toggle10.js, run 2` {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{"header":"ConversationRoot_header","scope":true,"lucide":222,"md":true,"cuiCard":true}}
+  action: decided
+- n: 22
+  at: "2026-12-19T23:24:50Z"
+  review: |-
+    12 findings: 4 fixed (collapsed rail top row, desktop titlebar rows excluded, bubble colour inherit, README), 4 logged (p1#14 rows, p1#16 row 8 path, p1#18 rail and desktop, p1#20 spec 0001 rows; spec 0001 p0 row 6 close-out), 2 evidenced (p1#17 select-all, p1#21 plugin off/on), 2 already logged (p1#10 brand spacing, p1#11 row 9)

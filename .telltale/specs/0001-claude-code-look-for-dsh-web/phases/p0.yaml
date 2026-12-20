@@ -1,0 +1,39 @@
+# telltale: the log of spec 0001 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 1
+phase: 0
+entries:
+- n: 1
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T23:14:54Z"
+  attempt: 1
+  claim: |-
+    Spec 0002 P1 touched src/client (styles.css, index.jsx, icons.json) and both copies; the plugin's CSS stays inside its scoped style tag, and turning the plugin off still restores stock dsh without a reload (second run after the rebuild; the first-run-after-rebuild flake is known)
+  evidence: |-
+    `cdp.mjs toggle10.js, run 2` {"on":{"header":"ConversationRoot_header","scope":true,"lucide":222},"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{"header":"ConversationRoot_header","scope":true,"lucide":222}}
+  action: decided
+- n: 2
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T23:22:35Z"
+  attempt: 1
+  claim: |-
+    Spec 0002 P1 removed the plugin's brand cells; the sidebar now shows dsh's own DeepSeek Harness mark and name from dsh-client-ui-brand-official, which row 6 allows ('The sidebar brand slot shows dsh's own name'); the plugin itself renders no brand glyph, and its icons are still only Lucide, ui-primitives or drawn fresh
+  evidence: src/client/index.jsx:44-47
+  action: decided
+- n: 3
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:22:20Z"
+  attempt: 1
+  claim: |-
+    Spec 0002 P2 changed both copies (view dropdown, dock floor, resize handle) and the plugin CSS; turning the plugin off still restores stock dsh without a reload, and the copies' CSS loads and unloads with them
+  evidence: |-
+    `cdp.mjs toggle10.js, run 2 after the P2 build` {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{"header":"ConversationRoot_header","scope":true,"lucide":222}}
+  action: decided

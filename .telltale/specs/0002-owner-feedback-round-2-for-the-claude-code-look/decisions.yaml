@@ -1,0 +1,168 @@
+# telltale: the graded decision rows of spec 0002. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 2
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On wide screens the composer card always carries a 1px hairline: box-shadow 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before, raised to 22% while the draft has focus (owner item 1).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The two-row composer measures the one-line draft width from its content: the rightmost right edge of the line's text nodes and chips minus the input's content left edge (0 for an empty draft), never the paragraph elements' boxes; with that, deleting back to one fitting line or emptying the draft returns the card to one row (owner item 2; amends spec 0001 row 71's measurement only).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Live Markdown code fence lines in the composer take no negative margin: padding 0 10px inside the input's own width, so typing a fence never makes the draft scroll sideways (owner item 4).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A message bubble's Markdown source takes the original text of text and quote nodes (not their display text), so line breaks and '> ' quotes render as Markdown; every other business node stays a placeholder with a portal (spec 0001 row 69). It renders with MarkdownText's default body variant, the one agent replies use, keeping the bubble's text colour; the P10 compact overrides are removed (owner item 5).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The sidebar has no Search row: the plugin's claude-ui-search cell is removed (it opened nothing in dsh 0.3.0-rc.2; owner agreed to drop it until later). On wide screens New Session, Plugins, Automation tasks and More are each a 32px row at x 8, 264px wide, 2px apart, icons 16px at x 20, their buttons filling the row so labels centre in the hover box; the sidebar scrollport sits 4px higher (margin-top -4px) and the nav 8px into it (margin-top -8px), never above its clipping edge (owner item 6).
+  paths:
+  - src/client/index.jsx
+  history:
+  - at: "2026-12-19T23:25:01Z"
+    field: text
+    was: |-
+      The sidebar has no Search row: the plugin's claude-ui-search cell is removed (it opened nothing in dsh 0.3.0-rc.2; owner agreed to drop it until later). Nav rows keep dsh's own 36px rows (owner item 6).
+    why: |-
+      Owner asked for Claude-like 32px rows; review found stock rows are 32px min with 5px padding
+    from: p1#14
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The sidebar's More row shows three dots: glyph apps-add-outline (used only there) maps to Lucide ellipsis (owner item 6).
+  paths:
+  - src/client/icons.json
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The sidebar brand is dsh's own mark and name: the plugin registers no sidebar.brand.mark or sidebar.brand.name cell. In dsh web on wide screens the sidebar's top row is 48px tall, expanded and collapsed, with the brand and the collapse or open button vertically centred on it, level with the conversation header's buttons, and 12px of space under it when expanded. dsh desktop's macOS top strip (a second drag row) and Windows titlebar keep dsh's own top rows (owner item 9).
+  paths:
+  - src/client/index.jsx
+  - src/client/styles.css
+  history:
+  - at: "2026-12-19T23:25:01Z"
+    field: text
+    was: |-
+      The sidebar brand is dsh's own mark and name: the plugin registers no sidebar.brand.mark or sidebar.brand.name cell. On wide screens the sidebar's top row is 48px tall with the brand and the collapse button vertically centred on it, level with the conversation header's buttons (owner item 9).
+    why: |-
+      Review: collapsed rail and desktop titlebars; owner asked for 12px under the brand (p1#10)
+    from: p1#18
+- id: 8
+  grade: ASSUMED
+  text: |-
+    On wide screens the conversation header has 12px end padding, so its last button sits 12px from the window edge: the conversation copy zeroes dsh's -16px margin-right on .header:not(.headerBlank) .headerCorner (owner item 7).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-19T23:25:01Z"
+    field: text
+    was: |-
+      On wide screens the conversation header has 12px end padding, so its last button sits 12px from the window edge (owner item 7).
+    why: |-
+      The padding comes from dsh's own -16px corner margin in the conversation copy
+    from: p1#16
+  - at: "2026-12-19T23:25:01Z"
+    field: paths
+    was:
+    - src/client/styles.css
+    why: |-
+      The padding comes from dsh's own -16px corner margin in the conversation copy
+    from: p1#16
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Code blocks in the owner's message bubbles get the same syntax colours as agent replies: a bubble's fence renders through the chat's Markdown fence delegate (conversation.chat.markdown.fence, FenceCodeBlock, dsh's shared shiki highlighter), so the plugin adds no highlighting code (owner item 3).
+  history:
+  - at: "2026-12-20T00:12:45Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner answered 2026-12-20: agent replies are coloured; live check shows bubbles coloured too with the P1 build
+  - at: "2026-12-20T00:12:45Z"
+    field: options
+    was:
+    - |-
+      owner confirms agent replies show colours in their browser: trace the difference and fix in P1 or a new phase
+    - "colours missing everywhere: a dsh issue, out of this plugin's scope"
+    why: |-
+      Owner answered 2026-12-20: agent replies are coloured; live check shows bubbles coloured too with the P1 build
+  - at: "2026-12-20T00:12:45Z"
+    field: lean
+    was: ask the owner which they see
+    why: |-
+      Owner answered 2026-12-20: agent replies are coloured; live check shows bubbles coloured too with the P1 build
+  - at: "2026-12-20T00:12:45Z"
+    field: text
+    was: |-
+      Syntax colours in code blocks of the owner's messages (owner item 3): in the headless test browser no code block, in replies or messages, gets highlight markup, with the plugin on or off, so the cause is not shown to be the plugin.
+    why: "Settled by the owner's answer and a live check"
+- id: 10
+  grade: ASSUMED
+  text: |-
+    On wide screens, when a session has two or more views and the conversation.session.header.views.actions menu has a provider, the header shows one dropdown button in place of the view tabs and their ⋯: 28px tall, 13px text, the active view's name then a 12px chevron. Its menu is that actions slot given every view (each with active set on the current one), so it lists every view with a check on the active one, then Browse other plugins and Create your plugin. No pinning in the header; saved pins stay stored and unused. Without a provider, and below 768px, the stock tabs render (owner picked option A, 2026-12-20).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 11
+  grade: ASSUMED
+  text: |-
+    On wide screens the session panel docks whenever the conversation scrollport holds min(transcript width, 480px) + 16px side clearance + 16px + the panel gutter (40px clear + 8px edge + panel width, the panel width capped as row 12 says, never under 260px); otherwise it shows as the floating card. While it docks, the transcript and composer width is min(its own or dragged width, scrollport width − panel gutter − 32px), never below 480px. With the 280px sidebar open that docks from about an 1102px window, with the 56px rail from about 878px (owner picked option A, 2026-12-20).
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T00:32:06Z"
+    field: text
+    was: |-
+      On wide screens the session panel docks whenever the conversation scrollport holds min(transcript width, 480px) + 16px side clearance + 16px + the panel gutter (40px clear + 8px edge + panel width); otherwise it shows as the floating card. While it docks, the transcript and composer width is min(its own or dragged width, scrollport width − panel gutter − 32px), never below 480px (owner picked option A, 2026-12-20).
+    why: |-
+      The canvas's 1110px figure left out the 48px gutter and the 32px clearance; the width cap from row 12 lowers the threshold further
+    from: p2#6
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The docked session panel has a drag handle on its start edge (6px wide, col-resize cursor, role separator named 'Resize session panel' with aria-valuenow, above the section drag grips; Left widens and Right narrows by 8px). Its width runs 260–420px, default 300px, capped while docked by the room a 480px transcript leaves (scrollport − 560px); it is kept in localStorage under dsh-claude-ui.sessionPanelWidth (300px when storage fails) and shared by every mounted panel through --cui-panel-width on the document root while any panel is mounted. The dock test and the reserve use that width; the floating card keeps dsh's min(280px, 100% − 16px) (owner said yes to the handle, 2026-12-20).
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-20T00:32:06Z"
+    field: text
+    was: |-
+      The docked session panel has a drag handle on its start edge (6px wide, col-resize cursor, role separator with aria-valuenow, Left and Right arrows step 8px): the panel width runs 260–420px, default 300px, kept in localStorage under dsh-claude-ui.sessionPanelWidth and applied as --cui-panel-width on the document root while the copy is loaded; --panel-min-width follows it, so the dock test, the reserve and the floating card use the same width (owner said yes, 2026-12-20).
+    why: |-
+      Review: dsh's card is narrow on purpose; several panels mount at once; a saved wide panel must not push the panel into the card
+    from: p2#9
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The session-panel copy reads its dock probe as having room when its measured width exceeds 0.5px (not dsh's >= 1px), so device-pixel snapping at fractional pixel ratios (0.998px at 1.8) still docks; the probe is 0 or 1px by construction.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  from: p0#2
+declined:
+- from: p1#13
+  at: "2026-12-19T23:25:01Z"
+  why: "Superseded by p1#14 (32px rows), answered by row 5's amendment."
+- from: p1#10
+  at: "2026-12-19T23:25:01Z"
+  why: |-
+    Folded into row 7's amendment from p1#18 (12px under the expanded top row).
+- from: p2#2
+  at: "2026-12-20T00:32:06Z"
+  why: |-
+    Folded into row 12's amendment from p2#9 (the handle is named 'Resize session panel').

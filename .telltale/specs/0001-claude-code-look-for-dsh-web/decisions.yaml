@@ -320,17 +320,31 @@ decisions:
 - id: 19
   grade: ASSUMED
   text: |-
-    dsh-claude-ui registers sidebar.brand.mark and sidebar.brand.name with priority -1, shadowing client-ui-brand-official's DeepSeek mark and wordmark; the name renders the text 'dsh', the mark a 16px outline glyph drawn fresh.
+    The plugin registers no sidebar.brand.mark or sidebar.brand.name cell: the sidebar shows client-ui-brand-official's DeepSeek Harness mark and wordmark (spec 0002 row 7 sets the top row's size).
   paths:
   - "src/client/**"
   from: p2#2
+  history:
+  - at: "2026-12-19T23:25:08Z"
+    field: text
+    was: |-
+      dsh-claude-ui registers sidebar.brand.mark and sidebar.brand.name with priority -1, shadowing client-ui-brand-official's DeepSeek mark and wordmark; the name renders the text 'dsh', the mark a 16px outline glyph drawn fresh.
+    why: |-
+      Superseded by spec 0002 (owner feedback round 2, 2026-12-20); see spec 0002 p1#20, spec 0002 row 7
 - id: 20
   grade: ASSUMED
   text: |-
-    The Search nav row is a sidebar.session.action hoc layer (id claude-ui-search) that renders the stock New session row, then a Search row whose click calls .click() on [data-sidebar-workspace-header] button[aria-expanded]; the header magnifier stays in the DOM, hidden at rest and shown on hover, focus-within, or while its search is open.
+    The sidebar has no Search row: the plugin registers no sidebar.session.action layer (spec 0002 row 5); dsh's workspace header keeps its own search magnifier, hidden at rest and shown on hover, focus-within, or while its search is open.
   paths:
   - "src/client/**"
   from: p2#3
+  history:
+  - at: "2026-12-19T23:25:08Z"
+    field: text
+    was: |-
+      The Search nav row is a sidebar.session.action hoc layer (id claude-ui-search) that renders the stock New session row, then a Search row whose click calls .click() on [data-sidebar-workspace-header] button[aria-expanded]; the header magnifier stays in the DOM, hidden at rest and shown on hover, focus-within, or while its search is open.
+    why: |-
+      Superseded by spec 0002 (owner feedback round 2, 2026-12-20); see spec 0002 p1#20, spec 0002 row 5
 - id: 21
   grade: ASSUMED
   text: |-
@@ -396,7 +410,7 @@ decisions:
 - id: 28
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the header's views strip sits in the title row between the mode and the utilities, takes the row's free width and right-aligns its views; dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
+    On screens 768 px and wider the header's views sit in the title row between the mode and the utilities. When the views actions menu has a provider they are one dropdown button (spec 0002 row 10); otherwise the stock strip takes the row's free width and right-aligns its views, dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
   paths:
   - src/client/styles.css
   from: p3#5
@@ -407,6 +421,12 @@ decisions:
       In the one-row header the tab row is min-width 288px (room for two tabs by dsh's 48 + 120 per tab rule) with its tabs right-aligned; a third or later view stays in the views ··· menu.
     why: "P7: the copy puts the views strip inside the title row."
     from: p7#3
+  - at: "2026-12-20T00:32:18Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the header's views strip sits in the title row between the mode and the utilities, takes the row's free width and right-aligns its views; dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
+    why: |-
+      Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 10
 - id: 29
   grade: ASSUMED
   text: |-
@@ -424,10 +444,17 @@ decisions:
 - id: 31
   grade: ASSUMED
   text: |-
-    The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
+    The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; while the session panel docks, either narrows to what the panel's reserve leaves, never below 480px (spec 0002 row 11); the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
   paths:
   - src/client/styles.css
   from: p3#17
+  history:
+  - at: "2026-12-20T00:32:18Z"
+    field: text
+    was: |-
+      The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
+    why: |-
+      Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 11
 - id: 32
   grade: ASSUMED
   text: |-
@@ -497,7 +524,7 @@ decisions:
 - id: 39
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views, when there are two or more (one dropdown button per spec 0002 row 10, else the stock strip), right-aligned; then utilities and the corner.
   paths:
   - "patches/**"
   from: p7#15
@@ -508,6 +535,12 @@ decisions:
       On screens 768 px and wider every session header (not the blank home header) is one 48 px row with no bottom rule: title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
     why: "Owner asked for Claude's header hairline (p8#10)."
     from: p8#10
+  - at: "2026-12-20T00:32:18Z"
+    field: text
+    was: |-
+      On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
+    why: |-
+      Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 10
 - id: 40
   grade: ASSUMED
   text: |-
@@ -558,8 +591,15 @@ decisions:
 - id: 47
   grade: ASSUMED
   text: |-
-    On wide screens the composer card shows a 1px ring of --dsw-alias-label-primary at 18 % while its draft has focus (no ring when a meta-row chip has focus); other focus rings stay with P6 (row 18).
+    On wide screens the composer card always shows a 1px ring of --dsw-alias-label-primary at 12 %, raised to 22 % while its draft has focus (spec 0002 row 1); other focus rings stay with P6 (row 18).
   from: p4#15
+  history:
+  - at: "2026-12-19T23:25:08Z"
+    field: text
+    was: |-
+      On wide screens the composer card shows a 1px ring of --dsw-alias-label-primary at 18 % while its draft has focus (no ring when a meta-row chip has focus); other focus rings stay with P6 (row 18).
+    why: |-
+      Superseded by spec 0002 (owner feedback round 2, 2026-12-20); see spec 0002 p1#20, spec 0002 row 1
 - id: 48
   grade: ASSUMED
   text: |-
@@ -591,7 +631,7 @@ decisions:
 - id: 51
   grade: ASSUMED
   text: |-
-    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room), so an overlay or hidden panel leaves no gap.
+    On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (48px plus the panel width, 308–468px per spec 0002 row 12) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room, spec 0002 row 11), so an overlay or hidden panel leaves no gap.
   paths:
   - patches/dsh-client-ui-conversation.patch
   from: p5#2
@@ -608,13 +648,26 @@ decisions:
       On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px while the session panel docks) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it.
     why: "Owner screenshot: 348px gap beside a hidden panel (p8#2)."
     from: p8#2
+  - at: "2026-12-20T00:32:18Z"
+    field: text
+    was: |-
+      On wide screens the ui-conversation copy sets the main body's --dsh-chat-end-inset-resolved (aliased to --dsh-chat-end-inset as stock does) to the whole --dsh-chat-end-reserve (348px) when it fits under --dsh-chat-end-reserve-max, else 0, so the transcript and composer centre in the space left of the docked panel column and never sit under it. The ui-session-panel copy's dock probe asks for that reserve only while the panel docks (docking preference on and the probe reports room), so an overlay or hidden panel leaves no gap.
+    why: |-
+      Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 rows 11 and 12
 - id: 52
   grade: ASSUMED
   text: |-
-    On wide screens the docked session panel is a full-height 300px column under the header: top 0, right 0, height var(--dsh-conversation-viewport-height), padding 4px 18px 18px 16px, 1px --dsw-alias-border-l1 left rule, --dsw-alias-bg-base fill, no radius, no shadow; the overlay (narrow chat) stays a card with 12px radius, sidebar fill and a 1px border-l1 ring.
+    On wide screens the docked session panel is a full-height column under the header, 260–420px wide (default 300px, resizable per spec 0002 row 12): top 0, right 0, height var(--dsh-conversation-viewport-height), padding 4px 18px 18px 16px, 1px --dsw-alias-border-l1 left rule, --dsw-alias-bg-base fill, no radius, no shadow; the overlay (narrow chat) stays a card with 12px radius, sidebar fill and a 1px border-l1 ring.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   from: p5#3
+  history:
+  - at: "2026-12-20T00:32:18Z"
+    field: text
+    was: |-
+      On wide screens the docked session panel is a full-height 300px column under the header: top 0, right 0, height var(--dsh-conversation-viewport-height), padding 4px 18px 18px 16px, 1px --dsw-alias-border-l1 left rule, --dsw-alias-bg-base fill, no radius, no shadow; the overlay (narrow chat) stays a card with 12px radius, sidebar fill and a 1px border-l1 ring.
+    why: |-
+      Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 12
 - id: 53
   grade: ASSUMED
   text: |-
@@ -764,10 +817,17 @@ decisions:
 - id: 74
   grade: ASSUMED
   text: |-
-    Markdown heading sizes are em of the surrounding text so they follow the Settings text size: composer # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54; bubble h1 1.29em, h2 1.14em, h3 1.07em (18/16/15 px at 14 px), h4-h6 as dsh's compact variant draws them (text size, bold).
+    Markdown heading sizes in the composer are em of the surrounding text so they follow the Settings text size: # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54. Message bubbles render with MarkdownText's default body variant, the one agent replies use, so their headings match the replies' (spec 0002 row 4).
   paths:
   - patches/dsh-client-ui-conversation.patch
   from: p10#13
+  history:
+  - at: "2026-12-19T23:25:08Z"
+    field: text
+    was: |-
+      Markdown heading sizes are em of the surrounding text so they follow the Settings text size: composer # 1.43em/1.4, ## 1.21em/1.47, ### and deeper 1.07em/1.53 (20/17/15 px at 14 px), fence lines 0.93em/1.54; bubble h1 1.29em, h2 1.14em, h3 1.07em (18/16/15 px at 14 px), h4-h6 as dsh's compact variant draws them (text size, bold).
+    why: |-
+      Superseded by spec 0002 (owner feedback round 2, 2026-12-20); see spec 0002 p1#20, spec 0002 row 4
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"

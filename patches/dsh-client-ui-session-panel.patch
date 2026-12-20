@@ -98,10 +98,38 @@ index 0e99b68..91a1795 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..e7d442a 100644
+index 8f2f736..17dc81c 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
-@@ -691,3 +691,125 @@
+@@ -14,7 +14,15 @@
+ .dockProbe {
+   --panel-clear: 40px;
+   --panel-edge: 8px;
+-  --panel-min-width: 300px;
++  /* dsh-claude-ui (spec 0002 row 12): the width the resize handle sets, capped
++     by the room a 480px transcript leaves (40 + 8 + 16 + 16 + 480 = 560px),
++     never under 260px. The probe and the panel share the Chat aside layer, so
++     100cqw is the scrollport's width there; the body reads the width it publishes. */
++  --panel-min-width: clamp(260px, var(--cui-panel-width, 300px), calc(round(nearest, 100cqw, 1px) - 560px));
++}
++
++:global([data-conversation-content]) {
++  --panel-min-width: clamp(260px, var(--cui-panel-width, 300px), calc(var(--dsh-conversation-viewport-width, 0px) - 560px));
+ }
+ 
+ /* Whether the Conversation body's largest end reserve covers the docked
+@@ -44,7 +52,9 @@
+ :global([data-conversation-content]:not([data-conversation-variant='embedded'])) .dockProbe {
+   --dsh-session-panel-reserve-room: clamp(
+     0px,
+-    calc((round(nearest, 100cqw, 1px) - var(--dsh-chat-content-width, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
++    /* dsh-claude-ui (spec 0002 row 11): docks while a 480px transcript fits; the
++       plugin narrows a wider one while the reserve holds. */
++    calc((round(nearest, 100cqw, 1px) - min(var(--dsh-chat-content-width, 0px), 480px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
+     1px
+   );
+ }
+@@ -691,3 +701,155 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
@@ -218,6 +246,36 @@ index 8f2f736..e7d442a 100644
 +  }
 +}
 +
++/* dsh-claude-ui (spec 0002 row 12): the resize handle, on the docked
++   column's start edge only (over its hairline), wide screens only. */
++.resize {
++  display: none;
++}
++
++@media (min-width: 768px) {
++  /* Sticky in the column's scrollport, so it spans the visible height however
++     far the sections scroll; the negative margins take it out of the flow and
++     onto the inner side of the hairline. */
++  .panel[data-session-panel='docked'] > .resize {
++    display: block;
++    position: sticky;
++    top: 0;
++    z-index: 2; /* above the section grips (z-index 1) that share the start padding */
++    width: 6px;
++    height: var(--dsh-conversation-viewport-height, 100dvh);
++    margin: -4px 0 calc(4px - var(--dsh-conversation-viewport-height, 100dvh)) -16px;
++    cursor: col-resize;
++    touch-action: none;
++  }
++
++  .panel[data-session-panel='docked'] > .resize:hover,
++  .panel[data-session-panel='docked'] > .resize:active,
++  .panel[data-session-panel='docked'] > .resize:focus-visible {
++    outline: none;
++    background: linear-gradient(to right, transparent 2px, var(--dsw-alias-label-tertiary) 2px, var(--dsw-alias-label-tertiary) 4px, transparent 4px);
++  }
++}
++
 +@keyframes cui-panel-fade-in {
 +  from { opacity: 0; }
 +  to { opacity: 1; }
@@ -228,10 +286,115 @@ index 8f2f736..e7d442a 100644
 +  to { opacity: 0; }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..d65ce45 100644
+index 530f999..f164742 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -282,7 +282,7 @@ export function SessionPanel({
+@@ -1,6 +1,7 @@
+ /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
+ import {
+-  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
++  useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
++  type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
+ } from 'react'
+ import {
+   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
+@@ -228,6 +229,87 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+  * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
+  * @returns the dock probe and, unless hidden, the panel.
+  */
++// dsh-claude-ui (spec 0002 row 12): the docked panel's width, 260-420px, kept
++// across reloads and shared by every mounted panel (dsh mounts several).
++const PANEL_WIDTH_KEY = 'dsh-claude-ui.sessionPanelWidth'
++const clampPanelWidth = (width: number): number => Math.min(420, Math.max(260, Math.round(width)))
++function readPanelWidth(): number {
++  try {
++    const saved = Number(localStorage.getItem(PANEL_WIDTH_KEY))
++    return saved > 0 ? clampPanelWidth(saved) : 300
++  } catch { return 300 } // Storage blocked: the default width.
++}
++function savePanelWidth(width: number): void {
++  try { localStorage.setItem(PANEL_WIDTH_KEY, String(width)) } catch { /* Storage blocked: the width lasts this page. */ }
++}
++let sharedWidth: number | undefined
++let mountedPanels = 0
++const widthListeners = new Set<() => void>()
++const subscribeWidth = (listener: () => void): (() => void) => {
++  widthListeners.add(listener)
++  return () => { widthListeners.delete(listener) }
++}
++const currentWidth = (): number => (sharedWidth ??= readPanelWidth())
++function setPanelWidth(width: number): void {
++  sharedWidth = width
++  document.documentElement.style.setProperty('--cui-panel-width', `${width}px`)
++  for (const listener of widthListeners) listener()
++}
++function usePanelWidth(): number {
++  useEffect(() => {
++    if (mountedPanels++ === 0) document.documentElement.style.setProperty('--cui-panel-width', `${currentWidth()}px`)
++    return () => { if (--mountedPanels === 0) document.documentElement.style.removeProperty('--cui-panel-width') }
++  }, [])
++  return useSyncExternalStore(subscribeWidth, currentWidth)
++}
++/** The widest the docked panel can be while a 480px transcript still fits beside it (row 11). */
++function roomFor(element: Element): number {
++  const content = element.closest('[data-conversation-content]')
++  const viewport = content === null ? Number.NaN : Number.parseFloat(getComputedStyle(content).getPropertyValue('--dsh-conversation-viewport-width'))
++  return Number.isFinite(viewport) ? Math.max(260, Math.min(420, viewport - 560)) : 420
++}
++
++/** Drag the docked panel's start edge, or use Left and Right, to set its width. */
++function PanelResizeHandle({ width }: { readonly width: number }) {
++  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
++    if (event.button !== 0) return
++    event.preventDefault()
++    const handle = event.currentTarget
++    handle.setPointerCapture(event.pointerId)
++    const room = roomFor(handle)
++    const start = Math.min(width, room)
++    const startX = event.clientX
++    let next = start
++    const move = (moved: PointerEvent): void => {
++      next = Math.min(room, clampPanelWidth(start + startX - moved.clientX))
++      setPanelWidth(next)
++    }
++    const end = (): void => {
++      handle.removeEventListener('pointermove', move)
++      handle.removeEventListener('pointerup', end)
++      handle.removeEventListener('pointercancel', end)
++      handle.removeEventListener('lostpointercapture', end)
++      savePanelWidth(next)
++    }
++    handle.addEventListener('pointermove', move)
++    handle.addEventListener('pointerup', end)
++    handle.addEventListener('pointercancel', end)
++    handle.addEventListener('lostpointercapture', end)
++  }
++  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
++    const step = event.key === 'ArrowLeft' ? 8 : event.key === 'ArrowRight' ? -8 : 0
++    if (step === 0) return
++    event.preventDefault()
++    const room = roomFor(event.currentTarget)
++    const next = Math.min(room, clampPanelWidth(Math.min(width, room) + step))
++    setPanelWidth(next)
++    savePanelWidth(next)
++  }
++  return <div className={css.resize} role="separator" aria-orientation="vertical" aria-label="Resize session panel"
++    aria-valuemin={260} aria-valuemax={420} aria-valuenow={width} tabIndex={0}
++    onPointerDown={onPointerDown} onKeyDown={onKeyDown} />
++}
++
+ export function SessionPanel({
+   sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
+   createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
+@@ -243,6 +325,7 @@ export function SessionPanel({
+   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+   const canHover = useMediaQuery('(hover: hover)')
+   const panel = useRef<HTMLElement>(null)
++  const panelWidth = usePanelWidth()
+   const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
+   const setSectionExpanded = useCallback((id: string, next: boolean): void => {
+     setExpandedSections(current => ({ ...current, [id]: next }))
+@@ -282,7 +365,7 @@ export function SessionPanel({
          ref={probeRef}
          className={css.dockProbe}
          data-session-panel-probe=""
@@ -240,3 +403,26 @@ index 530f999..d65ce45 100644
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
        {owner !== undefined && (
+@@ -297,6 +380,7 @@ export function SessionPanel({
+           data-session-panel={owner.presentation}
+           data-session-panel-motion={motion.phase}
+         >
++          <PanelResizeHandle width={panelWidth} />
+           {sections.map((section) => {
+             const titleId = `${panelElementId(sessionId)}-${section.id}`
+             const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
+diff --git a/src/client/visibility.ts b/src/client/visibility.ts
+index 2e4b036..abbc84a 100644
+--- a/src/client/visibility.ts
++++ b/src/client/visibility.ts
+@@ -146,7 +146,9 @@ export class SessionPanelState {
+   private attach(sessionId: SessionId, probe: string, element: HTMLElement): () => void {
+     this.report(sessionId, probe, false)
+     const measure: ResizeObserverCallback = (entries) => {
+-      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width >= 1)
++      // dsh-claude-ui (spec 0002 p0): the probe is 0 or 1px, but at a fractional
++      // pixel ratio 1px lays out as e.g. 0.998px (DPR 1.8); any width past 0.5px is room.
++      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width > 0.5)
+     }
+     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+     observer?.observe(element)

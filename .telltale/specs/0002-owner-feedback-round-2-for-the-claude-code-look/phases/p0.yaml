@@ -1,0 +1,45 @@
+# telltale: the log of spec 0002 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 2
+phase: 0
+entries:
+- n: 1
+  decision: 9
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:12:45Z"
+  attempt: 1
+  claim: |-
+    With the P1 build, the Greeting session's user bubble fence is highlighted like the reply fences: shiki css-variables classes, token colours blue and purple; the earlier all-plain result was the test browser not waiting for the highlighter
+  evidence: |-
+    `cdp-log.mjs Greeting, scroll each pre into view, wait 1.5s` [{"bubble":false,"cls":"shiki css-variables","spans":6,"colored":["rgb(232, 232, 232)","rgb(77, 171, 247)","rgb(177, 151, 252)"]},{"bubble":true,"slot":true,"cls":"shiki css-variables","spans":6,"colored":["rgb(232, 232, 232)","rgb(77, 171, 247)","rgb(177, 151, 252)"]}]
+  action: decided
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T00:40:22Z"
+  attempt: 1
+  claim: |-
+    On the owner's Mac (Chrome 156, devicePixelRatio 1.8, 1222px window) the dock probe's 1px width lays out as 0.998264px, and dsh's state counts room only at contentRect.width >= 1, so the panel never docks there although the CSS says it fits (reserve room 1px); this is stock dsh behaviour at fractional pixel ratios, unrelated to the plugin's CSS
+  evidence: |-
+    `owner ran a read-only console probe, 2026-12-20` {"win":1222,"dpr":1.7999999523162842,"probes":1,"probeW":"0.998264px","room":"1px","contentW":"640px","viewportW":"1159px","pinned":null,"roundOK":true,"cqOK":true}
+  action: departed
+  proposal: |-
+    ASSUMED: The session-panel copy reads its dock probe as having room when its measured width exceeds 0.5px (not dsh's >= 1px), so device-pixel snapping at fractional pixel ratios (0.998px at 1.8) still docks; the probe is 0 or 1px by construction.
+  options:
+  - "leave dsh's >= 1 test: the panel never docks at fractional zoom"
+  lean: "> 0.5px"
+- n: 3
+  decision: 13
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:40:59Z"
+  attempt: 1
+  claim: |-
+    With the > 0.5px test the panel docks at the owner's pixel ratio: 1222px window at devicePixelRatio 1.8 with a saved 640px transcript docks with the sidebar open (transcript 555px) and collapsed (640px); the exact 0.998px case depends on the probe's sub-pixel position and is for the owner to confirm
+  evidence: |-
+    `cdp-dpr.mjs DPR=1.8 at 1222x800, saved width 640` {"dpr":1.7999999523162842,"probeW":"1px","open":["docked","915,48,300,752",["555px","16px","","348px"]],"collapsed":["docked","915,48,300,752",["640px","16px","","348px"]]}
+  action: decided

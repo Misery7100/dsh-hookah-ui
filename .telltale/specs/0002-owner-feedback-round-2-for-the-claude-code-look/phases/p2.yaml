@@ -1,0 +1,123 @@
+# telltale: the log of phase 2 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T00:14:37Z"
+  plan: |-
+    P2 (rows 10-12). Files: (1) conversation copy skeleton/ConversationSession.tsx: on wide screens with entry actions, a ViewsDropdown (dsh Menu + Button, active label + chevron) whose menu renders conversation.session.header.views.actions with every view, replacing the tab strip and ⋯ (row 10); (2) conversation copy ConversationRoot.module.css: the dropdown button's 28px/13px look (row 10); (3) session-panel copy SessionPanel.module.css: dock probe tests min(content width, 480px); --panel-min-width = var(--cui-panel-width, 300px); resize handle styles, docked and wide only (rows 11, 12); (4) session-panel copy SessionPanel.tsx: handle element, width state from localStorage dsh-claude-ui.sessionPanelWidth clamped 260-420, pointer drag and arrow keys, --cui-panel-width on the document root while mounted (row 12); (5) src/client/styles.css: transcript width min(base, max(480px, viewport - end reserve - 32px)) (row 11); (6) README line. Checks: live at 1382 (sidebar open and collapsed), 1120, 1024 with a 1000px dragged width; dropdown open/select; drag and arrow keys; plugin off/on. Unsettled: the dropdown button carries no view icon (dsh views have none; the canvas drew one); the handle's accessible name is plain English 'Resize session panel' (the copies add no dictionary keys); live dragging updates the width every move, saved on release.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T00:18:18Z"
+  attempt: 1
+  claim: |-
+    The resize handle needs an accessible name; the session-panel package's locale has no resize wording and the copies add no dictionary keys
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx:280-300"
+  action: decided
+  proposal: |-
+    ASSUMED: The session panel's resize handle is named 'Resize session panel' in plain English on every locale, until dsh ships a matching vocabulary key.
+  options:
+  - |-
+    add a key to the copy's locale: the copies add no dictionary keys elsewhere
+  - "no name: fails screen readers"
+  lean: plain English name
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:22:13Z"
+  attempt: 1
+  claim: |-
+    Wide header shows one 'Chat' dropdown (28px tall) in place of the tabs and ⋯; its menu lists Chat (current, checked), Trajectory, Browse other plugins, Create your plugin; choosing Trajectory switches the view and relabels the button, Chat switches back
+  evidence: |-
+    `cdp.mjs open dropdown; pick Trajectory; pick Chat` {"before":["1452,10,64,28","Chat"],"items":["Chat*","Trajectory","Browse other plugins","Create your plugin"]} then {"a":["Trajectory",false],"b":"Chat"}
+  action: decided
+- n: 4
+  decision: 11
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:22:13Z"
+  attempt: 1
+  claim: |-
+    The panel docks down to a 480px transcript and the transcript narrows beside it: 1382px window sidebar open docked with a 715px transcript (hidden before this phase), collapsed 760px; 1024px collapsed docked at 581px; 1120px with the sidebar open stays undocked (840px scrollport < 480+32+348); with a saved 1000px dragged width it still docks (715px open, 939px collapsed)
+  evidence: |-
+    `cdp.mjs dockprobe.js at 1382, 1120, 1024; and with localStorage dsh.conversation.contentWidth=1000 at 1382` 1382 open docked content 715px reserve 348px; 1382 collapsed docked 760px; 1120 open not docked, collapsed docked 677px; 1024 collapsed docked 581px; saved 1000: open docked 715px, collapsed docked 939px
+  action: decided
+- n: 5
+  decision: 12
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:22:13Z"
+  attempt: 1
+  claim: |-
+    Dragging the docked panel's start edge 80px left widened it from 300px to 380px and saved 380; two Right arrows made it 364px (saved); the conversation reserve followed (412px = 48 + 364); the handle is a 6px col-resize separator that stays at the column's top when it scrolls
+  evidence: |-
+    `cdp-log.mjs DRAG=1296,400,1216 then ArrowRight x2` {"handle":"1294,52,6,952","cursor":"col-resize"} DRAG {"afterDrag":[380,"380","380"],"afterKeys":[364,"364"],"content":"412px","handleAfterScroll":[1230,52,6,952]}
+  action: decided
+- n: 6
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T00:22:13Z"
+  attempt: 1
+  claim: |-
+    The canvas put the sidebar-open dock threshold at about 1110px; the row's own sum gives 280 + 480 + 32 + 348 = 1140px (plus the 2px scrollbar offset), about 918px with the rail, because the gutter is 348px, not the panel's 300px
+  evidence: "`cdp.mjs dockprobe.js 1120` open: not docked, scrollport 840px"
+  action: departed
+  proposal: |-
+    ASSUMED: As built, row 11's floor docks the panel from about a 1142px window with the sidebar open and about 918px with it collapsed to the 56px rail (default 300px panel; a wider panel raises both by the extra width).
+- n: 7
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:22:13Z"
+  attempt: 1
+  claim: |-
+    Turning the plugin off after P2 still restores stock dsh without a reload (second run; first-run-after-rebuild flake as before)
+  evidence: |-
+    `cdp.mjs toggle10.js, run 2` {"off":{"header":"wSkVaW_header","panel":"_4AvF3W_panel","scope":false,"lucide":0,"md":false,"cuiCard":false},"onAgain":{"header":"ConversationRoot_header","scope":true,"lucide":222}}
+  action: decided
+- n: 8
+  at: "2026-12-20T00:22:20Z"
+  note: |-
+    p2#7 cites this spec's row 3 by mistake: it is the plugin-off check for spec 0001 row 3 (LOCKED), logged there as a p0 close-out.
+- n: 9
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T00:29:13Z"
+  attempt: 1
+  claim: |-
+    Review: dsh draws the floating card narrower on purpose (min(280px, …), so it covers less of the transcript); giving it the dragged width (up to 420px) would cover more. Kept stock 280px for the card; the dock test and the reserve use the dragged width. Also: dsh mounts several panels at once, so the width moves to one shared store; the width is capped by the room a 480px transcript leaves (viewport − 560px), so a saved wide panel narrows instead of turning into the card; storage errors fall back to 300px
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/SessionPanel.module.css:125-126
+  action: departed
+  proposal: |-
+    ASSUMED: The docked session panel has a drag handle on its start edge (6px wide, col-resize cursor, role separator named 'Resize session panel' with aria-valuenow, above the section drag grips; Left widens and Right narrows by 8px). Its width runs 260–420px, default 300px, capped while docked by the room a 480px transcript leaves (scrollport − 560px); it is kept in localStorage under dsh-claude-ui.sessionPanelWidth (300px when storage fails) and shared by every mounted panel through --cui-panel-width on the document root while any panel is mounted. The dock test and the reserve use that width; the floating card keeps dsh's min(280px, 100% − 16px).
+  options:
+  - |-
+    card follows the dragged width (row 12 as written): covers up to 420px of the transcript
+  lean: "card keeps dsh's 280px"
+- n: 10
+  at: "2026-12-20T00:31:56Z"
+  note: |-
+    Review p2 findings 6-7: the dropdown label now goes through ViewTabLabel, so a name past 88px shows its full name as a tooltip; the handle steps Left = wider, Right = narrower, updates the width on every pointer move and saves on release (also on pointercancel and lostpointercapture), carries aria-orientation/valuemin/valuemax, and draws a 2px label-tertiary line on hover or keyboard focus.
+- n: 11
+  decision: 12
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T00:31:56Z"
+  attempt: 1
+  claim: |-
+    After the review fixes: a saved 420px width at a 1024px window with the rail docks at 401px beside a 480px transcript instead of turning into the card; dragging 200px left stops at 420px; Left at 420 stays 420; --cui-panel-width sits on the root while a panel is mounted
+  evidence: |-
+    `cdp.mjs saved 420 at 1024x800; cdp-log.mjs DRAG=1296,400,1096 then ArrowLeft` collapsed ["docked","616,48,401,752",["480px","16px","","449px"]]; afterDrag [420,"420","420","420px"], afterKey [420,"420"]
+  action: decided
+- n: 12
+  at: "2026-12-20T00:31:56Z"
+  review: |-
+    9 findings: 5 fixed (shared width store, room cap and lostpointercapture, storage try/catch, handle above grips, dropdown label tooltip), 2 logged (p2#9 card keeps 280px and the fixes as a row proposal; p2#10 handle details), 1 already logged (p2#2 handle name), 1 owed after done (spec 0001 rows 28, 31, 39, 51, 52 amended)
