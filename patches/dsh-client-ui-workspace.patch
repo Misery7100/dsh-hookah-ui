@@ -1,9 +1,9 @@
 diff --git a/src/client/families.ts b/src/client/families.ts
 new file mode 100644
-index 0000000..e1f0638
+index 0000000..4ca6586
 --- /dev/null
 +++ b/src/client/families.ts
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,110 @@
 +/**
 + * dsh-hookah-ui (spec 0006): child sessions nested one level under the
 + * session they were forked or rewound from, when that session is listed in
@@ -18,7 +18,19 @@ index 0000000..e1f0638
 +export interface Family {
 +  count: number
 +  open: boolean
++  /** One of the nested sessions is the open session (spec 0010 row 3). */
++  holdsCurrent?: true
 +  roll?: FamilyRoll
++}
++
++/**
++ * The stored folds after a toggle press: fold true folds, false unfolds,
++ * absent flips (spec 0010 row 3).
++ */
++export function nextFolded(ids: readonly SessionId[], id: SessionId, fold?: boolean): SessionId[] {
++  const folds = fold ?? !ids.includes(id)
++  const rest = ids.filter(other => other !== id)
++  return folds ? [...rest, id] : rest
 +}
 +
 +/**
@@ -102,18 +114,6 @@ index 0000000..e1f0638
 +export function writeFolded(ids: readonly SessionId[]): void {
 +  try { localStorage.setItem(FOLDED_KEY, JSON.stringify(ids)) } catch { /* private mode: folds last until reload */ }
 +}
-diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..274db71 100644
---- a/src/client/navigation.ts
-+++ b/src/client/navigation.ts
-@@ -27,6 +27,7 @@ import { pinOrderAccounts, pinOrderSource } from './pin-order.ts'
- import { RecentSessionViews } from './recent-views.ts'
- import type { WorkspaceViewStoreActions } from './stores.ts'
- 
-+
- interface MainSelection {
-   readonly sessionId?: SessionId
-   readonly subagentAddress?: SubagentAddress
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
 index 0000000..2f36edf
@@ -223,7 +223,7 @@ index 0000000..ec5cf89
 +  )
 +}
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..019d026 100644
+index a040d1b..d5e113d 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -23,6 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
@@ -274,7 +274,7 @@ index a040d1b..019d026 100644
    /** Host account home; POSIX home-rooted hover paths display as `~`. */
    home?: string | undefined
 +  /** dsh-hookah-ui (spec 0006): fold or unfold the sessions nested under this row. */
-+  onToggleFamily?: ((id: SessionNode['id']) => void) | undefined
++  onToggleFamily?: ((id: SessionNode['id'], fold?: boolean) => void) | undefined
    t: RowTranslate
  } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
@@ -291,18 +291,27 @@ index a040d1b..019d026 100644
        )}
        role="treeitem"
        aria-selected={selected}
-@@ -667,7 +673,9 @@ export function SessionNodeItem({
+@@ -667,7 +673,18 @@ export function SessionNodeItem({
              {primaryStatus.trailingLabel ?? timeLabel(row.updatedAt, now, t)}
            </span>
            {renderSlot('sidebar.session.row.trailing', { sessionId: node.id })}
 -          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
 +          {row.huiFamily !== undefined && onToggleFamily !== undefined && (
-+            <FamilyToggle family={row.huiFamily} onToggle={() => { onToggleFamily(node.id) }} />
++            <FamilyToggle
++              family={row.huiFamily}
++              onToggle={() => {
++                // Spec 0010 row 3: from an open nested session, go to the parent and fold.
++                if (row.huiFamily?.holdsCurrent === true) {
++                  onOpen(node.id)
++                  onToggleFamily(node.id, true)
++                } else onToggleFamily(node.id)
++              }}
++            />
 +          )}
          </span>
        )}
        {/* The strip's clicks stay in the strip: the trigger and every
-@@ -686,6 +694,8 @@ export function SessionNodeItem({
+@@ -686,6 +703,8 @@ export function SessionNodeItem({
            </span>
          </span>
        )}
@@ -312,14 +321,14 @@ index a040d1b..019d026 100644
    )
    return (
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..687775b 100644
+index c719749..b7d3c4b 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -42,6 +42,7 @@ import {
  import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
  import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
  import { WorkspacePickFlow } from '../WorkspacePicker.tsx'
-+import { readFolded, writeFolded } from '../families.ts'
++import { nextFolded, readFolded, writeFolded } from '../families.ts'
  import css from './WorkspaceBrowser.module.css'
  
  /**
@@ -329,9 +338,9 @@ index c719749..687775b 100644
    const [watermarkMotionKey, setWatermarkMotionKey] = useState(0)
 +  // dsh-hookah-ui (spec 0006 row 8): folded families, kept in this browser.
 +  const [huiFolded, setHuiFolded] = useState(readFolded)
-+  const toggleFamily = useCallback((id: SessionId): void => {
++  const toggleFamily = useCallback((id: SessionId, fold?: boolean): void => {
 +    setHuiFolded((ids) => {
-+      const next = ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]
++      const next = nextFolded(ids, id, fold)
 +      writeFolded(next)
 +      return next
 +    })
@@ -359,7 +368,7 @@ index c719749..687775b 100644
              />
            )
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..3afda3f 100644
+index 6c97fc4..dde810e 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -390,7 +399,7 @@ index 6c97fc4..3afda3f 100644
  }
  
  interface Group {
-@@ -432,6 +439,29 @@ function sessionNode(
+@@ -432,6 +439,31 @@ function sessionNode(
    }
  }
  
@@ -411,16 +420,18 @@ index 6c97fc4..3afda3f 100644
 +    const node = sessionNode(member, list, statuses, pinned, archived)
 +    if (children.length === 0) return [node]
 +    const kids = children.map(child => ({ ...sessionNode(child, list, statuses, pinned, archived), huiChild: true as const }))
-+    const open = folded?.includes(member.id) !== true || children.some(child => child.id === current)
++    const holdsCurrent = children.some(child => child.id === current)
++    const open = folded?.includes(member.id) !== true || holdsCurrent
 +    const roll = familyRoll(kids)
-+    return [{ ...node, huiFamily: { count: kids.length, open, ...(roll === undefined ? {} : { roll }) } }, ...(open ? kids : [])]
++    const family = { count: kids.length, open, ...(holdsCurrent ? { holdsCurrent: true as const } : {}), ...(roll === undefined ? {} : { roll }) }
++    return [{ ...node, huiFamily: family }, ...(open ? kids : [])]
 +  })
 +}
 +
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +505,7 @@ export function deriveGroups(
+@@ -475,8 +507,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded

@@ -9,9 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- ...
+- Opening a session that finished work while you were away draws a blue wavy "New" line above the first part you haven't read, however many turns ran. It uses the read position dsh already keeps, so it works in every browser.
+
+- More room between the end of the conversation and the composer on wide screens: 48px instead of 16px.
 
 ### Changed
+
+- The composer is 16px wider than the conversation on each side again. Send is a plain grey arrow until there is something to send, + is larger and white, and stop is a white square without the accent.
+
+- Pressing "N sessions" while one of those nested sessions is open takes you to the parent session and folds them.
 
 - The dsh-context plugin's Insights, Context and Fleet views take the theme: a toned-down palette, no bold text, flat sections, larger donuts, and soft tiles for what you click. dsh's change-requests card in the session panel sits flat, with colour only on its status icons and diff counts.
 
@@ -24,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ...
 
 ### Fixed
+
+- A second press on + closes the menu the first press opened.
+
+- The docked session panel's right padding matches its left, and its header button no longer animates while the panel is open.
+
+- The changed-files card and the session panel's context percentage are no longer bold.
 
 - The Trajectory view sits on the page background, like the header and the chat, instead of a raised grey that read as a layer above the conversation.
 

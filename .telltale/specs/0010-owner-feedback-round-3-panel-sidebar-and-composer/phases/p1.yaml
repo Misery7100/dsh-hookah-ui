@@ -1,0 +1,137 @@
+# telltale: the log of phase 1 of spec 0010: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 10
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T21:51:52Z"
+  note: |-
+    design.md lacks the decisions.yaml link telltale check asks for (written just before telltale start); the line 'The decision rows are in [decisions.yaml](decisions.yaml).' goes in §5.1 once P1 ends.
+- n: 2
+  at: "2026-12-20T21:51:52Z"
+  plan: |-
+    Files: (1) .forks/dsh-client-ui-session-panel/src/client/SessionPanel.module.css: docked .panel end padding (row 1). (2) .../SessionPanelToggle.tsx: glow effect gated on !open (row 2). (3) .forks/dsh-client-ui-workspace/src/client/families.ts: Family.holdsCurrent and pure nextFolded(ids, id, fold?) (row 3); tree.ts huiNest sets holdsCurrent; rows/Rows.tsx FamilyToggle press opens the parent and folds when holdsCurrent; rows/WorkspaceBrowser.tsx toggleFamily(id, fold?) via nextFolded; also drop the stray blank line in navigation.ts. (4) test/families.test.mjs: nextFolded cases. (5) src/client/styles.css: [data-changed-files] span 400, .lc-psec-pct 500 !important (row 4). (6) .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css: drop the P4 --dsh-composer-card-max-width override (row 5). (7) .../skeleton/InputBar.tsx: data-hui-stop on both stop buttons, + glyph 18, a press on + while the menu is open dismisses it (rows 6, 8, 9). (8) .../skeleton/InputBar.module.css: stop and disabled send without fill, + label-primary (rows 6-8). Then npm run build (regenerates patches and forks), npm test, live check on :3181 at 1600x1000 dark and light. Unsettled: whether keyboard.dismissPopup() closes the command menu (checked live; fallback: track open state in apply.ts); the + glyph size against the reference is a judgement (18px).
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T21:58:49Z"
+  attempt: 1
+  claim: |-
+    keyboard.dismissPopup() closes dsh's command popupSelect overlay, not the input-trigger menu that + opens, and commandMenuOpen (the launcher flag) goes false on the focus re-track right after opening, so neither the row's dismiss nor the open flag works; the second press now asks the trigger menu to leave as Escape does: keyboard.arbitrate('escape', false), which answers 'consumed' and closes an open menu and 'pass' with no menu
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:408-416
+  action: departed
+  proposal: |-
+    ASSUMED: A press on + while the input-trigger menu is open closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the menu through toggleCommandMenu as before.
+  options:
+  - |-
+    read the open menu from the card's listbox in the DOM, then dismissPopup: dismissPopup does not close this menu
+  - |-
+    dispatch a synthetic Escape keydown on the editor: same path, through the DOM
+  lean: "keyboard.arbitrate('escape', false)"
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T21:58:49Z"
+  attempt: 1
+  claim: |-
+    a disabled stop control keeps the disabled send look (no fill, label-tertiary), because .huiSkin .primary:disabled:not([data-sending]) (0,4,0) out-ranks .huiSkin .primary[data-hui-stop] (0,3,0); the stop glyph is the 16px svg's 10px rounded square
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:499-511
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 10px; hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
+  options:
+  - |-
+    stop white even when disabled: a stop you cannot press would look pressable
+  lean: disabled stop greys like send
+- n: 5
+  at: "2026-12-20T21:59:01Z"
+  note: |-
+    Live check, :3181 at 1600x1000, dark: panel section titles 23px right of the hairline, fold chevrons 22px from the window edge (row 1); composer card 792px at x 391 over the 760px column at x 407 (row 5); send with an empty draft transparent, rgb(139,139,139), opacity 1 (row 7); + glyph 18px rgb(232,232,232) (row 8); an enabled button given data-hui-stop: transparent, rgb(232,232,232), svg 16px (row 6); four real clicks on + open, close, open, close the menu (row 9); from the open nested session 'Implement GitHub issue #1185…', pressing '4 sessions' selected 'Forze coordinator handoff…' and folded the family, a second press unfolded it (row 3); .lc-psec-pct weight 500 (row 4). Not checked live: the toggle glow (no running work in the profile; row 2 is one condition in SessionPanelToggle.tsx) and the changed-files card (no turn edited files in this profile). p1#4's evidence lines are InputBar.module.css:505-516.
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:04:40Z"
+  attempt: 1
+  claim: |-
+    arbitrate('escape') closes whichever input-trigger menu is open, so a press on + over a typed '/' or '@' menu now closes that menu (and marks it dismissed) where it used to switch to the command menu; a second press opens the command menu
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:414"
+  action: departed
+  proposal: |-
+    ASSUMED: A press on + while any input-trigger menu is open (the command menu, or one a typed / or @ opened) closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the command menu through toggleCommandMenu. (Supersedes p1#3.)
+  options:
+  - |-
+    switch a typed menu to the command menu: needs the open menu's source, which the copy cannot read reliably
+  lean: close any open menu
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:04:40Z"
+  attempt: 1
+  claim: |-
+    every disabled, non-sending send takes the quiet look, including a draft that cannot be sent yet (uploads pending, the machine busy, input locked), which used to show the dimmed accent square
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:505-510
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens a send button that cannot send (disabled and not sending: empty draft, uploads pending, input busy or locked) has no fill and a label-tertiary arrow at full opacity; an enabled send is the accent square (spec 0001 row 14); the sending spinner keeps the accent fill.
+  options:
+  - |-
+    keep the dimmed accent for a non-empty draft that is waiting: needs the empty state in CSS, a data attribute in the copy
+  lean: one quiet look for every send that cannot send
+- n: 8
+  at: "2026-12-20T22:04:40Z"
+  note: |-
+    Review p1 (12 findings): fixed the glow's resting ring (p1#6) and the toggle's stale doc comment (SessionPanelToggle.tsx:31). Logged: p1#7 (+ closes any trigger menu), p1#8 (every send that cannot send is quiet), p1#9 (hero +). Already logged: p1#3 (arbitrate), p1#4 (stop size and disabled stop, twice). Notes: Family gains holdsCurrent?: true for row 3; the open-parent-and-fold branch in Rows.tsx and tree.ts's holdsCurrent are untested (no React test harness in this repo; checked live, p1#5); nextFolded's fold=false is the same expression as the flip, kept. Light check after the fixes, :3181 1600x1000: + rgb(31,31,31) on no fill, send rgb(133,133,133) on no fill, composer 792px at x 391, panel insets 23/22px.
+- n: 9
+  at: "2026-12-20T22:04:40Z"
+  review: |-
+    12 findings: 2 fixed (glow ring, doc comment), 3 logged (p1#7-9), 3 already logged (p1#3, p1#4 twice), 4 noted (p1#10: holdsCurrent field, untested branch, fold=false, light check)
+- n: 10
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:05:03Z"
+  attempt: 1
+  claim: |-
+    gating setActive alone left data-running set while the panel was open, so .trigger[data-running] .glow kept the resting ring at opacity 1 and the beads froze, then vanished without a fade; data-running is now gated on the same condition, so the ring fades over the toggle's 400ms motion
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx:99"
+  action: departed
+  proposal: |-
+    ASSUMED: The header's session panel toggle shows its border glow (data-running, which fades the ring in, and setActive, which runs the beads) only while the session has running work and the panel is not open: both use hasRunning && !open, setActive also && !reducedMotion.
+  options:
+  - |-
+    gate setActive only: the ring stays lit and the beads stop without a fade
+  - gate both
+  lean: gate both
+- n: 11
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:05:03Z"
+  attempt: 1
+  claim: |-
+    .huiSkin .add covers the home hero card's + too (a 32px button), so its plus is also 18px and label-primary
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:489-497
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the composer's + draws its plus at 18px (was 14px) in label-primary, in the docked card's 28px button and the home hero card's 32px one.
+  options:
+  - "docked card only: the two composers' + would differ"
+  - same + on both cards
+  lean: same + on both cards
+- n: 12
+  at: "2026-12-20T22:05:03Z"
+  note: |-
+    Numbering for p1#8: the glow entry is p1#10, + over any trigger menu p1#6, quiet send p1#7, hero + p1#11.
+- n: 13
+  at: "2026-12-20T22:05:03Z"
+  note: |-
+    telltale done refuses the phase until design.md links decisions.yaml (p1#1), and the spec lock refuses that edit through Edit: adding exactly the sentence telltale check asks for, in §5.1, by a shell edit, so done can run. No other prose change.

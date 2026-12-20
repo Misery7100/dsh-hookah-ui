@@ -1,0 +1,181 @@
+# telltale: the graded decision rows of spec 0010. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 10
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On wide screens the docked session panel's end padding is max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)): 16px less its 2px transparent end border, its own scrollbar gutter, the conversation scroll body's gutter and that body's 2px end margin, so its content ends as far from the window's edge as it starts from the panel's left hairline (supersedes spec 0001 row 52's 18px end padding).
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The header's session panel toggle shows its border glow (data-running, which fades the ring in, and setActive, which runs the beads) only while the session has running work and the panel is not open: both use hasRunning && !open, setActive also && !reducedMotion.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-20T22:05:12Z"
+    field: text
+    was: |-
+      The header's session panel toggle runs its border glow only while the session has running work and the panel is not open: setActive(hasRunning && !open && !reducedMotion).
+    why: "built: data-running gated too, so the ring fades"
+    from: p1#10
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Pressing a family's 'N sessions' toggle while one of its nested sessions is the open session opens the parent session and stores the family folded; otherwise the toggle flips the stored fold as before. A family holding the open session still renders open (spec 0006 row 8), so the fold shows once the parent is open.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 4
+  grade: ASSUMED
+  text: |-
+    No bold in chrome: every span in dsh's changed-files card ([data-changed-files]) is weight 400; dsh-context's panel percentage .lc-psec-pct is weight 500 !important over its inline 600, matching its sibling figures (spec 0009 row 9). Markdown strong text keeps its weight.
+  paths:
+  - src/client/styles.css
+- id: 5
+  grade: ASSUMED
+  text: |-
+    On wide screens the composer card, its meta row and the dock cards take stock dsh's width, the transcript column plus 16px a side (--dsh-composer-card-max-width = content width + 32px): the conversation copy drops its override (supersedes spec 0001 row 40).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 6
+  grade: ASSUMED
+  text: |-
+    On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 10px; hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:05:12Z"
+    field: text
+    was: |-
+      On wide screens both stop buttons (the primary button while it stops, and the separate stop control) carry data-hui-stop and draw a label-primary 16px rounded square on no fill; hover takes the interactive hover fill. The sending spinner keeps the accent fill.
+    why: "built: 10px square in a 16px svg; a disabled stop greys like send"
+    from: p1#4
+- id: 7
+  grade: ASSUMED
+  text: |-
+    On wide screens a send button that cannot send (disabled and not sending: empty draft, uploads pending, input busy or locked) has no fill and a label-tertiary arrow at full opacity; an enabled send is the accent square (spec 0001 row 14); the sending spinner keeps the accent fill.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:05:12Z"
+    field: text
+    was: |-
+      On wide screens send with nothing to send (disabled, not sending) has no fill and a label-tertiary arrow at full opacity; with a draft it stays the accent square (spec 0001 row 14).
+    why: "built: one quiet look for every send that cannot send"
+    from: p1#7
+- id: 8
+  grade: ASSUMED
+  text: |-
+    On wide screens the composer's + draws its plus at 18px (was 14px) in label-primary, in the docked card's 28px button and the home hero card's 32px one.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:05:12Z"
+    field: text
+    was: |-
+      On wide screens the composer's + button draws its plus at 18px (was 14px) in label-primary, in its 28px button.
+    why: "built: the hero card's + matches"
+    from: p1#11
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A press on + while any input-trigger menu is open (the command menu, or one a typed / or @ opened) closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the command menu through toggleCommandMenu. (Supersedes p1#3.)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:05:11Z"
+    field: text
+    was: |-
+      A press on + while the command menu is open closes it: the conversation copy's InputBar dismisses the popup and returns instead of calling toggleCommandMenu, whose dismiss-then-toggle reopened it.
+    why: "built: arbitrate closes any open trigger menu (p1#3, p1#6)"
+    from: p1#6
+- id: 10
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the chat's own scroll element (the one whose grandchild is [data-slot="conversation.chat.flow"]) has 48px bottom padding (dsh: 16px), so scrolled to the end the last message's actions row sits 48px above the composer card.
+  history:
+  - at: "2026-12-20T22:12:27Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-21: 0010 P2 gap B"
+  - at: "2026-12-20T22:12:27Z"
+    field: options
+    was:
+    - "A: 24px more than now"
+    - "B: 48px more than now"
+    - "C: the reference's gap less a quarter"
+    why: "Owner 2026-12-21: 0010 P2 gap B"
+  - at: "2026-12-20T22:12:27Z"
+    field: text
+    was: |-
+      The space between the transcript's last message and the composer card on wide screens (owner: more than now, a little less than the reference).
+    why: "Owner 2026-12-21: 0010 P2 gap B (48px)"
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The unread divider is drawn by the plugin's CSS on the row marked [data-hui-new], at every width: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
+  history:
+  - at: "2026-12-20T22:12:27Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-21: 0010 P2 divider B, placement B"
+  - at: "2026-12-20T22:12:27Z"
+    field: options
+    was:
+    - "A: above the newest turn's reply, from the unread flag alone"
+    - |-
+      B: after the last message seen, from a per-session count kept in this browser
+    why: "Owner 2026-12-21: 0010 P2 divider B, placement B"
+  - at: "2026-12-20T22:12:27Z"
+    field: lean
+    was: |-
+      B: after the last message seen, from a per-session count kept in this browser
+    why: "Owner 2026-12-21: 0010 P2 divider B, placement B"
+  - at: "2026-12-20T22:12:27Z"
+    field: text
+    was: |-
+      An unread divider in the transcript: its look, and where it goes when the session was unread on open, given dsh records no read position.
+    why: "Owner 2026-12-21: 0010 P2 divider B (wavy blue)"
+  - at: "2026-12-20T22:23:13Z"
+    field: text
+    was: |-
+      The unread divider is drawn by the plugin's CSS on the transcript item marked [data-hui-new], at every width: 20px of space, then a row 18px tall holding a wave in --hui-blue at 70% opacity (a 12x6px quadratic wave as a mask, repeated across the column) with a gap in the middle for the word 'New' in --hui-blue, 13px/18px, weight 400; then 20px more before the item.
+    why: Built and matched to board S10P2Options B
+    from: p3#7
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Divider placement (owner P2 placement B): the conversation copy reads dsh's host reading records (ctx.uiSession.sessionStatus.reading.state, injected into conversation.content as the huiReading hook); nothing is stored in the browser. When a session opens, its record is frozen from the first ready snapshot, before opening acknowledges it: if completedTurn > readTurn, the first unread turn is readTurn + 1, else there is no divider. Among top-level transcript rows (dsh's visible-row query '[data-chat-turn]:not([hidden]):not([hidden] *)', keeping rows with no [data-chat-turn] ancestor), the first of that turn or later gets data-hui-new, or the row after it when that row is the reader's own message (data-chat-flow-kind="user"). A MutationObserver on childList, subtree and the hidden attribute keeps the mark; it is removed when the session closes or changes.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:23:13Z"
+    field: text
+    was: |-
+      Divider placement (owner P2 placement B, remember where you were): dsh already keeps that position on the host for its unread dot, so the conversation copy reads dsh's host reading records (ctx.uiSession.sessionStatus.reading.state, injected into conversation.content as the huiReading hook) rather than storing anything in the browser. When a session opens, its record is frozen from the first ready snapshot, before opening acknowledges it: if completedTurn > readTurn, the first unread turn is readTurn + 1, else there is no divider. The first visible transcript item ([data-chat-flow-kind], not [hidden]) whose data-chat-turn is that turn or later gets data-hui-new; when that item is the reader's own message (data-chat-flow-kind="user"), the next visible item gets it instead. A MutationObserver keeps the mark as items render; it is removed when the session closes or changes.
+    why: |-
+      dsh's process groups carry data-chat-turn without a flow kind, and folds toggle hidden
+    from: p3#3
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The only contract change in spec 0010 is the conversation copy's conversation.content factory gaining one injected hook, huiReading (props: useHuiReading), carrying dsh's host reading records; nothing outside the copy reads it.
+  from: p3#4
+- id: 14
+  grade: ASSUMED
+  text: |-
+    A Session marked unread by hand, with no turn completed past its read position, shows no 'New' divider; the sidebar's unread dot alone marks it.
+  from: p3#5
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The conversation copy reads ctx.uiSession.sessionStatus.reading.state, internal to dsh 0.3.0-rc.2, through a cast; when a dsh version lacks it, the unread divider does not show and nothing fails.
+  from: p3#6
+declined:
+- from: p1#3
+  at: "2026-12-20T22:05:12Z"
+  why: superseded by p1#6, which row 9 now states

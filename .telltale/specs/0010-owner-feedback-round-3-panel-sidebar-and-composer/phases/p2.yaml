@@ -1,0 +1,10 @@
+# telltale: the log of phase 2 of spec 0010: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 10
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T22:08:36Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0010 · P2 Gap & unread' (board S10P2Options): '0010 P2: gap B, "new" divider B, placement B'. Row 10: 48px from the last message's actions row to the composer (B). Row 11: wavy blue divider with 'New' (B), placed after the last item this browser saw, falling back to the unread mark (B).

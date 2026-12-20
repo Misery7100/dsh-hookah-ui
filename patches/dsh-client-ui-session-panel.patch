@@ -128,7 +128,7 @@ index 0e99b68..cf6e5ad 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..db4e9d7 100644
+index 8f2f736..a4a9b32 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -170,7 +170,7 @@ index 8f2f736..db4e9d7 100644
  }
  
  .panel {
-@@ -691,3 +705,155 @@
+@@ -691,3 +705,158 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
@@ -190,7 +190,10 @@ index 8f2f736..db4e9d7 100644
 +    width: var(--panel-min-width);
 +    height: var(--dsh-conversation-viewport-height, 100dvh);
 +    max-height: none;
-+    padding: 4px calc(18px - 2px - var(--dsh-scrollbar-width)) 18px 16px;
++    /* Spec 0010 row 1: the end inset matches the 16px start one, counting the
++       2px end border, this column's gutter, the scroll body's gutter and its
++       2px end margin, all of which lie between the content and the window edge. */
++    padding: 4px max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)) 18px 16px;
 +    border-left: 1px solid var(--hui-menu-line, var(--dsw-alias-border-l1)); /* P8: the header's line grey */
 +    border-radius: 0;
 +    background: var(--dsw-alias-bg-base);
@@ -452,6 +455,41 @@ index 530f999..c614ac9 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
+diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
+index fe6f11f..d3d9384 100644
+--- a/src/client/SessionPanelToggle.tsx
++++ b/src/client/SessionPanelToggle.tsx
+@@ -29,7 +29,8 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
+ }
+ 
+ /**
+- * Render the toggle. While work runs, a glow circles its border. While the
++ * Render the toggle. While work runs and the panel is not open, a glow circles
++ * its border (dsh-hookah-ui, spec 0010 row 2). While the
+  * panel is available and hidden, the Session island replaces the glyph with
+  * one part per activity source that has ongoing work, in the reader's section
+  * order: its icon and any count, and its title when that source's work runs
+@@ -80,8 +81,9 @@ export function SessionPanelToggle({
+     }
+   }, [])
+   useEffect(() => {
+-    glowController.current?.setActive(hasRunning && !reducedMotion, reducedMotion)
+-  }, [hasRunning, reducedMotion])
++    // dsh-hookah-ui (spec 0010 row 2): the open panel already shows the running work.
++    glowController.current?.setActive(hasRunning && !open && !reducedMotion, reducedMotion)
++  }, [hasRunning, open, reducedMotion])
+   // The name and the running work join with a space, as the referenced elements of a label do.
+   const labelledBy = summarized ? `${nameId} ${islandId}` : nameId
+   return (
+@@ -95,7 +97,7 @@ export function SessionPanelToggle({
+         aria-disabled={available ? undefined : true}
+         aria-labelledby={labelledBy}
+         data-session-panel-toggle=""
+-        data-running={hasRunning ? '' : undefined}
++        data-running={hasRunning && !open ? '' : undefined}
+         onClick={onToggle}
+       >
+         <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
 index 2e4b036..b762dce 100644
 --- a/src/client/visibility.ts

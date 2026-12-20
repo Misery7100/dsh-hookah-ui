@@ -7,7 +7,7 @@ const out = await build({
   entryPoints: ['.forks/dsh-client-ui-workspace/src/client/families.ts'],
   bundle: true, format: 'esm', write: false, platform: 'node',
 })
-const { nestFamilies, familyRoll } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+const { nestFamilies, familyRoll, nextFolded } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 
 const row = id => ({ id, blank: false })
 const nest = (order, parents, archived = []) => nestFamilies(order.map(row), id => parents[id], new Set(archived))
@@ -40,4 +40,12 @@ test('folded rollup: waiting, then failed, then unread, then running; archived c
   assert.equal(familyRoll([kid({ running: true })]), 'ongoing')
   assert.equal(familyRoll([kid({ runningSubagentCount: 2 })]), 'ongoing')
   assert.equal(familyRoll([kid({}), kid({ archived: true, pendingInteraction: 'approval' })]), undefined)
+})
+
+test('a toggle press flips the fold; from an open child it always folds (spec 0010 row 3)', () => {
+  assert.deepEqual(nextFolded([], 'p'), ['p'])
+  assert.deepEqual(nextFolded(['p', 'q'], 'p'), ['q'])
+  assert.deepEqual(nextFolded(['p'], 'p', true), ['p'])
+  assert.deepEqual(nextFolded([], 'p', true), ['p'])
+  assert.deepEqual(nextFolded(['p'], 'p', false), [])
 })

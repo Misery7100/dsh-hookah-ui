@@ -724,6 +724,10 @@ html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:las
 html[data-hookah-ui] [data-changed-files] ul {
   border-top: 0;
 }
+/* Spec 0010 row 4: no bold in the card. */
+html[data-hookah-ui] [data-changed-files] span {
+  font-weight: 400;
+}
 html[data-hookah-ui] [data-changed-files] ul button {
   padding: 8px 14px;
   border-top: 1px solid var(--dsw-alias-border-l1);
@@ -731,6 +735,48 @@ html[data-hookah-ui] [data-changed-files] ul button {
 html[data-hookah-ui] [data-changed-files] ul button > span:first-child {
   font-family: var(--ds-font-family-code);
   color: var(--dsw-alias-label-primary);
+}
+
+/* Spec 0010 row 10: 48px between the transcript's end and the composer
+   (dsh: 16px), on the chat's own scroll element, found by its flow slot. */
+@media (min-width: 768px) {
+  html[data-hookah-ui] [data-conversation-scroll] :has(> * > [data-slot="conversation.chat.flow"]) {
+    padding-bottom: 48px;
+  }
+}
+
+/* Spec 0010 row 11: the 'New' divider above the first unread transcript item,
+   which the conversation copy marks (row 12): a blue wave with the word in a
+   gap at its middle, 20px of space on each side. */
+html[data-hookah-ui] [data-hui-new] {
+  position: relative;
+  padding-top: 58px;
+}
+html[data-hookah-ui] [data-hui-new]::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: var(--hui-blue);
+  opacity: 0.7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") left center / 12px 6px repeat-x,
+    linear-gradient(to right, #000 calc(50% - 26px), transparent calc(50% - 26px), transparent calc(50% + 26px), #000 calc(50% + 26px));
+  mask-composite: intersect;
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-hui-new]::after {
+  content: "New";
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--hui-blue);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  pointer-events: none;
 }
 
 /* Turn outline at the left: quieter dashes. */
@@ -1001,6 +1047,8 @@ html[data-hookah-ui] .lc-ov-tile-body { scrollbar-width: thin; scrollbar-color: 
    rule weaker than the targeted rules above, so order comes from size and grey. */
 html[data-hookah-ui] body :where(.lc-card-title, .lc-stat-label, .lc-stat-value, .lc-stat-q, .lc-stat-tip-head, .lc-sl-label, .lc-sl-pct, .lc-pi-label, .lc-pi-value, .lc-ledger-label, .lc-ledger-total, .lc-ledger-chip b, .lc-ledger-chip-label, .lc-core-kv b, .lc-core-kv-events-list, .lc-ledger-team-count, .lc-strip-pair b, .lc-settings-group-title, .lc-bar-tip-head, .lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-bar-tip-stat-fig, .lc-bar-tip-brief-tag, .lc-chip-label, .lc-chip-on, .lc-timeline-flag-label, .lc-turn, .lc-ms-count, .lc-detail-metric, .lc-kind, .lc-event-tokens, .lc-fa-n, .lc-fa-lang, .lc-fa-badge, .lc-fa-delta, .lc-fa-read, .lc-cmd-rail-h, .lc-cmd-kpi b, .lc-cmd-attn-k, .lc-cmd-attn-n, .lc-cmd-tool, .lc-cmd-dur-3, .lc-modal-title, .lc-gate-version-value, .lc-map-cat-label, .lc-br-cat-label, .lc-br-delta, .lc-br-tdelta, .lc-ts-card-head, .lc-ts-call-state, .lc-ts-param-name, .lc-ts-param-req, .lc-ts-desc-md div :is(h1,h2,h3,h4,h5,h6), .lc-att-ext, .lc-agent-pct, .lc-inspector-caption, .lc-comms-avatar, .lc-pulse-work-id, .lc-pulse-work-kind-badge, .lc-bal-option-head, .lc-ov-balance-value, .lc-ov-update-version, .lc-skilld-name, .lc-ov-list-title, .lc-ov-session-title, .lc-ov-mini-value, .lc-psec-figure b, .lc-psec-stat-tip-head, .lc-psec-stat-tip-head b, .lc-psec-rank-meta>b, .lc-psec-stat b, .lc-dp-today, .lc-recom-fallback, .lc-recom-brand, .lc-recom-promo, .lc-agent-label, .lc-comms-party-name, .lc-comms-outcome, .lc-comms-detail-caption, .lc-comms-person-direction, .lc-pulse-eyebrow, .lc-pulse-stat dd, .lc-pulse-task-lane-label, .lc-pulse-task-chip, .lc-pulse-lane-name, .lc-pulse-lane-linked, .lc-pulse-event-dot, .lc-pulse-delegation-label, .lc-pulse-work-group-owner, .lc-pulse-work-group-name, .lc-pulse-work-owner > span:not(.lc-comms-avatar), .lc-pulse-work-owner-name, .lc-pulse-work-subject, .lc-pulse-work-kind) { font-weight: 500 }
 html[data-hookah-ui] :is(.lc-ov-page, .lc-root) :is(b, strong) { font-weight: 500 }
+/* Spec 0010 row 4: the session panel's context percentage, bold by an inline style. */
+html[data-hookah-ui] .lc-psec-pct { font-weight: 500 !important }
 /* Bold styles that out-rank the pass above: named one by one. */
 html[data-hookah-ui] :is(.lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-ts-desc-md div :is(h1, h2, h3, h4, h5, h6), .lc-comms-party-to::before) { font-weight: 500 }
 html[data-hookah-ui] :is(.lc-card-sub, .lc-card-rate) { color: var(--dsw-alias-label-tertiary) }

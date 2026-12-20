@@ -1,0 +1,111 @@
+# telltale: the log of phase 3 of spec 0010: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 10
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-20T22:12:40Z"
+  plan: |-
+    Files: (1) src/client/styles.css: wide-screen 48px bottom padding on the chat scroll element via :has(> * > [data-slot="conversation.chat.flow"]) inside [data-conversation-scroll] (row 10); the [data-hui-new] divider: position relative + padding-top on the item, ::before the wave (mask: wave intersected with a centre gap), ::after the word 'New' (row 11). (2) .forks/dsh-client-ui-conversation/src/client/contract/slots.ts: ConversationInjected.hooks.huiReading (optional reading snapshot type). (3) .../apply.ts: inject huiReading from ctx.uiSession.sessionStatus.reading.state, a stable absent store when missing. (4) .../skeleton/huiNew.ts: pure huiFirstUnreadTurn(snapshot, id) and huiNewItem(items, turn) (row 12). (5) .../skeleton/ConversationContent.tsx: freeze the first unread turn per session, mark the item with a rAF-coalesced MutationObserver, clean up on change (row 12). (6) test/hui-new.test.mjs: the two pure functions. Then npm run build, npm test, live check: gap 48px at the end; the divider drawn on a forced data-hui-new item matches board S10P2Options B; the placement checked by marking a session unread (dsh's Mark as unread) — readTurn stays, so a manual mark draws no divider; a real unread needs a turn to end while away (the owner's check). Unsettled: none load-bearing; the divider's exact vertical spacing is tuned against the prototype.
+- n: 2
+  at: "2026-12-20T22:14:47Z"
+  note: |-
+    Live check, :3181 at 1600x1000, dark: scrolled to the end the composer card sits 48px under the last actions row, and the view still opens at the end (scrollHeight - scrollTop - clientHeight = 0) (row 10). A turn-trigger item given data-hui-new draws the divider: 'New' in rgb(120,169,238), wave and spacing matching board S10P2Options B side by side; the centre gap narrowed from 60px to 52px to match (row 11). Placement (row 12) not checked live: no session in the dev profile is unread, and making one means running a turn in the owner's sessions; covered by test/hui-new.test.mjs and left to the owner's check.
+- n: 3
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:22:58Z"
+  attempt: 1
+  claim: |-
+    dsh's transcript does not fit row 12's item rule: a process group's row carries data-chat-turn but no data-chat-flow-kind, its steps (which do) sit inside a body folded by hidden=until-found on the body, and folds toggle the hidden attribute, which a childList-only observer misses; marking '[data-chat-flow-kind]:not([hidden])' items could land the divider on a hidden step or under a group header
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:53-64
+  action: departed
+  proposal: |-
+    ASSUMED: The divider marks a top-level transcript row: dsh's own visible-row query '[data-chat-turn]:not([hidden]):not([hidden] *)' (dsh-client-ui-chat use-chat-viewport scrollToTurnAtOrAfter), keeping only rows with no [data-chat-turn] ancestor; the first such row of the first unread turn or later gets data-hui-new, or the row after it when that row is the reader's own message (data-chat-flow-kind="user"). The MutationObserver watches childList, subtree and the hidden attribute.
+  options:
+  - "flow-kind items, not [hidden]: misses groups and folded bodies"
+  - |-
+    top-level data-chat-turn rows, observer also on hidden: matches dsh's own scroll-to-turn
+  lean: |-
+    top-level data-chat-turn rows, observer also on hidden: matches dsh's own scroll-to-turn
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T22:22:58Z"
+  attempt: 1
+  claim: |-
+    Scope says 'No contract changes', but row 12 needs the reading records inside conversation.content: the copy's exported ConversationInjected.hooks gains huiReading, so the factory's props gain useHuiReading
+  evidence: ".forks/dsh-client-ui-conversation/src/client/contract/slots.ts:518"
+  action: decided
+  proposal: |-
+    ASSUMED: The only contract change in spec 0010 is the conversation copy's conversation.content factory gaining one injected hook, huiReading (props: useHuiReading), carrying dsh's host reading records; nothing outside the copy reads it.
+  options:
+  - "inject the hook: one typed field in the copy's own factory"
+  - |-
+    read the status table through a module global: no contract change, but hidden coupling and no unload
+  lean: "inject the hook: one typed field in the copy's own factory"
+- n: 5
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T22:22:58Z"
+  attempt: 1
+  claim: |-
+    Row 12 is silent on a manual 'Mark as unread' (manualUnread with readTurn = completedTurn): the build draws no divider then, since nothing in the transcript is newer than what was read; the canvas's fallback to A covered only sessions the browser never showed, which host records make impossible
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/huiNew.ts:20"
+  action: departed
+  proposal: |-
+    ASSUMED: A Session marked unread by hand, with no turn completed past its read position, shows no 'New' divider; the sidebar's unread dot alone marks it.
+  options:
+  - |-
+    no divider on a manual mark: 'New' only ever sits above content the reader has not seen
+  - |-
+    divider above the newest turn on a manual mark (canvas A): needs the newest turn from the DOM, and labels read content New
+  lean: |-
+    no divider on a manual mark: 'New' only ever sits above content the reader has not seen
+- n: 6
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:22:58Z"
+  attempt: 1
+  claim: |-
+    dsh marks UiSessionStatus.reading package-internal (dsh-client-ui-session-status status.ts:61-64), so the copy reads it through a cast; when absent, ABSENT_READING turns the divider off and nothing else changes
+  evidence: ".forks/dsh-client-ui-conversation/src/client/apply.ts:386"
+  action: departed
+  proposal: |-
+    ASSUMED: The conversation copy reads ctx.uiSession.sessionStatus.reading.state, internal to dsh 0.3.0-rc.2, through a cast; when a dsh version lacks it, the unread divider does not show and nothing fails.
+  options:
+  - "cast with an absent fallback: works on rc.2, degrades to no divider"
+  - |-
+    a 6th package copy of session-status exporting reading: a public seam, a whole package to carry
+  lean: "cast with an absent fallback: works on rc.2, degrades to no divider"
+- n: 7
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:22:58Z"
+  attempt: 1
+  claim: |-
+    The 20px above the wave is padding inside the marked row, so dsh's flow gap (4px, 12px before a response) adds to it: 24-32px above the wave, as in the approved prototype; the row is position: relative and its own padding-top (0 on transcript rows) is replaced; the label gap is 52px and the wave stroke 1.3px, matched to board S10P2Options B
+  evidence: src/client/styles.css:753-765
+  action: departed
+  proposal: |-
+    ASSUMED: The marked row gets position: relative and padding-top: 58px (20px + the 18px divider row + 20px), on top of dsh's flow gap; the wave is a 12x6px quadratic path, stroke 1.3px, with a 52px gap centred for 'New'.
+  options:
+  - "padding inside the row: one rule, no layout change to neighbours"
+  - |-
+    margin-top overriding dsh's flow gap: exact 20px, but fights dsh's gap per row kind
+  lean: "padding inside the row: one rule, no layout change to neighbours"
+- n: 8
+  at: "2026-12-20T22:22:58Z"
+  note: |-
+    Review (p3): design.md §3, §4 and §5.2 still say dsh keeps no read position, and the Status line and §7 still list rows 10-11 as OPEN. The prose is left as written; rows 10-12 and entries p3#3-7 carry what building found. The Status line is updated once the phase ends. The review's diff also carried P1's uncommitted rows 1-9, where it found nothing departing.
+- n: 9
+  at: "2026-12-20T22:23:03Z"
+  review: |-
+    10 findings: 3 fixed (row 12 placement, hidden observer, CHANGELOG), 6 logged (p3#3-8), 1 already logged (p3#2)

@@ -617,3 +617,23 @@ entries:
     spec 0009 P4's Context and Fleet rules stay under html[data-hookah-ui], no new keyframes or tokens
   evidence: "`npm test` ℹ pass 23 ℹ fail 0"
   action: decided
+- n: 50
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T21:58:49Z"
+  attempt: 1
+  claim: |-
+    spec 0010 P1 added two rules to src/client/styles.css ([data-changed-files] span weight 400; .lc-psec-pct weight 500 !important), both under html[data-hookah-ui], no keyframes or tokens added
+  evidence: src/client/styles.css:727-730
+  action: decided
+- n: 51
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T22:23:25Z"
+  attempt: 1
+  claim: |-
+    Spec 0010 P3 added the 48px chat end gap and the 'New' divider to styles.css: every selector is under html[data-hookah-ui], no keyframes were added, and the only token used is --hui-blue
+  evidence: src/client/styles.css:740-779
+  action: decided
