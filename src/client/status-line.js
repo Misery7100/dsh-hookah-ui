@@ -18,7 +18,7 @@ const PENDING = { 'approval': 'Waiting for approval', 'plan-review': 'Plan await
 /** Status words for one session, from useSessionStatus's entry and the catalog's updatedAt. */
 export function statusLine(status, updatedAt, now) {
   const when = ago(updatedAt, now)
-  const pending = PENDING[status?.pendingInteraction]
+  const pending = PENDING[status?.pendingInteraction?.kind]
   if (pending) return pending
   if (status?.running) return ['Running', when].filter(Boolean).join(' · ')
   if (status?.completionUnread) return [status.completionFailed ? 'Run failed' : 'Unread', when].filter(Boolean).join(' · ')

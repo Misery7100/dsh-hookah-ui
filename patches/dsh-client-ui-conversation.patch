@@ -461,7 +461,7 @@ index 37a761a..0692abe 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..b1969c2 100644
+index 9ba7c15..50ba66e 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,20 @@
@@ -502,7 +502,7 @@ index 9ba7c15..b1969c2 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +202,28 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +202,65 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -518,14 +518,51 @@ index 9ba7c15..b1969c2 100644
 -    { sessionId, session, pendingInteraction },
 -    { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
 -  )
-+  // dsh-claude-ui (spec 0003 row 2): on wide screens a takeover such as a
-+  // question renders before the composer, which stays visible and usable;
-+  // narrower screens keep dsh's overlay, where the takeover hides the bar.
++  // dsh-claude-ui (spec 0005 rows 1, 2): on wide screens a takeover such as a
++  // question renders in the scrolling transcript, after the last turn, so it
++  // scrolls like a message; the composer seat keeps the bar and a "Needs your
++  // input" chip that brings the takeover back into view. Narrower screens keep
++  // dsh's overlay, where the takeover hides the bar.
 +  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
++  const takeoverRef = useRef<HTMLDivElement>(null)
++  // ui-chat's follow mode watches the transcript only, so a reader at the
++  // floor would find a new takeover below the fold: when the wrapper grows
++  // and the reader was at the floor before it grew, keep them there.
++  useEffect(() => {
++    const box = takeoverRef.current
++    const scroller = box?.parentElement
++    if (!box || !scroller) return undefined
++    let last = box.offsetHeight
++    const observer = new ResizeObserver(() => {
++      const grew = box.offsetHeight - last
++      last = box.offsetHeight
++      if (grew > 0 && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop - grew <= 48) {
++        scroller.scrollTop = scroller.scrollHeight
++      }
++    })
++    observer.observe(box)
++    return () => { observer.disconnect() }
++  }, [wide])
++  const takeover = wide
++    ? (
++      <div ref={takeoverRef} className={css.cuiTakeover} data-cui-takeover="">
++        {renderSlotChain('conversation.composer', { sessionId, session, pendingInteraction }, { fallbackOnly: sessionId === undefined })}
++      </div>
++    )
++    : null
 +  const composer = wide
 +    ? (
 +      <>
-+        {renderSlotChain('conversation.composer', { sessionId, session, pendingInteraction }, { fallbackOnly: sessionId === undefined })}
++        <div className={css.cuiNeedsRow}>
++          <button
++            type="button"
++            className={css.cuiNeeds}
++            onClick={() => { takeoverRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}
++          >
++            <span className={css.cuiNeedsRing} aria-hidden="true" />
++            Needs your input
++          </button>
++        </div>
 +        {composerBar}
 +      </>
 +    )
@@ -537,7 +574,7 @@ index 9ba7c15..b1969c2 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,6 +236,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,6 +273,7 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -545,7 +582,14 @@ index 9ba7c15..b1969c2 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -233,5 +257,6 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -227,11 +288,13 @@ export function ConversationContent(props: ConversationContentProps) {
+         children: (
+           <div className={css.scrollBody} data-conversation-scroll="">
+             {sessionId === undefined ? null : <Views />}
++            {takeover}
+             {composerSeat}
+           </div>
+         ),
        })}
        <WidthControls container={body} phase={phase} />
      </div>
@@ -553,7 +597,7 @@ index 9ba7c15..b1969c2 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..a092ce3 100644
+index 59b93ac..51862f1 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,112 @@
@@ -669,7 +713,7 @@ index 59b93ac..a092ce3 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +897,38 @@
+@@ -791,3 +897,96 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -706,6 +750,64 @@ index 59b93ac..a092ce3 100644
 +@media (min-width: 768px) {
 +  .composerHero {
 +    gap: 24px;
++  }
++}
++
++/* dsh-claude-ui (spec 0005 rows 1, 2): on wide screens the composer chain's
++   takeover (question card, plan review) sits in the transcript column after
++   the last turn, and the composer seat carries a "Needs your input" chip while
++   one waits; a reopened answer (data-cui-review) waits for nothing. */
++.cuiTakeover {
++  flex: none;
++  align-self: center;
++  box-sizing: border-box;
++  width: min(var(--dsh-chat-content-width), 100%);
++  padding: 4px 0 16px;
++}
++
++/* The chain always renders its slot wrapper (display: contents); only an
++   entry inside it counts as a takeover. */
++.cuiTakeover:not(:has(> * > *)) {
++  display: none;
++}
++
++.cuiNeedsRow {
++  display: none;
++}
++
++@media (min-width: 768px) {
++  .scrollBody:has(> .cuiTakeover > * > *):not(:has(> .cuiTakeover [data-cui-review])) .cuiNeedsRow {
++    display: flex;
++    align-self: center;
++    box-sizing: border-box;
++    width: min(calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)), 100%);
++    padding: 0 var(--dsh-composer-side-clearance) 8px;
++  }
++
++  .cuiNeeds {
++    display: inline-flex;
++    align-items: center;
++    gap: 7px;
++    padding: 3px 10px 3px 7px;
++    border: 0;
++    border-radius: 999px;
++    /* Opaque: the chip sits in the seat's fade band, over the transcript. */
++    background: color-mix(in srgb, var(--cui-amber, var(--dsw-alias-state-warn-primary)) 12%, var(--dsw-alias-bg-base));
++    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
++    font: inherit;
++    font-size: 13px;
++    line-height: 18px;
++    cursor: pointer;
++  }
++
++  .cuiNeedsRing {
++    width: 12px;
++    height: 12px;
++    flex: none;
++    box-sizing: border-box;
++    border: 1.5px solid currentColor;
++    border-radius: 50%;
++    background: radial-gradient(circle, currentColor 2.5px, transparent 3px);
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx

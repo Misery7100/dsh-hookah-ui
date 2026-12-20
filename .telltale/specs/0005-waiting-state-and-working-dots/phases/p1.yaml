@@ -1,0 +1,179 @@
+# telltale: the log of phase 1 of spec 0005: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 5
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T14:32:06Z"
+  plan: |-
+    P1 plan. Files: (1) .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx + ConversationRoot.module.css: on wide screens move the conversation.composer chain output into [data-cui-takeover] between <Views /> and the seat; draw the chip button in the seat, shown by :has(), click scrolls (rows 1, 2). (2) .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx + .module.css + cui.tsx: drop NeedsInput; card max-width 480, question-first header with close, no eyebrow/minimize, countdown into footer; no preselection on a live card; blue tag; plan strip ring (rows 2-6). (3) src/client/styles.css: --cui-blue, ring on waiting process rows and sidebar warning, sidebar dot colours, dots G keyframes replacing claude-ui-dots (rows 5-8; spec 0001 row 3 LOCKED scoping holds, close-out owed). (4) src/client/index.jsx: data-pending on the status line (row 7). Not settled by the spec: (a) which DOM marks a process group that waits for the user, for the ring: find live; fall back to :has() over the ask_user_question tool row if dsh sets no attribute. (b) how the takeover wrapper lines up with the transcript column: reuse the column the seat uses. (c) whether the transcript's follow mode keeps a pinned reader at the bottom when the card appears: check live. None is load-bearing enough to stop.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:35:12Z"
+  attempt: 1
+  claim: |-
+    Sampling every twelfth of the cycle gives fractional keyframe percentages (8.333%), which the bundle's keyframe-selector check rejects, and the quarter-cycle offsets fall between samples; every 5% keeps whole percentages and puts each dot's offset on a sample
+  evidence: test/client.test.mjs
+  action: departed
+  proposal: |-
+    ASSUMED: Working dots G as row 8, sampled every 5% of the cycle (21 keyframes), linear between samples.
+  options:
+  - |-
+    every twelfth (8.333%): widen the test to accept decimals; offsets land between samples
+  - "every 5%: whole percentages, offsets on samples, 21 keyframes"
+  lean: "every 5%: whole percentages, offsets on samples, 21 keyframes"
+- n: 3
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:35:29Z"
+  attempt: 1
+  claim: |-
+    The sidebar row's status dot already carries data-state=warning for exactly the three waiting kinds, so the status line can turn amber with one :has() rule on the row; a data-pending attribute in index.jsx would repeat that state in a second place
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot, and the row's status line turns --cui-amber through [data-row-key]:has([data-state=warning]); running grey (label-secondary, pulsing), unread --cui-blue, failed --cui-red.
+  options:
+  - "data-pending in index.jsx: a second source for the same state"
+  - "CSS :has() on the dot's data-state: one rule, no JS"
+  lean: "CSS :has() on the dot's data-state: one rule, no JS"
+- n: 4
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:36:55Z"
+  attempt: 1
+  claim: |-
+    The waiting process row is marked by dsh's own data-process-activity=questions on a live group, which is the same at every width; gating the ring behind a 768px query would add a media block for no layout reason, and narrow screens already take the dots
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Below 768 px the takeover placement, the chip and the card shape stay stock; the sidebar colours, the dots and the waiting ring on process rows apply at every width.
+  options:
+  - |-
+    ring wide-only: one more media block; narrow rows show the dots while waiting
+  - "ring at every width: one rule, same signal everywhere"
+  lean: "ring at every width: one rule, same signal everywhere"
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:39:29Z"
+  attempt: 1
+  claim: |-
+    Moving focus into the card when it appears would pull the caret out of the composer while the user may be typing a message to queue; dsh leaves focus in the composer, and Tab reaches the first option row, which takes the row fill on keyboard focus
+  evidence: |-
+    `live probe after a question appeared: document.activeElement` InputBar_input
+  action: departed
+  proposal: |-
+    ASSUMED: A live question card starts with nothing selected; a settled or reopened card shows its recorded answers. Focus stays where it was when the card appears; Tab reaches the first option row.
+  options:
+  - |-
+    focus the first row on appear: steals the caret from a half-typed message
+  - "leave focus in place: one Tab to reach the card"
+  lean: "leave focus in place: one Tab to reach the card"
+- n: 6
+  at: "2026-12-20T14:44:23Z"
+  note: |-
+    Owner 2026-12-20: chip showed with no question waiting, over a see-through background. Cause: the conversation.composer chain always renders an empty display:contents slot wrapper, so ':has(> .cuiTakeover > *)' matched while idle (it also left 20px of takeover padding under the transcript). Fixed: an entry inside the wrapper is the test ('> * > *'), and the chip's tint mixes into bg-base, so it is opaque over the seat's fade band. Live: idle chip display none; with a question, flex and opaque.
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T14:47:19Z"
+  attempt: 1
+  claim: |-
+    initialSelection runs before the card knows its width, and the scope says narrow screens stay stock while row 4 sets no width; the build starts every live card empty, narrow ones included
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:63"
+  action: departed
+  proposal: |-
+    ASSUMED: A live question card starts with nothing selected at every width; a settled or reopened card shows its recorded answers. Focus stays where it was; Tab reaches the first option row.
+  options:
+  - |-
+    preselect on narrow screens only: a width read at draft creation, two behaviours
+  - "nothing preselected everywhere: one behaviour, Claude's"
+  lean: "nothing preselected everywhere: one behaviour, Claude's"
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:47:19Z"
+  attempt: 1
+  claim: |-
+    The takeover wrapper exists only on wide screens, so the plan-review ring (keyed on [data-cui-takeover] [data-plan-review-key]) is wide-only while the question ring (keyed on dsh's data-process-activity=questions) shows at every width; and while a plan review waits, every live group gets the ring, which is the one open group, since dsh keeps one live group per turn
+  evidence: src/client/styles.css:569-570
+  action: departed
+  proposal: |-
+    ASSUMED: The waiting ring replaces the dots on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens, where the card sits in the conversation), and the amber dot on the plan review strip.
+  options:
+  - |-
+    detect plan review at every width: needs a marker dsh does not set on narrow screens
+  - "question ring everywhere, plan ring wide: two selectors, no JS"
+  lean: "question ring everywhere, plan ring wide: two selectors, no JS"
+- n: 9
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:47:19Z"
+  attempt: 1
+  claim: |-
+    ui-chat's follow mode watches the transcript only, so a takeover appended after it landed below the fold for a reader at the bottom (seen live: card top 870 under a seat at 886); the wrapper now scrolls the body to its end when it grows and the reader was within 48px of the end before
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:226-241
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript and the sticky composer seat inside [data-conversation-scroll]; when the wrapper grows and the reader was within 48 px of the end, the scroll body scrolls to its end.
+  options:
+  - "rely on ui-chat follow: card hidden below the composer"
+  - "ResizeObserver on the wrapper: 15 lines in the conversation copy"
+  lean: "ResizeObserver on the wrapper: 15 lines in the conversation copy"
+- n: 10
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:47:19Z"
+  attempt: 1
+  claim: |-
+    Two departures from the chip row: a reopened answer card ([data-cui-review]) in the takeover waits for nothing, so the chip stays hidden for it; and the chip sits in the seat's transparent fade band, where spec 0003's translucent tint let transcript text show through (owner screenshot 2026-12-20), so its tint is mixed into bg-base and the chip sits 8px above the composer card
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:950-990
+  action: departed
+  proposal: |-
+    ASSUMED: The conversation copy draws 'Needs your input' as a button in the composer seat, 8px above the composer card, shown while [data-cui-takeover] holds an entry that is not a reopened answer ([data-cui-review]); a click scrolls the wrapper into view. Its tint is amber 12% mixed into bg-base, so it is opaque.
+  options:
+  - "translucent tint: transcript text shows through the chip"
+  - opaque tint over bg-base
+  lean: opaque tint over bg-base
+- n: 11
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T14:47:19Z"
+  attempt: 1
+  claim: |-
+    With the header reduced to the close button, its status words (held countdown, continued, Answered on a reopened card) overlapped the question text; and a card folded on a narrow screen showed as an empty strip on a wide one, which has no minimize button; both fixed: the words sit in the footer with the countdown, and a card is never folded on a wide screen. The card keeps dsh's max-height min(60vh, 520px) and scrolls inside, as it did when pinned
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: Wide-screen question card: max-width 480 px and max-height min(60vh, 520px), left-aligned; the question leads (15px/24, weight 400) with a 24 px close at top right; no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip.
+  options:
+  - |-
+    lift the height cap in the conversation: a long batch makes a very tall card
+  - "keep dsh's cap: the card scrolls inside past 520px"
+  lean: "keep dsh's cap: the card scrolls inside past 520px"
+- n: 12
+  at: "2026-12-20T14:47:19Z"
+  note: |-
+    Live checks (Greeting, test-3, 1600x1000), 2026-12-20: card in the scroll body, 480px wide at x=407; with the reader at the bottom a new card lands in view (card 540-870, seat top 886, scroll gap 0); scrolled up, the chip stays above the composer and its click brings the card to 540-870; nothing preselected (A badge unfilled, footer pager and Skip only); answering B through the card sends '4-space indent' and the turn continues; dots G on the clock row change between samples 170ms apart (box-shadow spread and alpha move); sidebar row: warning ring 12px amber with 'Waiting for answer' amber, running grey pulsing; light theme: tag #2563eb on rgba(37,99,235,.10), chip and status line #a16207. Not run live: a failed or unread row's colours (CSS only), a plan review (next entry).
+- n: 13
+  at: "2026-12-20T14:49:44Z"
+  note: |-
+    Live plan review (Greeting, /plan on, exit_plan_mode): the card sits in [data-cui-takeover], strip dot drawn as the 12px amber ring, the live 'Calling tools' group shows the ring (12px, rgb(247,179,22)), the chip shows; the card is 424px, the column's width with the plan pane open (cap 480). Stopped and /plan off after.
+- n: 14
+  at: "2026-12-20T14:49:44Z"
+  review: |-
+    15 findings: 3 fixed (header status words to footer, folded card opens on wide, idle chip trigger n6), 8 logged (p1#7-12), 4 already logged (p1#2-5)

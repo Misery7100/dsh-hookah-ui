@@ -1,0 +1,131 @@
+# telltale: the graded decision rows of spec 0005. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 5
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; when the wrapper grows and the reader was within 48 px of the end, the scroll body scrolls to its end. Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+  paths:
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the conversation copy renders the conversation.composer chain's elected entry in a wrapper [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat, inside [data-conversation-scroll] and aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; the seat keeps only the composer bar and the chip (row 2). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement before the bar inside the seat.
+    why: "Build: ui-chat follow watches the transcript only"
+    from: p1#9
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The conversation copy draws 'Needs your input' as a button in the composer seat, 8 px above the composer card, shown while [data-cui-takeover] holds an entry that is not a reopened answer ([data-cui-review]); a click scrolls the wrapper into view with scrollIntoView({ block: 'center', behavior: 'smooth' }). Its tint is amber 12% mixed into bg-base, so it is opaque. The user-questions copy no longer draws the chip. Supersedes spec 0003 row 3's placement and tint.
+  paths:
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+  - ".forks/dsh-client-ui-user-questions/src/client/cui.tsx"
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      The conversation copy draws the 'Needs your input' chip as a button in the composer seat above the composer bar, shown only while [data-cui-takeover] has content (CSS :has() on the scroll body); a click scrolls the wrapper into view with scrollIntoView({ block: 'center', behavior: 'smooth' }). Its look is spec 0003 row 3's. The user-questions copy no longer draws the chip. Supersedes spec 0003 row 3's placement.
+    why: "Owner 2026-12-20: see-through chip, missing gap"
+    from: p1#10
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (15px/24, weight 400) with a 24 px close at top right; no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      Wide-screen question card: max-width 480 px, left-aligned in the transcript column; the question text leads (15px/24, weight 400, label-primary, padding 14px 10px 8px 20px) with a 24 px close (×) at top right; no eyebrow and no minimize button (the eyebrow stays in the answer bubble); a timed question's countdown and Take time sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
+    why: "Build: status words overlapped the question; folded card stuck"
+    from: p1#11
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A live question card starts with nothing selected at every width; a settled or reopened card shows its recorded answers. Focus stays where it was when the card appears (the composer keeps the caret); Tab reaches the first option row. The footer follows spec 0003 row 7.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      A live question card starts with nothing selected (dsh selects the Recommended options); a settled or reopened card shows its recorded answers as before. Keyboard focus starts on the first option row. The footer follows spec 0003 row 7, so a single-select card shows the pager and Skip only until something is typed or several choices are made.
+    why: |-
+      Build: draft created before width is known; focus left in the composer (p1#5)
+    from: p1#7
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Blue token --cui-blue: #78a9ee dark, #2563eb light. The Recommended tag is --cui-blue text on rgba(120,169,238,.14) (dark) or rgba(37,99,235,.10) (light), replacing the accent tag of spec 0003 row 5.
+  paths:
+  - src/client/styles.css
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens, where the card sits in the conversation), and the amber dot on the plan review card's strip; dsh's words stay.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a process row whose group waits for the user (a question or plan review), and the amber dot on the plan review card's strip; dsh's words stay.
+    why: "Build: takeover wrapper is wide-only"
+    from: p1#8
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot, and the row's status line turns --cui-amber through [data-row-key]:has([data-state=warning]); running is --dsw-alias-label-secondary and still pulses; unread is --cui-blue; failed is --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
+  paths:
+  - src/client/styles.css
+  - src/client/index.jsx
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot and its status line in --cui-amber (the line carries data-pending); the running dot is --dsw-alias-label-secondary and still pulses; unread is --cui-blue; failed is --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
+    why: "Build: the dot's state already marks waiting"
+    from: p1#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle (21 keyframes), linear between samples. Reduce Motion: four full dots, still.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every twelfth of the cycle, linear between samples. Reduce Motion: four full dots, still.
+    why: "Build: whole keyframe percentages"
+    from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Below 768 px the takeover placement, the chip and the card shape stay stock; the sidebar colours, the dots and the question ring on process rows apply at every width.
+  history:
+  - at: "2026-12-20T14:50:00Z"
+    field: text
+    was: |-
+      Below 768 px the takeover placement, the chip, the card shape and the waiting ring on process rows stay stock; the sidebar colours and the dots apply at every width, as the sidebar and dots of spec 0001 do.
+    why: "Build: dsh marks the waiting row at every width"
+    from: p1#4
+declined:
+- from: p1#5
+  at: "2026-12-20T14:50:00Z"
+  why: |-
+    Folded into row 4 as amended from p1#7, which carries the same focus rule

@@ -1,23 +1,24 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..90c3f6e 100644
+index 67b302e..b7cdca7 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
-@@ -107,3 +107,55 @@
+@@ -107,3 +107,66 @@
    display: flex;
    align-items: center;
  }
 +
-+/* dsh-claude-ui (spec 0003 rows 3 and 8): the plan review in the question
-+   card's shell on wide screens, with the wait chip below it. */
++/* dsh-claude-ui (spec 0003 row 8, spec 0005 rows 1, 3, 6): the plan review in
++   the question card's shell on wide screens, in the transcript column. */
 +@media (min-width: 768px) {
 +  .frame {
 +    flex-direction: column;
-+    align-items: center;
++    align-items: flex-start;
 +    gap: 8px;
-+    padding: 6px var(--dsh-composer-side-clearance) 8px;
++    padding: 0;
 +  }
 +
 +  .card {
++    max-width: 480px;
 +    border-radius: 14px;
 +    background: var(--dsw-specific-input-major);
 +    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
@@ -31,8 +32,18 @@ index 67b302e..90c3f6e 100644
 +    line-height: 18px;
 +  }
 +
++  /* Spec 0005 row 6: the waiting ring in place of the amber dot. */
 +  .card .strip > [data-state='warning'] {
++    width: 12px !important;
++    height: 12px !important;
++    box-sizing: border-box;
++    border: 1.5px solid currentColor;
++    border-radius: 50%;
 +    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
++  }
++
++  .card .strip > [data-state='warning']::after {
++    inset: 2px;
 +  }
 +
 +  .summary {
@@ -58,39 +69,11 @@ index 67b302e..90c3f6e 100644
 +    gap: 6px;
 +  }
 +}
-diff --git a/src/client/PlanReviewPanel.tsx b/src/client/PlanReviewPanel.tsx
-index b7676ed..c256384 100644
---- a/src/client/PlanReviewPanel.tsx
-+++ b/src/client/PlanReviewPanel.tsx
-@@ -4,6 +4,7 @@ import {
- } from '@deepseek-ai/dsh-client-ui-primitives/client'
- import type { PendingQuestion, PlanReview, QuestionComposerProps } from './contract/slots.ts'
- import css from './PlanReviewPanel.module.css'
-+import { NeedsInput, useWide } from './cui.tsx'
- 
- /** The panel's own props: the question domain face, the narrowed review, and the locale seat. */
- export type PlanReviewPanelProps =
-@@ -30,6 +31,7 @@ export function PlanReviewPanel({ pending, review, t, renderSlot }: PlanReviewPa
-   // Foreground decisions wait for the resolved frame; accepted Remote decisions
-   // hide the panel. A failed send re-enables the buttons and shows the error.
-   const [busy, setBusy] = useState(false)
-+  const wide = useWide()
-   const [error, setError] = useState<string | null>(null)
-   const settle = useCallback((send: () => Promise<void>, remote = false): void => {
-     setBusy(true)
-@@ -88,6 +90,7 @@ export function PlanReviewPanel({ pending, review, t, renderSlot }: PlanReviewPa
-           </div>
-         </div>
-       </section>
-+      {wide && <NeedsInput />}
-     </div>
-   )
- }
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..d1ddc18 100644
+index 4df2d81..446620b 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,266 @@
+@@ -642,3 +642,260 @@
      transition: none;
    }
  }
@@ -99,11 +82,12 @@ index 4df2d81..d1ddc18 100644
 +   screens. The card shares the composer card's width, fill and hairline and
 +   sits above it (the conversation copy keeps the composer in view). */
 +@media (min-width: 768px) {
++  /* Spec 0005 rows 1, 3: the card sits in the transcript column, left-aligned. */
 +  .frame {
 +    flex-direction: column;
-+    align-items: center;
++    align-items: flex-start;
 +    gap: 8px;
-+    padding: 6px var(--dsh-composer-side-clearance) 8px;
++    padding: 0;
 +  }
 +
 +  .card {
@@ -145,11 +129,6 @@ index 4df2d81..d1ddc18 100644
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
-+  .headerActions .iconButton {
-+    width: 28px;
-+    height: 28px;
-+  }
-+
 +  .title,
 +  .cardMinimized .title {
 +    font-size: 15px;
@@ -157,8 +136,34 @@ index 4df2d81..d1ddc18 100644
 +    font-weight: 500;
 +  }
 +
++  /* Spec 0005 row 3: the question leads; the close button sits at its right. */
 +  .questionTitle {
-+    margin: 2px 20px 10px;
++    margin: 14px 44px 8px 20px;
++  }
++
++  .questionTitle .title {
++    font-weight: 400;
++  }
++
++  .card {
++    position: relative;
++    max-width: 480px;
++  }
++
++  .header {
++    position: absolute;
++    top: 12px;
++    right: 10px;
++    padding: 0;
++  }
++
++  .headingBlock {
++    display: none;
++  }
++
++  .headerActions .iconButton {
++    width: 24px;
++    height: 24px;
 +  }
 +
 +  .detail {
@@ -234,11 +239,12 @@ index 4df2d81..d1ddc18 100644
 +    font-weight: 400;
 +  }
 +
++  /* Spec 0005 row 5: Recommended is blue, as in Claude Code. */
 +  .badge {
 +    padding: 1px 6px;
 +    border-radius: 5px;
-+    background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
-+    color: var(--dsw-alias-brand-primary);
++    background: var(--cui-blue-tint, color-mix(in srgb, var(--dsw-alias-button-info-fill) 14%, transparent));
++    color: var(--cui-blue, var(--dsw-alias-button-info-fill));
 +    font-size: 12px;
 +    line-height: 16px;
 +    font-weight: 500;
@@ -315,35 +321,6 @@ index 4df2d81..d1ddc18 100644
 +  .feedback {
 +    font-size: 12px;
 +  }
-+
-+  /* Row 3: the wait chip between the card and the composer. */
-+  .cuiNeedsRow {
-+    display: flex;
-+    width: 100%;
-+    max-width: var(--dsh-chat-content-width);
-+  }
-+
-+  .cuiNeeds {
-+    display: inline-flex;
-+    align-items: center;
-+    gap: 7px;
-+    padding: 3px 10px 3px 7px;
-+    border-radius: 999px;
-+    background: color-mix(in srgb, var(--cui-amber, var(--dsw-alias-state-warn-primary)) 12%, transparent);
-+    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
-+    font-size: 13px;
-+    line-height: 18px;
-+  }
-+
-+  .cuiNeedsRing {
-+    width: 12px;
-+    height: 12px;
-+    flex: none;
-+    box-sizing: border-box;
-+    border: 1.5px solid currentColor;
-+    border-radius: 50%;
-+    background: radial-gradient(circle, currentColor 2.5px, transparent 3px);
-+  }
 +}
 +
 +@media (min-width: 768px) and (hover: hover) {
@@ -358,7 +335,7 @@ index 4df2d81..d1ddc18 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..60f4fb7 100644
+index fbdd805..7a0d4dc 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,6 +1,6 @@
@@ -373,11 +350,46 @@ index fbdd805..60f4fb7 100644
  import { PlanReviewPanel } from './PlanReviewPanel.tsx'
  import { answerBlockText } from './question-reply.ts'
  import css from './QuestionComposer.module.css'
-+import { letterOf, NeedsInput, useWide } from './cui.tsx'
++import { letterOf, useWide } from './cui.tsx'
  
  /**
   * Displayed feedback: validation feedback is stored as a dictionary KEY and
-@@ -189,7 +190,9 @@ function AnswerField(props: AnswerFieldProps) {
+@@ -51,31 +52,19 @@ export function parseRecommendedLabel(label: string): { label: string; recommend
+     : { label, recommended: false }
+ }
+ 
+-/**
+- * Implicit draft selection the user still submits: every marked choice of a
+- * multi-select question, or a marked first choice of a single-select question.
+- */
+-function recommendedOptions(question: PendingQuestion['questions'][number]): string[] {
+-  const labels = (question.options ?? []).map(option => option.label)
+-  const candidates = question.multiSelect === true ? labels : labels.slice(0, 1)
+-  return candidates.filter(label => parseRecommendedLabel(label).recommended)
+-}
+-
+ /**
+  * The selection a draft starts with: a recorded answer's own labels, otherwise
+- * the recommended options on a live card and nothing on a settled one.
++ * nothing. dsh-claude-ui (spec 0005 row 4): a live card no longer starts with the
++ * Recommended options selected, as in Claude Code.
+  * @param question - the question this draft answers.
+  * @param answer - the recorded answer for it, when the call settled.
+- * @param settled - whether the card shows recorded answers instead of asking.
+  * @returns the labels the draft starts selected with.
+  */
+ function initialSelection(
+   question: PendingQuestion['questions'][number],
+   answer: AskUserQuestionAnswerItem | undefined,
+-  settled: boolean,
+ ): string[] {
+-  if (answer !== undefined) return answer.selected.map(value => recordedOptionLabel(question, value))
+-  return settled ? [] : recommendedOptions(question)
++  return answer === undefined ? [] : answer.selected.map(value => recordedOptionLabel(question, value))
+ }
+ 
+ /**
+@@ -189,7 +178,9 @@ function AnswerField(props: AnswerFieldProps) {
  }
  
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
@@ -388,7 +400,7 @@ index fbdd805..60f4fb7 100644
    readonly custom: string
    readonly selectedCount: number
    readonly multiSelect: boolean
-@@ -217,14 +220,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+@@ -217,14 +208,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
          )
          : (
            <span className={css.number} aria-hidden="true">
@@ -405,15 +417,27 @@ index fbdd805..60f4fb7 100644
          onChange={onChange}
          onKeyDown={onKeyDown}
        />
-@@ -428,6 +431,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -353,7 +344,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+       const answer = recorded.get(item.id)
+       const custom = answer?.custom ?? ''
+       return {
+-        selected: initialSelection(item, answer, review !== undefined),
++        selected: initialSelection(item, answer),
+         custom,
+         // A recorded answer with no selection and no custom text was skipped.
+         skipped: answer !== undefined && answer.selected.length === 0 && custom === '',
+@@ -428,6 +419,10 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
 +  const wide = useWide()
++  // Spec 0005 row 3: wide screens have no minimize button, so a card folded
++  // on a narrow screen shows open there.
++  const folded = minimized && !wide
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -531,6 +535,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -531,6 +526,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -429,15 +453,104 @@ index fbdd805..60f4fb7 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -633,6 +646,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -629,17 +633,46 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+     submitDrafts(nextDrafts)
+   }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
+ 
++  // dsh-claude-ui (spec 0005 row 3): the countdown sits in the header on narrow
++  // screens and in the footer, before Skip, on wide ones.
++  const countdownBits = countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
++    <>
++      <span className={css.waitStatus}>
++        {t(countdown.running ? 'wait.countdown' : 'wait.paused', {
++          seconds: Math.ceil(countdown.remainingMs / 1000),
++        })}
++      </span>
++      <Button variant="outline" className={css.waitButton} onClick={takeTime}>
++        {t('wait.takeTime')}
++      </Button>
++    </>
++  )
++  // Spec 0005 row 3: on wide screens the header holds only the close button, so
++  // the countdown and the status words sit in the footer, before Skip.
++  const statusBits = (
++    <>
++      {countdownBits}
++      {card.state === 'continued' && <span className={css.waitStatus}>{t('wait.continued')}</span>}
++      {/* A held or frozen countdown says so; a request that never carried
++          one waits silently, as the blocking question always has. */}
++      {countdown !== undefined && (card.waitState === 'waiting' || card.waitState === 'editing') && (
++        <span className={css.waitStatus}>{t('wait.held')}</span>
++      )}
++      {review !== undefined && <span className={css.waitStatus}>{t('review.status')}</span>}
++    </>
++  )
+   return (
      <div className={css.frame} data-question-key={pending.key}>
        <section
-         className={clsx(css.card, minimized && css.cardMinimized)}
+-        className={clsx(css.card, minimized && css.cardMinimized)}
++        className={clsx(css.card, folded && css.cardMinimized)}
 +        data-cui-review={review !== undefined || undefined}
          aria-labelledby={`question-${pending.key}-${String(index)}`}
        >
          <header className={css.header}>
-@@ -760,7 +774,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+-          {(question.header !== undefined || minimized) && (
++          {(question.header !== undefined || folded) && (
+             <div className={css.headingBlock}>
+               {question.header !== undefined && <div className={css.eyebrow}>{question.header}</div>}
+-              {minimized && (
++              {folded && (
+                 <h2 className={css.title} id={`question-${pending.key}-${String(index)}`}>
+                   {question.question}
+                 </h2>
+@@ -647,26 +680,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+             </div>
+           )}
+           <div className={css.headerActions}>
+-            {countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
+-              <span className={css.waitStatus}>
+-                {t(countdown.running ? 'wait.countdown' : 'wait.paused', {
+-                  seconds: Math.ceil(countdown.remainingMs / 1000),
+-                })}
+-              </span>
+-            )}
+-            {countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
+-              <Button variant="outline" className={css.waitButton} onClick={takeTime}>
+-                {t('wait.takeTime')}
+-              </Button>
+-            )}
+-            {card.state === 'continued' && <span className={css.waitStatus}>{t('wait.continued')}</span>}
+-            {/* A held or frozen countdown says so; a request that never carried
+-                one waits silently, as the blocking question always has. */}
+-            {countdown !== undefined && (card.waitState === 'waiting' || card.waitState === 'editing') && (
+-              <span className={css.waitStatus}>{t('wait.held')}</span>
+-            )}
+-            {review !== undefined && <span className={css.waitStatus}>{t('review.status')}</span>}
+-            <button
++            {!wide && statusBits}
++            {!wide && <button
+               type="button" className={css.iconButton}
+               aria-label={t(minimized ? 'nav.maximize' : 'nav.minimize')}
+               title={t(minimized ? 'nav.maximize' : 'nav.minimize')}
+@@ -675,7 +690,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+               onClick={() => { setMinimized(current => !current) }}
+             >
+               {minimized ? <IconChevronUpOutlineRegular size={18} /> : <IconChevronDownOutlineRegular size={18} />}
+-            </button>
++            </button>}
+             <button
+               type="button" className={css.iconButton}
+               aria-label={t(pending.dismissal === 'hide' ? 'nav.close' : 'nav.cancel')}
+@@ -687,7 +702,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+           </div>
+         </header>
+ 
+-        {!minimized && (
++        {!folded && (
+           <>
+             <div
+               ref={answerSurface}
+@@ -760,7 +775,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                                {selected && <IconCheckOutlineRegular size={12} />}
                              </span>
                            )
@@ -450,7 +563,7 @@ index fbdd805..60f4fb7 100644
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -804,7 +822,9 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -804,7 +823,9 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
@@ -461,7 +574,7 @@ index fbdd805..60f4fb7 100644
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +852,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -832,7 +853,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -470,11 +583,16 @@ index fbdd805..60f4fb7 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -847,10 +867,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -844,13 +865,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+               <div className={css.feedback} role="status">
+                 {error === null ? null : 'key' in error ? t(error.key) : error.text}
+               </div>
++              {wide && review !== undefined && <div className={css.footerActions}>{statusBits}</div>}
                {/* A review card has nothing to send: the pager alone walks the record. */}
                {review === undefined && (
                  <div className={css.footerActions}>
 -                  <Button variant="outline" disabled={busy !== null} onClick={skipQuestion}>
++                  {wide && statusBits}
 +                  <Button variant={wide ? 'ghost' : 'outline'} className={css.skip} disabled={busy !== null} onClick={skipQuestion}>
                      {t('action.skip')}
                    </Button>
@@ -486,7 +604,7 @@ index fbdd805..60f4fb7 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,13 +881,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -858,7 +884,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}
@@ -495,22 +613,14 @@ index fbdd805..60f4fb7 100644
                  </div>
                )}
              </footer>
-           </>
-         )}
-       </section>
-+      {wide && review === undefined && <NeedsInput />}
-     </div>
-   )
- }
 diff --git a/src/client/cui.tsx b/src/client/cui.tsx
 new file mode 100644
-index 0000000..838eae0
+index 0000000..7d2617c
 --- /dev/null
 +++ b/src/client/cui.tsx
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,17 @@
 +/** dsh-claude-ui (spec 0003): wide-screen helpers for the Claude-style question card. */
 +import { useSyncExternalStore } from 'react'
-+import css from './QuestionComposer.module.css'
 +
 +const WIDE = '(min-width: 768px)'
 +const subscribeWide = (change: () => void): (() => void) => {
@@ -526,15 +636,3 @@ index 0000000..838eae0
 +
 +/** An option's letter badge: A, B, C... */
 +export const letterOf = (index: number): string => String.fromCharCode(65 + index)
-+
-+/** The chip under a card that waits for the user (row 3); English, as the copies add no dictionaries. */
-+export function NeedsInput() {
-+  return (
-+    <div className={css.cuiNeedsRow}>
-+      <span className={css.cuiNeeds} role="status">
-+        <span className={css.cuiNeedsRing} aria-hidden="true" />
-+        Needs your input
-+      </span>
-+    </div>
-+  )
-+}
