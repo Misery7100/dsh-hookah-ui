@@ -524,7 +524,7 @@ decisions:
 - id: 39
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views, when there are two or more (one dropdown button per spec 0002 row 10, else the stock strip), right-aligned; then utilities and the corner.
+    On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, mode (the agent preset in dsh's header actions), then More actions on the left (CSS order on the More actions wrapper and its button, which is display: contents); the views, when there are two or more (one dropdown button per spec 0002 row 10, else the stock strip), right-aligned; then utilities and the corner.
   paths:
   - "patches/**"
   from: p7#15
@@ -541,6 +541,12 @@ decisions:
       On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views strip, when there are two or more views, right-aligned; then utilities and the corner.
     why: |-
       Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 10
+  - at: "2026-12-20T01:06:43Z"
+    field: text
+    was: |-
+      On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, More actions, mode on the left; the views, when there are two or more (one dropdown button per spec 0002 row 10, else the stock strip), right-aligned; then utilities and the corner.
+    why: "Owner 2026-12-20: preset before More actions"
+    from: p0#8
 - id: 40
   grade: ASSUMED
   text: |-
@@ -613,7 +619,7 @@ decisions:
 - id: 50
   grade: ASSUMED
   text: |-
-    On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. The copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+    On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. Every hero chip (the copy's workspace chip and other plugins' hero buttons, such as the agent preset) is 13px regular in --dsw-alias-label-secondary, icons included; on hover only the background fills, as on the permission chip, and the colour stays. The headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
   from: p4#10
   history:
   - at: "2026-12-19T15:22:24Z"
@@ -628,6 +634,18 @@ decisions:
       On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter; the copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
     why: "Owner screenshot: home chips overlapped the model (p8#4)."
     from: p8#4
+  - at: "2026-12-20T00:57:58Z"
+    field: text
+    was: |-
+      On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. The copy's workspace chip is grey 13px regular, other plugins' hero buttons only weight 400; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+    why: "Owner 2026-12-20: Standard mode grey like its neighbours"
+    from: p0#5
+  - at: "2026-12-20T01:03:52Z"
+    field: text
+    was: |-
+      On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. Every hero chip (the copy's workspace chip and other plugins' hero buttons, such as the agent preset) is 13px regular in --dsw-alias-label-secondary, label-primary on hover; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+    why: "Owner 2026-12-20: one hover style for the home chips"
+    from: p0#7
 - id: 51
   grade: ASSUMED
   text: |-

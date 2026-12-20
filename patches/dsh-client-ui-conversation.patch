@@ -504,10 +504,10 @@ index 9ba7c15..5babf4f 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..44eab33 100644
+index 59b93ac..a092ce3 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,106 @@
+@@ -284,6 +284,112 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
@@ -559,6 +559,12 @@ index 59b93ac..44eab33 100644
 +
 +  .titleRow .headerActions {
 +    color: var(--dsw-alias-label-secondary);
++  }
++
++  /* Owner 2026-12-20: title, then the preset (header actions), then More actions. */
++  .titleRow .titleCluster > :not(.crumbs, .headerActions),
++  .titleRow .titleCluster > :not(.crumbs, .headerActions) > * {
++    order: 1; /* the wrapper may be display: contents; its button is then the item */
 +  }
 +
 +  /* dsh fits floor((width - 48) / 120) views; the strip takes the free width. */
@@ -614,7 +620,7 @@ index 59b93ac..44eab33 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +891,38 @@
+@@ -791,3 +897,38 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -881,10 +887,10 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..2dc4441 100644
+index fc64245..89e033d 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,373 @@
+@@ -461,3 +461,378 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -940,7 +946,7 @@ index fc64245..2dc4441 100644
 +    background: transparent;
 +  }
 +
-+  /* Spec 0002 row 1: the hairline shows at rest and brightens on focus. */
++  /* Spec 0002 row 1: the hairline shows always; focus does not change it. */
 +  .cuiCard::before {
 +    position: absolute;
 +    z-index: -1;
@@ -951,10 +957,6 @@ index fc64245..2dc4441 100644
 +    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
 +    content: '';
 +    pointer-events: none;
-+  }
-+
-+  .cuiCard:has(.scroll :focus)::before {
-+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
 +  }
 +
 +  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */
@@ -1246,8 +1248,17 @@ index fc64245..2dc4441 100644
 +    overflow: hidden;
 +  }
 +
-+  .cuiHeroMeta button {
++  /* Owner 2026-12-20: grey like the permission chip, and like it hover only
++     fills the background; the colour stays. */
++  .cuiHeroMeta button,
++  .cuiHeroMeta button:hover {
 +    font-weight: 400;
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  /* The agent preset colours its icon itself; icons follow the chip. */
++  .cuiHeroMeta button svg {
++    color: inherit;
 +  }
 +
 +  .cuiMeta:has(.cuiHeroMeta) .cuiMetaStart button span:not(:has(svg)) {

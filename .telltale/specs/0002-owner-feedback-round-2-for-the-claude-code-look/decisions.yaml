@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    On wide screens the composer card always carries a 1px hairline drawn inside its edge: box-shadow inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before, raised to 22% while the draft has focus (owner item 1).
+    On wide screens the composer card always carries a 1px hairline drawn inside its edge: box-shadow inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before; focus does not change it (owner 2026-12-20).
   paths:
   - patches/dsh-client-ui-conversation.patch
   history:
@@ -17,6 +17,12 @@ decisions:
       On wide screens the composer card always carries a 1px hairline: box-shadow 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before, raised to 22% while the draft has focus (owner item 1).
     why: "Owner 2026-12-20: border invisible at rest"
     from: p0#4
+  - at: "2026-12-20T00:57:54Z"
+    field: text
+    was: |-
+      On wide screens the composer card always carries a 1px hairline drawn inside its edge: box-shadow inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before, raised to 22% while the draft has focus (owner item 1).
+    why: "Owner 2026-12-20: focus should change nothing"
+    from: p0#5
 - id: 2
   grade: ASSUMED
   text: |-

@@ -59,3 +59,19 @@ entries:
   options:
   - "raise the outside ring's alpha: changes the colour on light theme too"
   lean: inset ring
+- n: 5
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T00:57:54Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the brighter focused ring (22%) reads as a change; the owner wants the resting 12% look at all times, focus changing nothing
+  evidence: |-
+    `cdp.mjs home 1600x1000, ring before and after focusing the draft` before and focused both "color(srgb 0.909804 0.909804 0.909804 / 0.12) 0px 0px 0px 1px inset"
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the composer card always carries a 1px hairline drawn inside its edge: box-shadow inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) on .cuiCard::before; focus does not change it (owner 2026-12-20).
+  options:
+  - "brighten to 22% on focus (previous row): owner rejected"
+  lean: "12% always"

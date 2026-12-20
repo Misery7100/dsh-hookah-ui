@@ -53,3 +53,63 @@ entries:
   options:
   - "keep the whole reserve as the inset: transcript sits 24px left of centre"
   lean: "the column's own width"
+- n: 5
+  decision: 50
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T00:57:54Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: on the home row Standard mode (agent preset plugin) stayed label-primary while the workspace and permission chips are grey; the owner wants it grey like them
+  evidence: |-
+    `cdp.mjs home 1600x1000, text colour of each home chip` [["test-3","rgb(155, 155, 155)"],["Standard mode","rgb(155, 155, 155)"],["Workspace Write","rgb(155, 155, 155)"]]
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. Every hero chip (the copy's workspace chip and other plugins' hero buttons, such as the agent preset) is 13px regular in --dsw-alias-label-secondary, label-primary on hover; the headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+  options:
+  - |-
+    keep other plugins' hero buttons in their own colour: Standard mode stays brighter than its neighbours
+  lean: all grey
+- n: 6
+  decision: 50
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T01:00:04Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the agent preset icon stayed bright (its seatIcon sets its own colour); hero chip icons now inherit the chip colour, so every icon and label on the home row is label-secondary at rest
+  evidence: |-
+    `cdp.mjs home 1600x1000, svg colours per chip` [["test-3",["rgb(155, 155, 155)","rgb(155, 155, 155)"]],["Standard mode",["rgb(155, 155, 155)","rgb(155, 155, 155)"]],["Workspace Write",["rgb(155, 155, 155)","rgb(155, 155, 155)"]]]
+  action: decided
+- n: 7
+  decision: 50
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:03:52Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: hover differed per chip (workspace and preset brightened, permission only filled); all hero chips now keep label-secondary on hover and only fill the background, like the permission chip
+  evidence: |-
+    `cdp.mjs home 1600x1000, hovering each chip` test-3, Standard mode and Workspace Write each: text rgb(155, 155, 155), icons rgb(155, 155, 155), background rgba(255, 255, 255, 0.08)
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the home screen composer is the P4 one-line card; its meta row starts with the hero's workspace row (portalled by ConversationContent into a target InputBar exposes through skeleton/cuiHeroMeta.ts, rendered in place when no target exists), then permission and plan, with the model on the right and no context meter. The model chip keeps its width; the start group gives way: its wrappers, buttons and text-only spans shrink, labels ending in an ellipsis, icon and chevron spans keep their size; chip gap 4px. Every hero chip (the copy's workspace chip and other plugins' hero buttons, such as the agent preset) is 13px regular in --dsw-alias-label-secondary, icons included; on hover only the background fills, as on the permission chip, and the colour stays. The headline is 28px/400 with no brand mark and Preview as a grey outline tag; 24px between headline and card. Below 768 px the hero is stock.
+  options:
+  - "brighten text on hover: chips disagree with the permission chip"
+  lean: fill only
+- n: 8
+  decision: 39
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T01:06:43Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the header reads title, More actions, Standard mode; the owner wants title, preset, then More actions
+  evidence: |-
+    `cdp.mjs Greeting 1600x1000, left edges in the title cluster` {"wrapperDisplay":"contents","title":292,"preset":375,"more":490}
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider every session header (not the blank home header) is one 48 px row with a 1px --cui-menu-line bottom rule (fallback --dsw-alias-border-l1): title, mode (the agent preset in dsh's header actions), then More actions on the left (CSS order on the More actions wrapper and its button, which is display: contents); the views, when there are two or more (one dropdown button per spec 0002 row 10, else the stock strip), right-aligned; then utilities and the corner.
+  options:
+  - "keep dsh's order (More actions before the mode)"
+  lean: title, preset, More actions
