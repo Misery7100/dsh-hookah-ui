@@ -58,6 +58,7 @@ html[data-claude-ui] body {
   --cui-selected: #e6e6e6;
   --cui-selected-meta: #4f4f4f;
   --cui-amber: #e0a100;
+  --cui-red: #d1242f;
   /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
   --dsw-alias-link: var(--dsw-alias-brand-primary);
   --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
@@ -105,6 +106,7 @@ html[data-claude-ui] body[data-ds-dark-theme] {
   --cui-selected: #404040;
   --cui-selected-meta: #b0b0b0;
   --cui-amber: #f7b316;
+  --cui-red: #ef5350;
   --dsw-menu-surface-fill: #262626;
   --dsw-alias-menu-group-header-fill: #262626;
   --dsw-alias-tooltip-bg: #000000;

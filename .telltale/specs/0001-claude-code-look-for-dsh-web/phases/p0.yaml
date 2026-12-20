@@ -140,3 +140,34 @@ entries:
   evidence: |-
     `npm test` ℹ pass 8 ℹ fail 0 (test/forks.test.mjs checks each copy: stock name, version guard on both rows, shared-only requires)
   action: decided
+- n: 11
+  decision: 53
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T02:01:12Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20 (screenshot of two done subagents): ringless grey checks still read poorly; they asked for colour per state and the glyphs in a circle (check in a circle, cross in a circle)
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; status icons 16px: running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done = dsh's check in a ring in --dsw-alias-state-success-primary, failed = cross in a ring in --dsw-alias-state-error-primary, attention = --cui-amber, waiting/canceled/inactive keep dsh's ringed glyphs in label-tertiary; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+  options:
+  - "dsh's ringed glyphs in state colours, 16px: what the owner asked"
+  - "filled circles with a white glyph: heavier, unlike dsh"
+  lean: "dsh's ringed glyphs in state colours, 16px: what the owner asked"
+- n: 12
+  at: "2026-12-20T02:02:44Z"
+  note: |-
+    Built p0#11 with one change: failed uses --cui-red (#ef5350 dark, #d1242f light) since dsh's dark error colour (rgb 221,157,154) reads pale next to the green. Live: done rgb(106,180,114) ringed 16px; failed rgb(239,83,80), attention rgb(247,179,22), waiting/canceled rgb(139,139,139) on test copies; running dot rgb(209,123,95) 8px.
+- n: 13
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:02:54Z"
+  attempt: 1
+  claim: |-
+    --cui-red joins the --cui-* roles inside the existing html[data-claude-ui] theme blocks of src/client/styles.css, and the session-panel copy reads it with a stock fallback: var(--cui-red, var(--dsw-alias-state-error-primary))
+  evidence: src/client/styles.css:109
+  action: decided

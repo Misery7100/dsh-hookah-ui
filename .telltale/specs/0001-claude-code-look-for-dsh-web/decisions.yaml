@@ -695,7 +695,7 @@ decisions:
 - id: 53
   grade: ASSUMED
   text: |-
-    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done and failed glyphs drop their ring (done label-secondary check, failed error-colour cross); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; status icons 16px: running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done = dsh's check in a ring in --dsw-alias-state-success-primary; failed = cross in a ring in --cui-red (#ef5350 dark, #d1242f light); attention = --cui-amber; waiting, canceled and inactive keep dsh's ringed glyphs in label-tertiary; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   from: p5#4
@@ -706,6 +706,13 @@ decisions:
       Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
     why: "Owner 2026-12-20: states must differ at a glance"
     from: p0#9
+  - at: "2026-12-20T02:02:44Z"
+    field: text
+    was: |-
+      Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done and failed glyphs drop their ring (done label-secondary check, failed error-colour cross); attention --cui-amber; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    why: |-
+      Owner 2026-12-20: colour per state, glyphs in a circle; dsh's dark error colour is a pale pink, so failed takes --cui-red
+    from: p0#11
 - id: 54
   grade: ASSUMED
   text: |-

@@ -36,10 +36,10 @@ index 0d74952..44f7318 100644
 +  }
 +}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..2575768 100644
+index c5d661c..b86420f 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
-@@ -21,3 +21,51 @@
+@@ -21,3 +21,52 @@
  .icon[data-activity-icon='inactive'] {
    color: var(--dsw-alias-label-tertiary);
  }
@@ -48,15 +48,21 @@ index c5d661c..2575768 100644
 +  display: contents;
 +}
 +
-+/* dsh-claude-ui (spec 0001 P5): needs action in the plugin's amber, done in grey.
-+   Owner 2026-12-20: states must differ at a glance, as on the canvas: running
-+   is a pulsing accent dot, done and failed drop the ring. */
++/* dsh-claude-ui (spec 0001 row 53): states differ at a glance. Owner
++   2026-12-20: running is a pulsing accent dot; done and failed keep dsh's
++   ringed check and cross in success green and error red, at 16px; needs
++   action takes the plugin's amber. */
 +@media (min-width: 768px) {
++  .icon {
++    width: 16px;
++    height: 16px;
++  }
++
 +  .running {
 +    display: block;
 +    width: 8px;
 +    height: 8px;
-+    margin: 3px;
++    margin: 4px;
 +    flex: none;
 +    border-radius: 50%;
 +    background: var(--dsw-alias-brand-primary);
@@ -67,17 +73,12 @@ index c5d661c..2575768 100644
 +    display: none;
 +  }
 +
-+  .icon[data-activity-icon='done'] circle,
-+  .icon[data-activity-icon='failed'] circle {
-+    display: none;
-+  }
-+
 +  .icon[data-activity-icon='attention'] {
 +    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
 +  }
 +
-+  .icon[data-activity-icon='done'] {
-+    color: var(--dsw-alias-label-secondary);
++  .icon[data-activity-icon='failed'] {
++    color: var(--cui-red, var(--dsw-alias-state-error-primary));
 +  }
 +}
 +
