@@ -42,20 +42,45 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest; when one is missing or its version differs, it writes one console.warn at startup: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' (<built> is the copy's version, or 'nothing' when a copy is missing).
+    index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions) that is missing or differs. Missing: 'dsh-claude-ui: the package copies are not built, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
   paths:
   - index.js
+  history:
+  - at: "2026-12-20T15:03:54Z"
+    field: text
+    was: |-
+      index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest; when one is missing or its version differs, it writes one console.warn at startup: 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.' (<built> is the copy's version, or 'nothing' when a copy is missing).
+    why: |-
+      Build: a missing copy cannot name the installed version; one line for the first mismatch (p3#5)
+    from: p3#2
 - id: 7
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    Whether the update warning also shows in the browser, as well as at dsh startup.
-  options:
-  - |-
-    startup warning only: one place, no client code; the owner may not watch dsh's output
-  - |-
-    also a browser toast: seen where the look changed; needs the running dsh version on the client
-  lean: |-
-    startup warning only: one place, no client code; the owner may not watch dsh's output
+    The update warning shows at dsh startup only (console.warn from index.js apply()); the browser shows nothing.
+  history:
+  - at: "2026-12-20T15:03:55Z"
+    field: grade
+    was: OPEN
+    why: Settled in P3 by its lean (p3#3)
+  - at: "2026-12-20T15:03:55Z"
+    field: options
+    was:
+    - |-
+      startup warning only: one place, no client code; the owner may not watch dsh's output
+    - |-
+      also a browser toast: seen where the look changed; needs the running dsh version on the client
+    why: Settled in P3 by its lean (p3#3)
+  - at: "2026-12-20T15:03:55Z"
+    field: lean
+    was: |-
+      startup warning only: one place, no client code; the owner may not watch dsh's output
+    why: Settled in P3 by its lean (p3#3)
+  - at: "2026-12-20T15:03:55Z"
+    field: text
+    was: |-
+      Whether the update warning also shows in the browser, as well as at dsh startup.
+    why: Settled in P3
+    from: p3#3
 - id: 8
   grade: OPEN
   text: |-
@@ -72,8 +97,16 @@ decisions:
     also every internal identifier: no 'claude' left anywhere; touches every rule, both test files and every patch
   lean: |-
     package name, README, GitHub repository, local folder and the profile's install; internal identifiers (data-claude-ui, --cui-*, claude-ui-* keyframes) stay: smallest change, internals unseen
+- id: 10
+  grade: ASSUMED
+  text: |-
+    index.js exports updateWarning(forks: URL): string | null, the startup warning for the copies in that folder; apply() calls it on ./forks/ and console.warns a non-null result. npm test checks updateWarning on temp folders.
+  from: p3#6
 declined:
 - from: p1#2
   at: "2026-12-20T05:06:06Z"
   why: |-
     The amber value lives in spec 0001 row 23 (amended from 0001 p0#25 to #a16207 light); row 3 here keeps the rule, not the value
+- from: p3#5
+  at: "2026-12-20T15:03:55Z"
+  why: Folded into row 6 as amended from p3#2

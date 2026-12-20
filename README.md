@@ -60,9 +60,24 @@ still find it. Turning the plugin off brings the stock package back. Copies:
   `patches/<package>.patch`, and builds `forks/<package>`.
 - Edit the copy in `.forks/<package>/src`, then run `npm run build`: the patch is
   rewritten from the work tree's diff.
-- After a dsh update, run `npm run build` and restart dsh. The old work tree moves
-  to `.forks/<package>@<old version>`, the patch is applied to the new version, and
-  the build stops on a conflict: fix it in `.forks/<package>`, then build again.
+
+### After a dsh update
+
+A copy runs only while dsh is the version it was built from; otherwise that
+package shows stock dsh. At startup the plugin says so in dsh's output:
+
+```text
+dsh-claude-ui: the package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel and question card show stock dsh. Run npm run build in /path/to/dsh-claude-ui, then restart dsh.
+```
+
+1. Run `npm run build` in this folder. Each old work tree moves to
+   `.forks/<package>@<old version>` and the patch is applied to the new code.
+2. If it prints `did not apply cleanly`, open the `.rej` file it names in
+   `.forks/<package>`, make that change by hand in the file next to it, delete
+   the `.rej`, and run `npm run build` again. The patch in `patches/` stays as
+   it was until the build succeeds. Packages before the failing one are
+   already rebuilt; the rest keep stock dsh until then.
+3. Run `npm test`, then restart dsh.
 
 ## Develop
 

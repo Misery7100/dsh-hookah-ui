@@ -1,0 +1,88 @@
+# telltale: the log of phase 3 of spec 0004: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 4
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-20T14:55:35Z"
+  plan: |-
+    P3 plan. Files: (1) index.js: apply() checks forks/<pkg>/upstream.json against the version in its manifest for the three copies and console.warns once with row 6's message (row 6); the check is a small exported function taking the forks folder, so a test can point it at a temp folder. (2) test/update-warning.test.mjs: one test, a temp forks folder whose upstream.json names another version than its manifest, and one with matching versions (design §6). (3) Rehearsal in a scratch clone (design §5.3): build against the real dsh first so .forks holds 0.3.0-rc.2 work trees, then DSH_ROOT at a fake root whose node_modules links every real entry, with @deepseek-ai rebuilt as links except the three copied packages, which are real copies with version 0.3.0-rc.3; case A changes nothing else, case B also edits a line one hunk touches. Any gap is fixed in build.mjs and logged. (4) README.md: the update procedure as tested, and the startup warning. Row 7 (OPEN): take its lean, startup warning only, no browser toast. Not settled by the spec: (a) row 6's message needs the installed version, which a missing copy cannot give (its upstream.json names the manifest); I will word a missing copy separately ('not built') and log it; (b) whether apply() warns once for all copies or once per copy: once in all, naming the first mismatch, since the fix (npm run build) is the same. Neither is load-bearing.
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T14:55:52Z"
+  attempt: 1
+  claim: |-
+    Row 6's message names the installed dsh version, which a copy that was never built cannot give: the path to its manifest lives in the missing upstream.json
+  evidence: build.mjs:195
+  action: departed
+  proposal: |-
+    ASSUMED: index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest, and writes one console.warn at startup: when a copy is missing, 'dsh-claude-ui: the package copies are not built, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.'; when a version differs, 'dsh-claude-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel and question card show stock dsh. Run npm run build in <repo folder>, then restart dsh.'
+  options:
+  - |-
+    one message with 'nothing' and an unknown installed version: reads 'but dsh unknown is running'
+  - "a separate 'not built' message for a missing copy"
+  lean: "a separate 'not built' message for a missing copy"
+- n: 3
+  decision: 7
+  grade: OPEN
+  class: spec-gap
+  at: "2026-12-20T14:55:52Z"
+  attempt: 1
+  claim: |-
+    Row 7 is OPEN with a lean; the build takes it: the warning shows at dsh startup only, no browser toast
+  evidence: index.js
+  action: decided
+  proposal: |-
+    ASSUMED: The update warning shows at dsh startup only (console.warn from index.js apply()); the browser shows nothing.
+  options:
+  - "also a browser toast: needs the running dsh version on the client"
+  - startup warning only
+  lean: startup warning only
+- n: 4
+  at: "2026-12-20T15:01:00Z"
+  note: |-
+    Rehearsal (scratch clone of 2846dfc, node_modules linked), 2026-12-20. Baseline: build against the real dsh, .forks at 0.3.0-rc.2. Case A: DSH_ROOT at a fake root (every node_modules entry linked, the three copied packages real copies bumped to 0.3.0-rc.3): build exit 0, old trees moved to .forks/<pkg>@0.3.0-rc.2, all three upstream.json name 0.3.0-rc.3, patches unchanged, --check clean. Case B: second fake root at 0.3.0-rc.4 with the line 'return settled ? [] : recommendedOptions(question)' changed upstream: build exit 1 with 'patches/dsh-client-ui-user-questions.patch did not apply cleanly ... merge each hunk of src/client/QuestionComposer.tsx.rej by hand', the three patches' md5 unchanged; conversation and session panel already rebuilt at rc.4, user-questions left at rc.3. Merged the hunk by hand, deleted the .rej, rebuilt: exit 0, the patch rewritten (2 lines of context), all at rc.4, --check clean. No gap found in build.mjs. Startup warning in real dsh: with forks/dsh-client-ui-user-questions/upstream.json set to 0.0.0-test, 'dsh --profile claude-ui --port 3182' printed the row 6 message as its first line; restored; the folder path's trailing slash trimmed after. dsh on 3181 restarted with matching copies: no warning.
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T15:03:45Z"
+  attempt: 1
+  claim: |-
+    Several copies can mismatch at once, and a manifest can be unreadable (dsh moved to another path); the warning stops at the first mismatch in COPIES order and names that copy's versions, and an unreadable manifest reads as 'dsh another version'
+  evidence: index.js:19-28
+  action: departed
+  proposal: |-
+    ASSUMED: index.js apply() writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions) that is missing or whose upstream.json version differs from its manifest's; an unreadable manifest counts as a mismatch with installed version 'another version'.
+  options:
+  - "one line per copy: up to three lines with the same fix"
+  - "first mismatch only: one line, same fix"
+  lean: "first mismatch only: one line, same fix"
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-20T15:03:45Z"
+  attempt: 1
+  claim: |-
+    apply() always reads ./forks/ beside index.js, so a test cannot point it at a temp folder; the check is an exported updateWarning(forks) that apply() calls, tested on temp folders, while apply() and its console.warn were run once in real dsh (p3#4)
+  evidence: test/update-warning.test.mjs
+  action: decided
+  proposal: |-
+    ASSUMED: index.js exports updateWarning(forks: URL): string | null, the startup warning for the copies in that folder; apply() calls it on ./forks/ and console.warns a non-null result. npm test checks updateWarning on temp folders.
+  options:
+  - |-
+    test apply() by stubbing console.warn and writing into the real forks folder: the test edits build output
+  - export the check and test it on temp folders
+  lean: export the check and test it on temp folders
+- n: 7
+  at: "2026-12-20T15:03:45Z"
+  note: |-
+    Review fix: dropped the README line suggesting DSH_ROOT=/path npm run build for a non-global dsh. upstream.json records the manifest of the dsh it was built against, so the cordis guard and the warning would compare that dsh with itself and stay quiet whatever dsh runs. DSH_ROOT stays a build-script knob for the rehearsal, undocumented. Not documented either: build.mjs's second stop ('does not apply ... the patch is unchanged', when git apply writes no .rej); the rehearsal did not reach it.
+- n: 8
+  at: "2026-12-20T15:03:46Z"
+  review: |-
+    9 findings: 1 fixed (README DSH_ROOT line, p3#7), 3 logged (p3#5-6, and the untested second stop in p3#7), 5 already logged (p3#2, p3#3, p3#4)
