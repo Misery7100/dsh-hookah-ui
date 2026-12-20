@@ -108,7 +108,7 @@ html[data-claude-ui] body[data-ds-dark-theme] {
   --cui-hover: #2a2a2a;
   --cui-selected: #404040;
   --cui-selected-meta: #b0b0b0;
-  --cui-amber: #f7b316;
+  --cui-amber: #d99f38;
   --cui-red: #ef5350;
   --cui-blue: #78a9ee;
   --cui-blue-tint: rgba(120, 169, 238, 0.14);
@@ -317,6 +317,7 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
 html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-row-key^="session:"] > :nth-child(2) {
   grid-area: title;
   margin: 0;
+  /* 14/12px (owner 2026-12-20): rows keep 20/18 lines. */
   font-size: 14px;
   line-height: 20px;
 }
@@ -326,7 +327,7 @@ html[data-claude-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
 }

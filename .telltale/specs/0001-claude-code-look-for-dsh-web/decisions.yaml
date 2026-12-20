@@ -362,7 +362,7 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #a16207 (needs-you dot, the P4 meter, the session panel's attention glyph, the question card's 'Needs your input' chip); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
   paths:
   - "src/client/**"
   from: p2#14
@@ -385,6 +385,12 @@ decisions:
       The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #e0a100 (needs-you dot, the P4 meter, the session panel's attention glyph); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
     why: "Spec 0004 P1: light amber contrast"
     from: p0#25
+  - at: "2026-12-20T15:27:53Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #a16207 (needs-you dot, the P4 meter, the session panel's attention glyph, the question card's 'Needs your input' chip); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    why: |-
+      Owner 2026-12-20: Claude Code's dimmer Waiting amber, still noticed without shouting
 - id: 24
   grade: ASSUMED
   text: |-
@@ -927,6 +933,18 @@ decisions:
   - src/client/styles.css
   - patches/dsh-client-ui-conversation.patch
   from: p0#22
+- id: 79
+  grade: ASSUMED
+  text: |-
+    Wide-screen sidebar session rows: title 14px on a 20px line, status line 12px on an 18px line, padding 7px 10px, so a row is 52px with 4px between rows.
+  from: p0#31
+  history:
+  - at: "2026-12-20T15:30:51Z"
+    field: text
+    was: |-
+      Wide-screen sidebar session rows: title 13px on a 20px line, status line 12px on an 18px line, padding 7px 10px, so a row is 52px with 4px between rows.
+    why: |-
+      Owner 2026-12-20: 13px title read too small; title back to 14px, status line stays 12px
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"

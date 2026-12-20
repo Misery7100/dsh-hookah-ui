@@ -419,3 +419,29 @@ entries:
     Owner fix round 2026-12-20 on src/client/styles.css (solid amber dots, sidebar dot size and position, dots offset and corner-shape round): every changed rule stays under html[data-claude-ui] and the keyframes keep the claude-ui- prefix
   evidence: "`npm test` pass 11 fail 0"
   action: decided
+- n: 31
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T15:28:30Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20 compared a session row with Claude Code's: same row height (92 vs 91 screen px) and pitch (101), but our text ~8% larger (cap 19-20 vs 17-18 px); owner picked smaller text with rows unchanged
+  evidence: src/client/styles.css:317-331
+  action: decided
+  proposal: |-
+    ASSUMED: Wide-screen sidebar session rows: title 13px on a 20px line, status line 12px on an 18px line, padding 7px 10px, so a row is 52px with 4px between rows.
+  options:
+  - "tighter rows, same text: padding 4px, rows 46px"
+  - smaller text, same rows
+  lean: smaller text, same rows
+- n: 32
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T15:28:30Z"
+  attempt: 1
+  claim: |-
+    Session row text 13/12px and dark --cui-amber #d99f38 in src/client/styles.css, both inside html[data-claude-ui] rules
+  evidence: "`npm test` pass 11 fail 0"
+  action: decided
