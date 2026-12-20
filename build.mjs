@@ -4,7 +4,7 @@
 // rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
 import { build } from 'esbuild'
 import { execFileSync, execSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 const check = process.argv.includes('--check')
@@ -81,6 +81,29 @@ ${body}
 if (!check) writeFileSync('lib/client.js', out)
 else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
 
+
+// A copy's host half imports dsh packages (schemastery). An installed copy has
+// no node_modules, so each bare import becomes an import of the running dsh's
+// own ESM entry, found by lib/copies.cjs (spec 0007 row 2): one instance, no
+// path from the build machine.
+function hostHalf(source, pkg) {
+  const bare = spec => !/^(\.|\/|node:)/.test(spec)
+  const imports = new Set()
+  const out = source.replace(/^import\s+(.+?)\s+from\s+["']([^"']+)["'];?$/gm, (line, what, spec) => {
+    if (!bare(spec)) return line
+    imports.add(spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0])
+    const from = `await import(dshImport(${JSON.stringify(spec)}))`
+    if (what.startsWith('* as ')) return `const ${what.slice(5)} = ${from};`
+    if (what.startsWith('{')) return `const ${what.replace(/\s+as\s+/g, ': ')} = ${from};`
+    if (/^\w+$/.test(what)) return `const ${what} = (${from}).default;`
+    fail(`${pkg}: lib/index.js imports ${what} from ${spec}, a form hostHalf does not rewrite`)
+  })
+  // Multi-line, side-effect and dynamic imports are not rewritten: fail rather than ship them.
+  const left = [...out.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map(m => m[1]).filter(bare)
+  if (left.length) fail(`${pkg}: lib/index.js still imports ${left.join(', ')} by name`)
+  const code = out === source ? out : `import { createRequire } from 'node:module'\nconst { dshImport } = createRequire(import.meta.url)('../../../lib/copies.cjs')\n${out}`
+  return { code, imports: [...imports] }
+}
 
 for (const { pkg, stubs } of FORKS) {
   const upstream = join(dshRoot, 'node_modules/@deepseek-ai', pkg)
@@ -178,24 +201,26 @@ for (const { pkg, stubs } of FORKS) {
     loader: { '.module.css': 'local-css' },
     logLevel: 'error',
   })
-  const js = result.outputFiles.find(f => f.path.endsWith('.js')).text
+  // esbuild heads each module with its path; paths outside the repo name the build machine's dsh install.
+  const js = result.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/^[ \t]*\/\/ (?:\.\.\/)+\S*\n/gm, '')
   const css = result.outputFiles.find(f => f.path.endsWith('.css'))?.text ?? ''
   const client = `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory:require=>{var module={exports:{}};var exports=module.exports;
 ${js}
 return module.exports},meta:()=>({stylesheets:{${JSON.stringify(`src/client/${pkg}.css`)}:{text:()=>${JSON.stringify(css)}}}})});
 `
+  const host = hostHalf(readFileSync(join(work, 'lib/index.js'), 'utf8'), pkg)
   if (check) {
-    if (!existsSync(join(copy, 'lib/client.js')) || readFileSync(join(copy, 'lib/client.js'), 'utf8') !== client) stale.push(copy)
+    const same = f => existsSync(join(copy, f)) && readFileSync(join(copy, f), 'utf8') === { 'lib/client.js': client, 'lib/index.js': host.code }[f]
+    if (!same('lib/client.js') || !same('lib/index.js')) stale.push(copy)
     continue
   }
   rmSync(copy, { recursive: true, force: true })
   mkdirSync(join(copy, 'lib'), { recursive: true })
-  for (const f of ['package.json', 'LICENSE', 'locale', 'lib/index.js']) cpSync(join(work, f), join(copy, f), { recursive: true })
+  for (const f of ['package.json', 'LICENSE', 'locale']) cpSync(join(work, f), join(copy, f), { recursive: true })
   writeFileSync(join(copy, 'lib/client.js'), client)
-  // cordis.patch.yml runs the copy only while this dsh version is installed.
-  writeFileSync(join(copy, 'upstream.json'), `${JSON.stringify({ manifest: join(upstream, 'package.json'), version }, null, 2)}\n`)
-  // The host half imports dsh packages (schemastery): resolve them from dsh's own tree.
-  symlinkSync(join(dshRoot, 'node_modules'), join(copy, 'node_modules'))
+  writeFileSync(join(copy, 'lib/index.js'), host.code)
+  // cordis.patch.yml runs the copy only while the running dsh has this version and the host half's imports (lib/copies.cjs).
+  writeFileSync(join(copy, 'upstream.json'), `${JSON.stringify({ version, imports: host.imports }, null, 2)}\n`)
 }
 
 if (stale.length) {

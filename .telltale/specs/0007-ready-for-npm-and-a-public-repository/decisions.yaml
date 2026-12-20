@@ -5,32 +5,67 @@
 spec: 7
 decisions:
 - id: 1
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    How a copy's guard (cordis.patch.yml and index.js) finds the version of the running dsh's stock package, with no path recorded at build time; upstream.json keeps only { version }.
+    lib/copies.cjs finds a dsh package by walking up from dirname(realpathSync(process.argv[1])) to the first node_modules/<name>/package.json. forks/<pkg>/upstream.json is { version, imports }, imports being the dsh packages the copy's host half imports by name; matches(pkg) is true only when the running dsh has @deepseek-ai/<pkg> at that version and every listed import, so any miss keeps the stock row. The cordis.patch.yml guards require lib/copies.cjs through createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl)) inside try/catch (an error keeps stock dsh), and index.js's startup warning reads versions the same way. No path from the build machine is recorded.
   paths:
   - cordis.patch.yml
   - index.js
   - build.mjs
-  options:
-  - |-
-    createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
-  - "a version or package path the loader context exposes: none known yet"
-  lean: |-
-    createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
+  history:
+  - at: "2026-12-20T17:16:11Z"
+    field: grade
+    was: OPEN
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: options
+    was:
+    - |-
+      createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
+    - "a version or package path the loader context exposes: none known yet"
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: lean
+    was: |-
+      createRequire(realpathSync(process.argv[1])) resolves @deepseek-ai/<pkg> from dsh's own tree, then walk up to its package.json: works wherever dsh runs from its own bin
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: text
+    was: |-
+      How a copy's guard (cordis.patch.yml and index.js) finds the version of the running dsh's stock package, with no path recorded at build time; upstream.json keeps only { version }.
+    why: |-
+      P1 built and proven by a tarball install into a fresh profile; review finding: a missing host import must keep the stock row
+    from: p1#6
 - id: 2
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    How a copy's host half (forks/<pkg>/lib/index.js) resolves its dsh imports (@deepseek-ai/schemastery) without a node_modules symlink.
+    A copy's host half (forks/<pkg>/lib/index.js) gets each bare import rewritten at build time to a top-level await import of dsh's own ESM entry for that package, found by lib/copies.cjs dshImport (walk up from the running dsh's bin, read exports['.'].import, else module, else main): one instance of each dsh package. No node_modules symlink is written; the build fails on any bare import form it does not rewrite (multi-line, side-effect, dynamic), and esbuild's module-path comments that leave the repository are stripped from each copy's lib/client.js.
   paths:
   - build.mjs
-  options:
-  - |-
-    bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
-  - |-
-    resolve the imports at runtime from the dsh tree row 1 finds: one schemastery instance, one more moving part
-  lean: |-
-    bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
+  history:
+  - at: "2026-12-20T17:16:11Z"
+    field: grade
+    was: OPEN
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: options
+    was:
+    - |-
+      bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
+    - |-
+      resolve the imports at runtime from the dsh tree row 1 finds: one schemastery instance, one more moving part
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: lean
+    was: |-
+      bundle lib/index.js with its imports inlined by esbuild: no runtime lookup, but a second schemastery instance must be accepted by the Loader
+    why: P1 built and proven by a tarball install into a fresh profile
+  - at: "2026-12-20T17:16:11Z"
+    field: text
+    was: |-
+      How a copy's host half (forks/<pkg>/lib/index.js) resolves its dsh imports (@deepseek-ai/schemastery) without a node_modules symlink.
+    why: P1 built and proven by a tarball install into a fresh profile
+    from: p1#2
 - id: 3
   grade: ASSUMED
   text: |-
@@ -38,9 +73,16 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    package.json files adds forks/; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+    package.json files lists index.js, cordis.patch.yml, lib/client.js, lib/copies.cjs, forks/ and THIRD_PARTY_NOTICES.md; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
   paths:
   - package.json
+  history:
+  - at: "2026-12-20T17:16:11Z"
+    field: text
+    was: |-
+      package.json files adds forks/; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+    why: lib/copies.cjs ships too
+    from: p1#8
 - id: 5
   grade: ASSUMED
   text: |-
@@ -65,3 +107,7 @@ decisions:
     package.json gains repository, homepage and bugs pointing at github.com/Misery7100/dsh-hookah-ui, and keywords dsh, dsh-plugin, theme; the description stays 'Neutral dark and light reskin of the dsh web client'.
   paths:
   - package.json
+declined:
+- from: p1#3
+  at: "2026-12-20T17:16:11Z"
+  why: "Folded into row 1's amendment from p1#6"

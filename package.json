@@ -12,6 +12,8 @@
     "index.js",
     "cordis.patch.yml",
     "lib/client.js",
+    "lib/copies.cjs",
+    "forks/",
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {

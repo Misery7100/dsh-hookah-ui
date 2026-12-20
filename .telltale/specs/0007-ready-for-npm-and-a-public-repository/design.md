@@ -1,6 +1,6 @@
 # Spec 0007 — Ready for npm and a public repository
 
-- **Status:** 📝 Draft
+- **Status:** 🚧 In progress — owner approved 2026-12-20; P1 (portable copies) started
 - **Scope:** Makes dsh-hookah-ui installable from npm on a machine that never
   built it, and fit to publish as a public repository: the package copies stop
   depending on paths of the build machine, the tarball carries them, the

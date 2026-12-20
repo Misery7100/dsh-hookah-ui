@@ -17,11 +17,14 @@ for (const pkg of readdirSync('forks')) {
     const upstream = JSON.parse(readFileSync(`forks/${pkg}/upstream.json`, 'utf8'))
     assert.equal(upstream.version, manifest.version)
     const row = pkg.replace(/^dsh-client-/, '')
-    const guard = `JSON.parse(fs.readFileSync(u.manifest, 'utf8')).version === u.version`
+    assert.deepEqual(Object.keys(upstream), ['version', 'imports'], 'no build-machine path in upstream.json')
+    const guard = `('./lib/copies.cjs'); return c.matches('${pkg}')`
     const stockRow = patch.slice(patch.indexOf(`- id: ${row}\n`)).split('\n- ')[0]
     const copyRow = patch.slice(patch.indexOf(`- id: ${row}-copy\n`)).split('\n- ')[0]
-    assert.ok(stockRow.includes(`forks/${pkg}/upstream.json`) && stockRow.includes(guard) && stockRow.includes('disabled: !!js "('))
+    assert.ok(stockRow.includes(guard) && stockRow.includes('disabled: !!js "('))
     assert.ok(copyRow.includes(`name: ./forks/${pkg}/lib/index.js`) && copyRow.includes(guard) && copyRow.includes('disabled: !!js "!('))
+    assert.doesNotMatch(readFileSync(`forks/${pkg}/lib/index.js`, 'utf8'), /\b(?:from|import)\s*\(?\s*["'](?![.\/]|node:)/, 'host half imports no dsh package by name')
+    assert.doesNotMatch(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), /^\s*\/\/ (?:\.\.\/)+/m, 'no path outside the repo')
 
     let entry
     vm.runInNewContext(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), { crypto: globalThis.crypto, window: { __ModuleLoader__: { load: e => { entry = e } } } })

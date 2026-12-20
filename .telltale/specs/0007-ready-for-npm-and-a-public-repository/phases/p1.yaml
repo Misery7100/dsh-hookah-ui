@@ -1,0 +1,103 @@
+# telltale: the log of phase 1 of spec 0007: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 7
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-20T17:08:22Z"
+  plan: |-
+    Spike done before code: dsh's own process has argv[1] = its bin (/home/<user>/.npm-global/bin/dsh, a link to .../@deepseek-ai/dsh/lib/bin.js), and node v26.13.1. New lib/copies.cjs (CommonJS, so a cordis !!js guard can require it synchronously): dshPackage(pkg) walks up from dirname(realpathSync(process.argv[1])) to the first node_modules/@deepseek-ai/<pkg>/package.json (row 1, the lean; exports-agnostic); matches(pkg) compares that version with forks/<pkg>/upstream.json { version }; dshImport(specifier) returns the file URL of a dsh package's ESM entry (exports['.'].import, else module, else main). cordis.patch.yml: the eight guards become one require of lib/copies.cjs through createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl)). index.js: updateWarning reads versions through the helper (tests keep 3 cases; the installed version is injected). build.mjs: upstream.json is { version }; no node_modules symlink; a copy's host half lib/index.js has each bare import rewritten to a top-level await import(dshImport(...)) (row 2: the non-lean option, logged); package.json files adds lib/copies.cjs. Proof (row 3) waits on P2's files change, so P1 proves with the dev profile plus a second profile installed from npm pack with files temporarily covering forks/; P2 makes files permanent. Unsettled: whether to fold row 3's tarball proof into P1 (I lean yes, since files is one line).
+- n: 2
+  decision: 2
+  grade: OPEN
+  class: discovery
+  at: "2026-12-20T17:08:32Z"
+  attempt: 1
+  claim: |-
+    Bundling schemastery into a copy's host half would load a second instance whose module init resets globalThis.__schemastery_refs__, shared with dsh's own instance; importing dsh's own ESM entry at runtime keeps one instance
+  evidence: |-
+    `grep -n globalThis ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/schemastery/lib/index.mjs` 5:globalThis.__schemastery_index__ ??= 0; 6:globalThis.__schemastery_refs__ = void 0;
+  action: decided
+  proposal: |-
+    ASSUMED: A copy's host half (forks/<pkg>/lib/index.js) gets each bare import rewritten at build time to a top-level await import of dsh's own ESM entry for that package, found by lib/copies.cjs dshImport (walk up from the running dsh's bin, read exports['.'].import, else module, else main); no node_modules symlink is written.
+  options:
+  - |-
+    bundle lib/index.js with its imports inlined: no runtime lookup, a second schemastery instance resetting a shared global at load
+  - |-
+    import dsh's own ESM entry at runtime: one instance, reuses row 1's lookup
+  lean: |-
+    import dsh's own ESM entry at runtime: one instance, reuses row 1's lookup
+- n: 3
+  decision: 1
+  grade: OPEN
+  class: discovery
+  at: "2026-12-20T17:09:02Z"
+  attempt: 1
+  claim: |-
+    createRequire(...).resolve('@deepseek-ai/<pkg>') would follow each package's exports map and require condition; walking up node_modules from the real dsh bin finds the package folder whatever its exports say
+  evidence: lib/copies.cjs:9-18
+  action: decided
+  proposal: |-
+    ASSUMED: lib/copies.cjs finds a dsh package by walking up from dirname(realpathSync(process.argv[1])) to the first node_modules/<name>/package.json; matches(pkg) compares that package's version with forks/<pkg>/upstream.json { version }. The cordis.patch.yml guards require lib/copies.cjs through createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl)) inside try/catch (an error keeps stock dsh), and index.js's startup warning reads the same versions.
+  options:
+  - |-
+    createRequire(bin).resolve(name) then walk up to package.json: depends on each package exporting a require entry
+  - "walk up node_modules from the bin: exports-agnostic"
+  lean: "walk up node_modules from the bin: exports-agnostic"
+- n: 4
+  at: "2026-12-20T17:10:44Z"
+  note: |-
+    Row 3's proof installs the packed tarball, so row 4's files change (forks/ and lib/copies.cjs) lands in P1; prepublishOnly stays in P2.
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T17:11:48Z"
+  attempt: 1
+  claim: |-
+    Tarball proof: npm pack (60 files, 410 kB, four forks/<pkg>/ copies without node_modules) installed by pnpm as real files into a new profile hookah-npm-test (bundles dsh-base, dsh-web-app, dsh-hookah-ui), dsh on :3182: html[data-hookah-ui] set, style[data-plugin=hookah-ui], 10 [data-hui-row] rows, the nested-family toggle (workspace copy, host half importing dsh's schemastery), the composer's huiCard class; the log has no dsh-hookah-ui warning and no error besides dsh's own auth-api 403. Test profile deleted after.
+  evidence: "`tar tzf dsh-hookah-ui-0.1.0.tgz | grep -c node_modules` 0"
+  action: decided
+- n: 6
+  decision: 1
+  grade: OPEN
+  class: discovery
+  at: "2026-12-20T17:15:01Z"
+  attempt: 1
+  claim: |-
+    Review finding: a copy whose version matches but whose host half cannot find a dsh import (schemastery) would have its stock row off and its copy fail at load, so neither runs; the guard must also see the host half's imports
+  evidence: lib/copies.cjs:33-36
+  action: decided
+  proposal: |-
+    ASSUMED: forks/<pkg>/upstream.json is { version, imports } where imports lists the dsh packages the copy's host half imports by name; lib/copies.cjs matches(pkg) is true only when the running dsh has @deepseek-ai/<pkg> at that version and every listed import is in its tree, so any miss keeps the stock row. No path from the build machine is recorded.
+  options:
+  - "version only: a missing import breaks both rows"
+  - "version plus the host half's imports: any miss keeps stock"
+  lean: "version plus the host half's imports: any miss keeps stock"
+- n: 7
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-20T17:16:00Z"
+  attempt: 1
+  claim: |-
+    Proof re-run after the review fixes: npm pack (60 files, 409.7 kB) installed by pnpm into a new profile hookah-npm-test, no symlink and no /home/ path inside node_modules/dsh-hookah-ui; dsh on :3182 logged no dsh-hookah-ui line; the page reported hookah attribute and style present, 10 [data-hui-row] rows, 1 [data-hui-family] toggle, the composer huiCard, --hui-amber #d99f38. Test profile deleted after.
+  evidence: "`find node_modules/dsh-hookah-ui -type l | wc -l` 0"
+  action: decided
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T17:16:00Z"
+  attempt: 1
+  claim: |-
+    Row 4 names forks/ only; the guards, index.js and every copy's host half need lib/copies.cjs in the tarball too
+  evidence: package.json:15
+  action: departed
+  proposal: |-
+    ASSUMED: package.json files lists index.js, cordis.patch.yml, lib/client.js, lib/copies.cjs, forks/ and THIRD_PARTY_NOTICES.md; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+- n: 9
+  at: "2026-12-20T17:16:00Z"
+  review: |-
+    10 findings: 3 fixed (8 host imports now in the guard, 9 any-form import check in build and test, 10 outside-path comments stripped from copies), 3 logged (p1#6 row 1 imports, p1#8 row 4 copies.cjs, p1#7 proof re-run with evidence), 4 already logged (1-2 as p1#2-3, 3 in p1#2-3, 4 as note p1#4); 6-7 (19-20 tests, updateWarning's injectable installed) need no row

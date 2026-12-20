@@ -1,0 +1,51 @@
+// lib/copies.cjs finds the running dsh's packages from its bin (spec 0007 rows 1-2).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const { dshPackage, installed, matches, dshImport } = createRequire(import.meta.url)('../lib/copies.cjs')
+
+// A dsh install: <root>/dsh/lib/bin.js with its packages nested in <root>/dsh/node_modules.
+const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
+const bin = join(root, 'dsh/lib/bin.js')
+mkdirSync(join(root, 'dsh/lib'), { recursive: true })
+writeFileSync(bin, '')
+const pkg = (name, manifest) => {
+  mkdirSync(join(root, 'dsh/node_modules', name), { recursive: true })
+  writeFileSync(join(root, 'dsh/node_modules', name, 'package.json'), JSON.stringify({ name, ...manifest }))
+}
+pkg('@deepseek-ai/dsh-client-ui-workspace', { version: '0.3.0-rc.2' })
+pkg('@deepseek-ai/schemastery', { exports: { '.': { types: './a.d.ts', import: './lib/index.mjs', require: './lib/index.cjs' } } })
+
+test('walks up from the bin to the nested package', () => {
+  assert.equal(dshPackage('@deepseek-ai/dsh-client-ui-workspace', bin), join(root, 'dsh/node_modules/@deepseek-ai/dsh-client-ui-workspace'))
+  assert.equal(installed('dsh-client-ui-workspace', bin), '0.3.0-rc.2')
+})
+
+test('a package dsh does not have: null, not a throw', () => {
+  assert.equal(installed('dsh-client-ui-nothing', bin), null)
+  assert.equal(installed('dsh-client-ui-workspace', join(root, 'missing.js')), null)
+})
+
+test('dshImport picks the ESM entry', () => {
+  const argv = process.argv[1]
+  process.argv[1] = bin
+  try { assert.equal(fileURLToPath(dshImport('@deepseek-ai/schemastery')), join(root, 'dsh/node_modules/@deepseek-ai/schemastery/lib/index.mjs')) }
+  finally { process.argv[1] = argv }
+})
+
+test('matches needs the version and every host import in dsh', () => {
+  const built = JSON.parse(readFileSync('forks/dsh-client-ui-workspace/upstream.json', 'utf8'))
+  assert.deepEqual(built.imports, ['@deepseek-ai/schemastery'])
+  assert.equal(matches('dsh-client-ui-workspace', bin), built.version === '0.3.0-rc.2')
+  // The same tree without schemastery: the stock row must stay on.
+  const bare = join(mkdtempSync(join(tmpdir(), 'hookah-ui-')), 'dsh/lib/bin.js')
+  mkdirSync(join(bare, '..'), { recursive: true }); writeFileSync(bare, '')
+  mkdirSync(join(bare, '../../node_modules/@deepseek-ai/dsh-client-ui-workspace'), { recursive: true })
+  writeFileSync(join(bare, '../../node_modules/@deepseek-ai/dsh-client-ui-workspace/package.json'), JSON.stringify({ version: built.version }))
+  assert.equal(matches('dsh-client-ui-workspace', bare), false)
+})
