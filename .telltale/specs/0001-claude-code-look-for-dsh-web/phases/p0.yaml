@@ -409,3 +409,13 @@ entries:
     Spec 0005 P1 changed src/client/styles.css (blue tokens, sidebar dot colours and ring, waiting ring on process rows, dots G keyframes); every new rule is scoped under html[data-claude-ui], and the keyframes keep the claude-ui- prefix
   evidence: "`npm test` pass 8 fail 0"
   action: decided
+- n: 30
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T15:21:46Z"
+  attempt: 1
+  claim: |-
+    Owner fix round 2026-12-20 on src/client/styles.css (solid amber dots, sidebar dot size and position, dots offset and corner-shape round): every changed rule stays under html[data-claude-ui] and the keyframes keep the claude-ui- prefix
+  evidence: "`npm test` pass 11 fail 0"
+  action: decided

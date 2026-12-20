@@ -1,8 +1,8 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..b7cdca7 100644
+index 67b302e..b97698d 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
-@@ -107,3 +107,66 @@
+@@ -107,3 +107,56 @@
    display: flex;
    align-items: center;
  }
@@ -32,18 +32,8 @@ index 67b302e..b7cdca7 100644
 +    line-height: 18px;
 +  }
 +
-+  /* Spec 0005 row 6: the waiting ring in place of the amber dot. */
 +  .card .strip > [data-state='warning'] {
-+    width: 12px !important;
-+    height: 12px !important;
-+    box-sizing: border-box;
-+    border: 1.5px solid currentColor;
-+    border-radius: 50%;
 +    color: var(--cui-amber, var(--dsw-alias-state-warn-primary));
-+  }
-+
-+  .card .strip > [data-state='warning']::after {
-+    inset: 2px;
 +  }
 +
 +  .summary {

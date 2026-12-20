@@ -23,7 +23,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The conversation copy draws 'Needs your input' as a button in the composer seat, 8 px above the composer card, shown while [data-cui-takeover] holds an entry that is not a reopened answer ([data-cui-review]); a click scrolls the wrapper into view with scrollIntoView({ block: 'center', behavior: 'smooth' }). Its tint is amber 12% mixed into bg-base, so it is opaque. The user-questions copy no longer draws the chip. Supersedes spec 0003 row 3's placement and tint.
+    The conversation copy draws 'Needs your input' as a button in the composer seat, 8 px above the composer card, shown while [data-cui-takeover] holds an entry that is not a reopened answer ([data-cui-review]) and less than 24 px of the takeover shows between the scroller's top and the composer seat (data-cui-seen, set on scroll and resize); a click scrolls the wrapper into view. Its dot is a solid 7 px amber circle; its tint is amber 12% mixed into bg-base, so it is opaque. The user-questions copy no longer draws the chip.
   paths:
   - |-
     .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
@@ -36,6 +36,11 @@ decisions:
       The conversation copy draws the 'Needs your input' chip as a button in the composer seat above the composer bar, shown only while [data-cui-takeover] has content (CSS :has() on the scroll body); a click scrolls the wrapper into view with scrollIntoView({ block: 'center', behavior: 'smooth' }). Its look is spec 0003 row 3's. The user-questions copy no longer draws the chip. Supersedes spec 0003 row 3's placement.
     why: "Owner 2026-12-20: see-through chip, missing gap"
     from: p1#10
+  - at: "2026-12-20T15:21:46Z"
+    field: text
+    was: |-
+      The conversation copy draws 'Needs your input' as a button in the composer seat, 8 px above the composer card, shown while [data-cui-takeover] holds an entry that is not a reopened answer ([data-cui-review]); a click scrolls the wrapper into view with scrollIntoView({ block: 'center', behavior: 'smooth' }). Its tint is amber 12% mixed into bg-base, so it is opaque. The user-questions copy no longer draws the chip. Supersedes spec 0003 row 3's placement and tint.
+    why: "Owner 2026-12-20: chip only when the card is out of view; solid dot"
 - id: 3
   grade: ASSUMED
   text: |-
@@ -76,7 +81,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens, where the card sits in the conversation), and the amber dot on the plan review card's strip; dsh's words stay.
+    Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay.
   paths:
   - src/client/styles.css
   history:
@@ -86,10 +91,15 @@ decisions:
       The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a process row whose group waits for the user (a question or plan review), and the amber dot on the plan review card's strip; dsh's words stay.
     why: "Build: takeover wrapper is wide-only"
     from: p1#8
+  - at: "2026-12-20T15:21:46Z"
+    field: text
+    was: |-
+      The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens, where the card sits in the conversation), and the amber dot on the plan review card's strip; dsh's words stay.
+    why: "Owner 2026-12-20: solid dot, like the unread one, for consistency"
 - id: 7
   grade: ASSUMED
   text: |-
-    Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot, and the row's status line turns --cui-amber through [data-row-key]:has([data-state=warning]); running is --dsw-alias-label-secondary and still pulses; unread is --cui-blue; failed is --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
+    Sidebar rows: every state is one solid 8 px dot (corner-shape round, its ::after inset 0) centred on the pin's column (margin 0 -4px 0 4px): waiting (question, approval, plan review) --cui-amber with the status line in --cui-amber through [data-row-key]:has([data-state=warning]); running --dsw-alias-label-secondary, pulsing; unread --cui-blue; failed --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
   paths:
   - src/client/styles.css
   - src/client/index.jsx
@@ -100,10 +110,15 @@ decisions:
       Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot and its status line in --cui-amber (the line carries data-pending); the running dot is --dsw-alias-label-secondary and still pulses; unread is --cui-blue; failed is --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
     why: "Build: the dot's state already marks waiting"
     from: p1#3
+  - at: "2026-12-20T15:21:46Z"
+    field: text
+    was: |-
+      Sidebar rows: a warning state (question, approval, plan review) shows the waiting ring in place of the dot, and the row's status line turns --cui-amber through [data-row-key]:has([data-state=warning]); running is --dsw-alias-label-secondary and still pulses; unread is --cui-blue; failed is --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
+    why: "Owner 2026-12-20: solid dot, centred on the pin, bigger"
 - id: 8
   grade: ASSUMED
   text: |-
-    Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle (21 keyframes), linear between samples. Reduce Motion: four full dots, still.
+    Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
   paths:
   - src/client/styles.css
   history:
@@ -113,6 +128,12 @@ decisions:
       Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every twelfth of the cycle, linear between samples. Reduce Motion: four full dots, still.
     why: "Build: whole keyframe percentages"
     from: p1#2
+  - at: "2026-12-20T15:21:46Z"
+    field: text
+    was: |-
+      Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle (21 keyframes), linear between samples. Reduce Motion: four full dots, still.
+    why: |-
+      Owner 2026-12-20: the top-left dot showed as a ring and the dots as squircles
 - id: 9
   grade: ASSUMED
   text: |-

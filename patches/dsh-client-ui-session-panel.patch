@@ -36,10 +36,10 @@ index 0d74952..44f7318 100644
 +  }
 +}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..b86420f 100644
+index c5d661c..10c9794 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
-@@ -21,3 +21,52 @@
+@@ -21,3 +21,53 @@
  .icon[data-activity-icon='inactive'] {
    color: var(--dsw-alias-label-tertiary);
  }
@@ -65,6 +65,7 @@ index c5d661c..b86420f 100644
 +    margin: 4px;
 +    flex: none;
 +    border-radius: 50%;
++    corner-shape: round;
 +    background: var(--dsw-alias-brand-primary);
 +    animation: cui-running-pulse 1s ease-in-out infinite alternate;
 +  }

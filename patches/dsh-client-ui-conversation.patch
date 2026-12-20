@@ -461,7 +461,7 @@ index 37a761a..0692abe 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..50ba66e 100644
+index 9ba7c15..d85db34 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,20 @@
@@ -502,7 +502,7 @@ index 9ba7c15..50ba66e 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +202,65 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +202,76 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -532,6 +532,14 @@ index 9ba7c15..50ba66e 100644
 +    const box = takeoverRef.current
 +    const scroller = box?.parentElement
 +    if (!box || !scroller) return undefined
++    // The chip shows only while the takeover is out of view: less than 24px of
++    // it between the scroller's top and the composer seat (owner 2026-12-20).
++    const seen = (): void => {
++      const card = box.getBoundingClientRect()
++      const top = scroller.getBoundingClientRect().top
++      const floor = scroller.querySelector('[data-composer-seat]')?.getBoundingClientRect().top ?? top + scroller.clientHeight
++      box.toggleAttribute('data-cui-seen', card.height > 0 && card.top < floor - 24 && card.bottom > top + 24)
++    }
 +    let last = box.offsetHeight
 +    const observer = new ResizeObserver(() => {
 +      const grew = box.offsetHeight - last
@@ -539,9 +547,12 @@ index 9ba7c15..50ba66e 100644
 +      if (grew > 0 && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop - grew <= 48) {
 +        scroller.scrollTop = scroller.scrollHeight
 +      }
++      seen()
 +    })
 +    observer.observe(box)
-+    return () => { observer.disconnect() }
++    observer.observe(scroller)
++    scroller.addEventListener('scroll', seen, { passive: true })
++    return () => { observer.disconnect(); scroller.removeEventListener('scroll', seen) }
 +  }, [wide])
 +  const takeover = wide
 +    ? (
@@ -574,7 +585,7 @@ index 9ba7c15..50ba66e 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,6 +273,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,6 +284,7 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -582,7 +593,7 @@ index 9ba7c15..50ba66e 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -227,11 +288,13 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -227,11 +299,13 @@ export function ConversationContent(props: ConversationContentProps) {
          children: (
            <div className={css.scrollBody} data-conversation-scroll="">
              {sessionId === undefined ? null : <Views />}
@@ -597,7 +608,7 @@ index 9ba7c15..50ba66e 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..51862f1 100644
+index 59b93ac..c290e41 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,112 @@
@@ -713,7 +724,7 @@ index 59b93ac..51862f1 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +897,96 @@
+@@ -791,3 +897,98 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -776,7 +787,9 @@ index 59b93ac..51862f1 100644
 +}
 +
 +@media (min-width: 768px) {
-+  .scrollBody:has(> .cuiTakeover > * > *):not(:has(> .cuiTakeover [data-cui-review])) .cuiNeedsRow {
++  /* Owner 2026-12-20: only while the takeover is out of view (data-cui-seen is
++   set from ConversationContent as the body scrolls). */
++.scrollBody:has(> .cuiTakeover > * > *):not(:has(> .cuiTakeover [data-cui-review])):not(:has(> .cuiTakeover[data-cui-seen])) .cuiNeedsRow {
 +    display: flex;
 +    align-self: center;
 +    box-sizing: border-box;
@@ -801,13 +814,13 @@ index 59b93ac..51862f1 100644
 +  }
 +
 +  .cuiNeedsRing {
-+    width: 12px;
-+    height: 12px;
++    width: 7px;
++    height: 7px;
 +    flex: none;
-+    box-sizing: border-box;
-+    border: 1.5px solid currentColor;
++    margin: 0 1px;
 +    border-radius: 50%;
-+    background: radial-gradient(circle, currentColor 2.5px, transparent 3px);
++    corner-shape: round;
++    background: currentColor;
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
