@@ -38,9 +38,16 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    A message bubble's Markdown source takes the original text of text and quote nodes (not their display text), so line breaks and '> ' quotes render as Markdown; every other business node stays a placeholder with a portal (spec 0001 row 69). It renders with MarkdownText's default body variant, the one agent replies use, keeping the bubble's text colour; the P10 compact overrides are removed (owner item 5).
+    A message bubble's Markdown source takes the original text of text and quote nodes (not their display text), so line breaks and '> ' quotes render as Markdown, and a line that follows a '> ' line without a blank line between starts its own paragraph (a blank line is inserted; code fences are left alone), as the composer's live preview shows it; every other business node stays a placeholder with a portal (spec 0001 row 69). It renders with MarkdownText's default body variant, the one agent replies use, keeping the bubble's text colour; the P10 compact overrides are removed (owner item 5).
   paths:
   - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T04:51:00Z"
+    field: text
+    was: |-
+      A message bubble's Markdown source takes the original text of text and quote nodes (not their display text), so line breaks and '> ' quotes render as Markdown; every other business node stays a placeholder with a portal (spec 0001 row 69). It renders with MarkdownText's default body variant, the one agent replies use, keeping the bubble's text colour; the P10 compact overrides are removed (owner item 5).
+    why: "Owner 2026-12-20: quote ends at the next plain line"
+    from: p0#7
 - id: 5
   grade: ASSUMED
   text: |-

@@ -860,10 +860,17 @@ decisions:
 - id: 73
   grade: ASSUMED
   text: |-
-    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote rule) #555555 / #c8c8c8; the copy's CSS falls back to dsh tokens when they are absent.
+    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent.
   paths:
   - src/client/styles.css
   from: p10#11
+  history:
+  - at: "2026-12-20T04:51:00Z"
+    field: text
+    was: |-
+      Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote rule) #555555 / #c8c8c8; the copy's CSS falls back to dsh tokens when they are absent.
+    why: "Owner 2026-12-20: reference quote bar is a tint over its surface"
+    from: p0#23
 - id: 74
   grade: ASSUMED
   text: |-
@@ -885,6 +892,35 @@ decisions:
   paths:
   - src/client/styles.css
   from: p0#14
+- id: 76
+  grade: ASSUMED
+  text: |-
+    on screens 768 px and wider a running step-process group swaps its icon for a 2x2 grid of 4px accent dots, 7px apart, that light one at a time clockwise from the top left (1.2s a lap, the lit dot full accent, the one before it 60%, the others 25%); with reduced motion all four stay full accent and still
+  paths:
+  - src/client/styles.css
+  from: p0#18
+- id: 77
+  grade: ASSUMED
+  text: |-
+    on screens 768 px and wider ui-chat's turn clock row ([data-chat-running]) shows only the row 76 dots, in place of its whale and 'Deep diving for <time>' text (its screen-reader status stays), and the row is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working
+  paths:
+  - src/client/styles.css
+  from: p0#19
+  history:
+  - at: "2026-12-20T04:44:15Z"
+    field: text
+    was: |-
+      on screens 768 px and wider ui-chat's turn clock row ([data-chat-running], 'Deep diving for <time>') is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working; it shows again while the model thinks or writes with no group running
+    why: "Owner 2026-12-20: dots instead of Deep diving everywhere"
+    from: p0#21
+- id: 78
+  grade: ASSUMED
+  text: |-
+    on screens 768 px and wider every quote in the transcript (replies and the owner's bubbles, [data-chat-flow] blockquote) and in the composer's live preview (p[data-cui-md='quote']) has a 4px left bar in --cui-qline, 16px padding before the text, and label-secondary text
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-conversation.patch
+  from: p0#22
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"

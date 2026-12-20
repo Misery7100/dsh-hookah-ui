@@ -936,7 +936,7 @@ index b77a34c..7eab3ad 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..5871df9 100644
+index fc64245..3503170 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -461,3 +461,378 @@
@@ -1115,8 +1115,8 @@ index fc64245..5871df9 100644
 +  }
 +
 +  .cuiSkin .input p[data-cui-md='quote'] {
-+    padding-left: 8px;
-+    border-left: 2px solid var(--cui-qline, var(--dsw-alias-border-l1));
++    padding-left: 16px;
++    border-left: 4px solid var(--cui-qline, var(--dsw-alias-border-l1));
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
@@ -1766,7 +1766,7 @@ index f43e80d..4df6306 100644
 +}
 +
 diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
-index 05cc9f0..a354f6c 100644
+index 05cc9f0..9c49975 100644
 --- a/src/client/user-text/UserText.tsx
 +++ b/src/client/user-text/UserText.tsx
 @@ -1,7 +1,9 @@
@@ -1847,7 +1847,7 @@ index 05cc9f0..a354f6c 100644
    useUserTextRevision(revision => revision)
    const evaluate = useMemo(createUserTextEvaluator, [createUserTextEvaluator])
    let nodes: readonly UserTextNode[] | undefined
-@@ -42,6 +98,26 @@ export function UserText({
+@@ -42,9 +98,47 @@ export function UserText({
        })}
      </Fragment>
    })}</>, [nodes, text, interactive, renderSlot])
@@ -1863,7 +1863,7 @@ index 05cc9f0..a354f6c 100644
 +      slots.push(renderSlot('conversation.user.text.node', owner, { entryKey: node.id, fallback: <UserTextRun text={raw} /> }))
 +      return `\uE000${slots.length - 1}\uE001`
 +    }).join('')
-+    return { source, slots }
++    return { source: endQuotes(source), slots }
 +  }, [wide, ellipsis, facts.collapseWhitespace, nodes, text, interactive, renderSlot])
 +  if (markdown !== undefined) {
 +    return <HoverCardGroup as="div" className={css.root}>
@@ -1874,3 +1874,24 @@ index 05cc9f0..a354f6c 100644
    return <HoverCardGroup as="span" className={ellipsis ? css.ellipsis : css.root}>{content}</HoverCardGroup>
  }
  
++/**
++ * dsh-claude-ui (owner 2026-12-20): a line after a '> ' quote starts its own
++ * paragraph, as the composer's live preview shows it; Markdown would otherwise
++ * pull it into the quote. Lines inside code fences are left alone.
++ * @param md - the bubble's Markdown source.
++ * @returns the source with a blank line after each quote that a plain line follows.
++ */
++function endQuotes(md: string): string {
++  let fence = false
++  const lines = md.split('\n')
++  return lines.map((line, i) => {
++    if (/^\s{0,3}(```|~~~)/u.test(line)) fence = !fence
++    const next = lines[i + 1]
++    const ends = !fence && /^\s{0,3}>/u.test(line) && next !== undefined && next.trim() !== '' && !/^\s{0,3}>/u.test(next)
++    return ends ? `${line}\n` : line
++  }).join('\n')
++}
++
+ /**
+  * Display an unmatched substring without business interpretation.
+  * @param props - parser-produced plain-text node.

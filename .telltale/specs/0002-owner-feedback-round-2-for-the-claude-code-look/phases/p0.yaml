@@ -79,3 +79,22 @@ entries:
   at: "2026-12-20T01:27:12Z"
   note: |-
     Owner 2026-12-20: the resize handle's 2px line on hover was too bright and unlike dsh's sidebar edge, which shows only the col-resize cursor. The line now shows only on keyboard focus (:focus-visible); hover and drag show the cursor alone.
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T04:51:00Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20 (Claude reference): a line typed after a quote stays outside it, but the bubble's Markdown pulled it into the quote (lazy continuation) while the composer preview showed it plain; live: '> Should we ship the quote style?' then 'Quote test…' rendered as one quote
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/user-text/UserText.tsx:131-140
+  action: departed
+  proposal: |-
+    ASSUMED: A message bubble's Markdown source takes the original text of text and quote nodes (not their display text), so line breaks and '> ' quotes render as Markdown, and a line that follows a '> ' line without a blank line between starts its own paragraph (a blank line is inserted; code fences are left alone), as the composer's live preview shows it; every other business node stays a placeholder with a portal (spec 0001 row 69). It renders with MarkdownText's default body variant, the one agent replies use, keeping the bubble's text colour; the P10 compact overrides are removed (owner item 5).
+  options:
+  - "keep CommonMark lazy continuation: bubble and preview disagree"
+  - |-
+    insert a blank line after a quote line a plain line follows: bubble matches preview and the reference
+  lean: |-
+    insert a blank line after a quote line a plain line follows: bubble matches preview and the reference

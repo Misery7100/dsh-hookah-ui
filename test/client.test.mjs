@@ -72,7 +72,7 @@ test('bundle registers, scopes, and cleans up', () => {
   for (const [, prelude] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)) {
     const p = prelude.trim()
     if (p.startsWith('@keyframes')) assert.match(p, /^@keyframes claude-ui-/)
-    if (p.startsWith('@') || /^(from|to|\d+%)$/.test(p)) continue
+    if (p.startsWith('@') || /^(from|to|\d+%)(\s*,\s*(from|to|\d+%))*$/.test(p)) continue
     for (const selector of topLevel(p))
       assert.match(selector.trim(), /^html\[data-claude-ui\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
   }

@@ -238,3 +238,113 @@ entries:
     all secondary (155): stats and meter brighten one step, hover keeps the fill only
   lean: |-
     all secondary (155): stats and meter brighten one step, hover keeps the fill only
+- n: 18
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T04:40:44Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: the running tool group's orange 4-dot spinner only fades all four dots together (claude-ui-pulse); it needs a proper animation
+  evidence: src/client/styles.css:495-507
+  action: decided
+  proposal: |-
+    ASSUMED: on screens 768 px and wider a running step-process group swaps its icon for a 2x2 grid of 4px accent dots, 7px apart, that light one at a time clockwise from the top left (1.2s a lap, the lit dot full accent, the one before it 60%, the others 25%); with reduced motion all four stay full accent and still
+  options:
+  - "keep the shared pulse: all four dots fade together"
+  - |-
+    clockwise chase: one lit dot with a fading trail, pure CSS on the existing pseudo-element
+  lean: |-
+    clockwise chase: one lit dot with a fading trail, pure CSS on the existing pseudo-element
+- n: 19
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T04:40:44Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: ui-chat's turn clock row ('Deep diving for 9s', [data-chat-running]) shows under a running step-process group that already shows the orange dots (live: 'Waiting for your action · Which season do you enjoy most?' and 'Deep diving for 3s' together)
+  evidence: |-
+    `grep -c "data-chat-running" ../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/src/client/chat/RunningStatus.tsx` 1
+  action: decided
+  proposal: |-
+    ASSUMED: on screens 768 px and wider ui-chat's turn clock row ([data-chat-running], 'Deep diving for <time>') is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working; it shows again while the model thinks or writes with no group running
+  options:
+  - |-
+    hide only while a group waits on the owner (questions, plan review): keeps the clock during long tool runs, the dots and the clock still double up there
+  - |-
+    hide while any group runs: one working indicator at a time; the turn's elapsed time is not shown during tool runs
+  lean: |-
+    hide while any group runs: one working indicator at a time; the turn's elapsed time is not shown during tool runs
+- n: 20
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:41:40Z"
+  attempt: 1
+  claim: |-
+    The dot chase and the clock-row rule sit inside the plugin's html[data-claude-ui] wide block in its own stylesheet, so turning the plugin off restores dsh's icon and clock row
+  evidence: src/client/styles.css
+  action: decided
+- n: 21
+  decision: 77
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T04:44:15Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20: replace 'Deep diving' and its whale completely with the dots; row 77 only hid the clock row while a group runs, and it still showed the whale and 'Deep diving for <time>' while the model thinks or writes
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: on screens 768 px and wider ui-chat's turn clock row ([data-chat-running]) shows only the row 76 dots, in place of its whale and 'Deep diving for <time>' text (its screen-reader status stays), and the row is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working
+  options:
+  - |-
+    dots plus the elapsed time ('9s'): keeps the clock, more than the owner asked for
+  - "dots alone: the owner's ask; the turn's elapsed time is no longer shown"
+  lean: "dots alone: the owner's ask; the turn's elapsed time is no longer shown"
+- n: 22
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T04:48:46Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-20 (Claude reference screenshot): quotes are a soft 4px bar with about 16px before secondary-grey text, the same in replies, the owner's bubbles and the composer's live preview; dsh draws a 2px label-caption line with primary text, and the composer preview a 2px #555555 line with 8px
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css:635-639
+  action: decided
+  proposal: |-
+    ASSUMED: on screens 768 px and wider every quote in the transcript (replies and the owner's bubbles, [data-chat-flow] blockquote) and in the composer's live preview (p[data-cui-md='quote']) has a 4px left bar in --cui-qline, 16px padding before the text, and label-secondary text
+  options:
+  - "keep dsh's 2px caption line with primary text: unlike the reference"
+  - |-
+    the reference look in all three places: one rule in the plugin, one in the copy
+  lean: |-
+    the reference look in all three places: one rule in the plugin, one in the copy
+- n: 23
+  decision: 73
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T04:48:46Z"
+  attempt: 1
+  claim: |-
+    The reference quote bar is a tint over its surface (58 on a 37 card, about 9% white), so one solid --cui-qline cannot match on the page, the bubble and the composer at once
+  evidence: src/client/styles.css:121
+  action: departed
+  proposal: |-
+    ASSUMED: Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent.
+  options:
+  - "solid greys per surface: three tokens for one bar"
+  - "a translucent tint: one token reads right on every surface"
+  lean: "a translucent tint: one token reads right on every surface"
+- n: 24
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:51:00Z"
+  attempt: 1
+  claim: |-
+    The quote rule and the --cui-qline values sit in the plugin's html[data-claude-ui] blocks of its own stylesheet, so turning the plugin off restores dsh's quote
+  evidence: src/client/styles.css
+  action: decided
