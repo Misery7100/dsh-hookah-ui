@@ -1,0 +1,114 @@
+# telltale: the log of phase 2 of spec 0011: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 11
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-20T22:50:16Z"
+  plan: |-
+    Files: (1) src/client/styles.css, one block after the working-dots keyframes: rows 1-2 (slot centred, chevron hidden, ::before the send arrow turned 180 deg as a mask), row 3 (running: [data-conversation-scroll]:has([data-chat-running], button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) gives the button the accent ring, and :not(:hover)::before the dots, reusing hookah-ui-dots), row 4 (waiting: [data-conversation-scroll]:has(> [data-hui-takeover] > * > *):not(:has(> [data-hui-takeover] [data-hui-review])) makes the pill, ::after 'Needs your input'). (2) .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx: drop the chip JSX and the seen()/data-hui-seen tracking and its scroll listener, keep the floor-keeping ResizeObserver (row 5). (3) .../ConversationRoot.module.css: drop .huiNeedsRow/.huiNeeds/.huiNeedsRing (row 5). (4) CHANGELOG Unreleased. Then npm run build, npm test, live check at 1600x1000 dark and light: button middle on the column middle with the panel closed and docked; running (a real turn) shows ring and dots, hover the arrow; a pending question shows the pill and no chip; spec 0001 row 3 close-out. Unsettled: none load-bearing; prefers-reduced-motion follows what the dots already do.
+- n: 2
+  at: "2026-12-20T22:53:28Z"
+  note: |-
+    Live check, :3181 at 1600x1000, session 'Greeting': idle, the button 770-804 with its middle on the column's (787 = 787), arrow mask, no ring. A real running turn (sleep 25): accent ring rgba(209,123,95,.55) 1px, ::before 4px with hookah-ui-dots; hovered, the arrow mask and no animation. A real pending question while still running: pill 156px, middle 786 on 787 docked and 936 on 937 with the panel closed, colour rgb(217,159,56) dark / rgb(161,98,7) light, ::after 'Needs your input', no chip element in the DOM. Light theme matches the canvas pick.
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T22:58:22Z"
+  attempt: 1
+  claim: |-
+    dsh keeps [data-chat-running] (marked data-holding, hidden) after the session stops while the latest turn is still open (dsh-client-ui-chat RunningStatus.tsx:37), so row 3's selector would show the ring and dots with nothing running
+  evidence: src/client/styles.css:641
+  action: departed
+  proposal: |-
+    ASSUMED: The running signal is [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer].
+  options:
+  - |-
+    exclude data-holding: matches dsh's own running status, which hides itself while holding
+  - "keep [data-chat-running] as is: dots during the hold"
+  lean: |-
+    exclude data-holding: matches dsh's own running status, which hides itself while holding
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T22:58:23Z"
+  attempt: 1
+  claim: |-
+    Under 768px there is no [data-hui-takeover] (dsh's overlay holds the question), so a waiting session, which also counts as running, would show the running look instead of the plain arrow
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:283-289
+  action: departed
+  proposal: |-
+    ASSUMED: The running look (row 3) applies on screens 768px and wider only, the same width as the takeover; narrower, the jump button keeps the plain down arrow in every state.
+  options:
+  - |-
+    running look on wide screens only: never says 'working' while a question waits
+  - |-
+    detect the narrow overlay's question card too: needs a marker for every takeover kind (question, plan review)
+  lean: |-
+    running look on wide screens only: never says 'working' while a question waits
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-20T22:58:23Z"
+  attempt: 1
+  claim: |-
+    The waiting pill's words are CSS ::after text, while the button keeps dsh's aria-label ('chat.toBottom'), so screen readers no longer hear that input is needed; the removed chip was a button with those words
+  evidence: src/client/styles.css:641
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens the conversation copy keeps a visually hidden role=status span in the composer seat reading 'Needs your input' while the session's pendingInteraction is set (empty otherwise), so the waiting state is announced; the jump button's own accessible name stays dsh's.
+  options:
+  - |-
+    a hidden status in the copy: announced once when a question arrives, no change to dsh's button
+  - |-
+    rewrite the dsh button's aria-label from script: reaches into a package with no copy, on every render
+  lean: |-
+    a hidden status in the copy: announced once when a question arrives, no change to dsh's button
+- n: 6
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T22:58:23Z"
+  attempt: 1
+  claim: |-
+    Row 3 is silent on reduced motion: under prefers-reduced-motion the button's dots stand still, as spec 0005's dots already do
+  evidence: src/client/styles.css:641
+  action: departed
+  proposal: |-
+    ASSUMED: Under prefers-reduced-motion: reduce the jump button's working dots do not animate.
+  options:
+  - "static dots: the same as every other dots instance"
+  - "the arrow instead: loses the running signal"
+  lean: "static dots: the same as every other dots instance"
+- n: 7
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T23:01:21Z"
+  attempt: 1
+  claim: |-
+    The jump button rules land inside styles.css's wide-screen block (@media (min-width: 768px), lines 503-862), where every shape the plugin changes lives (stock dsh shapes below 768px, spec 0001 row 36's rule for copies, applied to the stylesheet): at 700px the button is dsh's own, right-aligned with its chevron
+  evidence: src/client/styles.css:503
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768px and wider only, like every shape the stylesheet changes, dsh's jump-to-latest button is centred on the transcript column with the send arrow turned down; narrower screens keep dsh's button as is.
+  options:
+  - |-
+    wide only, inside the existing block: one rule for every shape, matches the narrow takeover overlay
+  - |-
+    every width: a second home for these rules outside the block, narrow then differs from the rest of narrow dsh
+  lean: |-
+    wide only, inside the existing block: one rule for every shape, matches the narrow takeover overlay
+- n: 8
+  at: "2026-12-20T23:01:21Z"
+  note: |-
+    Review (p2), the rest: the diff also carries spec 0010 p0#2's uncommitted card-spacing work (takeover 48px, chat end 16px while it holds a card), logged there; line-height 18px on the pill matches the chip it replaced; the CHANGELOG entry is the house rule for user-facing changes; spec 0005 row 2 is superseded by row 5 here (noted in spec 0005 p0). Not checked live: the reopened-answer state (needs a plan review reopened) and the running look's centring in light (same rules as dark, measured docked and closed in dark). Recheck after fixes, :3181: no question waiting, the status span is empty; at 700px the button is dsh's own (row 1 departure, p2#7).
+- n: 9
+  at: "2026-12-20T23:01:21Z"
+  review: |-
+    10 findings: 3 fixed (data-holding p2#3, wide-only running p2#4, screen-reader status p2#5), 2 logged (p2#6 reduced motion, p2#7 found on recheck), 5 noted (p2#8: spec 0010 work in the diff, line-height, CHANGELOG, spec 0005 row 2, untested states)

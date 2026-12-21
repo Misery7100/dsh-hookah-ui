@@ -17,3 +17,7 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: Sidebar rows: every state is one solid 7 px dot (corner-shape round, its ::after inset 0) centred in the cell the row's ··· button takes on hover, so the two swap in place: waiting --cui-amber with the status line in --cui-amber; running --dsw-alias-label-secondary, pulsing; unread --cui-blue; failed --cui-red. The session hover card's status dots use the same 7 px solid dots and colours.
+- n: 2
+  at: "2026-12-20T23:01:21Z"
+  note: |-
+    Row 2 (the 'Needs your input' chip in the composer seat) is superseded by spec 0011 row 5: the chip is removed and the jump button's waiting pill carries it (owner 2026-12-21).

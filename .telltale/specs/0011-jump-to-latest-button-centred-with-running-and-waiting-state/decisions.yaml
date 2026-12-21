@@ -1,0 +1,116 @@
+# telltale: the graded decision rows of spec 0011. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 11
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On screens 768px and wider (inside styles.css's wide-screen block, like every shape the stylesheet changes), dsh's jump-to-latest button ([class*="_toBottomSlot"] > button, dsh-client-ui-chat ChatView) is centred on the transcript column: the slot gets justify-content: center and padding-right: 0; size, fill, elevation and dsh's sticky offset (16px above the composer seat) stay as dsh draws them. Narrower screens keep dsh's button.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T23:01:36Z"
+    field: text
+    was: |-
+      On every width, dsh's jump-to-latest button ([class*="_toBottomSlot"] > button, dsh-client-ui-chat ChatView) is centred on the transcript column: the slot gets justify-content: center and padding-right: 0; size, fill, elevation and dsh's sticky offset (16px above the composer seat) stay as dsh draws them.
+    why: The stylesheet changes shapes on wide screens only
+    from: p2#7
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The jump button's chevron svg is hidden; its ::before draws the composer's send arrow (the 16x16 path in InputBar.tsx's primary button, spec 0010 row 7) turned 180 degrees, 16px, as a mask filled with currentColor.
+  paths:
+  - src/client/styles.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% (box-shadow, before dsh's elevation) and, unless hovered, its ::before draws the orange working dots (spec 0005 row 8, keyframes hookah-ui-dots) in place of the arrow; hover shows the arrow; under prefers-reduced-motion the dots stand still.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T22:49:52Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-21: running A"
+  - at: "2026-12-20T22:49:52Z"
+    field: options
+    was:
+    - |-
+      A: the orange working dots (spec 0005 row 8) in place of the arrow, and a 1px ring in the accent at 55%; hover brings the arrow back
+    - "B: the arrow stays, with the same accent ring: quietest"
+    - |-
+      C: a pill with the dots and the word 'Working', 13px label-secondary: most explicit, widest
+    why: "Owner 2026-12-21: running A"
+  - at: "2026-12-20T22:49:52Z"
+    field: lean
+    was: |-
+      A: the orange working dots (spec 0005 row 8) in place of the arrow, and a 1px ring in the accent at 55%; hover brings the arrow back
+    why: "Owner 2026-12-21: running A"
+  - at: "2026-12-20T22:49:59Z"
+    field: text
+    was: |-
+      While the session runs (the chat holds [data-chat-running] or a process row with [data-shimmer]) and no question waits, the jump button shows that work is going on.
+    why: "Owner 2026-12-21 (p1#1): running A"
+  - at: "2026-12-20T23:01:37Z"
+    field: text
+    was: |-
+      While the session runs (the [data-conversation-scroll] holds [data-chat-running] or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% (box-shadow, before dsh's elevation) and, unless hovered, its ::before draws the orange working dots (spec 0005 row 8, keyframes hookah-ui-dots) in place of the arrow; hover shows the arrow.
+    why: |-
+      dsh's holding status is not running; reduced motion as every dots instance
+    from: p2#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    While the takeover ([data-hui-takeover], a direct child of [data-conversation-scroll]) holds an entry that is not a reopened answer ([data-hui-review]), the jump button becomes a pill: width auto, padding 0 14px 0 12px, gap 8px, the down arrow then 'Needs your input' (::after), 13px, colour --hui-amber, background --hui-amber at 14% over --dsw-alias-button-floating-fill (20% on hover). The running look (row 3) does not apply while the takeover holds any entry.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-20T22:49:52Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-21: waiting B"
+  - at: "2026-12-20T22:49:52Z"
+    field: options
+    was:
+    - |-
+      A: the arrow in a 1px --hui-amber ring at 60%, with an 8px amber dot on the circle's top right
+    - |-
+      B: the button becomes a pill: the arrow and 'Needs your input', 13px --hui-amber on --hui-amber at 14% over the button fill: the chip's look and words, in the button's place
+    - "C: the arrow and ring in --hui-amber, no text"
+    why: "Owner 2026-12-21: waiting B"
+  - at: "2026-12-20T22:49:52Z"
+    field: lean
+    was: |-
+      B: the button becomes a pill: the arrow and 'Needs your input', 13px --hui-amber on --hui-amber at 14% over the button fill: the chip's look and words, in the button's place
+    why: "Owner 2026-12-21: waiting B"
+  - at: "2026-12-20T22:49:59Z"
+    field: text
+    was: |-
+      While the takeover holds a question card or plan review ([data-hui-takeover] with an entry, not a reopened answer), the jump button says that input is needed, and this wins over the running look.
+    why: "Owner 2026-12-21 (p1#1): waiting B"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The 'Needs your input' chip above the composer (.huiNeedsRow / .huiNeeds / .huiNeedsRing in the conversation copy) and the data-hui-seen tracking that showed it only while the takeover was out of view are removed; this supersedes spec 0005 row 2. The jump button's waiting state (row 4) carries it: dsh shows that button whenever the reader is away from the end, which is where the takeover sits. The ResizeObserver that keeps a reader at the floor when a takeover appears stays.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-20T22:50:16Z"
+    field: text
+    was: |-
+      The 'Needs your input' chip above the composer (.huiNeedsRow / .huiNeeds in the conversation copy, spec 0005) is removed once the jump button shows the waiting state (row 4): the button is shown whenever the takeover is out of view, so the chip only repeated it.
+    why: "Owner 2026-12-21: replace the chip with the button"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    On wide screens the conversation copy keeps a visually hidden role=status span in the composer seat reading 'Needs your input' while the session's pendingInteraction is set (empty otherwise), so the waiting state is announced; the jump button's own accessible name stays dsh's.
+  from: p2#5
+declined:
+- from: p2#4
+  at: "2026-12-20T23:01:37Z"
+  why: "Folded into row 1 (p2#7): the whole button restyle is wide-only"
+- from: p2#6
+  at: "2026-12-20T23:01:37Z"
+  why: "Folded into row 3's amended text"

@@ -647,3 +647,13 @@ entries:
     Spec 0010 p0#2 added one styles.css rule (the chat end padding back to 16px while the takeover holds a card): scoped under html[data-hookah-ui], no keyframes, no tokens
   evidence: src/client/styles.css:746-750
   action: decided
+- n: 53
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T22:53:28Z"
+  attempt: 1
+  claim: |-
+    Spec 0011 P2 added the jump button block to styles.css: every selector under html[data-hookah-ui], no new keyframes (it reuses hookah-ui-dots), tokens --hui-amber and dsh's own
+  evidence: src/client/styles.css:624-679
+  action: decided

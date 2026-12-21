@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The jump-to-latest button sits in the middle of the conversation, away from send, and uses the send arrow pointing down. While a turn runs it shows the working dots in an accent ring (hover shows the arrow). While a question waits it reads "Needs your input" and replaces the separate chip above the composer.
+
 - The composer is 16px wider than the conversation on each side again. Send is a plain grey arrow until there is something to send, + is larger and white, and stop is a white square without the accent.
 
 - Pressing "N sessions" while one of those nested sessions is open takes you to the parent session and folds them.

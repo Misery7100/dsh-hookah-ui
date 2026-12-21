@@ -514,7 +514,7 @@ index 37a761a..e529ad4 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..6d41627 100644
+index 9ba7c15..dda952a 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,21 @@
@@ -618,7 +618,7 @@ index 9ba7c15..6d41627 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +249,76 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +249,57 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -634,11 +634,11 @@ index 9ba7c15..6d41627 100644
 -    { sessionId, session, pendingInteraction },
 -    { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
 -  )
-+  // dsh-hookah-ui (spec 0005 rows 1, 2): on wide screens a takeover such as a
++  // dsh-hookah-ui (spec 0005 row 1): on wide screens a takeover such as a
 +  // question renders in the scrolling transcript, after the last turn, so it
-+  // scrolls like a message; the composer seat keeps the bar and a "Needs your
-+  // input" chip that brings the takeover back into view. Narrower screens keep
-+  // dsh's overlay, where the takeover hides the bar.
++  // scrolls like a message; the composer seat keeps the bar. dsh's jump button
++  // says it waits (spec 0011 rows 4-5). Narrower screens keep dsh's overlay,
++  // where the takeover hides the bar.
 +  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
 +  const takeoverRef = useRef<HTMLDivElement>(null)
 +  // ui-chat's follow mode watches the transcript only, so a reader at the
@@ -648,14 +648,6 @@ index 9ba7c15..6d41627 100644
 +    const box = takeoverRef.current
 +    const scroller = box?.parentElement
 +    if (!box || !scroller) return undefined
-+    // The chip shows only while the takeover is out of view: less than 24px of
-+    // it between the scroller's top and the composer seat (owner 2026-12-20).
-+    const seen = (): void => {
-+      const card = box.getBoundingClientRect()
-+      const top = scroller.getBoundingClientRect().top
-+      const floor = scroller.querySelector('[data-composer-seat]')?.getBoundingClientRect().top ?? top + scroller.clientHeight
-+      box.toggleAttribute('data-hui-seen', card.height > 0 && card.top < floor - 24 && card.bottom > top + 24)
-+    }
 +    let last = box.offsetHeight
 +    const observer = new ResizeObserver(() => {
 +      const grew = box.offsetHeight - last
@@ -663,12 +655,9 @@ index 9ba7c15..6d41627 100644
 +      if (grew > 0 && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop - grew <= 48) {
 +        scroller.scrollTop = scroller.scrollHeight
 +      }
-+      seen()
 +    })
 +    observer.observe(box)
-+    observer.observe(scroller)
-+    scroller.addEventListener('scroll', seen, { passive: true })
-+    return () => { observer.disconnect(); scroller.removeEventListener('scroll', seen) }
++    return () => { observer.disconnect() }
 +  }, [wide])
 +  const takeover = wide
 +    ? (
@@ -680,17 +669,9 @@ index 9ba7c15..6d41627 100644
 +  const composer = wide
 +    ? (
 +      <>
-+        <div className={css.huiNeedsRow}>
-+          <button
-+            type="button"
-+            className={css.huiNeeds}
-+            onClick={() => { takeoverRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}
-+          >
-+            <span className={css.huiNeedsRing} aria-hidden="true" />
-+            Needs your input
-+          </button>
-+        </div>
 +        {composerBar}
++        {/* Spec 0011 p2#5: the jump button's pill is CSS text; say it to screen readers. */}
++        <span className={css.huiVisuallyHidden} role="status">{pendingInteraction === undefined ? '' : 'Needs your input'}</span>
 +      </>
 +    )
 +    : renderSlotChain(
@@ -701,7 +682,7 @@ index 9ba7c15..6d41627 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,6 +331,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,6 +312,7 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -709,7 +690,7 @@ index 9ba7c15..6d41627 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -227,11 +346,13 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -227,11 +327,13 @@ export function ConversationContent(props: ConversationContentProps) {
          children: (
            <div className={css.scrollBody} data-conversation-scroll="">
              {sessionId === undefined ? null : <Views />}
@@ -724,7 +705,7 @@ index 9ba7c15..6d41627 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..20f245d 100644
+index 59b93ac..2ed527a 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,112 @@
@@ -840,7 +821,7 @@ index 59b93ac..20f245d 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +897,90 @@
+@@ -791,3 +897,56 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -871,10 +852,9 @@ index 59b93ac..20f245d 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0005 rows 1, 2): on wide screens the composer chain's
++/* dsh-hookah-ui (spec 0005 row 1): on wide screens the composer chain's
 +   takeover (question card, plan review) sits in the transcript column after
-+   the last turn, and the composer seat carries a "Needs your input" chip while
-+   one waits; a reopened answer (data-hui-review) waits for nothing. */
++   the last turn; the styles.css jump button says one waits (spec 0011 row 4). */
 +.huiTakeover {
 +  flex: none;
 +  align-self: center;
@@ -890,46 +870,13 @@ index 59b93ac..20f245d 100644
 +  display: none;
 +}
 +
-+.huiNeedsRow {
-+  display: none;
-+}
-+
-+@media (min-width: 768px) {
-+  /* Owner 2026-12-20: only while the takeover is out of view (data-hui-seen is
-+   set from ConversationContent as the body scrolls). */
-+.scrollBody:has(> .huiTakeover > * > *):not(:has(> .huiTakeover [data-hui-review])):not(:has(> .huiTakeover[data-hui-seen])) .huiNeedsRow {
-+    display: flex;
-+    align-self: center;
-+    box-sizing: border-box;
-+    width: min(calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)), 100%);
-+    padding: 0 var(--dsh-composer-side-clearance) 8px;
-+  }
-+
-+  .huiNeeds {
-+    display: inline-flex;
-+    align-items: center;
-+    gap: 7px;
-+    padding: 3px 10px 3px 7px;
-+    border: 0;
-+    border-radius: 999px;
-+    /* Opaque: the chip sits in the seat's fade band, over the transcript. */
-+    background: color-mix(in srgb, var(--hui-amber, var(--dsw-alias-state-warn-primary)) 12%, var(--dsw-alias-bg-base));
-+    color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
-+    font: inherit;
-+    font-size: 13px;
-+    line-height: 18px;
-+    cursor: pointer;
-+  }
-+
-+  .huiNeedsRing {
-+    width: 7px;
-+    height: 7px;
-+    flex: none;
-+    margin: 0 1px;
-+    border-radius: 50%;
-+    corner-shape: round;
-+    background: currentColor;
-+  }
++.huiVisuallyHidden {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
 index d294135..c8908cc 100644
