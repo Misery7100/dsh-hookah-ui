@@ -149,7 +149,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    A '>' with no space after it starts a quote, as in Markdown: '>quote' is a quote line with the '>' hidden, matching how the sent message renders (QUOTE = /^ *> ?/ unchanged).
+    A line is a quote only once '> ' is typed (QUOTE = /^ *> /), like '# ' and '- '; '>' alone or '>text' stays plain text with the '>' shown, so a line can start with '>'. The sent message still renders by Markdown, where '>text' is a quote.
   paths:
   - patches/dsh-client-ui-conversation.patch
   history:
@@ -173,6 +173,12 @@ decisions:
     field: text
     was: "Whether a '>' with no space after it starts a quote in the composer."
     why: Owner 2026-12-21 picked A
+  - at: "2026-12-21T04:32:30Z"
+    field: text
+    was: |-
+      A '>' with no space after it starts a quote, as in Markdown: '>quote' is a quote line with the '>' hidden, matching how the sent message renders (QUOTE = /^ *> ?/ unchanged).
+    why: "Owner 2026-12-21: a bare '>' must stay typeable"
+    from: p0#1
 - id: 11
   grade: ASSUMED
   text: |-

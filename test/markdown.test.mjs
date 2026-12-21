@@ -30,9 +30,11 @@ test('inline runs keep the text and dim the markers', () => {
 })
 
 test('spec 0012: a heading needs only its space, and a last opening fence is plain text', () => {
-  assert.deepEqual(lineKinds(['## ', '#tag', '>quote', '- ']), ['h2', 'p', 'quote', 'li'])
+  assert.deepEqual(lineKinds(['## ', '#tag', '- ']), ['h2', 'p', 'li'])
   assert.equal(leadLength('h2', '## '), 3)
-  assert.equal(leadLength('quote', '>quote'), 1)
+  // Owner 2026-12-21: '> ' starts a quote; '>' and '>text' stay text, so a line can begin with '>'.
+  assert.deepEqual(lineKinds(['>', '>quote', '> ', '> quote', '  > quote']), ['p', 'p', 'quote', 'quote', 'quote'])
+  assert.equal(leadLength('quote', '> quote'), 2)
   assert.deepEqual(lineKinds(['Run this:', '```js']), ['p', 'p'])
   assert.deepEqual(lineKinds(['```js', '']), ['fence', 'code'])
   assert.deepEqual(lineKinds(['```js', 'x', '```']), ['fence', 'code', 'fence'])

@@ -193,10 +193,10 @@ index 31c4a40..a15c615 100644
          // break the line. No preventDefault: the browser owns the gesture.
 diff --git a/src/client/input/editor/markdown-parse.ts b/src/client/input/editor/markdown-parse.ts
 new file mode 100644
-index 0000000..b7a499b
+index 0000000..b441414
 --- /dev/null
 +++ b/src/client/input/editor/markdown-parse.ts
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,184 @@
 +/**
 + * dsh-hookah-ui (spec 0001 P10, spec 0012): the pure half of live Markdown in
 + * the composer. Classifies draft lines and splits a line's text into styled
@@ -217,7 +217,8 @@ index 0000000..b7a499b
 +// Spec 0012 row 3: '# ' is a heading as soon as the space is typed.
 +const HEADING = /^(#{1,6}) +/
 +const LIST = /^ *([-*+]|\d{1,9}[.)]) +/
-+const QUOTE = /^ *> ?/
++// Spec 0012 row 10 (owner 2026-12-21): '> ' starts a quote, like '# ' and '- '; a bare '>' is text.
++const QUOTE = /^ *> /
 +
 +/**
 + * Line kinds of a whole draft, in order: a fence line opens or closes a code

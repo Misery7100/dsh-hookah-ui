@@ -1,0 +1,24 @@
+# telltale: the log of spec 0012 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 12
+phase: 0
+entries:
+- n: 1
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T04:25:47Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-21: a bare '>' turns the line into a quote at once and hides the '>', so a line cannot start with '>' as text; quote mode should start only when '> ' is typed, like '# ' and '- '
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/input/editor/markdown-parse.ts:21
+  action: departed
+  proposal: |-
+    ASSUMED: A line is a quote only once '> ' is typed (QUOTE = /^ *> /), like '# ' and '- '; '>' alone or '>text' stays plain text with the '>' shown. The sent message still renders by Markdown, where '>text' is a quote.
+  options:
+  - |-
+    Keep a bare '>' as a quote: matches the sent bubble, but '>' cannot start a line as text
+  lean: "Require '> '"
