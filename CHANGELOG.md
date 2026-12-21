@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - More room between the end of the conversation and the composer on wide screens: 48px instead of 16px.
 
-- A hookah identity in place of dsh's whale: a hookah mark and "hookah" beside the HARNESS badge at the top of the sidebar, and a faint dot-matrix hookah behind the new-session screen with a thin wisp of smoke. Click empty space there to make it bubble and puff smoke rings; every other click draws it in code instead of dots. The "Preview" badge beside the headline is gone.
+- A hookah identity in place of dsh's whale: a hookah mark and "hookah" beside the HARNESS badge in the sidebar, and a faint dot-matrix hookah behind the new-session screen. Click empty space there for bubbles and smoke rings; every other click draws it in code. The "Preview" badge is gone.
 
 - The working animation shows what the turn is doing: a swirl while it thinks, smoke rings while it reads or searches, bubbles while it edits or runs commands, and a hopping hookah while subagents work. Each one stays at least a second and swaps with a short fade. With Reduce Motion on, each is a still frame.
 
