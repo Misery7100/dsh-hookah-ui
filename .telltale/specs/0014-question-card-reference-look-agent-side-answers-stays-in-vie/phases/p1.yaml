@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0014: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 14
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-21T05:01:39Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0014 · P1 Question card' (boards S14P1Choices, S14P1Card, S14P1Map, S14P1Stock): '0014 P1 approved, all A' — 1A blue check at the right of a chosen row (rows 5), 2A no close button, Esc only, narrow screens keep it (row 6), 3A answers in an outlined card on the agent's side, no headers (row 9). Footer wording stays dsh's Next/Submit (row 8); the canvas showed 'Continue' as a stand-in.

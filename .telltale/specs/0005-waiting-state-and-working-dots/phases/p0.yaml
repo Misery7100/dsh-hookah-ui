@@ -33,3 +33,29 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: Superseded by spec 0013 rows 7, 8 and 10: the working dots are replaced by the hookah group animations.
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:05:45Z"
+  attempt: 1
+  claim: |-
+    Spec 0005 row 1's follow (scroll to the end when the takeover grows and the reader was within 48 px) let ui-chat's own scroll writes move a waiting card under the composer; spec 0014 rows 1-2 replace it with a hold
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:265-315
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; its scroll follows spec 0014 rows 1-2 (the floor is held while it waits and the reader was there; landing at the floor when it leaves). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Spec 0014 rows 3 and 6 change the wide card's question to 14px and remove its close button; spec 0005 row 3 still says 15px/24 with a 24 px close at top right
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:705
+  action: departed
+  proposal: |-
+    ASSUMED: Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (14px/24, weight 400, spec 0014 row 3) with no close button (spec 0014 row 6); no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.

@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; when the wrapper grows and the reader was within 48 px of the end, the scroll body scrolls to its end. Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+    On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; its scroll follows spec 0014 rows 1-2 (the floor is held while it waits and the reader was there; landing at the floor when it leaves). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
   paths:
   - |-
     .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
@@ -20,6 +20,13 @@ decisions:
       On screens 768 px and wider the conversation copy renders the conversation.composer chain's elected entry in a wrapper [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat, inside [data-conversation-scroll] and aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; the seat keeps only the composer bar and the chip (row 2). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement before the bar inside the seat.
     why: "Build: ui-chat follow watches the transcript only"
     from: p1#9
+  - at: "2026-12-21T05:05:58Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; when the wrapper grows and the reader was within 48 px of the end, the scroll body scrolls to its end. Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+    why: |-
+      Spec 0014 P2: the grow-only follow let ui-chat's scroll writes move a waiting card under the composer
+    from: p0#4
 - id: 2
   grade: ASSUMED
   text: |-
@@ -44,7 +51,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (15px/24, weight 400) with a 24 px close at top right; no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
+    Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (14px/24, weight 400, spec 0014 row 3) with no close button (spec 0014 row 6); no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
   paths:
   - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
   - |-
@@ -56,6 +63,12 @@ decisions:
       Wide-screen question card: max-width 480 px, left-aligned in the transcript column; the question text leads (15px/24, weight 400, label-primary, padding 14px 10px 8px 20px) with a 24 px close (×) at top right; no eyebrow and no minimize button (the eyebrow stays in the answer bubble); a timed question's countdown and Take time sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
     why: "Build: status words overlapped the question; folded card stuck"
     from: p1#11
+  - at: "2026-12-21T05:28:09Z"
+    field: text
+    was: |-
+      Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (15px/24, weight 400) with a 24 px close at top right; no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
+    why: "Spec 0014 P3: body-size question, no close button"
+    from: p0#5
 - id: 4
   grade: ASSUMED
   text: |-

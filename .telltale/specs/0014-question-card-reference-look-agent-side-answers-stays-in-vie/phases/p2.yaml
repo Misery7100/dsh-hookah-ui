@@ -1,0 +1,133 @@
+# telltale: the log of phase 2 of spec 0014: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 14
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T05:02:13Z"
+  plan: |-
+    P2 (rows 1-2). Repro first in Greeting with trusted CDP mouse events at 1280x800: send the owner's prompt (three questions: 2, 4, 3 options), answer by real clicks, record scroll distance, takeover height, ui-chat spacer height and the jump pill after each click; then after the last answer. Files: .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx only — replace the grow-only ResizeObserver with a hold: on card appear, card resize, and any scroll event not preceded by reader input (wheel/touchstart/keydown/pointerdown on the scroller) while held, set scrollTop to the floor; reader input releases; reaching the floor restores; when the takeover empties, land at the floor unless released (row 2). Rows 1-2 govern; no LOCKED row touches this file (spec 0001 row 3 covers src/client/** only). Unsettled: (a) whether ui-chat's turn spacer sits above the card and causes the jump — the repro decides; if so the hold also covers it. Test: the repro before and after; npm test.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:04:01Z"
+  attempt: 1
+  claim: |-
+    Holding the floor from the moment a card appears would pull a reader who scrolled up to read history down to the card; the pill 'Needs your input' exists for that reader
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:284-285
+  action: departed
+  proposal: |-
+    ASSUMED: A card that appears holds the floor only when the reader was within 48 px of the floor as it appeared; otherwise the jump button's 'Needs your input' shows and nothing scrolls. Once held, the hold works as row 1 says.
+  options:
+  - |-
+    hold on every appearance: the card always shows; a reader deep in history is moved
+  - |-
+    hold only for a reader at the floor: no surprise jump; the pill leads to the card
+  lean: hold only for a reader at the floor
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:04:01Z"
+  attempt: 1
+  claim: |-
+    Repro in Greeting with trusted CDP clicks at 1280x800 before the fix: after answer 2 the card shrank 444 -> 382 px, scrollTop fell 6937 -> 6813 (124 px, twice the shrink), distance from the floor 62 px, the 'Needs your input' pill showed; after the last answer the distance reached 494 px (no follow). This is the owner's screenshot 2 and point 3.
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:284
+  action: decided
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:05:45Z"
+  attempt: 1
+  claim: |-
+    After the fix, same repro: after answer 2 the card's bottom stayed at 664 px of 800, distance 0, no pill; a wheel up 400 px stayed released (distance 400, pill shown); a trusted click on the pill returned to the floor and the hold (distance 0). No unit test: the hold is event wiring, checked live only.
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:265-315
+  action: decided
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:05:45Z"
+  attempt: 1
+  claim: |-
+    After the last answer the view stayed at the floor through the answers bubble and the agent's reply (distance 0 at every step, was 494 px); after a Skip it ended at the floor too.
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:265-315
+  action: decided
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:13:47Z"
+  attempt: 1
+  claim: |-
+    Review fix: every press outside the card and text fields now counts as reader input while the pointer is down and for 1 s after (scrollbar drags of any length, drag-selection, ui-chat's turn rail, the jump button), Tab joins the scroll keys, and the transcript before the card is observed so content growing above it re-pins. Live in Greeting: a press held 2.2 s while the view moved up 300 px stayed released (300 px, pill), the pill returned to the floor, and the three-question repro still held 0 px at every step.
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:294-305
+  action: decided
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:13:47Z"
+  attempt: 1
+  claim: |-
+    With p2#2, a reader who was more than 48 px away when the card appeared is not held, so nothing lands them at the floor when the card leaves; that matches 'unless the reader had scrolled away' for a reader reading history
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:288-290
+  action: departed
+  proposal: |-
+    ASSUMED: When the card leaves, the transcript lands at the floor only if the floor was held at that moment (row 1 with p2#2); a reader away from the floor stays where they are.
+  options:
+  - "always land: the reader reading history is moved"
+  - "land only when held: no surprise move"
+  lean: land only when held
+- n: 8
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:13:47Z"
+  attempt: 1
+  claim: |-
+    The hold covers whatever sits in the takeover wrapper, the plan-review card included, not only the question card; it has the same scroll problem
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:265
+  action: departed
+  proposal: |-
+    ASSUMED: Row 1's hold applies to every takeover entry on wide screens (question card and plan-review card).
+  options:
+  - "question card only: needs a check on the entry type"
+  - "every takeover: one rule"
+  lean: every takeover
+- n: 9
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:13:47Z"
+  attempt: 1
+  claim: |-
+    How a reader's scroll is told from ui-chat's: any scroll while a press is down or within 1000 ms of reader input is the reader's; a ui-chat write inside that window releases instead of being undone. A 48 px band applies both ways. Keys anywhere on the page count except inside the card and text fields (option arrows are not scrolling).
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:298-305
+  action: departed
+  proposal: |-
+    ASSUMED: A scroll counts as the reader's while a press outside the card and text fields is down or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab) outside the card and text fields; the hold releases when such a scroll leaves the floor by more than 48 px and returns when any scroll ends within 48 px of it.
+  options:
+  - |-
+    per-event attribution from ui-chat: needs a hook into a package we do not copy
+  - "time window and 48 px band: simple, rare edge cases"
+  lean: time window and 48 px band
+- n: 10
+  at: "2026-12-21T05:13:47Z"
+  note: |-
+    Review p2 (fresh reviewer): 12 findings. Fixed 3: reader presses beyond the scroller, long scrollbar drags, content growing above the card (p2#6). Logged: landing only when held (p2#7), plan-review card included (p2#8), reader attribution, 48 px band and page-wide keys (p2#9), no unit test (the hold is event wiring in one effect; checked live, p2#4 and p2#6), keys and touch release not tried live (press-drag and wheel were; keys and touch use the same timestamp path). Already logged: appear only at the floor (p2#2), spec 0005 row 1 amended from 0005 p0#4.
+- n: 11
+  at: "2026-12-21T05:13:47Z"
+  review: |-
+    12 findings: 3 fixed, 7 logged (p2#7-10), 2 already logged (p2#2, 0005 p0#4)

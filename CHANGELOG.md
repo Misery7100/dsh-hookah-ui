@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The dsh-context plugin's Insights, Context and Fleet views take the theme: a toned-down palette, no bold text, flat sections, larger donuts, and soft tiles for what you click. dsh's change-requests card in the session panel sits flat, with colour only on its status icons and diff counts.
 
+- On wide screens the question card shows the question in the body size and all text in full, with no fold-away chevrons. A chosen option keeps its letter and gets a blue check at the right; Skip is in the text colour. There is no close button: Esc does what it did.
+
+- Your answers to a question card show on the agent's side, in a quiet outlined card of each question over its answer, without the short header labels.
+
 ### Deprecated
 
 - ...

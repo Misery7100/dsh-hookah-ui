@@ -60,10 +60,10 @@ index 67b302e..ed5326b 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..008f398 100644
+index 4df2d81..eba9f51 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,260 @@
+@@ -642,3 +642,283 @@
      transition: none;
    }
  }
@@ -119,16 +119,29 @@ index 4df2d81..008f398 100644
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
++  /* Spec 0014 row 3: the question in the body size. */
 +  .title,
 +  .cardMinimized .title {
-+    font-size: 15px;
++    font-size: 14px;
 +    line-height: 24px;
 +    font-weight: 500;
 +  }
 +
-+  /* Spec 0005 row 3: the question leads; the close button sits at its right. */
++  /* Spec 0005 row 3, spec 0014 rows 3-4, 6: the question leads, with no close
++     button beside it; the question and every description show in full. */
 +  .questionTitle {
-+    margin: 14px 44px 8px 20px;
++    margin: 14px 18px 8px;
++  }
++
++  .titlePreview,
++  .description {
++    max-height: none;
++    margin-bottom: 0;
++    animation: none;
++  }
++
++  .copyToggle {
++    display: none;
 +  }
 +
 +  .questionTitle .title {
@@ -198,7 +211,6 @@ index 4df2d81..008f398 100644
 +    font-weight: 500;
 +  }
 +
-+  .optionSelected .number,
 +  .customRowActive .number {
 +    background: var(--dsw-alias-label-primary);
 +    color: var(--dsw-alias-bg-base);
@@ -224,7 +236,7 @@ index 4df2d81..008f398 100644
 +  }
 +
 +  .optionLabel {
-+    font-size: 15px;
++    font-size: 14px;
 +    line-height: 24px;
 +    font-weight: 400;
 +  }
@@ -241,14 +253,23 @@ index 4df2d81..008f398 100644
 +  }
 +
 +  .description {
-+    margin-top: 2px;
++    margin-top: 0;
 +    color: var(--dsw-alias-label-secondary);
 +    font-size: 13px;
-+    line-height: 18px;
++    line-height: 20px;
++  }
++
++  /* Spec 0014 row 5: a chosen option's mark, at the row's right. */
++  .huiCheck {
++    flex: none;
++    align-self: center;
++    display: flex;
++    margin-left: auto;
++    color: var(--hui-blue, var(--dsw-alias-button-info-fill));
 +  }
 +
 +  .field > * {
-+    font-size: 15px;
++    font-size: 14px;
 +    line-height: 24px;
 +  }
 +
@@ -304,8 +325,10 @@ index 4df2d81..008f398 100644
 +    gap: 6px;
 +  }
 +
++  /* Spec 0014 row 7: Skip in the text colour, as in the reference. */
 +  .skip {
-+    color: var(--dsw-alias-label-secondary);
++    color: var(--dsw-alias-label-primary);
++    font-size: 14px;
 +  }
 +
 +  .feedback {
@@ -325,7 +348,7 @@ index 4df2d81..008f398 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..87ff51a 100644
+index fbdd805..3b7931c 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,6 +1,6 @@
@@ -390,7 +413,17 @@ index fbdd805..87ff51a 100644
    readonly custom: string
    readonly selectedCount: number
    readonly multiSelect: boolean
-@@ -217,14 +208,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+@@ -206,7 +197,8 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+         !multiSelect && selectedCount > 0 && css.customRowYielded,
+       )}
+     >
+-      {multiSelect
++      {/* Spec 0014 row 5: on wide screens (a letter is given) the row keeps its letter here too. */}
++      {multiSelect && letter === undefined
+         ? (
+           <span
+             className={clsx(css.checkbox, custom !== '' && css.checkboxChecked)}
+@@ -217,14 +209,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
          )
          : (
            <span className={css.number} aria-hidden="true">
@@ -407,7 +440,7 @@ index fbdd805..87ff51a 100644
          onChange={onChange}
          onKeyDown={onKeyDown}
        />
-@@ -353,7 +344,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -353,7 +345,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
        const answer = recorded.get(item.id)
        const custom = answer?.custom ?? ''
        return {
@@ -416,7 +449,7 @@ index fbdd805..87ff51a 100644
          custom,
          // A recorded answer with no selection and no custom text was skipped.
          skipped: answer !== undefined && answer.selected.length === 0 && custom === '',
-@@ -428,6 +419,10 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -428,6 +420,10 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
@@ -427,7 +460,7 @@ index fbdd805..87ff51a 100644
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -531,6 +526,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -531,6 +527,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -443,10 +476,37 @@ index fbdd805..87ff51a 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -629,17 +633,46 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -629,17 +634,73 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
++  // Spec 0014 row 6 (p3): with no close button on wide screens, Esc does what
++  // it did. A choice moves to the next question and focus leaves the card, so
++  // Esc is heard on the page; text fields outside the card and open menus or
++  // dialogs keep their own Esc. dsh's stop shortcut stands aside while a
++  // question waits.
++  const frame = useRef<HTMLDivElement>(null)
++  const escape = useRef(dismissFlow)
++  useEffect(() => { escape.current = dismissFlow })
++  useEffect(() => {
++    if (!wide || busy !== null) return undefined
++    const onKey = (event: globalThis.KeyboardEvent): void => {
++      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat) return
++      const target = event.target instanceof Element ? event.target : null
++      // Only a card on screen, and only for a key from its own conversation.
++      const own = frame.current?.closest('[data-conversation-session]')
++      const from = target?.closest('[data-conversation-session]')
++      if (frame.current?.offsetParent == null || (own && from && own !== from)) return
++      if (target?.closest('[data-question-key]') === null
++        && target.closest('input, textarea, [contenteditable="true"]') !== null) return
++      if (document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]') !== null) return
++      event.preventDefault()
++      escape.current()
++    }
++    document.addEventListener('keydown', onKey)
++    return () => { document.removeEventListener('keydown', onKey) }
++  }, [wide, busy])
++
 +  // dsh-hookah-ui (spec 0005 row 3): the countdown sits in the header on narrow
 +  // screens and in the footer, before Skip, on wide ones.
 +  const countdownBits = countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
@@ -476,7 +536,8 @@ index fbdd805..87ff51a 100644
 +    </>
 +  )
    return (
-     <div className={css.frame} data-question-key={pending.key}>
+-    <div className={css.frame} data-question-key={pending.key}>
++    <div ref={frame} className={css.frame} data-question-key={pending.key}>
        <section
 -        className={clsx(css.card, minimized && css.cardMinimized)}
 +        className={clsx(css.card, folded && css.cardMinimized)}
@@ -493,7 +554,7 @@ index fbdd805..87ff51a 100644
                  <h2 className={css.title} id={`question-${pending.key}-${String(index)}`}>
                    {question.question}
                  </h2>
-@@ -647,26 +680,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -647,26 +708,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
              </div>
            )}
            <div className={css.headerActions}>
@@ -522,16 +583,23 @@ index fbdd805..87ff51a 100644
                type="button" className={css.iconButton}
                aria-label={t(minimized ? 'nav.maximize' : 'nav.minimize')}
                title={t(minimized ? 'nav.maximize' : 'nav.minimize')}
-@@ -675,7 +690,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -675,19 +718,20 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                onClick={() => { setMinimized(current => !current) }}
              >
                {minimized ? <IconChevronUpOutlineRegular size={18} /> : <IconChevronDownOutlineRegular size={18} />}
 -            </button>
+-            <button
 +            </button>}
-             <button
++            {/* Spec 0014 row 6: no close button on wide screens; Esc closes. */}
++            {!wide && <button
                type="button" className={css.iconButton}
                aria-label={t(pending.dismissal === 'hide' ? 'nav.close' : 'nav.cancel')}
-@@ -687,7 +702,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+               title={t(pending.dismissal === 'hide' ? 'nav.close' : 'nav.cancel')}
+               disabled={busy !== null} onClick={dismissFlow}
+             >
+               <IconCloseOutlineRegular size={15} />
+-            </button>
++            </button>}
            </div>
          </header>
  
@@ -540,31 +608,57 @@ index fbdd805..87ff51a 100644
            <>
              <div
                ref={answerSurface}
-@@ -760,7 +775,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -734,7 +778,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                       className={clsx(
+                         css.optionRow,
+                         !locked && css.optionRowInteractive,
+-                        selected && question.multiSelect !== true && css.optionSelected,
++                        selected && (wide || question.multiSelect !== true) && css.optionSelected,
+                       )}
+                       data-option-row
+                       data-expanded={descriptionExpanded || undefined}
+@@ -754,13 +798,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                           submitDrafts(drafts)
+                         }}
+                       >
+-                        {question.multiSelect === true
++                        {/* Spec 0014 row 5: on wide screens every option keeps its letter; a check at the right marks the choice. */}
++                        {question.multiSelect === true && !wide
+                           ? (
+                             <span className={clsx(css.checkbox, selected && css.checkboxChecked)} aria-hidden="true">
                                {selected && <IconCheckOutlineRegular size={12} />}
                              </span>
                            )
 -                          : <span className={css.number}>{optionIndex + 1}</span>}
 +                          : (
 +                            <span className={css.number}>
-+                              {!wide ? optionIndex + 1 : review !== undefined && selected ? <IconCheckOutlineRegular size={12} /> : letterOf(optionIndex)}
++                              {!wide ? optionIndex + 1 : letterOf(optionIndex)}
 +                            </span>
 +                          )}
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -804,7 +823,9 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -774,6 +823,9 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                             </span>
+                           )}
+                         </span>
++                        {wide && selected && (
++                          <span className={css.huiCheck} aria-hidden="true"><IconCheckOutlineRegular size={18} /></span>
++                        )}
+                       </button>
+                       {hasDescription && (
+                         <Tooltip label={descriptionToggleLabel} side="top" portal>
+@@ -804,7 +856,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
 -                    onKeyDown={continueFromCustom} t={t} />
 +                    onKeyDown={continueFromCustom} t={t}
-+                    letter={!wide ? undefined : review !== undefined && draft.custom.trim() !== ''
-+                      ? <IconCheckOutlineRegular size={12} /> : letterOf(question.options?.length ?? 0)} />
++                    letter={!wide ? undefined : letterOf(question.options?.length ?? 0)} />
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +853,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -832,7 +885,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -573,7 +667,7 @@ index fbdd805..87ff51a 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -844,13 +865,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -844,13 +897,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                <div className={css.feedback} role="status">
                  {error === null ? null : 'key' in error ? t(error.key) : error.text}
                </div>
@@ -594,7 +688,7 @@ index fbdd805..87ff51a 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,7 +884,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -858,7 +916,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}
@@ -603,6 +697,122 @@ index fbdd805..87ff51a 100644
                  </div>
                )}
              </footer>
+diff --git a/src/client/QuestionReplyView.module.css b/src/client/QuestionReplyView.module.css
+index 5abe124..a0d044c 100644
+--- a/src/client/QuestionReplyView.module.css
++++ b/src/client/QuestionReplyView.module.css
+@@ -1,18 +1,27 @@
++/* dsh-hookah-ui (spec 0014 row 9): answers sit on the agent's side in a
++   quiet outlined card, question over answer, no header labels. */
+ .row {
+   display: flex;
+   flex-direction: column;
+-  align-items: flex-end;
++  align-items: flex-start;
+   gap: 6px;
+ }
+ 
+ .bubbleWidth {
+-  max-width: min(calc(var(--dsh-chat-content-width, 748px) * 0.702), 82%);
++  width: 100%;
++  max-width: 480px;
+   min-width: 0;
+ }
+ 
+ .bubble {
++  box-sizing: border-box;
++  padding: 14px 18px;
++  border-radius: 14px;
++  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+   text-align: left;
+   overflow-wrap: anywhere;
++  font-size: 14px;
++  line-height: 22px;
+ }
+ 
+ .text,
+@@ -25,17 +34,16 @@
+ }
+ 
+ .question {
+-  display: grid;
+-  gap: 3px;
+   color: var(--dsw-alias-label-secondary);
+ }
+ 
+-.header {
+-  font-size: var(--dsh-content-font-size-secondary, 13px);
++.answer {
++  margin: 0;
++  color: var(--dsw-alias-label-primary);
+ }
+ 
+-.answer {
+-  margin: 4px 0 0;
++.answer[data-skipped] {
++  color: var(--dsw-alias-label-secondary);
+ }
+ 
+ .actions {
+@@ -43,7 +51,7 @@
+   align-items: center;
+   gap: 8px;
+   height: 28px;
+-  padding-right: 4px;
++  padding-left: 4px;
+   color: var(--dsw-alias-label-tertiary);
+ }
+ 
+diff --git a/src/client/QuestionReplyView.tsx b/src/client/QuestionReplyView.tsx
+index 6a8aa88..3c05b20 100644
+--- a/src/client/QuestionReplyView.tsx
++++ b/src/client/QuestionReplyView.tsx
+@@ -3,7 +3,7 @@ import { memo } from 'react'
+ import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+ import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import {
+-  IconCheckOutlineRegular, IconCopyOutlineRegular, Tooltip, UserMessageBubble, useClipboardCopy,
++  IconCheckOutlineRegular, IconCopyOutlineRegular, Tooltip, useClipboardCopy,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { QuestionReplyData } from './question-reply.ts'
+ import { replyAnswerValues, replyClipboardText } from './question-reply.ts'
+@@ -21,7 +21,7 @@ export const QuestionReplyView = memo(function QuestionReplyView({ node, t }: Qu
+ /**
+  * Render one answered batch with questions above their corresponding answers.
+  * @param props - Reply data and the question locale translator.
+- * @returns The right-aligned, fully visible question-and-answer bubble.
++ * @returns The question-and-answer card on the agent's side (spec 0014 row 9).
+  */
+ export function QuestionReplyBubble({ data, t }: { data: QuestionReplyData; t: PropsLocale<'question'>['t'] }) {
+   const copyText = replyClipboardText(data, t)
+@@ -30,7 +30,7 @@ export function QuestionReplyBubble({ data, t }: { data: QuestionReplyData; t: P
+     <div className={css.row} data-question-reply={data.callId} data-reply-outcome={data.outcome}
+       role="group" aria-label={t('reply.label')}>
+       <div className={css.bubbleWidth}>
+-        <UserMessageBubble className={css.bubble}>
++        <div className={css.bubble}>
+           {data.questions.length === 0
+             ? <p className={css.text}>{data.text}</p>
+             : <dl className={css.details}>
+@@ -38,14 +38,15 @@ export function QuestionReplyBubble({ data, t }: { data: QuestionReplyData; t: P
+                 const values = replyAnswerValues(data, question.id)
+                 return <div key={question.id}>
+                   <dt className={css.question}>
+-                    {question.header && question.header !== question.question && <span className={css.header}>{question.header}</span>}
+                     <span>{question.question}</span>
+                   </dt>
+-                  <dd className={css.answer}>{values.length === 0 ? t('reply.skipped') : values.join(', ')}</dd>
++                  <dd className={css.answer} data-skipped={values.length === 0 || undefined}>
++                    {values.length === 0 ? t('reply.skipped') : values.join(', ')}
++                  </dd>
+                 </div>
+               })}
+             </dl>}
+-        </UserMessageBubble>
++        </div>
+       </div>
+       <div className={css.actions}>
+         <span className={css.time}>
 diff --git a/src/client/hui.tsx b/src/client/hui.tsx
 new file mode 100644
 index 0000000..c7f18f1
@@ -626,3 +836,19 @@ index 0000000..c7f18f1
 +
 +/** An option's letter badge: A, B, C... */
 +export const letterOf = (index: number): string => String.fromCharCode(65 + index)
+diff --git a/src/client/question-reply.ts b/src/client/question-reply.ts
+index 590fd65..0f33425 100644
+--- a/src/client/question-reply.ts
++++ b/src/client/question-reply.ts
+@@ -111,9 +111,8 @@ export function answerBlockText(
+   values: readonly string[],
+   t: PropsLocale<'question'>['t'],
+ ): string {
+-  const heading = question.header && question.header !== question.question
+-    ? `${question.header} — ${question.question}`
+-    : question.question
++  // dsh-hookah-ui (spec 0014 row 9): no header label, on screen or copied.
++  const heading = question.question
+   const answer = values.length === 0
+     ? t('reply.skipped')
+     : `${t('reply.answerLabel')}${values.join(', ')}`

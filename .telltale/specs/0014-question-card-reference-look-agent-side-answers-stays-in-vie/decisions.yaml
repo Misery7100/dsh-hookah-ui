@@ -1,0 +1,139 @@
+# telltale: the graded decision rows of spec 0014. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 14
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    While a card waits on a wide screen and the floor is held, the card's bottom stays at the transcript's floor, fully above the composer: whenever the card or the transcript above it changes height, and whenever the transcript scrolls without the reader. A card that appears holds the floor only if the reader was within 48 px of it as it appeared. Which takeovers this covers: row 10; what counts as the reader's scroll: row 11.
+  paths:
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+  history:
+  - at: "2026-12-21T05:14:06Z"
+    field: text
+    was: |-
+      While a question card waits on a wide screen and the reader has not scrolled by hand since it appeared, the card's bottom stays at the transcript's floor, fully above the composer: when it appears, whenever its height changes, and whenever the transcript moves without the reader (ui-chat's own scrollTop writes). Reader scrolling (wheel, touch drag, PageUp/PageDown/arrow/Home/End/Space keys in the transcript, the scrollbar) releases the hold; reaching the floor again restores it.
+    why: "Spec 0014 P2: a card holds the floor only for a reader who was there"
+    from: p2#2
+  - at: "2026-12-21T05:14:22Z"
+    field: text
+    was: |-
+      While a takeover (question card or plan-review card) waits on a wide screen and the floor is held, the card's bottom stays at the transcript's floor, fully above the composer: whenever the card or the transcript above it changes height, and whenever the transcript scrolls without the reader. A card that appears holds the floor only if the reader was within 48 px of it as it appeared. A scroll is the reader's while a press outside the card and text fields is down, or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab) outside the card and text fields; such a scroll ending more than 48 px from the floor releases the hold, and any scroll ending within 48 px restores it.
+    why: |-
+      Spec 0014 P2: scope and reader attribution moved to rows 10-11 (one obligation per row)
+- id: 2
+  grade: ASSUMED
+  text: |-
+    When the card leaves (last answer sent, or skipped through) while the floor is held (row 1), the transcript lands at the floor, so ui-chat follows the answers and the agent's next output as after a sent message; a reader away from the floor stays where they are.
+  paths:
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+  history:
+  - at: "2026-12-21T05:14:06Z"
+    field: text
+    was: |-
+      When the card leaves (last answer sent, or skipped through), the transcript lands at the floor unless the reader had scrolled away, so ui-chat follows the answers and the agent's next output as after a sent message.
+    why: "Spec 0014 P2: landing follows the hold"
+    from: p2#7
+- id: 3
+  grade: ASSUMED
+  text: |-
+    On wide screens the card's top is the question alone: 14px/24px, weight 400, --dsw-alias-label-primary, always in full and wrapping; no header label, no expand/collapse toggle.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Option descriptions are always in full and wrapping (13px/20px, --dsw-alias-label-secondary); no expand/collapse toggle on wide screens.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A chosen option (owner 1A, 2026-12-21) keeps the row fill and shows an 18px check in --hui-blue at the row's right, vertically centred; its letter badge stays a plain label. The same mark shows on every chosen row of a several-choice question and on the chosen row of a reopened, answered card.
+  paths:
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    On wide screens the card has no close button (owner 2A, 2026-12-21). While a card waits and is on screen, Esc anywhere on the page calls the dismissFlow the button did (hide a tool-call card, cancel an unnamed one), except when the key comes from another conversation or from a text field outside the card, a dialog, menu or listbox is open, the key repeats or composes, or the card is busy; dsh's Escape-to-stop shortcut stands aside while a question waits. Narrow screens keep close and minimize.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  history:
+  - at: "2026-12-21T05:28:08Z"
+    field: text
+    was: |-
+      On wide screens the card has no close button (owner 2A, 2026-12-21). Esc with focus inside the card calls the same dismissFlow the button did (pending.dismiss(): hide for a tool-call card, cancel for an unnamed one). Narrow screens keep close and minimize.
+    why: |-
+      Spec 0014 P3: focus leaves the card after each choice, so Esc inside the card alone rarely fired
+    from: p3#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Skip is drawn in --dsw-alias-label-primary, 14px, as in the reference; the pager stays --dsw-alias-label-secondary.
+  paths:
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The footer's primary button keeps dsh's wording: Next before the last question, Submit on it.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+- id: 9
+  grade: ASSUMED
+  text: |-
+    An answered batch (owner 3A, 2026-12-21) renders on the agent's side at every width, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, width 100% up to 480px. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label on screen or in the copied text. Time and copy stay below the card, left-aligned.
+  paths:
+  - ".forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx"
+  - |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.module.css
+  history:
+  - at: "2026-12-21T05:28:08Z"
+    field: text
+    was: |-
+      An answered batch (owner 3A, 2026-12-21) renders on the agent's side, left-aligned at the transcript's text edge: no fill, a 1px outline in --dsw-alias-border-secondary (or the nearest hairline token), radius 14px, padding 14px 18px, at most 480px wide. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label. Time and copy stay below the card, left-aligned.
+    why: |-
+      Spec 0014 P3: border-l1 is near invisible in dark; the card's hairline is the family
+    from: p3#3
+  - at: "2026-12-21T05:28:08Z"
+    field: text
+    was: |-
+      An answered batch (owner 3A, 2026-12-21) renders on the agent's side, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, at most 480px wide. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label. Time and copy stay below the card, left-aligned.
+    why: "Spec 0014 P3 review: one look for answers at every width"
+    from: p3#13
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Row 1's hold applies to every takeover entry on wide screens (question card and plan-review card).
+  from: p2#8
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Presses and scroll keys inside the takeover wrapper or in text fields are not the reader's scrolling; wheel and touch moves anywhere over the transcript are. A scroll counts as the reader's while such a press is down, or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab); such a scroll ending more than 48 px from the floor releases the hold, and any scroll ending within 48 px restores it.
+  from: p2#9
+  history:
+  - at: "2026-12-21T05:28:09Z"
+    field: text
+    was: |-
+      A scroll counts as the reader's while a press outside the card and text fields is down or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab) outside the card and text fields; the hold releases when such a scroll leaves the floor by more than 48 px and returns when any scroll ends within 48 px of it.
+    why: "Spec 0014 P3 review: the plan-review card is exempt too"
+    from: p3#14
+- id: 12
+  grade: ASSUMED
+  text: |-
+    On wide screens option labels and the 'Something else' field are 14px/24px; several-choice questions keep the letter badges (the 'Something else' row too) in place of checkboxes, and every chosen row gets the row fill and the right-hand check.
+  from: p3#4
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The 'Something else' row, once typed in, shows its letter badge solid (label-primary fill) and no right-hand check, live and reopened.
+  from: p3#12

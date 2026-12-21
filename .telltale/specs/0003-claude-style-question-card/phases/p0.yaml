@@ -9,3 +9,42 @@ entries:
   at: "2026-12-20T01:18:01Z"
   note: |-
     Canvas P1 drawn 2026-12-20: canvas page '0003 · P1 Question card' (boards S3P1Session, S3P1Parts, S3P1Map, S3P1Stock), version 1797729470-0fd1. Waiting for the owner's approval before rows and the build.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Spec 0014 (P3) changes the wide card that spec 0003 row 4 describes: question 14px weight 400 and no close button (0014 rows 3, 6), option labels 14px, descriptions 13/20 in full, a chosen option's letter stays plain with a blue check at the right and several choices keep letters (0014 rows 4, 5, p3#4), a reopened card's chosen badge keeps its letter (0014 row 5)
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:789
+  action: departed
+  proposal: |-
+    ASSUMED: Superseded on wide screens by spec 0014 rows 3-7 and p3#4: see those rows for the question, options, chosen mark and review mode; what they do not mention stays as this row says.
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Spec 0014 (P3) changes the wide card that spec 0003 row 5 describes: question 14px weight 400 and no close button (0014 rows 3, 6), option labels 14px, descriptions 13/20 in full, a chosen option's letter stays plain with a blue check at the right and several choices keep letters (0014 rows 4, 5, p3#4), a reopened card's chosen badge keeps its letter (0014 row 5)
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:789
+  action: departed
+  proposal: |-
+    ASSUMED: Superseded on wide screens by spec 0014 rows 3-7 and p3#4: see those rows for the question, options, chosen mark and review mode; what they do not mention stays as this row says.
+- n: 4
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Spec 0014 (P3) changes the wide card that spec 0003 row 8 describes: question 14px weight 400 and no close button (0014 rows 3, 6), option labels 14px, descriptions 13/20 in full, a chosen option's letter stays plain with a blue check at the right and several choices keep letters (0014 rows 4, 5, p3#4), a reopened card's chosen badge keeps its letter (0014 row 5)
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:789
+  action: departed
+  proposal: |-
+    ASSUMED: Superseded on wide screens by spec 0014 rows 3-7 and p3#4: see those rows for the question, options, chosen mark and review mode; what they do not mention stays as this row says.

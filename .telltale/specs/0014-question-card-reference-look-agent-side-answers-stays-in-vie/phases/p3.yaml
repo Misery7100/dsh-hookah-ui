@@ -1,0 +1,205 @@
+# telltale: the log of phase 3 of spec 0014: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 14
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-21T05:14:28Z"
+  plan: |-
+    P3 (rows 3-9). Files: .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx — wide only: no close button (Esc on the section calls dismissFlow when idle and not composing), a right-hand check span on chosen option rows, the letter badge in place of the checkbox and of the review check, chosen multi rows get the row fill. QuestionComposer.module.css (wide block) — question 14px/24px, margins without the close button's 44px, titles and descriptions unclamped (max-height none, animation none), copy toggles hidden, option label and custom field 14px, description 13px/20px, chosen badge stays plain, check 18px in --hui-blue, Skip label primary 14px. QuestionReplyView.tsx/.module.css — a plain outlined card on the agent side, no header span, Skipped in secondary, time and copy left. Rows 3-9 govern; spec 0003 rows 3-8 and 0005 rows 3, 5 cover the same files (ASSUMED) and get close-outs or departures. Unsettled: option label size (no row; canvas 14px), multi-select keeps letters on wide (canvas) — both decided from the approved canvas. Test: build, npm test, live states in Greeting in dark and light.
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T05:20:23Z"
+  attempt: 1
+  claim: |-
+    Esc with focus inside the card almost never fires: a choice moves to the next question and focus leaves the card (the chosen button unmounts, and Previous on question 1 disables itself), so live Escape after Previous did nothing
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:637-653
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens the card has no close button (owner 2A, 2026-12-21). While a card waits, Esc anywhere on the page calls the dismissFlow the button did (hide a tool-call card, cancel an unnamed one), except when the key comes from a text field outside the card, a dialog, menu or listbox is open, the key repeats or composes, or the card is busy; dsh's Escape-to-stop shortcut stands aside while a question waits. Narrow screens keep close and minimize.
+  options:
+  - "focus inside the card only: Esc mostly does nothing"
+  - |-
+    page-wide while a card waits: works after a choice; text fields and menus keep their own Esc
+  lean: page-wide while a card waits
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    The answer card's outline reuses the question card's hairline (label primary mixed 12% into transparent) rather than a border token; our theme overrides only border-l1, which is #262626 in dark and nearly invisible on the page
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.module.css:1
+  action: departed
+  proposal: |-
+    ASSUMED: The answer card's 1px outline is color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent), the question card's hairline.
+  options:
+  - "--dsw-alias-border-l1: too faint in dark"
+  - "the question card's hairline: same family as the card that asked"
+  lean: "the question card's hairline"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    No row sets the option label and the 'Something else' field size, nor what several-choice rows show on wide screens; the approved canvas shows 14px labels and letters with the right-hand check for several choices, the chosen rows filled
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:362
+  action: decided
+  proposal: |-
+    ASSUMED: On wide screens option labels and the 'Something else' field are 14px/24px; several-choice questions keep the letter badges (the 'Something else' row too) in place of checkboxes, and every chosen row gets the row fill and the right-hand check.
+  options:
+  - "keep 15px and checkboxes: differs from the approved canvas"
+  - "as the canvas: one look for single and several choices"
+  lean: as the canvas
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Live in Greeting, 1280x900: the question is 14px weight 400 with max-height none; a ~45-word question shows in full; no copy toggles visible (0), no close button (0)
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:697-705
+  action: decided
+- n: 6
+  decision: 4
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Live: descriptions 13px/20px, max-height none, no overflow (scrollHeight - clientHeight 0) on ~120-character descriptions
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:705
+  action: decided
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Live: two chosen several-choice rows showed 2 checks, the reopened question 1 showed 1 check on Bar; letters ABCD kept on every row
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:837
+  action: decided
+- n: 8
+  decision: 7
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: "Live: Skip computed colour rgb(232, 232, 232), the label primary in dark"
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:903
+  action: decided
+- n: 9
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Footer wording unchanged: Next on several choices before the last question (seen live), Submit on the last
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:776"
+  action: decided
+- n: 10
+  decision: 9
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:20:24Z"
+  attempt: 1
+  claim: |-
+    Live: the answered batch renders left at the transcript edge (left 320 px, 480 px wide), no header labels (0), question then answer, outlined, in dark and light
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx:1"
+  action: decided
+- n: 11
+  decision: 6
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Review fix: Esc acts only for a card on screen and only for a key from its own conversation ([data-conversation-session]). Live after the switch to page-wide Esc: with focus on the page after a choice, Escape closed the card; dsh 0.3.0-rc.2 gave this card the cancel dismissal, so the agent was told the question was cancelled — the same as the close button did.
+  evidence: ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx:650"
+  action: decided
+- n: 12
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    A typed 'Something else' row keeps the solid letter badge and gets no right-hand check, as on the approved canvas: it is a field being filled, not a chosen option
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css:789
+  action: departed
+  proposal: |-
+    ASSUMED: The 'Something else' row, once typed in, shows its letter badge solid (label-primary fill) and no right-hand check, live and reopened.
+  options:
+  - "plain letter and a check: one mark for every answer"
+  - "solid letter, no check: as the approved canvas"
+  lean: solid letter, no check
+- n: 13
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    The answer card applies at every width, not only on wide screens: an answered batch is a transcript item, and dsh's narrow layout uses the same transcript; keeping the user's bubble below 768 px would make the same answers look like two things
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.module.css:1
+  action: departed
+  proposal: |-
+    ASSUMED: Row 9's answer card applies at every width; each batch is 480 px wide at most (width 100%, max-width 480px), as on the canvas. The copied text drops header labels too.
+  options:
+  - "wide only: narrow keeps the user's bubble"
+  - "every width: one look for answers"
+  lean: every width
+- n: 14
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Presses and scroll keys anywhere inside the takeover (question or plan-review card) are not the reader's scrolling; wheel and touch moves count anywhere on the transcript, over the card too, since they scroll the transcript
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:298-315
+  action: departed
+  proposal: |-
+    ASSUMED: Presses and scroll keys inside the takeover wrapper or in text fields are not the reader's scrolling; wheel and touch moves anywhere over the transcript are.
+  options:
+  - "only the question card exempt: plan-review presses release the hold"
+  - the whole takeover exempt
+  lean: the whole takeover exempt
+- n: 15
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T05:27:52Z"
+  attempt: 1
+  claim: |-
+    Review fix: a MutationObserver on the scroller observes transcript elements that mount after the effect, so growth above the card re-pins with a transcript that mounted late
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:313
+  action: decided
+- n: 16
+  at: "2026-12-21T05:27:52Z"
+  note: |-
+    Review p3 (fresh reviewer): 14 findings. Fixed 5: Esc scoped to its own visible card (p3#11), takeover-wide press exemption (p3#14), late-mounting transcript observed (p3#15), copied text without header labels, CHANGELOG says wide screens. Logged 6: typed 'Something else' keeps the solid badge (p3#12), answer card at every width and 480 px wide (p3#13), wheel over the card counts (p3#14), spec 0003 rows 4, 5, 8 superseded (0003 p0), light theme for card states checked on the canvas only (the CSS uses theme tokens; the answer card was checked live in light). Already logged 3: page-wide Esc (p3#2), outline colour (p3#3), label size and several-choice letters (p3#4).
+- n: 17
+  at: "2026-12-21T05:27:52Z"
+  review: |-
+    14 findings: 5 fixed, 6 logged (p3#12-14, 0003 p0, note p3#16), 3 already logged (p3#2-4)

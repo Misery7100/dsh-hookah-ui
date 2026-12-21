@@ -41,7 +41,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    Wide-screen card shell: the composer card's width in the main conversation (in the embedded variant it stays at content width, 32px narrower than the composer), 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px.
+    Wide-screen card shell: the composer card's width in the main conversation (in the embedded variant it stays at content width, 32px narrower than the composer), 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px. Wide screens: superseded where spec 0014 rows 3-7, 12 and 13 differ (question 14px weight 400, no close button, all text in full, a chosen option's letter stays plain with a blue check at the right, several choices keep letters, a reopened card's chosen badge keeps its letter).
   paths:
   - patches/dsh-client-ui-user-questions.patch
   history:
@@ -51,10 +51,16 @@ decisions:
       Wide-screen card shell: the composer card's width, 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px.
     why: Embedded variant measured
     from: p1#11
+  - at: "2026-12-21T05:28:14Z"
+    field: text
+    was: |-
+      Wide-screen card shell: the composer card's width in the main conversation (in the embedded variant it stays at content width, 32px narrower than the composer), 14px radius, --dsw-specific-input-major fill, 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); header 10px 10px 0 20px with the eyebrow 13px/18 label-secondary and 28px quiet icon buttons (countdown, Take time and status before minimize and close); question 15px/24 weight 500, padding 2px 20px 10px; options list padding 0 8px 6px; footer 4px 12px 12px 14px.
+    why: Spec 0014 P3
+    from: p0#2
 - id: 5
   grade: ASSUMED
   text: |-
-    Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place.
+    Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place. Wide screens: superseded where spec 0014 rows 3-7, 12 and 13 differ (question 14px weight 400, no close button, all text in full, a chosen option's letter stays plain with a blue check at the right, several choices keep letters, a reopened card's chosen badge keeps its letter).
   paths:
   - patches/dsh-client-ui-user-questions.patch
   history:
@@ -64,6 +70,12 @@ decisions:
       Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover and keyboard focus fill the row with --cui-hover. Multi-select rows keep dsh's checkbox in the badge's place.
     why: "--cui-hover is darker than the card in dark"
     from: p1#3
+  - at: "2026-12-21T05:28:14Z"
+    field: text
+    was: |-
+      Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place.
+    why: Spec 0014 P3
+    from: p0#3
 - id: 6
   grade: ASSUMED
   text: |-
@@ -93,9 +105,16 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Review mode (an answered question reopened from its tool call) keeps dsh's behaviour; the chosen option's badge shows a check, the other options dim to label-secondary, and the footer shows only the pager. The plan review card uses the same shell: strip with an amber dot and 'Plan review', title 15px/24 weight 500, description 14px/20 label-secondary, Request changes as an outline button and Approve as the primary.
+    Review mode (an answered question reopened from its tool call) keeps dsh's behaviour; the chosen option's badge shows a check, the other options dim to label-secondary, and the footer shows only the pager. The plan review card uses the same shell: strip with an amber dot and 'Plan review', title 15px/24 weight 500, description 14px/20 label-secondary, Request changes as an outline button and Approve as the primary. Wide screens: superseded where spec 0014 rows 3-7, 12 and 13 differ (question 14px weight 400, no close button, all text in full, a chosen option's letter stays plain with a blue check at the right, several choices keep letters, a reopened card's chosen badge keeps its letter).
   paths:
   - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-21T05:28:14Z"
+    field: text
+    was: |-
+      Review mode (an answered question reopened from its tool call) keeps dsh's behaviour; the chosen option's badge shows a check, the other options dim to label-secondary, and the footer shows only the pager. The plan review card uses the same shell: strip with an amber dot and 'Plan review', title 15px/24 weight 500, description 14px/20 label-secondary, Request changes as an outline button and Approve as the primary.
+    why: Spec 0014 P3
+    from: p0#4
 - id: 9
   grade: ASSUMED
   text: |-
