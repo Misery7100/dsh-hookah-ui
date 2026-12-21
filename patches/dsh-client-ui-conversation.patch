@@ -1101,7 +1101,7 @@ index 37a761a..e529ad4 100644
          </button>
        </Tooltip>
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..dda952a 100644
+index 9ba7c15..22debf3 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,21 @@
@@ -1205,7 +1205,7 @@ index 9ba7c15..dda952a 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +249,57 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +249,108 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -1228,23 +1228,74 @@ index 9ba7c15..dda952a 100644
 +  // where the takeover hides the bar.
 +  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
 +  const takeoverRef = useRef<HTMLDivElement>(null)
-+  // ui-chat's follow mode watches the transcript only, so a reader at the
-+  // floor would find a new takeover below the fold: when the wrapper grows
-+  // and the reader was at the floor before it grew, keep them there.
++  // Spec 0014 rows 1-2: ui-chat's follow mode watches the transcript only, and
++  // its own scroll writes moved a waiting card under the composer (twice the
++  // card's shrink when the next question was shorter). While a card waits and
++  // the reader was at the floor, hold the floor: on every change of the card's
++  // height and every scroll the reader did not make. Reader input (wheel,
++  // touch, scroll keys outside text and the card, the scrollbar) releases the
++  // hold; reaching the floor restores it. When the card leaves, land at the
++  // floor so ui-chat follows the answers and the agent's reply.
 +  useEffect(() => {
 +    const box = takeoverRef.current
 +    const scroller = box?.parentElement
 +    if (!box || !scroller) return undefined
-+    let last = box.offsetHeight
++    const gap = (): number => scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
++    const pin = (): void => { if (gap() > 0.5) scroller.scrollTop = scroller.scrollHeight }
++    let height = box.offsetHeight
++    let held = height > 0 && gap() <= 48
++    let readerAt = -Infinity
++    let pressed = false
++    // The transcript before the card is watched too, so content growing above
++    // it re-pins without waiting for a scroll event.
 +    const observer = new ResizeObserver(() => {
-+      const grew = box.offsetHeight - last
-+      last = box.offsetHeight
-+      if (grew > 0 && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop - grew <= 48) {
-+        scroller.scrollTop = scroller.scrollHeight
-+      }
++      const next = box.offsetHeight
++      // A card that appears holds the floor only for a reader who was there.
++      if (height === 0 && next > 0) held = gap() - next <= 48
++      if (held) pin()
++      if (next === 0) held = false
++      height = next
 +    })
++    const reader = (): void => { readerAt = performance.now() }
++    const keys = new Set(['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' ', 'Tab'])
++    // Keys and presses inside the card (choosing, arrowing through options)
++    // and in text fields are not scrolling; any other press is: the scrollbar,
++    // a drag-selection, ui-chat's turn rail, the jump button.
++    const ours = (target: EventTarget | null): boolean => target instanceof Node && (box.contains(target)
++      || (target instanceof Element && target.closest('input, textarea, [contenteditable="true"]') !== null))
++    const onKey = (event: KeyboardEvent): void => { if (keys.has(event.key) && !ours(event.target)) reader() }
++    const onDown = (event: PointerEvent): void => { if (!ours(event.target)) { pressed = true; reader() } }
++    const onUp = (): void => { if (pressed) { pressed = false; reader() } }
++    const onScroll = (): void => {
++      if (height === 0) return
++      if (pressed || performance.now() - readerAt < 1000) held = gap() <= 48
++      else if (held) pin()
++      else if (gap() <= 48) held = true
++    }
 +    observer.observe(box)
-+    return () => { observer.disconnect() }
++    const watch = (): void => { for (const sibling of scroller.children) if (sibling !== box) observer.observe(sibling) }
++    watch()
++    // The transcript can mount after this effect (leaving the home keeps the card's seat).
++    const mounted = new MutationObserver(watch)
++    mounted.observe(scroller, { childList: true })
++    scroller.addEventListener('wheel', reader, { passive: true })
++    scroller.addEventListener('touchmove', reader, { passive: true })
++    scroller.addEventListener('scroll', onScroll, { passive: true })
++    document.addEventListener('pointerdown', onDown, true)
++    document.addEventListener('pointerup', onUp, true)
++    document.addEventListener('pointercancel', onUp, true)
++    document.addEventListener('keydown', onKey)
++    return () => {
++      observer.disconnect()
++      mounted.disconnect()
++      scroller.removeEventListener('wheel', reader)
++      scroller.removeEventListener('touchmove', reader)
++      scroller.removeEventListener('scroll', onScroll)
++      document.removeEventListener('pointerdown', onDown, true)
++      document.removeEventListener('pointerup', onUp, true)
++      document.removeEventListener('pointercancel', onUp, true)
++      document.removeEventListener('keydown', onKey)
++    }
 +  }, [wide])
 +  const takeover = wide
 +    ? (
@@ -1269,7 +1320,7 @@ index 9ba7c15..dda952a 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,6 +312,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,6 +363,7 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -1277,7 +1328,7 @@ index 9ba7c15..dda952a 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -227,11 +327,13 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -227,11 +378,13 @@ export function ConversationContent(props: ConversationContentProps) {
          children: (
            <div className={css.scrollBody} data-conversation-scroll="">
              {sessionId === undefined ? null : <Views />}

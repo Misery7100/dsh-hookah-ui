@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Trajectory view sits on the page background, like the header and the chat, instead of a raised grey that read as a layer above the conversation.
 
+- A question card no longer slips under the composer when the next question is shorter, and after the last answer the conversation follows the agent's reply. Scrolling away yourself still leaves the card where you put it.
+
 ### Security
 
 - ...
