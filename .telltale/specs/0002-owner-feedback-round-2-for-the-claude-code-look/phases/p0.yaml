@@ -98,3 +98,15 @@ entries:
     insert a blank line after a quote line a plain line follows: bubble matches preview and the reference
   lean: |-
     insert a blank line after a quote line a plain line follows: bubble matches preview and the reference
+- n: 8
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T04:05:36Z"
+  attempt: 1
+  claim: |-
+    Spec 0013 row 1 (owner 2026-12-21) has the plugin register sidebar.brand.mark and sidebar.brand.name cells (the hookah mark and 'hookah HARNESS'), at priority -1 over brand-official's whale
+  evidence: src/client/index.jsx:51-52
+  action: departed
+  proposal: |-
+    ASSUMED: The sidebar brand is the plugin's hookah mark and 'hookah' name with the HARNESS badge (spec 0013 rows 1-3); the 48px top row and its spacing stay as this row describes.

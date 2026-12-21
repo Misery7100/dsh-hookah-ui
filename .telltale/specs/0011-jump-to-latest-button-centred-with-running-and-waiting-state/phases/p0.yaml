@@ -1,0 +1,19 @@
+# telltale: the log of spec 0011 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 11
+phase: 0
+entries:
+- n: 1
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    While a turn runs the jump button shows spec 0013's working animation (the current group's mask, 20px, with the 0.2 s swap) instead of the working dots; the accent ring and the hover arrow are unchanged
+  evidence: src/client/styles.css:628-650
+  action: departed
+  proposal: |-
+    ASSUMED: On wide screens, while the session runs and its takeover holds no entry, the jump button gets the 1px accent ring and shows the working animation of the current group (spec 0013 rows 8 and 10); hover shows the arrow.

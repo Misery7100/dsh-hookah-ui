@@ -566,59 +566,42 @@ html[data-hookah-ui] button[data-process-activity] [data-step-process-chevron] s
 html[data-hookah-ui] button[data-process-activity][aria-expanded="true"] [data-step-process-chevron] {
   transform: rotate(180deg);
 }
-/* A running group swaps its icon for the orange 4-dot spinner: one dot lit
-   at a time, clockwise from the top left (owner 2026-12-20). The element is
-   the top-left dot; its shadows are top right, bottom left, bottom right. */
+/* Spec 0013 rows 7-10: a running group shows the working animation in place of
+   its icon, in the group of what the turn is doing (html[data-hui-work], set by
+   work.js, which also defines the masks and the swap keyframes). The animation
+   is a 20px mask over the 16px slot; ::after holds the group before it, which
+   shrinks out while the new one grows in. Both share one grid cell. */
 html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon] > svg {
   display: none;
 }
-/* ui-chat's turn clock row shows the same dots in place of its whale and
+/* ui-chat's turn clock row shows the same animation in place of its whale and
    'Deep diving for 9s' text (owner 2026-12-20); its screen-reader status
    stays. */
 html[data-hookah-ui] [data-chat-running] > span:last-child > * {
   display: none;
 }
-/* Working dots G, the rolling wave (spec 0005 row 8, owner's pick 2026-12-20):
-   four 4px dots drawn as box-shadows of one pseudo-element; each swells
-   (scale .55 to 1.35, alpha .35 to 1) and sinks over 1.2s, a quarter cycle
-   after the one before, clockwise from top-left. Sampled every 5%. A box
-   shadow is never painted under its own element, so the element sits 7px
-   left of the grid, unpainted, and all four dots are offset shadows. */
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before,
-html[data-hookah-ui] [data-chat-running] > span:last-child::before {
-  --hui-dot: var(--dsw-alias-brand-primary);
-  content: "";
-  width: 4px;
-  height: 4px;
-  margin: 0 14px 7px -7px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: transparent;
-  box-shadow: 7px 0 var(--hui-dot), 14px 0 var(--hui-dot), 14px 7px var(--hui-dot), 7px 7px var(--hui-dot);
-  animation: hookah-ui-dots 1.2s linear infinite;
+html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon],
+html[data-hookah-ui] [data-chat-running] > span:last-child {
+  display: inline-grid;
 }
-@keyframes hookah-ui-dots {
-  0% { box-shadow: 7px 0 0 -0.90px color-mix(in srgb, var(--hui-dot) 35%, transparent), 14px 0 0 -0.21px color-mix(in srgb, var(--hui-dot) 63%, transparent), 14px 7px 0 0.66px color-mix(in srgb, var(--hui-dot) 98%, transparent), 7px 7px 0 0.03px color-mix(in srgb, var(--hui-dot) 73%, transparent); }
-  5% { box-shadow: 7px 0 0 -0.85px color-mix(in srgb, var(--hui-dot) 37%, transparent), 14px 0 0 -0.42px color-mix(in srgb, var(--hui-dot) 55%, transparent), 14px 7px 0 0.56px color-mix(in srgb, var(--hui-dot) 94%, transparent), 7px 7px 0 0.29px color-mix(in srgb, var(--hui-dot) 83%, transparent); }
-  10% { box-shadow: 7px 0 0 -0.70px color-mix(in srgb, var(--hui-dot) 43%, transparent), 14px 0 0 -0.61px color-mix(in srgb, var(--hui-dot) 47%, transparent), 14px 7px 0 0.41px color-mix(in srgb, var(--hui-dot) 88%, transparent), 7px 7px 0 0.50px color-mix(in srgb, var(--hui-dot) 92%, transparent); }
-  15% { box-shadow: 7px 0 0 -0.49px color-mix(in srgb, var(--hui-dot) 52%, transparent), 14px 0 0 -0.76px color-mix(in srgb, var(--hui-dot) 41%, transparent), 14px 7px 0 0.22px color-mix(in srgb, var(--hui-dot) 80%, transparent), 7px 7px 0 0.65px color-mix(in srgb, var(--hui-dot) 98%, transparent); }
-  20% { box-shadow: 7px 0 0 -0.23px color-mix(in srgb, var(--hui-dot) 62%, transparent), 14px 0 0 -0.86px color-mix(in srgb, var(--hui-dot) 37%, transparent), 14px 7px 0 0.01px color-mix(in srgb, var(--hui-dot) 72%, transparent), 7px 7px 0 0.70px var(--hui-dot); }
-  25% { box-shadow: 7px 0 0 0.03px color-mix(in srgb, var(--hui-dot) 73%, transparent), 14px 0 0 -0.90px color-mix(in srgb, var(--hui-dot) 35%, transparent), 14px 7px 0 -0.21px color-mix(in srgb, var(--hui-dot) 63%, transparent), 7px 7px 0 0.66px color-mix(in srgb, var(--hui-dot) 98%, transparent); }
-  30% { box-shadow: 7px 0 0 0.29px color-mix(in srgb, var(--hui-dot) 83%, transparent), 14px 0 0 -0.85px color-mix(in srgb, var(--hui-dot) 37%, transparent), 14px 7px 0 -0.42px color-mix(in srgb, var(--hui-dot) 55%, transparent), 7px 7px 0 0.56px color-mix(in srgb, var(--hui-dot) 94%, transparent); }
-  35% { box-shadow: 7px 0 0 0.50px color-mix(in srgb, var(--hui-dot) 92%, transparent), 14px 0 0 -0.70px color-mix(in srgb, var(--hui-dot) 43%, transparent), 14px 7px 0 -0.61px color-mix(in srgb, var(--hui-dot) 47%, transparent), 7px 7px 0 0.41px color-mix(in srgb, var(--hui-dot) 88%, transparent); }
-  40% { box-shadow: 7px 0 0 0.65px color-mix(in srgb, var(--hui-dot) 98%, transparent), 14px 0 0 -0.49px color-mix(in srgb, var(--hui-dot) 52%, transparent), 14px 7px 0 -0.76px color-mix(in srgb, var(--hui-dot) 41%, transparent), 7px 7px 0 0.22px color-mix(in srgb, var(--hui-dot) 80%, transparent); }
-  45% { box-shadow: 7px 0 0 0.70px var(--hui-dot), 14px 0 0 -0.23px color-mix(in srgb, var(--hui-dot) 62%, transparent), 14px 7px 0 -0.86px color-mix(in srgb, var(--hui-dot) 37%, transparent), 7px 7px 0 0.01px color-mix(in srgb, var(--hui-dot) 72%, transparent); }
-  50% { box-shadow: 7px 0 0 0.66px color-mix(in srgb, var(--hui-dot) 98%, transparent), 14px 0 0 0.03px color-mix(in srgb, var(--hui-dot) 73%, transparent), 14px 7px 0 -0.90px color-mix(in srgb, var(--hui-dot) 35%, transparent), 7px 7px 0 -0.21px color-mix(in srgb, var(--hui-dot) 63%, transparent); }
-  55% { box-shadow: 7px 0 0 0.56px color-mix(in srgb, var(--hui-dot) 94%, transparent), 14px 0 0 0.29px color-mix(in srgb, var(--hui-dot) 83%, transparent), 14px 7px 0 -0.85px color-mix(in srgb, var(--hui-dot) 37%, transparent), 7px 7px 0 -0.42px color-mix(in srgb, var(--hui-dot) 55%, transparent); }
-  60% { box-shadow: 7px 0 0 0.41px color-mix(in srgb, var(--hui-dot) 88%, transparent), 14px 0 0 0.50px color-mix(in srgb, var(--hui-dot) 92%, transparent), 14px 7px 0 -0.70px color-mix(in srgb, var(--hui-dot) 43%, transparent), 7px 7px 0 -0.61px color-mix(in srgb, var(--hui-dot) 47%, transparent); }
-  65% { box-shadow: 7px 0 0 0.22px color-mix(in srgb, var(--hui-dot) 80%, transparent), 14px 0 0 0.65px color-mix(in srgb, var(--hui-dot) 98%, transparent), 14px 7px 0 -0.49px color-mix(in srgb, var(--hui-dot) 52%, transparent), 7px 7px 0 -0.76px color-mix(in srgb, var(--hui-dot) 41%, transparent); }
-  70% { box-shadow: 7px 0 0 0.01px color-mix(in srgb, var(--hui-dot) 72%, transparent), 14px 0 0 0.70px var(--hui-dot), 14px 7px 0 -0.23px color-mix(in srgb, var(--hui-dot) 62%, transparent), 7px 7px 0 -0.86px color-mix(in srgb, var(--hui-dot) 37%, transparent); }
-  75% { box-shadow: 7px 0 0 -0.21px color-mix(in srgb, var(--hui-dot) 63%, transparent), 14px 0 0 0.66px color-mix(in srgb, var(--hui-dot) 98%, transparent), 14px 7px 0 0.03px color-mix(in srgb, var(--hui-dot) 73%, transparent), 7px 7px 0 -0.90px color-mix(in srgb, var(--hui-dot) 35%, transparent); }
-  80% { box-shadow: 7px 0 0 -0.42px color-mix(in srgb, var(--hui-dot) 55%, transparent), 14px 0 0 0.56px color-mix(in srgb, var(--hui-dot) 94%, transparent), 14px 7px 0 0.29px color-mix(in srgb, var(--hui-dot) 83%, transparent), 7px 7px 0 -0.85px color-mix(in srgb, var(--hui-dot) 37%, transparent); }
-  85% { box-shadow: 7px 0 0 -0.61px color-mix(in srgb, var(--hui-dot) 47%, transparent), 14px 0 0 0.41px color-mix(in srgb, var(--hui-dot) 88%, transparent), 14px 7px 0 0.50px color-mix(in srgb, var(--hui-dot) 92%, transparent), 7px 7px 0 -0.70px color-mix(in srgb, var(--hui-dot) 43%, transparent); }
-  90% { box-shadow: 7px 0 0 -0.76px color-mix(in srgb, var(--hui-dot) 41%, transparent), 14px 0 0 0.22px color-mix(in srgb, var(--hui-dot) 80%, transparent), 14px 7px 0 0.65px color-mix(in srgb, var(--hui-dot) 98%, transparent), 7px 7px 0 -0.49px color-mix(in srgb, var(--hui-dot) 52%, transparent); }
-  95% { box-shadow: 7px 0 0 -0.86px color-mix(in srgb, var(--hui-dot) 37%, transparent), 14px 0 0 0.01px color-mix(in srgb, var(--hui-dot) 72%, transparent), 14px 7px 0 0.70px var(--hui-dot), 7px 7px 0 -0.23px color-mix(in srgb, var(--hui-dot) 62%, transparent); }
-  100% { box-shadow: 7px 0 0 -0.90px color-mix(in srgb, var(--hui-dot) 35%, transparent), 14px 0 0 -0.21px color-mix(in srgb, var(--hui-dot) 63%, transparent), 14px 7px 0 0.66px color-mix(in srgb, var(--hui-dot) 98%, transparent), 7px 7px 0 0.03px color-mix(in srgb, var(--hui-dot) 73%, transparent); }
+html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before,
+html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+html[data-hookah-ui] [data-chat-running] > span:last-child::before,
+html[data-hookah-ui] [data-chat-running] > span:last-child::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  margin: -2px;
+  background: var(--dsw-alias-brand-primary);
+  mask: var(--hui-work-mask) center / 20px 20px no-repeat;
+  animation: var(--hui-work-in) 0.2s ease-out;
+}
+html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+html[data-hookah-ui] [data-chat-running] > span:last-child::after {
+  opacity: 0;
+  mask-image: var(--hui-was-mask, none);
+  animation: var(--hui-work-out, none) 0.2s ease-in;
 }
 
 /* Spec 0011: dsh's jump-to-latest button (dsh-client-ui-chat ChatView), found
@@ -638,29 +621,32 @@ html[data-hookah-ui] [class*="_toBottomSlot"] > button::before {
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='rotate(180 8 8)' d='M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
-/* Row 3: while a turn runs, an accent ring and the working dots; hover brings
-   the arrow back. Not while a takeover waits (row 4 wins); dsh's holding status
-   (data-holding) is not running. Wide screens only, like this whole block, which is where
-   the takeover lives (p2#4). Still under reduced motion (p2#6). */
+/* Row 3: while a turn runs, an accent ring and the working animation (spec
+   0013 rows 8 and 10); hover brings the arrow back. Not while a takeover waits
+   (row 4 wins); dsh's holding status (data-holding) is not running. Wide
+   screens only, like this whole block, which is where the takeover lives
+   (p2#4). Still under reduced motion (p2#6). */
 html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent), var(--dsw-elevation-panel);
 }
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before {
-  --hui-dot: var(--dsw-alias-brand-primary);
-  width: 4px;
-  height: 4px;
-  margin: 0 14px 7px -7px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: transparent;
-  mask: none;
-  box-shadow: 7px 0 var(--hui-dot), 14px 0 var(--hui-dot), 14px 7px var(--hui-dot), 7px 7px var(--hui-dot);
-  animation: hookah-ui-dots 1.2s linear infinite;
+html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover) {
+  display: grid;
+  place-items: center;
 }
-@media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before {
-    animation: none;
-  }
+html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before,
+html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  background: var(--dsw-alias-brand-primary);
+  mask: var(--hui-work-mask) center / 20px 20px no-repeat;
+  animation: var(--hui-work-in) 0.2s ease-out;
+}
+html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+  opacity: 0;
+  mask-image: var(--hui-was-mask, none);
+  animation: var(--hui-work-out, none) 0.2s ease-in;
 }
 /* Row 4: while a question or plan review waits, the button is the pill that
    replaced the 'Needs your input' chip (row 5). */
@@ -686,10 +672,16 @@ html[data-hookah-ui] button[data-process-activity="questions"]:has([data-shimmer
 html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] [data-plan-review-key]) button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before {
   width: 8px;
   height: 8px;
-  margin: 2px;
+  margin: 4px;
+  border-radius: 50%;
+  corner-shape: round;
   background: var(--hui-amber);
-  box-shadow: none;
+  mask: none;
   animation: none;
+}
+html[data-hookah-ui] button[data-process-activity="questions"]:has([data-shimmer]) [data-step-process-icon]::after,
+html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] [data-plan-review-key]) button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after {
+  content: none;
 }
 /* The dots already show the turn working, so ui-chat's turn clock row
    ('Deep diving for 9s') hides while a group runs (owner 2026-12-20). */
@@ -853,8 +845,14 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 
 @media (prefers-reduced-motion: reduce) {
   html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before,
-  html[data-hookah-ui] [data-chat-running] > span:last-child::before {
+  html[data-hookah-ui] [data-chat-running] > span:last-child::before,
+  html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before {
     animation: none;
+  }
+  html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+  html[data-hookah-ui] [data-chat-running] > span:last-child::after,
+  html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+    content: none;
   }
 }
 }
@@ -1155,3 +1153,30 @@ html[data-hookah-ui] [data-forge-change] [class*="_tinted"][data-tone="open"] { 
 html[data-hookah-ui] [data-forge-change] [class*="_rowValue"]:is([data-tone="error"], [data-tone="success"]) { color: var(--dsw-alias-label-primary) }
 html[data-hookah-ui] [data-forge-change] :is([class$="_action"], [class*="_issue"]:not([data-state="closed"])) { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-forge-change] [class$="_action"] { text-decoration: underline; text-decoration-color: var(--dsw-alias-border-l2); text-underline-offset: 3px }
+
+/* ---- Spec 0013: hookah identity ---- */
+/* Row 4: no 'Preview' badge beside the home headline (ui-conversation's
+   EmptyHero, found by its CSS-module class). */
+html[data-hookah-ui] [class*="_previewBadge"] {
+  display: none;
+}
+/* Rows 5-6: the home hookah's layer and canvas, as brand-official styles the
+   pixel whale's: layout-neutral, behind the blank home, faint and grey. The
+   lettering of a code puff is in --hui-code-ink. */
+html[data-hookah-ui] [data-hookah-ui-hero] {
+  display: contents;
+}
+html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
+  --hui-code-ink: var(--dsw-alias-label-primary);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.18;
+  color: var(--dsw-alias-label-secondary);
+  filter: grayscale(1);
+  font-family: var(--ds-font-family-code);
+}

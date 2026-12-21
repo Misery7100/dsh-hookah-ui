@@ -26,7 +26,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% (box-shadow, before dsh's elevation) and, unless hovered, its ::before draws the orange working dots (spec 0005 row 8, keyframes hookah-ui-dots) in place of the arrow; hover shows the arrow; under prefers-reduced-motion the dots stand still.
+    On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% and shows the working animation of the current group (spec 0013 rows 8 and 10) in place of its arrow; hover shows the arrow. Under prefers-reduced-motion the animation is a still frame.
   paths:
   - src/client/styles.css
   history:
@@ -60,6 +60,12 @@ decisions:
     why: |-
       dsh's holding status is not running; reduced motion as every dots instance
     from: p2#3
+  - at: "2026-12-21T04:21:46Z"
+    field: text
+    was: |-
+      On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% (box-shadow, before dsh's elevation) and, unless hovered, its ::before draws the orange working dots (spec 0005 row 8, keyframes hookah-ui-dots) in place of the arrow; hover shows the arrow; under prefers-reduced-motion the dots stand still.
+    why: Spec 0013 rows 8 and 10 (owner 2026-12-21)
+    from: p0#1
 - id: 4
   grade: ASSUMED
   text: |-

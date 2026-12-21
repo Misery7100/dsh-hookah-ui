@@ -124,7 +124,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
+    Superseded 2026-12-21 by spec 0013 rows 7, 8 and 10: the working animation follows the activity group, and these dots and @keyframes hookah-ui-dots are gone. Was: Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
   paths:
   - src/client/styles.css
   history:
@@ -140,6 +140,12 @@ decisions:
       Working dots G (rolling wave), replacing spec 0001 row 76's chase on the same elements: four 4 px dots on a 7 px grid drawn as four box-shadows of one 4 px pseudo-element with a transparent fill; each dot swells from scale .55 to 1.35 (spread -0.9px to +0.7px) and alpha .35 to 1 and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle (21 keyframes), linear between samples. Reduce Motion: four full dots, still.
     why: |-
       Owner 2026-12-20: the top-left dot showed as a ring and the dots as squircles
+  - at: "2026-12-21T04:21:46Z"
+    field: text
+    was: |-
+      Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
+    why: Superseded by spec 0013 rows 7, 8 and 10 (owner 2026-12-21)
+    from: p0#3
 - id: 9
   grade: ASSUMED
   text: |-

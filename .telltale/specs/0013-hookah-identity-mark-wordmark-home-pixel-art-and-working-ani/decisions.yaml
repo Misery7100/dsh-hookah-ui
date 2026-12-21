@@ -1,0 +1,248 @@
+# telltale: the graded decision rows of spec 0013. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 13
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The hookah mark, the 'hookah' wordmark and the home art are slot occupants registered by the plugin's client entry (src/client/index.jsx) with priority -1, shadowing dsh-client-ui-brand-official's sidebar.brand.mark, sidebar.brand.name and conversation.hero.frame (id 'pixel-whale'); no package copy is added. They apply in every build profile: in the official one they shadow the whale, in others they replace the sidebar's own fallback (FishLogo, and 'Local build' with its click-to-copy version).
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      The hookah mark, the 'hookah' wordmark and the home art are slot occupants registered by the plugin's client entry (src/client/index.jsx) with priority -1, shadowing dsh-client-ui-brand-official's sidebar.brand.mark, sidebar.brand.name and conversation.hero.frame (id 'pixel-whale'); no package copy is added. They apply in every build profile.
+    why: |-
+      P2: in other build profiles the hookah replaces the sidebar's own fallback
+    from: p2#9
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96 (within .1: the original k sits .06 off that grid), x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T03:22:51Z"
+    field: text
+    was: |-
+      The wordmark keeps BrandWordmark's frame (viewBox '26 0 156 24', height = size) and its HARNESS badge paths unchanged; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance, x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's size; h is a 2.4 stem with an arch of the same radii and stroke. The badge moves left by the two letters' width so its gap after the last letter stays 7.83.
+    why: "Draft fix: the frame narrows with two letters fewer"
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96, x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
+    why: "P2: BrandWordmark's k sits .06 off the 12.03 grid"
+    from: p2#11
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The hookah mark is A1 (owner's pick 2026-12-21): filled, currentColor, in the whale's box (viewBox 1.6 0 24 24): a cupped bowl with a rim, a dish tray, a stem with a knob and a hose port, an onion vase with a collar, a hose (stroke 1.3) curling into a tapered mouthpiece.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T03:44:59Z"
+    field: text
+    was: "The hookah mark's drawing (filled, currentColor, in the whale's box)."
+    why: Owner picked A and asked for it refined
+  - at: "2026-12-21T03:44:59Z"
+    field: options
+    was:
+    - "A classic: vase, stem, tray, bowl, hose curling right"
+    - "B smoke: vase, stem, tray, bowl, a smoke curl rising instead of the hose"
+    - "C bubbles: classic with two bubbles cut out of the vase"
+    why: Owner picked A and asked for it refined
+  - at: "2026-12-21T03:44:59Z"
+    field: lean
+    was: A classic
+    why: Owner picked A and asked for it refined
+  - at: "2026-12-21T03:51:43Z"
+    field: grade
+    was: OPEN
+    why: Owner 2026-12-21 picked A1
+  - at: "2026-12-21T03:51:43Z"
+    field: options
+    was:
+    - |-
+      A1 refined: cupped bowl with a rim, dish tray, stem with a knob and hose port, onion vase with a collar, hose curling into a tapered mouthpiece
+    - |-
+      A2 refined with a water line: A1 with a thin cut through the vase at the water
+    why: Owner 2026-12-21 picked A1
+  - at: "2026-12-21T03:51:43Z"
+    field: lean
+    was: A1 refined
+    why: Owner 2026-12-21 picked A1
+  - at: "2026-12-21T03:51:43Z"
+    field: text
+    was: |-
+      The hookah mark's drawing (filled, currentColor, in the whale's box), from option A (owner 2026-12-21): which refinement.
+    why: Owner 2026-12-21 picked A1
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS); the headline 'Into the Unknown' stays.
+  paths:
+  - "src/client/**"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The home hookah is a dot matrix of the A1 mark on the whale's grid and scale (192 x 108 cells, plus 60 rows above for smoke and lettering; scene width min(max(94% of width, 720), 1.6 x height, 1120) x 1.12, centred, vertical centre at 43% of height), in the whale's ink and look (--dsw-alias-label-secondary, canvas opacity .18, grayscale), generated at runtime from shapes, no atlas, at most 24 frames a second. Sparse like the whale: a cell is kept by chance (brighter cells more often) and drawn at most .34 of a cell in radius. At rest the vessel is drawn at 45% strength (the wisp and coals at their own); a click brings it to full for about 5.5 s, and a click while it plays does nothing. Clicks alternate like the whale's: odd clicks in dots, even clicks in code lettering (7px monospace phrases in --dsw-alias-label-primary, cut out by the same picture). With prefers-reduced-motion it is drawn once, still, at rest, and clicks do nothing.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T03:44:59Z"
+    field: text
+    was: |-
+      The home hookah is a dot matrix on the whale's grid and scale (192 x 108 cells, scene width min(max(94% of width, 720), 1.6 x height, 1120) x 1.12, centred, vertical centre at 43% of height), in the whale's ink and look (--dsw-alias-label-secondary, canvas opacity .18, grayscale), each cell a dot whose radius and alpha come from the hookah's shapes; generated at runtime from shapes, no atlas; at most 24 frames a second; with prefers-reduced-motion it is drawn once, still, without smoke.
+    why: |-
+      Owner 2026-12-21: sparser like the whale, alternate dots and code per click
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      The home hookah is a dot matrix of the A mark on the whale's grid and scale (192 x 108 cells, scene width min(max(94% of width, 720), 1.6 x height, 1120) x 1.12, centred, vertical centre at 43% of height), in the whale's ink and look (--dsw-alias-label-secondary, canvas opacity .18, grayscale), generated at runtime from shapes, no atlas, at most 24 frames a second. Sparse like the whale: a cell is kept by chance (brighter cells more often) and drawn at most .34 of a cell across. At rest it is drawn at 45% strength; a click brings it to full for about 5.5 s. Clicks alternate like the whale's: odd clicks in dots, even clicks in code lettering (7px monospace phrases in --dsw-alias-label-primary, cut out by the same picture). With prefers-reduced-motion it is drawn once, still, at rest strength, and clicks do nothing.
+    why: |-
+      P2: dot size is a radius; rest strength scales the vessel; smoke room above; clicks mid-puff ignored
+    from: p2#6
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The home hookah moves both ways (owner's pick C, 2026-12-21): a thin wisp of smoke rises from the bowl all the time; a click on blank home space plays bubbles in the vase, glowing coals, a puff from the bowl and the mouthpiece and two smoke rings, about 5.5 s.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T03:44:59Z"
+    field: grade
+    was: OPEN
+    why: Owner 2026-12-21 picked C
+  - at: "2026-12-21T03:44:59Z"
+    field: options
+    was:
+    - "A idle: smoke drifts all the time the home screen is shown"
+    - |-
+      B click: still until a click on blank home space, then bubbles and a big puff for about 5 s, like the whale
+    - "C both: a thin idle wisp, and a big puff on click"
+    why: Owner 2026-12-21 picked C
+  - at: "2026-12-21T03:44:59Z"
+    field: lean
+    was: C both
+    why: Owner 2026-12-21 picked C
+  - at: "2026-12-21T03:44:59Z"
+    field: text
+    was: When the home hookah moves.
+    why: Owner 2026-12-21 picked C
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T03:44:59Z"
+    field: text
+    was: "The working animation drawn in the dots' 16 px box."
+    why: Owner rejected H1-H4
+  - at: "2026-12-21T03:44:59Z"
+    field: options
+    was:
+    - "H1 puffs: a small hookah, three puffs rising from the bowl in turn"
+    - "H2 bubbles: a small hookah whose vase bubbles and coal glows"
+    - "H3 ring: a small hookah blowing a smoke ring that rises and widens"
+    - |-
+      H4 smoke dots: four dots rising from a tiny bowl in a wavy column, keeping the dots' look
+    why: Owner rejected H1-H4
+  - at: "2026-12-21T03:44:59Z"
+    field: lean
+    was: H1 puffs
+    why: Owner rejected H1-H4
+  - at: "2026-12-21T03:51:43Z"
+    field: text
+    was: |-
+      The working animation drawn in the dots' 16 px box; the motion fills the box (owner 2026-12-21: a still hookah with small puffs is too hard to notice).
+    why: Owner 2026-12-21 asked for animations that follow the activity
+  - at: "2026-12-21T03:51:43Z"
+    field: options
+    was:
+    - |-
+      B1 bubbles: four bubbles rise through the box, swaying, and pop at the top
+    - |-
+      B2 smoke rings: rings rise from the bottom and widen to the box's edges, one every half second
+    - "B3 swirl: a curl of smoke spins out from the centre and fades"
+    - "B4 cloud: a small cloud billows puff by puff and lets a puff go upward"
+    - |-
+      B5 hop: the hookah mark hops, squashing and stretching, and puffs a ring at each hop
+    why: Owner 2026-12-21 asked for animations that follow the activity
+  - at: "2026-12-21T03:51:43Z"
+    field: lean
+    was: B1 bubbles
+    why: Owner 2026-12-21 asked for animations that follow the activity
+  - at: "2026-12-21T03:57:57Z"
+    field: grade
+    was: OPEN
+    why: Owner 2026-12-21 approved the four groups
+  - at: "2026-12-21T03:57:57Z"
+    field: options
+    was:
+    - |-
+      By activity: four groups, Think B3 swirl, Look B2 smoke rings, Do B1 bubbles, Delegate B5 hop (rows 9-10)
+    - "One everywhere: B1 bubbles"
+    why: Owner 2026-12-21 approved the four groups
+  - at: "2026-12-21T03:57:57Z"
+    field: lean
+    was: By activity
+    why: Owner 2026-12-21 approved the four groups
+  - at: "2026-12-21T03:57:57Z"
+    field: text
+    was: |-
+      Which working animation shows: by activity group, or one everywhere (owner 2026-12-21 liked B1 bubbles, B2 smoke rings, B3 swirl and B5 hop).
+    why: Owner 2026-12-21 approved
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in the same 16 px box, in --dsw-alias-brand-primary, drawn by CSS on the same pseudo-elements; under prefers-reduced-motion it shows one still frame.
+    why: "P2: an SVG mask ignores the media query; still copies swap in"
+    from: p2#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions, which writes no group and keeps today's solid waiting dot with no animation; Do = everything else, including write, edit, commands, code, tools and any kind dsh adds later.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Do = write, edit, commands, code, tools; Delegate = subagents; Wait = questions, which keeps today's solid waiting dot and no animation.
+    why: "P2: unlisted kinds fall to Do; a waiting question is no group"
+    from: p2#10
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Switching: the plugin's client entry watches the page and writes the current group to html[data-hui-work] (think, look, do, delegate; none while idle or a question waits), holding each group at least 1 s and then showing only the latest; idle is not held and cancels a pending hold. All three places follow it, a running tool group's icon included. html[data-hui-work-was] keeps the group before for 250 ms: on a change the old animation (::after) shrinks to .55 and fades out while the new one (::before) grows in from .55, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade.
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-21T04:21:32Z"
+    field: text
+    was: |-
+      Switching: the plugin's client entry watches the transcript and writes the current group to html[data-hui-work] (think, look, do, delegate), holding each group at least 1 s and then showing only the latest; the chat's running row and the jump button follow it, a running tool group's icon follows its own activity. On a change the old animation shrinks to .55 and fades out while the new one grows in, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade.
+    why: |-
+      P2: all three places follow the held group (p2#2); the swap needs the outgoing group (p2#7)
+    from: p2#7
+- id: 11
+  grade: ASSUMED
+  text: |-
+    One working group for the page: the last running tool group header in document order, else Think while any turn runs. Per-conversation groups only if two transcripts ever run side by side.
+  from: p2#8
+declined:
+- from: p2#2
+  at: "2026-12-21T04:21:32Z"
+  why: "Folded into row 10's amendment from p2#7"

@@ -12,6 +12,8 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   row underneath.
 - Your own messages rendered as Markdown; a question card in the conversation.
 - The session panel as a column beside the transcript that docks and resizes.
+- A hookah mark, a dot-matrix hookah on the new-session screen, and working
+  animations that follow what the turn is doing.
 
 Below 768 px dsh keeps its own layout.
 

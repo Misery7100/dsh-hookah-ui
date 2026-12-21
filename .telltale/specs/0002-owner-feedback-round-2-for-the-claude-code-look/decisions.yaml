@@ -71,7 +71,7 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    The sidebar brand is dsh's own mark and name: the plugin registers no sidebar.brand.mark or sidebar.brand.name cell. In dsh web on wide screens the sidebar's top row is 48px tall, expanded and collapsed, with the brand and the collapse or open button vertically centred on it, level with the conversation header's buttons, and 12px of space under it when expanded. dsh desktop's macOS top strip (a second drag row) and Windows titlebar keep dsh's own top rows (owner item 9).
+    The sidebar brand is the plugin's hookah mark and 'hookah' name with the HARNESS badge (spec 0013 rows 1-3). In dsh web on wide screens the sidebar's top row is 48px tall, expanded and collapsed, with the brand and the collapse or open button vertically centred on it, level with the conversation header's buttons, and 12px of space under it when expanded.
   paths:
   - src/client/index.jsx
   - src/client/styles.css
@@ -83,6 +83,12 @@ decisions:
     why: |-
       Review: collapsed rail and desktop titlebars; owner asked for 12px under the brand (p1#10)
     from: p1#18
+  - at: "2026-12-21T04:21:46Z"
+    field: text
+    was: |-
+      The sidebar brand is dsh's own mark and name: the plugin registers no sidebar.brand.mark or sidebar.brand.name cell. In dsh web on wide screens the sidebar's top row is 48px tall, expanded and collapsed, with the brand and the collapse or open button vertically centred on it, level with the conversation header's buttons, and 12px of space under it when expanded. dsh desktop's macOS top strip (a second drag row) and Windows titlebar keep dsh's own top rows (owner item 9).
+    why: Spec 0013 row 1 (owner 2026-12-21)
+    from: p0#8
 - id: 8
   grade: ASSUMED
   text: |-

@@ -1,0 +1,19 @@
+# telltale: the log of spec 0013 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 13
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-21T03:34:02Z"
+  note: |-
+    P1 canvas page '0013 · P1 Hookah identity' drawn 2026-12-21 (canvas version 1797824032-762a): S13P1Brand (marks A/B/C, wordmark), S13P1Working (G today, H1-H4 live), S13P1Home (live pixel hookah, modes A/B/C). Waiting on the owner's picks for rows 3, 6, 7.
+- n: 2
+  at: "2026-12-21T03:44:59Z"
+  note: |-
+    Owner 2026-12-21 on the P1 canvas: logo A, 'can we master it more'; home motion C, but sparser like the whale and alternating dots and code on each click; the working animations H1-H4 rejected: 'the hookah itself is static and puffs are very small to notice'. Round 2 drawn: A1/A2, the sparse alternating home art, B1-B5.
+- n: 3
+  at: "2026-12-21T03:51:43Z"
+  note: |-
+    Owner 2026-12-21: logo A1; home screen good; working animations B1, B2, B3 and B5 all liked, asked whether the animation can change with the activity, how activity can be grouped and how many kinds there are. Board S13P1Groups drawn: four groups and a live switching demo.

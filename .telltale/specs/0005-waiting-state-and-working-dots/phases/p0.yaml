@@ -21,3 +21,15 @@ entries:
   at: "2026-12-20T23:01:21Z"
   note: |-
     Row 2 (the 'Needs your input' chip in the composer seat) is superseded by spec 0011 row 5: the chip is removed and the jump button's waiting pill carries it (owner 2026-12-21).
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    Spec 0013 rows 7, 8 and 10 (owner 2026-12-21) replace the working dots G with an animation per activity group at the same places; the box-shadow dots and @keyframes hookah-ui-dots are gone
+  evidence: src/client/styles.css:569-605
+  action: departed
+  proposal: |-
+    ASSUMED: Superseded by spec 0013 rows 7, 8 and 10: the working dots are replaced by the hookah group animations.

@@ -29,11 +29,12 @@ test('bundle registers, scopes, and cleans up', () => {
   const sprite = { children: ['copy-outline-regular', 'copy-outline-medium', 'like-outline-regular', 'like-fill-regular', 'tree-corner-regular'].map(g => symbol(`dsw-icon-${g}`)) }
   const [copyRegular, copyMedium, likeRegular, likeFill, treeCorner] = sprite.children
   const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }),
-    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : null }
+    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : null, querySelectorAll: () => [] }
   const watchers = []
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
   const window = { __ModuleLoader__: { load: e => { entry = e } } }
-  vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver })
+  const timers = { setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
+  vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver, ...timers })
 
   assert.equal(entry.id, 'dsh-hookah-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
@@ -45,7 +46,7 @@ test('bundle registers, scopes, and cleans up', () => {
 
   const disposers = []
   const cells = []
-  const slots = { inject: (key, fn) => fn(), register: (options, component) => cells.push([options.name, typeof component]) }
+  const slots = { inject: (key, fn) => fn(), register: (options, component) => cells.push([options.name, typeof component, options.priority ?? '']) }
   const theme = { getTheme: () => ({ active: { icons: { 'dsw-icon-like-outline-regular': '<svg viewBox="0 0 16 16"></svg>' } } }) }
   const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.equal(JSON.stringify(deps), '["theme"]'); fn({ ...ctx, theme }) } }
   mod.apply(ctx)
@@ -63,8 +64,10 @@ test('bundle registers, scopes, and cleans up', () => {
   copyRegular.isConnected = false
   watchers.find(w => w.target === sprite).fn()
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
-  // Spec 0002 rows 5 and 7: no Search row and dsh's own brand, so only the status line.
-  assert.deepEqual(cells.map(c => c.join(' ')), ['sidebar.session.row.trailing function'])
+  // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
+  assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function',
+    'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.hero.frame function -1'])
+  assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
   assert.equal(document.documentElement.dataset.hookahUi, '')
   assert.equal(head.children.length, 1)
   assert.equal(head.children[0].dataset.plugin, 'hookah-ui')
@@ -90,4 +93,5 @@ test('bundle registers, scopes, and cleans up', () => {
   }
   assert.equal(recreated.attr('viewBox'), '0 0 16 16')
   assert.equal('hookahUi' in document.documentElement.dataset, false)
+  assert.equal(watchers.some(w => w.target === document.body), false)
 })

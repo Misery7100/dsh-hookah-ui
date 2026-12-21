@@ -1,0 +1,131 @@
+# telltale: the log of phase 2 of spec 0013: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 13
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T03:58:10Z"
+  plan: |-
+    Files: (1) src/client/brand-art.js, new: path data of the A1 mark, the 'hookah' letters and the HARNESS badge copied from dsh's BrandWordmark (rows 2, 3). (2) src/client/brand.jsx, new: HookahMark, HookahName and the PixelHookah hero layer, a copy of PixelWhale's shell (blank-click test, display:contents layer, canvas only on the hero) (rows 1, 4-6). (3) src/client/pixel-hookah.js, new: the renderer drawn on the canvas (rows 5, 6). (4) src/client/work.js, new: activity to group, the 1 s hold, the transcript watcher writing html[data-hui-work] and [data-hui-work-was], and the animated SVG masks with still copies (rows 7, 9, 10). (5) src/client/index.jsx: register the three occupants at priority -1 (sidebar.brand.mark, sidebar.brand.name, conversation.hero.frame id pixel-whale), start the watcher, append the mask CSS to the plugin style (rows 1, 10). (6) src/client/styles.css: the dots at the three places become the group's mask with the cross-fade; the amber wait dot resets the mask; Preview badge hidden; the hero canvas look (rows 4, 5, 7, 8, 10; spec 0001 row 3 close-out). (7) test/work.test.mjs: grouping and the hold with a fake clock. (8) CHANGELOG.md, README.md. Unsettled: a running tool group's icon follows html[data-hui-work], not its own data-process-activity, so the cross-fade knows what it replaces (row 10 says its own; same result with one running group); Reduce Motion uses still copies of the masks because an SVG used as a mask ignores the media query (tested in Chromium: it keeps moving); the mask SVGs live as readable source in work.js and reach the page through the plugin's own style element.
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:05:36Z"
+  attempt: 1
+  claim: |-
+    A running tool group's icon follows html[data-hui-work] like the running row and the jump button, not its own data-process-activity: only one value can say which group the swap's ::after shrinks out, and a tool group's own activity changes with no 1 s hold, so following it would flicker between kinds the hold exists to smooth
+  evidence: src/client/styles.css:569-605
+  action: departed
+  proposal: |-
+    ASSUMED: All three places (a running tool group's icon, the chat's running row, the jump button) follow html[data-hui-work], the latest running tool group's group held at least 1 s; with one tool group running, as dsh runs them, that is its own activity's group.
+  options:
+  - |-
+    Own activity: each icon shows its own kind at once, no swap animation, can flicker per tool
+  lean: "Follow html[data-hui-work]"
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:05:36Z"
+  attempt: 1
+  claim: |-
+    An SVG used as a CSS mask keeps animating under prefers-reduced-motion (Chromium, emulated): the media query inside the SVG image does not apply, so the still frame cannot come from the animated SVG alone
+  evidence: |-
+    `REDUCE=1 node gen/cdp-steps.mjs file://…/masktest/t.html` mask x range 42-142 then 34-134: still moving
+  action: departed
+  proposal: |-
+    ASSUMED: Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query in the plugin's style; no swap animation.
+- n: 4
+  at: "2026-12-21T04:05:36Z"
+  note: |-
+    Built: src/client/brand-art.js (path data), brand.jsx (HookahMark, HookahName, PixelHookah frame), pixel-hookah.js (renderer, from the canvas's s13hookah.js, mode fixed to C), work.js (groups, 1 s hold, watcher, masks and swap keyframes), index.jsx (three cells at priority -1, the watcher, mask CSS appended to the plugin style), styles.css (dots at three places become group masks with a 0.2 s swap; the amber wait dot now 8px in a 16px slot, margin 4px; Preview badge hidden; hero canvas look). Deleted the hookah-ui-dots keyframes: nothing uses them. Tests: test/work.test.mjs (groups, hold with a fake clock, masks); client.test.mjs expects the three new cells and the watcher's cleanup.
+- n: 5
+  at: "2026-12-21T04:20:56Z"
+  note: |-
+    Live checks on profile claude-ui :3181 (2026-12-21), Greeting session only, no draft or session left behind: sidebar shows the A1 mark and 'hookah HARNESS' in dark and light; home at rest is faint and sparse, click 1 puffs in dots, click 2 in code lettering, no Preview badge, light theme faint; working runs: Look (rings) on 'Read files', Do (bubbles) on 'Running commands', Think (swirl) between, Delegate detected on a subagent group (log think>do>think>delegate, each held 1.0-1.5 s; the subagent group lived about 1 s, so no screenshot of the hop live, mask checked standalone); under emulated Reduce Motion the masks are the paused copies, the home hookah is drawn at rest and a click changes 0 px. Review fixes: a wordmark metrics test (GLYPHS in brand-art.js), a waiting question is no group (no hold, no swirl), idle cancels a pending hold, Reduce Motion resets to rest before painting, a click mid-puff is ignored like the whale's.
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    Row 5 says a dot is at most .34 of a cell across; the renderer approved on the canvas uses .34 as the radius (dots up to .68 of a cell across; the whale's atlas reaches radius .42). Rest strength scales the vessel only: the idle wisp and the coal cells keep their own strength. The grid has 60 rows above the 192 x 108 scene so smoke and lettering can rise past it
+  evidence: src/client/pixel-hookah.js:180
+  action: departed
+  proposal: |-
+    ASSUMED: The home hookah is a dot matrix of the A1 mark on the whale's grid and scale (192 x 108 cells plus 60 rows above for smoke), dots at most .34 of a cell in radius, kept by chance; at rest the vessel is drawn at 45% strength, the wisp and coals at their own; clicks alternate dots and code, a click during a puff does nothing.
+- n: 7
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    The swap needs the outgoing group as well as the new one: the build writes html[data-hui-work-was] (removed 250 ms after a change) and draws the outgoing animation on ::after at the three places (on the jump button only while running, apart from the takeover's label); the jump button's 20px box needs no -2px margin in a 34px button, which turns display: grid while running and not hovered. Entering or leaving idle is not held, and idle cancels a pending hold. A waiting question writes no group
+  evidence: src/client/work.js:50-62
+  action: departed
+  proposal: |-
+    ASSUMED: html[data-hui-work] (think, look, do, delegate; none while idle or a question waits) and html[data-hui-work-was] (the group before, for 250 ms) drive the swap: the new animation on ::before grows from .55 and fades in over 0.2 s while the old one on ::after shrinks to .55 and fades out. Idle is not held and cancels a pending hold.
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    No row says which transcript decides the group when more than one is on screen; the build takes the last running group header in document order across the page
+  evidence: src/client/work.js:46-55
+  action: decided
+  proposal: |-
+    ASSUMED: One working group for the page: the last running tool group header in document order, else Think while any turn runs. Per-conversation groups only if two transcripts ever run side by side.
+  options:
+  - |-
+    Per conversation: a group per [data-conversation-scroll], attributes on each, more code for a case dsh does not show today
+  lean: One group for the page
+- n: 9
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    In a build profile other than official, brand-official registers no sidebar brand, so the hookah cells replace the sidebar's own fallback (FishLogo, and 'Local build' with click-to-copy build version): a dev build loses copy-version while the plugin is on
+  evidence: src/client/index.jsx:53-54
+  action: departed
+  proposal: |-
+    ASSUMED: The hookah mark and name fill the sidebar brand slots in every build profile, replacing brand-official's whale in the official profile and the sidebar's 'Local build' fallback (with its click-to-copy version) in others.
+- n: 10
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    Row 9 lists Do as write, edit, commands, code, tools; the build sends every unlisted activity (context, and kinds dsh adds later) to Do, as ui-chat files unknown tools under tools
+  evidence: src/client/work.js:15
+  action: departed
+  proposal: |-
+    ASSUMED: Activity groups: Think = thinking and plan (and a running turn with no running tool group); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions (no group, the amber dot); Do = everything else, including write, edit, commands, code, tools and any newer kind.
+- n: 11
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T04:20:56Z"
+  attempt: 1
+  claim: |-
+    Row 2 says k is the original k and the letters sit on a 12.03 advance from x 26.96, but BrandWordmark's k is 0.062 off that grid (111.104 vs 111.17); the build moves the original k by 48.058, so its advance from the o is 12.028
+  evidence: src/client/brand-art.js:13-21
+  action: departed
+  proposal: |-
+    ASSUMED: The wordmark's glyphs sit on a 12.03 advance from x 26.96, within .1 (the original k keeps its own position relative to its stem, .06 off the grid).
+- n: 12
+  at: "2026-12-21T04:20:56Z"
+  note: |-
+    Design prose §1 and §5.4 still describe the round-1 idea (a tiny hookah puffing in the dots' 16px box at every working place); the build follows row 7 as amended (swirl, rings, bubbles, hop in a 20px box). Left the prose as written; the rows carry the change.
+- n: 13
+  at: "2026-12-21T04:21:05Z"
+  review: |-
+    20 findings: 5 fixed, 13 logged (p2#5-12, 0005 p0#3, 0011 p0#1), 2 already logged (p2#2, p2#3)

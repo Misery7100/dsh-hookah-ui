@@ -13,9 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - More room between the end of the conversation and the composer on wide screens: 48px instead of 16px.
 
+- A hookah identity in place of dsh's whale: a hookah mark and "hookah" beside the HARNESS badge at the top of the sidebar, and a faint dot-matrix hookah behind the new-session screen with a thin wisp of smoke. Click empty space there to make it bubble and puff smoke rings; every other click draws it in code instead of dots. The "Preview" badge beside the headline is gone.
+
+- The working animation shows what the turn is doing: a swirl while it thinks, smoke rings while it reads or searches, bubbles while it edits or runs commands, and a hopping hookah while subagents work. Each one stays at least a second and swaps with a short fade. With Reduce Motion on, each is a still frame.
+
 ### Changed
 
-- The jump-to-latest button sits in the middle of the conversation, away from send, and uses the send arrow pointing down. While a turn runs it shows the working dots in an accent ring (hover shows the arrow). While a question waits it reads "Needs your input" and replaces the separate chip above the composer.
+- The jump-to-latest button sits in the middle of the conversation, away from send, and uses the send arrow pointing down. While a turn runs it shows the working animation in an accent ring (hover shows the arrow). While a question waits it reads "Needs your input" and replaces the separate chip above the composer.
 
 - The composer is 16px wider than the conversation on each side again. Send is a plain grey arrow until there is something to send, + is larger and white, and stop is a white square without the accent.
 

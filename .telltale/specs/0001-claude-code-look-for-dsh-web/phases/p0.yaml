@@ -657,3 +657,25 @@ entries:
     Spec 0011 P2 added the jump button block to styles.css: every selector under html[data-hookah-ui], no new keyframes (it reuses hookah-ui-dots), tokens --hui-amber and dsh's own
   evidence: src/client/styles.css:624-679
   action: decided
+- n: 54
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T04:11:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0013 P2 touched src/client (styles.css, index.jsx, new brand-art.js, brand.jsx, pixel-hookah.js, work.js): every rule, including the generated mask and swap CSS work.js appends to the plugin's style, stays under html[data-hookah-ui], its keyframes are hookah-ui-in-*/hookah-ui-out-*, its tokens --hui-*; the hero layer and canvas are found by data-hookah-ui-hero attributes
+  evidence: |-
+    `node --test test/client.test.mjs` ℹ pass 1 ℹ fail 0 (asserts every selector starts html[data-hookah-ui] and every @keyframes hookah-ui-, over css + workCss)
+  action: decided
+- n: 55
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T04:11:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0013's hookah mark, 'hookah' letters, home art and working animations are drawn from scratch or from dsh's own BrandWordmark paths; no Claude or Anthropic name, glyph or typeface in the new files
+  evidence: |-
+    `grep -rniE "claude|anthropic" src/client/brand-art.js src/client/brand.jsx src/client/pixel-hookah.js src/client/work.js` no output
+  action: decided

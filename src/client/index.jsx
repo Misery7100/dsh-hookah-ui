@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import css from './styles.css'
 import { statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
+import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
+import { watchWork, workCss } from './work.js'
 
 export const inject = ['slots']
 
@@ -33,7 +35,7 @@ export function apply(ctx) {
     const root = document.documentElement
     const style = document.createElement('style')
     style.dataset.plugin = 'hookah-ui'
-    style.textContent = css
+    style.textContent = css + workCss
     root.dataset.hookahUi = ''
     document.head.appendChild(style)
     return () => {
@@ -42,7 +44,14 @@ export function apply(ctx) {
     }
   }, 'hookah-ui scope')
   ctx.inject(['theme'], installIcons)
+  ctx.effect(() => watchWork(), 'hookah-ui working group')
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
   cell('sidebar.session.row.trailing', { id: 'hookah-ui-status', order: -1 }, StatusLine)
+  // Spec 0013 row 1: the hookah shadows dsh-client-ui-brand-official's whale (priority 0) in every
+  // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
+  cell('sidebar.brand.mark', { priority: -1 }, HookahMark)
+  cell('sidebar.brand.name', { priority: -1 }, HookahName)
+  ctx.inject(['theme'], c => c.slots.inject('conversation.hero.frame', () =>
+    c.slots.register({ name: 'conversation.hero.frame', id: 'pixel-whale', priority: -1 }, PixelHookah)))
 }
