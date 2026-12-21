@@ -516,12 +516,20 @@ html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main
 /* Header: built as one row in the package copy (forks/dsh-client-ui-conversation,
    patches/dsh-client-ui-conversation.patch). */
 
-/* Turn line: grey words, chevron right when closed, down when open, no rule. */
+/* Turn line: grey words, chevron right when closed, down when open, no rule.
+   Spec 0017 p0#1: every trace line is one 24px box (no dsh padding), so the
+   room around it measures like a paragraph line's. */
 html[data-hookah-ui] [data-turn-process] {
   width: auto;
-  height: auto;
+  height: 24px;
+  padding: 0;
   border-bottom: 0;
+  line-height: 24px;
   color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-turn-trigger] > button {
+  min-height: 24px;
+  line-height: 24px;
 }
 html[data-hookah-ui] [data-turn-process]:hover {
   color: var(--dsw-alias-label-primary);
@@ -698,13 +706,216 @@ html[data-hookah-ui] [data-chat-flow] blockquote {
   color: var(--dsw-alias-label-secondary);
 }
 
-/* Tool rows: grey, the summary (tool name, file, command) in mono. */
+/* Tool rows outside a step group's card (spec 0001): grey, the summary
+   (file, command) in mono. Inside the card spec 0015's rows below take over. */
 html[data-hookah-ui] [data-tool] [data-disclosure-row] {
   color: var(--dsw-alias-label-secondary);
 }
 html[data-hookah-ui] [data-tool] [data-disclosure-row] [data-shimmer-decoration] ~ span {
   font-family: var(--ds-font-family-code);
   color: var(--dsw-alias-label-primary);
+}
+
+/* Spec 0015 (owner 2026-12-21, after the reference): a turn's work in three
+   text levels (row 1). Replies stay 14px in the text colour; inside an opened
+   step group everything is 13px grey, the kind lighter, code 12px.
+   Only grouped bodies: the Work details mode that renders rows flat keeps dsh's
+   look (§4). Row 2: the body is one outlined card; dsh's cap and scrolling
+   stay, its edge fades go (p2#2). dsh's expanded header already leaves 8px. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body] {
+  border-radius: 14px;
+  /* Spec 0016 row 4: a real border, so the edge fade's ring mask keeps it whole. */
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  mask-image: none;
+  scrollbar-width: thin;
+}
+/* dsh closes the body with hidden="until-found", which keeps it in layout:
+   its border would draw as a 2px line under the header. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body][hidden] {
+  border: 0;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] {
+  --dsw-font-markdown-code-block-small: 12px / 18px var(--ds-font-family-code);
+  margin-top: -1px;
+}
+/* Row 5: one row per member, a divider above each; dsh's 4px between members
+   goes (its collapse motion reads the computed margin, so 0 animates nothing). */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-key] {
+  margin-top: 0 !important;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-kind]:has([data-disclosure-row]) {
+  padding: 6px 16px;
+  border-top: 1px solid transparent;
+}
+/* Spec 0017 row 6 (owner 2026-12-21): no line between steps, opened or
+   not; the transparent border above keeps every row's height. */
+/* Spec 0017 row 7: what a step opens starts at the detail column; the kind
+   column stays an empty gutter. A margin, not padding: the context body is
+   itself the filled block. 6px under it, plus the seat's 6px. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-header]:not([data-disclosure-header] + * *) + * {
+  margin-left: max(72px, var(--hui-kind-width, 72px));
+  margin-bottom: 6px;
+}
+/* Spec 0017 p2#3: dsh's Inspect pill (hidden until the step is hovered)
+   floats over the block's bottom-right corner instead of keeping 28px of
+   room under every opened tool. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"]:has(> button[class$="_button"]) {
+  position: relative;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"] > button[class$="_button"] {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+}
+/* Spec 0017 row 8: blocks inside a step keep their fill and lose their
+   outline; the card is the only outline. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-terminal], [data-search], [data-diff], [data-inspect], [data-context-injection-body]) {
+  border-color: transparent;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] {
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:first-child {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child,
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] {
+  justify-content: flex-start;
+}
+/* The kind: a column in the lighter grey as wide as the card's widest kind
+   (spec 0016 row 3; the chat copy measures it into --hui-kind-width), at
+   least 72px. Both copies of the words, so a running row's shimmer stays
+   over them. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :first-child,
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :first-child {
+  flex: none;
+  width: var(--hui-kind-width, auto);
+  min-width: 72px;
+  padding-right: 12px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [class*="_sep"],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [class*="_sep"],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [data-shimmer-decoration],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-shimmer-decoration] {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :nth-child(n+3),
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :nth-child(n+3) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [data-context-summary],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-context-summary] {
+  margin-left: 8px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:hover > span:last-child > span:first-child > :nth-child(n+3) {
+  color: var(--dsw-alias-label-primary);
+}
+/* Spec 0017 row 5: edit counts in colour on every card row, opened or not;
+   paths without dsh's dotted underline until hovered. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffAdded"] {
+  color: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffRemoved"] {
+  color: var(--dsw-alias-state-error-primary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] :is([class*="_fileLink"], [class*="_fileTargetLink"]) {
+  text-decoration: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] :is([class*="_fileLink"], [class*="_fileTargetLink"]):hover {
+  text-decoration: underline solid 1px;
+  text-underline-offset: 3px;
+}
+/* The chevron right after the words, turned down when open. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+  transition: transform 100ms ease;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:not([aria-expanded]) > span:last-child > span:first-child::after {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded="true"] > span:last-child > span:first-child::after {
+  transform: rotate(90deg);
+}
+/* Row 6: paths and patterns in the code font, 12px, grey (not the text colour). */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-tool="read"], [data-tool="read_image"], [data-tool="write"], [data-tool="edit"], [data-tool="apply_patch"], [data-tool="grep"], [data-tool="glob"]) [data-disclosure-row] > span:last-child :is(span:first-child, [class*="_highlight"]) > :nth-child(n+3) {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffStat"] {
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] button {
+  color: inherit;
+}
+/* Row 7: an opened row's body inside the card at the row's 16px indent, every
+   block (terminal, IN/OUT, code, diff, read, search, web) with a 10px radius,
+   a 1px border and 12px/18px code text in grey (spec 0017 row 8: the border
+   stays for geometry but is transparent, so only the fill shows). dsh's 22px
+   indent under the row's title goes with the title's icon. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-terminal], [class*="_ioCard"], [class*="_codeBody"], [class*="_diffBody"], [class*="_readBody"], [class*="_imageBody"], [class*="_searchBody"], [class*="_webBody"]) {
+  margin: 4px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_thinkBody"] {
+  padding-left: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-chat-flow-kind="context"] [class*="_body"]:not([data-disclosure-header] *) {
+  width: auto;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: 12px / 18px var(--ds-font-family-code);
+}
+/* Row 3: a closed group's header has no icon: words, then the chevron. */
+html[data-hookah-ui] button[data-process-activity]:not(:has([data-shimmer])) [data-step-process-icon] {
+  display: none;
+}
+/* Row 9: an opened notice's text in a card; dsh's explanation line goes.
+   8px under its line, like a group's card under its header (spec 0017
+   row 4). */
+html[data-hookah-ui] [data-turn-trigger] > button + div {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+}
+html[data-hookah-ui] [data-turn-trigger] > button + div > p {
+  display: none;
+}
+html[data-hookah-ui] [data-turn-trigger] > button + div > div,
+html[data-hookah-ui] [data-turn-trigger] > button + div pre {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+/* Row 15: durations in the body font, digits of even width. */
+html[data-hookah-ui] [data-turn-process] [class*="durationNumber"] {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Code blocks: hairline, 10 px radius; fills come from the tokens above.
@@ -747,45 +958,325 @@ html[data-hookah-ui] [data-turn-trigger] > button > svg:last-child {
 html[data-hookah-ui] [data-turn-trigger] > button[aria-expanded="true"] > svg:last-child {
   transform: rotate(0deg);
 }
+/* Spec 0015 row 8: a notice line that carries its Turn's duration (the chat
+   copy marks it) replaces that Turn's own 'Completed in' line. Only the
+   button goes: the seat keeps dsh's role=status announcement. */
+html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-key] [data-turn-process] {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-key]:has([data-turn-process]) {
+  margin-top: 0 !important;
+}
+html[data-hookah-ui] [data-hui-turn-duration] {
+  font-variant-numeric: tabular-nums;
+}
 
-/* Changed-files card: hairline card, one-line header, file rows (not checked
-   live: profile hookah-ui has no turn that edited files). The header is the
-   first button, or sits in a hover-card span when one file changed. */
+/* Spec 0016 row 5 (replaces spec 0015 row 12): Edited files as one grey line
+   in the group headers' style, no card: 'Edited {name}' or 'Edited N files',
+   the counts in the code font, a chevron after them. A click opens the turn's
+   review (dsh's header); the file list and its toggle go. The header is the
+   first button, or sits in a hover-card span when one file changed. Wide
+   screens only. */
+@media (min-width: 768px) {
 html[data-hookah-ui] [data-changed-files] {
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: 12px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   background: none;
+  overflow: visible;
 }
 html[data-hookah-ui] [data-changed-files] > button:first-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button {
-  height: auto;
-  padding: 10px 14px;
+  display: inline-flex;
+  width: auto;
+  height: 24px;
+  padding: 0;
   background: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 24px;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child::after,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child > span:first-child,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child > span:first-child {
+  color: inherit;
+  font-size: 14px;
+  line-height: 24px;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child:hover,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button:hover {
+  background: none;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-changed-files] :is([class*="_statCounts"], [class*="_counts"]) {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 24px;
+}
+/* dsh swaps the counts for a preview hint on hover and focus; the counts
+   stay, the hint goes. */
+html[data-hookah-ui] [data-changed-files] button:is(:hover, :focus-visible) [class*="_statCounts"] {
+  display: inline-flex !important;
+}
+html[data-hookah-ui] [data-changed-files] [class*="_stat"] {
+  font-size: 12px;
+  line-height: 24px;
 }
 html[data-hookah-ui] [data-changed-files] > button:first-child > span:first-child,
-html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:first-child {
-  display: none;
+html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:first-child,
+html[data-hookah-ui] [data-changed-files] [class*="_previewHint"],
+html[data-hookah-ui] [data-changed-files] > ul,
+html[data-hookah-ui] [data-changed-files] > button:not(:first-child) {
+  display: none !important;
 }
 html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child {
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-html[data-hookah-ui] [data-changed-files] ul {
-  border-top: 0;
-}
-/* Spec 0010 row 4: no bold in the card. */
+/* Spec 0010 row 4: no bold. */
 html[data-hookah-ui] [data-changed-files] span {
   font-weight: 400;
 }
-html[data-hookah-ui] [data-changed-files] ul button {
-  padding: 8px 14px;
-  border-top: 1px solid var(--dsw-alias-border-l1);
 }
-html[data-hookah-ui] [data-changed-files] ul button > span:first-child {
-  font-family: var(--ds-font-family-code);
+
+/* Spec 0015 row 11: message actions (user and turn footers, with the slot
+   buttons of other plugins): 14px icons in 24px buttons, 2px apart; the turn
+   footer's time 12px tertiary, 8px after the last button. */
+html[data-hookah-ui] [data-clock] {
+  gap: 2px;
+}
+html[data-hookah-ui] [data-turn-tail] [data-clock="end"] {
+  margin-left: -5px;
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button) {
+  width: calc(24px + var(--dsh-content-font-delta, 0px));
+  height: calc(24px + var(--dsh-content-font-delta, 0px));
+  padding: 5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button) svg {
+  width: calc(14px + var(--dsh-content-font-delta, 0px));
+  height: calc(14px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button):hover {
   color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child {
+  margin-left: 6px;
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child time {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Spec 0016 rows 6-8 and 10, wide screens only (narrow screens keep dsh's
+   layout, §1). */
+@media (min-width: 768px) {
+
+/* Row 8, with spec 0017 row 4's values as the owner reset them on
+   2026-12-21 (p0#2): trace lines (a 'Completed in' or notice line, a group
+   header outside a card, an Edited line) sit 24px from what is before and
+   after them; text keeps dsh's 16px between paragraphs, also between two
+   replies and around an answered question card. 24px from a 'Completed in'
+   line (or a notice line, whose hidden turn line still holds a seat) to the
+   next seat that shows, from your message to its turn's first seat, and from
+   a turn tail to your next message; from a tail to the next agent turn 16px,
+   or 24px when either side is a trace line. */
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden], [data-step-process-content] *),
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [data-chat-flow-key]:not([hidden]),
+/* The first seat that shows after a line through folded seats (hidden
+   seats keep their own formatting context, so margins do not collapse
+   through them): folded seats only follow a turn line, so the first shown
+   seat after a folded member or group is the first after the line. A tail
+   there stays a zero-height floating tail (row 1). */
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process]) + [data-chat-flow-key]:not([hidden]),
+html[data-hookah-ui] :is([data-turn-process-member], [data-step-process])[hidden] + [data-chat-flow-key]:not([hidden], [data-chat-flow-kind="turn-tail"]) {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) + [data-chat-flow-key]:not([hidden], :empty, [data-hui-new], [data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
+  margin-top: 16px !important;
+}
+/* Text 16px apart: dsh gives a reply and the seat after it a 12px flow gap
+   (ChatView.module.css), its paragraphs 16px. Running status and steering
+   rows keep their own gaps. */
+html[data-hookah-ui] [data-chat-flow-key][data-chat-group-part="response"],
+html[data-hookah-ui] [data-chat-group-part="response"]:not([hidden], :empty) + [data-chat-flow-key]:not([hidden], [class*="running"], :has([data-chat-steering-batch])) {
+  --dsh-chat-flow-gap: 16px;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="turn-trigger"], [data-chat-flow-kind="turn-process"]:has([data-turn-process]), [data-step-process]):not([data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]) + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]),
+html[data-hookah-ui] [data-step-process][data-chat-flow-key] + [data-chat-flow-kind="turn-tail"],
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-hui-new]) {
+  margin-top: 24px !important;
+}
+/* An Edited line 12px above the footer under it (8px gap plus the
+   footer's 4px); dsh's 16px stays for other tail content. */
+html[data-hookah-ui] [data-turn-tail]:has([data-changed-files]) {
+  gap: 8px;
+}
+
+/* Row 6: what an open turn line shows (its notice text, the seats the chat
+   copy marks data-hui-nested, outside any group card) sits 21px in behind a
+   hairline at 5px. The line is drawn from 24px above each box (spec 0017
+   row 4's gap), through the gap to the line or to the previous nested box,
+   so it runs unbroken. */
+html[data-hookah-ui] [data-hui-nested]:not([data-step-process] *) {
+  position: relative;
+  padding-left: 21px;
+}
+html[data-hookah-ui] [data-hui-turn-line] > button + div {
+  position: relative;
+  margin-left: 21px;
+}
+html[data-hookah-ui] [data-hui-nested]:not([data-step-process] *)::before,
+html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: -24px;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
+  left: -16px;
+  top: -8px;
+}
+/* Spec 0017 row 4: what an opened 'Completed in' line shows starts 8px
+   under it, the rail with it. Under a notice line the hidden turn line sits
+   between, and the first nested seat follows the notice's own card: 24px. */
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process][aria-expanded="true"]) + [data-hui-nested] {
+  margin-top: 8px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process][aria-expanded="true"]) + [data-hui-nested]:not([data-step-process] *)::before {
+  top: -8px;
+}
+html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-kind="turn-process"] + [data-hui-nested] {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-kind="turn-process"] + [data-hui-nested]:not([data-step-process] *)::before {
+  top: -24px;
+}
+
+/* Row 10: an answered question card reads as part of the agent's turn: no
+   time, no copy button, 16px from the text around it, like a paragraph (a
+   group after it keeps spec 0017 row 4's 24px). */
+html[data-hookah-ui] [data-question-reply] > [class*="_actions"] {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"],
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [data-chat-flow-key]:not([hidden], [data-step-process]),
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [hidden] + [data-chat-flow-key]:not([hidden], [data-step-process]) {
+  margin-top: 16px !important;
+}
+
+}
+
+/* Spec 0016 row 7: between two agent turns a hidden footer takes no room.
+   Spec 0017 rows 1-3: it no longer pops up over the reply. Hovering the
+   reply, the tail or focus within it shows a ··· in the margin beside the
+   reply's last line (or beside the Edited line, whose room the tail keeps);
+   pointing at the ··· unfolds the footer's bar to its left, in the latest
+   footer's order, with the ··· at its end. Where the margin is under 40px
+   the ··· sits at the end of the last line instead (the chat frame is an
+   inline-size container, so 100cqw - 100% is twice the margin). Only where
+   dsh hides footers until hover. */
+@media (min-width: 768px) and (hover: hover) {
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):not(:has([data-changed-files])) {
+    margin-top: 0 !important;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])) {
+    position: relative;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]))::after {
+    content: "";
+    position: absolute;
+    right: max(-36px, min(0px, (39.5px - (100cqw - 100%) / 2) * 100000));
+    bottom: 100%;
+    z-index: 3;
+    width: 24px;
+    height: 24px;
+    background: var(--dsw-alias-label-secondary);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='3.5' cy='8' r='1.1'/%3E%3Ccircle cx='8' cy='8' r='1.1'/%3E%3Ccircle cx='12.5' cy='8' r='1.1'/%3E%3C/svg%3E") center / 14px no-repeat;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms ease 250ms, visibility 0s linear 400ms;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):has([data-changed-files])::after {
+    bottom: 0;
+  }
+  html[data-hookah-ui] [data-chat-flow-key]:hover + [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]))::after,
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):hover::after,
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):has(:focus-visible)::after {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])) [data-clock] {
+    position: absolute;
+    right: calc(max(-36px, min(0px, (39.5px - (100cqw - 100%) / 2) * 100000)) - 4px);
+    bottom: calc(100% - 3px);
+    z-index: 2;
+    height: auto;
+    margin: 0;
+    padding: 2px 32px 2px 4px;
+    border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+    border-radius: 10px;
+    background: var(--dsw-alias-bg-base);
+    box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+    pointer-events: none;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):has([data-changed-files]) [data-clock] {
+    bottom: -3px;
+  }
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):hover:not(:has([data-changed-files]:hover)) [data-clock],
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])):has(:focus-visible) [data-clock] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* dsh keeps the bar shown while an action runs (read aloud): its stop
+     button must take the pointer. */
+  html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-turn-tail][data-actions-reveal="hover"]):has(+ [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"])) [data-clock]:has([data-action-ongoing]) {
+    pointer-events: auto;
+  }
+}
+
+/* Spec 0016 row 4: boxes that scroll (a step group's card body, the notice
+   text, terminal and command output, context text) fade their top once
+   scrolled and their bottom while more is below, on their own scroll
+   timeline (hookah-ui-scroll-fade, defined with the dsh-context lists). The
+   fade covers the padding box; a border-box ring added to it keeps the
+   box's border whole. */
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui] [data-chat-flow-key] :is([data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body], [data-turn-trigger] [class*="_content"], [data-terminal-output], [data-variant="others"][data-state] pre, [data-context-injection-body]) {
+    mask:
+      linear-gradient(to bottom, transparent, #000 var(--hui-fade-top), #000 calc(100% - var(--hui-fade-end)), transparent) padding-box,
+      linear-gradient(#000 0 0) padding-box,
+      linear-gradient(#000 0 0) border-box;
+    mask-composite: add, exclude;
+    animation: hookah-ui-scroll-fade linear both;
+    animation-timeline: scroll(self);
+  }
 }
 
 /* Spec 0010 row 10: 48px between the transcript's end and the composer

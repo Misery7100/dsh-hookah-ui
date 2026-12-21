@@ -1,0 +1,98 @@
+# telltale: the log of phase 2 of spec 0017: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 17
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T20:39:10Z"
+  plan: |-
+    P2 (rows 1-9), src/client/styles.css only. (1) Rows 1-3: in the spec 0016 row 7 block (@media min-width 768 and hover), the bar no longer shows on hover of the reply; the floating tail gets ::after, the ···: 24px, a three-dot mask in label-secondary, bottom-aligned with the reply's last line (bottom: 100%, or 0 beside an Edited line), right: max(-36px, min(0px, (40px - (100cqw - 100%) / 2) * 1000)); it shows (opacity, 150ms, hiding after 250ms) while the reply, the tail or focus within it is hovered; the bar [data-clock] shows while the tail is hovered or has focus, at the same right offset minus 4px, with 32px right padding so the ··· sits at its end on top. (2) Row 4: spacing rules of the spec 0016 rows 6-8 block move from 12px to 16px around trace lines: after a turn line, before and after a top-level group seat, before a notice line after a tail, around an Edited line; the rail's ::before starts 16px above. (3) Row 5: [class*=_diffAdded]/[class*=_diffRemoved] in transcript rows always success/error; [class*=_fileLink], [class*=_fileTargetLink] no underline, solid underline on hover. (4) Row 6: spec 0015 row 5's border-top becomes transparent, coloured only on an opened member seat and the seat after it. (5) Row 7: [data-disclosure-header] + * inside a card gets padding-left max(72px, var(--hui-kind-width, 72px)) and 6px bottom margin. (6) Row 8: the five block kinds inside a card get border-color transparent. Row 9: nothing. Unsettled, small: the ··· has no hover tint (a pseudo-element holds either the mask icon or a tint), the unfolding bar is the feedback; the ··· stays hoverable while invisible so the pointer can cross the 12px to reach it.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T20:43:12Z"
+  attempt: 1
+  claim: |-
+    Spec 0015's card rules outline more block kinds than row 8 names ([class*=_ioCard], _codeBody, _readBody, _imageBody, _webBody besides the terminal, search and diff bodies) and give the context body margin-left 0; those rules are where the outline and the indent come from, so they were changed in place: their border is transparent and the context body's margin-left 0 is gone
+  evidence: src/client/styles.css:851-872
+  action: departed
+  proposal: |-
+    ASSUMED: Blocks inside a step card (owner T3 A): every block spec 0015 outlines (the terminal, [class*=_ioCard], _codeBody, _diffBody, _readBody, _imageBody, _searchBody, _webBody), the inspect root and the context body keep their fill and radius; their 1px border stays for geometry but is transparent.
+  options:
+  - "border: 0: each block shrinks 2px and its inner header strips shift"
+  lean: transparent border
+- n: 3
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T20:49:35Z"
+  attempt: 1
+  claim: |-
+    dsh puts an Inspect pill (72x22, opacity 0 until the tool card is hovered, margins 4px/2px; dsh-client-ui-primitives InspectButton.module.css) in flow after an opened tool's block, so 28px of empty room sits under every opened tool before the next step, not 12px
+  evidence: |-
+    `node gen/cdp-steps.mjs <url> gen/steps-s17j.json` (Greeting turn 88, Bash opened): DIV.CY-8Ka_bodyWrap h115 mb6px > DIV.fOr9eG_block[data-terminal] h81 mt4px mb2px, BUTTON._07g85a_button "Inspect" h22 mt4px mb2px opacity 0
+  action: departed
+  proposal: |-
+    ASSUMED: Inside a step card, dsh's Inspect pill (the button that is a direct child of a tool's [class*=_bodyWrap]) takes no room: it floats over the bottom-right corner of the block above it (position absolute, right 8px, bottom 8px plus the body's 6px bottom margin) and still shows on hover of the step or on focus.
+  options:
+  - |-
+    hide the pill inside cards: Inspect stays reachable from the review panel only
+  - "leave it in flow: 28px under every opened tool"
+  lean: "float it over the block's corner"
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T21:10:53Z"
+  attempt: 1
+  claim: |-
+    Row 7 says padding-left, but the context body is itself the filled block, so padding would put its fill under the kind column; the opened content is moved with margin-left max(72px, var(--hui-kind-width, 72px)) instead, and only a step's own opened content (not disclosure rows nested inside it) is moved
+  evidence: src/client/styles.css:748-754
+  action: departed
+  proposal: |-
+    ASSUMED: What a step opens (the element after the step's own [data-disclosure-header], not headers nested inside opened content) starts at the detail column: margin-left max(72px, var(--hui-kind-width, 72px)), 6px bottom margin plus the step's 6px padding under it.
+  options:
+  - "padding-left: the context body's fill runs under the kind column"
+  lean: margin-left
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T21:10:53Z"
+  attempt: 1
+  claim: |-
+    Row 3's formula with 40px and x1000 sends a margin of exactly 40px inside the column (the chat frame at 1280px with the session panel open leaves exactly 40px, enough for the 36px the ··· needs); the threshold is 39.5px with x100000, so 40px and more stays in the margin and the switch is sharp
+  evidence: |-
+    `node gen/cdp-steps.mjs <url> gen/steps-s17m.json` at 1280x1000: leftGap 40, rightGap 40, ::after right 0px before the change, -36px after
+  action: departed
+  proposal: |-
+    ASSUMED: Where the margin beside the text column is under 40px the ··· sits at the right end of the reply's last line inside the column; computed as right: max(-36px, min(0px, (39.5px - (100cqw - 100%) / 2) * 100000)), the chat frame being the inline-size container.
+  options:
+  - "threshold 36px, what the ··· needs: the ··· would touch the frame's edge"
+  lean: "39.5px"
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T21:10:53Z"
+  attempt: 1
+  claim: |-
+    Row 1 does not say where the ··· goes when the tail holds an Edited line (the tail's own last line), nor whether it is a real button; the build puts the ··· beside the Edited line and draws it as the tail's ::after (no focus, no name, no hover tint), and pointing at the Edited line itself opens the review without unfolding the bar; keyboard users reach the bar's buttons directly, which unfolds it
+  evidence: src/client/styles.css:1176-1232
+  action: departed
+  proposal: |-
+    ASSUMED: The ··· is the tail's decorative ::after (no focus, no accessible name); it is hidden (visibility hidden, opacity 0) until the reply, the tail or keyboard focus within it is hovered or reached, fading in over 150ms and out after 250ms so the pointer can cross to it; with an Edited line in the tail it sits beside that line, and the bar unfolds on the ··· or on keyboard focus, not while the Edited line is hovered.
+  options:
+  - |-
+    a real button from the chat copy: focusable, but every earlier turn gains a tab stop
+  lean: decorative ::after
+- n: 7
+  at: "2026-12-21T21:10:53Z"
+  note: |-
+    Live checks, Greeting only, dark and light, 1280x1000 and 860x1000 (gen/steps-s17f, -i, -j, -k, -l, -m, -n2, -p): card lines only above an opened step and the step after (c- c- O| c| c-...); opened content at 132px = the kind column, block fill rgb(31,31,31)/rgb(247,247,247) with transparent borders; counts rgb(106,180,114) dark / rgb(43,125,54) light on closed rows; paths no underline; Inspect pill 8px in from the block's corner, opacity 1 on hover; 14px from an opened block to the next step's line; reply hover: ··· opacity 1, 12px outside the column, bar opacity 0, pointer-events none; ··· hover: bar opacity 1, its right end 4px past the ···, order Copy, Good, Bad, Context, Branch, Usage, time; leave: both hidden; 860px: ··· in the margin (85px); gaps: line to first shown seat 16, group to next 16, paragraphs 12, user 24. Not checked live: the Edited line (none rendered in Greeting after the restart).
+- n: 8
+  at: "2026-12-21T21:10:53Z"
+  review: |-
+    16 findings: 9 fixed (bar kept open after a click, hover on the hidden ···, Edited line unfolding the bar, ongoing action unpressable, chain of 5 folded seats, two floating-tail spacing cases, nested opened content indented again, counts outside the card), 4 logged (p2#4-7), 2 already logged (p2#2-3), 1 no change: rows 5-8 already sit inside @media (min-width: 768px) at styles.css:733-836

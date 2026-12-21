@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0015: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 15
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-21T06:37:20Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0015 · P1 Turn work': '0015 P1 approved' with 1A (card with dividers), 2A (kind column), 3A (one-line notice), 4A (time in the footer only), 5A (edited card, regular weight); notice lines without icons; an opened notice's text in a card; three text levels after the reference (card contents 13px grey, mono 12px); footer: smaller icons, relative time, exact locale date and time on hover.

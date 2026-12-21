@@ -36,13 +36,14 @@ such as dsh-dream-skin: install one per profile.
 ## Compatibility
 
 dsh 0.3.0-rc.2 up to (not including) 0.4.0. The composer, session panel,
-question card and sidebar come from patched copies of dsh's own client
-packages (MIT), which switch on only for the dsh version a release was built
-for, currently 0.3.0-rc.2. On another version those four parts show stock dsh,
+question card, sidebar and turn work (notice lines, step-group titles, footer
+times) come from patched copies of dsh's own client packages (MIT), which
+switch on only for the dsh version a release was built for, currently
+0.3.0-rc.2. On another version those five parts show stock dsh,
 the rest of the theme still applies, and dsh prints at startup:
 
 ```text
-dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.
+dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card, sidebar and turn work show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.
 ```
 
 ## Develop

@@ -19,6 +19,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A turn's work reads in three levels: replies stay bright, step-group titles and turn lines are grey, and an opened group is one outlined card with a row per step (its kind, then the detail). Group titles count the work, like "Ran 2 commands, wrote a file, and 2 more".
+
+- A turn woken by a notice opens with one line, like "Background task updated · 2s", whose chevron opens the notice text and the turn's work together. Footer times read "3 min ago", with the full date on hover, and footer icons are smaller.
+
+- With "Replies After Collapse" on All replies, a folded turn's line folds only the work before its first reply. Work after a middle reply shows where it happened, as its own group line between the replies.
+
+- Edit counts in steps stay green and red, and paths underline only on hover. What an opened turn or notice line shows starts right under it, an answered question card included.
+
+- An opened step card has no lines between steps, starts what a step opens under the detail column, and fills blocks without outlines. Step kinds are one word, like Context, Subagent or Tool. An opened Think row keeps its line and chevron in place.
+
+- Opening part of a turn grows it downward, so closing it puts the text back where it was. What an opened turn line reveals sits indented behind a thin line, the step kinds line up in one column, and boxes that scroll fade at their edges.
+
+- Text sits 16px apart and trace lines get 24px around them. An earlier turn's footer takes no room: hovering its reply shows a ··· in the margin that unfolds it. Edited files are one grey line that opens the review, and your messages' footers match the agent's: buttons, then "3 min ago".
+
 - The jump-to-latest button sits in the middle of the conversation, away from send, and uses the send arrow pointing down. While a turn runs it shows the working animation in an accent ring (hover shows the arrow). While a question waits it reads "Needs your input" and replaces the separate chip above the composer.
 
 - The composer is 16px wider than the conversation on each side again. Send is a plain grey arrow until there is something to send, + is larger and white, and stop is a white square without the accent.
@@ -35,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On wide screens the question card shows the question in the body size and all text in full, with no fold-away chevrons. A chosen option keeps its letter and gets a blue check at the right; Skip is in the text colour. There is no close button: Esc does what it did.
 
-- Your answers to a question card show on the agent's side, in a quiet outlined card of each question over its answer, without the short header labels.
+- Your answers to a question card show on the agent's side, in a quiet outlined card of each question over its answer, without the short header labels, a time or a copy button.
 
 ### Deprecated
 

@@ -1,0 +1,132 @@
+# telltale: the log of phase 2 of spec 0015: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 15
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T06:40:21Z"
+  plan: |-
+    P2, CSS only, in src/client/styles.css inside the wide (>=768px) block, scoped html[data-hookah-ui] (spec 0001 row 3). Rows 1-3, 5-7, 9, 15. (1) Group body [data-step-process-body] becomes the card: inset 1px hairline color-mix(label-primary 12%), radius 14px; content [data-step-process-content] gap 0 and margin-top -1px so the first divider hides under the card's own edge; member seats ([data-step-process-content] > [data-chat-flow-kind]:has([data-disclosure-row])) get padding 6px 16px and a 1px top divider border-l1 (rows 2, 5). (2) Header: a closed group hides [data-step-process-icon] (running keeps spec 0013's animation) (row 3). (3) Rows: leading icon span hidden; kind = first child of the row's text flex, 72px wide, tertiary, 13px; the 2px dot separator hidden; detail 13px secondary with ellipsis; a chevron mask after the words, rotated when aria-expanded (row 5); summaries of read/write/edit/apply_patch/grep/glob/read_image rows in the code font 12px secondary, replacing spec 0001's mono-in-text-colour rule (row 6). (4) Opened bodies stay inside the seat's 16px padding with 8px below; terminal and IN/OUT blocks radius 10px with a 1px border-l1 (row 7). (5) Notice body: [data-turn-trigger] > div as a card (outline, radius 14, padding 8px 16px, 8px above), explanation p hidden, text 13px/20px secondary in the body font (row 9). (6) [data-turn-process] duration digits ([class*=durationNumber]) in the body font, tabular (row 15). Unsettled: dsh's group fades (mask-image on the body) would also fade the card's edge; I lean to dropping them inside the card (row 2 says they stay) - will log the departure. Tests: npm test; live in Greeting on the probe turn (opened group, opened Bash row, notice body), dark and light, screenshots compared with the canvas.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T06:43:48Z"
+  attempt: 1
+  claim: |-
+    dsh's top and bottom fades on the group body are a mask-image on the body itself, so keeping them inside the card also fades the card's own outline at its top and bottom edges
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: An opened step group's body is one outlined card (1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent), radius 14px, no fill, 8px below the header); dsh's height cap min(400px, 50vh) and its scrolling stay inside the card, its edge fades go (mask-image: none), and a thin scrollbar shows there is more.
+  options:
+  - "keep the fades: the outline fades out at the card's top and bottom"
+  - "fade only the content: needs a wrapper element dsh does not render"
+  lean: drop the fades, thin scrollbar
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T06:43:48Z"
+  attempt: 1
+  claim: |-
+    Two kinds are wider than a 72px column at 13px: 'Context injection' measures 115px and 'Create subagent' about 110px; a fixed 72px column would wrap or clip them
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The row's kind column is min-width 72px with 12px after it; a longer kind (Context injection, Create subagent) pushes its detail along rather than wrapping or clipping.
+  options:
+  - |-
+    fixed 72px, ellipsize the kind: 'Context inj…' loses the word that matters
+  - "wider column (120px) for every row: details start far right in every row"
+  lean: min-width 72px
+- n: 4
+  at: "2026-12-21T06:43:48Z"
+  note: |-
+    Kept dsh's Inspect pill under an opened Bash row's terminal (opacity 0 until hover, 22px): it is dsh's way into the tool's raw call, so the opened row is about 40px taller than the canvas under its block. Deliberately not removed.
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T06:43:58Z"
+  attempt: 1
+  claim: |-
+    Spec 0001 row 3 held for P2's CSS: every new selector in the spec 0015 block of src/client/styles.css starts html[data-hookah-ui], no keyframes were added, and only dsh tokens (--dsw-alias-*, --ds-font-family-code, --dsl-terminal-font) are read
+  evidence: "`npm test` ℹ pass 36, ℹ fail 0"
+  action: decided
+- n: 6
+  at: "2026-12-21T06:44:04Z"
+  note: |-
+    Correction: p2#5 was meant as the close-out for spec 0001 row 3 (scope under html[data-hookah-ui]), not this spec's row 3; that close-out is logged in spec 0001 p0. This spec's row 3 held as written: a closed group's header hides [data-step-process-icon]; a running group (:has([data-shimmer])) keeps spec 0013's animation.
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T06:57:19Z"
+  attempt: 1
+  claim: |-
+    Rows that expand only from their icon (ask_user_question's QuestionToolRow) render the icon as a leading <button> carrying aria-expanded, not the row; hiding it would leave no way to open them
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Rows that toggle from a leading icon button (ask_user_question) keep that button and get no chevron after the words; every other row follows row 5.
+  options:
+  - "hide the button: the row can no longer be opened"
+  - |-
+    move the chevron onto the button: needs a package copy of dsh-client-ui-tool
+  lean: keep the button
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T06:57:19Z"
+  attempt: 1
+  claim: |-
+    A Bash row's detail is the model's description of the command ('Echo probe'), not the command; the command itself shows in the opened terminal block
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The code font in rows is for paths and patterns (read, read_image, write, edit, apply_patch, grep, glob); a Bash row's description and other rows' details stay in the body font, 13px secondary.
+  options:
+  - "Bash description in mono: reads as a command when it is prose"
+  lean: body font
+- n: 9
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T06:57:19Z"
+  attempt: 1
+  claim: |-
+    The canvas draws an opened group's header without an icon too, and dsh already fades the icon out on an opened header (.title[aria-expanded=true] .activityIcon opacity 0); row 3 only names closed groups
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: A finished group's header, closed or open, shows no category icon; a running group keeps spec 0013's animation.
+  options:
+  - |-
+    hide only on closed groups: an opened header keeps an invisible 14px slot before its words
+  lean: every finished group
+- n: 10
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T06:57:19Z"
+  attempt: 1
+  claim: |-
+    Rows are clickable and the canvas did not draw a hover state; with the detail held in secondary, dsh's own row hover would no longer show
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Hovering a row inside the card turns its detail to --dsw-alias-label-primary; the kind stays tertiary.
+  options:
+  - "no hover change: rows give no feedback before a click"
+  lean: detail to primary on hover
+- n: 11
+  at: "2026-12-21T06:57:19Z"
+  note: |-
+    Live checks in Greeting (session-63595e00, turn 88 probe and turn 89 notice), dsh 0.3.0-rc.2 on :3181, dark and light: header text to card 8px (dsh's expanded-title padding), rows 37px (36 + divider) with 0 margin between members, kind column 72px (Context injection 115px), Glob/Write details in 12px mono, Bash detail in body font, opened Think body at 13px with 16px insets, opened terminal and Context body inset 16px with 10px radius and 12px mono, notice text in a card with the explanation line hidden, 'Completed in 2s' digits in the body font. Not seen live: a running row's shimmer copy (no turn was running); covered by the same selectors on the [class*=_highlight] copy. Screenshots: /tmp/claude-1000/s/164736202773/scratchpad/s15/p2b.png, p2c.png, p2d.png.
+- n: 12
+  at: "2026-12-21T06:57:19Z"
+  review: |-
+    21 findings: 13 fixed (header gap, closed-group margin, every block type and the code-font token, member gap, shimmer copy, terminal colour, body insets, card scoped to grouped bodies, command-only terminals, diff counts 12px, context dots and summary, notice cap kept, spec 0001's rule restored outside cards), 5 logged (p2#7-11), 3 already logged (p2#2, p2#3 and the thin scrollbar in p2#2's proposal)

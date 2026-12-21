@@ -1,0 +1,96 @@
+# telltale: the log of phase 4 of spec 0015: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 15
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-21T17:20:08Z"
+  plan: |-
+    P4, CSS in src/client/styles.css (wide block, html[data-hookah-ui]), rows 11-13 plus the light theme and live checks. (1) Row 11: every message actions row ([data-clock], user and turn footers: dsh's copy/branch and the slot buttons from message-feedback and dsh-context) gap 2px; its buttons 24x24 with 5px padding, icons 14px in --dsw-alias-label-tertiary; the turn footer's time 12px tertiary 8px after the last button. (2) Row 12: [data-changed-files] radius 14px with the group card's inset hairline instead of the border-l1 border, header padding 12px 16px, title 14px/20px regular; '+N -N' 12px code font. The title is one text node ('Edited {name}', ChangedFiles.tsx:57-59), so 'Edited' and the name cannot take two colours in CSS: the whole title goes secondary (row 1's chrome level); logged as a departure. (3) Row 13: measure the seats' margins live (turn line, notice, group, reply, turn tail, next turn) and set: 8px after a turn line or notice line, 12px after a card before a reply, 24px before a new turn's first seat; the footer keeps its slot. (4) A new edit turn in Greeting (session-63595e00 only) to bring back an Edited card after the restart; check dark and light; clear the draft. Unsettled: the Edited title colour (above); user-message action rows share row 11's sizes (the owner's note said icons under messages).
+- n: 2
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T17:24:46Z"
+  attempt: 1
+  claim: |-
+    The Edited card's title is one localized text node ('changes.singleTitle': 'Edited {name}', ChangedFiles.tsx:57-59), so 'Edited' and the file name cannot take two colours without a sixth package copy (dsh-client-ui-deliverables)
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The Edited files card: the step-group card's outline (inset hairline, radius 14px), header padding 12px 16px, title 14px/20px regular in --dsw-alias-label-secondary (primary on hover), +N/-N counts 12px code font; file rows padding 8px 16px with paths 12px code font secondary.
+  options:
+  - |-
+    copy dsh-client-ui-deliverables to split the title: a sixth copy for one colour
+  lean: one colour, the chrome level
+- n: 3
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T17:24:46Z"
+  attempt: 1
+  claim: |-
+    User messages render their copy and branch buttons in the same actions row ([data-clock=start]) as the turn footer; the owner's note asked for smaller icons under messages, row 11 names only the turn footer
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Every message actions row (user and turn footers, including other plugins' slot buttons: message feedback, dsh-context) uses 14px icons in 24px buttons, 2px apart, icons tertiary; the usage pill and the time keep their own size.
+  options:
+  - "turn footer only: user messages keep 16px icons in 28px buttons"
+  lean: every message actions row
+- n: 4
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T17:24:46Z"
+  attempt: 1
+  claim: |-
+    A folded Turn's process seats stay in the flow with hidden=until-found and no margin, so 'the seat after the turn line' is often hidden and the reply after them keeps dsh's 12px
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Spacing: 8px from a turn line or a notice line to the next shown seat (an explicit margin when that seat follows directly; when hidden seats follow a folded turn line, the line's seat takes margin-bottom -4px against the reply's 12px); 8px from a group header to its card; 12px from a card to the next reply; 24px before the first seat after a turn tail; the footer keeps its slot.
+  options:
+  - |-
+    JS to mark the first shown seat: one more patch in the copy for a spacing rule
+  lean: CSS with the -4px correction
+- n: 5
+  at: "2026-12-21T17:24:46Z"
+  note: |-
+    Live checks in Greeting (session-63595e00) after one new edit turn (prompt: add a third line 'three' to hookah-probe.md, then reply 'done'; draft empty afterwards): the Edited card has radius 14, the inset hairline, 12px 16px padding, 'Edited hookah-probe.md +1 -0' with 12px mono counts, dark and light; footer buttons 24px with 14px icons 2px apart, the time 'now' 12px tertiary; seat gaps: turn line or notice line to the next shown seat 8px (open and folded), turn tail to the next turn 24px, card to reply 12px. Seen while running: a running Turn's rows are dsh's flat rows (icons and dots), because dsh renders the running Turn in the expanded Work details mode, which §4 leaves unchanged; they fold into the card once the Turn ends. Screenshots: /tmp/claude-1000/s/164736202773/scratchpad/s15/p4run.png, p4dark2.png, p4light2.png.
+- n: 6
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T17:33:41Z"
+  attempt: 1
+  claim: |-
+    Row 11 is silent on hover and on the content font-size setting; dsh scales the actions row with --dsh-content-font-delta and keeps a 28px row slot
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: Message action buttons are calc(24px + --dsh-content-font-delta) with 5px padding and calc(14px + delta) icons, 2px apart, tertiary, primary on hover over dsh's hover fill; the actions row keeps dsh's 28px slot (so a closing Turn does not shift the transcript); the turn footer's row starts 5px left of the text column so the first icon lines up with it.
+  options:
+  - "fixed 24px row: the transcript shifts 4px when a Turn closes"
+  lean: "dsh's row slot, scaled buttons"
+- n: 7
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T17:33:42Z"
+  attempt: 1
+  claim: |-
+    The -4px correction under a folded turn line assumes the first shown seat after the hidden ones keeps a 12px gap; a 4px seat there (a folded Turn whose first shown seat is not a reply) would sit flush
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The 8px after a turn line applies only to Turns that show a 'Completed in' line (a running Turn's empty seat keeps dsh's gap); the 24px between Turns leaves the seat marked for the 'New' divider (spec 0010 row 11) to its own spacing; under a folded line the -4px correction stands, with its 4px-seat edge accepted.
+  options:
+  - |-
+    a seat marker set by the copy for the first shown seat: one more patch hunk for a rare case
+  lean: accept the edge
+- n: 8
+  at: "2026-12-21T17:33:42Z"
+  review: |-
+    13 findings: 7 fixed (footer row keeps dsh's 28px slot, the 8px rule needs a real turn line, the 'New' divider seat keeps its own spacing, per-file counts 12px code font, the hover hint left alone, sizes scale with the content font setting, first icon lines up with the text; and P3's short date is now English 'Dec 19' whatever the browser locale, test asserts the literal), 2 logged (p4#7-8), 4 already logged (p4#2-4)

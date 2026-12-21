@@ -679,3 +679,173 @@ entries:
   evidence: |-
     `grep -rniE "claude|anthropic" src/client/brand-art.js src/client/brand.jsx src/client/pixel-hookah.js src/client/work.js` no output
   action: decided
+- n: 56
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T06:44:04Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P2 touched src/client/styles.css: every new selector in its block starts html[data-hookah-ui], no keyframes were added, and only dsh tokens are read
+  evidence: "`npm test` ℹ pass 36, ℹ fail 0"
+  action: decided
+- n: 57
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T06:57:19Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P2's review fixes kept every new selector under html[data-hookah-ui] with no new keyframes
+  evidence: "`npm test` ℹ pass 36, ℹ fail 0"
+  action: decided
+- n: 58
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T07:10:00Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P3 added a fifth package-copy swap (ui-chat / ui-chat-copy) to cordis.patch.yml, guarded by lib/copies.cjs like the other four; no dsh file is changed and nothing is replaced at runtime (the copy runs in place of the stock row)
+  evidence: "`npm test` ℹ pass 40, ℹ fail 0"
+  action: decided
+- n: 59
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T07:10:01Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P3's CSS (the hidden turn line beside a marked notice, tabular duration digits) is scoped under html[data-hookah-ui] with no keyframes
+  evidence: "`npm test` ℹ pass 40, ℹ fail 0"
+  action: decided
+- n: 60
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T17:19:25Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P3's review fixes kept the new CSS under html[data-hookah-ui], no keyframes
+  evidence: "`npm test` ℹ pass 40, ℹ fail 0"
+  action: decided
+- n: 61
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T17:24:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P4's CSS (footer actions, Edited card, seat spacing) is scoped under html[data-hookah-ui] with no keyframes
+  evidence: "`npm test` ℹ pass 40, ℹ fail 0"
+  action: decided
+- n: 62
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T17:33:42Z"
+  attempt: 1
+  claim: |-
+    Spec 0015 P4's review fixes kept every selector under html[data-hookah-ui], no keyframes
+  evidence: "`npm test` ℹ pass 40, ℹ fail 0"
+  action: decided
+- n: 63
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T18:17:40Z"
+  attempt: 1
+  claim: |-
+    Spec 0016 P2 added rules only under html[data-hookah-ui] (kind width, group-body border, scroll fades reusing hookah-ui-scroll-fade); the chat copy's new kind-width.ts writes --hui-kind-width, which the plugin CSS reads with an auto fallback
+  evidence: "`npm test` ℹ pass 41, ℹ fail 0"
+  action: decided
+- n: 64
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T18:26:19Z"
+  attempt: 1
+  claim: |-
+    Spec 0016 P2's review fix scoped the scroll fade under html[data-hookah-ui] [data-chat-flow-key], so dsh's job output panel and other pre boxes outside the transcript stay unmasked
+  evidence: "`npm test` ℹ pass 41, ℹ fail 0"
+  action: decided
+- n: 65
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T18:33:41Z"
+  attempt: 1
+  claim: |-
+    Spec 0016 P3's rules in src/client/styles.css (Edited line, nesting line, floating footers, rhythm, answers card) all sit under html[data-hookah-ui]; no new keyframes
+  evidence: "`npm test` ℹ pass 41, ℹ fail 0"
+  action: decided
+- n: 66
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T20:58:20Z"
+  attempt: 1
+  claim: |-
+    Spec 0017 P2 restyled footers, trace spacing, counts and the step card in src/client/styles.css; every new rule is scoped under html[data-hookah-ui] and no keyframes were added
+  evidence: "`npm test` ℹ pass 41, ℹ fail 0"
+  action: decided
+- n: 67
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T21:14:31Z"
+  attempt: 1
+  claim: |-
+    Spec 0017 P3 changed one rule in src/client/styles.css (the answers card's neighbours exclude step groups); it stays under html[data-hookah-ui], no keyframes
+  evidence: "`npm test` ℹ pass 42, ℹ fail 0"
+  action: decided
+- n: 68
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T21:21:50Z"
+  attempt: 1
+  claim: |-
+    Spec 0017 P3's review fix touched only the chat copy; styles.css unchanged since the previous close-out
+  evidence: "`npm test` ℹ pass 42, ℹ fail 0"
+  action: decided
+- n: 69
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T21:29:27Z"
+  attempt: 1
+  claim: |-
+    Spec 0017 p0 spacing reset (trace lines one 24px box, 24px around them, text 16px via dsh's --dsh-chat-flow-gap) in src/client/styles.css; all rules under html[data-hookah-ui], no keyframes
+  evidence: "`npm test` ℹ pass 42, ℹ fail 0"
+  action: decided
+- n: 70
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T21:43:40Z"
+  attempt: 1
+  claim: |-
+    Spec 0017 owner-feedback fixes (no step lines, opened lines 8px from their content) in src/client/styles.css stay under html[data-hookah-ui]; no keyframes
+  evidence: "`npm test` ℹ pass 42, ℹ fail 0"
+  action: decided
+- n: 71
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T21:59:56Z"
+  attempt: 1
+  claim: |-
+    Spec 0018 P2 CSS (empty turn tails hidden, the exchange usage panel's turn list, spec 0017's floating footer removed) in src/client/styles.css stays under html[data-hookah-ui]; no keyframes
+  evidence: "`npm test` ℹ pass 45, ℹ fail 0"
+  action: decided
+- n: 72
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T22:07:57Z"
+  attempt: 1
+  claim: |-
+    Spec 0018 review fix: a footer after folded seats gets the 24px rule (exclusion dropped) in src/client/styles.css, still under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 46, ℹ fail 0"
+  action: decided

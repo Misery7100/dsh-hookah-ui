@@ -1,0 +1,118 @@
+# telltale: the log of phase 3 of spec 0016: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 16
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-21T18:28:38Z"
+  plan: |-
+    P3 (rows 5-8, 10). Files: (1) .forks/dsh-client-ui-chat ChatNodeSeat.tsx and ChatGroupSeat.tsx: a seat that an open, foldable turn line shows (ChatNodeSeat: processMember && foldable && !alwaysOpen && !processHidden; ChatGroupSeat: foldCompleted && turnClosed && spec && !alwaysOpen && storedOpen) carries data-hui-nested (row 6). (2) styles.css: row 6 rail: [data-hui-nested] seats and an opened notice line's text ([data-hui-turn-line] > button + div) sit 21px in, with a 1px hairline at 5px drawn by ::before from 12px above the box (the gap to the line or the previous nested seat) to its bottom, so the line is continuous. Row 5: the changed-files card becomes one line (rules of spec 0015 row 12 rewritten: no border, fill, padding, tile, list, toggle, preview hint; header inline, title 14px/24px secondary, counts 12px code font, 12px chevron mask after them, primary on hover). Row 7: a turn-tail seat whose [data-turn-tail] reveals on hover and whose next seat is neither user nor steering gets margin-top 0 and position relative; its [data-clock] row floats (absolute, right 0; bottom 100% when the tail holds nothing else, bottom 0 beside an Edited line), on --dsw-alias-bg-base, hairline, radius 10px, soft shadow, padding 2px 8px 2px 4px; hidden rows let clicks through; hovering the seat before the tail, the tail or the bar shows it. Row 8: notice text 12px under its line (was 8), 12px after a 'Completed in' line (was 8), the -4px folded-line correction goes (the reply's own 12px applies), 12px before the next agent turn and 24px before a user/steering seat after a tail; an Edited line sits 12px under the reply. Row 10: [data-question-reply]'s own actions row hidden; the card and the seat after it 12px apart. Unsettled: the rail as a pseudo-element (geometry of row 6, mechanism differs: 21px content inset); the floating bar's vertical anchor (reply's last line or the Edited line).
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T18:33:41Z"
+  attempt: 1
+  claim: |-
+    A border-left on each nested box breaks the line across the 12px gaps between boxes (row 8), so the line is a ::before at 5px running from 12px above each box to its bottom; content sits 21px in (5 + 1 + 15, the row's own numbers)
+  evidence: src/client/styles.css:1046-1071
+  action: departed
+  proposal: |-
+    ASSUMED: What an open turn line shows (its notice text; seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there.
+  options:
+  - "border-left per box: simpler, the line breaks in every 12px gap"
+  - |-
+    one line on the turn line's seat: needs the nested seats inside it, which dsh's flat seat list does not give
+  lean: "::before from 12px above"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-21T18:33:41Z"
+  attempt: 1
+  claim: |-
+    Rows inside an opened group card are seats too and also count as process members, so the nested mark reached them; the indent and line apply only to seats outside any [data-step-process]
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx:177"
+  action: decided
+  proposal: |-
+    ASSUMED: Only top-level seats (not inside a [data-step-process] group card) take row 6's indent and line; rows inside a group card keep the card's layout.
+  options:
+  - |-
+    mark only top-level seats in the chat copy: needs the group context in ChatNodeSeat
+  lean: "CSS :not([data-step-process] *)"
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T18:33:41Z"
+  attempt: 1
+  claim: |-
+    Row 7 says the floating actions sit at the right end of the turn's last line but not how they align vertically: the bar (34px) is bottom-aligned with the reply's last line, or with the Edited line when the tail holds one
+  evidence: src/client/styles.css:1073-1107
+  action: departed
+  proposal: |-
+    ASSUMED: The floating actions bar is bottom-aligned with the turn's last line (the reply's bottom, or the Edited line's bottom when the tail holds one), right-aligned with the text column.
+  options:
+  - |-
+    centred on the last line: the 34px bar overflows a 24px line on both sides
+  lean: bottom-aligned
+- n: 5
+  at: "2026-12-21T18:33:41Z"
+  note: |-
+    Live, Greeting, dark and light: Edited line 24px tall, no fill or border, chevron, list hidden, 12px under the reply and 14px over the footer button; between turns 88 and 89 the tail is 0px tall, reply to next 12px, bar right edge flush with the reply and hidden with pointer-events none until hover; turn 88 opened: line to first nested box 12px, groups 21px in, line at 5px, notice text 21px in and 12px under its line, closed group bodies 0px, no line inside cards; answers card: actions row hidden, 12px above and 12px to the next shown seat. The header click opens the review (ChangedFiles.tsx openReview(0)), as row 5 says.
+- n: 6
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T18:33:46Z"
+  attempt: 1
+  claim: |-
+    dsh closes a group body with hidden=until-found, which keeps it in layout, so row 4's 1px border drew a 2px line under every closed group header (a P2 regression); a hidden body has no border
+  evidence: src/client/styles.css:724-729
+  action: departed
+  proposal: |-
+    ASSUMED: The group body's 1px border applies only while the body is open; a body with the hidden attribute has none.
+  options:
+  - |-
+    back to the inset box-shadow: draws nothing at 0px, but the fade's ring mask needs a real border
+  lean: "border: 0 on [hidden]"
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T18:44:21Z"
+  attempt: 1
+  claim: |-
+    Row 7 does not say what happens where dsh never hides footers or when the tail holds an Edited line: the footer floats only on hover devices at 768px and wider, and a tail holding an Edited line keeps the line's room with the bar floating beside it
+  evidence: src/client/styles.css:1104-1140
+  action: departed
+  proposal: |-
+    ASSUMED: The floating footer applies only at 768px and wider on hover devices (where dsh hides footers until hover); elsewhere dsh's footer row stays. A tail holding an Edited line keeps that line's room and the bar floats beside it, bottom-aligned; hovering the seat before a floating tail, the tail, or focus within it shows the bar.
+  options:
+  - |-
+    float on touch screens too: the bar would cover the reply and could not be pressed
+  lean: hover devices only
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T18:44:21Z"
+  attempt: 1
+  claim: |-
+    Rows 7 and 8 are silent on the 'New' divider: a seat marked data-hui-new after a tail or your message keeps spec 0010's divider spacing, and the tail before it still floats
+  evidence: src/client/styles.css:1033-1044
+  action: decided
+  proposal: |-
+    ASSUMED: A seat carrying the 'New' divider (data-hui-new) keeps spec 0010's spacing; rows 7 and 8's gaps do not apply to it.
+  options:
+  - "apply 12/24px to it too: the divider's own margins would stack"
+  lean: divider keeps its spacing
+- n: 9
+  at: "2026-12-21T18:44:21Z"
+  note: |-
+    Review fixes checked live in Greeting: hovering turn 88's reply shows its floating bar (opacity 1, pointer-events auto); the Edited line on hover keeps '+1 | -0' and turns primary, the preview hint stays hidden; your message to its turn's first seat 24px (last three turns); turn 88's card with 'Create subagent' has a 116px kind column, every kind nowrap, checked dark then light; at 700px wide no nesting line and dsh's Edited card. Row 10 (added from p2#6 after the phasing was written) is built in this phase, with rows 5-8.
+- n: 10
+  at: "2026-12-21T18:44:21Z"
+  review: |-
+    16 findings: 8 fixed (Edited counts kept on hover and focus; floating footer only on hover devices; first seat under your message 24px; phase 3 rules wide screens only; hover reveal only for floating tails; the 8px tail gap only with an Edited line; a turn's last group to its tail 12px; live checks for Create subagent, light and hover done), 3 logged (p3#7-9), 5 already logged (p3#2, p3#3, p3#4, p3#6)

@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0017: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 17
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-21T20:38:02Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0017 · P1 Trace polish' (rounds 1 and 2): '2A, 3A, 4A'; 'T1 B, T2 A, T3 A, T4 A - chosen'; footers: 'if D, why not the same order for buttons and usage? i.e. [buttons, usage, elapsed time]' (the D mock was redrawn in that order), then 'D confirmed, go ahead'. Round 1 options 1A-1C were passed over (a turn need not start with a grey line).

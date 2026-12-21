@@ -1,0 +1,86 @@
+# telltale: the log of phase 2 of spec 0016: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 16
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T18:12:39Z"
+  plan: |-
+    P2 (rows 1-4). Files: (1) .forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts: onIntent reports a disclosure intent (new optional events.disclose) for a pointerdown on, or Enter/Space on, an [aria-expanded] control inside the Chat list and outside [data-composer-seat], before the scroll-key filter; use-chat-scroll.ts answers it with reading.pauseFollowing() (row 1). (2) relative-clock.ts: export relativeClocks(t), the English gate (done.read equals en), shared by both clocks; MessageIconActions.tsx: with the gate, clock 'start' lays out as 'end' (buttons, then usage slot and the relative <time> with fullClock tooltip) and data-clock becomes 'end', so spec 0015 row 11's rules apply unchanged (row 2). (3) New kind-width.ts with useKindWidth(contentRef, open): a ResizeObserver on the content element; on each observation it measures each row's kind label text with a Range and sets --hui-kind-width = ceil(max) + 12px on the content element; ChatGroupSeat.tsx calls it (row 3). styles.css: kind width var(--hui-kind-width, auto), min-width 72px. (4) styles.css: the scroll fade on the group card body, [data-turn-trigger] content, command output and context body: a three-layer mask (padding-box fade from --hui-fade-top/--hui-fade-end, plus a border-box ring), animation hookah-ui-scroll-fade with animation-timeline scroll(self) under @supports; the group body's inset-shadow outline becomes a 1px border so the ring keeps it (row 4). test/turn-work.test.mjs: relativeClocks true for en, false for zh. Unsettled: whether any [aria-expanded] control (menus too) counts as a disclosure (lean: yes, any; opening a menu while following a running turn then stops following, rare); the notice content's own selector (TurnTriggerNodeView .content, matched as [data-turn-trigger] [class*="_content"]).
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T18:13:14Z"
+  attempt: 1
+  claim: |-
+    Row 2 reverses spec 0015 row 10's clause 'user messages keep dsh's clock' at the owner's request, but does not name it
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/MessageIconActions.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: Under the owner's messages (owner 2026-12-21; replaces spec 0015 row 10's 'user messages keep dsh's clock'), in English: the buttons first, then the elapsed time ('now', 'N min ago', 'N h ago', 'Dec 19') 12px tertiary in a <time> 8px after the last button, the full date and time (Intl dateStyle full, timeStyle short) in a tooltip below it; the row takes data-clock 'end', so spec 0015 row 11's sizes apply (24px buttons, 14px icons). Other languages keep dsh's clock first.
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T18:17:40Z"
+  attempt: 1
+  claim: |-
+    Row 1 says any [aria-expanded] control in the transcript releases follow; that includes menu buttons (the footer's ··· and plugin slot menus), which open popovers and grow nothing
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
+  action: decided
+  proposal: |-
+    ASSUMED: Every [aria-expanded] control inside the Chat list counts as a disclosure for row 1, menus included; opening a menu while following a running turn stops following until the reader returns to the bottom.
+  options:
+  - |-
+    only chevrons whose control owns a region (aria-controls) or carry data-disclosure-row / data-process-activity / data-turn-process: more selectors to keep in step with dsh
+  lean: "every [aria-expanded] control"
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T18:17:40Z"
+  attempt: 1
+  claim: |-
+    The transcript's boxes that scroll are the group card body ([data-step-process-body]), the notice text (TurnTriggerNodeView .content), terminal output ([data-terminal-output]), CommandStatusRow's pre and the context body ([data-context-injection-body]); tool detail lists (ToolDetails, 320px) and the terminal banner also cap and scroll but stay unfaded
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: The fade covers [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body], [data-turn-trigger] [class*="_content"], [data-terminal-output], [data-variant="others"][data-state] pre and [data-context-injection-body]; tool detail lists and the terminal command banner keep no fade.
+  options:
+  - |-
+    every capped box in a turn, matched by computed overflow at runtime: needs script
+  lean: the five named boxes
+- n: 5
+  at: "2026-12-21T18:17:40Z"
+  note: |-
+    Live, Greeting (dark), dsh restarted: user footer reads Copy (24px), then '52 min ago' 12px, 8px after the button, data-clock 'end'. Turn 88's cards: --hui-kind-width 116px ('Context injection'), every kind 116px wide. A capped card body: fade values 0/32px at the top, 24/32 mid, 24/0 at the end; mask-composite 'add, exclude, add'; top border whole under the fade. Follow: with the reader following the tail (data-chat-following-tail set), pressing and clicking turn 90's 'Completed in' kept the last user message at y=638 open and closed (scrollTop 6029 throughout), follow released; the control run (click without a press, dsh's path) moved it to 600 and closing left it there.
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T18:22:32Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-21 (screenshot of an answered ask_user_question card): answers from the question dialogue and similar ones should carry no buttons or time and read as part of the agent's turn; today the card (user-questions copy, QuestionReplyView.tsx) keeps its own row: the clock '07:53', then a copy button, and the next reply takes dsh's 4px gap below that row
+  evidence: |-
+    .forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx:51-60
+  action: decided
+  proposal: |-
+    ASSUMED: An answered question card ([data-question-reply], every question-reply: questions and plan reviews) shows no actions row: no time, no copy button; it sits in the agent's flow with the paragraph rhythm, 12px from the seat before and after it (row 8).
+  options:
+  - "keep copy only, drop the time: still a row of its own under the card"
+  lean: no row
+- n: 7
+  at: "2026-12-21T18:26:19Z"
+  note: |-
+    Row 4's fade ramps rather than switches: hookah-ui-scroll-fade (spec 0009) grows the top fade 0 to 24px over the first 10% of the scroll range and shrinks the bottom 32px to 0 over the last 10%. Kept: a box with a short range ramps within a few pixels, and a long box shows both fades through the middle, as the row reads.
+- n: 8
+  at: "2026-12-21T18:26:19Z"
+  note: |-
+    CHANGELOG.md gets spec 0016's Unreleased lines after P3, with everything the owner sees (opening grows down, footers, kind column, fades, edited line, nesting, spacing, answers card); none were added in P2.
+- n: 9
+  at: "2026-12-21T18:26:19Z"
+  review: |-
+    9 findings: 5 fixed (fades scoped to the transcript; a disclosure stops a follow animation before pausing; kind width re-measured on text changes and font load, once a frame; no empty end span on a timeless user row; only a primary press on, or Enter/Space at, an [aria-expanded] control inside the list counts), 2 logged (p2#7-8), 2 already logged (p2#2, p2#3)

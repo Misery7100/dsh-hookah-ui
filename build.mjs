@@ -17,10 +17,11 @@ const FORKS = [
   { pkg: 'dsh-client-ui-session-panel', stubs: [] },
   { pkg: 'dsh-client-ui-user-questions', stubs: [] },
   { pkg: 'dsh-client-ui-workspace', stubs: [] },
+  { pkg: 'dsh-client-ui-chat', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.
 const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
-  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client']
+  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client', '@tanstack/react-virtual']
 const COPIED = ['package.json', 'LICENSE', 'locale', 'src', 'lib/index.js']
 
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
@@ -203,7 +204,8 @@ for (const { pkg, stubs } of FORKS) {
     jsx: 'automatic',
     external: SHARED,
     nodePaths: [vendor, join(dshRoot, 'node_modules')],
-    loader: { '.module.css': 'local-css' },
+    // ui-chat's ChatView.module.css masks with a 21 KB PNG; the copy inlines it.
+    loader: { '.module.css': 'local-css', '.png': 'dataurl' },
     logLevel: 'error',
   })
   // esbuild heads each module with its path; paths outside the repo name the build machine's dsh install.

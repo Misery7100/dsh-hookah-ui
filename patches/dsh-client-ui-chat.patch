@@ -1,0 +1,672 @@
+diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
+index ba9f481..2cefae1 100644
+--- a/src/client/chat/ChatGroupSeat.tsx
++++ b/src/client/chat/ChatGroupSeat.tsx
+@@ -11,13 +11,15 @@ import type { ProcessActivity, RunningProcessActivity } from '../contract/proces
+ import type { ChatStoreState } from '../contract/store.ts'
+ import type { ChatFlowSlotProps } from '../contract/slots.ts'
+ import { turnProcessOpen } from '../stores.ts'
++import { foldedByTurnLine } from '../conversation-nodes/turn-process-presentation.ts'
+ import { ChatNodeSeat } from './ChatNodeSeat.tsx'
+ import { hiddenOrCollapsing } from './flow-motion.ts'
+ import { chatRenderKey } from './render-entry.ts'
+-import { processTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
++import { countedTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
+ import { useDisclosure } from './use-disclosure.ts'
+ import { useProcessScroll } from './use-process-scroll.ts'
+ import css from './ChatGroupSeat.module.css'
++import { useKindWidth } from './kind-width.ts'
+ 
+ type SeatProps = Omit<ComponentProps<typeof ChatNodeSeat>, 'nodeKey' | 'groupPart'>
+ type ChatGroupSeatProps = SeatProps & {
+@@ -111,7 +113,7 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
+     thinking: data === undefined || data.closed || data.summary.running !== undefined ? '' : thinkingTitle(data.summary, t),
+   }, data !== undefined && !data.closed)
+   if (data === undefined) return null
+-  const label = data.closed ? processTitle(data.summary, t)
++  const label = data.closed ? countedTitle(data.summary, t)
+     : live.preparing ? t(`message.stepProcess.prepare.${live.activity === 'thinking' ? 'tools' : live.activity}`)
+       : live.activity === 'thinking' ? live.thinking : t(`message.stepProcess.${live.activity}`)
+   const detail = detailed && !data.closed ? live.detail : ''
+@@ -158,8 +160,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+   const selectOpen = useCallback((state: Readonly<ChatStoreState>) => spec !== undefined
+     && turnProcessOpen(state, spec, deferCollapse), [spec, deferCollapse])
+   const storedOpen = props.useStore(selectOpen)
++  // dsh-hookah-ui (spec 0017 row 10): with every reply kept, a group after the first reply is not
++  // folded by the Turn line; it shows in place as its own closed group.
++  const keepReplies = props.usePresentation(policy => policy.foldedReplies === 'all')
++  const firstAnchor = props.useChatNode(firstKey, node => node?.anchorSeq)
++  const underLine = !keepReplies || firstAnchor === undefined || presentation === undefined
++    || foldedByTurnLine(firstAnchor, true, presentation.firstReplyAnchorSeq)
+   const outerHidden = foldCompleted && presentation?.turnClosed === true && spec !== undefined
+-    && !alwaysOpen && !storedOpen
++    && !alwaysOpen && !storedOpen && underLine
++  // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
++  const nested = foldCompleted && presentation?.turnClosed === true && spec !== undefined && !alwaysOpen && storedOpen
++    && underLine
+   const revealOuter = useCallback(() => {
+     if (spec !== undefined && !alwaysOpen) props.actions.setTurnProcessOpen(spec.turn, spec.answerStep ?? 0, true)
+   }, [props.actions, spec, alwaysOpen])
+@@ -177,6 +188,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+   const contentRef = useRef<HTMLDivElement>(null)
+   const bodyId = useId()
+   const { edges, events, initialize } = useProcessScroll(bodyRef, contentRef, open, grouped)
++  useKindWidth(contentRef, open && grouped)
+   const toggle = useCallback(() => {
+     if (!open) initialize(closed === false ? 'bottom' : 'top')
+     setOpen(!open)
+@@ -195,7 +207,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+     <div ref={rootRef} className={css.root} data-chat-group-key={groupKey}
+       data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
+       data-chat-paging-anchor={grouped && !open || undefined}
+-      data-step-process data-group-expanded-mode={!grouped || undefined}>
++      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined}>
+       <div ref={headerRef}>
+         <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
+           usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
+diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
+index 748f73b..8b611f7 100644
+--- a/src/client/chat/ChatNodeSeat.tsx
++++ b/src/client/chat/ChatNodeSeat.tsx
+@@ -4,6 +4,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+ import type { ConversationLocationDataStore, ConversationTurnDataMap } from '@deepseek-ai/dsh-client-ui-conversation/client'
+ import type { ChatNodeHookContext, ChatNodeOwnerProps, ChatFlowSlotProps, UsePresentation } from '../contract/slots.ts'
+ import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
++import { foldedByTurnLine } from '../conversation-nodes/turn-process-presentation.ts'
+ import type { ChatNode } from '../contract/chat-nodes.ts'
+ import type { ChatNodeStore } from '../contract/snapshot.ts'
+ import { isAtOrOutside } from '../contract/group-tree.ts'
+@@ -86,6 +87,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+   const processMember = routedNode !== undefined
+     && processWindowReady
+     && !replyRow
++    // dsh-hookah-ui (spec 0017 row 10): with every reply kept, work after the first reply stays in place.
++    && (!keepReplies || foldedByTurnLine(routedNode.anchorSeq, groupPart === 'reasoning',
++      processPresentation?.firstReplyAnchorSeq ?? null))
+     && !isAtOrOutside(routedNode, 'turn')
+     && routedNode.anchorSeq >= processSpec.processStartSeq
+     && (liveProcess || processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq
+@@ -96,7 +100,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+     && groupPart !== 'reasoning'
+     && routedNode.kind === 'assistant-step'
+     && routedNode.data.step === processSpec.answerStep
+-  const ownsDisclosure = routedNode?.kind === 'turn-process' || processAnswer || replyRow
++  // dsh-hookah-ui (spec 0015 row 8): a notice line folds its Turn's work like the 'Completed in' line it replaces.
++  const ownsDisclosure = routedNode?.kind === 'turn-process' || routedNode?.kind === 'turn-trigger' || processAnswer || replyRow
+   const foldable = processWindowReady
+     && (liveProcess || processMember || ownsDisclosure)
+   const turnProcess = useMemo(() => processSpec === undefined
+@@ -104,18 +109,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+     : {
+       spec: processSpec,
+       foldable,
+-      hasContent: !interleavedInput && (processSpec.inlineReasoning || (keepReplies
++      // dsh-hookah-ui (spec 0017 row 10): after a kept reply the answer's reasoning shows in place.
++      hasContent: !interleavedInput && ((processSpec.inlineReasoning
++        && (!keepReplies || (processPresentation?.firstReplyAnchorSeq ?? null) === null)) || (keepReplies
+         ? processPresentation?.hasNonReplyProcess === true
+         : processPresentation?.hasExternalProcess === true)),
+       open: processOpen,
+       setOpen,
+     }, [
+     foldable, interleavedInput, keepReplies, processOpen, processSpec,
+-    processPresentation?.hasExternalProcess, processPresentation?.hasNonReplyProcess, setOpen,
++    processPresentation?.hasExternalProcess, processPresentation?.hasNonReplyProcess,
++    processPresentation?.firstReplyAnchorSeq, setOpen,
+   ])
+   const controllerInactive = routedNode?.kind === 'turn-process'
+     && foldCompleted && !foldable
+   const processHidden = controllerInactive || (foldable && processMember && !processOpen)
++  // dsh-hookah-ui (spec 0017 row 17): an answered question card inside what an open Turn line folds is
++  // drawn nested with the work around it.
++  const nestedCard = routedNode?.kind === 'question-reply' && processSpec !== undefined && processWindowReady
++    && processPresentation?.turnClosed === true && !alwaysOpen && processOpen
++    && routedNode.anchorSeq >= processSpec.processStartSeq
++    && (keepReplies
++      ? foldedByTurnLine(routedNode.anchorSeq, false, processPresentation.firstReplyAnchorSeq)
++      : processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq)
+   const revealProcess = useCallback(() => {
+     if (processMember) setOpen(true)
+   }, [processMember, setOpen])
+@@ -172,6 +188,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+       data-chat-turn={turn}
+       data-turn-process-member={processMember || undefined}
+       data-turn-process-hidden={processHidden || undefined}
++      // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
++      data-hui-nested={(processMember && foldable && !alwaysOpen && !processHidden) || nestedCard || undefined}
+     >
+       {renderSlot('conversation.chat.node', routedOwner, {
+         entryKey: routedNode.kind,
+diff --git a/src/client/chat/MessageIconActions.tsx b/src/client/chat/MessageIconActions.tsx
+index d6e58e2..962910b 100644
+--- a/src/client/chat/MessageIconActions.tsx
++++ b/src/client/chat/MessageIconActions.tsx
+@@ -7,6 +7,7 @@ import {
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+ import { formatMessageClock } from './message-chrome.ts'
++import { fullClock, relativeClock, relativeClocks, useRelativeNow } from './relative-clock.ts'
+ import { useCalendarDay } from './use-calendar-day.ts'
+ import css from './MessageIconActions.module.css'
+ 
+@@ -49,14 +50,25 @@ export function MessageIconActions({
+   const day = useCalendarDay()
+   const reasonId = useId()
+   const { copied, onCopy } = useClipboardCopy(text)
+-  const clockEl = time === undefined ? null : (
+-    <span className={clock === 'start' ? css.timeStart : css.timeEnd}>
++  // dsh-hookah-ui (spec 0015 row 10, spec 0016 row 2): in English both footers
++  // read '3 min ago' after their buttons, with the full date and time on hover.
++  const relative = relativeClocks(t)
++  const placed = relative ? 'end' : clock
++  const now = useRelativeNow(placed === 'end' ? time : undefined)
++  const clockEl = time === undefined ? null : placed === 'start' ? (
++    <span className={css.timeStart}>
+       {formatMessageClock(time, t, day)}
+     </span>
++  ) : (
++    <Tooltip label={fullClock(time)} side="bottom">
++      <time className={css.timeEnd} dateTime={new Date(time).toISOString()}>
++        {relative ? relativeClock(time, now) : formatMessageClock(time, t, day)}
++      </time>
++    </Tooltip>
+   )
+   return (
+-    <div className={className === undefined ? css.actions : `${css.actions} ${className}`} data-clock={clock}>
+-      {clock === 'start' ? clockEl : null}
++    <div className={className === undefined ? css.actions : `${css.actions} ${className}`} data-clock={placed}>
++      {placed === 'start' ? clockEl : null}
+       <Tooltip label={copied ? t('copied') : t('copy')} side="bottom">
+         <button type="button" className={css.action} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
+           {copied ? <IconCheckOutlineRegular /> : <IconCopyOutlineRegular />}
+@@ -82,8 +94,8 @@ export function MessageIconActions({
+       {onBranch !== undefined && branchUnavailable && (
+         <span id={reasonId} className={css.visuallyHidden}>{t('message.branchUnavailable')}</span>
+       )}
+-      {clock === 'end'
+-        ? <span className={css.endInfo}>{usageAction}{clockEl}</span>
++      {placed === 'end'
++        ? (usageAction != null || clockEl !== null) && <span className={css.endInfo}>{usageAction}{clockEl}</span>
+         : usageAction}
+     </div>
+   )
+diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
+index 6ee6d49..8878f68 100644
+--- a/src/client/chat/ReasoningRow.tsx
++++ b/src/client/chat/ReasoningRow.tsx
+@@ -1,5 +1,5 @@
+ /** Assistant reasoning disclosure, independent of Tool-call presentation. */
+-import { memo, useMemo } from 'react'
++import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { DisclosureRow, IconThinkOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { ChatViewSlotProps, UseDisclosure, UsePresentation } from '../contract/slots.ts'
+@@ -63,23 +63,37 @@ export const ReasoningRow = memo(function ReasoningRow({
+   }, [rawText])
+   const summaryText = running ? latestCompletedParagraphFirstLine(text) : firstLine(text)
+   const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
+-  const preview = usePresentation(policy => !expanded && summary !== ''
++  // dsh-hookah-ui (spec 0017 row 16): a settled row keeps its summary line, and its chevron, when opened.
++  const preview = usePresentation(policy => (!expanded || !running) && summary !== ''
+     && (running || policy.settledReasoningPreview))
++  const keepLine = expanded && !running && preview
++  const summaryRef = useRef<HTMLSpanElement>(null)
++  // Opened, the text below starts after the kept line when that line showed whole.
++  const [lineWhole, setLineWhole] = useState(false)
++  useLayoutEffect(() => {
++    const line = summaryRef.current
++    if (keepLine && line !== null) setLineWhole(line.scrollWidth <= line.clientWidth + 1)
++  }, [keepLine])
++  const bodyText = useMemo(() => {
++    if (!keepLine || !lineWhole) return text
++    const newline = text.indexOf('\n')
++    return newline === -1 ? '' : text.slice(newline + 1).replace(/^(?:[\t ]*\r?\n)+/, '')
++  }, [keepLine, lineWhole, text])
+   const collapsedContent = useMemo(() => (
+     <>
+       <span className={css.separator} data-shimmer-decoration aria-hidden />
+       <span className={css.summary} data-streaming={running || undefined}>
+-        <span className={css.summaryText}>
++        <span ref={summaryRef} className={css.summaryText}>
+           <TextShimmer>{summary}</TextShimmer>
+         </span>
+       </span>
+     </>
+   ), [running, summary])
+-  const content = useMemo(() => expanded ? (
++  const content = useMemo(() => expanded && bodyText.trim() !== '' ? (
+     <div className={css.thinkBody} data-text-interaction-source={textInteractionSource && !running ? '' : undefined}>
+-      {renderSlot('conversation.chat.reasoning.body', { rawText, text, running })}
++      {renderSlot('conversation.chat.reasoning.body', { rawText, text: bodyText, running })}
+     </div>
+-  ) : undefined, [expanded, renderSlot, running, rawText, text, textInteractionSource])
++  ) : undefined, [expanded, bodyText, renderSlot, running, rawText, textInteractionSource])
+ 
+   if (hidden) return null
+ 
+@@ -102,6 +116,7 @@ export const ReasoningRow = memo(function ReasoningRow({
+         open={expanded}
+         expandable
+         expandOnRowClick
++        keepContentWhenOpen={keepLine}
+         onToggle={toggle}
+         collapsedContent={collapsedContent}
+       >
+diff --git a/src/client/chat/TurnTriggerNodeView.tsx b/src/client/chat/TurnTriggerNodeView.tsx
+index 3a46576..38f2dbc 100644
+--- a/src/client/chat/TurnTriggerNodeView.tsx
++++ b/src/client/chat/TurnTriggerNodeView.tsx
+@@ -7,7 +7,8 @@ import {
+   IconTerminalOutlineRegular, type IconProps,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ChatNodeViewProps } from '../contract/slots.ts'
+-import { formatMessageClock } from './message-chrome.ts'
++import { formatRunDuration } from './message-chrome.ts'
++import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
+ import { NoticeBody } from './ContextBody.tsx'
+ import { turnTriggerDetails, type TurnTriggerIcon } from './turn-trigger.ts'
+ import css from './TurnTriggerNodeView.module.css'
+@@ -27,7 +28,7 @@ const TRIGGER_ICONS: Record<TurnTriggerIcon, ComponentType<IconProps>> = {
+ }
+ 
+ /** Render recorded trigger attribution above the whole-Turn disclosure. */
+-export function TurnTriggerNodeView({ node, t }: Pick<ChatNodeViewProps<'turn-trigger'>, 'node' | 't'>) {
++export function TurnTriggerNodeView({ node, t, turnProcess }: Pick<ChatNodeViewProps<'turn-trigger'>, 'node' | 't' | 'turnProcess'>) {
+   const [open, setOpen] = useState(false)
+   const bodyId = useId()
+   const details = turnTriggerDetails(node.data)
+@@ -38,17 +39,40 @@ export function TurnTriggerNodeView({ node, t }: Pick<ChatNodeViewProps<'turn-tr
+       <span>{t(details.title)}</span>
+     </div>
+   )
+-  const date = new Date(node.data.time)
+-  const time = formatMessageClock(node.data.time, t)
++  // dsh-hookah-ui (spec 0015 row 8): one line, no icon and no clock: the
++  // notice, then the closed Turn's duration (TurnProcessNodeView's words for
++  // stops and failures). The chevron opens the notice text and folds the
++  // Turn's work with it; data-hui-turn-line lets the plugin's CSS hide the
++  // Turn's own 'Completed in' line, which this line replaces.
++  const turn = node.location.kind === 'turn' || node.location.kind === 'step' ? node.location.turn : undefined
++  const closed = turn?.status === 'closed'
++  const reason = turn?.end?.data.reason.kind
++  const stopped = reason === 'aborted' || reason === 'interrupted'
++  const elapsedMs = !closed || turn.start === undefined || turn.end === undefined ? undefined
++    : Math.max(1000, turn.end.time - turn.start.time)
++  const end = stopped ? t('message.stopped')
++    : reason === 'error' ? t('message.turnProcess.failed')
++      : elapsedMs === undefined ? t('message.turnProcess.worked') : formatRunDuration(elapsedMs, t)
++  const line = closed && turnProcess !== undefined
++  const folds = line && turnProcess.foldable && turnProcess.hasContent && !turnProcessAlwaysOpen(node)
++  const expanded = folds ? turnProcess.open : open
+   return (
+-    <section className={css.root} data-turn-trigger>
+-      <button className={css.header} type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => { setOpen(!open) }}>
+-        <span className={css.icon} aria-hidden><TriggerIcon size={14} /></span>
+-        <span className={css.title}>{t(details.title)}</span>
+-        <time className={css.time} dateTime={date.toISOString()}>{time}</time>
+-        <IconChevronDownOutlineRegular size={12} className={open ? css.openChevron : css.chevron} />
++    <section className={css.root} data-turn-trigger data-hui-turn-line={line || undefined}>
++      <button className={css.header} type="button" aria-expanded={expanded} aria-controls={bodyId} onClick={() => {
++        const next = !expanded
++        setOpen(next)
++        if (folds) turnProcess.setOpen(next)
++      }}>
++        <span className={css.title}>
++          {t(details.title)}
++          {line && <span data-hui-turn-duration>
++            {t('message.turnProcess.separator')}
++            {typeof end === 'string' ? end : end.map((part, index) => <span key={index} data-numeric={part.numeric || undefined}>{part.text}</span>)}
++          </span>}
++        </span>
++        <IconChevronDownOutlineRegular size={12} className={expanded ? css.openChevron : css.chevron} />
+       </button>
+-      {open && <div id={bodyId} className={css.body}>
++      {expanded && <div id={bodyId} className={css.body}>
+         <p className={css.explanation}>{t('message.trigger.explanation')}</p>
+         <div className={css.content}><NoticeBody content={node.data.content} source={node.data.source} t={t} /></div>
+       </div>}
+diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts
+new file mode 100644
+index 0000000..31e0dba
+--- /dev/null
++++ b/src/client/chat/kind-width.ts
+@@ -0,0 +1,52 @@
++// dsh-hookah-ui (spec 0016 row 3): an opened step-group card lines its rows'
++// details up on its widest kind label ("Create subagent", "Tool call").
++import { useLayoutEffect, type RefObject } from 'react'
++
++/** The kind label of each row: the first word span of the row's visible text copy. */
++const KIND = '[data-disclosure-row] > span:last-child > span:first-child > :first-child'
++/** Space between the kind and its detail, in px. */
++const GAP = 12
++
++/**
++ * Measure the widest kind label in a group's content and publish it as --hui-kind-width.
++ * Re-measures, at most once a frame, when the content's size or text changes (rows
++ * arriving, opening, relabelled) and when web fonts finish loading.
++ * @param contentRef - the group's [data-step-process-content] element.
++ * @param open - whether the group shows its body; a closed group is not measured.
++ */
++export function useKindWidth(contentRef: RefObject<HTMLElement | null>, open: boolean): void {
++  useLayoutEffect(() => {
++    const content = contentRef.current
++    if (content === null || !open || typeof ResizeObserver === 'undefined') return
++    const range = document.createRange()
++    let width = -1
++    const measure = (): void => {
++      let widest = 0
++      for (const label of content.querySelectorAll(KIND)) {
++        range.selectNodeContents(label)
++        widest = Math.max(widest, range.getBoundingClientRect().width)
++      }
++      const next = widest === 0 ? 0 : Math.ceil(widest) + GAP
++      if (next === width) return
++      width = next
++      if (next === 0) content.style.removeProperty('--hui-kind-width')
++      else content.style.setProperty('--hui-kind-width', `${next}px`)
++    }
++    let frame = 0
++    const schedule = (): void => {
++      if (frame === 0) frame = requestAnimationFrame(() => { frame = 0; measure() })
++    }
++    measure()
++    const resized = new ResizeObserver(schedule)
++    resized.observe(content)
++    const mutated = new MutationObserver(schedule)
++    mutated.observe(content, { childList: true, subtree: true, characterData: true })
++    void document.fonts?.ready.then(schedule)
++    return () => {
++      resized.disconnect()
++      mutated.disconnect()
++      if (frame !== 0) cancelAnimationFrame(frame)
++      frame = -1
++    }
++  }, [contentRef, open])
++}
+diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
+new file mode 100644
+index 0000000..c417227
+--- /dev/null
++++ b/src/client/chat/relative-clock.ts
+@@ -0,0 +1,60 @@
++// dsh-hookah-ui (spec 0015 row 10): the turn footer's time as relative words
++// with the locale's full date and time on hover.
++import { useEffect, useState } from 'react'
++import { en } from '../locale.ts'
++
++const MINUTE = 60_000
++const HOUR = 60 * MINUTE
++const DAY = 24 * HOUR
++
++/**
++ * Relative words apply only in English (spec 0016 row 2): other languages keep dsh's clock.
++ * @param t - the chat translator.
++ * @returns whether the UI reads in English.
++ */
++export function relativeClocks(t: (key: 'message.stepProcess.done.read') => string): boolean {
++  return t('message.stepProcess.done.read') === en['message.stepProcess.done.read']
++}
++
++/**
++ * English relative words for a footer time.
++ * @param time - event time, Unix epoch ms.
++ * @param now - current time, Unix epoch ms.
++ * @returns 'now' under a minute, 'N min ago', 'N h ago', then 'Dec 19' ('Dec 19, 2025' in another year).
++ */
++export function relativeClock(time: number, now: number): string {
++  const age = Math.max(0, now - time)
++  if (age < MINUTE) return 'now'
++  if (age < HOUR) return `${Math.floor(age / MINUTE)} min ago`
++  if (age < DAY) return `${Math.floor(age / HOUR)} h ago`
++  // English like the words before it ('Dec 19'), whatever the browser's locale.
++  const year = new Date(time).getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' } as const
++  return new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...year })
++}
++
++/**
++ * The locale's full date and time, for the footer time's tooltip.
++ * @param time - event time, Unix epoch ms.
++ * @returns e.g. 'Sunday, 21 December 2026 at 08:05'.
++ */
++export function fullClock(time: number): string {
++  return new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(time)
++}
++
++/**
++ * Current time that advances when relativeClock's words for `time` would change: each minute under an hour, each hour under a day, then never.
++ * @param time - event time, Unix epoch ms; undefined keeps the first value.
++ * @returns Unix epoch ms.
++ */
++export function useRelativeNow(time: number | undefined): number {
++  const [now, setNow] = useState(() => Date.now())
++  useEffect(() => {
++    if (time === undefined) return undefined
++    const age = Math.max(0, now - time)
++    if (age >= DAY) return undefined
++    const step = age < HOUR ? MINUTE : HOUR
++    const timer = setTimeout(() => { setNow(Date.now()) }, step - (age % step) + 50)
++    return () => { clearTimeout(timer) }
++  }, [time, now])
++  return now
++}
+diff --git a/src/client/chat/step-process.ts b/src/client/chat/step-process.ts
+index 7237943..8a5c141 100644
+--- a/src/client/chat/step-process.ts
++++ b/src/client/chat/step-process.ts
+@@ -1,7 +1,8 @@
+ /** Step-run grouping and localized titles for projected step-process activity. */
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+-import type { ProcessActivitySummary } from '../contract/process-groups.ts'
++import type { ProcessActivity, ProcessActivitySummary } from '../contract/process-groups.ts'
+ import type { ChatPresentationPolicy } from '../presentation-policy.ts'
++import { en } from '../locale.ts'
+ 
+ /**
+  * Decide whether a Turn shows its step runs behind group headers or flat.
+@@ -44,6 +45,52 @@ export function processTitle(
+   return summary.counts.length > 3 ? t('message.stepProcess.more', { title }) : title
+ }
+ 
++// dsh-hookah-ui (spec 0015 row 4): a closed group's title with counts, in
++// English; other languages keep processTitle. Phrases per category: a verb,
++// then the count with its noun ('a file' at one), or a fixed phrase.
++const COUNTED: Partial<Record<ProcessActivity, readonly [verb: string, one: string, many: string]>> = {
++  commands: ['ran', 'a command', 'commands'],
++  read: ['read', 'a file', 'files'],
++  readImage: ['read', 'an image', 'images'],
++  search: ['searched', 'a pattern', 'patterns'],
++  write: ['wrote', 'a file', 'files'],
++  edit: ['edited', 'a file', 'files'],
++  webFetch: ['visited', 'a page', 'pages'],
++  subagents: ['started', 'a subagent', 'subagents'],
++  tools: ['called', 'a tool', 'tools'],
++}
++const FIXED: Partial<Record<ProcessActivity, string>> = {
++  code: 'ran code',
++  webSearch: 'searched the web',
++  plan: 'updated the plan',
++  questions: 'asked questions',
++  context: 'injected context',
++}
++
++/**
++ * Compose a closed group's title with counts: up to three ranked categories, then ', and N more'.
++ * @param summary - ranked work and phase evidence for this range.
++ * @param t - Chat namespace translator.
++ * @returns 'Ran 2 commands, wrote a file, and edited 3 files' in English; processTitle otherwise.
++ */
++export function countedTitle(
++  summary: ProcessActivitySummary,
++  t: ChatViewSlotProps['t'],
++): string {
++  if (t('message.stepProcess.done.read') !== en['message.stepProcess.done.read']) return processTitle(summary, t)
++  const parts = summary.counts.slice(0, 3).map(({ kind, count }) => {
++    const counted = COUNTED[kind]
++    if (counted === undefined) return FIXED[kind] ?? t(`message.stepProcess.done.${kind}`).toLowerCase()
++    return `${counted[0]} ${count === 1 ? counted[1] : `${count} ${counted[2]}`}`
++  })
++  if (parts.length === 0) return t('message.stepProcess.done.thinking')
++  if (summary.counts.length > 3) parts.push(`${summary.counts.length - 3} more`)
++  const text = parts.length === 1 ? parts[0]
++    : parts.length === 2 ? `${parts[0]} and ${parts[1]}`
++      : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`
++  return text.charAt(0).toUpperCase() + text.slice(1)
++}
++
+ /**
+  * Title an open group while no tool runs: the request analysis before any non-Context work, then the completed work and the next step.
+  * @param summary - ranked work and phase evidence for this range.
+diff --git a/src/client/chat/use-chat-scroll.ts b/src/client/chat/use-chat-scroll.ts
+index 113f0a3..374ea63 100644
+--- a/src/client/chat/use-chat-scroll.ts
++++ b/src/client/chat/use-chat-scroll.ts
+@@ -125,6 +125,8 @@ export function useChatScroll(input: ChatScrollInput): ChatScrollState {
+         if (content.current.opened) navigation.requestHistoryCheck()
+       },
+       intent: () => { cancelPendingFollow(); reading.interruptFollow() },
++      // Stop a follow animation in flight first: pausing clears its target.
++      disclose: () => { cancelPendingFollow(); reading.interruptFollow(); reading.pauseFollowing() },
+       resize: () => {
+         if (!content.current.opened) return
+         navigation.requestHistoryCheck()
+diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
+index 1a9f404..2e2a75e 100644
+--- a/src/client/chat/use-chat-viewport.ts
++++ b/src/client/chat/use-chat-viewport.ts
+@@ -26,6 +26,8 @@ interface ViewportEvents {
+   interact: () => void
+   /** Any reading gesture, before paging ownership is consulted. */
+   intent?: () => void
++  /** dsh-hookah-ui (spec 0016 row 1): the reader is about to open or close a disclosure in the transcript. */
++  disclose?: () => void
+   /** Recheck a prepared history page after an input or transition settles. */
+   history?: () => void
+ }
+@@ -1100,8 +1102,17 @@ export class ChatViewport {
+ 
+   private readonly onIntent = (event: Event): void => {
+     if (event.type === 'keydown' || event.type === 'pointerdown') {
+-      if ((event.target as Partial<Element>).closest?.('[data-composer-seat]') != null) return
+-      if (event.type === 'keydown' && !SCROLL_KEYS.has((event as KeyboardEvent).key)) return
++      const target = event.target as Partial<Element>
++      if (target.closest?.('[data-composer-seat]') != null) return
++      const key = (event as KeyboardEvent).key
++      // dsh-hookah-ui (spec 0016 row 1): a chevron in the transcript grows its own
++      // row downward, so following the tail stops before the click lands.
++      const control = target.closest?.('[aria-expanded]')
++      if ((event.type === 'pointerdown' ? (event as PointerEvent).button === 0 : key === 'Enter' || key === ' ')
++        && control != null && this.elements?.list.contains(control) === true) {
++        this.events?.disclose?.()
++      }
++      if (event.type === 'keydown' && !SCROLL_KEYS.has(key)) return
+     }
+     this.events?.intent?.()
+     if (this.paging === null) return
+diff --git a/src/client/contract/snapshot.ts b/src/client/contract/snapshot.ts
+index ea3c970..0e0e5b3 100644
+--- a/src/client/contract/snapshot.ts
++++ b/src/client/contract/snapshot.ts
+@@ -96,6 +96,12 @@ export interface ChatTurnProcessPresentation {
+   readonly hasNonReplyProcess: boolean
+   /** A visible input after process output prevents one disclosure from hiding its surrounding groups. */
+   readonly hasInterleavedInput: boolean
++  /**
++   * dsh-hookah-ui (spec 0017 row 10): anchor of the first reply kept out of the fold (an Assistant step
++   * with reply content before the answer), or null. With every reply kept, the Turn line folds only what
++   * comes before it.
++   */
++  readonly firstReplyAnchorSeq: number | null
+ }
+ 
+ /** Compatibility projection backing the composer stats pills (StatsPills.tsx) and the legacy top-level snapshot fields. */
+diff --git a/src/client/conversation-nodes/turn-process-presentation.ts b/src/client/conversation-nodes/turn-process-presentation.ts
+index 69a740c..969edfd 100644
+--- a/src/client/conversation-nodes/turn-process-presentation.ts
++++ b/src/client/conversation-nodes/turn-process-presentation.ts
+@@ -4,6 +4,20 @@ import type {
+   ChatLocationNodeIndex, ChatNodeStore, ChatTurnProcessPresentation,
+ } from '../contract/snapshot.ts'
+ import { isAtOrOutside } from '../contract/group-tree.ts'
++import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
++
++/**
++ * dsh-hookah-ui (spec 0017 row 10): whether the Turn line folds a seat when every reply is kept. Work
++ * after the first kept reply stays where it happened; that reply's own reasoning (same anchor) folds.
++ * @param anchorSeq - the seat's anchor.
++ * @param reasoningPart - whether the seat is a reply's reasoning part.
++ * @param firstReplyAnchorSeq - the Turn's first kept reply, or null.
++ * @returns true when the Turn line folds the seat.
++ */
++export function foldedByTurnLine(anchorSeq: number, reasoningPart: boolean, firstReplyAnchorSeq: number | null): boolean {
++  return firstReplyAnchorSeq === null || anchorSeq < firstReplyAnchorSeq
++    || (reasoningPart && anchorSeq === firstReplyAnchorSeq)
++}
+ 
+ function nodeTurn(node: ChatNode | undefined): number | undefined {
+   const location = node?.location
+@@ -21,7 +35,8 @@ function samePresentation(
+     && left.turnClosed === right.turnClosed
+     && left.hasExternalProcess === right.hasExternalProcess
+     && left.hasNonReplyProcess === right.hasNonReplyProcess
+-    && left.hasInterleavedInput === right.hasInterleavedInput)
++    && left.hasInterleavedInput === right.hasInterleavedInput
++    && left.firstReplyAnchorSeq === right.firstReplyAnchorSeq)
+ }
+ 
+ function derivePresentation(
+@@ -47,6 +62,16 @@ function derivePresentation(
+     }
+   }
+ 
++  let firstReplyAnchorSeq: number | null = null
++  for (const key of keys) {
++    const node = nodes.get(key) as ChatNode | undefined
++    if (node === undefined || !isVisibleChatNode(node) || node.kind !== 'assistant-step' || isAtOrOutside(node, 'turn')
++      || node.anchorSeq < spec.processStartSeq
++      || (spec.answerAnchorSeq !== null && node.anchorSeq >= spec.answerAnchorSeq)
++      || !hasAssistantReplyContent(node.data.blocks)) continue
++    if (firstReplyAnchorSeq === null || node.anchorSeq < firstReplyAnchorSeq) firstReplyAnchorSeq = node.anchorSeq
++  }
++
+   let hasExternalProcess = false
+   let hasNonReplyProcess = false
+   let hasInterleavedInput = false
+@@ -62,9 +87,11 @@ function derivePresentation(
+       || (spec.answerAnchorSeq !== null && node.anchorSeq >= spec.answerAnchorSeq)) continue
+     if (node.kind !== 'assistant-step' || spec.answerStep === null || node.data.step !== spec.answerStep) {
+       hasExternalProcess = true
+-      // When every reply stays visible, another Step's reply folds only its reasoning.
+-      if (node.kind !== 'assistant-step'
+-        || node.data.blocks.some(block => block.kind === 'reasoning' && block.text.trim() !== '')) {
++      // When every reply stays visible, another Step's reply folds only its reasoning; the line folds
++      // only what comes before the first kept reply (spec 0017 row 10).
++      if ((node.kind !== 'assistant-step'
++        || node.data.blocks.some(block => block.kind === 'reasoning' && block.text.trim() !== ''))
++        && foldedByTurnLine(node.anchorSeq, node.kind === 'assistant-step', firstReplyAnchorSeq)) {
+         hasNonReplyProcess = true
+       }
+     }
+@@ -77,6 +104,7 @@ function derivePresentation(
+     hasExternalProcess,
+     hasNonReplyProcess,
+     hasInterleavedInput,
++    firstReplyAnchorSeq,
+   }
+ }
+ 
+diff --git a/src/client/locale.ts b/src/client/locale.ts
+index 4a67799..c3ebf74 100644
+--- a/src/client/locale.ts
++++ b/src/client/locale.ts
+@@ -376,8 +376,9 @@ export const en = {
+   'message.toolsRemoved': 'Removed: {names}',
+   'message.toolsRemovedCount': '{count} removed',
+   'message.toolsUpdated': 'Tools updated',
+-  'message.contextInjection': 'Context injection',
+-  'message.contextRecall': 'Session recall',
++  // dsh-hookah-ui (spec 0017 row 18): one-word step kinds.
++  'message.contextInjection': 'Context',
++  'message.contextRecall': 'Recall',
+   'message.referenceSummary': 'Referenced session · {labels}',
+   'message.referenceSeparator': ', ',
+   'message.context.instructions.loaded': 'loaded',

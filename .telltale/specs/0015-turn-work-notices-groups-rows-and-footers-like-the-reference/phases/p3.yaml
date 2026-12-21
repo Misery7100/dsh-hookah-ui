@@ -1,0 +1,132 @@
+# telltale: the log of phase 3 of spec 0015: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 15
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-21T07:02:30Z"
+  plan: |-
+    P3: rows 4, 8, 10, 14. Files: (a) build.mjs: FORKS gains dsh-client-ui-chat; SHARED gains @tanstack/react-virtual (the stock chat bundle requires it; dsh-client-ui-react provides it at runtime); copy builds get a '.png': 'dataurl' loader (ChatView.module.css masks with assets/running-whale@2x.png, 21 KB). (b) cordis.patch.yml: ui-chat / ui-chat-copy rows guarded like the others. (c) index.js COPIES + LOOK wording, README Compatibility wording, test/forks.test.mjs SHARED, test/update-warning.test.mjs list: five copies. (d) .forks/dsh-client-ui-chat/src/client/chat/step-process.ts: new countedTitle(summary, t) for closed groups (row 4): English phrases per kind with counts, up to three, ', and N more'; used by ChatGroupSeat for closed labels only; running titles (thinkingTitle) keep processTitle. English gate: t('message.stepProcess.joinTwo') equals en['message.stepProcess.joinTwo'] from ../locale.ts; other languages keep dsh's processTitle. (e) TurnTriggerNodeView.tsx (row 8): no icon, no clock; title, then ' · ' and the turn's duration (formatRunDuration, same rules as TurnProcessNodeView: stopped/failed words) when the turn is closed; chevron; click toggles the notice text and sets turnProcess open to the same state when the turn can collapse; the section carries data-hui-turn-line when it shows the duration. CSS hides the turn-process seat right after a seat holding [data-hui-turn-line], so stock dsh (copy off) keeps its 'Completed in' line. (f) MessageIconActions.tsx (row 10): clock 'end' only: English relative words ('now' < 1 min, 'N min ago' < 1 h, 'N h ago' < 24 h, then month-short day, plus year if not this year, via Intl) re-rendered each minute by a component-local timer while under 24 h; a Tooltip with Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'short'}); other languages keep formatMessageClock with the tooltip. (g) a node test for countedTitle and the relative-time formatter (pure functions, bundled with esbuild like test/families.test.mjs). Unsettled, leans taken: the English gate (vs locale keys in eight dictionaries); hiding the turn line by CSS marker (vs a turn->trigger lookup inside TurnProcessNodeView); user-message clocks left as dsh's. Tests: npm test; live in Greeting turns 88-89.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T07:10:01Z"
+  attempt: 1
+  claim: |-
+    Rows 4 and 10 are English phrases, but dsh ships eight chat dictionaries typed against one key set; adding keys means touching all eight
+  evidence: ".forks/dsh-client-ui-chat/src/client/locale.ts"
+  action: decided
+  proposal: |-
+    ASSUMED: Counted titles and relative footer words apply only while the chat dictionary is English (t('message.stepProcess.done.read') equals en's 'Read files'); other languages keep dsh's processTitle and formatMessageClock, and still get the full-date tooltip.
+  options:
+  - "locale keys in all eight dictionaries: translations nobody reviewed"
+  - |-
+    Intl.RelativeTimeFormat for other languages: times localized but titles not, so the turn reads half-translated
+  lean: English gate
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T07:10:01Z"
+  attempt: 1
+  claim: |-
+    dsh's seat lets only the 'Completed in' line, the answer and kept replies own a Turn's fold (ChatNodeSeat ownsDisclosure), so the notice's turnProcess came with foldable false and its chevron could not open the work
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: The notice line owns its Turn's fold (ChatNodeSeat ownsDisclosure counts turn-trigger seats); the Turn's own 'Completed in' line is hidden by the plugin's CSS only beside a notice marked data-hui-turn-line, so a stock notice (copy off) keeps it.
+  options:
+  - |-
+    look up the Turn's trigger inside TurnProcessNodeView and render nothing there: needs the Turn's input events, which the turn-process node does not carry
+  lean: seat ownership plus CSS marker
+- n: 4
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T07:10:01Z"
+  attempt: 1
+  claim: |-
+    Row 10 names the turn footer; user messages carry their own clock in the same component (clock 'start'), which the canvas did not redraw
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/MessageIconActions.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: Relative words and the full-date tooltip apply to the turn footer's time (clock 'end') only; a user message's time keeps dsh's clock.
+  options:
+  - |-
+    also user messages: a second place where time reads 'N min ago', untested on the canvas
+  lean: turn footer only
+- n: 5
+  at: "2026-12-21T07:10:01Z"
+  note: |-
+    Live checks in Greeting (turns 88-89) after restarting dsh on :3181 with the fifth copy: turn 88's closed group reads 'Ran 2 commands, searched a pattern, wrote a file, and 2 more'; turn 89's notice line reads 'Background task updated · 2s', its separate 'Completed in 2s' seat is display none, and its chevron opens the notice text and the Turn's work together (turn-process aria-expanded true); footer times read '59 min ago' / '1 h ago' and hovering shows 'Monday, December 21, 2026 at 8:05 AM'. Turn 88's Edited card is gone after the restart: /api/changes.summary answers 404 'Change summary unavailable.' (dsh keeps that summary in memory), not a copy fault; P4's edited-card check needs a new edit turn. Compact continuation receipts ('Continued') keep their icon: they are not notices. Screenshots: /tmp/claude-1000/s/164736202773/scratchpad/s15/p3b.png.
+- n: 6
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T17:19:25Z"
+  attempt: 1
+  claim: |-
+    A closed notice Turn can end stopped, failed, or without start and end times; row 8 only names the duration
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/TurnTriggerNodeView.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: The notice line's end words copy the 'Completed in' line's: the duration, 'Stopped' for aborted or interrupted Turns, 'Failed' on error, 'Completed' when the Turn has no start or end time; the notice text shows exactly when the chevron is down; the hidden turn line keeps dsh's role=status announcement.
+  options:
+  - |-
+    duration only, title alone otherwise: a stopped or failed notice Turn would not say how it ended once its own line is hidden
+  lean: "copy the turn line's words"
+- n: 7
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T17:19:25Z"
+  attempt: 1
+  claim: |-
+    Row 10 says 'the locale's short date' and 'updated every minute' without a form or a cadence
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: After 24 h the footer time shows month-short and day ('Dec 19'), with the year when it is not this year; each footer re-renders when its words would change: each minute under an hour, each hour under a day, then never. The tooltip is on hover only (the footer row itself reveals on hover).
+  options:
+  - |-
+    Intl dateStyle 'short' ('12/19/26'): numeric dates read as codes next to 'N h ago'
+  - "a focusable time: one more tab stop per turn"
+  lean: "month-short day; hover only"
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T17:19:25Z"
+  attempt: 1
+  claim: |-
+    Row 4 gives only the ', and N more' tail, and dsh's data.closed means finished, not collapsed
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/step-process.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: A finished group's title carries counts whether it is open or folded; two parts join as 'A and B', three or more with commas and ', and' before the last (Oxford comma); a finished group with no counted work reads dsh's 'Analysis completed'.
+  options:
+  - |-
+    counts only while folded: the title would change when the group is opened
+  lean: finished groups, Oxford comma
+- n: 9
+  decision: 14
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T17:19:25Z"
+  attempt: 1
+  claim: |-
+    The stock chat bundle requires @tanstack/react-virtual (TurnNavigator) and its ChatView.module.css masks with assets/running-whale@2x.png; the copy build had neither
+  evidence: build.mjs
+  action: departed
+  proposal: |-
+    ASSUMED: The copy build treats @tanstack/react-virtual as a shared module for every copy (dsh-client-ui-react provides it at runtime; a copy that does not import it is unaffected) and inlines PNGs as data URLs (the chat copy's 21 KB whale mask).
+  options:
+  - |-
+    ship lib/assets beside the copy: COPIED and the loader's URL rewriting for one file
+  lean: shared module, data URL
+- n: 10
+  at: "2026-12-21T17:19:25Z"
+  review: |-
+    13 findings: 4 fixed (notice text follows the chevron and the Turn's fold, dsh's role=status kept by hiding only the turn line's button with its seat margin zeroed, 'Completed' when a closed Turn has no times, THIRD_PARTY_NOTICES lists five copies), 6 logged (p3#7-10; the unused data-hui-clock attribute removed), 3 already logged (p3#2-4)

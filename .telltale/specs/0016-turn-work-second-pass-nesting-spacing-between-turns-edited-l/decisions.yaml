@@ -1,0 +1,117 @@
+# telltale: the graded decision rows of spec 0016. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 16
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Opening grows downward (owner 2026-12-21): a primary-button pointerdown on, or Enter/Space at, an [aria-expanded] control inside the Chat list (not in [data-composer-seat]), menus included, first stops a follow animation in flight, then releases bottom follow (ChatReading.pauseFollowing) before the click, so the opened part grows down, the text above keeps its place, and closing it restores the same view; while a turn runs, following stops until the reader returns to the bottom.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
+  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-scroll.ts"
+  history:
+  - at: "2026-12-21T18:26:26Z"
+    field: text
+    was: |-
+      Opening grows downward (owner 2026-12-21): a pointerdown on, or Enter/Space on a focused, [aria-expanded] control inside the transcript (not in [data-composer-seat]) releases bottom follow (ChatReading.pauseFollowing) before the click, so the opened part grows down, the text above keeps its place, and closing it restores the same view; while a turn runs, following stops until the reader returns to the bottom.
+    why: |-
+      menus count (p2#3); primary button, control inside the list, animation stopped first (review)
+    from: p2#3
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Under the owner's messages (owner 2026-12-21), in English: the buttons first, then the elapsed time ('now', 'N min ago', 'N h ago', 'Dec 19') 12px tertiary in a <time> 8px after the last button, the full date and time (Intl dateStyle full, timeStyle short) in a tooltip below it; buttons 24px with 14px icons as under replies (spec 0015 row 11). Other languages keep dsh's clock first.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/MessageIconActions.tsx"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Kind column of an opened step-group card (owner 6A): ChatGroupSeat measures the widest kind label among the card's rows after each render and sets --hui-kind-width on the content element; each kind is width var(--hui-kind-width, auto), min-width 72px, padding-right 12px, no wrapping, so every detail in a card starts at one edge.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
+  - src/client/styles.css
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Boxes that scroll in the transcript (owner 7B): inside [data-chat-flow-key], the step-group card body, the notice text ([data-turn-trigger] content), terminal output ([data-terminal-output]), command output ([data-variant=others][data-state] pre) and context text ([data-context-injection-body]) fade their top (0 to 24px over the first 10% of the scroll range) and their bottom (32px, to 0 over the last 10%), driven by animation-timeline scroll(self) with keyframes hookah-ui-scroll-fade; the mask adds a border-box ring to the padding-box fade so the box's border stays whole (the group body's outline is a 1px border while open; a closed body, which dsh keeps in layout with hidden=until-found, has none); tool detail lists and the terminal banner keep no fade; no fade where scroll timelines are unsupported.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T18:26:27Z"
+    field: text
+    was: |-
+      Boxes that scroll (owner 7B): the step-group card body, the notice text, command output and context text fade their top 24px once scrolled and their bottom 32px while more is below, driven by animation-timeline scroll(self) with keyframes hookah-ui-scroll-fade; the mask adds a border-box ring to the padding-box fade so the box's border stays whole (the group body's outline becomes a 1px border); no fade where scroll timelines are unsupported.
+    why: "the five boxes (p2#4); transcript scope and the ramp (review, p2#7)"
+    from: p2#4
+  - at: "2026-12-21T18:44:39Z"
+    field: text
+    was: |-
+      Boxes that scroll in the transcript (owner 7B): inside [data-chat-flow-key], the step-group card body, the notice text ([data-turn-trigger] content), terminal output ([data-terminal-output]), command output ([data-variant=others][data-state] pre) and context text ([data-context-injection-body]) fade their top (0 to 24px over the first 10% of the scroll range) and their bottom (32px, to 0 over the last 10%), driven by animation-timeline scroll(self) with keyframes hookah-ui-scroll-fade; the mask adds a border-box ring to the padding-box fade so the box's border stays whole (the group body's outline is a 1px border); tool detail lists and the terminal banner keep no fade; no fade where scroll timelines are unsupported.
+    why: closed body drew a 2px line (p3#6)
+    from: p3#6
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Edited files (owner 2B; replaces spec 0015 row 12): no fill, outline, padding, tile, file list or 'Show N more' toggle; one line 'Edited {name}' or 'Edited N files', 14px/24px regular in --dsw-alias-label-secondary (primary on hover), +N/-N counts 12px code font, a 12px chevron after them; a click opens the turn's review as dsh's header does, and hovering a single file's line previews its diff.
+  paths:
+  - src/client/styles.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Opened turn lines (owner 4A), at 768px and wider: what an open turn line shows (its notice text; top-level seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T18:44:34Z"
+    field: text
+    was: |-
+      Opened turn lines (owner 4A): what an opened notice line or 'Completed in' line reveals (the notice text, the turn's work seats) sits 16px in behind a line: margin-left 5px, padding-left 15px, border-left 1px solid the card hairline (--dsw-alias-label-primary at 12%); the reply that follows stays at the line's level.
+    why: |-
+      the line must bridge the 12px gaps; 21px is the row's own 5+1+15 (review)
+    from: p3#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Between agent turns (owner 5B), at 768px and wider on hover devices: a hover-reveal tail followed by a seat that is neither user nor steering takes no room (a tail holding an Edited line keeps that line's room); its actions float at the right end of the turn's last line, bottom-aligned with the reply or with the Edited line, on the conversation background (--dsw-alias-bg-base) with a hairline, radius 10px and a soft shadow; they show while the seat before the tail, the tail or the bar is hovered or focused, and let clicks through while hidden; the next turn sits 12px below. Elsewhere dsh's footer row stays.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T18:44:34Z"
+    field: text
+    was: |-
+      Between agent turns (owner 5B): a turn tail whose actions dsh reveals only on hover, followed by a seat that is neither user nor steering, takes no room; its actions row floats absolutely at the right end of the turn's last line on the conversation background, card hairline, radius 10px, soft shadow; it shows while the turn's last seat or the bar is hovered and lets clicks through while hidden; the next turn's first line sits 12px below the reply.
+    why: vertical alignment (p3#4)
+    from: p3#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Paragraph rhythm (owner 2026-12-21; replaces spec 0015 row 13's values): notice lines, 'Completed in' lines, group headers and the Edited line sit 12px from the seat before and after them; a group header keeps 8px to its own card; the first seat of a turn that follows the owner's message, or a user message after a turn tail, keeps 24px.
+  paths:
+  - src/client/styles.css
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Under the owner's messages (owner 2026-12-21; replaces spec 0015 row 10's 'user messages keep dsh's clock'), in English: the buttons first, then the elapsed time ('now', 'N min ago', 'N h ago', 'Dec 19') 12px tertiary in a <time> 8px after the last button, the full date and time (Intl dateStyle full, timeStyle short) in a tooltip below it; the row takes data-clock 'end', so spec 0015 row 11's sizes apply (24px buttons, 14px icons). Other languages keep dsh's clock first.
+  from: p2#2
+- id: 10
+  grade: ASSUMED
+  text: |-
+    An answered question card ([data-question-reply], every question-reply: questions and plan reviews) shows no actions row: no time, no copy button; it sits in the agent's flow with the paragraph rhythm, 12px from the seat before and after it (row 8).
+  from: p2#6
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Only top-level seats (not inside a [data-step-process] group card) take row 6's indent and line; rows inside a group card keep the card's layout.
+  from: p3#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    A seat carrying the 'New' divider (data-hui-new) keeps spec 0010's spacing; rows 7 and 8's gaps do not apply to it.
+  from: p3#8
+declined:
+- from: p3#7
+  at: "2026-12-21T18:44:47Z"
+  why: |-
+    already in row 7: its amendment answering p3#4 carries this text (hover devices at 768px and wider; a tail with an Edited line keeps its room)

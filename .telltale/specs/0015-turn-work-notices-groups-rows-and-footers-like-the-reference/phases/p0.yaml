@@ -1,0 +1,11 @@
+# telltale: the log of spec 0015 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 15
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-21T17:33:48Z"
+  note: |-
+    Correction to the p4#7 decline's reason: p4#7 (the 8px rule's limits, the 'New' divider seat) is folded into row 13's amendment (answering p4#4), not row 11's; p4#6 is the one folded into row 11.

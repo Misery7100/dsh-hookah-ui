@@ -1,0 +1,176 @@
+# telltale: the graded decision rows of spec 0017. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 17
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Footers of earlier turns (owner 1D), at 768px and wider on hover devices, where spec 0016 row 7 floats the footer: hovering the reply (the seat before the tail), the tail, or focus within it shows a ··· (24px button, 14px three-dot icon, label-secondary) in the margin 12px outside the text column, bottom-aligned with the reply's last line; the bar itself no longer shows on hover of the reply.
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The unfolded bar (owner 1D): pointing at the ··· (hovering the tail, which the ··· belongs to) shows the tail's [data-clock] bar to the ···'s left, over the end of the reply's last line, in the latest footer's order and sizes: buttons, usage, elapsed time; conversation background (--dsw-alias-bg-base), 1px hairline (label-primary at 12%), radius 10px, soft shadow; the ··· stays at the bar's right end under the pointer; leaving the tail folds it.
+  paths:
+  - src/client/styles.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Narrow margin fallback: where the margin beside the text column is under 40px the ··· sits at the right end of the reply's last line inside the column; computed as right: max(-36px, min(0px, (39.5px - (100cqw - 100%) / 2) * 100000)), the chat frame being the inline-size container.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T21:11:15Z"
+    field: text
+    was: |-
+      Narrow margin fallback: where the margin beside the text column (half of the chat frame's 100cqw minus the seat's width) is under 40px, the ··· sits at the right end of the reply's last line inside the column (right: 0) instead of in the margin; computed in CSS as right: max(-36px, min(0px, (40px - (100cqw - 100%) / 2) * 1000)).
+    why: "40px and x1000 sent a margin of exactly 40px inside the column"
+    from: p2#5
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened 'Completed in' or notice line shows starts 8px under it, like a group's card under its header, and the rail starts there; text keeps dsh's 16px between paragraphs, also between two replies and around an answered question card; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T21:23:02Z"
+    field: text
+    was: |-
+      Room around trace lines (owner 2A; replaces spec 0016 row 8's 12px for trace lines): turn lines ('Completed in'), notice lines, top-level group headers and the Edited line sit 16px from the seat before and after them; paragraphs stay 12px apart; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+    why: |-
+      An answered question card can now be followed by a group header; spec 0016's card rule won on source order
+    from: p3#5
+  - at: "2026-12-21T21:28:34Z"
+    field: text
+    was: |-
+      Room around trace lines (owner 2A; replaces spec 0016 row 8's 12px for trace lines): turn lines ('Completed in'), notice lines, top-level group headers and the Edited line sit 16px from the seat before and after them, also through folded seats and next to an answered question card; paragraphs (and a question card next to a paragraph) stay 12px apart; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+    why: |-
+      Owner 2026-12-21 (p0#2): dsh's paragraphs are 16px apart, so 16px trace gaps read like paragraph gaps; the owner picked 16px text and 24px trace lines. p0#1: trace lines are one 24px box
+    from: p0#1
+  - at: "2026-12-21T21:39:31Z"
+    field: text
+    was: |-
+      Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened trace line shows starts 24px under it; text keeps dsh's 16px between paragraphs, also between two replies and around an answered question card; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+    why: |-
+      Owner 2026-12-21: an opened line's content sits like a group's card under its header ('Called tools variant is better')
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Colour in traces (owner 3A): edit counts are --dsw-alias-state-success-primary and --dsw-alias-state-error-primary in every card row, opened or closed, and on the Edited line; paths in rows ([class*=_fileLink], [class*=_fileTargetLink]) have no underline until hovered, then a solid 1px underline at 3px offset.
+  paths:
+  - src/client/styles.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Lines in the trace table (owner T1 B, then owner 2026-12-21: none): no line between steps, opened or closed; every step keeps a transparent 1px top border so rows keep their height; closed steps keep padding 6px 16px.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T21:39:31Z"
+    field: text
+    was: |-
+      Lines in the trace table (owner T1 B; replaces spec 0015 row 5's divider above every step): no line between two closed steps; a 1px --dsw-alias-border-l1 line above an opened step (a member seat whose [data-disclosure-row] has aria-expanded=true) and above the step after it; closed steps keep padding 6px 16px.
+    why: "Owner 2026-12-21: no lines above and below an expanded row"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Where an opened step's content starts (owner T2 A): what a step opens (the element after the step's own [data-disclosure-header], not headers nested inside opened content) starts at the detail column: margin-left max(72px, var(--hui-kind-width, 72px)), 6px bottom margin plus the step's 6px padding under it.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T21:11:15Z"
+    field: text
+    was: |-
+      Where an opened step's content starts (owner T2 A): the element after a step's [data-disclosure-header] (tool [class*=_bodyWrap], Think's reasoning body, the context body) starts at the detail column, padding-left var(--hui-kind-width, 72px), with 12px under it before the next step.
+    why: |-
+      The context body is itself the filled block; padding would put its fill under the kind column. Nested disclosure rows inside opened content are not moved again
+    from: p2#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Blocks inside a step (owner T3 A): every block spec 0015 outlines (the terminal, [class*=_ioCard], _codeBody, _diffBody, _readBody, _imageBody, _searchBody, _webBody), the inspect root and the context body keep their fill and radius; their 1px border stays for geometry but is transparent.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T21:11:15Z"
+    field: text
+    was: |-
+      Blocks inside a step (owner T3 A): [data-terminal], [data-search], [data-diff], [data-inspect] and [data-context-injection-body] inside a step card keep their fill and radius and lose their 1px outline.
+    why: |-
+      Spec 0015 outlines more block kinds than the five named; a transparent border keeps each block's geometry
+    from: p2#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Long output (owner T4 A): unchanged; blocks keep dsh's own height caps and scroll inside with spec 0016 row 4's fades; no 'Show all'.
+  paths:
+  - src/client/styles.css
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Work where it happened (owner 4A): with Replies After Collapse on All replies, a folded turn's line ('Completed in' or a notice line) folds only the process seats anchored before the turn's first kept reply; process seats after it are not folded by the line, so a step group there shows as its own closed group line in place, between the replies; with Final answer only nothing changes; at every width.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx"
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Inside a step card, dsh's Inspect pill (the button that is a direct child of a tool's [class*=_bodyWrap]) takes no room: it floats over the bottom-right corner of the block above it, 8px in from the block's right and bottom edges (right 8px, bottom 10px of the body wrap), and still shows on hover of the step or on focus.
+  paths:
+  - src/client/styles.css
+  from: p2#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The ··· is the tail's decorative ::after (no focus, no accessible name); it is hidden (visibility hidden, opacity 0) until the reply, the tail or keyboard focus within it is hovered or reached, fading in over 150ms and out after 250ms so the pointer can cross to it; with an Edited line in the tail it sits beside that line, and the bar unfolds on the ··· or on keyboard focus, not while the Edited line is hovered.
+  paths:
+  - src/client/styles.css
+  from: p2#6
+- id: 13
+  grade: ASSUMED
+  text: |-
+    With every reply kept and a first kept reply in the turn, the turn line's content is only what it folds: the answer's reasoning counts only when the turn has no earlier kept reply; a line with nothing before its first reply shows no chevron.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx"
+  from: p3#2
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The chat copy's ChatTurnProcessPresentation carries firstReplyAnchorSeq (number | null): the anchor of the turn's first Assistant step with reply content before the answer, derived by its process projector; row 10's fold reads it in ChatNodeSeat.tsx and ChatGroupSeat.tsx through foldedByTurnLine.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/contract/snapshot.ts"
+  - |-
+    .forks/dsh-client-ui-chat/src/client/conversation-nodes/turn-process-presentation.ts
+  from: p3#3
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The turn line folds the first kept reply's own reasoning; the answer's reasoning after a middle reply shows in place like other work after it; a group outside the fold keeps the open state the reader gave it.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
+  from: p3#4
+- id: 16
+  grade: ASSUMED
+  text: |-
+    An opened Think row keeps its one-line summary and its chevron in place (DisclosureRow keepContentWhenOpen); the text below starts after that first line when the line showed whole, and repeats it in full when the line was cut short (measured when the row opens).
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx"
+  from: p0#4
+- id: 17
+  grade: ASSUMED
+  text: |-
+    While a closed turn's line is open, an answered question card inside what the line folds (anchored from the process start to before the first kept reply, or the answer with Final answer only) is drawn nested like the work around it (data-hui-nested: 21px in, behind the rail).
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx"
+  from: p0#5
+- id: 18
+  grade: ASSUMED
+  text: |-
+    In English, every multi-word step kind is one noun naming its object: Context, Recall, Subagent (create, fork), Subagents (list), Tool (generic), Question, Todos, Goal, Automation (Automations for the list), Providers, Runtime, Plugins, Workflow, Ralph, Event (Events for search), Session (Sessions for search), Models, Message, Interrupt, Job (Jobs for the list), Terminal (Terminals for the list), Symbols, Definition, References, Implementation, Symbol, Teammate, Task (Tasks for the list), Waiting…, Code, Cordis, Image, Document, Workbook; other languages keep dsh's titles.
+  paths:
+  - ".forks/dsh-client-ui-conversation/src/client/locales.ts"
+  - ".forks/dsh-client-ui-chat/src/client/locale.ts"
+  from: p0#6

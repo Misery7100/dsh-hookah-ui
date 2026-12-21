@@ -1,0 +1,80 @@
+# telltale: the log of phase 3 of spec 0017: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 17
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-21T21:11:49Z"
+  plan: |-
+    P3 (row 10), dsh-client-ui-chat copy plus a test. (1) contract/snapshot.ts ChatTurnProcessPresentation gains firstReplyAnchorSeq: number | null, the anchor of the first assistant-step in the process window (anchor >= processStartSeq, below answerAnchorSeq, not at or outside the turn) whose blocks have reply content (hasAssistantReplyContent). (2) conversation-nodes/turn-process-presentation.ts derives it, compares it in samePresentation, exports a pure foldedByTurnLine(anchorSeq, reasoningPart, firstReplyAnchorSeq): true when there is no first reply, the seat is anchored before it, or it is that reply's own reasoning part (same anchor); hasNonReplyProcess counts only seats the line folds, so a line with nothing before its first reply has no content to open. (3) chat/ChatNodeSeat.tsx: processMember also needs !keepReplies || foldedByTurnLine(...). (4) chat/ChatGroupSeat.tsx: outerHidden and nested also need !keepReplies || the group's first member folded by the line (its anchor <= firstReplyAnchorSeq), read with useChatNode(firstKey, node => node?.anchorSeq). With Final answer only nothing changes (keepReplies false). Seats and groups after the first reply are then not members: not hidden, not nested, so groups show their own closed header in place. (5) test/turn-work.test.mjs: foldedByTurnLine cases. (6) npm run build regenerates patches/dsh-client-ui-chat.patch. Live: Greeting turns with a middle reply, folded and opened; spacing table. Unsettled, small: a live (running) turn uses the same membership (it is always open while running, so only data-hui-nested differs).
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T21:21:34Z"
+  attempt: 1
+  claim: |-
+    The turn line counted the answer's own reasoning (spec.inlineReasoning) as content to open; with a middle reply that reasoning is after the first reply and shows in place, so a line with nothing before its first reply kept a chevron that opened nothing
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx:112-114"
+  action: departed
+  proposal: |-
+    ASSUMED: With every reply kept and a first kept reply in the turn, the turn line's content is only what it folds: the answer's reasoning counts only when the turn has no earlier kept reply; a line with nothing before its first reply shows no chevron.
+  options:
+  - "keep upstream's count: an empty chevron on such lines"
+  lean: count only what the line folds
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T21:21:49Z"
+  attempt: 1
+  claim: |-
+    Row 10 needs each turn's first kept reply, which only the chat copy's process projector sees; the build adds firstReplyAnchorSeq to the copy's exported ChatTurnProcessPresentation (derived and compared in conversation-nodes/turn-process-presentation.ts), against the scope's 'no contract changes'; the type is the copy's own, read only by its seats, and dsh's other packages do not construct it
+  evidence: ".forks/dsh-client-ui-chat/src/client/contract/snapshot.ts:99-104"
+  action: departed
+  proposal: |-
+    ASSUMED: The chat copy's ChatTurnProcessPresentation carries firstReplyAnchorSeq (number | null): the anchor of the turn's first Assistant step with reply content before the answer, derived by its process projector; row 10's fold reads it in ChatNodeSeat.tsx and ChatGroupSeat.tsx through foldedByTurnLine.
+  options:
+  - "scan the turn's nodes in each seat: one more pass per seat per render"
+  lean: a field on the presentation
+- n: 4
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T21:21:50Z"
+  attempt: 1
+  claim: |-
+    Row 10 is silent on three edges: the first reply's own reasoning (same anchor as the reply) folds under the line; the answer's reasoning, after a middle reply, shows in place as its own group line before the answer; a group after the first reply that the reader opened while the turn ran stays open when the turn closes (only groups the line folds are closed on fold)
+  evidence: |-
+    .forks/dsh-client-ui-chat/src/client/conversation-nodes/turn-process-presentation.ts:17-20
+  action: departed
+  proposal: |-
+    ASSUMED: The turn line folds the first kept reply's own reasoning; the answer's reasoning after a middle reply shows in place like other work after it; a group outside the fold keeps the open state the reader gave it.
+  options:
+  - |-
+    close every group of the turn when it closes: undoes what the reader opened
+  lean: "keep the reader's open state"
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T21:21:50Z"
+  attempt: 1
+  claim: |-
+    Once work after a middle reply shows in place, an answered question card can be followed by a group header; spec 0016's question-card rule (12px to its neighbours, later in the file at equal specificity) beat row 4's 16px around group headers; its neighbour selectors now skip [data-step-process]
+  evidence: src/client/styles.css:1156-1158
+  action: departed
+  proposal: |-
+    ASSUMED: An answered question card keeps 12px to the paragraphs around it; a group header next to it keeps row 4's 16px.
+  options:
+  - "leave 12px: a group line closer to a card than to a paragraph"
+  lean: "16px for the group"
+- n: 6
+  at: "2026-12-21T21:21:50Z"
+  note: |-
+    Live checks, Greeting only, 1280x1000 dark (gen/steps-s17r, -n2): turn 79 folded reads line, then the tea reply, 'Asked questions' group, answers card, 'Analysis completed' group, final reply, each group a closed header in place; the line opened nests only the group before the first reply (data-hui-nested on it alone), closed again hides it; gaps: line to first shown 16, reply to group 16, group to reply 16, card to group 16, card to reply 12, user 24. Light theme for the same seats was checked in P2 (no colour changes in P3).
+- n: 7
+  at: "2026-12-21T21:21:50Z"
+  review: |-
+    8 findings: 1 fixed (the line counted the answer's reasoning, leaving an empty chevron), 6 logged (p3#3-5 and the live-check note), 1 already logged in effect: the contract field (p3#3)

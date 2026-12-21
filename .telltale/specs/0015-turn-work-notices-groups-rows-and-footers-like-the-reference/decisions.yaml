@@ -1,0 +1,205 @@
+# telltale: the graded decision rows of spec 0015. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 15
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Three text levels on wide screens (owner 2026-12-21, after the reference): replies 14px/24px in --dsw-alias-label-primary are the only bright text; turn chrome (notice line, turn line, group headers, Edited files card, footer) 14px/24px in --dsw-alias-label-secondary; everything inside an opened card 13px/20px in --dsw-alias-label-secondary, the row's kind in --dsw-alias-label-tertiary, paths, commands, patterns and output in the code font at 12px/18px. Only syntax colours and +/- counts keep colour.
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    An opened step group's body is one outlined card: no fill, a 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent), radius 14px, 8px below the header (dsh's expanded-title padding); each member row after the first has a 1px top divider in --dsw-alias-border-l1 and no margin between members. dsh's height cap min(400px, 50vh) and scrolling stay inside the card with a thin scrollbar; its edge fades go. Only grouped bodies: the Work details mode that renders rows flat keeps dsh's look.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T06:57:30Z"
+    field: text
+    was: |-
+      An opened step group's body is one outlined card: no fill, a 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent), radius 14px, 8px below the header; each member row after the first has a 1px top divider in --dsw-alias-border-l1. dsh's height cap min(400px, 50vh), its scrolling and its fades stay, inside the card.
+    why: |-
+      fades are a mask on the body and would fade the card's outline (p2#2); review: flat mode untouched per §4
+    from: p2#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A step group's header shows its words, then the chevron (right when closed, down when open), 14px/24px secondary; a finished group, closed or open, shows no category icon; a running group keeps spec 0013's working animation before the words (questions: the amber dot, spec 0005 row 6).
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T06:57:31Z"
+    field: text
+    was: |-
+      A step group's header shows its words, then the chevron (right when closed, down when open), 14px/24px secondary; a closed group shows no category icon; a running group keeps spec 0013's working animation before the words (questions: the amber dot, spec 0005 row 6).
+    why: |-
+      canvas draws opened headers without an icon; dsh hides it there already (p2#9)
+    from: p2#9
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Closed step-group titles carry counts (owner 1A, 2026-12-21), in English only (other languages keep dsh's title): a finished group, open or folded, lists up to three ranked categories, then ', and N more' where N is the number of further categories; two parts join as 'A and B', three or more with commas and ', and' before the last. Phrases: commands 'ran N commands', read 'read N files', readImage 'read N images', search 'searched N patterns', write 'wrote N files', edit 'edited N files', webFetch 'visited N pages', subagents 'started N subagents', tools 'called N tools' (a count of 1 reads 'a command', 'a file', 'an image', 'a pattern', 'a page', 'a subagent', 'a tool'); code 'ran code', webSearch 'searched the web', plan 'updated the plan', questions 'asked questions', context 'injected context'; first letter upper case; no counted work reads 'Analysis completed'. Running titles stay dsh's.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-21T17:19:37Z"
+    field: text
+    was: |-
+      Closed step-group titles carry counts (owner 1A, 2026-12-21): up to three ranked categories, then ', and N more' where N is the number of further categories; English phrases per category: commands 'ran N command(s)', read 'read N file(s)', readImage 'read N image(s)', search 'searched N pattern(s)', write 'wrote N file(s)', edit 'edited N file(s)', code 'ran code', webSearch 'searched the web', webFetch 'visited N page(s)', subagents 'started N subagent(s)', plan 'updated the plan', questions 'asked questions', tools 'called N tool(s)', context 'injected context'; a count of 1 reads 'a file', 'a command', 'a tool', 'a subagent', 'a page', 'a pattern', 'an image'; the first letter is upper case. Running titles stay dsh's.
+    why: "join rules and 'closed' = finished (p3#8)"
+    from: p3#8
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Rows inside an opened group (owner 2A, 2026-12-21): min-height 36px, padding 0 16px, a kind column min-width 72px with 12px after it (Bash, Glob, Write, Think...) in --dsw-alias-label-tertiary, a longer kind (Context injection, Create subagent) pushing its detail along; then the detail in secondary; then the chevron right after the words (down when open); no row icons and no ' · ' separators. Rows that toggle from a leading icon button (ask_user_question) keep that button and get no chevron. Long details ellipsize on one line; a running row's shimmer copy gets the same layout.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T06:57:30Z"
+    field: text
+    was: |-
+      Rows inside an opened group (owner 2A, 2026-12-21): min-height 36px, padding 0 16px, a 72px kind column (Bash, Glob, Write, Think, Context injection...) in --dsw-alias-label-tertiary, then the detail in secondary, then the chevron right after the words (down when open); no row icons; the ' · ' separator goes. Long details ellipsize on one line.
+    why: |-
+      kinds wider than 72px (p2#3); icon-button rows can only open from the icon (p2#7)
+    from: p2#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Path and pattern details inside rows (read, read_image, write, edit, apply_patch, grep, glob) use the code font at 12px in secondary, not the text colour; a Bash row's description and other rows' details stay in the body font at 13px secondary; +N/-N counts stay in dsh's green and red at 12px.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T06:57:31Z"
+    field: text
+    was: |-
+      File, command and pattern summaries inside rows use the code font at 12px in secondary, not the text colour; +N/-N counts stay in dsh's green and red at 12px.
+    why: "a Bash row's detail is a prose description, not the command (p2#8)"
+    from: p2#8
+- id: 7
+  grade: ASSUMED
+  text: |-
+    An opened row's body sits inside the card, indented 16px both sides with 8px below: code blocks and IN/OUT blocks at 12px/18px in the code font, radius 10px, 1px border --dsw-alias-border-l1; output text secondary.
+  paths:
+  - src/client/styles.css
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed in' line's words (its duration, 'Stopped', 'Failed', or 'Completed' without times), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed in' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message keeps 'Completed in 16s'.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-21T17:19:37Z"
+    field: text
+    was: |-
+      A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', the turn's duration, the chevron; no icon (owner 2026-12-21) and no clock (owner 4A); 14px/24px secondary. The chevron opens the notice text and the turn's work together; a running turn shows the title alone. A turn opened by the user's message keeps 'Completed in 16s' alone.
+    why: "seat ownership and marker (p3#3); end words and text sync (p3#6)"
+    from: p3#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    An opened notice's text sits in a card in the group card's outline and radius, padding 8px 16px, 13px/20px secondary; dsh's 'This notification triggered this response.' line is hidden.
+  paths:
+  - src/client/styles.css
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The turn footer's time (dsh's clock 'end'; user messages keep dsh's clock) reads in English as relative words: 'now' under a minute, 'N min ago', 'N h ago', then month-short and day ('Dec 19', with the year when not this year); it re-renders when its words would change (each minute under an hour, each hour under a day). Hovering shows the locale's full date and time (Intl.DateTimeFormat dateStyle 'full', timeStyle 'short'), in every language (owner 2026-12-21).
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-21T17:19:37Z"
+    field: text
+    was: |-
+      The turn footer shows the time as relative words updated every minute ('now' under a minute, then 'N min ago', 'N h ago', then the locale's short date), and on hover the locale's full date and time (Intl.DateTimeFormat with dateStyle 'full' and timeStyle 'short') (owner 2026-12-21).
+    why: "footer only (p3#4); date form and cadence (p3#7)"
+    from: p3#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Message action rows (user messages and the turn footer, other plugins' slot buttons included): buttons calc(24px + --dsh-content-font-delta) with 5px padding and calc(14px + delta) icons, 2px apart, icons --dsw-alias-label-tertiary (primary on hover); the row keeps dsh's 28px slot; the turn footer's row starts 5px left so its first icon lines up with the text; the time 12px tertiary 8px after the last button; the usage pill keeps its size (owner 2026-12-21).
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T17:33:42Z"
+    field: text
+    was: |-
+      Turn footer action buttons: 14px icons in 24px buttons, 2px apart, icons in --dsw-alias-label-tertiary; the time 12px tertiary after an 8px gap (owner 2026-12-21).
+    why: "user rows too (p4#3); slot height, scaling, hover (p4#7)"
+    from: p4#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The Edited files card (owner 5A, 2026-12-21): the step-group card's outline (inset hairline, radius 14px), header padding 12px 16px, title 14px/20px regular in --dsw-alias-label-secondary (primary on hover; 'Edited {name}' is one text node, so the name takes the same colour), +N/-N counts (header and per file) 12px code font; file rows padding 8px 16px with paths 12px code font secondary.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T17:33:42Z"
+    field: text
+    was: |-
+      The Edited files card (owner 5A, 2026-12-21): regular weight, 14px/20px; 'Edited' in secondary and the file name in --dsw-alias-label-primary; +N/-N counts 12px code font; the group card's outline and radius 14px; padding 12px 16px.
+    why: "one text node (p4#2); per-file counts (review)"
+    from: p4#2
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Spacing between turn parts: 8px from a 'Completed in' line or a notice line to the next shown seat (an explicit margin when that seat follows directly; under a folded line whose process seats stay hidden, the line's seat takes margin-bottom -4px against the reply's 12px); a running Turn's empty line seat keeps dsh's gap; 8px from a group header to its card; 12px from a card to the next reply; 24px before the first seat after a turn tail, except the seat carrying the 'New' divider (spec 0010 row 11); the footer keeps its slot.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-21T17:33:42Z"
+    field: text
+    was: |-
+      Spacing between turn parts: 8px from a notice line or turn line to what follows, 8px from a group header to its card, 12px from a card to the next reply, 24px between turns; the footer keeps its slot.
+    why: "hidden seats (p4#4); running seat and New divider (p4#8)"
+    from: p4#4
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Rows 4, 8 and 10 are built in a package copy of dsh-client-ui-chat (.forks/dsh-client-ui-chat, patches/dsh-client-ui-chat.patch), made like the four existing copies and listed in THIRD_PARTY_NOTICES.md; the copy build treats @tanstack/react-virtual as a shared module and inlines the chat copy's PNG mask as a data URL; everything else stays CSS in src/client/styles.css.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-21T17:19:38Z"
+    field: text
+    was: |-
+      Rows 4, 8 and 10 are built in a package copy of dsh-client-ui-chat (.forks/dsh-client-ui-chat, patches/dsh-client-ui-chat.patch), made like the four existing copies; everything else stays CSS in src/client/styles.css.
+    why: chat bundle needs react-virtual and a PNG (p3#9)
+    from: p3#9
+- id: 15
+  grade: ASSUMED
+  text: |-
+    Durations ('Completed in 16s', the notice line's '47s') use the body font with tabular numerals, not the code font.
+  paths:
+  - src/client/styles.css
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Hovering a row inside a step group's card turns its detail to --dsw-alias-label-primary; the kind stays --dsw-alias-label-tertiary.
+  paths:
+  - src/client/styles.css
+  from: p2#10
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Counted titles and relative footer words apply only while the chat dictionary is English (t('message.stepProcess.done.read') equals en's 'Read files'); other languages keep dsh's processTitle and formatMessageClock, and still get the full-date tooltip.
+  from: p3#2
+declined:
+- from: p2#7
+  at: "2026-12-21T06:57:31Z"
+  why: "folded into row 5's amendment (from p2#3)"
+- from: p3#6
+  at: "2026-12-21T17:19:37Z"
+  why: "folded into row 8's amendment (from p3#3)"
+- from: p3#7
+  at: "2026-12-21T17:19:37Z"
+  why: "folded into row 10's amendment (from p3#4)"
+- from: p4#7
+  at: "2026-12-21T17:33:42Z"
+  why: "folded into row 11's amendment (from p4#3)"
+- from: p4#6
+  at: "2026-12-21T17:33:48Z"
+  why: |-
+    folded into row 11's amendment (answering p4#3): slot height, scaling, hover

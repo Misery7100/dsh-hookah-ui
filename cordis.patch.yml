@@ -39,3 +39,11 @@
     - id: ui-workspace-copy
       name: ./forks/dsh-client-ui-workspace/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-workspace') } catch { return false } })()"
+# Turn work (spec 0015 row 14): notice lines with the turn's duration,
+# counted step-group titles, relative footer times.
+- id: ui-chat
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-chat') } catch { return false } })()"
+- insert:
+    - id: ui-chat-copy
+      name: ./forks/dsh-client-ui-chat/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-chat') } catch { return false } })()"

@@ -8,7 +8,7 @@ import vm from 'node:vm'
 
 const patch = readFileSync('cordis.patch.yml', 'utf8')
 const SHARED = new Set(['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
-  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client'])
+  '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-ui-primitives/client', '@tanstack/react-virtual'])
 
 for (const pkg of readdirSync('forks')) {
   test(`${pkg} copy is swapped in under the stock name`, () => {

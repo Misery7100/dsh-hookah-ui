@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0016: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 16
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-21T18:11:37Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0016 · P1 Turn work, second pass': '0016 P1 approved: 2B, 4A, 5B, 6A, 7B'. 7B (fade) over my pick 7A (shadow). Items 1 and 3 and the paragraph rhythm were shown as decided by the owner's notes. Rows 1-8 written from the approved page.
