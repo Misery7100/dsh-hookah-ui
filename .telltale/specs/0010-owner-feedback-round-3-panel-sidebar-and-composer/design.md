@@ -1,6 +1,6 @@
 # Spec 0010 — Owner feedback round 3: panel, sidebar and composer
 
-- **Status:** ✅ Built 2026-12-21 — P1 fixes, P2 canvas (owner picked gap B, divider B, placement B), P3 gap and unread divider; placement waits on the owner's live check
+- **Status:** ✅ Built 2026-12-21 — P1 fixes, P2 canvas (owner picked gap B, divider B, placement B), P3 gap and unread divider; owner checked the placement live 2026-12-21
 - **Scope:** The owner's third live review (2026-12-20, eight items with
   screenshots of dsh and of the reference). P1 fixes six items whose target the
   owner named, with no canvas: the docked session panel's end inset, the

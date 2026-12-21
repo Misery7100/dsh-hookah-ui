@@ -1,0 +1,52 @@
+# telltale: the log of spec 0010 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 10
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-20T22:39:41Z"
+  note: |-
+    Owner 2026-12-21: placed the 'New' divider in a real unread session on :3181 and reported 'Tested, all good' (row 12's live check, owed since p3#2).
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-20T22:39:51Z"
+  attempt: 1
+  claim: |-
+    With a question card or plan review in the takeover, row 10's 48px lands above the card (48px + the takeover's 4px under the last row) and the card keeps only the takeover's 16px above the composer: the owner reported the card's spacing as wrong (2026-12-21 screenshot)
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:936
+  action: departed
+  proposal: |-
+    ASSUMED: While the takeover holds a card on wide screens, the chat's end padding is dsh's 16px and the takeover's bottom padding is 48px, so the 48px sits between the card and the composer and the card sits 20px under the last row.
+  options:
+  - |-
+    move the 48px below the card: the gap above the composer stays 48px in both states
+  - |-
+    keep 48px above and 16px below: the card floats away from its 'Waiting for your action' row
+  lean: |-
+    move the 48px below the card: the gap above the composer stays 48px in both states
+- n: 3
+  at: "2026-12-20T22:40:55Z"
+  note: |-
+    Live check, :3181 at 1600x1000, a pending question in 'Greeting': transcript column ends at y 514, card 534-864 (20px under the last row), composer card at 912 (48px under the card); with no card the chat's end padding is 48px as before.
+- n: 4
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-20T23:01:56Z"
+  attempt: 1
+  claim: |-
+    The divider's rules sit inside styles.css's wide-screen block (@media (min-width: 768px), lines 503-862), so below 768px no divider is drawn; row 11 says 'at every width'
+  evidence: src/client/styles.css:812
+  action: departed
+  proposal: |-
+    ASSUMED: The unread divider is drawn on screens 768px and wider only, inside the stylesheet's wide-screen block with every other shape it changes; narrower screens show dsh's transcript unmarked.
+  options:
+  - "wide only, as built: one rule for every shape"
+  - |-
+    move the divider out of the block: narrow screens get it, the stylesheet's split breaks
+  lean: "wide only, as built: one rule for every shape"

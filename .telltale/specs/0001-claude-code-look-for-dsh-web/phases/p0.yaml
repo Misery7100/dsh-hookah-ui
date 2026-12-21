@@ -637,3 +637,13 @@ entries:
     Spec 0010 P3 added the 48px chat end gap and the 'New' divider to styles.css: every selector is under html[data-hookah-ui], no keyframes were added, and the only token used is --hui-blue
   evidence: src/client/styles.css:740-779
   action: decided
+- n: 52
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T22:40:56Z"
+  attempt: 1
+  claim: |-
+    Spec 0010 p0#2 added one styles.css rule (the chat end padding back to 16px while the takeover holds a card): scoped under html[data-hookah-ui], no keyframes, no tokens
+  evidence: src/client/styles.css:746-750
+  action: decided

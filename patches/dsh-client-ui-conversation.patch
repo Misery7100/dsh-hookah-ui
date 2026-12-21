@@ -724,7 +724,7 @@ index 9ba7c15..6d41627 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..1862f18 100644
+index 59b93ac..20f245d 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,112 @@
@@ -840,7 +840,7 @@ index 59b93ac..1862f18 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +897,89 @@
+@@ -791,3 +897,90 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -880,7 +880,8 @@ index 59b93ac..1862f18 100644
 +  align-self: center;
 +  box-sizing: border-box;
 +  width: min(var(--dsh-chat-content-width), 100%);
-+  padding: 4px 0 16px;
++  /* Spec 0010 p0#2: the 48px above the composer (row 10) sits under the card. */
++  padding: 4px 0 48px;
 +}
 +
 +/* The chain always renders its slot wrapper (display: contents); only an

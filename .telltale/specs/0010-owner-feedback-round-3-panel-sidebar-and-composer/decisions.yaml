@@ -96,7 +96,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the chat's own scroll element (the one whose grandchild is [data-slot="conversation.chat.flow"]) has 48px bottom padding (dsh: 16px), so scrolled to the end the last message's actions row sits 48px above the composer card.
+    On screens 768 px and wider the chat's own scroll element (the one whose grandchild is [data-slot="conversation.chat.flow"]) has 48px bottom padding (dsh: 16px), so scrolled to the end the last message's actions row sits 48px above the composer card. While the takeover ([data-hui-takeover]) holds a question card or plan review, that padding is dsh's 16px and the takeover's bottom padding is 48px instead, so the card sits 20px under the last row and 48px above the composer.
   history:
   - at: "2026-12-20T22:12:27Z"
     field: grade
@@ -114,10 +114,16 @@ decisions:
     was: |-
       The space between the transcript's last message and the composer card on wide screens (owner: more than now, a little less than the reference).
     why: "Owner 2026-12-21: 0010 P2 gap B (48px)"
+  - at: "2026-12-20T22:40:56Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the chat's own scroll element (the one whose grandchild is [data-slot="conversation.chat.flow"]) has 48px bottom padding (dsh: 16px), so scrolled to the end the last message's actions row sits 48px above the composer card.
+    why: "Owner 2026-12-21: the card's spacing looked wrong with 48px above it"
+    from: p0#2
 - id: 11
   grade: ASSUMED
   text: |-
-    The unread divider is drawn by the plugin's CSS on the row marked [data-hui-new], at every width: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
+    On screens 768px and wider (styles.css's wide-screen block), the unread divider is drawn by the plugin's CSS on the row marked [data-hui-new]: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
   history:
   - at: "2026-12-20T22:12:27Z"
     field: grade
@@ -146,6 +152,12 @@ decisions:
       The unread divider is drawn by the plugin's CSS on the transcript item marked [data-hui-new], at every width: 20px of space, then a row 18px tall holding a wave in --hui-blue at 70% opacity (a 12x6px quadratic wave as a mask, repeated across the column) with a gap in the middle for the word 'New' in --hui-blue, 13px/18px, weight 400; then 20px more before the item.
     why: Built and matched to board S10P2Options B
     from: p3#7
+  - at: "2026-12-20T23:01:56Z"
+    field: text
+    was: |-
+      The unread divider is drawn by the plugin's CSS on the row marked [data-hui-new], at every width: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
+    why: The divider sits in the wide-screen block
+    from: p0#4
 - id: 12
   grade: ASSUMED
   text: |-
@@ -175,6 +187,15 @@ decisions:
   text: |-
     The conversation copy reads ctx.uiSession.sessionStatus.reading.state, internal to dsh 0.3.0-rc.2, through a cast; when a dsh version lacks it, the unread divider does not show and nothing fails.
   from: p3#6
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Withdrawn: added by mistake on 2026-12-21 (a stray command while folding spec 0011's rows); it records no decision.
+  history:
+  - at: "2026-12-20T23:01:56Z"
+    field: text
+    was: placeholder
+    why: "Added by mistake; rows cannot be removed"
 declined:
 - from: p1#3
   at: "2026-12-20T22:05:12Z"
