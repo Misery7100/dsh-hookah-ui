@@ -1,4 +1,4 @@
-// Spec 0001 P10: the live-Markdown parser of the conversation copy's composer.
+// Spec 0001 P10 and spec 0012: the live-Markdown parser of the conversation copy's composer.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
@@ -7,7 +7,7 @@ const out = await build({
   entryPoints: ['.forks/dsh-client-ui-conversation/src/client/input/editor/markdown-parse.ts'],
   bundle: true, format: 'esm', write: false, platform: 'node',
 })
-const { lineKinds, leadLength, inlineRuns } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+const { lineKinds, leadLength, inlineRuns, fenceInfo, layoutLines, nextListMarker } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 
 test('line kinds, with an unclosed fence shading the rest', () => {
   assert.deepEqual(
@@ -27,4 +27,51 @@ test('inline runs keep the text and dim the markers', () => {
   ])
   assert.deepEqual(inlineRuns('**a *b* c**').map(r => r.flags), ['m', 'b', 'bm', 'bi', 'bm', 'b', 'm'])
   assert.deepEqual(inlineRuns('snake_case_name'), [{ text: 'snake_case_name', flags: '' }])
+})
+
+test('spec 0012: a heading needs only its space, and a last opening fence is plain text', () => {
+  assert.deepEqual(lineKinds(['## ', '#tag', '>quote', '- ']), ['h2', 'p', 'quote', 'li'])
+  assert.equal(leadLength('h2', '## '), 3)
+  assert.equal(leadLength('quote', '>quote'), 1)
+  assert.deepEqual(lineKinds(['Run this:', '```js']), ['p', 'p'])
+  assert.deepEqual(lineKinds(['```js', '']), ['fence', 'code'])
+  assert.deepEqual(lineKinds(['```js', 'x', '```']), ['fence', 'code', 'fence'])
+})
+
+test('spec 0012: fence parts and the draft layout', () => {
+  assert.deepEqual(fenceInfo('```js extra'), { fence: '```', lang: 'js' })
+  assert.deepEqual(fenceInfo('  ~~~~'), { fence: '  ~~~~', lang: '' })
+  assert.equal(fenceInfo('text'), null)
+  assert.deepEqual(layoutLines(['- a', '2. b', '```Python', 'x = 1', '```', '```', 'y']), [
+    { kind: 'li', lead: 2, bullet: true },
+    { kind: 'li', lead: 3, bullet: false },
+    { kind: 'fence', lead: 3, fence: 'open', lang: 'python', block: 0 },
+    { kind: 'code', lead: 0, lang: 'python', block: 0 },
+    { kind: 'fence', lead: 3, fence: 'close', lang: 'python', block: 0 },
+    { kind: 'fence', lead: 3, fence: 'open', lang: '', block: 1 },
+    { kind: 'code', lead: 0, lang: '', block: 1 },
+  ])
+})
+
+test('spec 0012: each marker pair carries one group id', () => {
+  assert.deepEqual(inlineRuns('**a *b* c**').map(r => r.group), [0, undefined, 1, undefined, 1, undefined, 0])
+  assert.deepEqual(inlineRuns('`x` and **y**').filter(r => r.group !== undefined).map(r => [r.text, r.group]), [['`', 0], ['`', 0], ['**', 1], ['**', 1]])
+  // Two adjacent closing markers of different pairs stay separate runs.
+  assert.deepEqual(inlineRuns('_a **b**_').map(r => [r.text, r.group]), [['_', 0], ['a ', undefined], ['**', 1], ['b', undefined], ['**', 1], ['_', 0]])
+})
+
+test('spec 0012 review: only a matching bare fence closes a block; nested lists and a lone fence stay plain', () => {
+  assert.deepEqual(lineKinds(['~~~', '```', '~~~']), ['fence', 'code', 'fence'])
+  assert.deepEqual(lineKinds(['````md', '```js', '```', '````']), ['fence', 'code', 'code', 'fence'])
+  assert.deepEqual(lineKinds(['```', '```js', 'x']), ['fence', 'code', 'code'])
+  assert.deepEqual(layoutLines(['  - sub', 'Run:', '```*x*']).map(l => [l.kind, l.lead, l.plain]), [['p', 0, undefined], ['p', 0, undefined], ['p', 0, true]])
+})
+
+test('spec 0012 row 15: the marker a continued list line starts with', () => {
+  assert.equal(nextListMarker('- item'), '- ')
+  assert.equal(nextListMarker('*   item'), '* ')
+  assert.equal(nextListMarker('2. step'), '3. ')
+  assert.equal(nextListMarker('9) step'), '10) ')
+  assert.equal(nextListMarker('  - nested'), null)
+  assert.equal(nextListMarker('text'), null)
 })

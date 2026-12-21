@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer is 16px wider than the conversation on each side again. Send is a plain grey arrow until there is something to send, + is larger and white, and stop is a white square without the accent.
 
+- On wide screens the composer hides complete Markdown markers: `> `, `# ` and `- ` make a quote, heading or bullet, and `**bold**` hides its asterisks until the caret touches it. Backspace at a line's start removes the marker. You send exactly what you typed.
+
+- Lists in the composer continue on Shift+Enter (`- `, or the next number), and Shift+Enter on an empty item ends the list. A draft with a list, heading, quote or code block puts + and send under the text.
+
+- Code blocks in the composer: type a fence like ` ```js ` and press Shift+Enter to open a block with dsh's syntax colours (a bare fence opens as `plaintext`). Shift+Enter adds a line inside the block; ArrowDown leaves it. Backspace in an empty block removes it.
+
 - Pressing "N sessions" while one of those nested sessions is open takes you to the parent session and folds them.
 
 - The dsh-context plugin's Insights, Context and Fleet views take the theme: a toned-down palette, no bold text, flat sections, larger donuts, and soft tiles for what you click. dsh's change-requests card in the session panel sits flat, with colour only on its status icons and diff counts.

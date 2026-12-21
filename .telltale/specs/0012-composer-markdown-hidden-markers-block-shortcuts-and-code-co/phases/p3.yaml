@@ -1,0 +1,76 @@
+# telltale: the log of phase 3 of spec 0012: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 12
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-21T02:51:01Z"
+  plan: |-
+    Files: (1) markdown.ts: drop the revealed state and the Backspace reveal (row 18); Backspace at a block line's first visible position deletes its marker (row 4); Backspace at the first code line of an all-empty block deletes both fences, does nothing in a block with code (row 14); Backspace at the start of the line after a closing fence and Delete at the end of the last code line per row 13; ArrowRight/ArrowDown from the last code line skip the closing fence (rows 9, 13); the SELECTION_CHANGE snap also moves a collapsed caret off a closing fence to the last code line's end (row 13); Shift+Enter: bare fence gets 'plaintext' (row 5), code lines always get a new line (row 9), list lines continue or end the list (row 15); paint sets data-hui-md-bare on a heading/bullet/quote line that holds only its marker (row 17). (2) keymap.ts: unchanged wiring (, ). (3) InputBar.tsx: oneLine also needs no p[data-hui-md] (row 16). (4) InputBar.module.css: bare-line rule (row 17); drop raw styling for revealed lines (raw stays for fences). (5) markdown-parse.ts: nextListMarker(line) for row 15, unit-tested. (6) test/markdown.test.mjs: nextListMarker cases. Live checks in session 63595e00 only. Unsettled: whether a heading or quote alone should also go two-row (row 16 says yes; owner named lists) — keep row 16, report it.
+- n: 2
+  at: "2026-12-21T02:54:02Z"
+  note: |-
+    Live, session 63595e00 only, 1600x1000, real key events, draft cleared after: '> ' shows a 19px caret at the text start and two rows; Backspace there leaves an empty line; '> ' typed three times after Backspace quotes every time; Home + Backspace turns '> hi' into 'hi'; '## ' caret 23px; '- a' Shift+Enter gives '- ' (bare, caret 19px), 'b' Shift+Enter Shift+Enter ends the list on an empty line; '1. x' Shift+Enter gives '2. '; bare fence + Shift+Enter gives '```plaintext'; Shift+Enter in code twice adds two code lines; ArrowDown from the last code line lands below the fence (line added); ArrowUp from there lands on the last code line; Backspace on the empty line after removes it; ArrowRight at the end of the last code line stays; Backspace in an empty js block leaves one empty line; in a block with code it does nothing.
+- n: 3
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T03:00:52Z"
+  attempt: 1
+  claim: |-
+    A line that becomes a closing fence while you type its backticks holds the caret; moving it away mid-typing would send the next keys to the line above
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: A collapsed caret never arrives on a closing fence: ArrowRight at the end of a block's last code line moves to the start of the line after the fence (none: the caret stays); ArrowLeft from the line after the fence, and any other move that lands on it, puts the caret at the end of the line above the fence. A caret that was already on the line when it became a closing fence (typing its backticks) stays, the fence shown raw, and ArrowDown there at the end of the draft adds an empty line below. Backspace at the start of the line after a closing fence never joins it to the fence: an empty line is removed and the caret goes to the end of the line above the fence; a line with text keeps it and the caret goes there. Delete at the end of the last code line does nothing.
+  options:
+  - "snap while typing too: the fourth key lands on the last code line"
+  - let a caret that is typing the fence stay
+  lean: let a caret that is typing the fence stay
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T03:00:52Z"
+  attempt: 1
+  claim: |-
+    Row 4's 'first visible position' is ambiguous for a numbered item, whose '1. ' marker stays visible (row 3)
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: For a numbered item, Backspace right after its marker ('1. |text') removes the whole marker in one press, like a bullet; Backspace before or inside the marker is a plain Backspace.
+  options:
+  - |-
+    per-character Backspace in a numbered marker: three presses to remove '1. '
+  - one press after the marker removes it, as for bullets
+  lean: one press after the marker removes it, as for bullets
+- n: 5
+  decision: 15
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T03:00:53Z"
+  attempt: 1
+  claim: |-
+    Row 15 does not say what Shift+Enter does with the caret inside a numbered item's visible marker
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: Shift+Enter continues a list only with the caret at or after the end of the line's marker; inside a numbered marker ('1|. x') it is a plain Shift+Enter that splits the text.
+  options:
+  - |-
+    continue the list from inside the marker: the split leaves half a marker behind
+  - plain split inside the marker
+  lean: plain split inside the marker
+- n: 6
+  at: "2026-12-21T03:00:53Z"
+  note: |-
+    Review finding 6: design.md §1, §5.2 and §6 still describe the P2 Backspace reveal. Left as written on purpose (the prose is not retrofitted); the P3 phasing line and amended rows 4 and 18 supersede it.
+- n: 7
+  at: "2026-12-21T03:01:45Z"
+  note: |-
+    Review fixes, live in session 63595e00 (draft cleared after): ArrowLeft from the start of '## Next' after a js block lands at the end of 'let a = 1' (was: on the closing fence); ArrowUp from it lands there too; Delete at the end of the last code line leaves the draft unchanged; typing '```' on a new line under an unclosed block closes it with the caret staying on the fence (raw), and ArrowDown then adds a line below. Two-row layout for a heading alone and a code block alone: checked in p3#2 (H1, C1 show data-hui-multiline). Sent text: every gesture's resulting draft was read back from the editor and matched the expected string. Stale comments in markdown.ts, InputBar.module.css and keymap.ts and the README composer line now match rows 4, 9, 15 and 16. The caret line is now recorded in the selection-change handler instead of paint, so a move made inside an update still counts as arriving.
+- n: 8
+  at: "2026-12-21T03:01:45Z"
+  review: |-
+    9 findings: 4 fixed (1 ArrowLeft onto a closing fence, 8 stale comments, 9 README, 5 kept as part of row 13 p3#3), 3 logged (p3#3-5), 1 noted (6, prose superseded, p3#6), 1 answered by live checks (7, p3#7)

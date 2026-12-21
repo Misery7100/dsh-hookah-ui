@@ -100,11 +100,77 @@ index ea9c713..0af675d 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
+diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
+index 8db74a3..f8c2ae9 100644
+--- a/src/client/input/editor/DraftEditor.tsx
++++ b/src/client/input/editor/DraftEditor.tsx
+@@ -1,14 +1,31 @@
+ /** Text-area presentation over the InputBar's borrowed editor. */
+-import { useId } from 'react'
++import { useCallback, useEffect, useId, useSyncExternalStore } from 'react'
+ import type { CSSProperties, KeyboardEventHandler, ReactNode, Ref } from 'react'
+ import type { LexicalEditor } from 'lexical'
+ import clsx from 'clsx'
+-import { HoverCardGroup } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { HoverCardGroup, useCodeHighlighter } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import type { InputState } from '../../contract/input.ts'
+ import { ComposerContentEditable } from './ComposerContentEditable.tsx'
+ import { DecoratorPortals } from './DecoratorPortals.tsx'
++import { fenceLanguages, provideHighlighter, subscribeFenceLanguages } from './markdown.ts'
++
++const NO_LANGS: readonly string[] = []
++
++/** dsh-hookah-ui spec 0012 row 7: dsh's highlighter for one fence language, handed to live Markdown. */
++function HuiHighlighter({ editor, lang }: { readonly editor: LexicalEditor, readonly lang: string }): null {
++  const highlight = useCodeHighlighter(lang)
++  useEffect(() => provideHighlighter(editor, lang, highlight), [editor, lang, highlight])
++  return null
++}
++
++/** One {@link HuiHighlighter} per fence language in the draft. */
++function HuiHighlighters({ editor }: { readonly editor: LexicalEditor | null }): ReactNode {
++  const subscribe = useCallback((listener: () => void) => editor === null ? () => {} : subscribeFenceLanguages(editor, listener), [editor])
++  const langs = useSyncExternalStore(subscribe, () => editor === null ? NO_LANGS : fenceLanguages(editor))
++  return editor === null ? null : langs.map(lang => <HuiHighlighter key={lang} editor={editor} lang={lang} />)
++}
+ 
+ /** Text-area values and the scrollport reference retained by InputBar. */
+ export interface DraftEditorProps {
+@@ -66,6 +83,7 @@ export function DraftEditor({
+           </div>
+         )}
+         <DecoratorPortals editor={workspaceTrigger ? null : editor} />
++        <HuiHighlighters editor={workspaceTrigger ? null : editor} />
+       </HoverCardGroup>
+     </div>
+   )
 diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
-index 31c4a40..6940252 100644
+index 31c4a40..a15c615 100644
 --- a/src/client/input/editor/keymap.ts
 +++ b/src/client/input/editor/keymap.ts
-@@ -320,8 +320,16 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
+@@ -27,6 +27,7 @@ import type { ArbitrateKey, ArbitrateOutcome } from '../../contract/draft-editor
+ import { clipboardFiles } from '../file-intake.ts'
+ import { $composerLayout, $detectOffsetOfPoint } from './projection.ts'
+ import { $isQuoteNode } from './QuoteNode.tsx'
++import { $markdownArrowDown, $markdownShiftEnter } from './markdown.ts'
+ 
+ /** The bar-supplied behavior behind each intercepted gesture. */
+ export interface ComposerKeymapHandlers {
+@@ -254,6 +255,11 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
+     if (arrow(key)(event)) return true
+     if (isComposingEvent(event, recentlyComposing)
+       || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false
++    // dsh-hookah-ui spec 0012 row 9: ArrowDown leaves a code block before it recalls.
++    if (key === 'down' && $markdownArrowDown(editor)) {
++      event.preventDefault()
++      return true
++    }
+     if (!$caretAtDraftEnd(editor)) return false
+     if (!handlers.recallHistory(key === 'up' ? 'older' : 'newer')) return false
+     event.preventDefault()
+@@ -320,8 +326,18 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
        // the DOM event that application shortcuts need.
        if (event !== null && (event.altKey || event.getModifierState('AltGraph')
          || (event.ctrlKey && event.metaKey) || (event.shiftKey && (event.ctrlKey || event.metaKey)))) return true
@@ -116,6 +182,8 @@ index 31c4a40..6940252 100644
 +      if (event?.shiftKey === true) {
 +        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 768px)').matches) return false
 +        event.preventDefault()
++        // Spec 0012 rows 5 and 15: open a code block, or continue or end a list, before a plain new line.
++        if ($markdownShiftEnter()) return true
 +        const selection = $getSelection()
 +        if ($isRangeSelection(selection)) selection.insertParagraph()
 +        return true
@@ -125,39 +193,59 @@ index 31c4a40..6940252 100644
          // break the line. No preventDefault: the browser owns the gesture.
 diff --git a/src/client/input/editor/markdown-parse.ts b/src/client/input/editor/markdown-parse.ts
 new file mode 100644
-index 0000000..12d6898
+index 0000000..b7a499b
 --- /dev/null
 +++ b/src/client/input/editor/markdown-parse.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,183 @@
 +/**
-+ * dsh-hookah-ui (spec 0001 P10): the pure half of live Markdown in the
-+ * composer. Classifies draft lines and splits a line's text into styled runs;
-+ * it never changes the text, only says how each part of it looks.
++ * dsh-hookah-ui (spec 0001 P10, spec 0012): the pure half of live Markdown in
++ * the composer. Classifies draft lines and splits a line's text into styled
++ * runs; it never changes the text, only says how each part of it looks.
 + */
 +
 +/** How one line of the draft looks. */
 +export type LineKind = 'p' | 'h1' | 'h2' | 'h3' | 'li' | 'quote' | 'fence' | 'code'
 +
-+/** Run flags: b bold, i italic, c inline code, m a dimmed Markdown marker. */
-+export interface Run { readonly text: string, readonly flags: string }
++/**
++ * Run flags: b bold, i italic, c inline code, m a Markdown marker. A marker
++ * run carries the id of its pair (`group`), shared by its opening and closing
++ * marker, so the composer can show the markers of the span the caret is in.
++ */
++export interface Run { readonly text: string, readonly flags: string, readonly group?: number }
 +
-+const FENCE = /^ {0,3}(```|~~~)/
-+const HEADING = /^(#{1,6}) +\S/
++const FENCE = /^ {0,3}(`{3,}|~{3,})/
++// Spec 0012 row 3: '# ' is a heading as soon as the space is typed.
++const HEADING = /^(#{1,6}) +/
 +const LIST = /^ *([-*+]|\d{1,9}[.)]) +/
 +const QUOTE = /^ *> ?/
 +
 +/**
 + * Line kinds of a whole draft, in order: a fence line opens or closes a code
 + * block, and every line after an open fence is code until it closes (an
-+ * unclosed fence shades the rest).
++ * unclosed fence shades the rest). An opening fence that is the last line is
++ * plain text until a line follows it (spec 0012 row 5).
 + * @param lines - the draft's lines.
 + * @returns one kind per line.
 + */
 +export function lineKinds(lines: readonly string[]): LineKind[] {
-+  let fenced = false
-+  return lines.map((line) => {
-+    if (FENCE.test(line)) { fenced = !fenced; return 'fence' }
-+    if (fenced) return 'code'
++  // The open block's fence run, '' outside a block. As in Markdown, only a
++  // fence of the same character, at least as long and with no info string,
++  // closes it; any other line inside is code.
++  let open = ''
++  return lines.map((line, k) => {
++    const fence = FENCE.exec(line)?.[1]
++    if (open !== '') {
++      if (fence !== undefined && fence[0] === open[0] && fence.length >= open.length && line.trim() === fence) {
++        open = ''
++        return 'fence'
++      }
++      return 'code'
++    }
++    if (fence !== undefined) {
++      if (k === lines.length - 1) return 'p'
++      open = fence
++      return 'fence'
++    }
 +    const heading = HEADING.exec(line)
 +    if (heading !== null) return heading[1]!.length === 1 ? 'h1' : heading[1]!.length === 2 ? 'h2' : 'h3'
 +    if (LIST.test(line)) return 'li'
@@ -167,48 +255,125 @@ index 0000000..12d6898
 +}
 +
 +/**
-+ * Length of the line's leading block marker ("## ", "- ", "> "), dimmed as a marker.
++ * Length of the line's leading block marker ("## ", "- ", "> ").
 + * @param kind - the line's kind.
 + * @param line - the line's text.
 + * @returns the marker's length, 0 when none.
 + */
 +export function leadLength(kind: LineKind, line: string): number {
-+  const re = kind === 'li' ? LIST : kind === 'quote' ? QUOTE : kind.startsWith('h') ? /^#{1,6} +/ : null
++  const re = kind === 'li' ? LIST : kind === 'quote' ? QUOTE : kind.startsWith('h') ? HEADING : null
 +  return re === null ? 0 : (re.exec(line)?.[0].length ?? 0)
++}
++
++/**
++ * Whether a list line is a bullet ('-', '*', '+') rather than a numbered item.
++ * @param line - an 'li' line's text.
++ * @returns true for a bullet.
++ */
++export function isBullet(line: string): boolean {
++  return /^ *[-*+] /.test(line)
++}
++
++/**
++ * A fence line's parts.
++ * @param line - the line's text.
++ * @returns the fence run (indent included) and the info string's first word, or null when the line is no fence.
++ */
++export function fenceInfo(line: string): { readonly fence: string, readonly lang: string } | null {
++  const match = FENCE.exec(line)
++  if (match === null) return null
++  return { fence: match[0], lang: line.slice(match[0].length).trim().split(/\s+/)[0] ?? '' }
++}
++
++/**
++ * The marker a new list line after this one starts with (spec 0012 row 15).
++ * @param line - a list line's text.
++ * @returns the bullet character and a space, the next number with the same delimiter and a space, or null when the line is no top-level list line.
++ */
++export function nextListMarker(line: string): string | null {
++  const match = /^([-*+]|(\d{1,9})([.)])) +/.exec(line)
++  if (match === null) return null
++  return match[2] === undefined ? `${match[1]} ` : `${Number(match[2]) + 1}${match[3]} `
++}
++
++/** One line's place in the draft's Markdown. */
++export interface LineLayout {
++  readonly kind: LineKind
++  /** Characters of the leading marker: a block's marker, a fence's run, a closing fence's whole line. */
++  readonly lead: number
++  /** For a list line: '-', '*' or '+' rather than a number. */
++  readonly bullet?: boolean
++  /** For a fence line: whether it opens or closes its block. */
++  readonly fence?: 'open' | 'close'
++  /** For fence and code lines: the block's language (lower case, '' when none) and its index in the draft. */
++  readonly lang?: string
++  readonly block?: number
++  /** Shown as typed, no inline Markdown: an opening fence with no line after it (spec 0012 row 5). */
++  readonly plain?: boolean
++}
++
++/**
++ * Lay out a whole draft: each line's kind, marker length, and code block.
++ * @param lines - the draft's lines.
++ * @returns one layout per line.
++ */
++export function layoutLines(lines: readonly string[]): LineLayout[] {
++  const kinds = lineKinds(lines)
++  let open = false
++  let block = -1
++  let lang = ''
++  return lines.map((line, k) => {
++    const kind = kinds[k]!
++    if (kind === 'fence') {
++      open = !open
++      if (!open) return { kind, lead: line.length, fence: 'close', lang, block }
++      const info = fenceInfo(line)!
++      block += 1
++      lang = info.lang.toLowerCase()
++      return { kind, lead: info.fence.length, fence: 'open', lang, block }
++    }
++    if (kind === 'code') return { kind, lead: 0, lang, block }
++    // Spec 0012 §4: a nested (indented) list item stays plain text.
++    if (kind === 'li') return line.startsWith(' ') ? { kind: 'p', lead: 0 } : { kind, lead: leadLength(kind, line), bullet: isBullet(line) }
++    if (kind === 'p' && FENCE.test(line)) return { kind, lead: 0, plain: true }
++    return { kind, lead: leadLength(kind, line) }
++  })
 +}
 +
 +const INLINE = /`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\*(?=[^\s*])(.+?)(?<=[^\s*])\*|(?<![\p{L}\p{N}_])_(?=\S)(.+?)(?<=\S)_(?![\p{L}\p{N}_])/gu
 +
 +/**
 + * Split text into runs of the same look: `code`, **bold**, *italic* and
-+ * _italic_, with their markers dimmed. Bold and italic nest; code does not.
++ * _italic_, with their markers flagged. Bold and italic nest; code does not.
 + * @param text - the text to split.
 + * @param flags - flags every run inherits.
-+ * @returns runs whose texts join back to `text`, adjacent equal flags merged.
++ * @param next - the group id counter, shared with nested and later calls.
++ * @returns runs whose texts join back to `text`, adjacent equal runs merged.
 + */
-+export function inlineRuns(text: string, flags = ''): Run[] {
++export function inlineRuns(text: string, flags = '', next = { id: 0 }): Run[] {
 +  const out: Run[] = []
-+  const push = (t: string, f: string) => {
++  const push = (t: string, f: string, group?: number) => {
 +    if (t === '') return
 +    const last = out.at(-1)
-+    if (last !== undefined && last.flags === f) out[out.length - 1] = { text: last.text + t, flags: f }
-+    else out.push({ text: t, flags: f })
++    if (last !== undefined && last.flags === f && last.group === group) out[out.length - 1] = { ...last, text: last.text + t }
++    else out.push(group === undefined ? { text: t, flags: f } : { text: t, flags: f, group })
 +  }
 +  let at = 0
 +  for (const match of text.matchAll(new RegExp(INLINE.source, INLINE.flags))) {
 +    const start = match.index
 +    push(text.slice(at, start), flags)
 +    const [whole, code, bold, star, under] = match
++    const group = next.id++
 +    if (code !== undefined) {
-+      push('`', flags + 'cm')
++      push('`', flags + 'cm', group)
 +      push(code, flags + 'c')
-+      push('`', flags + 'cm')
++      push('`', flags + 'cm', group)
 +    } else {
 +      const inner = bold ?? star ?? under ?? ''
 +      const mark = whole.slice(0, (whole.length - inner.length) / 2)
-+      push(mark, flags + 'm')
-+      for (const run of inlineRuns(inner, flags + (bold !== undefined ? 'b' : 'i'))) push(run.text, run.flags)
-+      push(mark, flags + 'm')
++      push(mark, flags + 'm', group)
++      for (const run of inlineRuns(inner, flags + (bold !== undefined ? 'b' : 'i'), next)) push(run.text, run.flags, run.group)
++      push(mark, flags + 'm', group)
 +    }
 +    at = start + whole.length
 +  }
@@ -217,48 +382,113 @@ index 0000000..12d6898
 +}
 diff --git a/src/client/input/editor/markdown.ts b/src/client/input/editor/markdown.ts
 new file mode 100644
-index 0000000..dd6e528
+index 0000000..a23be77
 --- /dev/null
 +++ b/src/client/input/editor/markdown.ts
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,552 @@
 +/**
-+ * dsh-hookah-ui (spec 0001 P10): live Markdown in the composer. A root
-+ * transform gives plain text nodes an inline style per Markdown run (the text
-+ * never changes, so the projected and sent draft is what was typed); an update
-+ * listener marks each paragraph's element with its line kind for CSS. Styles
-+ * are custom-property references that only the wide composer defines, so a
-+ * narrow screen shows plain text (row 36).
++ * dsh-hookah-ui (spec 0001 P10, spec 0012): live Markdown in the composer. A
++ * root transform gives plain text nodes an inline style per Markdown run (the
++ * text never changes, so the projected and sent draft is what was typed); an
++ * update listener marks each paragraph's element with its line kind and state
++ * for CSS. Styles are custom-property references that only the wide composer
++ * defines, so a narrow screen shows plain text (spec 0001 row 36).
++ *
++ * Spec 0012: markers are hidden, not removed (row 1). A block's marker hides
++ * through --hui-md-lead-* on lines that are not raw; an inline marker pair
++ * shows while the selection touches its span (row 8, per-group properties
++ * set on the line); the caret never rests inside a hidden marker (row 2);
++ * Backspace there removes the marker (row 4); code lines take dsh's colours
++ * through highlighters DraftEditor provides (row 7).
 + */
-+import { $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, $createTextNode, RootNode } from 'lexical'
-+import type { ElementNode, LexicalEditor, TextNode } from 'lexical'
++import {
++  $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isRootNode, $isTextNode,
++  COMMAND_PRIORITY_CRITICAL, HISTORY_MERGE_TAG, KEY_ARROW_LEFT_COMMAND, KEY_ARROW_RIGHT_COMMAND, KEY_BACKSPACE_COMMAND,
++  KEY_DELETE_COMMAND, RootNode, SELECTION_CHANGE_COMMAND,
++} from 'lexical'
++import type { ElementNode, LexicalEditor, NodeKey, PointType, TextNode } from 'lexical'
 +import { mergeRegister } from '@lexical/utils'
-+import { inlineRuns, leadLength, lineKinds } from './markdown-parse.ts'
-+import type { LineKind } from './markdown-parse.ts'
++import type { CodeHighlighter } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { fenceInfo, inlineRuns, layoutLines, nextListMarker } from './markdown-parse.ts'
++import type { LineLayout, Run } from './markdown-parse.ts'
 +
-+/** Live Markdown runs only on the wide composer (row 36); narrow screens edit as stock. */
++/** Live Markdown runs only on the wide composer (spec 0001 row 36); narrow screens edit as stock. */
 +const WIDE = '(min-width: 768px)'
++const wide = (): boolean => matchMedia(WIDE).matches
 +
-+const STYLE: Record<string, string> = {
-+  b: 'font-weight: var(--hui-md-strong);',
-+  i: 'font-style: var(--hui-md-em);',
-+  c: 'font-family: var(--hui-md-mono); font-size: var(--hui-md-mono-size); background: var(--hui-md-code-bg); border-radius: 4px;',
-+  m: 'color: var(--hui-md-mark);',
++/** A block marker or a fence: no space unless the wide composer leaves the line raw. */
++const LEAD = 'font-size: var(--hui-md-lead-size); line-height: var(--hui-md-lead-lh);'
++/** An opening fence's language, a small label unless the line is raw. */
++const LABEL = 'font-family: var(--hui-md-label-font); font-size: var(--hui-md-label-size); color: var(--hui-md-label-color);'
++const CODE = 'font-family: var(--hui-md-mono); font-size: var(--hui-md-mono-size); background: var(--hui-md-code-bg); border-radius: 4px;'
++const GROUP = /var\(--hui-md-m(\d+),/
++
++function inlineStyle(run: Run): string {
++  const parts: string[] = []
++  if (run.flags.includes('b')) parts.push('font-weight: var(--hui-md-strong);')
++  if (run.flags.includes('i')) parts.push('font-style: var(--hui-md-em);')
++  const code = run.flags.includes('c')
++  if (code) parts.push(CODE)
++  if (run.group !== undefined) {
++    // 0 hides, 1 shows: the line sets --hui-md-mN while the selection touches the span.
++    const show = `var(--hui-md-m${run.group}, var(--hui-md-mk-show))`
++    parts.push(`color: var(--hui-md-mark); font-size: calc(${code ? 'var(--hui-md-mono-size)' : '1em'} * ${show}); line-height: calc(1.2em * ${show});`)
++  } else if (code) {
++    parts.push('padding: var(--hui-md-code-pad);')
++  }
++  return parts.join(' ')
 +}
 +
-+function styleOf(flags: string): string {
-+  return 'bicm'.split('').filter(f => flags.includes(f)).map(f => STYLE[f]).join(' ')
++const cssText = (style: object): string => Object.entries(style)
++  .filter(([, value]) => value !== undefined && value !== null && value !== '')
++  .map(([key, value]) => `${key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}: ${String(value)};`)
++  .join(' ')
++
++type Want = readonly (readonly [string, string])[]
++
++/** Join neighbouring runs of one style: Lexical merges such text nodes, and splitting them again would loop. */
++function merged(want: Want): Want {
++  const out: [string, string][] = []
++  for (const [text, style] of want) {
++    const last = out.at(-1)
++    if (text === '') continue
++    if (last !== undefined && last[1] === style) last[0] += text
++    else out.push([text, style])
++  }
++  return out
++}
++
++/**
++ * The runs one stretch of plain text should have.
++ * @param line - its line's layout.
++ * @param text - the stretch's text.
++ * @param atStart - whether the stretch starts the line (only then does it hold the line's marker).
++ * @param groups - the line's inline group counter.
++ * @param code - the line's highlighted spans, when it is a whole code line.
++ */
++function runsOf(line: LineLayout, text: string, atStart: boolean, groups: { id: number }, code: readonly { text: string, style: object }[] | undefined): Want {
++  if (line.kind === 'code') {
++    if (code !== undefined && code.map(s => s.text).join('') === text) return code.map(s => [s.text, cssText(s.style)] as const)
++    return [[text, '']]
++  }
++  if (line.kind === 'fence') {
++    if (!atStart) return [[text, '']]
++    if (line.fence === 'close') return [[text, LEAD]]
++    // Spec 0012 row 6: only the info string's first word shows, as the label.
++    const [, space = '', word = '', rest = ''] = /^(\s*)(\S*)(.*)$/s.exec(text.slice(line.lead)) ?? []
++    return [[text.slice(0, line.lead) + space, LEAD], [word, LABEL], [rest, LEAD]]
++  }
++  if (line.plain === true) return [[text, '']]
++  const lead = atStart ? line.lead : 0
++  // Spec 0012 row 3: a numbered item's marker stays, in the body colour.
++  const head = lead === 0 ? [] : [[text.slice(0, lead), line.kind === 'li' && line.bullet !== true ? '' : LEAD] as const]
++  return [...head, ...inlineRuns(text.slice(lead), '', groups).map(r => [r.text, inlineStyle(r)] as const)]
 +}
 +
 +const isPlain = (node: unknown): node is TextNode => $isTextNode(node) && node.isSimpleText()
 +
-+/** Re-split one run of adjacent plain text nodes to match its Markdown runs; keeps the selection. */
-+function $restyle(nodes: TextNode[], lead: number, plain: boolean): void {
-+  const text = nodes.map(n => n.getTextContent()).join('')
-+  const head = text.slice(0, lead)
-+  const runs = plain
-+    ? [{ text, flags: '' }]
-+    : [...(head === '' ? [] : [{ text: head, flags: 'm' }]), ...inlineRuns(text.slice(lead))]
-+  const want = runs.map(r => [r.text, styleOf(r.flags)] as const)
++/** Re-split one run of adjacent plain text nodes to the wanted runs; keeps the selection. */
++function $restyle(nodes: TextNode[], want: Want): void {
 +  if (want.length === nodes.length && want.every(([t, s], k) => nodes[k]!.getTextContent() === t && nodes[k]!.getStyle() === s)) return
 +  const selection = $getSelection()
 +  const keys = nodes.map(n => n.getKey())
@@ -296,28 +526,325 @@ index 0000000..dd6e528
 +  return $getRoot().getChildren().filter($isElementNode)
 +}
 +
++/** A selection point as (line index, character offset in the line), or null outside the lines. */
++function $locate(point: PointType, blocks: readonly ElementNode[]): { index: number, offset: number } | null {
++  const node = point.getNode()
++  if ($isRootNode(node)) {
++    const index = Math.min(point.offset, blocks.length - 1)
++    return index < 0 ? null : { index, offset: point.offset >= blocks.length ? blocks[index]!.getTextContentSize() : 0 }
++  }
++  const block = node.getTopLevelElement()
++  const index = block === null ? -1 : blocks.findIndex(b => b.is(block))
++  if (index < 0) return null
++  let offset = 0
++  if ($isElementNode(node) && node.is(block)) {
++    for (const child of node.getChildren().slice(0, point.offset)) offset += child.getTextContentSize()
++    return { index, offset }
++  }
++  for (const child of blocks[index]!.getChildren()) {
++    if (child.is(node)) return { index, offset: offset + point.offset }
++    offset += child.getTextContentSize()
++  }
++  return { index, offset }
++}
++
++/** Move a point to a line's character offset. */
++function $placePoint(point: PointType, block: ElementNode, offset: number): void {
++  let start = 0
++  const children = block.getChildren()
++  for (const [k, child] of children.entries()) {
++    const size = child.getTextContentSize()
++    if (offset < start + size || (offset === start + size && k === children.length - 1)) {
++      if ($isTextNode(child)) point.set(child.getKey(), offset - start, 'text')
++      else point.set(block.getKey(), offset === start ? k : k + 1, 'element')
++      return
++    }
++    start += size
++  }
++  point.set(block.getKey(), children.length, 'element')
++}
++
++/** A heading, bullet or quote line whose marker is hidden (spec 0012 row 3). */
++const hidesLead = (line: LineLayout): boolean => line.lead > 0
++  && (line.kind.startsWith('h') || line.kind === 'quote' || (line.kind === 'li' && line.bullet === true))
++
++interface MarkdownState {
++  /** The line the collapsed caret was on at the last update, null otherwise (row 13). */
++  caretLine: NodeKey | null
++  /** The fence languages in the draft, for DraftEditor's highlighters. */
++  langs: readonly string[]
++  readonly listeners: Set<() => void>
++  readonly highlighters: Map<string, CodeHighlighter>
++}
++
++const STATES = new WeakMap<LexicalEditor, MarkdownState>()
++const NO_LANGS: readonly string[] = []
++
++function stateOf(editor: LexicalEditor): MarkdownState {
++  let state = STATES.get(editor)
++  if (state === undefined) {
++    state = { caretLine: null, langs: NO_LANGS, listeners: new Set(), highlighters: new Map() }
++    STATES.set(editor, state)
++  }
++  return state
++}
++
++/**
++ * The fence languages in the editor's draft, a stable array until they change.
++ * @param editor - the composer's editor.
++ */
++export function fenceLanguages(editor: LexicalEditor): readonly string[] {
++  return stateOf(editor).langs
++}
++
++/**
++ * Hear when the draft's fence languages change.
++ * @param editor - the composer's editor.
++ * @param listener - called after a change.
++ * @returns the unsubscribe function.
++ */
++export function subscribeFenceLanguages(editor: LexicalEditor, listener: () => void): () => void {
++  const { listeners } = stateOf(editor)
++  listeners.add(listener)
++  return () => { listeners.delete(listener) }
++}
++
++/**
++ * Hand live Markdown dsh's highlighter for one language (spec 0012 row 7) and
++ * restyle the draft with it.
++ * @param editor - the composer's editor.
++ * @param lang - the fence language.
++ * @param highlight - primitives' useCodeHighlighter(lang).
++ * @returns the function that takes it back.
++ */
++export function provideHighlighter(editor: LexicalEditor, lang: string, highlight: CodeHighlighter): () => void {
++  const { highlighters } = stateOf(editor)
++  highlighters.set(lang, highlight)
++  editor.update(() => { $getRoot().markDirty() }, { tag: HISTORY_MERGE_TAG })
++  return () => { if (highlighters.get(lang) === highlight) highlighters.delete(lang) }
++}
++
++/** Whether the DOM caret sits on the last visual line of a line's element. */
++function onLastVisualLine(editor: LexicalEditor, block: ElementNode): boolean {
++  const element = editor.getElementByKey(block.getKey())
++  const selection = element?.ownerDocument.getSelection()
++  if (element === null || element === undefined || selection === null || selection === undefined || selection.rangeCount === 0) return true
++  const caret = selection.getRangeAt(0).getClientRects()[0]
++  const all = element.ownerDocument.createRange()
++  all.selectNodeContents(element)
++  const rects = all.getClientRects()
++  if (caret === undefined || rects.length === 0) return true
++  return caret.bottom >= rects[rects.length - 1]!.top + 1
++}
++
++/** The line right after a block's closing fence, added (empty) when the fence ends the draft (row 9). */
++function $lineAfter(close: ElementNode): ElementNode {
++  const next = close.getNextSibling()
++  if ($isElementNode(next)) return next
++  const line = $createParagraphNode()
++  close.insertAfter(line)
++  return line
++}
++
++/** Select a line's characters from `from` to `to` and delete them (one history step with the update). */
++function $removeChars(block: ElementNode, from: number, to: number): void {
++  const selection = $getSelection()
++  if (!$isRangeSelection(selection)) return
++  $placePoint(selection.anchor, block, from)
++  $placePoint(selection.focus, block, to)
++  selection.removeText()
++}
++
++/**
++ * Shift+Enter for Markdown (spec 0012 rows 5 and 15): at the end of an
++ * opening fence that is the last line, open a block with its closing fence
++ * ('plaintext' when it names no language); in a list line, continue the list,
++ * or end it on a line that holds only its marker. Run inside an editor update.
++ * @returns true when the gesture was handled.
++ */
++export function $markdownShiftEnter(): boolean {
++  const selection = $getSelection()
++  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false
++  const blocks = $paragraphs()
++  const texts = blocks.map(b => b.getTextContent())
++  const at = $locate(selection.anchor, blocks)
++  if (at === null) return false
++  const lines = layoutLines(texts)
++  const block = blocks[at.index]!
++  const text = texts[at.index]!
++  const info = fenceInfo(text)
++  if (info !== null && lines[at.index]!.kind === 'p' && at.index === blocks.length - 1 && at.offset === text.length) {
++    if (info.lang === '') selection.insertText('plaintext')
++    const code = $createParagraphNode()
++    block.insertAfter(code)
++    code.insertAfter($createParagraphNode().append($createTextNode(info.fence.trim())))
++    code.select()
++    return true
++  }
++  const marker = lines[at.index]!.kind === 'li' ? nextListMarker(text) : null
++  if (marker !== null && at.offset >= lines[at.index]!.lead) {
++    if (text.length === lines[at.index]!.lead) {
++      $removeChars(block, 0, text.length)
++      return true
++    }
++    selection.insertParagraph()
++    selection.insertText(marker)
++    return true
++  }
++  return false
++}
++
++/**
++ * ArrowDown out of a code block (spec 0012 row 9): from the last code line
++ * past the closing fence to the line after it, added when the fence ends the
++ * draft. Run inside an editor update.
++ * @param editor - the composer's editor.
++ * @returns true when the caret was moved.
++ */
++export function $markdownArrowDown(editor: LexicalEditor): boolean {
++  if (!wide()) return false
++  const selection = $getSelection()
++  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false
++  const blocks = $paragraphs()
++  const at = $locate(selection.anchor, blocks)
++  if (at === null) return false
++  const lines = layoutLines(blocks.map(b => b.getTextContent()))
++  const line = lines[at.index]!
++  if (line.kind === 'code' && lines[at.index + 1]?.fence === 'close' && onLastVisualLine(editor, blocks[at.index]!)) {
++    $lineAfter(blocks[at.index + 1]!).selectStart()
++    return true
++  }
++  if (line.fence === 'close' && at.index === blocks.length - 1) {
++    $lineAfter(blocks[at.index]!).selectStart()
++    return true
++  }
++  return false
++}
++
++/** Mark each line's element for CSS from the editor state and selection. */
++function paint(editor: LexicalEditor, state: MarkdownState): void {
++  if (!wide()) return
++  editor.getEditorState().read(() => {
++    const blocks = $paragraphs()
++    const lines = layoutLines(blocks.map(b => b.getTextContent()))
++    const selection = $getSelection()
++    const ends = $isRangeSelection(selection)
++      ? [$locate(selection.anchor, blocks), $locate(selection.focus, blocks)].filter((p): p is { index: number, offset: number } => p !== null)
++      : []
++    ends.sort((a, b) => a.index - b.index || a.offset - b.offset)
++    const [low, high] = [ends[0], ends.at(-1)]
++    blocks.forEach((block, k) => {
++      const element = editor.getElementByKey(block.getKey())
++      const line = lines[k]!
++      if (element === null) return
++      const set = (name: string, value: string | undefined) => {
++        if (value === undefined) element.removeAttribute(name)
++        else if (element.getAttribute(name) !== value) element.setAttribute(name, value)
++      }
++      const shaded = line.kind === 'fence' || line.kind === 'code'
++      const next = lines[k + 1]?.kind
++      const edge = [line.fence === 'open' && 'top', shaded && (line.fence === 'close' || (next !== 'code' && next !== 'fence')) && 'bottom']
++        .filter(Boolean).join(' ')
++      const touched = low !== undefined && high !== undefined && k >= low.index && k <= high.index
++      set('data-hui-md', line.kind === 'p' ? undefined : line.kind)
++      set('data-hui-md-edge', edge === '' ? undefined : edge)
++      set('data-hui-md-list', line.kind === 'li' ? (line.bullet === true ? 'bullet' : 'number') : undefined)
++      set('data-hui-md-fence', line.fence)
++      set('data-hui-md-raw', line.fence !== undefined && touched ? '' : undefined)
++      // Row 17: a line holding only its hidden marker still shows a full-height caret.
++      set('data-hui-md-bare', hidesLead(line) && block.getTextContentSize() === line.lead ? '' : undefined)
++      set('spellcheck', shaded ? 'false' : undefined)
++      // Row 8: show the markers of every inline span the selection touches.
++      const from = touched ? (k === low.index ? low.offset : 0) : -1
++      const to = touched ? (k === high.index ? high.offset : block.getTextContentSize()) : -1
++      const spans = new Map<number, [number, number]>()
++      let offset = 0
++      for (const child of block.getChildren()) {
++        const size = child.getTextContentSize()
++        const group = $isTextNode(child) ? GROUP.exec(child.getStyle())?.[1] : undefined
++        if (group !== undefined) {
++          const g = Number(group)
++          const span = spans.get(g)
++          spans.set(g, span === undefined ? [offset, offset + size] : [span[0], offset + size])
++        }
++        offset += size
++      }
++      const shown = new Set([...spans].filter(([, [start, end]]) => touched && start <= to && end >= from).map(([g]) => `--hui-md-m${g}`))
++      for (const name of [...element.style].filter(n => /^--hui-md-m\d+$/.test(n) && !shown.has(n))) element.style.removeProperty(name)
++      for (const name of shown) if (element.style.getPropertyValue(name) !== '1') element.style.setProperty(name, '1')
++    })
++    const langs = [...new Set(lines.filter(l => l.fence === 'open' && l.lang !== '').map(l => l.lang!))]
++    if (langs.join('\n') !== state.langs.join('\n')) {
++      state.langs = langs.length === 0 ? NO_LANGS : langs
++      for (const listener of state.listeners) listener()
++    }
++  })
++}
++
 +/**
 + * Install live Markdown on the composer editor.
 + * @param editor - the composer's editor.
 + * @returns the unregister disposer.
 + */
 +export function registerMarkdown(editor: LexicalEditor): () => void {
++  const state = stateOf(editor)
++  /** The selection's line and offset when the caret is collapsed on a line with a hidden marker. */
++  const $atHiddenLead = (point: 'anchor' | 'focus' = 'anchor') => {
++    const selection = $getSelection()
++    if (!$isRangeSelection(selection)) return null
++    const blocks = $paragraphs()
++    const at = $locate(selection[point], blocks)
++    if (at === null) return null
++    const block = blocks[at.index]!
++    const line = layoutLines(blocks.map(b => b.getTextContent()))[at.index]!
++    if (!hidesLead(line)) return null
++    return { selection, block, line, offset: at.offset }
++  }
++  /** The collapsed caret's line, its layout and its neighbours' layouts. */
++  const $caretLine = () => {
++    const selection = $getSelection()
++    if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null
++    const blocks = $paragraphs()
++    const at = $locate(selection.anchor, blocks)
++    if (at === null) return null
++    const lines = layoutLines(blocks.map(b => b.getTextContent()))
++    return { selection, blocks, lines, index: at.index, offset: at.offset, block: blocks[at.index]!, line: lines[at.index]! }
++  }
++  /** Whether a line is a block's last code line, its closing fence next. */
++  const lastCode = (lines: readonly LineLayout[], k: number) => lines[k]?.kind === 'code' && lines[k + 1]?.fence === 'close'
 +  return mergeRegister(
 +    editor.registerNodeTransform(RootNode, () => {
-+      if (editor.isComposing() || !matchMedia(WIDE).matches) return
++      if (editor.isComposing() || !wide()) return
 +      const blocks = $paragraphs()
-+      const kinds = lineKinds(blocks.map(b => b.getTextContent()))
++      const texts = blocks.map(b => b.getTextContent())
++      const lines = layoutLines(texts)
++      // Each code block highlighted whole, so a construct spanning lines colours right.
++      const spans = new Map<number, ReturnType<CodeHighlighter>>()
++      lines.forEach((line) => {
++        if (line.fence !== 'open' || line.block === undefined) return
++        const code = texts.filter((_, k) => lines[k]!.kind === 'code' && lines[k]!.block === line.block).join('\n')
++        spans.set(line.block, state.highlighters.get(line.lang ?? '')?.(code))
++      })
++      const codeIndex = new Map<number, number>()
 +      blocks.forEach((block, k) => {
-+        const kind = kinds[k]!
-+        const code = kind === 'fence' || kind === 'code'
++        const line = lines[k]!
++        let row: readonly { text: string, style: object }[] | undefined
++        if (line.kind === 'code' && line.block !== undefined) {
++          const n = codeIndex.get(line.block) ?? 0
++          codeIndex.set(line.block, n + 1)
++          row = spans.get(line.block)?.[n]
++        }
++        const groups = { id: 0 }
++        const children = block.getChildren()
++        const whole = children.every(isPlain)
 +        let run: TextNode[] = []
 +        let start = true
 +        let runStart = true
 +        const flush = () => {
-+          if (run.length > 0) $restyle(run, runStart ? leadLength(kind, block.getTextContent()) : 0, code)
++          if (run.length > 0) $restyle(run, merged(runsOf(line, run.map(n => n.getTextContent()).join(''), runStart, groups, whole ? row : undefined)))
 +          run = []
 +        }
-+        for (const child of block.getChildren()) {
++        for (const child of children) {
 +          if (isPlain(child)) {
 +            if (run.length === 0) runStart = start
 +            run.push(child)
@@ -327,29 +854,88 @@ index 0000000..dd6e528
 +        flush()
 +      })
 +    }),
-+    editor.registerUpdateListener(({ editorState }) => {
-+      if (!matchMedia(WIDE).matches) return
-+      editorState.read(() => {
-+        const blocks = $paragraphs()
-+        const kinds: LineKind[] = lineKinds(blocks.map(b => b.getTextContent()))
-+        let open = false
-+        blocks.forEach((block, k) => {
-+          const element = editor.getElementByKey(block.getKey())
-+          const kind = kinds[k]!
-+          const role = kind === 'fence' ? (open ? 'close' : 'open') : undefined
-+          if (kind === 'fence') open = !open
-+          if (element === null) return
-+          const shaded = kind === 'fence' || kind === 'code'
-+          const next = kinds[k + 1]
-+          const edge = [role === 'open' && 'top', shaded && (role === 'close' || (next !== 'code' && next !== 'fence')) && 'bottom']
-+            .filter(Boolean).join(' ')
-+          if (kind === 'p') element.removeAttribute('data-hui-md')
-+          else element.setAttribute('data-hui-md', kind)
-+          if (edge === '') element.removeAttribute('data-hui-md-edge')
-+          else element.setAttribute('data-hui-md-edge', edge)
-+        })
-+      })
-+    }),
++    editor.registerUpdateListener(() => { paint(editor, state) }),
++    // Row 2 (p2#2): a collapsed caret inside a hidden marker moves to its end; a
++    // range keeps its ends, so select-all then Backspace still clears the line.
++    editor.registerCommand(SELECTION_CHANGE_COMMAND, () => {
++      if (editor.isComposing() || !wide()) return false
++      const hit = $atHiddenLead()
++      if (hit !== null && hit.selection.isCollapsed() && hit.offset < hit.line.lead) {
++        $placePoint(hit.selection.anchor, hit.block, hit.line.lead)
++        $placePoint(hit.selection.focus, hit.block, hit.line.lead)
++      }
++      // Row 13: a caret arriving on a closing fence goes to the end of the line
++      // above it; one already there (typing the fence) stays.
++      const at = $caretLine()
++      if (at !== null && at.line.fence === 'close' && at.index > 0 && state.caretLine !== at.block.getKey()) at.blocks[at.index - 1]!.selectEnd()
++      // Recorded here, not in paint: a move made inside an update must still count as arriving.
++      const now = $caretLine()
++      state.caretLine = now === null ? null : now.block.getKey()
++      return false
++    }, COMMAND_PRIORITY_CRITICAL),
++    // Row 2: ArrowLeft from a line's first visible character goes to the line before.
++    editor.registerCommand(KEY_ARROW_LEFT_COMMAND, (event) => {
++      if (!wide() || event.altKey || event.ctrlKey || event.metaKey) return false
++      const hit = $atHiddenLead('focus')
++      if (hit === null || hit.offset !== hit.line.lead || (!event.shiftKey && !hit.selection.isCollapsed())) return false
++      event.preventDefault()
++      const blocks = $paragraphs()
++      const k = blocks.findIndex(b => b.is(hit.block)) - 1
++      if (k < 0) return true
++      // Row 13: never onto a closing fence; the line above it instead.
++      const previous = layoutLines(blocks.map(b => b.getTextContent()))[k]!.fence === 'close' && k > 0 ? blocks[k - 1]! : blocks[k]!
++      if (event.shiftKey) hit.selection.focus.set(previous.getKey(), previous.getChildrenSize(), 'element')
++      else previous.selectEnd()
++      return true
++    }, COMMAND_PRIORITY_CRITICAL),
++    editor.registerCommand(KEY_BACKSPACE_COMMAND, (event) => {
++      if (editor.isComposing() || !wide()) return false
++      const at = $caretLine()
++      if (at === null) return false
++      const { blocks, lines, index, offset, block, line } = at
++      // Row 4: at a block line's first visible position, remove its marker.
++      if (line.kind !== 'code' && line.kind !== 'fence' && line.lead > 0 && offset === line.lead) {
++        event.preventDefault()
++        $removeChars(block, 0, line.lead)
++        return true
++      }
++      // Row 14: at the start of a block's first code line, an all-empty block loses its fences.
++      if (line.kind === 'code' && offset === 0 && lines[index - 1]?.fence === 'open') {
++        event.preventDefault()
++        const own = lines.map((l, k) => [l, k] as const).filter(([l]) => l.block === line.block)
++        if (own.some(([l, k]) => l.kind === 'code' && blocks[k]!.getTextContentSize() > 0)) return true
++        for (const [l, k] of own) if (l.kind === 'fence') blocks[k]!.remove()
++        block.selectStart()
++        return true
++      }
++      // Row 13: the line after a closing fence never joins it.
++      if (offset === 0 && lines[index - 1]?.fence === 'close' && index > 1) {
++        event.preventDefault()
++        const above = blocks[index - 2]!
++        if (block.getTextContentSize() === 0) block.remove()
++        above.selectEnd()
++        return true
++      }
++      return false
++    }, COMMAND_PRIORITY_CRITICAL),
++    // Row 13: ArrowRight at the end of the last code line skips the closing fence.
++    editor.registerCommand(KEY_ARROW_RIGHT_COMMAND, (event) => {
++      if (!wide() || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false
++      const at = $caretLine()
++      if (at === null || !lastCode(at.lines, at.index) || at.offset !== at.block.getTextContentSize()) return false
++      event.preventDefault()
++      const after = at.blocks[at.index + 2]
++      if (after !== undefined) after.selectStart()
++      return true
++    }, COMMAND_PRIORITY_CRITICAL),
++    // Row 13: Delete at the end of the last code line would join the closing fence.
++    editor.registerCommand(KEY_DELETE_COMMAND, (event) => {
++      if (editor.isComposing() || !wide()) return false
++      const at = $caretLine()
++      if (at === null || !lastCode(at.lines, at.index) || at.offset !== at.block.getTextContentSize()) return false
++      event.preventDefault()
++      return true
++    }, COMMAND_PRIORITY_CRITICAL),
 +  )
 +}
 diff --git a/src/client/input/editor/runtime.ts b/src/client/input/editor/runtime.ts
@@ -1106,10 +1692,10 @@ index b77a34c..0bfcfbe 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..503e2dc 100644
+index fc64245..4822b23 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,408 @@
+@@ -461,3 +461,469 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -1281,30 +1867,78 @@ index fc64245..503e2dc 100644
 +    --hui-md-mono-size: 0.93em;
 +    --hui-md-code-bg: var(--hui-icode, rgb(127 127 127 / 18%));
 +    --hui-md-mark: var(--hui-mark, var(--dsw-alias-label-caption));
++    /* Spec 0012 row 8: inline markers are hidden; a line sets --hui-md-mN: 1
++       for each span the selection touches. */
++    --hui-md-mk-show: 0;
++    --hui-md-code-pad: 0 2px;
 +  }
 +
-+  .huiSkin .input p[data-hui-md^='h'] {
++  /* Spec 0012 rows 1, 3, 6: block markers and fence runs take no space unless
++     the line is raw (a fence line the selection is on). */
++  .huiSkin .input p[data-hui-md]:not([data-hui-md-raw]) {
++    --hui-md-lead-size: 0;
++    --hui-md-lead-lh: 0;
++  }
++
++  .huiSkin .input p[data-hui-md^='h']:not([data-hui-md-raw]) {
 +    font-weight: 600;
 +  }
 +
-+  .huiSkin .input p[data-hui-md='h1'] {
++  .huiSkin .input p[data-hui-md='h1']:not([data-hui-md-raw]) {
 +    font-size: 1.43em;
 +    line-height: 1.4;
 +  }
 +
-+  .huiSkin .input p[data-hui-md='h2'] {
++  .huiSkin .input p[data-hui-md='h2']:not([data-hui-md-raw]) {
 +    font-size: 1.21em;
 +    line-height: 1.47;
 +  }
 +
-+  .huiSkin .input p[data-hui-md='h3'] {
++  .huiSkin .input p[data-hui-md='h3']:not([data-hui-md-raw]) {
 +    font-size: 1.07em;
 +    line-height: 1.53;
 +  }
 +
-+  .huiSkin .input p[data-hui-md='quote'] {
++  .huiSkin .input p[data-hui-md='quote']:not([data-hui-md-raw]) {
 +    padding-left: 16px;
 +    border-left: 4px solid var(--hui-qline, var(--dsw-alias-border-l1));
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw]) {
++    position: relative;
++    padding-left: 1.3em;
++  }
++
++  /* Spec 0012 row 17: a line holding only its marker. At font-size 0 the
++     marker would give the caret no height, so it keeps its size, out of the
++     flow and transparent, ending where the line's text will start. */
++  .huiSkin .input p[data-hui-md-bare] {
++    position: relative;
++    min-height: 1lh;
++  }
++
++  .huiSkin .input p[data-hui-md-bare] > span:first-child {
++    position: absolute;
++    top: 0;
++    right: calc(100% - var(--hui-md-bare-pad, 0px));
++    color: transparent;
++    font-size: 1em !important;
++    line-height: inherit !important;
++  }
++
++  .huiSkin .input p[data-hui-md-bare][data-hui-md='quote'] {
++    --hui-md-bare-pad: 16px;
++  }
++
++  .huiSkin .input p[data-hui-md-bare][data-hui-md-list='bullet'] {
++    --hui-md-bare-pad: 1.3em;
++  }
++
++  .huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw])::before {
++    content: '•';
++    position: absolute;
++    left: 0.35em;
 +    color: var(--dsw-alias-label-secondary);
 +  }
 +
@@ -1320,6 +1954,19 @@ index fc64245..503e2dc 100644
 +
 +  .huiSkin .input p[data-hui-md='fence'] {
 +    color: var(--hui-md-mark);
++  }
++
++  /* Spec 0012 row 6: an opening fence shows its language as a label, a
++     closing fence only ends the shading. */
++  .huiSkin .input p[data-hui-md-fence='open']:not([data-hui-md-raw]) {
++    --hui-md-label-font: var(--dsw-font-family);
++    --hui-md-label-size: 12px;
++    --hui-md-label-color: var(--dsw-alias-label-caption);
++  }
++
++  .huiSkin .input p[data-hui-md-fence='close']:not([data-hui-md-raw]) {
++    font-size: 0;
++    line-height: 0;
 +  }
 +
 +  .huiSkin .input p[data-hui-md-edge~='top'] {
@@ -1519,7 +2166,7 @@ index fc64245..503e2dc 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..6de5fb5 100644
+index 9ccf870..0a99e8a 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -1585,7 +2232,7 @@ index 9ccf870..6de5fb5 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +220,47 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +220,49 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -1599,7 +2246,9 @@ index 9ccf870..6de5fb5 100644
 +      range.selectNodeContents(input)
 +      const box = range.getBoundingClientRect()
 +      const line = parseFloat(getComputedStyle(input).lineHeight) || 24
++      // Spec 0012 row 16: a Markdown block line (heading, list, quote, code) always takes two rows.
 +      const oneLine = box.height < line * 1.5 && input.querySelectorAll(':scope > p').length <= 1
++        && input.querySelector(':scope > p[data-hui-md]') === null
 +      // Spec 0002 row 2: the line's width comes from its text and chips, never the
 +      // paragraph's own box, which spans the input (an empty draft measures 0).
 +      let right = 0
@@ -1633,7 +2282,7 @@ index 9ccf870..6de5fb5 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,6 +407,11 @@ export const InputBar = memo(function InputBar({
+@@ -350,6 +409,11 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -1645,7 +2294,7 @@ index 9ccf870..6de5fb5 100644
      // The menu is a combobox over the editor, so the keyboard has to be there
      // before the launcher opens it: activating the button from the keyboard
      // leaves focus on the button, and restoring it afterwards would re-track an
-@@ -437,6 +499,103 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +501,103 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -1749,7 +2398,7 @@ index 9ccf870..6de5fb5 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,8 +620,9 @@ export const InputBar = memo(function InputBar({
+@@ -461,8 +622,9 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -1760,7 +2409,7 @@ index 9ccf870..6de5fb5 100644
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +649,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +651,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -1768,7 +2417,7 @@ index 9ccf870..6de5fb5 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -506,105 +667,64 @@ export const InputBar = memo(function InputBar({
+@@ -506,105 +669,64 @@ export const InputBar = memo(function InputBar({
            hint={hint}
            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
          />

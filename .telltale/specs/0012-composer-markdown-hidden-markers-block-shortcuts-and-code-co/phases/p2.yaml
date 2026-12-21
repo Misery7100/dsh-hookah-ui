@@ -1,0 +1,137 @@
+# telltale: the log of phase 2 of spec 0012: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 12
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T02:04:31Z"
+  plan: |-
+    Files: (1) markdown-parse.ts: HEADING needs only '#'s plus a space (row 3), a trailing opening fence is 'p' (row 5), fenceInfo() for the fence run and language, inlineRuns() gives each marker pair a group id (row 8). (2) markdown.ts: the RootNode transform styles block leads as hideable (font-size/line-height custom properties, rows 1, 3), ordered leads in body colour, fence runs and the language label, code lines from the bridge's highlighters (row 7), inline markers as calc(size * show) per group; paint() (update listener) sets data-hui-md, -edge, -list, -fence, -raw, spellcheck and the per-group show properties from the selection (rows 4, 6, 8); SELECTION_CHANGE snaps out of hidden leads, ArrowLeft at a block's first visible character goes to the previous line, Backspace there reveals (rows 2, 4); exports $markdownShiftEnter (rows 5, 9) and $markdownArrowDown (row 9) and the highlighter registry. (3) keymap.ts: Shift+Enter and ArrowDown call those first. (4) DraftEditor.tsx: one useCodeHighlighter bridge per fence language (row 7). (5) InputBar.module.css: block looks only when not raw, bullet, label, collapsed closing fence, hide properties. (6) test/markdown.test.mjs. Unsettled: Shift+Enter on an empty last code line when a paragraph follows the block (row 9 says 'added if none'); an opening fence with no language (label line kept or collapsed). Both decided and logged as they come; neither is load-bearing.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T02:08:23Z"
+  attempt: 1
+  claim: |-
+    Snapping every selection end out of a hidden marker would move a select-all's start past a first-line '## ', so select-all then Backspace would leave the marker behind; only a collapsed caret snaps
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: The caret never rests inside a hidden marker: after any selection change, a collapsed caret inside a hidden block marker moves to the marker's end (a range keeps its ends, so a selection can include and delete the marker); ArrowLeft, or Shift+ArrowLeft, at a block line's first visible character moves the caret, or the selection's focus, to the end of the previous paragraph (and does nothing on the first paragraph).
+  options:
+  - |-
+    snap range ends too: select-all then Backspace leaves a hidden '## ' behind
+  - |-
+    snap only a collapsed caret: a range may start inside a hidden marker, which is invisible but deleted with the range
+  lean: snap only a collapsed caret
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T02:21:29Z"
+  attempt: 1
+  claim: |-
+    Rows 5 and 9 say 'a new paragraph after the block (added if none)' but not what happens when an empty paragraph already follows
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: decided
+  proposal: |-
+    ASSUMED: Leaving a code block (ArrowDown from the closing fence, or Shift+Enter on an empty last code line) puts the caret on the paragraph right after the closing fence when that paragraph is empty, and inserts a new empty paragraph there only when the next paragraph has text or there is none.
+  options:
+  - "always insert a new paragraph: repeated exits stack empty lines"
+  - "reuse an empty next paragraph: no stray blank lines"
+  lean: reuse an empty next paragraph
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T02:21:29Z"
+  attempt: 1
+  claim: |-
+    Row 6 says the opening fence shows only its language label, but not what an opening fence with no language shows
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: decided
+  proposal: |-
+    ASSUMED: An opening fence with no info string (a bare three backticks) keeps its own line with no text: the line stays as tall as an empty label line, so the shaded block keeps its top padding and the caret can still be put on the fence to edit it.
+  options:
+  - "collapse it like a closing fence: the caret cannot reach it by click"
+  - "keep an empty label line: one line of shading above the code"
+  lean: keep an empty label line
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-21T02:21:29Z"
+  attempt: 1
+  claim: |-
+    Inline reveal is decided from the selection and applied as per-pair custom properties (--hui-md-mN: 1) on the paragraph element, so moving the caret changes no text node and adds no history step
+  evidence: |-
+    `live, session 63595e00: caret at line end -> ** and backtick runs 0px; caret inside "login" -> its ** 14px rgb(122,122,122), backtick runs still 0px`
+  action: decided
+- n: 6
+  at: "2026-12-21T02:21:29Z"
+  note: |-
+    Discovery: the highlighter transform split code into runs of equal style (two neighbouring plain runs), Lexical merged the twin text nodes back, and the transform split them again until Lexical stopped with error #14 (update loop). Neighbouring runs of one style are now joined before restyling (markdown.ts merged()). Found live: typing '1. step' after a bullet threw.
+- n: 7
+  at: "2026-12-21T02:21:30Z"
+  note: |-
+    Live check, session 63595e00 only, draft cleared after: quote, heading, bullet hide their marker as typed; ordered marker shown in body colour; Backspace reveals then deletes; Home and ArrowLeft skip hidden markers; select-all + Backspace empties the draft; a lone opening fence stays plain; Shift+Enter opens and leaves a block in one step; ArrowDown goes onto the closing fence then below; JS and Python code take --shiki-token colours. Not a regression: a CDP Input.insertText straight after Shift+Enter lands on the next paragraph in stock dsh too (plain 'a'/'b' draft).
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T02:31:30Z"
+  attempt: 1
+  claim: |-
+    Row 4 says a revealed line shows 'its markers' as plain text but does not say whether that covers inline markers on the line
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: Backspace's reveal (row 4) covers only the line's block marker: it shows in the body colour and the line loses its block look, while the line's inline markers keep following row 8 (hidden until the caret touches their span, then dimmed) and bold and italic stay.
+  options:
+  - "reveal inline markers too: one Backspace re-renders the whole line raw"
+  - |-
+    block marker only: the reveal undoes just what Backspace is about to delete
+  lean: block marker only
+- n: 9
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T02:31:30Z"
+  attempt: 1
+  claim: |-
+    Row 6 shows a fence raw while the caret is on it but is silent on a selection range that spans a fence line
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: A fence line shows raw while the collapsed caret is on it or a selection range includes any part of it, so a selection never covers text the reader cannot see.
+  options:
+  - "collapsed caret only: a range would select hidden backticks"
+  - caret or any range over the line
+  lean: caret or any range over the line
+- n: 10
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T02:31:30Z"
+  attempt: 1
+  claim: |-
+    Row 9 describes leaving the block at the end of the draft; the build also moves ArrowDown from any block's last code line onto its closing fence, and only from the code line's last visual line
+  evidence: ".forks/dsh-client-ui-conversation/src/client/input/editor/markdown.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: ArrowDown on the last visual line of any code block's last code line moves the caret onto its closing fence (shown raw); ArrowDown on a closing fence adds a paragraph only when the fence is the draft's last line, and otherwise moves down as usual.
+  options:
+  - |-
+    end-of-draft blocks only: native ArrowDown may skip a zero-height closing fence mid-draft
+  - "every block: the closing fence is always reachable"
+  lean: every block
+- n: 11
+  at: "2026-12-21T02:31:30Z"
+  note: |-
+    Review fixes (findings 1, 2, 11, 12 and the relied-on fence close): the label shows only the info string's first word, the rest hidden; an indented list item lays out as plain text (spec 0012 §4); an opening fence with no line after it gets no inline Markdown; inline code padding comes from --hui-md-code-pad, defined only on the wide composer; only a bare fence of the opener's character and at least its length closes a block (lineKinds, spec 0001 P10 code). Live, session 63595e00, 1600x1000: '``` js extra' shows 'js' only; '  - sub' plain; '```*x*' plain; at 700px no span has padding; a click at the left edge of '## Plan' lands at offset 3 and of '- item' at offset 2. Sent text: markdown.ts never changes text nodes' content, and the draft read back after each check equalled what was typed.
+- n: 12
+  at: "2026-12-21T02:31:30Z"
+  review: |-
+    12 findings: 5 fixed (1, 2, 11, 12, relied-on fence close), 3 logged (p2#8-10), 4 already logged (p2#2-4), finding 5 answered by live checks in note p2#11

@@ -7,8 +7,9 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
 - A two-line session sidebar with status dots, pins in the corner, and child
   sessions nested under their parent.
 - A one-row conversation header, a narrower transcript and quieter tool groups.
-- A composer that stays one line until the draft wraps, with Markdown shown as
-  you type it and its chips on a row underneath.
+- A composer that stays one line until the draft wraps or holds a list, quote,
+  heading or code block, with Markdown shown as you type it and its chips on a
+  row underneath.
 - Your own messages rendered as Markdown; a question card in the conversation.
 - The session panel as a column beside the transcript that docks and resizes.
 

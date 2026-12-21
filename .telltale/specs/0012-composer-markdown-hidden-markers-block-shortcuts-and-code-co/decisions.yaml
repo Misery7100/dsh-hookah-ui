@@ -1,0 +1,252 @@
+# telltale: the graded decision rows of spec 0012. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 12
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The draft's text never changes for Markdown: a marker is hidden by styling its run to take no space (font-size 0 and line-height 0, through --hui-md-* custom properties the wide composer defines), never removed, so the projected and sent text is exactly what was typed (spec 0001 row 72). Only on the wide composer (768px and wider); narrow screens show plain text (spec 0001 row 36).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T01:51:48Z"
+    field: text
+    was: |-
+      The draft's text never changes for Markdown: a marker is hidden by styling its run to take no space (font-size 0 through a --hui-md-* custom property the wide composer defines), never removed, so the projected and sent text is exactly what was typed (spec 0001 row 72). Only on the wide composer (768px and wider); narrow screens show plain text (spec 0001 row 36).
+    why: |-
+      Canvas probe 2026-12-21: a zero-size marker keeps the line's 24px line-height and makes its line 5px taller; line-height 0 as well
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The caret never rests inside a hidden marker: after any selection change, a collapsed caret inside a hidden block marker moves to the marker's end (a range keeps its ends, so a selection can include and delete the marker); ArrowLeft, or Shift+ArrowLeft, at a block line's first visible character moves the caret, or the selection's focus, to the end of the previous paragraph (and does nothing on the first paragraph).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T02:31:50Z"
+    field: text
+    was: |-
+      The caret never rests inside a hidden marker: after any selection change, a selection point inside a hidden marker run moves to that run's end; ArrowLeft with a collapsed caret at a block line's first visible character moves to the end of the previous paragraph (and does nothing on the first paragraph).
+    why: |-
+      Built 2026-12-21: snapping a range end would leave a hidden first-line marker after select-all and Backspace
+    from: p2#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Block lines hide their marker as soon as it is complete, also on the line being typed: headings '#' to '######' plus a space, bullets '-', '*' or '+' plus a space, and quotes. Bullet lines draw a '•' in the marker's place (CSS ::before, 1.3em hanging indent). Ordered items ('1.' or '1)' plus a space) hide nothing: their marker shows in the body colour instead of dimmed.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T01:51:48Z"
+    field: text
+    was: |-
+      Block lines hide their marker as soon as it is complete, also on the line being typed: headings '#' to '######' plus a space, bullets '-', '*' or '+' plus a space, ordered items '1.' or '1)' plus a space, and quotes. Bullet lines draw a '•' in the marker's place (CSS ::before); ordered items keep their number visible as text in the body colour, only the space after it is part of the hidden run.
+    why: |-
+      Hiding only the space after an ordered number would run the number into the text; the whole '1. ' stays visible
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Backspace with a collapsed caret at the first visible position of a heading, bullet, numbered item or quote line removes the line's block marker in one history step: the line becomes plain text with its content kept (an empty quote, heading or item becomes an empty line), and the caret stays at the line start. Nothing is ever shown raw by Backspace.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T02:31:50Z"
+    field: text
+    was: |-
+      Backspace with a collapsed caret right after a hidden block marker (the line's first visible position) deletes nothing and reveals the line: its markers show as plain text in the body colour and it loses its block look (no heading size, bullet or quote bar). The next Backspace deletes as usual. The reveal ends when the caret leaves that paragraph; if the line is still a block it is shown as one again.
+    why: |-
+      Built 2026-12-21: the reveal is about the block marker Backspace is next to
+    from: p2#8
+  - at: "2026-12-21T02:31:57Z"
+    field: text
+    was: |-
+      Backspace with a collapsed caret right after a hidden block marker (the line's first visible position) deletes nothing and reveals the line: it shows in the body colour and the line loses its block look, while the line's inline markers keep following row 8 (hidden until the caret touches their span, then dimmed) and bold and italic stay.
+    why: Restore the parts of row 4 the p2#8 fold dropped
+  - at: "2026-12-21T02:50:53Z"
+    field: text
+    was: |-
+      Backspace with a collapsed caret right after a hidden block marker (the line's first visible position) deletes nothing and reveals the line: its block marker shows as plain text in the body colour and the line loses its block look (no heading size, bullet or quote bar); its inline markers keep following row 8 and bold and italic stay. The next Backspace deletes as usual. The reveal ends when the caret leaves that paragraph; if the line is still a block it is shown as one again.
+    why: |-
+      Owner 2026-12-21, after trying P2: Backspace should remove the element, not show it raw
+- id: 5
+  grade: ASSUMED
+  text: |-
+    An opening code fence (a line matching ^ {0,3}(```|~~~) with no line after it) is plain text: no shading and no hidden markers. Shift+Enter with a collapsed caret at the end of such a line inserts an empty code paragraph and a closing fence paragraph (the same backticks or tildes), caret in the empty one, in one history step; a fence with no language first gets 'plaintext' appended, so the block opens as ```plaintext. A fence that has lines after it but no closing fence still shades them to the end, as in Markdown.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T02:50:53Z"
+    field: text
+    was: |-
+      An opening code fence (a line matching ^ {0,3}(```|~~~) with no line after it) is plain text: no shading and no hidden markers. Shift+Enter with a collapsed caret at the end of such a line inserts an empty code paragraph and a closing fence paragraph (the same three or more backticks or tildes), caret in the empty one, in one history step. A fence that has lines after it but no closing fence still shades them to the end, as in Markdown.
+    why: "Owner 2026-12-21: a block started with no language is set to plaintext"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    In a code block the opening fence line shows only its language (the info string's first word) as a label, its backticks and the rest of the info string hidden; the closing fence shows no text and only closes the block's shading. A fence line shows raw while the collapsed caret is on it or a selection range includes any part of it, so a selection never covers text the reader cannot see. It shows dimmed, as today, so the language can be edited and the fence deleted.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T02:31:50Z"
+    field: text
+    was: |-
+      In a code block the opening fence line shows only its language (the info string's first word) as a label, its backticks hidden; the closing fence shows no text and only closes the block's shading. While the caret is on a fence line it shows raw, dimmed as today, so the language can be edited and the fence deleted.
+    why: "Built 2026-12-21: a range over a fence shows it raw too"
+    from: p2#9
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Code lines take dsh's syntax colours for the fence's language: DraftEditor.tsx renders one bridge per distinct language in the draft calling primitives useCodeHighlighter(language) from the /client entry and hands its function to markdown.ts, which splits code lines into runs carrying the HighlightSpan styles (--shiki-token-* colours); when a grammar loads the bridge re-runs the transform. An unknown language or a loading grammar shows plain monospace. Fence and code paragraphs carry spellcheck=false.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Inline markers (** * _ and backtick) are hidden unless the collapsed caret is inside their span or touching one of its markers, or a selection overlaps the span; then that span's markers show dimmed (--hui-md-mark), as before. Decided from the selection on every update; the text never changes.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Inside a code block Shift+Enter always inserts a new code line, also on an empty last line. ArrowDown with a collapsed caret on the last visual line of a block's last code line leaves the block in one press: the caret goes to the start of the line after the closing fence, which is added (empty) when the fence ends the draft. The closing fence is never shown on the way.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T01:59:28Z"
+    field: grade
+    was: OPEN
+    why: Owner 2026-12-21 picked C on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: options
+    was:
+    - |-
+      A: ArrowDown on the last code line goes to the closing fence (shown raw while the caret is on it), ArrowDown again to a new empty paragraph after the block, added if none
+    - |-
+      B: Shift+Enter on an empty last code line removes that line and puts the caret on a new paragraph after the block
+    - "C: both A and B"
+    why: Owner 2026-12-21 picked C on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: lean
+    was: C
+    why: Owner 2026-12-21 picked C on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: text
+    was: How the caret leaves a code block at the end of the draft.
+    why: Owner 2026-12-21 picked C
+  - at: "2026-12-21T02:31:50Z"
+    field: text
+    was: |-
+      Leaving a code block at the end of the draft works two ways: ArrowDown on the last code line moves the caret onto the closing fence (shown raw, dimmed, while the caret is on it) and ArrowDown there moves it to a new empty paragraph after the block (added if none); Shift+Enter on an empty last code line removes that line and puts the caret on a new paragraph after the block (added if none), in one history step.
+    why: "Built 2026-12-21: ArrowDown reaches every block's closing fence"
+    from: p2#10
+  - at: "2026-12-21T02:50:53Z"
+    field: text
+    was: |-
+      ArrowDown on the last visual line of any code block's last code line moves the caret onto its closing fence (shown raw); ArrowDown on a closing fence adds a paragraph only when the fence is the draft's last line, and otherwise moves down as usual. Shift+Enter on an empty last code line removes that line and puts the caret on a paragraph after the block (row 11), in one history step.
+    why: |-
+      Owner 2026-12-21: ArrowDown exits directly, no closing fence shown; Shift+Enter is always a newline inside code
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A '>' with no space after it starts a quote, as in Markdown: '>quote' is a quote line with the '>' hidden, matching how the sent message renders (QUOTE = /^ *> ?/ unchanged).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T01:59:28Z"
+    field: grade
+    was: OPEN
+    why: Owner 2026-12-21 picked A on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: options
+    was:
+    - |-
+      A: yes, as in Markdown: '>quote' becomes a quote with the '>' hidden, matching how the sent message renders
+    - |-
+      B: only '> ' does; '>quote' shows as typed, though the sent message still renders it as a quote
+    why: Owner 2026-12-21 picked A on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: lean
+    was: A
+    why: Owner 2026-12-21 picked A on the P1 canvas
+  - at: "2026-12-21T01:59:28Z"
+    field: text
+    was: "Whether a '>' with no space after it starts a quote in the composer."
+    why: Owner 2026-12-21 picked A
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Superseded by row 9 (owner 2026-12-21): leaving a code block by ArrowDown goes to the line after the closing fence whatever it holds, and adds an empty line only at the end of the draft; Shift+Enter no longer leaves a block.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p2#3
+  history:
+  - at: "2026-12-21T02:50:53Z"
+    field: text
+    was: |-
+      Leaving a code block (ArrowDown from the closing fence, or Shift+Enter on an empty last code line) puts the caret on the paragraph right after the closing fence when that paragraph is empty, and inserts a new empty paragraph there only when the next paragraph has text or there is none.
+    why: "Owner 2026-12-21: Shift+Enter no longer leaves a block"
+- id: 12
+  grade: ASSUMED
+  text: |-
+    An opening fence with no info string (a bare three backticks) keeps its own line with no text: the line stays as tall as an empty label line, so the shaded block keeps its top padding and the caret can still be put on the fence to edit it.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p2#4
+- id: 13
+  grade: ASSUMED
+  text: |-
+    A collapsed caret never arrives on a closing fence: ArrowRight at the end of a block's last code line moves to the start of the line after the fence (none: the caret stays); ArrowLeft from the line after the fence, and any other move that lands on it, puts the caret at the end of the line above the fence. A caret that was already on the line when it became a closing fence (typing its backticks) stays, the fence shown raw, and ArrowDown there at the end of the draft adds an empty line below. Backspace at the start of the line after a closing fence never joins it to the fence: an empty line is removed and the caret goes to the end of the line above the fence; a line with text keeps it and the caret goes there. Delete at the end of the last code line does nothing.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-21T03:01:45Z"
+    field: text
+    was: |-
+      A collapsed caret never rests on a closing fence: ArrowRight at the end of a block's last code line moves to the start of the line after the fence (none: the caret stays); any other move that lands on the closing fence puts the caret at the end of the last code line. Backspace at the start of the line after a closing fence never joins it to the fence: an empty line is removed and the caret goes to the end of the last code line; a line with text keeps it and the caret goes there. Delete at the end of the last code line does nothing.
+    why: "Built 2026-12-21: a caret typing the fence stays"
+    from: p3#3
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Backspace with a collapsed caret at the start of the first code line of a block whose code lines are all empty removes the block's opening and closing fence in one history step, leaving its empty line(s) as plain paragraphs (a fresh block becomes one empty line). In a block with any code, Backspace there does nothing.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 15
+  grade: ASSUMED
+  text: |-
+    Shift+Enter with a collapsed caret in a top-level list line with text splits the line like a plain Shift+Enter and starts the new line with the next marker, in one history step: a bullet repeats its character ('- ', '* ' or '+ '), a numbered item adds one to its number and keeps its delimiter ('3. ' after '2. ', '3) ' after '2) '). Later items are not renumbered. On a list line that holds only its marker, Shift+Enter removes the marker instead, ending the list on an empty line.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 16
+  grade: ASSUMED
+  text: |-
+    A draft with any Markdown block line (heading, bullet, numbered item, quote, fence or code line; an element with data-hui-md) uses the composer's two-row layout, with + and send under the draft, even when it is one line; the measure in InputBar.tsx that keeps one row while the draft fits beside + and send applies only to drafts without such lines.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 17
+  grade: ASSUMED
+  text: |-
+    A heading, bullet or quote line that holds only its marker shows the caret at full height where its text will start: the paragraph gets data-hui-md-bare, and CSS takes the marker's run out of the flow at normal size, transparent and absolutely placed to end at the content start (0 for headings, 16px for quotes, 1.3em for bullets, top 0), with the line's min-height 1lh. A marker at font-size 0 would give the caret no height.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 18
+  grade: ASSUMED
+  text: |-
+    The Backspace reveal of spec 0012 P2 is removed with its state: no line is shown raw except a fence line the selection is on or spans (row 6), so typing a marker again after removing one always makes the block (the owner saw it fail now and then while a line was still marked revealed).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 19
+  grade: ASSUMED
+  text: |-
+    For a numbered item, Backspace right after its marker ('1. |text') removes the whole marker in one press, like a bullet; Backspace before or inside the marker is a plain Backspace.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p3#4
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Shift+Enter continues a list only with the caret at or after the end of the line's marker; inside a numbered marker ('1|. x') it is a plain Shift+Enter that splits the text.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  from: p3#5

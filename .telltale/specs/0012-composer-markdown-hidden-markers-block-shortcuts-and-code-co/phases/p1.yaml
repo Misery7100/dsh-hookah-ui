@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0012: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 12
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-21T01:59:20Z"
+  note: |-
+    Owner 2026-12-21, on canvas page '0012 · P1 Composer Markdown' (board S12P1Markdown.dc.html): approved; row 9 C (ArrowDown through the closing fence and Shift+Enter on an empty last code line both leave the block), row 10 A ('>' with no space starts a quote, as in Markdown).
