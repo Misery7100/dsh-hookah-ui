@@ -71,3 +71,65 @@ test('a turn line folds only the work before its first kept reply', () => {
   assert.equal(foldedByTurnLine(30, false, 10), false)
 })
 
+// Spec 0018 rows 1-5: one footer per exchange.
+const { exchangeOf, exchangeText, sumUsage } = await load(`${chat}/chat/exchange.ts`)
+const snapshot = (turns) => {
+  const nodes = new Map(), keys = new Map(), meta = new Map()
+  for (const turn of turns) {
+    const own = []
+    const add = (key, node) => { nodes.set(key, node); own.push(key) }
+    if (turn.user) add(`user-${turn.n}`, { kind: 'user', groupTree: 'exchange', data: {} })
+    if (turn.steer) add(`steer-${turn.n}`, { kind: 'steering', groupTree: turn.steer, data: {} })
+    if (turn.trigger) add(`trigger-${turn.n}`, { kind: 'turn-trigger', data: turn.trigger })
+    if (turn.tail !== false) add(`tail-${turn.n}`, { kind: 'turn-tail', data: {
+      turn: turn.n, closing: turn.reply === undefined ? null : { blocks: [{ kind: 'text', text: turn.reply }] }, tokenUsage: turn.usage } })
+    keys.set(turn.n, own)
+    meta.set(turn.n, { status: turn.status ?? 'closed' })
+  }
+  return { nodes, locations: { getTurn: n => keys.get(n) ?? [] }, timeline: { turnOrder: turns.map(turn => turn.n), turns: meta } }
+}
+const notice = { text: 'done' }
+
+test('only the last turn with a reply in an exchange gets the footer, for the whole exchange', () => {
+  const s = snapshot([
+    { n: 1, user: true, reply: 'a' }, { n: 2, trigger: notice, reply: ' b\n' }, { n: 3, trigger: notice, reply: 'c' },
+    { n: 4, user: true, reply: 'd' }, { n: 5, trigger: notice },
+  ])
+  assert.equal(exchangeOf(s, 1), null)
+  assert.equal(exchangeOf(s, 2), null)
+  const first = exchangeOf(s, 3)
+  assert.equal(first.length, 3)
+  assert.equal(first[1].trigger, notice)
+  assert.equal(exchangeText(first), 'a\n\nb\n\nc')
+  assert.equal(exchangeOf(s, 4).length, 2, 'a later closed turn without a reply stays in the exchange')
+  assert.equal(exchangeOf(s, 5), null)
+  assert.equal(exchangeOf(s, 9), null)
+})
+
+test('no footer while a turn of the exchange runs; a window starting mid-exchange starts it there', () => {
+  const running = snapshot([{ n: 1, user: true, reply: 'a' }, { n: 2, trigger: notice, reply: 'b' }, { n: 3, trigger: notice, status: 'open' }])
+  assert.equal(exchangeOf(running, 1), null)
+  assert.equal(exchangeOf(running, 2), null)
+  const window = snapshot([{ n: 7, trigger: notice, reply: 'x' }, { n: 8, trigger: notice, reply: 'y' }, { n: 9, user: true, reply: 'z' }])
+  assert.equal(exchangeText(exchangeOf(window, 8)), 'x\n\ny')
+  assert.equal(exchangeOf(window, 9).length, 1)
+})
+
+test('an idle steer opens an exchange; steering inside a turn does not', () => {
+  const s = snapshot([{ n: 1, user: true, reply: 'a' }, { n: 2, trigger: notice, steer: 'input', reply: 'b' }, { n: 3, steer: 'exchange', reply: 'c' }])
+  assert.equal(exchangeOf(s, 1), null)
+  assert.equal(exchangeText(exchangeOf(s, 2)), 'a\n\nb')
+  assert.equal(exchangeOf(s, 3).length, 1)
+  assert.equal(exchangeText(exchangeOf(snapshot([{ n: 1, user: true, reply: ' one\n' }]), 1)), ' one\n', 'one reply copies as before')
+})
+
+test('exchange usage sums every bucket; optional ones only when every turn has them', () => {
+  const route = { provider: 'deepseek', model: 'v4' }
+  const sum = sumUsage([
+    { uncachedInputTokens: 10, outputTokens: 5, totalTokens: 100, cacheReadTokens: 80, cacheWriteTokens: 5, routes: [route] },
+    { uncachedInputTokens: 20, outputTokens: 7, totalTokens: 200, cacheWriteTokens: 9, reasoningTokens: 3, routes: [route, { provider: 'deepseek', model: 'v4-flash' }] },
+  ])
+  assert.deepEqual(sum, { uncachedInputTokens: 30, outputTokens: 12, totalTokens: 300, cacheWriteTokens: 14,
+    routes: [route, { provider: 'deepseek', model: 'v4-flash' }] })
+  assert.equal(sumUsage([{ uncachedInputTokens: 1, outputTokens: 1, totalTokens: 2 }, { uncachedInputTokens: 1, outputTokens: 1, totalTokens: 2, routes: [route] }]).routes, undefined)
+})

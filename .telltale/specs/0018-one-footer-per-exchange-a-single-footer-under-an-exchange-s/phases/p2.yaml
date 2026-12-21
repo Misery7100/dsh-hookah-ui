@@ -1,0 +1,70 @@
+# telltale: the log of phase 2 of spec 0018: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 18
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-21T21:54:43Z"
+  plan: |-
+    Files: (1) .forks/dsh-client-ui-chat/src/client/chat/exchange.ts (new): exchangeOf(snapshot, turn) -> null | ExchangeTurn[] (rows 1-3), sameExchange eq, exchangeText (row 4), sumUsage (row 5). (2) chat/TurnTailNodeView.tsx: select exchangeOf via useChat(sel, sameExchange); null -> tail slot only; else actions with exchangeText, summed usage panel, data-actions-reveal='always' (rows 2, 4-6). (3) chat/TurnUsagePanel.tsx: optional turns list + exchange title (row 5). (4) locale.ts: message.exchangeUsage.title/turns/turn in all 8 languages (row 5). (5) src/client/styles.css: drop spec 0017's floating-footer block (row 7); an empty tail seat takes no room (row 2); spec 0001 row 3 close-out. (6) test/turn-work.test.mjs: exchangeOf on a fabricated snapshot, exchangeText, sumUsage. (7) CHANGELOG. Unsettled: (a) a turn's notice label in the Turns list comes from turnTriggerDetails(data).title, the notice line's own words; (b) a later closed turn with no closing (an error turn) stays inside the exchange and its usage counts; (c) the footer turn's time and Branch only. None load-bearing.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T22:00:05Z"
+  attempt: 1
+  claim: |-
+    A non-footer tail is never empty in the DOM: the turnTail slot renders the plan and other plugins' wrappers (display: contents) even when they show nothing, so the seat kept dsh's 12px margin and the next notice line sat 36px under the reply
+  evidence: |-
+    `node gen/cdp-steps.mjs <url> gen/steps-s18c.json` before: gap 36, tail height 0, margin-top 12px; after: gap 24
+  action: departed
+  proposal: |-
+    ASSUMED: A turn tail seat whose tail holds no element other than slot wrappers ([data-slot], [data-slot-item]) is display: none.
+  options:
+  - |-
+    return null from the tail when not the footer: would drop other plugins' visible tail content
+  lean: hide by CSS only when nothing but wrappers is inside
+- n: 3
+  at: "2026-12-21T22:00:05Z"
+  note: |-
+    Live, Greeting (dev profile, 1280x1000): footers map U F x9, then U e n F (an exchange of two turns: turn 1 shows only its tail, the footer sits under turn 2), U F, U F; 13 tails, 1 hidden, every footer data-actions-reveal always. Usage button 'Usage 375K tok'; its panel: 'Exchange usage 374,760 tok', provider/model, cache hit 99.5%, buckets, then Turns: 'Turn 1 327,447 tok', 'Turn 2 · Background task updated 47,313 tok' (sum matches). Reply to next notice line 24px. Not checked live: an exchange still running (no long job in Greeting); covered by the unit test.
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T22:06:40Z"
+  attempt: 1
+  claim: |-
+    dsh itself marks what opens an exchange: human input (user or steering) claimed for Step 1 gets groupTree 'exchange' (conversation-nodes/message.ts); a turn the owner opened with an idle steer would otherwise join the previous exchange
+  evidence: |-
+    .forks/dsh-client-ui-chat/src/client/conversation-nodes/message.ts:146-150
+  action: departed
+  proposal: |-
+    ASSUMED: An exchange opens at a turn holding a node dsh marks groupTree 'exchange' (the owner's message, or a steering message claimed for Step 1, which opened the turn); later steering and notices never split one. A window starting mid-exchange starts it at the first loaded turn.
+  options:
+  - "kind 'user' only: an idle steer's turn joins the previous exchange"
+  lean: "dsh's groupTree 'exchange'"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-21T22:06:40Z"
+  attempt: 1
+  claim: |-
+    The spec is silent on turns with no tail node, on how 'Turn N' counts, on routes when one turn lacks them, and on which turns get a notice title
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/exchange.ts:40-56"
+  action: decided
+  proposal: |-
+    ASSUMED: A turn with no tail node is left out of the exchange's Copy, Usage and turn count, and does not hold back the footer. 'Turn N' counts the exchange's loaded turns from 1. The merged provider/model list shows only when every turn reports routes (dsh's per-turn rule). A turn holding a turn-trigger node (a notice, or dsh's empty retry message) gets the title of its first one, as its notice line shows it.
+  options:
+  - "count dsh's turn number: meaningless to the owner"
+  lean: as proposed
+- n: 6
+  at: "2026-12-21T22:06:54Z"
+  review: |-
+    10 findings: 6 fixed (exchange opener now dsh's groupTree 'exchange', p2#4; usage dialog aria-label; one reply copies untrimmed; footer after folded seats gets 24px; changelog wording; steering and one-reply tests), 4 logged (p2#5: tail-less turns, Turn N numbering, routes, notice titles), 0 already logged
+- n: 7
+  at: "2026-12-21T22:07:57Z"
+  note: |-
+    After the review fixes, live in Greeting: same footer map (U F x9, U e n F, U F, U F; 1 empty tail hidden) and the same Exchange usage panel; npm test 46 pass.

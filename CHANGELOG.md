@@ -31,7 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Opening part of a turn grows it downward, so closing it puts the text back where it was. What an opened turn line reveals sits indented behind a thin line, the step kinds line up in one column, and boxes that scroll fade at their edges.
 
-- Text sits 16px apart and trace lines get 24px around them. An earlier turn's footer takes no room: hovering its reply shows a ··· in the margin that unfolds it. Edited files are one grey line that opens the review, and your messages' footers match the agent's: buttons, then "3 min ago".
+- Only the last turn with a reply before your next message shows a footer, always visible. Its Copy takes every reply since your message, and Usage adds those turns up and lists each one.
+
+- Text sits 16px apart and trace lines get 24px around them. Edited files are one grey line that opens the review, and your messages' footers match the agent's: buttons, then "3 min ago".
 
 - The jump-to-latest button sits in the middle of the conversation, away from send, and uses the send arrow pointing down. While a turn runs it shows the working animation in an accent ring (hover shows the arrow). While a question waits it reads "Needs your input" and replaces the separate chip above the composer.
 

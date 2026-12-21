@@ -252,6 +252,92 @@ index 6ee6d49..8878f68 100644
          onToggle={toggle}
          collapsedContent={collapsedContent}
        >
+diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
+index 54d84df..1d25f10 100644
+--- a/src/client/chat/TurnTailNodeView.tsx
++++ b/src/client/chat/TurnTailNodeView.tsx
+@@ -1,10 +1,10 @@
+-import { memo, useCallback } from 'react'
++import { memo, useCallback, useMemo } from 'react'
+ import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { ChatNodeViewProps, PerformanceUsageInjected, TurnTailOwnerProps } from '../contract/slots.ts'
+ import { MessageIconActions } from './MessageIconActions.tsx'
+ import { TurnUsagePanel } from './TurnUsagePanel.tsx'
+-import { assistantText } from './turn-assistant.ts'
+-import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
++import { exchangeOf, exchangeText, sameExchange, sumUsage } from './exchange.ts'
++import { turnTriggerDetails } from './turn-trigger.ts'
+ import type { ChatNode } from '../contract/chat-nodes.ts'
+ import type { ChatSnapshot } from '../contract/snapshot.ts'
+ import css from './TurnTailNodeView.module.css'
+@@ -33,14 +33,24 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+   const data = node.data
+   const hasLaterChatNode = useChat(snapshot =>
+     (lastContent(snapshot, data.turn, true)?.anchorSeq ?? -1) > (data.closing?.finalNode.seq ?? data.seq))
+-  const endsWithResponse = useChat((snapshot) => {
+-    if (snapshot.timeline.turnOrder.at(-1) !== data.turn) return false
+-    const last = lastContent(snapshot, data.turn, false)
+-    const block = last?.kind === 'assistant-step' ? last.data.blocks.findLast(candidate =>
+-      (candidate.kind !== 'text' && candidate.kind !== 'reasoning') || candidate.text.trim() !== '') : undefined
+-    return block !== undefined && hasAssistantReplyContent([block])
+-  })
+   const branchAction = useCallback(() => { forkAt(data.seq) }, [data.seq, forkAt])
++  // dsh-hookah-ui (spec 0018): only the exchange's footer Turn shows actions; they copy and count the
++  // whole exchange (rows 4-5) and otherwise act on this Turn (row 6).
++  const exchange = useChat(snapshot => exchangeOf(snapshot, data.turn), sameExchange)
++  const copyText = useMemo(() => exchange === null ? '' : exchangeText(exchange), [exchange])
++  const usage = useMemo(() => {
++    if (exchange === null || exchange.length < 2) return undefined
++    const usages = exchange.flatMap(({ tail }) => tail.tokenUsage === undefined ? [] : [tail.tokenUsage])
++    if (usages.length !== exchange.length) return undefined
++    return {
++      total: sumUsage(usages),
++      turns: exchange.map(({ tail, trigger }, index) => ({
++        turn: index + 1,
++        trigger: trigger === undefined ? undefined : t(turnTriggerDetails(trigger).title),
++        totalTokens: tail.tokenUsage?.totalTokens ?? 0,
++      })),
++    }
++  }, [exchange, t])
+   const turn = node.location.kind === 'turn' || node.location.kind === 'step'
+     ? node.location.turn
+     : undefined
+@@ -48,7 +58,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+   const closing = data.closing
+   const owner: TurnTailOwnerProps = { turn, seq: closing?.finalNode.seq ?? data.seq, openFile }
+   const tail = renderSlot('conversation.chat.turnTail', owner)
+-  if (closing === null) return tail === null ? null : <div className={css.root} data-turn-tail={data.turn}>{tail}</div>
++  if (closing === null || exchange === null) return tail === null ? null : <div className={css.root} data-turn-tail={data.turn}>{tail}</div>
+   // Interruption-frozen partials carry no messageId, so they address no
+   // durable message and contribute no per-message actions.
+   const messageId = closing.finalNode.messageId
+@@ -59,11 +69,11 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+     <div
+       className={css.root}
+       data-turn-tail={data.turn}
+-      data-actions-reveal={endsWithResponse ? 'always' : 'hover'}
++      data-actions-reveal="always"
+     >
+       {tail}
+       <MessageIconActions
+-        text={assistantText(closing.blocks)}
++        text={copyText}
+         time={closing.time}
+         clock="end"
+         // The branch action owns boundary resolution: it sends the real
+@@ -72,9 +82,9 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+         branchUnavailable={data.branchUnavailable || hasLaterChatNode}
+         className={css.actions}
+         extraActions={assistantActions}
+-        usageAction={detailed && data.tokenUsage !== undefined
+-          ? <TurnUsagePanel usage={data.tokenUsage} t={t} />
+-          : null}
++        usageAction={!detailed ? null
++          : usage !== undefined ? <TurnUsagePanel usage={usage.total} turns={usage.turns} t={t} />
++            : data.tokenUsage !== undefined ? <TurnUsagePanel usage={data.tokenUsage} t={t} /> : null}
+         t={t}
+       />
+     </div>
 diff --git a/src/client/chat/TurnTriggerNodeView.tsx b/src/client/chat/TurnTriggerNodeView.tsx
 index 3a46576..38f2dbc 100644
 --- a/src/client/chat/TurnTriggerNodeView.tsx
@@ -325,6 +411,181 @@ index 3a46576..38f2dbc 100644
          <p className={css.explanation}>{t('message.trigger.explanation')}</p>
          <div className={css.content}><NoticeBody content={node.data.content} source={node.data.source} t={t} /></div>
        </div>}
+diff --git a/src/client/chat/TurnUsagePanel.tsx b/src/client/chat/TurnUsagePanel.tsx
+index 56146e6..f85ac9b 100644
+--- a/src/client/chat/TurnUsagePanel.tsx
++++ b/src/client/chat/TurnUsagePanel.tsx
+@@ -11,6 +11,8 @@ import dialogCss from './stat-dialog.module.css'
+ 
+ export interface TurnUsagePanelProps {
+   usage: TurnTokenUsage
++  /** dsh-hookah-ui (spec 0018 row 5): an exchange's Turns; the panel then shows the exchange's sum. */
++  turns?: readonly { readonly turn: number; readonly trigger: string | undefined; readonly totalTokens: number }[] | undefined
+   /** The owning view's locale seat, passed down as a plain prop. */
+   t: ChatViewSlotProps['t']
+ }
+@@ -28,7 +30,7 @@ function formatExactCount(value: number, t: ChatViewSlotProps['t']): string {
+  * @param props - Turn usage buckets and locale seat.
+  * @returns The trigger and, while open, its portaled dialog anchored above the trigger.
+  */
+-export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
++export function TurnUsagePanel({ usage, turns, t }: TurnUsagePanelProps) {
+   const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
+ 
+   const cacheHit = usage.cacheReadTokens === undefined
+@@ -54,13 +56,13 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
+           ref={panelRef}
+           className={dialogCss.panel}
+           role="dialog"
+-          aria-label={t('message.turnUsage.title')}
++          aria-label={turns === undefined ? t('message.turnUsage.title') : t('message.exchangeUsage.title')}
+           style={{ positionAnchor: anchorName }}
+         >
+           <div className={dialogCss.title}>
+             <span className={dialogCss.titleLabel}>
+               <IconDatabaseOutlineRegular />
+-              {t('message.turnUsage.title')}
++              {turns === undefined ? t('message.turnUsage.title') : t('message.exchangeUsage.title')}
+             </span>
+             <span className={dialogCss.titleValue}>{formatExactCount(usage.totalTokens, t)}</span>
+           </div>
+@@ -102,6 +104,23 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
+               )}
+             </dd>
+           </dl>
++          {turns !== undefined && (
++            <>
++              <div className={dialogCss.titleRule} aria-hidden />
++              <div data-hui-usage-turns>{t('message.exchangeUsage.turns')}</div>
++              <dl className={dialogCss.details}>
++                {turns.map(row => (
++                  <div key={row.turn} style={{ display: 'contents' }}>
++                    <dt>
++                      {t('message.exchangeUsage.turn', { n: String(row.turn) })}
++                      {row.trigger !== undefined && <span data-hui-usage-trigger>{` · ${row.trigger}`}</span>}
++                    </dt>
++                    <dd>{formatExactCount(row.totalTokens, t)}</dd>
++                  </div>
++                ))}
++              </dl>
++            </>
++          )}
+         </div>,
+         document.body,
+       )}
+diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
+new file mode 100644
+index 0000000..308e542
+--- /dev/null
++++ b/src/client/chat/exchange.ts
+@@ -0,0 +1,107 @@
++/**
++ * dsh-hookah-ui (spec 0018): one footer per exchange. An exchange is a Turn opened by the owner's
++ * message and every following Turn up to the next one the owner opens; only its last Turn with a
++ * reply shows a footer, which copies and counts the whole exchange.
++ */
++import type { ChatNode, TurnTailChatData, TurnTokenUsage, TurnTokenUsageRoute } from '../contract/chat-nodes.ts'
++import type { ChatSnapshot } from '../contract/snapshot.ts'
++import { assistantText } from './turn-assistant.ts'
++
++/** One Turn of an exchange: its tail, and the notice that woke it when one did. */
++export interface ExchangeTurn {
++  readonly tail: TurnTailChatData
++  readonly trigger: ChatNode<'turn-trigger'>['data'] | undefined
++}
++
++// dsh marks human input claimed for Step 1 (a message, or an idle steer) groupTree 'exchange'.
++function opensExchange(snapshot: ChatSnapshot, turn: number): boolean {
++  for (const key of snapshot.locations.getTurn(turn)) {
++    if ((snapshot.nodes.get(key) as ChatNode | undefined)?.groupTree === 'exchange') return true
++  }
++  return false
++}
++
++/**
++ * Rows 1-3: the exchange's Turns when `turn` is its footer Turn, else null. Bounds: back to the
++ * nearest Turn holding a node dsh marks groupTree 'exchange' (or the first loaded Turn), forward
++ * to the Turn before the next one. Null while any Turn of it is open, and for every Turn but the last one with a closing reply.
++ * @param snapshot - the Chat snapshot.
++ * @param turn - the tail's Turn.
++ * @returns the exchange's Turns in order, or null.
++ */
++export function exchangeOf(snapshot: ChatSnapshot, turn: number): readonly ExchangeTurn[] | null {
++  const order = snapshot.timeline.turnOrder
++  const at = order.indexOf(turn)
++  if (at === -1) return null
++  let start = at
++  while (start > 0 && !opensExchange(snapshot, order[start] as number)) start--
++  let end = at
++  while (end + 1 < order.length && !opensExchange(snapshot, order[end + 1] as number)) end++
++  const turns: ExchangeTurn[] = []
++  let footer: number | undefined
++  for (let index = start; index <= end; index++) {
++    const n = order[index] as number
++    if (snapshot.timeline.turns.get(n)?.status === 'open') return null
++    let tail: TurnTailChatData | undefined
++    let trigger: ExchangeTurn['trigger']
++    for (const key of snapshot.locations.getTurn(n)) {
++      const node = snapshot.nodes.get(key) as ChatNode | undefined
++      if (node?.kind === 'turn-tail') tail = node.data
++      else if (node?.kind === 'turn-trigger' && trigger === undefined) trigger = node.data
++    }
++    if (tail === undefined) continue
++    if (tail.closing !== null) footer = n
++    turns.push({ tail, trigger })
++  }
++  return footer === turn ? turns : null
++}
++
++/** `useChat` equality: the same Turns with the same tails and notices. */
++export function sameExchange(a: readonly ExchangeTurn[] | null, b: readonly ExchangeTurn[] | null): boolean {
++  if (a === b) return true
++  if (a === null || b === null || a.length !== b.length) return false
++  return a.every((turn, index) => turn.tail === b[index]?.tail && turn.trigger === b[index]?.trigger)
++}
++
++/** Row 4: every Turn's closing reply text, in order, empty ones skipped, a blank line between. */
++export function exchangeText(turns: readonly ExchangeTurn[]): string {
++  const texts = turns.flatMap(({ tail }) => {
++    const text = tail.closing === null ? '' : assistantText(tail.closing.blocks)
++    return text.trim() === '' ? [] : [text]
++  })
++  // One reply copies exactly as its own footer did; several are trimmed and joined.
++  return texts.length === 1 ? texts[0] as string : texts.map(text => text.trim()).join('\n\n')
++}
++
++function sumOptional(usages: readonly TurnTokenUsage[], pick: (usage: TurnTokenUsage) => number | undefined): number | undefined {
++  let sum = 0
++  for (const usage of usages) {
++    const value = pick(usage)
++    if (value === undefined) return undefined
++    sum += value
++  }
++  return sum
++}
++
++/** Row 5: the exchange's usage; optional buckets and routes only when every Turn has them. */
++export function sumUsage(usages: readonly TurnTokenUsage[]): TurnTokenUsage {
++  let routes: TurnTokenUsageRoute[] | undefined = []
++  for (const usage of usages) {
++    if (usage.routes === undefined) { routes = undefined; break }
++    for (const route of usage.routes) {
++      if (!routes.some(seen => seen.provider === route.provider && seen.model === route.model)) routes.push(route)
++    }
++  }
++  const cacheReadTokens = sumOptional(usages, usage => usage.cacheReadTokens)
++  const cacheWriteTokens = sumOptional(usages, usage => usage.cacheWriteTokens)
++  const reasoningTokens = sumOptional(usages, usage => usage.reasoningTokens)
++  return {
++    uncachedInputTokens: usages.reduce((sum, usage) => sum + usage.uncachedInputTokens, 0),
++    outputTokens: usages.reduce((sum, usage) => sum + usage.outputTokens, 0),
++    totalTokens: usages.reduce((sum, usage) => sum + usage.totalTokens, 0),
++    ...(cacheReadTokens === undefined ? {} : { cacheReadTokens }),
++    ...(cacheWriteTokens === undefined ? {} : { cacheWriteTokens }),
++    ...(reasoningTokens === undefined ? {} : { reasoningTokens }),
++    ...(routes === undefined ? {} : { routes }),
++  }
++}
 diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts
 new file mode 100644
 index 0000000..31e0dba
@@ -655,10 +916,21 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..c3ebf74 100644
+index 4a67799..432a7e0 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
-@@ -376,8 +376,9 @@ export const en = {
+@@ -215,6 +215,10 @@ export const zh = {
+   'message.turnUsage.output': '输出',
+   'message.turnUsage.reasoning': '（其中推理 {tokens}）',
+   'message.turnUsage.count': '{count} tok',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': '本次交流用量',
++  'message.exchangeUsage.turns': '轮次',
++  'message.exchangeUsage.turn': '第 {n} 轮',
+   'duration.secondUnit': '秒',
+   'duration.minuteUnit': '分',
+   'duration.hourUnit': '小时',
+@@ -376,8 +380,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -670,3 +942,80 @@ index 4a67799..c3ebf74 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
+@@ -444,6 +449,10 @@ export const en = {
+   'message.turnUsage.output': 'Output',
+   'message.turnUsage.reasoning': ' ({tokens} reasoning)',
+   'message.turnUsage.count': '{count} tok',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Exchange usage',
++  'message.exchangeUsage.turns': 'Turns',
++  'message.exchangeUsage.turn': 'Turn {n}',
+   'duration.secondUnit': 's',
+   'duration.minuteUnit': 'm ',
+   'duration.hourUnit': 'h ',
+@@ -670,6 +679,10 @@ export const ja = {
+   'message.turnUsage.output': '出力',
+   'message.turnUsage.reasoning': ' (推論 {tokens})',
+   'message.turnUsage.count': '{count} tok',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'やり取りの使用量',
++  'message.exchangeUsage.turns': 'ターン',
++  'message.exchangeUsage.turn': 'ターン {n}',
+   'duration.secondUnit': '秒',
+   'duration.minuteUnit': '分 ',
+   'duration.hourUnit': '時間 ',
+@@ -896,6 +909,10 @@ export const es = {
+   'message.turnUsage.output': 'Salida',
+   'message.turnUsage.reasoning': ' (razonamiento {tokens})',
+   'message.turnUsage.count': 'Tok {count}',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Uso del intercambio',
++  'message.exchangeUsage.turns': 'Turnos',
++  'message.exchangeUsage.turn': 'Turno {n}',
+   'duration.secondUnit': 's',
+   'duration.minuteUnit': 'm ',
+   'duration.hourUnit': 'h ',
+@@ -1122,6 +1139,10 @@ export const fr = {
+   'message.turnUsage.output': 'Sortie',
+   'message.turnUsage.reasoning': ' (raisonnement {tokens})',
+   'message.turnUsage.count': 'Jeton {count}',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Utilisation de l’échange',
++  'message.exchangeUsage.turns': 'Tours',
++  'message.exchangeUsage.turn': 'Tour {n}',
+   'duration.secondUnit': 's',
+   'duration.minuteUnit': 'm ',
+   'duration.hourUnit': 'h ',
+@@ -1348,6 +1369,10 @@ export const de = {
+   'message.turnUsage.output': 'Ausgabe',
+   'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
+   'message.turnUsage.count': '{count}-Token',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Nutzung des Austauschs',
++  'message.exchangeUsage.turns': 'Runden',
++  'message.exchangeUsage.turn': 'Runde {n}',
+   'duration.secondUnit': 's',
+   'duration.minuteUnit': 'm ',
+   'duration.hourUnit': 'h ',
+@@ -1574,6 +1599,10 @@ export const ru = {
+   'message.turnUsage.output': 'Выход',
+   'message.turnUsage.reasoning': ' (рассуждение {tokens})',
+   'message.turnUsage.count': '{count} ток',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Расход за обмен',
++  'message.exchangeUsage.turns': 'Ходы',
++  'message.exchangeUsage.turn': 'Ход {n}',
+   'duration.secondUnit': 'с',
+   'duration.minuteUnit': 'м ',
+   'duration.hourUnit': 'ч ',
+@@ -1800,6 +1829,10 @@ export const pt = {
+   'message.turnUsage.output': 'Saída',
+   'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
+   'message.turnUsage.count': '{count} tok',
++  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  'message.exchangeUsage.title': 'Uso da troca',
++  'message.exchangeUsage.turns': 'Turnos',
++  'message.exchangeUsage.turn': 'Turno {n}',
+   'duration.secondUnit': 's',
+   'duration.minuteUnit': 'm ',
+   'duration.hourUnit': 'h ',
