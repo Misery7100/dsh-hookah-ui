@@ -1,0 +1,84 @@
+# telltale: the log of phase 2 of spec 0020: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 20
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T01:22:09Z"
+  plan: |-
+    Files: chat copy contract/slots.ts, apply.ts (declare conversation.chat.background) and ChatView.tsx (render it) - row 1; session panel copy background.ts (pure words and filter) rows 2, 5, 6; BackgroundLine.tsx, BackgroundLine.module.css rows 1, 3, 4, 7; island.ts exports isIslandOngoing; index.ts registers the line; slots.ts its injected face; test/background.test.mjs; CHANGELOG.md, README.md if it lists features. styles.css untouched. Unsettled: the gap above the line after a turn's reserved footer, which the canvas did not draw; decide live and log it.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T01:28:02Z"
+  attempt: 1
+  claim: |-
+    The canvas drew the line 24px under the reply, but a finished turn ends with its footer's row, 32px that stay reserved while the footer is hidden; with a 24px margin the line sat 68px under the reply
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css:24-27
+  action: decided
+  proposal: |-
+    ASSUMED: The line stands 24px under what precedes it, and 8px under a finished turn's footer row (52px under its reply).
+  options:
+  - |-
+    0px: 44px under the reply, but the line touches the footer when it shows on hover
+  lean: "8px"
+- n: 3
+  at: "2026-12-22T01:28:02Z"
+  note: |-
+    Live in Greeting, 2026-12-22 (sleep 45 in the background, sleep 5 in the foreground, sleep 46 in the background, then the turn ends): '1 background job running · sleep 45' from 2.6s and unchanged while sleep 5 ran, '2 background jobs running' at 10.3s, '1 background job running · sleep 46' when the first ended, gone at once with the last. Panel open: a div; hidden: a button with the chevron, whose click opened the panel. Dark and light. First build read commands with PartialArguments.value, which never returns strings, so foreground commands were counted; now .text, and the test uses dsh's own reader. Not seen live: subagents, Computer Use, other languages. Four test messages.
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:30:36Z"
+  attempt: 1
+  claim: |-
+    Review: the row says every running tool call with a command; a call the model is still writing also counts as running, but dsh has no job for it yet
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/background.ts:32-40"
+  action: departed
+  proposal: "ASSUMED: Only dispatched calls (phase 'start') hide a job."
+  options:
+  - |-
+    calls being written too: could hide an unrelated job with the same text for a moment
+  lean: dispatched only
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:30:36Z"
+  attempt: 1
+  claim: |-
+    Review: the row does not say how wide the button is or how it looks on hover; it filled the column, so blank space was clickable
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css:8-44
+  action: departed
+  proposal: |-
+    ASSUMED: The button is as wide as its words and chevron; the chevron is 12px, 8px after the words; hover turns the words and the chevron label-primary, a single item's name stays tertiary; no tooltip.
+  options:
+  - "the whole column clickable: a stray click opens the panel"
+  lean: as wide as its words
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:30:36Z"
+  attempt: 1
+  claim: "Review: the row does not say how the language is told"
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx:28-33"
+  action: departed
+  proposal: |-
+    ASSUMED: The locale is English when dsh's translation of 'panel.name' equals the English dictionary's.
+  options:
+  - "read the locale service: one more injected value"
+  lean: compare one string
+- n: 7
+  at: "2026-12-22T01:32:06Z"
+  note: |-
+    After the review, live in Greeting (one more message, a 25s subagent): '1 subagent working · Sleep check'; the button 263px wide in a 760px column, blank space beside it not clickable; hover label-primary with the name tertiary, no tooltip; the click opened the panel; the line went when the subagent ended.
+- n: 8
+  at: "2026-12-22T01:32:06Z"
+  review: |-
+    10 findings: 4 fixed (button width, native tooltip dropped, comment on dsh's jobs, a lone uncounted item tested; README wording), 3 logged (p2#4-6), 1 already logged (p2#2), 2 without effect (argument order in the prose, docs the plan names)

@@ -1,0 +1,77 @@
+# telltale: the graded decision rows of spec 0020. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 20
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The line is the last thing in the transcript column, after echoes of messages waiting to be sent (owner 1 A): it scrolls with the transcript, 48px above the composer (spec 0010 row 10). 14px/24px text in --dsw-alias-label-secondary, one line, cut with an ellipsis. Only on screens 768px and wider.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
+  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Words (owner 2 A), in English: '1 subagent working' / 'N subagents working', '1 background job running' / 'N background jobs running', any other activity its title and count, or its title alone when it reports no number; joined with ', ' in the header button's order. When exactly one item runs in total, ' · ' and its text follow in --dsw-alias-label-tertiary.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A).
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    While the session panel is available and hidden, the line is a button with a chevron to the right after its words; a click opens the panel (the header button's toggle). While the panel shows, or cannot, it is plain text without a chevron (owner 4 A). The button is as wide as its words and chevron (12px, 8px after the words); hover turns them --dsw-alias-label-primary, a single item's name stays tertiary; no tooltip.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+  history:
+  - at: "2026-12-22T01:32:07Z"
+    field: text
+    was: |-
+      While the session panel is available and hidden, the line is a button with a chevron to the right after its words; a click opens the panel (the header button's toggle). While the panel shows, or cannot, it is plain text without a chevron (owner 4 A).
+    why: "Review: width and hover were not settled"
+    from: p2#5
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one ongoing background job whose text is that command is left out. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  history:
+  - at: "2026-12-22T01:32:07Z"
+    field: text
+    was: |-
+      The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one ongoing background job whose text is that command is left out.
+    why: "Review: calls still being written"
+    from: p2#4
+- id: 6
+  grade: ASSUMED
+  text: |-
+    In languages other than English the words are dsh's: title and count per part ('island.part'), joined with 'island.separator'. The locale is English when dsh's translation of 'panel.name' equals the English dictionary's.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  history:
+  - at: "2026-12-22T01:32:07Z"
+    field: text
+    was: |-
+      In languages other than English the words are dsh's: title and count per part ('island.part'), joined with 'island.separator'.
+    why: "Review: how the language is told"
+    from: p2#6
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The line stays while the agent itself works (owner 5 A). It shows new words once they have been the same for 500ms, so a job that is about to be matched to its call, or lasts a blink, never flashes; it goes at once when nothing is left.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The line stands 24px under what precedes it, and 8px under a finished turn's footer row, whose 32px stay reserved while it is hidden (52px under the reply).
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
+  from: p2#2

@@ -193,6 +193,129 @@ index ecd6d43..3763d60 100644
      </svg>
    )
  }
+diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
+new file mode 100644
+index 0000000..1d6765b
+--- /dev/null
++++ b/src/client/BackgroundLine.module.css
+@@ -0,0 +1,54 @@
++/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. */
++.line {
++  display: none;
++}
++
++@media (min-width: 768px) {
++  .line {
++    display: flex;
++    /* As wide as its words: only they are clickable. */
++    align-self: flex-start;
++    align-items: center;
++    gap: 8px;
++    box-sizing: border-box;
++    max-width: 100%;
++    height: 24px;
++    margin-top: 24px;
++    padding: 0;
++    border: 0;
++    background: none;
++    color: var(--dsw-alias-label-secondary);
++    font: inherit;
++    font-size: 14px;
++    line-height: 24px;
++    text-align: left;
++  }
++
++  /* A finished turn ends with its footer's row, which keeps its room while hidden. */
++  [data-slot='conversation.chat.flow']:has(> [data-chat-flow-kind='turn-tail']:last-child [data-clock]) + [data-slot] > .line {
++    margin-top: 8px;
++  }
++
++  button.line {
++    cursor: pointer;
++  }
++
++  button.line:hover {
++    color: var(--dsw-alias-label-primary);
++  }
++
++  .line > svg {
++    flex: none;
++  }
++
++  .words {
++    min-width: 0;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++
++  .detail {
++    color: var(--dsw-alias-label-tertiary);
++  }
++}
+diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
+new file mode 100644
+index 0000000..10efdf3
+--- /dev/null
++++ b/src/client/BackgroundLine.tsx
+@@ -0,0 +1,57 @@
++/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
++import { useEffect, useMemo, useState, type ReactNode } from 'react'
++import { IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
++import { backgroundWords, backgroundWork, waitedOnCommands } from './background.ts'
++import { en } from './locales.ts'
++import type { BackgroundLineProps, SessionIslandPart } from './slots.ts'
++import { presentationOf } from './visibility.ts'
++import css from './BackgroundLine.module.css'
++
++const NO_PARTS: readonly SessionIslandPart[] = []
++
++/** How long new words must stay the same before they show; a shell command's job arrives apart from its call. */
++const SETTLE_MS = 500
++
++/**
++ * Say what runs in the background, after the last transcript row.
++ * @param props - Session values, the panel's visibility and activities, the toggle action, and copy.
++ * @returns the line, a button while a click can open the panel, or null while nothing runs.
++ */
++export function BackgroundLine({
++  sessionId, useChat, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, t,
++}: BackgroundLineProps): ReactNode {
++  // The activity sources report while the line is mounted, as they do for the header button.
++  useEffect(() => watchIsland(sessionId), [sessionId, watchIsland])
++  const dockable = useDockable(entries => entries.get(sessionId))
++  const hidden = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) === 'hidden')
++  const parts = useIsland(entries => entries.get(sessionId)) ?? NO_PARTS
++  const items = useActivityItems(entries => entries.get(sessionId))
++  const calls = useChat(snapshot => snapshot.legacy.runningCalls)
++  const { words, detail } = useMemo(
++    () => backgroundWords(backgroundWork(parts, items, waitedOnCommands(calls)), t('panel.name') === en['panel.name'], t),
++    [parts, items, calls, t],
++  )
++  const [shown, setShown] = useState({ words: '', detail: '' })
++  useEffect(() => {
++    if (words === '') { setShown({ words, detail }); return }
++    const timer = setTimeout(() => { setShown({ words, detail }) }, SETTLE_MS)
++    return () => { clearTimeout(timer) }
++  }, [words, detail])
++  if (words === '' || shown.words === '') return null
++  const content = (
++    <>
++      <ActivityStatusIcon status="running" />
++      <span className={css.words}>
++        {shown.words}
++        {shown.detail !== '' && <span className={css.detail}>{` \u00b7 ${shown.detail}`}</span>}
++      </span>
++    </>
++  )
++  return dockable !== undefined && hidden ? (
++    <button type="button" className={css.line} data-hui-background="" onClick={() => { toggle(sessionId) }}>
++      {content}
++      <IconChevronRightOutlineRegular size={12} />
++    </button>
++  ) : <div className={css.line} data-hui-background="">{content}</div>
++}
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
 index 0e99b68..cf6e5ad 100644
 --- a/src/client/ProjectRow.module.css
@@ -576,6 +699,174 @@ index fe6f11f..d3d9384 100644
          onClick={onToggle}
        >
          <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
+diff --git a/src/client/background.ts b/src/client/background.ts
+new file mode 100644
+index 0000000..63348df
+--- /dev/null
++++ b/src/client/background.ts
+@@ -0,0 +1,85 @@
++/**
++ * dsh-hookah-ui (spec 0020): what the background work line at the end of the
++ * transcript counts and says. Pure, so test/background.test.mjs runs it
++ * without a browser.
++ */
++import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-conversation/client'
++import type { SessionPanelActivityItem } from './activities.ts'
++import { isIslandOngoing } from './island.ts'
++import type { SessionIslandPart } from './slots.ts'
++
++/** Id of the activity dsh-client-ui-jobs reports shell commands under. */
++const JOBS = 'background-jobs'
++
++/** One activity's ongoing work; `names` lists its items' texts. */
++export interface BackgroundWork extends SessionIslandPart {
++  readonly names: readonly string[]
++}
++
++/** English nouns and verbs of the activities dsh ships; others read as their title and count. */
++const PHRASES: Readonly<Record<string, readonly [one: string, many: string]>> = {
++  subagents: ['subagent working', 'subagents working'],
++  [JOBS]: ['background job running', 'background jobs running'],
++}
++
++/**
++ * The shell commands the agent is waiting on (row 5). dsh lists every shell
++ * command as a background job from its start; the rows it gives the client
++ * don't say which ones those are. A call still being written has no job yet.
++ * @param calls - running tool calls, each owning its child calls.
++ * @returns their commands, one entry per call.
++ */
++export function waitedOnCommands(calls: readonly ToolCallBlock[]): string[] {
++  return calls.flatMap((call) => {
++    // The argument reader keeps strings (text) apart from other values (value).
++    const own = !('kind' in call) && call.phase === 'start' && call.args.value('run_in_background') !== true
++      ? call.args.text('command') : undefined
++    return [...own === undefined ? [] : [own], ...waitedOnCommands(call.subCalls)]
++  })
++}
++
++/**
++ * The work that runs in the background, in the header button's order.
++ * @param parts - the Session island's parts.
++ * @param items - the Session's activity items by activity id.
++ * @param waitedOn - commands of running foreground calls; each hides one job with that text.
++ * @returns the parts with something ongoing, recounted.
++ */
++export function backgroundWork(
++  parts: readonly SessionIslandPart[],
++  items: ReadonlyMap<string, readonly SessionPanelActivityItem[]> | undefined,
++  waitedOn: readonly string[],
++): BackgroundWork[] {
++  const waiting = [...waitedOn]
++  return parts.flatMap((part) => {
++    if (part.count === 0) return []
++    const names = (items?.get(part.id) ?? []).filter(isIslandOngoing).map(item => item.text).filter((text) => {
++      const at = part.id === JOBS ? waiting.indexOf(text) : -1
++      if (at !== -1) waiting.splice(at, 1)
++      return at === -1
++    })
++    if (part.count === undefined) return [{ ...part, names }]
++    return names.length === 0 ? [] : [{ ...part, count: names.length, names }]
++  })
++}
++
++/**
++ * The line's words (rows 2, 6).
++ * @param work - ongoing work, from {@link backgroundWork}.
++ * @param english - whether the active locale is English.
++ * @param t - session panel translator, for dsh's own title-and-count wording.
++ * @returns the words, empty when nothing runs, and the item's text when exactly one runs.
++ */
++export function backgroundWords(
++  work: readonly BackgroundWork[],
++  english: boolean,
++  t: (key: 'island.part' | 'island.separator', params?: Record<string, string | number>) => string,
++): { words: string; detail: string } {
++  const words = work.map(({ id, title, count }) => {
++    if (count === undefined) return title
++    const phrase = english ? PHRASES[id] : undefined
++    return phrase === undefined ? t('island.part', { title, count }) : `${count} ${phrase[count === 1 ? 0 : 1]}`
++  }).join(t('island.separator'))
++  const only = work.length === 1 && work[0]?.names.length === 1 ? work[0].names[0] : undefined
++  return { words, detail: only ?? '' }
++}
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 64cce3c..95f3b56 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -16,6 +16,7 @@ import type {} from '@deepseek-ai/dsh-client-connection/client'
+ import type {} from '@deepseek-ai/dsh-client-locale/client'
+ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+ import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
++import { BackgroundLine } from './BackgroundLine.tsx'
+ import { EnvironmentSection } from './EnvironmentSection.tsx'
+ import { islandSource } from './island.ts'
+ import { PanelDetails } from './PanelDetails.tsx'
+@@ -25,7 +26,7 @@ import { SessionPanel } from './SessionPanel.tsx'
+ import { SessionPanelToggle } from './SessionPanelToggle.tsx'
+ import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
+ import type {
+-  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
++  BackgroundLineInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
+ } from './slots.ts'
+ import { SessionPanelState } from './visibility.ts'
+ import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
+@@ -104,6 +105,17 @@ export function apply(ctx: ClientContext): void {
+     }),
+   }, SessionPanelToggle))
+ 
++  // dsh-hookah-ui (spec 0020): a slot of the chat copy; dsh's own chat never declares it, so nothing shows there.
++  ctx.slots.inject('conversation.chat.background', () => ctx.slots.register({
++    name: 'conversation.chat.background',
++    locale: NS,
++    inject: (): BackgroundLineInjected => ({
++      hooks: { visibility: state.visibility, dockable: state.dockable, island, activityItems: activities.items },
++      watchIsland: sessionId => activities.hold(sessionId),
++      toggle: (sessionId) => { state.toggle(sessionId) },
++    }),
++  }, BackgroundLine))
++
+   ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
+     name: 'conversation.chat.aside',
+     locale: NS,
+diff --git a/src/client/island.ts b/src/client/island.ts
+index 3087dc5..5e55286 100644
+--- a/src/client/island.ts
++++ b/src/client/island.ts
+@@ -10,7 +10,7 @@ import type { SessionPanelActivity, SessionPanelActivityHub, SessionPanelActivit
+ import type { SessionIsland, SessionIslandPart, SessionPanelSection } from './slots.ts'
+ 
+ /** Whether the Session island counts an activity item (`running` and `attention` only). */
+-function isIslandOngoing(item: SessionPanelActivityItem): boolean {
++export function isIslandOngoing(item: SessionPanelActivityItem): boolean {
+   return item.status === 'running' || item.status === 'attention'
+ }
+ 
+diff --git a/src/client/slots.ts b/src/client/slots.ts
+index a822c59..ba96796 100644
+--- a/src/client/slots.ts
++++ b/src/client/slots.ts
+@@ -343,6 +343,20 @@ export type SessionPanelToggleProps =
+   & InjectFace<SessionPanelToggleInjected>
+   & PropsLocale<typeof NS>
+ 
++/** dsh-hookah-ui (spec 0020): business face of the background work line. */
++export interface BackgroundLineInjected {
++  /** The toggle's snapshots and the live activity items; bound as `useVisibility`, `useDockable`, `useIsland`, and `useActivityItems`. */
++  readonly hooks: SessionPanelToggleInjected['hooks'] & Pick<SessionPanelInjected['hooks'], 'activityItems'>
++  readonly watchIsland: SessionPanelToggleInjected['watchIsland']
++  readonly toggle: SessionPanelToggleInjected['toggle']
++}
++
++/** dsh-hookah-ui (spec 0020): full props of the background work line. */
++export type BackgroundLineProps =
++  PropsRuntime<'conversation.chat.background'>
++  & InjectFace<BackgroundLineInjected>
++  & PropsLocale<typeof NS>
++
+ /** Full props of the panel. */
+ export type SessionPanelProps =
+   PropsRuntime<'conversation.chat.aside'>
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
 index 2e4b036..b762dce 100644
 --- a/src/client/visibility.ts

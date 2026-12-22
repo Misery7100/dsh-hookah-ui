@@ -1,3 +1,15 @@
+diff --git a/src/client/apply.ts b/src/client/apply.ts
+index be6b076..b177e17 100644
+--- a/src/client/apply.ts
++++ b/src/client/apply.ts
+@@ -265,6 +265,7 @@ export function apply(ctx: Context): void {
+         'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
+         'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
+         'conversation.chat.aside': { kind: 'single', scope: 'session' },
++        'conversation.chat.background': { kind: 'single', scope: 'session' },
+       },
+       store: chatStore,
+       inject: (sessionId: SessionId): ChatViewInjected => {
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
 index ba9f481..c22f280 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
@@ -228,6 +240,19 @@ index 748f73b..a88be62 100644
      >
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
+diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
+index 9927264..6ec7366 100644
+--- a/src/client/chat/ChatView.tsx
++++ b/src/client/chat/ChatView.tsx
+@@ -299,6 +299,8 @@ export function ChatView({
+                 cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
+               }, { hookContext: flowContext })}
+             </MarkdownDelegateProvider>
++            {/* dsh-hookah-ui (spec 0020 row 1): the session panel's line about background work. */}
++            {renderSlot('conversation.chat.background', {})}
+             <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
+               aria-hidden={textInteraction.active === null}>
+               {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
 index de70efe..fa943f4 100644
 --- a/src/client/chat/MessageIconActions.module.css
@@ -1088,6 +1113,28 @@ index 1a9f404..e4a2678 100644
      }
      this.events?.intent?.()
      if (this.paging === null) return
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index 7e5593b..fe0b2a8 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -399,7 +399,7 @@ export type ChatFlowSlotProps =
+ /** Full Chat view props. */
+ export type ChatViewSlotProps =
+   PropsRuntime<'conversation.view'>
+-  & PropsRenderSlots<'conversation.chat.flow' | 'conversation.chat.text-interaction' | 'conversation.chat.markdown.fence' | 'conversation.chat.aside'>
++  & PropsRenderSlots<'conversation.chat.flow' | 'conversation.chat.text-interaction' | 'conversation.chat.markdown.fence' | 'conversation.chat.aside' | 'conversation.chat.background'>
+   & PropsStore<ChatStore>
+   & InjectFace<ChatViewInjected>
+   & PropsLocale<'chat'>
+@@ -454,6 +454,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * element whose containing block is the layer.
+      */
+     'conversation.chat.aside': { kind: 'single'; scope: 'session' }
++    /** dsh-hookah-ui (spec 0020): one line after the last transcript row, about work running in the background. */
++    'conversation.chat.background': { kind: 'single'; scope: 'session' }
+ 
+     /** Ordered Chat rows and local echoes with viewport-bound visibility hooks. */
+     'conversation.chat.flow': {
 diff --git a/src/client/contract/snapshot.ts b/src/client/contract/snapshot.ts
 index ea3c970..0e0e5b3 100644
 --- a/src/client/contract/snapshot.ts

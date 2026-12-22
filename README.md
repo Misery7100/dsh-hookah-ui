@@ -12,6 +12,8 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   row underneath.
 - Your own messages rendered as Markdown; a question card in the conversation.
 - The session panel as a column beside the transcript that docks and resizes.
+- A line at the end of the conversation while subagents, background jobs or other
+  work run in the background.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working
   animations that follow what the turn is doing.
 

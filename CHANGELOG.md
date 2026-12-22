@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The working animation shows what the turn is doing: a swirl while it thinks, smoke rings while it reads or searches, bubbles while it edits or runs commands, and a hopping hookah while subagents work. Each one stays at least a second and swaps with a short fade. With Reduce Motion on, each is a still frame.
 
+- While work runs in the background, the conversation ends with a line that says what, like "1 subagent working, 2 background jobs running", and which one when it is a single item. Commands the agent is waiting on don't count. With the session panel hidden, clicking the line opens it.
+
 ### Changed
 
 - A turn's work reads in three levels: replies stay bright, step-group titles and turn lines are grey, and an opened group is one outlined card with a row per step (its kind, then the detail). Group titles count the work, like "Ran 2 commands, wrote a file, and 2 more".
