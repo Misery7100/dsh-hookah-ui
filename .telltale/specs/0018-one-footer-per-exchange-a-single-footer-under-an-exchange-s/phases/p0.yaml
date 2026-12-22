@@ -1,0 +1,43 @@
+# telltale: the log of spec 0018 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 18
+phase: 0
+entries:
+- n: 1
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T23:57:52Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22: hide the buttons, usage and time under the last agent reply and the last human message until hovered, like the others
+  evidence: |-
+    .forks/dsh-client-ui-chat/src/client/chat/MessageIconActions.module.css:39-68
+  action: departed
+  proposal: |-
+    ASSUMED: Footers, the owner's messages' and the exchange's alike, the last ones included, keep their room but are invisible until the message (for a reply: the seat right above the footer) or the footer is hovered, a button in it has keyboard focus, its menu or panel is open, or an action in it is ongoing. They fade in and out over 80ms after 100ms. Devices without hover show them always.
+  options:
+  - |-
+    reveal only when the footer's own strip is hovered: quieter, but nothing hints where it is
+  lean: message or footer hover
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T23:58:07Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot, 19 turns): the rule above Turns sits tight under Output, unlike the rule under the panel's title, and the list fills the window; make it scroll
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.tsx:107"
+  action: departed
+  proposal: |-
+    ASSUMED: The exchange usage panel's Turns section uses the panel's own heading: 'Turns' with the number of turns at the right, a rule under it, 16px above it. Its list shows up to about 8 turns (200px) and scrolls beyond, fading its cut edges.
+  options:
+  - "only add space above the rule: the two sections still read differently"
+  lean: same heading as the title
+- n: 3
+  at: "2026-12-22T00:03:28Z"
+  note: |-
+    Owner's three points (2026-12-22), live in Greeting after a rebuild: 12 exchange footers and every owner message footer at opacity 0 at rest, the last ones included; hovering the last reply shows its footer; the footer stays while its usage panel is open. Usage clicked at the end: no go-back button. Last turn line opened then closed at the end: go-back button shows while open (32px below), gone once closed (it stayed before ChatReading.onResize took follow up again). Usage panel with its 2 turns padded to 19 in the page: both sections share heading and rule, list 200px of 450px, scrolls. Opened cut Think (spec 0017 row 16): the text's first letter sits exactly where the cut line's did, chevron in place, text selectable, label and chevron clickable.

@@ -155,10 +155,23 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    An opened Think row keeps its one-line summary and its chevron in place (DisclosureRow keepContentWhenOpen); the text below starts after that first line when the line showed whole, and repeats it in full when the line was cut short (measured when the row opens).
+    Think rows (owner 2026-12-21 and 2026-12-22): a settled Think row whose whole text is one line and shows whole in the row (the text's own width plus 18px for the chevron within the row's room, re-measured as the line or row resizes) is not expandable: no chevron, no toggle. Any other settled Think row keeps its chevron in place when opened (DisclosureRow keepContentWhenOpen). A line that showed whole stays and the text below starts after it; in a step card, a line that was cut short is hidden but keeps its room ([data-hui-cut]) and the text starts on it, ending 18px before the row's right edge. Outside a step card a cut line is still repeated in full below.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx"
   from: p0#4
+  history:
+  - at: "2026-12-21T23:27:39Z"
+    field: text
+    was: |-
+      An opened Think row keeps its one-line summary and its chevron in place (DisclosureRow keepContentWhenOpen); the text below starts after that first line when the line showed whole, and repeats it in full when the line was cut short (measured when the row opens).
+    why: "Owner 2026-12-22: a thought that fits one line has nothing to open"
+    from: p0#8
+  - at: "2026-12-22T00:03:28Z"
+    field: text
+    was: |-
+      Think rows (owner 2026-12-21 and 2026-12-22): a settled Think row whose whole text is one line and shows whole in the row (the text's own width plus 18px for the chevron within the row's room, re-measured as the line or row resizes) is not expandable: no chevron, no toggle. Any other settled Think row keeps its one-line summary and its chevron in place when opened (DisclosureRow keepContentWhenOpen); the text below starts after that first line when it showed whole, and repeats it in full when it was cut short.
+    why: "Owner 2026-12-22: the repeated first line bothers visually"
+    from: p0#10
 - id: 17
   grade: ASSUMED
   text: |-

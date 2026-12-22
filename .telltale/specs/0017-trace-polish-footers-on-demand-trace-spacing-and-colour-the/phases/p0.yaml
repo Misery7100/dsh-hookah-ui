@@ -80,3 +80,40 @@ entries:
   at: "2026-12-21T22:08:06Z"
   note: |-
     Rows 1-3 and 12 (footers on demand: the ··· in the margin, the unfolding bar, its narrow fallback) are superseded by spec 0018 (one footer per exchange, row 7 removes them), approved by the owner 2026-12-21.
+- n: 8
+  decision: 16
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-21T23:13:00Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot of a Think row 'Dispatched. Ending turn with a brief status.'): if a thought fits one line, no expand/collapse chevron; row 16 only kept the line in place when opened
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx:96-125"
+  action: departed
+  proposal: |-
+    ASSUMED: A settled Think row whose whole text is one line (no line break once trimmed) and whose summary shows whole at the current width (measured, kept current on resize) is not expandable: no chevron, no toggle. Otherwise it opens as row 16 says, keeping its line and chevron in place.
+  options:
+  - "always expandable: a chevron that opens the same words again"
+  lean: not expandable when it fits
+- n: 9
+  at: "2026-12-21T23:27:39Z"
+  note: |-
+    Owner's one-line Think (p0#8), live in Greeting after a rebuild: 55 Think rows; 17 one-line rows that fit show no chevron and do not open, the rest keep their chevron. First measure (the summary span's scroll vs client width) was wrong: in a row that can open, the span does not clip, so long one-liners read as fitting and lost their chevron. Fixed by measuring the text's own width (a DOM Range) against the row's room minus 18px for the chevron, re-measured as the line or the row resizes. A row inside folded work is measured at the hidden layout's width and corrects when its fold opens (turn 80: chevron back on open).
+- n: 10
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T23:57:52Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): an opened Think row whose line is cut short repeats that line as the first line of the text below, which bothers visually; keep the layout, drop the repeat
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx:104-108"
+  action: departed
+  proposal: |-
+    ASSUMED: In a step card, an opened Think row whose line was cut short shows its text starting on that line: the cut summary is hidden but keeps its room, so the chevron stays at the row's right end, and the text runs beside the chevron. A line that showed whole stays and the text below starts after it.
+  options:
+  - |-
+    keep the repeat: the line and the chevron stay, the first words are read twice
+  - |-
+    let the summary itself wrap: its markdown stays raw and selecting its text toggles the row
+  lean: text starts on the line

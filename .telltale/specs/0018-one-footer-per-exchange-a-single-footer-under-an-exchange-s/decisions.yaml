@@ -20,9 +20,17 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    Only the exchange's footer turn shows footer actions: the last turn of the exchange whose turn tail has a closing reply. Every other turn's tail renders only its tail slot (the Edited line), never actions, and takes no room when that slot is empty. The footer is always visible (no hover reveal), on every screen size.
+    Only the exchange's footer turn shows footer actions: the last turn of the exchange whose turn tail has a closing reply. Every other turn's tail renders only its tail slot (the Edited line), never actions, and takes no room when that slot is empty. Every footer, the owner's messages' and the exchange's alike, the last ones included, keeps its room but is invisible until the message (for a reply: the seat right above the footer) or the footer is hovered, a button in it has keyboard focus, its menu or panel is open, or an action in it is ongoing; it fades over 80ms after 100ms. Devices without hover show every footer always.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/TurnTailNodeView.tsx"
+  history:
+  - at: "2026-12-22T00:03:28Z"
+    field: text
+    was: |-
+      Only the exchange's footer turn shows footer actions: the last turn of the exchange whose turn tail has a closing reply. Every other turn's tail renders only its tail slot (the Edited line), never actions, and takes no room when that slot is empty. The footer is always visible (no hover reveal), on every screen size.
+    why: |-
+      Owner 2026-12-22: hide the last agent and human footers until hovered, like the others
+    from: p0#1
 - id: 3
   grade: ASSUMED
   text: |-
@@ -40,9 +48,16 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats; then a 'Turns' list, one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
+    Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats. Then a 'Turns' section with the panel's own heading (the number of turns at its right, a rule under it, 16px above it) and one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total; the list is at most 200px high, about 8 turns, and scrolls beyond with faded edges. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.tsx"
+  history:
+  - at: "2026-12-22T00:03:28Z"
+    field: text
+    was: |-
+      Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats; then a 'Turns' list, one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
+    why: "Owner 2026-12-22: inconsistent separator, and 19 turns fill the window"
+    from: p0#2
 - id: 6
   grade: ASSUMED
   text: |-

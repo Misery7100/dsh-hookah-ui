@@ -849,3 +849,13 @@ entries:
     Spec 0018 review fix: a footer after folded seats gets the 24px rule (exclusion dropped) in src/client/styles.css, still under html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 46, ℹ fail 0"
   action: decided
+- n: 73
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T00:03:29Z"
+  attempt: 1
+  claim: |-
+    styles.css: usage panel Turns section, its scroll fade, and the opened cut Think row, all scoped under html[data-hookah-ui]; no new keyframes
+  evidence: "`npm test` ℹ pass 47, ℹ fail 0"
+  action: decided

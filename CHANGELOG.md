@@ -27,11 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Edit counts in steps stay green and red, and paths underline only on hover. What an opened turn or notice line shows starts right under it, an answered question card included.
 
-- An opened step card has no lines between steps, starts what a step opens under the detail column, and fills blocks without outlines. Step kinds are one word, like Context, Subagent or Tool. An opened Think row keeps its line and chevron in place.
+- An opened step card has no lines between steps, starts what a step opens under the detail column, and fills blocks without outlines. Step kinds are one word, like Context, Subagent or Tool. A Think row that fits on its line has no chevron; a longer one opens from that line, its chevron in place.
 
 - Opening part of a turn grows it downward, so closing it puts the text back where it was. What an opened turn line reveals sits indented behind a thin line, the step kinds line up in one column, and boxes that scroll fade at their edges.
 
-- Only the last turn with a reply before your next message shows a footer, always visible. Its Copy takes every reply since your message, and Usage adds those turns up and lists each one.
+- Only the last turn with a reply before your next message has a footer. Its Copy takes every reply since your message, and Usage adds those turns up and lists each one. Footers, the latest included, show while you hover their message.
 
 - Text sits 16px apart and trace lines get 24px around them. Edited files are one grey line that opens the review, and your messages' footers match the agent's: buttons, then "3 min ago".
 
