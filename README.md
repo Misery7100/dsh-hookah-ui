@@ -15,7 +15,8 @@
 A quiet, neutral dark and light theme for the [dsh](https://www.npmjs.com/package/@deepseek-ai/dsh)
 web client. Unofficial; not made by or affiliated with DeepSeek.
 
-- Neutral palettes, system UI fonts and Lucide icons, in light and dark.
+- Neutral palettes, system UI fonts and Lucide icons, in light and dark, with
+  GitHub's Octicons for pull requests.
 - A two-line session sidebar with status dots, pins in the corner, and child
   sessions nested under their parent.
 - A one-row conversation header, a narrower transcript and quieter tool groups.
@@ -63,4 +64,4 @@ dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but 
 ## Licence
 
 MIT. Third-party code (dsh's client packages and what they bundle, Lucide
-icons) is listed with its licence in `THIRD_PARTY_NOTICES.md`.
+and Octicons drawings) is listed with its licence in `THIRD_PARTY_NOTICES.md`.

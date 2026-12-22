@@ -1223,7 +1223,7 @@ index 7781523..cf68814 100644
    'queue.image': 'Imagem de mensagem na fila',
    'queue.file': 'Arquivo na fila {name}',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..0b97b65 100644
+index 1783694..9095c58 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -58,33 +58,6 @@
@@ -1316,7 +1316,16 @@ index 1783694..0b97b65 100644
  }
  
  .row + .row {
-@@ -195,11 +160,87 @@
+@@ -172,7 +137,7 @@
+ .fileName {
+   min-width: 0;
+   overflow: hidden;
+-  color: var(--dsw-alias-label-primary-dimmed);
++  color: var(--hui-queue-ink, var(--dsw-alias-label-primary-dimmed));
+   font: var(--dsw-font-xs-13);
+   text-overflow: ellipsis;
+   white-space: nowrap;
+@@ -195,11 +160,117 @@
  }
  
  .preview {
@@ -1350,14 +1359,12 @@ index 1783694..0b97b65 100644
 +  overflow: hidden auto;
 +  overscroll-behavior: contain;
 +  scrollbar-width: thin;
-+  color: var(--dsw-alias-label-secondary);
 +  cursor: pointer;
 +}
 +
 +.preview[data-hui-queue-text='open'] > .previewLine {
-+  /* Markdown's own size, colour and 16px between blocks, down to the row's. */
++  /* Markdown's own size and 16px between blocks, down to the row's. */
 +  --dsw-font-markdown-base: 13px / 20px var(--dsw-font-family);
-+  --dsw-alias-label-primary: var(--dsw-alias-label-secondary);
 +  width: auto;
 +  white-space: pre-wrap;
 +  overflow-wrap: anywhere;
@@ -1372,6 +1379,38 @@ index 1783694..0b97b65 100644
 +  /* Inside: the edge fades would mask a ring around it. */
 +  outline-offset: -2px;
 +  border-radius: 4px;
++}
++
++/* dsh-hookah-ui (spec 0027 row 3): a waiting message is grey until the pointer or the
++   keyboard is on its row, or it is open. Through the token, so a text drawn by another
++   plugin follows. */
++.row {
++  --hui-queue-ink: var(--dsw-alias-label-secondary);
++}
++
++.preview:not([data-hui-queue-text='open']) {
++  --dsw-alias-label-primary: var(--hui-queue-ink);
++}
++
++:global(html[data-input-modality='keyboard']) .row:focus-within {
++  --hui-queue-ink: var(--dsw-alias-label-primary);
++  --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
++}
++
++/* The fill marks a row with a collapsed text: not an opened one, not the editor. */
++:global(html[data-input-modality='keyboard']) .row:focus-within:has(> [data-hui-queue-text]:not([data-hui-queue-text='open'])) {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
++
++@media (hover: hover) {
++  .row:hover {
++    --hui-queue-ink: var(--dsw-alias-label-primary);
++    --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
++  }
++
++  .row:hover:has(> [data-hui-queue-text]:not([data-hui-queue-text='open'])) {
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
 +}
 +
 +.more {
@@ -1407,7 +1446,7 @@ index 1783694..0b97b65 100644
  }
  
  .actions {
-@@ -246,3 +287,21 @@
+@@ -246,3 +317,23 @@
    cursor: default;
    opacity: 0.45;
  }
@@ -1417,6 +1456,8 @@ index 1783694..0b97b65 100644
 +@media (min-width: 768px) {
 +  .panel {
 +    margin-bottom: 8px;
++    /* A row's hover fill reaches the card's edge. */
++    padding: 0;
 +    border-radius: 12px;
 +  }
 +

@@ -1,0 +1,90 @@
+# telltale: the log of phase 2 of spec 0027: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 27
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T21:09:19Z"
+  plan: |-
+    Files: .forks/dsh-client-ui-workspace tree.ts (huiRequest from projectionValues.forgeChangeRequests), Rows.tsx (request part on the title line, data-hui-request), Rows.module.css (the part hidden by default); src/client/styles.css (grid column, masks, colours); .forks/dsh-client-ui-conversation QueueDock.module.css (row 3); test/css.test.mjs (:has budget: failed and running checks are children of the glyph); THIRD_PARTY_NOTICES.md (Octicons); CHANGELOG.md; built patches and lib. Row 1: grid; row 2: masks and colours; row 3: queue. Governs: spec 0001 row 3 (LOCKED) and 6 (LOCKED). Unsettled: how the stylesheet sees failed checks.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T21:11:57Z"
+  attempt: 1
+  claim: |-
+    dsh writes a request's checks on a child of its glyph, so the icon in a row is told apart with two :has() selectors anchored on [data-forge-row-change]; the stylesheet's budget goes from 13 to 15
+  evidence: test/css.test.mjs:18-20
+  action: decided
+  proposal: |-
+    ASSUMED: The stylesheet may hold 15 :has() selectors, none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and two for a change request icon's checks, anchored on [data-forge-row-change].
+  options:
+  - |-
+    a copy of the forge client package: 16k lines to keep in step with dsh for one attribute
+  - "one icon for failed checks and for requested changes: amber for both"
+  lean: two :has() selectors
+- n: 3
+  at: "2026-12-22T21:11:57Z"
+  note: |-
+    dsh's own glyph stays on its review pages and in the session panel's change request card: there its dot carries the checks, and a mask would hide it. The hover card gets the same icons in P3.
+- n: 4
+  at: "2026-12-22T21:11:57Z"
+  note: |-
+    Checked in the test session's page, dark and light: seven request states staged on real rows with the forge plugin's markup (that plugin is not in the dev profile, so its real rendering waits for the owner's profile); icon at the same x at rest and on hover. Queue checked with two real queued messages, removed afterwards. The queue card's 2px padding is gone so the hover fill reaches its edge.
+- n: 5
+  at: "2026-12-22T21:12:10Z"
+  note: |-
+    Correction to p2#2: the forge client package is 29,887 lines of ts, tsx and css without tests, not 16k. The choice stands.
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:21:27Z"
+  attempt: 1
+  claim: |-
+    the row does not say where a pin goes on a row that has a dot and a request, and that another plugin's row button can widen the corner
+  evidence: src/client/styles.css:414
+  action: departed
+  proposal: |-
+    ASSUMED: In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot, the pin or the ··· button; on a row with a dot, a pin goes before the icon. The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover, unless another plugin adds a row button wider than dsh's. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
+  options:
+  - |-
+    pin between the icon and the dot: the icon leaves its column on pinned rows
+  lean: pin before the icon
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:21:27Z"
+  attempt: 1
+  claim: |-
+    the row is silent on a request not polled yet, a draft with failed checks and an archived row, and a full ring looks larger than the open shapes at the same size
+  evidence: src/client/styles.css:458
+  action: departed
+  proposal: |-
+    ASSUMED: The icon in a session row uses GitHub's Octicons (MIT): git-pull-request for an open request, green when its checks passed or there are none, label-secondary while they run, --hui-amber when it needs attention (changes requested or a conflict, also while checks run), label-tertiary before its state is known; a red x-circle of 13px in its place when checks failed, on a draft too; git-pull-request-draft and -closed in label-tertiary; git-merge in dsh's done violet. On an archived row every one is label-tertiary. (Owner 2026-12-22: 2A)
+  options:
+  - "a draft keeps its shape when checks fail: today's red dot would be lost"
+  lean: the red mark for drafts too
+- n: 8
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:21:27Z"
+  attempt: 1
+  claim: |-
+    the row is silent on a row being edited, attachments and a focus the pointer left behind; the queue's CSS module needs :has() to tell a collapsed text from an opened one or the editor
+  evidence: patches/dsh-client-ui-conversation.patch:1324
+  action: departed
+  proposal: |-
+    ASSUMED: A queued message is label-secondary with label-tertiary icon and buttons while collapsed, the names of its files too. The pointer or keyboard focus (data-input-modality=keyboard; a focus the pointer left does not count) on its row brings label-primary text, label-secondary icons and the --hui-hover fill; an opened message is label-primary; its row and a row being edited take no fill. The buttons always show. At 768px and wider the queue card has no vertical padding, so the fill reaches its edge. (Owner 2026-12-22: 3A)
+  options:
+  - |-
+    a data attribute on the row: the text's state would have to move up into QueueDock
+  lean: ":has() on the queue's own rows"
+- n: 9
+  at: "2026-12-22T21:21:28Z"
+  review: |-
+    19 findings: 8 fixed (1, 2, 4, 5, 10, 11, 18, 19), 9 logged with a new row text (p2#6-8: 6, 7, 8, 12, 13, 14, 15, 16, 17), 1 already logged (9), 1 halted on the locked row and settled by the owner (3)

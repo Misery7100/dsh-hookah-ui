@@ -23,7 +23,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 13 selectors use :has(), none with a class inside it (test/css.test.mjs); two of them start at an open dialog (spec 0026 row 7).
+    The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 17 selectors use :has(), none with a class inside it (test/css.test.mjs); spec 0027 row 4 says which.
   paths:
   - "src/client/**"
   history:
@@ -39,6 +39,16 @@ decisions:
       The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 12 selectors use :has(), none with a class inside it (test/css.test.mjs).
     why: Spec 0026 needs two for a dialog without a hook of its own.
     from: p0#1
+  - at: "2026-12-22T21:21:28Z"
+    field: text
+    was: |-
+      The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 13 selectors use :has(), none with a class inside it (test/css.test.mjs); two of them start at an open dialog (spec 0026 row 7).
+    why: Spec 0027 needs two for the checks of a change request icon.
+  - at: "2026-12-22T21:32:04Z"
+    field: text
+    was: |-
+      The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 15 selectors use :has(), none with a class inside it (test/css.test.mjs): spec 0027 row 4 names the four outside the transcript and the sidebar.
+    why: Spec 0027 P3 adds two for the hover card.
 - id: 4
   grade: ASSUMED
   text: |-

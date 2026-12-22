@@ -100,7 +100,7 @@ decisions:
 - id: 6
   grade: LOCKED
   text: |-
-    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name in anything the package ships: the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs), the package name dsh-hookah-ui, its description, README, code, comments and patches. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
+    No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name in anything the package ships: the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs), the package name dsh-hookah-ui, its description, README, code, comments and patches. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC; owner approved the P9 canvas 2026-12-19), from GitHub's Octicons for change request states only (@primer/octicons, MIT; owner 2026-12-22), or are drawn fresh; both licences are in THIRD_PARTY_NOTICES.md. Reason: trademark and font licensing.
   history:
   - at: "2026-12-19T01:32:23Z"
     field: text
@@ -122,6 +122,13 @@ decisions:
       No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name rendered in the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs). The package name dsh-claude-ui, which the Plugin Manager lists, is exempt; the package description and README do not use the 'Claude' name. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
     why: |-
       Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (spec 0004 rows 8-9)
+  - at: "2026-12-22T21:21:10Z"
+    field: text
+    was: |-
+      No Anthropic brand assets: no Claude or Anthropic logo or spark glyph, no Anthropic typefaces (Styrene, Tiempos, Copernicus, Anthropic Sans), and no 'Claude' product name in anything the package ships: the restyled dsh shell (sidebar, header, transcript, composer, panels, menus, dialogs), the package name dsh-hookah-ui, its description, README, code, comments and patches. The sidebar brand slot shows dsh's own name; icons come from ui-primitives, from Lucide (lucide-static, ISC, licence in THIRD_PARTY_NOTICES.md; owner approved the P9 canvas 2026-12-19), or are drawn fresh. Reason: trademark and font licensing.
+    why: |-
+      Owner 2026-12-22: allow GitHub's Octicons for pull request states (canvas pick 2A of spec 0027).
+    from: p0#91
 - id: 7
   grade: ASSUMED
   text: |-
@@ -562,7 +569,7 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width.
+    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width. Exceptions: the message cut and one-line queue (spec 0025 row 4) and the hover cards (spec 0027 rows 5-7) apply at every width.
   paths:
   - "patches/**"
   from: p7#8
@@ -578,6 +585,11 @@ decisions:
     was: |-
       A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px).
     why: Superseded by spec 0025 (owner 2026-12-22)
+  - at: "2026-12-22T21:32:03Z"
+    field: text
+    was: |-
+      A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width.
+    why: Spec 0027 P3 review.
 - id: 37
   grade: ASSUMED
   text: |-
@@ -845,7 +857,7 @@ decisions:
 - id: 58
   grade: ASSUMED
   text: |-
-    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
   paths:
   - src/client/styles.css
   from: p6#5
@@ -856,6 +868,12 @@ decisions:
       Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow, rows of 8px radius at dsh's own row heights; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
     why: Owner noticed menus drifted from the P6 canvas (p8#6).
     from: p8#6
+  - at: "2026-12-22T21:31:57Z"
+    field: text
+    was: |-
+      Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
+    why: "Owner 2026-12-22: the outline looked transparent."
+    from: p0#95
 - id: 59
   grade: ASSUMED
   text: |-
@@ -880,10 +898,17 @@ decisions:
 - id: 62
   grade: ASSUMED
   text: |-
-    Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; never by hashed classes.
+    Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; where dsh puts none (the compact hover card) by the readable end of the class name, never by its hash.
   paths:
   - src/client/styles.css
   from: p6#12
+  history:
+  - at: "2026-12-22T21:31:57Z"
+    field: text
+    was: |-
+      Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; never by hashed classes.
+    why: "Spec 0027 row 5: the hover card shell has no role or attribute."
+    from: p0#96
 - id: 63
   grade: ASSUMED
   text: |-

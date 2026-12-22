@@ -6,6 +6,12 @@ html[data-hookah-ui] {
   --dsh-font-family-text-default: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* No bare monospace tail: Windows CJK would fall back to SimSun (p1#17). */
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
+  /* GitHub's Octicons for the states of a change request (spec 0027 row 2). */
+  --hui-pr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z'/%3E%3C/svg%3E");
+  --hui-pr-draft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z'/%3E%3C/svg%3E");
+  --hui-pr-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z'/%3E%3C/svg%3E");
+  --hui-pr-merged: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z'/%3E%3C/svg%3E");
+  --hui-pr-failed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.344 2.343h-.001a8 8 0 0 1 11.314 11.314A8.002 8.002 0 0 1 .234 10.089a8 8 0 0 1 2.11-7.746Zm1.06 10.253a6.5 6.5 0 1 0 9.108-9.275 6.5 6.5 0 0 0-9.108 9.275ZM6.03 4.97 8 6.94l1.97-1.97a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l1.97 1.97a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-1.97 1.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L6.94 8 4.97 6.03a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018Z'/%3E%3C/svg%3E");
 }
 
 /* Spec 0024 row 1: each kind of surface has its own fill, measured from the
@@ -87,6 +93,13 @@ html[data-hookah-ui] body {
   --dsw-alias-toast-bg: #ffffff;
   --dsw-alias-toast-label: var(--dsw-alias-label-primary);
   --hui-menu-line: rgb(0 0 0 / 12%);
+  /* Hover cards follow the theme (spec 0027 row 5; dsh: dark in both). */
+  --dsw-alias-hovercard-bg: var(--dsw-menu-surface-fill);
+  --dsw-alias-hovercard-label-primary: var(--dsw-alias-label-primary);
+  --dsw-alias-hovercard-label-secondary: var(--dsw-alias-label-secondary);
+  --dsw-alias-hovercard-label-tertiary: var(--dsw-alias-label-tertiary);
+  --dsw-alias-hovercard-state-done: var(--dsw-alias-state-done-primary);
+  --dsw-alias-hovercard-state-error: var(--hui-red);
   /* A segmented control's track and its chosen part. */
   --hui-seg: rgb(0 0 0 / 5%);
   --hui-seg-on: #ffffff;
@@ -325,8 +338,8 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspa
 /* Session rows: two lines (title + dot, status line); actions replace the dot. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "title pin act" "meta meta meta";
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "title pin req act" "meta meta meta meta";
   align-items: center;
   height: auto;
   min-height: 34px;
@@ -403,6 +416,29 @@ html[data-hookah-ui] [data-hookah-ui-status] {
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="menu"] {
   grid-area: act;
   justify-self: end;
+}
+/* Spec 0027 rows 1-2: a session's change request on the title line, in one
+   column left of the corner. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-request] {
+  /* The corner keeps its room when it is empty. */
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(20px, auto);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] {
+  grid-area: req;
+  display: flex;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-worktree],
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change] {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-change] {
+  width: 16px;
+  /* 6px from the title to the glyph, with the title's own 2px. */
+  margin-left: 3px;
+}
+/* An archived row is grey throughout. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][class*="_archived"] [data-forge-row-change] {
+  --hui-request-ink: var(--dsw-alias-label-tertiary);
 }
 /* P8 (owner): hover shows only the ··· menu, which holds Pin/Unpin and
    Archive; dsh's own archive and pin hover buttons stay hidden, other
@@ -1501,16 +1537,103 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 }
 }
 
+/* ---- Spec 0027: hover cards and the change request icon, at every width:
+   dsh opens these cards wherever there is a pointer. ---- */
+/* Spec 0027 row 5: the cards on hovering a session or a workspace, as menus.
+   dsh gives the shell no role or attribute, so it is found by the readable end
+   of its class names, as elsewhere in this file. Cards beside the session panel (dsh's theme surface) keep their own look. */
+html[data-hookah-ui] body > span > [class*="_card"][class*="_compact"]:not([class*="_surfaceTheme"]) {
+  width: 272px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+/* Its shape and colour, in the row and in the row's hover card. dsh's glyph (its
+   forge plugin) keeps its place and name; the Octicon is a mask over it, and
+   dsh's strokes and checks dot make way. */
+html[data-hookah-ui] :is([data-hui-part="request"] [data-forge-row-change], [data-hui-hover] [data-forge-session-hover-change] > span:first-child) > svg {
+  width: 14px;
+  height: 14px;
+  stroke: none;
+  color: var(--hui-request-ink, var(--dsw-alias-label-tertiary));
+  background: currentColor;
+  mask: var(--hui-request, var(--hui-pr)) center / var(--hui-request-size, 14px) no-repeat;
+}
+html[data-hookah-ui] [data-hui-part="request"] [data-checks] {
+  display: none;
+}
+html[data-hookah-ui] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]) {
+  --hui-request-ink: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui] :is([data-forge-row-change="blocked"], [data-forge-session-hover-change="blocked"]) {
+  --hui-request-ink: var(--hui-amber);
+}
+html[data-hookah-ui] :is([data-forge-row-change="draft"], [data-forge-session-hover-change="draft"]) {
+  --hui-request: var(--hui-pr-draft);
+}
+html[data-hookah-ui] :is([data-forge-row-change="closed"], [data-forge-session-hover-change="closed"]) {
+  --hui-request: var(--hui-pr-closed);
+}
+html[data-hookah-ui] :is([data-forge-row-change="merged"], [data-forge-session-hover-change="merged"]) {
+  --hui-request: var(--hui-pr-merged);
+  --hui-request-ink: var(--dsw-alias-state-done-primary);
+}
+html[data-hookah-ui] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]):has([data-checks="pending"]) {
+  --hui-request-ink: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] :is([data-forge-row-change], [data-forge-session-hover-change]):has([data-checks="failure"]) {
+  --hui-request: var(--hui-pr-failed);
+  /* A ring fills its box; the others have air around them. */
+  --hui-request-size: 13px;
+  --hui-request-ink: var(--hui-red);
+}
+/* Row 6: the sections dsh's forge and schedule plugins add to the session card
+   take the form of its own lines. */
+html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover], [data-session-schedule-tasks]) {
+  gap: 6px;
+}
+html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > div, [data-session-schedule-task]) > span:first-child {
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > div, [data-session-schedule-task]) > span:first-child > svg {
+  width: 14px;
+  height: 14px;
+}
+html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover], [data-session-schedule-tasks]) span {
+  font-family: inherit;
+  line-height: 18px;
+}
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-task] > span {
+  gap: 0;
+}
+html[data-hookah-ui] [data-hui-hover] [data-forge-session-hover] [class*="_hoverNote"] {
+  color: var(--dsw-alias-label-secondary);
+}
+/* "2 more ..." starts where the texts do. */
+html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > [class*="_hoverMore"], [data-session-schedule-tasks] > [class*="_omitted"]) {
+  padding-left: 24px;
+  color: var(--dsw-alias-label-secondary);
+  line-height: 18px;
+}
+html[data-hookah-ui] [data-hui-hover] [data-state="idle"] {
+  color: var(--dsw-alias-label-tertiary);
+}
+
 /* ---- P6 home and overlays (approved P6 canvas). Colours are in the token
    blocks at every width; shapes below are wide screens only (row 36). Hooks
    are roles, data attributes, slots and child positions, never hashed
    classes. ---- */
 @media (min-width: 768px) {
+  /* What floats over the page has a solid ring: it lies outside the fill, and a
+     translucent one lets the text behind it through (owner 2026-12-22). */
   /* Menu cards (dsh's menu surface marks them data-menu-material): 12px
      corners, a hairline, rows with 8px corners. Row heights stay dsh's. */
   html[data-hookah-ui] [data-menu-material] {
     border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--hui-menu-line), 0 8px 24px rgba(0, 0, 0, 0.24);
+    box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
   }
   /* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
      30px and compact 24px rows keep theirs). Icons read grey through opacity,
@@ -1531,7 +1654,7 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
   /* Toasts are portalled to body; inline role=alert errors are not touched. */
   html[data-hookah-ui] body > [role='alert'] {
     border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--hui-menu-line), 0 8px 24px rgba(0, 0, 0, 0.24);
+    box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
   }
 
   /* Modal dialogs (dsh's Modal puts them in a role=presentation root; the
@@ -1539,7 +1662,7 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
   html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] {
     border-radius: 16px;
     background: var(--hui-dialog);
-    box-shadow: 0 0 0 1px var(--hui-menu-line), 0 16px 48px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 0 0 1px var(--hui-ring), 0 16px 48px rgba(0, 0, 0, 0.32);
   }
 }
 

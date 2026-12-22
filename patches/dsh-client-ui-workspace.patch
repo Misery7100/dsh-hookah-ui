@@ -222,19 +222,143 @@ index 0000000..ec5cf89
 +    </button>
 +  )
 +}
+diff --git a/src/client/rows/Rows.module.css b/src/client/rows/Rows.module.css
+index 337de85..dccd830 100644
+--- a/src/client/rows/Rows.module.css
++++ b/src/client/rows/Rows.module.css
+@@ -139,6 +139,11 @@
+   color: var(--dsw-alias-label-tertiary);
+ }
+ 
++/* dsh-hookah-ui (spec 0027 row 1): shown by the plugin's wide-sidebar rules only. */
++.huiRequest {
++  display: none;
++}
++
+ .visuallyHidden {
+   position: absolute;
+   width: 1px;
+@@ -400,11 +405,11 @@
+   bottom: -7px;
+ }
+ 
+-/* Hover-card body (figma 169:16903): dark surface in both themes. */
++/* Hover-card body (dsh-hookah-ui, spec 0027 rows 6-7): a title, then lines of one form. */
+ .hoverContent {
+   display: flex;
+   flex-direction: column;
+-  gap: 8px;
++  gap: 6px;
+ }
+ 
+ .hoverTitle {
+@@ -412,34 +417,30 @@
+   line-height: 20px;
+   color: var(--dsw-alias-hovercard-label-primary);
+   overflow-wrap: break-word;
++  text-wrap: pretty;
+ }
+ 
+-.hoverPath {
+-  font-size: 12px;
+-  line-height: 16px;
+-  color: var(--dsw-alias-hovercard-label-secondary);
+-  word-break: break-all;
+-}
+-
+-.hoverTime {
++.hoverLine {
++  display: flex;
++  gap: 8px;
+   font-size: 12px;
+-  line-height: 16px;
++  line-height: 18px;
+   color: var(--dsw-alias-hovercard-label-secondary);
+ }
+ 
+-.hoverStatus {
++.hoverIcon {
++  flex: none;
+   display: flex;
+   align-items: center;
+-  gap: 8px;
+-  font-size: 12px;
+-  line-height: 20px;
++  justify-content: center;
++  width: 16px;
++  height: 18px;
+   color: var(--dsw-alias-hovercard-label-tertiary);
+ }
+ 
+-/* Archive glyph rides the status row's text color; slight inset aligns it with the 6px status dots. */
+-.hoverArchived svg {
+-  flex-shrink: 0;
+-  margin: 0 -4px;
++.hoverText {
++  min-width: 0;
++  overflow-wrap: anywhere;
+ }
+ 
+ /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..509ba01 100644
+index a040d1b..594a6d5 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
-@@ -23,6 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
+@@ -9,11 +9,11 @@
+  * `sidebar.workspaces.session.row.action` list. Session and Workspace
+  * hover cards are suppressed while their menu is open.
+  */
+-import { useCallback, useEffect, useId, useRef, type MouseEvent } from 'react'
++import { useCallback, useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
+ import clsx from 'clsx'
+ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import {
+-  HoverCard, IconArchiveOutlineRegular, MarqueeText,
++  HoverCard, IconArchiveOutlineRegular, IconClockOutlineRegular, MarqueeText,
+   IconFolderCloseRegular, IconFolderOpenRegular,
+   IconNewChatOutlineRegular, IconPinFillRegular,
+   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
+@@ -23,6 +23,8 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
  import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
  import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 +import { FamilyToggle, familyCss } from './FamilyToggle.tsx'
++import { hoverStatusText } from './hover-status.ts'
  import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
  import css from './Rows.module.css'
  
-@@ -213,6 +214,7 @@ function ProjectRow({
+@@ -82,6 +84,16 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
+   return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
+ }
+ 
++/** dsh-hookah-ui (spec 0027 rows 6-7): one line of a hover card, its icon in a column every line shares. */
++function HoverLine({ icon, children }: { icon: ReactNode; children: ReactNode }) {
++  return (
++    <div className={css.hoverLine}>
++      <span className={css.hoverIcon} aria-hidden="true">{icon}</span>
++      <span className={css.hoverText}>{children}</span>
++    </div>
++  )
++}
++
+ /** Hover-card body: workspace title, display directory path, absolute creation time. */
+ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
+   label: string
+@@ -90,10 +102,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
+   t: RowTranslate
+ }) {
+   return (
+-    <div className={css.hoverContent}>
++    <div className={css.hoverContent} data-hui-hover="">
+       <div className={css.hoverTitle}>{label}</div>
+-      <div className={css.hoverPath}>{cwd}</div>
+-      <div className={css.hoverTime}>{createdLabel(createdAt, t)}</div>
++      {cwd !== undefined && <HoverLine icon={<IconFolderCloseRegular size={14} />}>{cwd}</HoverLine>}
++      <HoverLine icon={<IconClockOutlineRegular size={14} />}>{createdLabel(createdAt, t)}</HoverLine>
+     </div>
+   )
+ }
+@@ -213,6 +225,7 @@ function ProjectRow({
      <div
        className={clsx(css.projectRow, menuOpen && css.menuOpen)}
        data-row-key={`workspace:${group.key}`}
@@ -242,7 +366,7 @@ index a040d1b..509ba01 100644
        role="treeitem"
        aria-expanded={row.expanded}
        onClick={onToggle}
-@@ -230,16 +232,16 @@ function ProjectRow({
+@@ -230,16 +243,16 @@ function ProjectRow({
          }}
        onDragEnd={() => { if (dragPreview.clear()) drag?.end() }}
      >
@@ -263,7 +387,7 @@ index a040d1b..509ba01 100644
          {workspaceMenuTarget !== undefined && (
            renderFactorySlot('contextMenu.button', {
              target: { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } },
-@@ -373,7 +375,7 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
+@@ -373,16 +386,16 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
  function PinnedIndicator({ t }: { t: RowTranslate }) {
    const label = t('row.pinned')
    return (
@@ -272,34 +396,75 @@ index a040d1b..509ba01 100644
        <IconPinFillRegular size={14} />
      </span>
    )
-@@ -396,7 +398,7 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+ }
+ 
+ /**
+- * Hover-card body: full title, display working directory, relative time, the Session's own scheduled-task
+- * section, and every relevant live status. The task section sits above the
+- * status lines so they stay the card's trailing status line.
++ * Hover-card body (dsh-hookah-ui, spec 0027 row 6): full title, then every relevant live status and
++ * the age on one line, then the slot's own sections (scheduled tasks, worktree, change requests). The
++ * path shows only for a row outside any Workspace group, where nothing else names the project.
+  */
+ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+   node: SessionNode
+@@ -395,26 +408,18 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+   // Archived rows show live activity but suppress idle and unread reminders.
    const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t)
      .filter(status => !(node.archived && status.state === 'idle'))
++  const primary = statuses[0]
++  // No age before the first prompt, like the row's trailing cell.
++  const age = node.blank ? undefined : hoverTimeLabel(node.updatedAt, now, t)
    return (
 -    <div className={css.hoverContent}>
 +    <div className={css.hoverContent} data-hui-hover="">
        <div className={css.hoverTitle}>{displayTitle(node, t)}</div>
-       {cwd !== undefined && <div className={css.hoverPath}>{cwd}</div>}
-       {/* Same placeholder rule as the row's trailing cell: no timestamp
-@@ -518,7 +520,7 @@ export function SearchResultItem({
+-      {cwd !== undefined && <div className={css.hoverPath}>{cwd}</div>}
+-      {/* Same placeholder rule as the row's trailing cell: no timestamp
+-          before the first prompt. */}
+-      {!node.blank && <div className={css.hoverTime}>{hoverTimeLabel(node.updatedAt, now, t)}</div>}
++      {primary !== undefined && <HoverLine icon={<StateDot state={primary.state} />}>{hoverStatusText(statuses, age)}</HoverLine>}
++      {node.archived && <HoverLine icon={<IconArchiveOutlineRegular size={14} />}>{t('row.archived')}</HoverLine>}
++      {/* The age of the last event, on its own line: beside "Archived" it would read as when that happened. */}
++      {primary === undefined && age !== undefined && <HoverLine icon={<IconClockOutlineRegular size={14} />}>{age}</HoverLine>}
++      {cwd !== undefined && <HoverLine icon={<IconFolderCloseRegular size={14} />}>{cwd}</HoverLine>}
+       {renderSlot('sidebar.session.row.hover', { sessionId: node.id })}
+-      {statuses.map(status => (
+-        <div className={css.hoverStatus} key={status.label}>
+-          <StateDot state={status.state} />
+-          <span>{status.label}</span>
+-        </div>
+-      ))}
+-      {node.archived && (
+-        <div className={clsx(css.hoverStatus, css.hoverArchived)}>
+-          <IconArchiveOutlineRegular size={14} />
+-          <span>{t('row.archived')}</span>
+-        </div>
+-      )}
+     </div>
+   )
+ }
+@@ -518,7 +523,7 @@ export function SearchResultItem({
   */
  export function SessionNodeItem({
    node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
 -  useContextMenu, onReveal, drag, home, useSessionAccess, t,
-+  useContextMenu, onReveal, drag, home, useSessionAccess, onToggleFamily, t,
++  useContextMenu, onReveal, drag, home, showPath = false, useSessionAccess, onToggleFamily, t,
  }: {
    useContextMenu: WorkspaceBrowserProps['useContextMenu']
    renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
-@@ -535,6 +537,8 @@ export function SessionNodeItem({
+@@ -535,6 +540,10 @@ export function SessionNodeItem({
    drag?: RowDragProps | undefined
    /** Host account home; POSIX home-rooted hover paths display as `~`. */
    home?: string | undefined
++  /** dsh-hookah-ui (spec 0027 row 6): name the directory on the hover card; for a row outside any Workspace group. */
++  showPath?: boolean
 +  /** dsh-hookah-ui (spec 0006): fold or unfold the sessions nested under this row. */
 +  onToggleFamily?: ((id: SessionNode['id'], fold?: boolean) => void) | undefined
    t: RowTranslate
  } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
-@@ -590,10 +594,16 @@ export function SessionNodeItem({
+@@ -590,10 +599,17 @@ export function SessionNodeItem({
      <div
        ref={rowRef}
        data-row-key={`session:${node.id}`}
@@ -308,6 +473,7 @@ index a040d1b..509ba01 100644
 +      data-hui-dot={(!row.archived && !row.blank && showStatus) || undefined}
 +      data-hui-wait={(!row.archived && !row.blank && primaryStatus.state === 'warning') || undefined}
 +      data-hui-menu={menuOpen || undefined}
++      data-hui-request={(!row.blank && row.huiRequest) || undefined}
        className={clsx(
          css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
          row.archived && css.archived,
@@ -316,7 +482,7 @@ index a040d1b..509ba01 100644
        )}
        role="treeitem"
        aria-selected={selected}
-@@ -643,7 +653,7 @@ export function SessionNodeItem({
+@@ -643,7 +659,7 @@ export function SessionNodeItem({
            and clears after the visible content is acknowledged. Archived rows keep the slot
            blank — the grayed row carries the archived look — and their live
            status stays on the hover card only. */}
@@ -325,7 +491,7 @@ index a040d1b..509ba01 100644
          {!row.archived && !row.blank && (showStatus
            ? <SessionStatusDots statuses={statuses} />
            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
-@@ -651,6 +661,7 @@ export function SessionNodeItem({
+@@ -651,30 +667,50 @@ export function SessionNodeItem({
        <MarqueeText
          ref={titleRef}
          className={css.title}
@@ -333,7 +499,15 @@ index a040d1b..509ba01 100644
          onMouseDown={armRename}
          onDoubleClick={row.blank || !renamable ? undefined : requestRename}
        >
-@@ -659,22 +670,34 @@ export function SessionNodeItem({
+         {title}
+       </MarqueeText>
++      {/* dsh-hookah-ui (spec 0027 row 1): the change request's icon on the title line; the wide
++          sidebar's CSS shows it here and hides it among the trailing details. */}
++      {!row.blank && row.huiRequest && (
++        <span className={css.huiRequest} data-hui-part="request">
++          {renderSlot('sidebar.session.row.trailing', { sessionId: node.id }, { only: 'forge-panel.row' })}
++        </span>
++      )}
        {/* Blank rows have no first prompt, so neither trailing details nor
            actions for existing content are available. */}
        {!row.blank && (
@@ -371,7 +545,7 @@ index a040d1b..509ba01 100644
            {renderFactorySlot('contextMenu.button', {
              target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
              label: t('actions.session.aria', { name: title }),
-@@ -686,6 +709,8 @@ export function SessionNodeItem({
+@@ -686,6 +722,8 @@ export function SessionNodeItem({
            </span>
          </span>
        )}
@@ -380,8 +554,17 @@ index a040d1b..509ba01 100644
      </div>
    )
    return (
+@@ -693,7 +731,7 @@ export function SessionNodeItem({
+       anchor={ownRow}
+       content={<SessionHoverContent
+         node={node}
+-        cwd={row.cwd === undefined ? undefined : abbreviateHomePath(row.cwd, home)}
++        cwd={!showPath || row.cwd === undefined ? undefined : abbreviateHomePath(row.cwd, home)}
+         now={now}
+         renderSlot={renderSlot}
+         t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..908480e 100644
+index c719749..b70f8c2 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -42,6 +42,7 @@ import {
@@ -452,7 +635,11 @@ index c719749..908480e 100644
    )
    useEffect(() => {
      for (let key = revealGroup; key !== undefined; key = parents.get(key)) {
-@@ -649,6 +664,7 @@ function SessionTree({
+@@ -646,9 +661,11 @@ function SessionTree({
+               renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
+               useContextMenuOpener={useContextMenuOpener}
+               onReveal={node.id === revealSessionId && group.key === revealGroup ? revealSession : undefined}
++              showPath={group.workspaceId === undefined}
                drag={dragProps}
                home={home}
                useSessionAccess={useSessionAccess}
@@ -460,7 +647,15 @@ index c719749..908480e 100644
                t={t}
              />
            )
-@@ -1108,6 +1124,7 @@ export function WorkspaceBrowser({
+@@ -777,6 +794,7 @@ function FlatList({
+               renderSlot={renderSlot}
+               renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
+               useContextMenuOpener={useContextMenuOpener}
++              showPath
+               onReveal={node.id === revealSessionId ? revealSession : undefined}
+               useSessionAccess={useSessionAccess}
+               drag={{
+@@ -1108,6 +1126,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
@@ -468,7 +663,7 @@ index c719749..908480e 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1264,8 +1281,9 @@ export function WorkspaceBrowser({
+@@ -1264,8 +1283,9 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -480,7 +675,7 @@ index c719749..908480e 100644
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
              {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
-@@ -1331,6 +1349,8 @@ export function WorkspaceBrowser({
+@@ -1331,6 +1351,8 @@ export function WorkspaceBrowser({
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
            {wide && (
              <ViewOptionsMenu
@@ -489,8 +684,27 @@ index c719749..908480e 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
+diff --git a/src/client/rows/hover-status.ts b/src/client/rows/hover-status.ts
+new file mode 100644
+index 0000000..06eee13
+--- /dev/null
++++ b/src/client/rows/hover-status.ts
+@@ -0,0 +1,13 @@
++/** dsh-hookah-ui (spec 0027 row 6): a Session hover card's status line. */
++
++/**
++ * Join every live status, and the age once the Session has settled: beside work under way or a
++ * question to the user, the time of the last event says nothing.
++ * @param statuses - most important first.
++ * @param age - localized age, absent before the first prompt.
++ * @returns the line.
++ */
++export function hoverStatusText(statuses: readonly { state: string; label: string }[], age: string | undefined): string {
++  const busy = statuses[0]?.state === 'ongoing' || statuses[0]?.state === 'warning'
++  return [...statuses.map(status => status.label), ...(busy || age === undefined ? [] : [age])].join(' · ')
++}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..5986663 100644
+index 6c97fc4..ab6c1ed 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -501,7 +715,7 @@ index 6c97fc4..5986663 100644
  
  /** Group key for Sessions outside every Workspace. */
  export const UNGROUPED_KEY = ''
-@@ -78,6 +79,10 @@ export interface SessionNode {
+@@ -78,6 +79,12 @@ export interface SessionNode {
    updatedAt: number
    /** Workspace root the Session works in; absent when the Host reports none or an empty path. */
    cwd?: string
@@ -509,10 +723,12 @@ index 6c97fc4..5986663 100644
 +  huiChild?: true
 +  /** dsh-hookah-ui (spec 0006): this row heads nested sessions. */
 +  huiFamily?: Family
++  /** dsh-hookah-ui (spec 0027): dsh's forge plugin has a change request to show for the Session. */
++  huiRequest?: true
  }
  
  /** Session order selected by the Workspace browser. */
-@@ -132,6 +137,8 @@ export interface TreeView {
+@@ -132,6 +139,8 @@ export interface TreeView {
    expandedGroups: readonly string[]
    /** Browser-local order for Sessions without a backing Workspace account. */
    ungroupedOrder?: readonly string[]
@@ -521,7 +737,7 @@ index 6c97fc4..5986663 100644
  }
  
  interface Group {
-@@ -278,23 +285,23 @@ export interface SessionRowState {
+@@ -278,23 +287,23 @@ export interface SessionRowState {
  }
  
  /**
@@ -551,10 +767,22 @@ index 6c97fc4..5986663 100644
  }
  
  /**
-@@ -432,6 +439,31 @@ function sessionNode(
+@@ -429,9 +438,43 @@ function sessionNode(
+     updatedAt: s.updatedAt,
+     ...(root === undefined || root === '' ? {} : { cwd: root }),
+     ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
++    ...(hasRequest(s) ? { huiRequest: true as const } : {}),
    }
  }
  
++/**
++ * dsh-hookah-ui (spec 0027): the forge plugin's own projection, which this package has no types for.
++ */
++export function hasRequest(s: SessionSummary): boolean {
++  const values = s.projectionValues as { forgeChangeRequests?: readonly { dismissed?: boolean }[] } | undefined
++  return values?.forgeChangeRequests?.some(request => request.dismissed !== true) === true
++}
++
 +/**
 + * dsh-hookah-ui (spec 0006): each family's parent row, then its children unless
 + * folded; a family holding the open session stays open (row 8).
@@ -583,7 +811,7 @@ index 6c97fc4..5986663 100644
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +507,7 @@ export function deriveGroups(
+@@ -475,8 +518,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded

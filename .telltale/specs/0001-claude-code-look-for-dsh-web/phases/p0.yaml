@@ -1018,3 +1018,113 @@ entries:
     spec 0026 adds the settings rules and the switch colours; every selector still starts at html[data-hookah-ui], and no keyframes were added
   evidence: "`npm test` ℹ pass 65, ℹ fail 0"
   action: decided
+- n: 90
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:11:57Z"
+  attempt: 1
+  claim: |-
+    spec 0027 adds the request icon's rules; every selector still starts at html[data-hookah-ui], and no keyframes were added
+  evidence: "`npm test` ℹ pass 66, ℹ fail 0"
+  action: decided
+- n: 91
+  decision: 6
+  grade: LOCKED
+  class: drift
+  at: "2026-12-22T21:16:48Z"
+  attempt: 1
+  claim: |-
+    spec 0027 row 2, the owner's pick 2A on the canvas, draws a session's pull request with five of GitHub's Octicons (MIT); this row allows icons from ui-primitives, Lucide or drawn fresh only, and the canvas did not say so
+  evidence: src/client/styles.css:423
+  action: halted
+  proposal: |-
+    LOCKED: (text as it stands, with) icons come from ui-primitives, from Lucide (lucide-static, ISC), from GitHub's Octicons for change request states (@primer/octicons, MIT), both licences in THIRD_PARTY_NOTICES.md, or are drawn fresh.
+  options:
+  - |-
+    allow @primer/octicons for change request states, licence in THIRD_PARTY_NOTICES.md
+  - "Lucide's shapes instead (canvas 2C): thinner, no change to this row"
+  lean: allow Octicons
+- n: 92
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:21:27Z"
+  attempt: 1
+  claim: |-
+    row amended by the owner the same day; the five Octicons are used for change request states only and their licence is in the notices; no Anthropic asset or name was added
+  evidence: THIRD_PARTY_NOTICES.md:161-166
+  action: decided
+- n: 93
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:24:13Z"
+  attempt: 1
+  claim: |-
+    spec 0027 P3 adds the hover card rules and Octicon tokens; every selector still starts at html[data-hookah-ui], no keyframes were added
+  evidence: "`npm test` ℹ pass 66, ℹ fail 0"
+  action: decided
+- n: 94
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:24:13Z"
+  attempt: 1
+  claim: |-
+    the hover card reuses the five Octicons for change request states only; its other icons are dsh's own folder, clock and archive icons
+  evidence: src/client/styles.css:10
+  action: decided
+- n: 95
+  decision: 58
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T21:25:31Z"
+  attempt: 1
+  claim: |-
+    menus, toasts and dialogs drew their ring outside the fill in translucent --hui-menu-line, so what lies behind showed through
+  evidence: src/client/styles.css:1618-1627
+  action: departed
+  proposal: |-
+    ASSUMED: The ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light).
+  options:
+  - keep it on dialogs, which have a mask behind them
+  lean: one solid ring for everything that floats
+- n: 96
+  decision: 62
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:31:46Z"
+  attempt: 1
+  claim: |-
+    dsh gives the hover card's shell no role or attribute, and its content cannot reach it without :has()
+  evidence: src/client/styles.css:1545
+  action: departed
+  proposal: |-
+    ASSUMED: Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; where dsh puts none (the compact hover card) by the readable end of the class name, never by its hash.
+  options:
+  - ":has(> [data-hui-hover]) on body > span > div: two more :has() rules"
+  lean: the readable end of the class names, as in the transcript and settings
+- n: 97
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:31:46Z"
+  attempt: 1
+  claim: |-
+    the session and workspace cards keep their new form below 768px too: they open wherever there is a pointer, and one card in two forms would need both markups in the copy
+  evidence: src/client/styles.css:1537-1545
+  action: departed
+  options:
+  - "dsh's card below 768px: its path, order and dark fill in a light window"
+  lean: one card at every width
+- n: 98
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:31:46Z"
+  attempt: 1
+  claim: |-
+    the card's rules moved out of the wide-screen block; every selector still starts at html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 67, ℹ fail 0"
+  action: decided

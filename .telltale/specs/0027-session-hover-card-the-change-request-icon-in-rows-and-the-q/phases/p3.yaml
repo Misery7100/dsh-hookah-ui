@@ -1,0 +1,72 @@
+# telltale: the log of phase 3 of spec 0027: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 27
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-22T21:22:21Z"
+  plan: |-
+    Files: .forks/dsh-client-ui-workspace rows/Rows.tsx and Rows.module.css (rows 6, 7: SessionHoverContent, WorkspaceHoverContent, a HoverLine), src/client/styles.css (row 5: hover card tokens and shell; row 6: forge and task sections; the Octicon masks move to tokens both places use), test/css.test.mjs (:has() budget: the card's change request needs the same two states), CHANGELOG.md, built patches and lib. Governs: spec 0001 rows 3 and 6 (LOCKED). Unsettled: archived sessions and blank ones.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:24:12Z"
+  attempt: 1
+  claim: |-
+    the card names a request's checks in its text, not on its icon, so the icon needs the same two :has() states as the row's; the budget goes from 15 to 17
+  evidence: test/css.test.mjs:18-20
+  action: departed
+  proposal: |-
+    ASSUMED: The stylesheet may hold 17 :has() selectors, none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and four for a change request's checks, anchored on [data-forge-row-change] and [data-forge-session-hover-change].
+  options:
+  - "the card's icon stays amber when checks failed, red only in the words"
+  lean: the same mark in both places
+- n: 3
+  at: "2026-12-22T21:24:12Z"
+  note: |-
+    Archived sessions: a status line only while something is live, then 'Archived · <age>' with dsh's archive icon. A blank session shows its state without an age. The review list of dsh's forge plugin uses the same dark compact hover card, so it gets row 5's shell too.
+- n: 4
+  at: "2026-12-22T21:24:12Z"
+  note: |-
+    Checked on the real cards of the test session and its workspace, dark and light; the forge and task sections were staged in the open card with their plugins' markup and styles, because neither plugin has anything to show in the dev profile.
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T21:25:31Z"
+  attempt: 1
+  claim: |-
+    the ring lies outside the fill, so --hui-menu-line, white at 14%, lets the page's text and lines through (owner's screenshot, 2026-12-22)
+  evidence: src/client/styles.css:1618-1627
+  action: departed
+  proposal: |-
+    ASSUMED: The cards on hovering a session or a workspace (dsh's dark compact hover cards, also in the review list of its forge plugin) follow the theme and look like our menus: the menu fill, a solid 1px --hui-ring (#3d3d3d dark, #dedede light) with the menus' shadow, 12px corners, 272px wide, 12px 14px padding. dsh's hover card tokens take our label, done and error colours. (Owner 2026-12-22: 1D)
+  options:
+  - "a border inside the fill: opaque too, but 2px less room for the text"
+  lean: the solid --hui-ring
+- n: 6
+  at: "2026-12-22T21:25:32Z"
+  note: |-
+    The title breaks with text-wrap: pretty: balance split 'test-3' at its hyphen.
+- n: 7
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T21:31:46Z"
+  attempt: 1
+  claim: |-
+    dsh can also list sessions without grouping them, and there the path was the only thing that named the project; the row is silent on archived sessions, on the branch's font and on the idle dot
+  evidence: patches/dsh-client-ui-workspace.patch:452
+  action: departed
+  proposal: |-
+    ASSUMED: The session card is the title (14px/20px, regular weight), then lines of 12px/18px with a 16px icon column, 6px apart: the dot with every status and the age on one line ('Idle · 38min ago', 'Running · 2 subagents running'; no age while running or waiting), then scheduled tasks, dsh's own worktree branch and up to three change requests with the icons of row 2, in colour also on an archived session, and their state in words. The path shows only for a row outside any workspace group (dsh's 'In one list' and 'Ungrouped'); elsewhere the group names the project and the session panel shows the folder. An archived session shows 'Archived' and, unless something is live, the age on its own line with a clock. Second lines, 'N more' lines and the branch take the card's font and label-secondary, the idle dot label-tertiary. (Owner 2026-12-22: 1D)
+  options:
+  - "no path anywhere: the ungrouped list loses the project"
+  - "'Archived · 38min ago': reads as the time of archiving"
+  lean: the path only outside a workspace group
+- n: 8
+  at: "2026-12-22T21:31:46Z"
+  review: |-
+    14 findings: 5 fixed (1, 5, 6, 14 and the changelog of 8), 5 logged (p3#7: 11, 12, 13; spec 0001 p0: 2, 4), 4 already logged (3, 7, 9, 10)

@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0027: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 27
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-22T21:09:18Z"
+  note: |-
+    Owner 2026-12-22, on canvas page '0027 · P1 Session card, request icon, queue': 2A and 3A accepted. Card 1A sent back: no bold title, no path. Round 2 (1D, 1E) is on the same page.

@@ -52,13 +52,37 @@ test('a toggle press flips the fold; from an open child it always folds (spec 00
   assert.deepEqual(nextFolded(['p'], 'p', false), [])
 })
 
-test('a blank session has no row, even while it is open', async () => {
+const treeModule = async () => {
   const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
   const tree = await build({
     entryPoints: ['.forks/dsh-client-ui-workspace/src/client/tree.ts'], nodePaths: [join(dshRoot, 'node_modules')],
     bundle: true, format: 'esm', write: false, platform: 'node',
   })
-  const { deriveFlat, sessionMemberIds } = await import(`data:text/javascript;base64,${Buffer.from(tree.outputFiles[0].text).toString('base64')}`)
+  return import(`data:text/javascript;base64,${Buffer.from(tree.outputFiles[0].text).toString('base64')}`)
+}
+
+test('a session card names every live status, and its age once it has settled', async () => {
+  const out = await build({ entryPoints: ['.forks/dsh-client-ui-workspace/src/client/rows/hover-status.ts'], bundle: true, format: 'esm', write: false })
+  const { hoverStatusText } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  const s = (state, label) => ({ state, label })
+  assert.equal(hoverStatusText([s('idle', 'Idle')], '3h ago'), 'Idle · 3h ago')
+  assert.equal(hoverStatusText([s('error', 'Run failed')], '3h ago'), 'Run failed · 3h ago')
+  assert.equal(hoverStatusText([s('ongoing', 'Running'), s('ongoing', '2 subagents running')], 'now'), 'Running · 2 subagents running')
+  assert.equal(hoverStatusText([s('warning', 'Waiting for answer'), s('done', 'Unread')], '3h ago'), 'Waiting for answer · Unread')
+  assert.equal(hoverStatusText([s('idle', 'Idle')], undefined), 'Idle', 'a blank session has no age')
+})
+
+test('a row knows a change request dsh\'s forge plugin shows for its session', async () => {
+  // Spec 0027 row 1: the row keeps room for the icon only when there is one.
+  const { hasRequest } = await treeModule()
+  const session = forgeChangeRequests => ({ id: 's', projectionValues: { forgeChangeRequests } })
+  assert.equal(hasRequest(session([{ url: 'u' }])), true)
+  assert.equal(hasRequest(session([{ url: 'u', dismissed: true }, { url: 'v', dismissed: false }])), true)
+  assert.deepEqual([session([{ url: 'u', dismissed: true }]), session([]), session(undefined), { id: 's' }].map(hasRequest), [false, false, false, false])
+})
+
+test('a blank session has no row, even while it is open', async () => {
+  const { deriveFlat, sessionMemberIds } = await treeModule()
   const session = (id, blank) => ({ id, blank, title: id, updatedAt: 0, retainedBy: blank ? { mainView: 1 } : {} })
   const list = { projectionsBySession: {}, ids: ['n', 'a'], byId: { n: session('n', true), a: session('a', false) } }
   const rows = l => deriveFlat(l, sessionMemberIds(l), { pinnedSessionIds: [], archivedSessionIds: [], archivedFilter: 'default' }, new Map()).map(r => r.id)

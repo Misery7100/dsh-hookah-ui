@@ -71,8 +71,19 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
+    Limit superseded 2026-12-22 by spec 0027 row 4 (17). Was: The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
   paths:
   - src/client/styles.css
   - test/css.test.mjs
   from: p2#2
+  history:
+  - at: "2026-12-22T21:21:28Z"
+    field: text
+    was: |-
+      The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
+    why: Spec 0027 adds two.
+  - at: "2026-12-22T21:32:04Z"
+    field: text
+    was: |-
+      Limit superseded 2026-12-22 by spec 0027 row 4 (15). Was: The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
+    why: Spec 0027 P3.

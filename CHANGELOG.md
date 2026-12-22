@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings are wider and quieter: every page is a plain list of rows, with dropdowns that show only their value and a small switch for the theme. Agent presets are a list, and "Open configuration file" is at the foot of the menu. The screens that open from settings follow the same look.
 
+- A session's pull request shows as one icon beside its title, in GitHub's shapes: green when its checks passed, amber when it needs you, violet when merged, grey for drafts, running checks and closed ones. Failed checks put a red cross in its place.
+
+- The card on hovering a session is shorter: title, state with its age, then the pull request. The folder path shows only when the list is not grouped by workspace. Session and workspace cards look like the menus and follow the light theme.
+
+- Messages waiting in the queue are grey until you point at one or open it.
+
 - Switches are blue with a white knob, in settings and everywhere else, so the orange accent stays with running work.
 
 - The faintest text in the light theme now has enough contrast to read, and Context Insights is white there like every other page. The open page looks like the open session in the sidebar.
@@ -52,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ...
 
 ### Fixed
+
+- The outline of menus, dialogs and toasts no longer lets the text behind it show through.
 
 - Sessions open several times faster: a test session went from 1.3 s to 0.2 s, against 0.14 s on stock dsh. Moving the pointer and opening turns or steps cost about as little as on stock dsh again.
 
