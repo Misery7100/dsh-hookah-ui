@@ -323,7 +323,6 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas: "title pin act" "meta meta meta";
   align-items: center;
-  column-gap: 8px;
   height: auto;
   min-height: 34px;
   padding: 7px 10px 7px 9px;
@@ -354,20 +353,21 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   display: flex;
   justify-content: center;
   width: 24px;
-  margin-right: -4px;
+  margin: 0 -4px 0 0;
   color: var(--dsw-alias-label-secondary);
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-dot] > [data-hui-pin] {
   grid-area: pin;
   width: auto;
-  margin-right: 0;
+  margin: 0 0 0 6px;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([data-hui-dot]) > [data-hui-part="status"] {
   display: none;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"] {
   grid-area: title;
-  margin: 0;
+  /* 8px to the icon: its 24px cell already has about 6px of room around it. */
+  margin: 0 2px 0 0;
   /* 14/12px (owner 2026-12-20): rows keep 20/18 lines. */
   font-size: 14px;
   line-height: 20px;

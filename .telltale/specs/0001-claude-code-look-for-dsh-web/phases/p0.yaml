@@ -988,3 +988,13 @@ entries:
     the title fade added rules to src/client/styles.css under html[data-hookah-ui]; the tab name and icon are undone by the effect that sets them
   evidence: "`npm test` ℹ pass 62, ℹ fail 0"
   action: decided
+- n: 87
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T16:01:41Z"
+  attempt: 1
+  claim: |-
+    session row spacing changed in src/client/styles.css, under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 62, ℹ fail 0"
+  action: decided
