@@ -1,0 +1,78 @@
+# telltale: the graded decision rows of spec 0026. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 26
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On screens 768px and wider the settings window is 960px wide with a 44px title bar, a 220px menu on the page's fill (#191919 dark, #f7f7f7 light) and the section on the dialog's fill. 'Open configuration file' sits at the foot of the menu as a 32px text row with an arrow. No search field. Supersedes spec 0001 row 59. (Owner 2026-12-22: 1A)
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Settings rows lie on the page, without cards: at least 52px high; rows of two lines have 13px above and below, a provider's row 12px, balance rows dsh's 6px. A half-pixel divider in border-l1 parts rows; none follows the last preset, device or remote block, and one parts the last provider from 'Add model provider'. Headings are 15px/22px weight 500, titles 14px, descriptions 13px/18px in label-secondary. General's own title is for screen readers only. Pairing requests lie on the page too. The notice at the top of Remote connection is grey text beside its amber icon, without a box; warnings inside a block keep dsh's amber box, and the 'This device' tag is grey. (Owner 2026-12-22: 1A)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-22T20:17:17Z"
+    field: text
+    was: |-
+      Settings rows lie on the page, without cards: at least 52px high with 13px above and below, a half-pixel divider in border-l1 between them, group headings 15px/22px weight 500, titles 14px, descriptions 13px/18px in label-secondary. The same rows hold providers, balance, devices and access address. (Owner 2026-12-22: 1A)
+    why: Built and reviewed (p2#7).
+    from: p2#7
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Controls in settings rows: a dropdown is its value and a 12px chevron without a fill or outline; the theme is a segmented control of three 30 x 26px icon buttons whose names stay for screen readers; font sizes show without a fill, their arrows left of the number on hover. Other buttons are 30px high, 13px, 8px corners: secondary ones have a 1px --hui-menu-line outline, primary ones keep dsh's solid fill, 'Delete' is red text. 'Add ...' and 'Let the agent help me create a preset' are 32px text rows; 'Mode details' and 'How to use' stay dsh's text buttons. Hover fills are dsh's interactive-bg-hover; disabled controls take none. (Owner 2026-12-22: 1A)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-22T20:17:17Z"
+    field: text
+    was: |-
+      Controls in settings rows: a dropdown is its value and a 12px chevron without a fill or outline, filled --hui-hover on hover; the theme is a segmented control of three 30 x 26px icon buttons whose names stay for screen readers; font sizes show without a fill; other buttons are 30px high, 13px, 8px corners, with a 1px --hui-menu-line outline, and 'Top up' keeps its solid fill. (Owner 2026-12-22: 1A)
+    why: Built and reviewed (p2#8).
+    from: p2#8
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Agent presets are a list of the same rows: name and tag, description (dsh's limit of four lines), then Mode details, How to use and View configuration at the right; the preset's id is not shown in the list. Group headings are 13px/18px in label-secondary. A row that can be chosen fills on hover, 10px past its text; a broken preset is marked by dsh's red badge. (Owner 2026-12-22: 2A)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-22T20:17:17Z"
+    field: text
+    was: |-
+      Agent presets are a list of the same rows: name and tag, description, then Mode details, How to use and View configuration at the right; the preset's id is not shown in the list. (Owner 2026-12-22: 2A)
+    why: Built and reviewed (p2#9, and p2#3 for the four lines).
+    from: p2#9
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Screens that open from settings: an open provider or the add form is one filled card (#252525 dark, #f7f7f7 light, 12px corners, no outline) with outlined 32px inputs and models as rows; a model row a save refused keeps dsh's red outline. The preset guide, preset configuration and keyboard shortcuts have a 44px title bar with a line under it and a 14px title. Tabs are a segmented control with 26px tabs. The guide's text is 14px/22px; the shortcuts' search field has no box and its rows are 36px. (Canvas board 3)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-22T20:17:17Z"
+    field: text
+    was: |-
+      Screens that open from settings: an open provider or the add form is one filled card (#252525 dark, #f7f7f7 light, 12px corners) with outlined 32px inputs and models as rows; the preset guide, preset configuration and keyboard shortcuts have a 44px title bar with a line under it and a 14px title; tabs are a segmented control with 26px tabs. (Canvas board 3)
+    why: Built and reviewed (p2#10).
+    from: p2#10
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Every switch in dsh, at every width: on is #2a7bdc with a white knob in both themes; off keeps dsh's track, its knob #d8d8d8 in dark. The accent is not used for switches: it marks running work and sits close to the error red. (Owner 2026-12-22: 4A)
+  paths:
+  - src/client/styles.css
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
+  paths:
+  - src/client/styles.css
+  - test/css.test.mjs
+  from: p2#2

@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Quieter lines: cards and dividers are close to the page, half-pixel lines part the sidebar, header and session panel, and only things you type in or press have a stronger outline. The main text in dark is a little brighter.
 
+- Settings are wider and quieter: every page is a plain list of rows, with dropdowns that show only their value and a small switch for the theme. Agent presets are a list, and "Open configuration file" is at the foot of the menu. The screens that open from settings follow the same look.
+
+- Switches are blue with a white knob, in settings and everywhere else, so the orange accent stays with running work.
+
 - The faintest text in the light theme now has enough contrast to read, and Context Insights is white there like every other page. The open page looks like the open session in the sidebar.
 
 - The account bar at the foot of the sidebar is a third shorter, with a line from edge to edge and an arrow that shows it opens a menu. The header and the one-line input field have the same height, 44px instead of 48.

@@ -859,10 +859,16 @@ decisions:
 - id: 59
   grade: ASSUMED
   text: |-
-    Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
+    Superseded 2026-12-22 by spec 0026 rows 1-5 (window, rows, controls, presets, inner screens). Was: Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
   paths:
   - src/client/styles.css
   from: p6#6
+  history:
+  - at: "2026-12-22T20:17:17Z"
+    field: text
+    was: |-
+      Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
+    why: "Owner picked the flat settings: 1A, 2A (spec 0026)."
 - id: 60
   grade: ASSUMED
   text: "The model chip's version tag keeps the model plugin's own styling."

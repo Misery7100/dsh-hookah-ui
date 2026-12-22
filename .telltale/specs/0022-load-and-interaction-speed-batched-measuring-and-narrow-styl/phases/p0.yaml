@@ -1,0 +1,22 @@
+# telltale: the log of spec 0022 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 22
+phase: 0
+entries:
+- n: 1
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:14:25Z"
+  attempt: 1
+  claim: |-
+    spec 0026 needs two :has() selectors for the preset configuration dialog, which has no hook of its own; the budget in the test is 13
+  evidence: test/css.test.mjs:18-20
+  action: departed
+  proposal: |-
+    ASSUMED: At most 13 selectors use :has(), none with a class inside it (test/css.test.mjs); two of them start at an open dialog (spec 0026).
+  options:
+  - "keep 12: that dialog keeps dsh's 62px title bar"
+  lean: "13"

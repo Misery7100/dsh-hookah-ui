@@ -15,7 +15,8 @@ test(':has() stays rare and never looks at classes', () => {
   // ':has([class*=…])' restyles the page whenever any class anywhere changes: 43ms per mouse move in 0.2.0.
   const has = selectors.filter(selector => selector.includes(':has('))
   assert.deepEqual(has.filter(selector => /:has\([^)]*(\.|\[class)/.test(selector)), [])
-  assert.ok(has.length <= 12, `${has.length} selectors use :has(); put the state on an attribute instead`)
+  // Two of the 13 look inside an open dialog only (spec 0026 row 5): dsh gives the preset configuration dialog no hook.
+  assert.ok(has.length <= 13, `${has.length} selectors use :has(); put the state on an attribute instead`)
 })
 
 test('a list at the end of a selector becomes one rule per option, with the list\'s specificity', () => {

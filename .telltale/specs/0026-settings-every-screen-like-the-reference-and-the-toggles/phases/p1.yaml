@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0026: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 26
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-22T19:55:59Z"
+  note: |-
+    Owner 2026-12-22, on canvas page '0026 · P1 Settings and toggles': 1A 2A 4A.

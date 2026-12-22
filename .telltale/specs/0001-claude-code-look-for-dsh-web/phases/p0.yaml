@@ -1008,3 +1008,13 @@ entries:
     spec 0025 P2 changed the working animation's slot and the scroll-fade list in src/client/styles.css, and sizes in work.js; every rule is still scoped under html[data-hookah-ui] and removed with the plugin
   evidence: "`npm test` ℹ pass 64, ℹ fail 0"
   action: decided
+- n: 89
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T20:05:43Z"
+  attempt: 1
+  claim: |-
+    spec 0026 adds the settings rules and the switch colours; every selector still starts at html[data-hookah-ui], and no keyframes were added
+  evidence: "`npm test` ℹ pass 65, ℹ fail 0"
+  action: decided

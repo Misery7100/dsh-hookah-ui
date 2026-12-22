@@ -1,0 +1,129 @@
+# telltale: the log of phase 2 of spec 0026: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 26
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T19:55:59Z"
+  plan: |-
+    Files: src/client/styles.css (replace the settings block of spec 0001 row 59 with rules for rows 1-5, switch rule for row 6, tokens --hui-seg and --hui-seg-on), test/css.test.mjs (:has() budget 12 to 13 if the configuration dialog needs it), CHANGELOG.md, lib/client.js by the build. Hooks: data-slot, data-plugin, data-shortcut-modal, aria attributes and dsh's readable class endings, as the stylesheet already does for the transcript. Row 1: grid and header rules; row 2: every child of the settings.general.group item slots; row 3: aria-haspopup, aria-pressed, button class endings; row 4: li[data-agent-preset-id]; row 5: rowCardOpen, addCard, guideDialog, shortcuts. Governs: spec 0001 row 3 (LOCKED, scoping) and row 6 (LOCKED, names). Unsettled by the spec: whether a preset's description is cut at two lines as drawn; the narrow layout (stays dsh's, spec 0001 row 36).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T19:57:40Z"
+  attempt: 1
+  claim: |-
+    dsh gives the preset configuration dialog no slot, attribute or readable class of its own above its <pre>, so its title bar is found with two :has() selectors anchored on [role=dialog]; the stylesheet's budget in test/css.test.mjs goes from 12 to 13
+  evidence: test/css.test.mjs:18-20
+  action: decided
+  proposal: |-
+    ASSUMED: The stylesheet may hold 13 :has() selectors; the two for the preset configuration dialog start at [role=dialog][aria-modal=true] and look for its <pre> by element type, so they cost nothing while no dialog is open.
+  options:
+  - |-
+    a copy of the ui-agent-preset package: a class of our own, one more package to keep in step with dsh
+  - |-
+    leave that dialog's title bar as dsh draws it: 62px and a 16px title beside 44px and 14px everywhere else
+  lean: two :has() selectors
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:05:33Z"
+  attempt: 1
+  claim: |-
+    the canvas cut a preset's description after two lines, which hides words nothing on the row shows; the build keeps dsh's limit of four lines, so all five built-in presets read whole
+  evidence: src/client/styles.css:1994-2030
+  action: departed
+  options:
+  - |-
+    two lines, as drawn: every row the same height, the longest description ends in an ellipsis
+  - "dsh's four lines: one row is a line taller"
+  lean: "dsh's four lines"
+- n: 4
+  at: "2026-12-22T20:05:33Z"
+  note: |-
+    Differences from the drawn screens, all small: an open provider card has no outline (the canvas had one that stopped at the sticky footer); the arrows of a font size show left of the number on hover, since the box around it is gone; the Close button under a preset's configuration keeps dsh's 36px, like every other dialog; half-pixel dividers on every page, where the canvas mixed half and whole pixels.
+- n: 5
+  at: "2026-12-22T20:05:33Z"
+  note: |-
+    Restyle of the whole page (4,389 elements, test session, median of 30, twice): 43.1 to 43.8 ms before, 44.8 to 44.9 ms after. The rules that end in a class ending are tested on every element with a class; they stop at the settings ancestor. Left as is: it happens on load, not while typing or hovering.
+- n: 6
+  at: "2026-12-22T20:05:43Z"
+  note: |-
+    The rule entry p2#3 is about is src/client/styles.css:1861-1897 (the list), where no line limit is set; the range in the entry points further down.
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:14:25Z"
+  attempt: 1
+  claim: |-
+    one-line rows need less than 13px to be 52px high, dividers under the last row led nowhere, and one screen's title repeats the menu
+  evidence: src/client/styles.css:1680
+  action: departed
+  proposal: |-
+    ASSUMED: Settings rows lie on the page, without cards: at least 52px high; rows of two lines have 13px above and below, a provider's row 12px, balance rows dsh's 6px. A half-pixel divider in border-l1 parts rows; none follows the last preset, device or remote block, and one parts the last provider from 'Add model provider'. Headings are 15px/22px weight 500, titles 14px, descriptions 13px/18px in label-secondary. General's own title is for screen readers only. Pairing requests lie on the page too. The notice at the top of Remote connection is grey text beside its amber icon, without a box; warnings inside a block keep dsh's amber box, and the 'This device' tag is grey.
+  options:
+  - "13px everywhere: provider rows 55px beside 52px in General"
+  lean: rows of one height
+- n: 8
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:14:25Z"
+  attempt: 1
+  claim: |-
+    the row names one kind of button; the pages also have solid, destructive and text buttons, and dsh's hover tone reads on every fill where --hui-hover vanishes on the editor's
+  evidence: src/client/styles.css:1776
+  action: departed
+  proposal: |-
+    ASSUMED: Controls in settings rows: a dropdown is its value and a 12px chevron without a fill or outline; the theme is a segmented control of three 30 x 26px icon buttons whose names stay for screen readers; font sizes show without a fill, their arrows left of the number on hover. Other buttons are 30px high, 13px, 8px corners: secondary ones have a 1px --hui-menu-line outline, primary ones keep dsh's solid fill, 'Delete' is red text. 'Add ...' and 'Let the agent help me create a preset' are 32px text rows; 'Mode details' and 'How to use' stay dsh's text buttons. Hover fills are dsh's interactive-bg-hover; disabled controls take none.
+  options:
+  - "--hui-hover: #2a2a2a on the editor's #252525 cannot be seen"
+  - "outlines on 'Mode details' and 'How to use': ten boxes on one page"
+  lean: "dsh's translucent hover; text buttons stay text"
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:14:25Z"
+  attempt: 1
+  claim: |-
+    a list row has no border to turn red for a broken preset and none to show which row the pointer is on
+  evidence: src/client/styles.css:1904
+  action: departed
+  proposal: |-
+    ASSUMED: Agent presets are a list of the same rows: name and tag, description (dsh's limit of four lines), then Mode details, How to use and View configuration at the right; the preset's id is not shown in the list. Group headings are 13px/18px in label-secondary. A row that can be chosen fills on hover, 10px past its text; a broken preset is marked by dsh's red badge.
+  options:
+  - "a red divider under a broken preset: reads as a stray line"
+  lean: the badge alone
+- n: 10
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T20:14:25Z"
+  attempt: 1
+  claim: |-
+    the canvas drew more of these screens than the row says: text sizes in the guide, the search field and row height of the shortcuts
+  evidence: src/client/styles.css:1917
+  action: departed
+  proposal: |-
+    ASSUMED: Screens that open from settings: an open provider or the add form is one filled card (#252525 dark, #f7f7f7 light, 12px corners, no outline) with outlined 32px inputs and models as rows; a model row a save refused keeps dsh's red outline. The preset guide, preset configuration and keyboard shortcuts have a 44px title bar with a line under it and a 14px title. Tabs are a segmented control with 26px tabs. The guide's text is 14px/22px; the shortcuts' search field has no box and its rows are 36px.
+  options:
+  - |-
+    only title bars and tabs: 16px guide text and a boxed search field beside 13-14px pages
+  lean: as drawn
+- n: 11
+  at: "2026-12-22T20:14:25Z"
+  note: |-
+    Rare states were staged in the page with dsh's own classes and looked at in dark: signing in (two buttons), QR sign-in before a code, a pending pairing request, numbered setup steps, a refused model row, both tabs of the add form, hover on a preset. The error text of a failed 'Open configuration file' stays in the title bar.
+- n: 12
+  at: "2026-12-22T20:14:26Z"
+  review: |-
+    25 findings: 13 fixed (1, 2, 3, 4, 7, 8, 9, 10, 13, 16, 17, 23, 25), 11 logged with a new row text (p2#7-10: 5, 6, 11, 12, 14, 18, 19, 20, 21, 22, 24), 1 logged in spec 0022 (15)
+- n: 13
+  at: "2026-12-22T20:17:06Z"
+  note: |-
+    Owner 2026-12-22 approved adding the pointer to decisions.yaml to design.md from the shell while the phase was open: the check that ends the phase requires the line and the phase refuses the edit.
