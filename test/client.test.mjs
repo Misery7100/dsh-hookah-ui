@@ -28,8 +28,9 @@ test('bundle registers, scopes, and cleans up', () => {
   }
   const sprite = { children: ['copy-outline-regular', 'copy-outline-medium', 'like-outline-regular', 'like-fill-regular', 'tree-corner-regular'].map(g => symbol(`dsw-icon-${g}`)) }
   const [copyRegular, copyMedium, likeRegular, likeFill, treeCorner] = sprite.children
-  const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }),
-    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : null, querySelectorAll: () => [] }
+  const tabTitle = {}, tabIcon = { href: './favicon.svg', getAttribute() { return this.href }, setAttribute(name, value) { this[name] = value } }
+  const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }), title: 'DeepSeek Harness',
+    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : s === 'title' ? tabTitle : null, querySelectorAll: s => s === 'link[rel="icon"]' ? [tabIcon] : [] }
   const watchers = []
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
   const window = { __ModuleLoader__: { load: e => { entry = e } } }
@@ -68,6 +69,12 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
+  // The browser tab: dsh writes its product name behind every session title.
+  assert.equal(document.title, 'Hookah Harness')
+  document.title = 'DeepSeek Harness notes — DeepSeek Harness'
+  watchers.find(w => w.target === tabTitle).fn()
+  assert.equal(document.title, 'DeepSeek Harness notes — Hookah Harness')
+  assert.match(tabIcon.href, /^data:image\/svg\+xml.*prefers-color-scheme/)
   assert.equal(document.documentElement.dataset.hookahUi, '')
   assert.equal(head.children.length, 1)
   assert.equal(head.children[0].dataset.plugin, 'hookah-ui')
@@ -86,6 +93,8 @@ test('bundle registers, scopes, and cleans up', () => {
   }
 
   disposers.forEach(dispose => dispose())
+  assert.equal(document.title, 'DeepSeek Harness notes — DeepSeek Harness')
+  assert.equal(tabIcon.href, './favicon.svg')
   assert.equal(head.children.length, 0)
   for (const s of sprite.children) {
     assert.equal(s.innerHTML, '<path d="dsh"></path>')

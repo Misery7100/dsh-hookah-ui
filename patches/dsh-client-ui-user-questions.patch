@@ -698,7 +698,7 @@ index fbdd805..3b7931c 100644
                )}
              </footer>
 diff --git a/src/client/QuestionReplyView.module.css b/src/client/QuestionReplyView.module.css
-index 5abe124..8eed68e 100644
+index 5abe124..b660228 100644
 --- a/src/client/QuestionReplyView.module.css
 +++ b/src/client/QuestionReplyView.module.css
 @@ -1,18 +1,27 @@
@@ -731,7 +731,12 @@ index 5abe124..8eed68e 100644
  }
  
  .text,
-@@ -25,17 +34,16 @@
+@@ -21,21 +30,20 @@
+ }
+ 
+ .details > div + div {
+-  margin-top: 12px;
++  margin-top: 20px;
  }
  
  .question {
@@ -743,7 +748,7 @@ index 5abe124..8eed68e 100644
 -.header {
 -  font-size: var(--dsh-content-font-size-secondary, 13px);
 +.answer {
-+  margin: 0;
++  margin: 8px 0 0;
 +  color: var(--dsw-alias-label-primary);
  }
  

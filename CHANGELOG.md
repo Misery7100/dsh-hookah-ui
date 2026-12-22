@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Code in steps is 12px throughout and follows dsh's code size setting, and the session panel's Context section has no text smaller than 12px.
 
+- The browser tab says Hookah Harness, after the session's title, and shows the hookah icon.
+
+- Session titles and status lines that don't fit fade out instead of ending in an ellipsis, and an answered question stands further from its answer.
+
 ### Deprecated
 
 - ...

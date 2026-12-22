@@ -978,3 +978,13 @@ entries:
     spec 0024 P2 changed token values, lines, the account bar and gaps in src/client/styles.css; every rule is still scoped under html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 61, ℹ fail 0"
   action: decided
+- n: 86
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T15:56:28Z"
+  attempt: 1
+  claim: |-
+    the title fade added rules to src/client/styles.css under html[data-hookah-ui]; the tab name and icon are undone by the effect that sets them
+  evidence: "`npm test` ℹ pass 62, ℹ fail 0"
+  action: decided

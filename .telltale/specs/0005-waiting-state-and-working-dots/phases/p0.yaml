@@ -59,3 +59,7 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (14px/24, weight 400, spec 0014 row 3) with no close button (spec 0014 row 6); no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
+- n: 6
+  at: "2026-12-22T15:56:28Z"
+  note: |-
+    Owner 2026-12-22: session titles and status lines that do not fit fade out over 24px instead of ending in an ellipsis, by a scroll timeline that is inactive when the text fits; browsers without scroll timelines keep the ellipsis.

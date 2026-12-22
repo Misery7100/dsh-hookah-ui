@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import css from './styles.css'
+import icon from '../../icon.svg'
 import { statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
 import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
+import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 
 export const inject = ['slots']
@@ -45,6 +47,7 @@ export function apply(ctx) {
   }, 'hookah-ui scope')
   ctx.inject(['theme'], installIcons)
   ctx.effect(() => watchWork(), 'hookah-ui working group')
+  ctx.effect(() => brandTab(icon), 'hookah-ui browser tab')
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
   cell('sidebar.session.row.trailing', { id: 'hookah-ui-status', order: -1 }, StatusLine)

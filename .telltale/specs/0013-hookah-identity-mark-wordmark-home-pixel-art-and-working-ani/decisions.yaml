@@ -242,6 +242,12 @@ decisions:
   text: |-
     One working group for the page: the last running tool group header in document order, else Think while any turn runs. Per-conversation groups only if two transcripts ever run side by side.
   from: p2#8
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The browser tab says 'Hookah Harness' where dsh writes 'DeepSeek Harness' at the end of its title (after the session's name), and shows icon.svg in place of dsh's two favicons. Both go back when the plugin stops. dsh's web app manifest and touch icon stay.
+  paths:
+  - src/client/tab.js
 declined:
 - from: p2#2
   at: "2026-12-21T04:21:32Z"

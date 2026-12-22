@@ -76,6 +76,7 @@ const { outputFiles } = await build({
   jsx: 'automatic',
   external: ['react', 'react/jsx-runtime', '@deepseek-ai/*/client'],
   write: false,
+  loader: { '.svg': 'dataurl' },
   plugins: [lucide, css],
 })
 

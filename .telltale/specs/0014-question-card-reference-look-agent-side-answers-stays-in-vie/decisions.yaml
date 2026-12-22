@@ -91,7 +91,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    An answered batch (owner 3A, 2026-12-21) renders on the agent's side at every width, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, width 100% up to 480px. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label on screen or in the copied text. Time and copy stay below the card, left-aligned.
+    An answered batch (owner 3A, 2026-12-21) renders on the agent's side at every width, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, width 100% up to 480px. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label on screen or in the copied text. Time and copy stay below the card, left-aligned. Since 2026-12-22 the answer stands 8px under its question and pairs 20px apart.
   paths:
   - ".forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx"
   - |-
@@ -110,6 +110,11 @@ decisions:
       An answered batch (owner 3A, 2026-12-21) renders on the agent's side, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, at most 480px wide. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label. Time and copy stay below the card, left-aligned.
     why: "Spec 0014 P3 review: one look for answers at every width"
     from: p3#13
+  - at: "2026-12-22T15:56:28Z"
+    field: text
+    was: |-
+      An answered batch (owner 3A, 2026-12-21) renders on the agent's side at every width, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, width 100% up to 480px. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label on screen or in the copied text. Time and copy stay below the card, left-aligned.
+    why: Owner 2026-12-22
 - id: 10
   grade: ASSUMED
   text: |-

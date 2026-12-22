@@ -405,12 +405,27 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > :is(span, div, button) {
   display: none;
 }
-/* P8 (owner): titles keep their ellipsis; dsh's hover marquee would slide
-   the start of the title out of view. */
+/* P8 (owner): titles stay still; dsh's hover marquee would slide the start of
+   the title out of view. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] {
   text-overflow: ellipsis;
   mask-image: none;
   animation: none;
+}
+/* Owner 2026-12-22: a title or status that does not fit fades out instead of
+   ending in an ellipsis. Text that fits has nothing to scroll, so its timeline
+   is inactive and the fade does not apply. */
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"],
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee],
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hookah-ui-status] {
+    text-overflow: clip;
+    animation: hookah-ui-fade-out linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes hookah-ui-fade-out {
+  from, to { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent) }
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] > span {
   display: inline;
