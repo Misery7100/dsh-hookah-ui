@@ -1,0 +1,50 @@
+# telltale: the log of phase 2 of spec 0021: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 21
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T03:19:15Z"
+  plan: |-
+    Files: icon.svg (row 3); locale/en.json (row 1); package.json exports ./package.json and ./locale/*.json, icon, files (row 2; spec 0001 row 2 LOCKED holds: name, bundle patch, dsh.client, engines unchanged); .github/assets/banner-dark.svg and banner-light.svg (rows 4-6); README.md banner and badges (rows 4, 5, 7); test/identity.test.mjs; CHANGELOG.md. The drawing script goes beside the spec as art.py, so the art can be redrawn when the mark or the description changes. Unsettled: none.
+- n: 2
+  decision: 7
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-22T03:20:51Z"
+  attempt: 1
+  claim: |-
+    the badges are HTML in one centred paragraph, like the banner, not Markdown links as in morzer: dsh's plugin page shows the README without raw HTML, and Markdown badges stacked up in a column there
+  evidence: README.md:8-13
+  action: decided
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-22T03:20:52Z"
+  attempt: 1
+  claim: |-
+    the banners and the icon are generated art; nothing in the repository could redraw them after a change to the mark or the description
+  evidence: |-
+    .telltale/specs/0021-plugin-identity-name-description-icon-and-the-readme-s-banne/art.py:1-5
+  action: decided
+  proposal: |-
+    ASSUMED: art.py beside spec 0021 draws icon.svg and both banners from src/client/brand-art.js and locale/en.json; it runs by hand, not in the build.
+  options:
+  - |-
+    Draw them in build.mjs: the build then needs rsvg-convert, Pillow and fontTools
+  - "Keep only the SVGs: the dot art cannot be edited by hand"
+  lean: art.py beside the spec, run by hand
+- n: 4
+  at: "2026-12-22T03:23:01Z"
+  note: |-
+    Live checks on the dev profile, 2026-12-22: the Plugins page card shows 'Hookah Harness', the description and the icon; with the page's color-scheme set to light the icon turns dark; the component row hookah-ui has the same name and icon; the plugin's page shows the README without banner and badges. GitHub's Markdown API keeps the <picture> and the badges. The README on GitHub itself waits for the push.
+- n: 5
+  at: "2026-12-22T03:23:01Z"
+  note: |-
+    Review: the smoke's wave ran down, towards the bowl; the delays are reversed and both banners redrawn (brightest band sampled in Chromium moves from the bowl up).
+- n: 6
+  at: "2026-12-22T03:23:02Z"
+  review: |-
+    13 findings: 2 fixed (smoke direction, live checks logged), 1 row of spec 0007 to amend after the phase, 2 already logged (p2#2-3), 8 accepted as they are (background, typeface, links, test asserts, changelog, the npm README's dsh badge reading main)

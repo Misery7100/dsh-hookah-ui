@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- ...
+- dsh's Plugins page shows the plugin as Hookah Harness, with a description and a hookah icon, instead of the package name and dsh's stock icon.
 
 ### Changed
 

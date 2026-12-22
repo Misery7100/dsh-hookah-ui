@@ -65,7 +65,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>' and update the links at its foot, commit on main, git tag vX.Y.Z, then git push origin main vX.Y.Z; the release workflow does the rest. The dsh-update bullet also says to set config.dsh first (row 1).
+    The release steps are kept here, not in the README, which has no Develop section: set version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>' and update the links at its foot, commit on main, git tag vX.Y.Z, then git push origin main vX.Y.Z; the release workflow does the rest. After a dsh update, set config.dsh in package.json first (row 1).
   paths:
   - README.md
   history:
@@ -75,6 +75,11 @@ decisions:
       README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>', commit on main, then git tag vX.Y.Z and git push origin vX.Y.Z; the release workflow does the rest.
     why: P1 review
     from: p1#8
+  - at: "2026-12-22T03:14:51Z"
+    field: text
+    was: |-
+      README's Develop section gains Releasing: bump version in package.json, move Unreleased in CHANGELOG.md under '## [X.Y.Z] - <date>' and update the links at its foot, commit on main, git tag vX.Y.Z, then git push origin main vX.Y.Z; the release workflow does the rest. The dsh-update bullet also says to set config.dsh first (row 1).
+    why: "Owner 2026-12-22: remove the README's Develop section."
 - id: 7
   grade: ASSUMED
   text: |-

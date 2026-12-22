@@ -16,14 +16,19 @@
     "url": "git+https://github.com/Misery7100/dsh-hookah-ui.git"
   },
   "license": "MIT",
+  "icon": "./icon.svg",
   "type": "module",
   "exports": {
     ".": "./index.js",
-    "./client": "./lib/client.js"
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
     "cordis.patch.yml",
+    "icon.svg",
+    "locale/",
     "lib/client.js",
     "lib/copies.cjs",
     "forks/",

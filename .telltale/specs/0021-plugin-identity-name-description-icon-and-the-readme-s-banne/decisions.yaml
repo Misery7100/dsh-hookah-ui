@@ -1,0 +1,128 @@
+# telltale: the graded decision rows of spec 0021. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 21
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    dsh's Plugins page shows the title 'Hookah Harness' and the description 'Neutral dark and light reskin of the dsh web client', from locale/en.json meta.title and meta.description; the npm package name and the loader row id hookah-ui do not change (owner 2026-12-22).
+  paths:
+  - "locale/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    package.json exports ./package.json and ./locale/*.json, declares icon, and lists the icon and locale files in files, so dsh's readPluginMeta can read all three.
+  paths:
+  - package.json
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The plugin icon is icon.svg at the package root: spec 0013's mark on a 36 x 36 view box with no tile, its bowl rim in the accent and the rest in ink (#2b2b2b with #c4633f; under prefers-color-scheme: dark #e8e8e8 with #e08a6b).
+  history:
+  - at: "2026-12-22T03:18:41Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22 on the P1 canvas: 1A"
+  - at: "2026-12-22T03:18:41Z"
+    field: options
+    was:
+    - "A: two-tone mark with accent coals, dark on the light theme"
+    - "B: the mark on its own dark tile"
+    - "C: the mark in one warm gradient"
+    why: "Owner 2026-12-22 on the P1 canvas: 1A"
+  - at: "2026-12-22T03:18:41Z"
+    field: lean
+    was: "A: two-tone mark with accent coals, dark on the light theme"
+    why: "Owner 2026-12-22 on the P1 canvas: 1A"
+  - at: "2026-12-22T03:18:41Z"
+    field: text
+    was: The plugin icon.
+    why: "Owner 2026-12-22 on the P1 canvas: 1A"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The README opens with a 1280 x 320 banner in place of its title: a dot-matrix hookah with smoke at the right, the 'hookah' wordmark with its HARNESS badge and 'Neutral dark and light reskin of the dsh web client' at the left, all as paths, so it needs no font.
+  history:
+  - at: "2026-12-22T03:18:41Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22 on the P1 canvas: 2B"
+  - at: "2026-12-22T03:18:41Z"
+    field: options
+    was:
+    - "A: mark tile and name in the middle"
+    - "B: dot hookah with smoke at the right, name and description at the left"
+    - "C: the name in dots with smoke off its tall letters"
+    why: "Owner 2026-12-22 on the P1 canvas: 2B"
+  - at: "2026-12-22T03:18:41Z"
+    field: lean
+    was: "B: dot hookah with smoke at the right, name and description at the left"
+    why: "Owner 2026-12-22 on the P1 canvas: 2B"
+  - at: "2026-12-22T03:18:41Z"
+    field: text
+    was: The README banner.
+    why: "Owner 2026-12-22 on the P1 canvas: 2B"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    There are two banners, .github/assets/banner-dark.svg and banner-light.svg; a <picture> picks by prefers-color-scheme and falls back to the light one. Their addresses are absolute (raw.githubusercontent.com, branch main), because npm does not package them.
+  history:
+  - at: "2026-12-22T03:18:41Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22 on the P1 canvas: 3A"
+  - at: "2026-12-22T03:18:41Z"
+    field: options
+    was:
+    - "A: a dark and a light banner, picked by the reader's theme"
+    - "B: one dark banner for everyone"
+    why: "Owner 2026-12-22 on the P1 canvas: 3A"
+  - at: "2026-12-22T03:18:41Z"
+    field: lean
+    was: "A: a dark and a light banner, picked by the reader's theme"
+    why: "Owner 2026-12-22 on the P1 canvas: 3A"
+  - at: "2026-12-22T03:18:41Z"
+    field: text
+    was: "Banners for the reader's theme."
+    why: "Owner 2026-12-22 on the P1 canvas: 3A"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The banner's smoke drifts (a 4.8 s opacity wave from the bowl up) and its coals glow (1.8 s each way), by CSS inside the SVG; both stop under prefers-reduced-motion: reduce.
+  history:
+  - at: "2026-12-22T03:18:41Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22 on the P1 canvas: 4A"
+  - at: "2026-12-22T03:18:41Z"
+    field: options
+    was:
+    - "A: it drifts slowly, still under reduced motion"
+    - "B: still"
+    why: "Owner 2026-12-22 on the P1 canvas: 4A"
+  - at: "2026-12-22T03:18:41Z"
+    field: lean
+    was: "A: it drifts slowly, still under reduced motion"
+    why: "Owner 2026-12-22 on the P1 canvas: 4A"
+  - at: "2026-12-22T03:18:41Z"
+    field: text
+    was: "Whether the banner's smoke moves."
+    why: "Owner 2026-12-22 on the P1 canvas: 4A"
+  - at: "2026-12-22T03:23:02Z"
+    field: text
+    was: |-
+      The banner's smoke drifts (a 4.8 s opacity wave up the smoke) and its coals glow (1.8 s), by CSS inside the SVG; both stop under prefers-reduced-motion: reduce.
+    why: "P2 review: direction and period stated exactly."
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Under the banner the README has one centred row of badges: CI, npm version, the dsh version from package.json config.dsh, and licence MIT.
+  paths:
+  - README.md
+- id: 8
+  grade: ASSUMED
+  text: |-
+    art.py beside spec 0021 draws icon.svg and both banners from src/client/brand-art.js and locale/en.json; it runs by hand, not in the build.
+  from: p2#3

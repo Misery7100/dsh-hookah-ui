@@ -918,3 +918,13 @@ entries:
     package.json: version 0.2.0 only; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
   evidence: "`npm test` ℹ pass 52, ℹ fail 0"
   action: decided
+- n: 80
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T03:20:52Z"
+  attempt: 1
+  claim: |-
+    package.json gains icon, two exports and two files entries; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
+  evidence: "`npm test` ℹ pass 54, ℹ fail 0"
+  action: decided
