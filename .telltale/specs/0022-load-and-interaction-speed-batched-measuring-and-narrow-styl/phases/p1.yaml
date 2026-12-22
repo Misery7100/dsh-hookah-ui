@@ -1,0 +1,45 @@
+# telltale: the log of phase 1 of spec 0022: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 22
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-22T04:41:01Z"
+  plan: |-
+    Built while measuring, before this phase was opened: the fixes were found by trying them against the benchmark. Files: css.mjs, build.mjs, src/client/{styles.css,brand.jsx,work.js}, test/css.test.mjs; copies: chat (measure-batch, kind-width, ReasoningRow, exchange, ChatNodeSeat, ChatGroupSeat, ChatView, turn-process, stat-dialog and ChatView CSS), workspace (Rows, WorkspaceBrowser), session-panel (SessionPanel), conversation (InputBar). Governed by rows 1-6; spec 0001 row 3 (LOCKED) scoping stays. Unsettled: none.
+- n: 2
+  at: "2026-12-22T04:41:01Z"
+  note: |-
+    The comparison of computed styles found two regressions of the rewrite, both fixed: the scroll fades of step cards (the seat itself carries data-chat-flow-key, so the split selector missed it) and an 8px gap under an opened turn line that became 24px (one attribute less in specificity).
+- n: 3
+  at: "2026-12-22T04:41:01Z"
+  note: |-
+    A cache of per-Turn exchange facts across snapshots was tried and dropped (0.02ms per update against 0.55ms at 400 turns): MutableChatLocationIndex keeps a Turn's key list on replace() and for a structural change that leaves the order alone, so it could go stale.
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T04:57:59Z"
+  attempt: 1
+  claim: |-
+    state on <html> is wrong when two conversations stand side by side (a subagent's chat in the right sidebar): a running group or a waiting card in one restyled the other
+  evidence: src/client/work.js:52-70
+  action: departed
+  proposal: |-
+    ASSUMED: transcript state sits on each [data-conversation-scroll]: data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened); only the working animation's group stays on <html>.
+  options:
+  - One state for the page, as first built
+  lean: per conversation
+- n: 5
+  at: "2026-12-22T04:57:59Z"
+  note: |-
+    Review findings fixed: 'Completed in' stays after a Continue or Retry receipt; the amber pill for a waiting plan and the amber dots only for a plan; links in step summaries; the detail column's margin for pre and section bodies; the view-options menu comes back closed after the sidebar collapsed. Accepted: dsh-context's '.lc-comms-party-to::before' now takes weight 500 (its rule sat inside :is() and never applied); the section header's icons stay while the options menu is open; the statistics panels' heading rules are hidden in the chat copy, so another dsh shows them.
+- n: 6
+  at: "2026-12-22T04:57:59Z"
+  note: |-
+    Computed styles compared again after the review fixes, 0.2.0 plus the edited-files fix (5997d3a) against this build: 14 states, no style or geometry difference in visible elements.
+- n: 7
+  at: "2026-12-22T04:57:59Z"
+  review: |-
+    13 findings: 9 fixed (1-9), 1 fixed as robustness (13), 3 accepted and noted (10-12)

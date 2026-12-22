@@ -165,3 +165,21 @@ test('step groups start open while running on Detailed, always on Verbose, never
   assert.equal(stepRunsLive('history', false, false), false)
   assert.equal(stepRunsLive('collapsed', true, true), false)
 })
+
+// Spec 0022 row 3: the turn line a seat shows, for the stylesheet.
+const { turnLineOf } = await load(`${chat}/chat/turn-line.ts`)
+
+test('a seat names the turn line its view draws', () => {
+  const node = (kind, status = 'closed', data = {}) => ({ kind, data, location: { kind: 'turn', turn: { status } } })
+  const folded = { foldable: true, hasContent: true, open: false }
+  assert.equal(turnLineOf(node('turn-process'), folded), 'closed')
+  assert.equal(turnLineOf(node('turn-process'), { ...folded, open: true }), 'open')
+  assert.equal(turnLineOf(node('turn-process'), { ...folded, foldable: false, hasContent: false }), 'closed', 'nothing to open')
+  assert.equal(turnLineOf(node('turn-process', 'open'), folded), undefined, 'no line while the turn runs')
+  const notice = { source: { kind: 'goal' }, content: [{ type: 'text', text: 'x' }] }
+  assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), folded), 'notice')
+  assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), undefined), undefined)
+  // A Continue or Retry receipt draws no line, so the turn keeps its own 'Completed in'.
+  assert.equal(turnLineOf(node('turn-trigger', 'closed', { source: { kind: 'retry' }, content: [] }), folded), undefined)
+  assert.equal(turnLineOf(node('assistant-step'), folded), undefined)
+})

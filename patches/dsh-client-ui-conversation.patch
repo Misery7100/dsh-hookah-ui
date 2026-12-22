@@ -1902,10 +1902,10 @@ index b77a34c..0bfcfbe 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..4822b23 100644
+index fc64245..8b0936c 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,469 @@
+@@ -461,3 +461,470 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -2332,22 +2332,22 @@ index fc64245..4822b23 100644
 +
 +  /* On home the end holds only the model chip: it keeps its width and the
 +     start gives way. */
-+  .huiMeta:has(.huiHeroMeta) .huiMetaStart {
++  .huiMetaHome .huiMetaStart {
 +    flex: 1 1 0;
 +  }
 +
-+  .huiMeta:has(.huiHeroMeta) .huiMetaEnd {
++  .huiMetaHome .huiMetaEnd {
 +    flex: 0 0 auto;
 +  }
 +
 +  /* Wrappers and buttons may shrink; inside a button only text-only spans
 +     do (icon and chevron spans keep the chip's own sizing). */
-+  .huiMeta:has(.huiHeroMeta) .huiMetaStart :not(button, button *, svg, svg *) {
++  .huiMetaHome .huiMetaStart :is(div, span):not(button *) {
 +    min-width: 0;
 +    flex-shrink: 1;
 +  }
 +
-+  .huiMeta:has(.huiHeroMeta) .huiMetaStart button {
++  .huiMetaHome .huiMetaStart button {
 +    min-width: 0;
 +    flex-shrink: 1;
 +    max-width: 100%;
@@ -2367,7 +2367,8 @@ index fc64245..4822b23 100644
 +    color: inherit;
 +  }
 +
-+  .huiMeta:has(.huiHeroMeta) .huiMetaStart button span:not(:has(svg)) {
++  /* :is() first, so :has() is only asked of these spans, not of every span on the page (spec 0022). */
++  .huiMetaHome .huiMetaStart span:is(.huiMetaHome button *):not(:has(svg)) {
 +    min-width: 0;
 +    flex-shrink: 1;
 +    overflow: hidden;
@@ -2376,7 +2377,7 @@ index fc64245..4822b23 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..0a99e8a 100644
+index 9ccf870..c2ff2ca 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -2687,7 +2688,7 @@ index 9ccf870..0a99e8a 100644
 +          )}
 +        </div>
 +        {restyled ? (
-+          <div className={css.huiMeta} data-composer-dock>
++          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
 +            <div className={css.huiMetaStart} hidden={activity}>
 +              {heroMeta && setHeroMetaTarget !== undefined
 +                ? <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />

@@ -948,3 +948,13 @@ entries:
     styles.css: the edited-files line and its list, scoped under html[data-hookah-ui]; no new keyframes
   evidence: "`npm test` ℹ pass 55, ℹ fail 0"
   action: decided
+- n: 83
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T04:41:01Z"
+  attempt: 1
+  claim: |-
+    styles.css rewritten to attribute hooks and compiled by css.mjs; every selector still starts at html[data-hookah-ui], keyframes hookah-ui-*
+  evidence: "`npm test` ℹ pass 59, ℹ fail 0"
+  action: decided

@@ -347,7 +347,7 @@ index 0e99b68..cf6e5ad 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..a4a9b32 100644
+index 8f2f736..ab272f5 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -378,9 +378,12 @@ index 8f2f736..a4a9b32 100644
      1px
    );
  }
-@@ -57,6 +67,10 @@
+@@ -55,8 +65,12 @@
+    moves the transcript and the composer into the start gutter for it
+    (ui-conversation's end reserve) and makes no room when the start gutter
     cannot give it. */
- :global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
+-:global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
++:global([data-conversation-content][data-hui-dock]) {
    --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
 +  /* dsh-hookah-ui: the docked column takes only its own width, so the
 +     conversation copy centres the transcript on that, not on the reserve,
@@ -549,14 +552,14 @@ index 8f2f736..a4a9b32 100644
 +  to { opacity: 0; }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..c614ac9 100644
+index 530f999..1dca3e0 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,6 +1,7 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
 -  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
-+  useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
++  useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
 +  type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
  } from 'react'
  import {
@@ -649,7 +652,15 @@ index 530f999..c614ac9 100644
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
    createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-@@ -243,6 +325,7 @@ export function SessionPanel({
+@@ -235,6 +317,7 @@ export function SessionPanel({
+   const probe = useId()
+   // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
+   const [probeRef] = useState(() => createProbeRef(sessionId, probe))
++  const dockRef = useRef<HTMLSpanElement>(null)
+   const fits = useProbes(probes => probes.get(probe) === true)
+   const presentation = useVisibility(visibility => presentationOf(fits, visibility, sessionId))
+   const docks = useVisibility(visibility => visibility.pinned)
+@@ -243,6 +326,7 @@ export function SessionPanel({
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
    const panel = useRef<HTMLElement>(null)
@@ -657,16 +668,32 @@ index 530f999..c614ac9 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -282,7 +365,7 @@ export function SessionPanel({
+@@ -276,13 +360,23 @@ export function SessionPanel({
+     // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
+     if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
+   }, [])
++  // dsh-hookah-ui (spec 0022 row 4): the body reads the reserve from its own mark. dsh finds the probe with
++  // :has(), and the browser then restyles the whole conversation whenever anything in it opens or closes.
++  const reserve = docks && fits
++  useLayoutEffect(() => {
++    const body = dockRef.current?.closest('[data-conversation-content]')
++    if (!reserve || body == null) return
++    body.setAttribute('data-hui-dock', '')
++    return () => { body.removeAttribute('data-hui-dock') }
++  }, [reserve])
+   return (
+     <>
++      <span ref={dockRef} hidden />
+       <span
          ref={probeRef}
          className={css.dockProbe}
          data-session-panel-probe=""
 -        data-session-panel-reserve={docks ? '' : undefined}
-+        data-session-panel-reserve={docks && fits ? '' : undefined /* dsh-hookah-ui P8: reserve only while it docks */}
++        data-session-panel-reserve={reserve ? '' : undefined /* dsh-hookah-ui P8: reserve only while it docks */}
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
        {owner !== undefined && (
-@@ -297,6 +380,7 @@ export function SessionPanel({
+@@ -297,6 +391,7 @@ export function SessionPanel({
            data-session-panel={owner.presentation}
            data-session-panel-motion={motion.phase}
          >

@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sessions open several times faster: a test session went from 1.3 s to 0.2 s, against 0.14 s on stock dsh. Moving the pointer and opening turns or steps cost about as little as on stock dsh again.
+
+- Streaming no longer slows down with the number of turns one message of yours set off.
+
 - The chevron of the "Edited N files" line sits right after the counts, not at the far end of the conversation.
 
 ### Security

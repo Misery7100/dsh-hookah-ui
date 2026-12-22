@@ -1,7 +1,7 @@
 // Spec 0013 rows 1-6: the hookah in place of the whale. The sidebar's mark and name, and the home
 // screen's frame layer, which keeps the pixel whale's behaviour: a canvas behind the blank home, and a
 // click on blank space (not a control, not a text selection) plays the art.
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, HOSE, LETTERS, MARK } from './brand-art.js'
 import { attachPixelHookah } from './pixel-hookah.js'
 
@@ -15,8 +15,16 @@ export function HookahMark({ size = 24 }) {
   )
 }
 
-/** 'hookah' and dsh's HARNESS badge (row 2), on BrandWordmark's metrics: 24 units tall. */
+/**
+ * 'hookah' and dsh's HARNESS badge (row 2), on BrandWordmark's metrics: 24 units tall.
+ * dsh draws the name only while the sidebar is open, so it also says so to the stylesheet:
+ * html[data-hui-side] (spec 0022 row 3), set before the browser paints.
+ */
 export function HookahName({ size = 24 }) {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.huiSide = ''
+    return () => { delete document.documentElement.dataset.huiSide }
+  }, [])
   return (
     <svg width={(size * 132) / 24} height={size} viewBox="26 0 132 24" fill="none" aria-hidden="true">
       <path d={LETTERS} fill="currentColor" />

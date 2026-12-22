@@ -11,7 +11,7 @@ index be6b076..b177e17 100644
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..c22f280 100644
+index ba9f481..7196195 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
 @@ -1,5 +1,5 @@
@@ -57,6 +57,15 @@ index ba9f481..c22f280 100644
      : live.preparing ? t(`message.stepProcess.prepare.${live.activity === 'thinking' ? 'tools' : live.activity}`)
        : live.activity === 'thinking' ? live.thinking : t(`message.stepProcess.${live.activity}`)
    const detail = detailed && !data.closed ? live.detail : ''
+@@ -119,7 +122,7 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
+   const activity = data.closed ? data.summary.counts[0]?.kind ?? 'thinking' : live.activity
+   return (
+     <button type="button" className={css.title} aria-expanded={open} aria-controls={bodyId}
+-      data-process-activity={activity} onClick={(event) => { event.currentTarget.focus(); toggle() }}>
++      data-process-activity={activity} data-hui-live={!data.closed || undefined} onClick={(event) => { event.currentTarget.focus(); toggle() }}>
+       <span className={css.leading} aria-hidden="true">
+         <span className={css.activityIcon} data-step-process-icon>{PROCESS_ICONS[activity]}</span>
+         <span className={css.chevron} data-step-process-chevron>
 @@ -139,7 +142,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const turn = useChatGroup(groupKey, group => group?.data.turn)
    const closed = useChatGroup(groupKey, group => group?.data.closed)
@@ -116,7 +125,7 @@ index ba9f481..c22f280 100644
    const toggle = useCallback(() => {
      if (!open) initialize(closed === false ? 'bottom' : 'top')
      setOpen(!open)
-@@ -188,14 +211,15 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -188,14 +211,16 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const [closingCap, setClosingCap] = useState(shownCap ?? true)
    if (shownCap !== undefined && shownCap !== closingCap) setClosingCap(shownCap)
    if (members === undefined) return null
@@ -130,15 +139,16 @@ index ba9f481..c22f280 100644
        data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
        data-chat-paging-anchor={grouped && !open || undefined}
 -      data-step-process data-group-expanded-mode={!grouped || undefined}>
-+      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined}>
++      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined}
++      data-hui-live={closed === false || undefined}>
        <div ref={headerRef}>
          <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
            usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..a88be62 100644
+index 748f73b..0a72f36 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
-@@ -4,13 +4,13 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+@@ -4,13 +4,14 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
  import type { ConversationLocationDataStore, ConversationTurnDataMap } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type { ChatNodeHookContext, ChatNodeOwnerProps, ChatFlowSlotProps, UsePresentation } from '../contract/slots.ts'
  import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
@@ -150,10 +160,11 @@ index 748f73b..a88be62 100644
  import { turnProcessOpen } from '../stores.ts'
  import { hiddenOrCollapsing } from './flow-motion.ts'
 -import { stepRunsGrouped } from './step-process.ts'
++import { turnLineOf } from './turn-line.ts'
  import css from './ChatView.module.css'
  
  interface ChatNodeSeatProps extends ChatNodeOwnerProps {
-@@ -86,6 +86,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -86,6 +87,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
    const processMember = routedNode !== undefined
      && processWindowReady
      && !replyRow
@@ -163,7 +174,7 @@ index 748f73b..a88be62 100644
      && !isAtOrOutside(routedNode, 'turn')
      && routedNode.anchorSeq >= processSpec.processStartSeq
      && (liveProcess || processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq
-@@ -96,7 +99,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -96,7 +100,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      && groupPart !== 'reasoning'
      && routedNode.kind === 'assistant-step'
      && routedNode.data.step === processSpec.answerStep
@@ -173,7 +184,7 @@ index 748f73b..a88be62 100644
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
    const turnProcess = useMemo(() => processSpec === undefined
-@@ -104,18 +108,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -104,18 +109,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      : {
        spec: processSpec,
        foldable,
@@ -205,7 +216,7 @@ index 748f73b..a88be62 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +147,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +148,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        disclosureReset.set(disclosureReset.getSnapshot() + 1)
      }
    }, [processMember, processHidden, wrapperRef, disclosureReset])
@@ -217,7 +228,7 @@ index 748f73b..a88be62 100644
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -148,10 +158,11 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,10 +159,11 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        forkAt,
        loadImage,
        turnProcess,
@@ -231,19 +242,76 @@ index 748f73b..a88be62 100644
    ])
    if (routedNode === undefined || owner === null) return null
    // Runtime dispatch owns the correlation: every Node's discriminant is the
-@@ -172,6 +183,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -172,6 +184,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
++      data-hui-line-state={turnLineOf(routedNode, turnProcess)}
 +      // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
 +      data-hui-nested={(processMember && foldable && !alwaysOpen && !processHidden) || nestedCard || undefined}
      >
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
+diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
+index 9999911..e17d508 100644
+--- a/src/client/chat/ChatView.module.css
++++ b/src/client/chat/ChatView.module.css
+@@ -99,10 +99,10 @@
+    `hidden="until-found"` retains a searchable zero-height box; hidden and empty
+    Seats do not contribute spacing. The older-history control precedes the anchor;
+    an ancestor :has() here also invalidates the history on unrelated descendant edits. */
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))
+-  ~ :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))),
++:is(.column, :global([data-slot="conversation.chat.flow"])) > :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))
++  ~ :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))),
+ .column > .older + :global([data-slot="conversation.chat.flow"])
+-  > :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
++  > :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
+   margin-top: var(--dsh-chat-flow-gap, 4px);
+ }
+ 
+@@ -113,7 +113,7 @@
+ }
+ 
+ :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-group-part="response"]:not([hidden]):not(:empty)
+-  + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
++  + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
+   --dsh-chat-flow-gap: 12px;
+ }
+ 
+@@ -137,6 +137,8 @@
+   --dsh-chat-flow-gap: 4px;
+ }
+ 
++/* dsh-hookah-ui (spec 0022 row 2): ':where(div)' above and below names the tag every child of the flow has,
++   so the browser tests these rules on divs, not on every element. */
+ /* Settled-flow identity boundary. It is neutral until it becomes the natural
+    measurement/mount unit for a virtualizer without changing the column gap. */
+ .flowItem {
+@@ -178,8 +180,8 @@
+    running Turn's control renders empty until the Turn closes; an echo after it
+    is still an opening input of that Turn, so it keeps the input gap. */
+ .flowItem[data-chat-flow-kind="turn-process"],
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"]:not(:empty, :has(> [data-slot="conversation.chat.node"]:empty)) + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])),
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"] + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not([data-submission-echo], [data-pending-steering]):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
++:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"]:not(:empty, :has(> [data-slot="conversation.chat.node"]:empty)) + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])),
++:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"] + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not([data-submission-echo], [data-pending-steering]):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
+   --dsh-chat-flow-gap: 16px;
+ }
+ 
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..6ec7366 100644
+index 9927264..324af93 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
+@@ -256,7 +256,7 @@ export function ChatView({
+       <ChatAside renderSlot={renderSlot} />
+       <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
+         data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
+-        <div ref={listRef} className={css.scroll} tabIndex={-1}>
++        <div ref={listRef} className={css.scroll} data-hui-chat-scroll="" tabIndex={-1}>
+           <div ref={scroll.columnRef} className={css.column} data-chat-flow=""
+             data-chat-motion={deferCompletedTurns && scroll.initialized
+               && (running || motionTail || pendingInputs.length > 0) ? '' : undefined}>
 @@ -299,6 +299,8 @@ export function ChatView({
                  cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
                }, { hookContext: flowContext })}
@@ -349,17 +417,22 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..b4ce8cd 100644
+index 6ee6d49..4cc8a72 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
-@@ -1,5 +1,5 @@
+@@ -1,9 +1,10 @@
  /** Assistant reasoning disclosure, independent of Tool-call presentation. */
 -import { memo, useMemo } from 'react'
 +import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
  import { DisclosureRow, IconThinkOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { ChatViewSlotProps, UseDisclosure, UsePresentation } from '../contract/slots.ts'
-@@ -63,33 +63,75 @@ export const ReasoningRow = memo(function ReasoningRow({
+ import { reasoningText } from '../reasoning-text.ts'
++import { measureOnResize, measureSoon } from './measure-batch.ts'
+ import a11yCss from './accessibility.module.css'
+ import css from './ReasoningRow.module.css'
+ 
+@@ -63,33 +64,73 @@ export const ReasoningRow = memo(function ReasoningRow({
    }, [rawText])
    const summaryText = running ? latestCompletedParagraphFirstLine(text) : firstLine(text)
    const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
@@ -386,17 +459,15 @@ index 6ee6d49..b4ce8cd 100644
 +    const row = root.querySelector<HTMLElement>('[data-disclosure-row]')
 +    const range = document.createRange()
 +    const measure = () => {
-+      if (row === null || line.clientWidth === 0) { setLineWhole(false); return }
++      // Reading inside a folded group (hidden="until-found") would lay out what the browser skips.
++      if (row === null || root.closest('[hidden]') !== null || line.clientWidth === 0) return () => { setLineWhole(false) }
 +      range.selectNodeContents(line)
 +      const text = range.getBoundingClientRect()
 +      const right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
-+      setLineWhole(text.right + 18 <= right + 0.5)
++      return () => { setLineWhole(text.right + 18 <= right + 0.5) }
 +    }
-+    measure()
-+    const observer = new ResizeObserver(measure)
-+    observer.observe(line)
-+    observer.observe(root)
-+    return () => { observer.disconnect() }
++    const stops = [measureSoon(measure), measureOnResize(line, measure), measureOnResize(root, measure)]
++    return () => { for (const stop of stops) stop() }
 +  }, [measured, summary])
 +  // Owner 2026-12-22: a thought that is one line and shows whole has nothing to open.
 +  const oneLine = measured && lineWhole && !text.trim().includes('\n')
@@ -441,7 +512,7 @@ index 6ee6d49..b4ce8cd 100644
      >
        {running && <span className={a11yCss.visuallyHidden}>{t('row.running')}</span>}
        <DisclosureRow
-@@ -100,8 +142,9 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -100,8 +141,9 @@ export const ReasoningRow = memo(function ReasoningRow({
          title={t('message.think')}
          running={running}
          open={expanded}
@@ -718,10 +789,10 @@ index 56146e6..b1240b5 100644
        )}
 diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
 new file mode 100644
-index 0000000..308e542
+index 0000000..b457303
 --- /dev/null
 +++ b/src/client/chat/exchange.ts
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,119 @@
 +/**
 + * dsh-hookah-ui (spec 0018): one footer per exchange. An exchange is a Turn opened by the owner's
 + * message and every following Turn up to the next one the owner opens; only its last Turn with a
@@ -737,13 +808,43 @@ index 0000000..308e542
 +  readonly trigger: ChatNode<'turn-trigger'>['data'] | undefined
 +}
 +
-+// dsh marks human input claimed for Step 1 (a message, or an idle steer) groupTree 'exchange'.
-+function opensExchange(snapshot: ChatSnapshot, turn: number): boolean {
-+  for (const key of snapshot.locations.getTurn(turn)) {
-+    if ((snapshot.nodes.get(key) as ChatNode | undefined)?.groupTree === 'exchange') return true
++/**
++ * Every exchange of the loaded Turns, by its footer Turn, in one pass. dsh marks human input claimed for
++ * Step 1 (a message, or an idle steer) groupTree 'exchange'; the Turn holding it opens an exchange.
++ */
++function readExchanges(snapshot: ChatSnapshot): ReadonlyMap<number, readonly ExchangeTurn[]> {
++  const exchanges = new Map<number, readonly ExchangeTurn[]>()
++  let turns: ExchangeTurn[] = []
++  let footer: number | undefined
++  let open = false
++  const close = (): void => {
++    if (!open && footer !== undefined) exchanges.set(footer, turns)
++    turns = []
++    footer = undefined
++    open = false
 +  }
-+  return false
++  for (const turn of snapshot.timeline.turnOrder) {
++    let opens = false
++    let tail: TurnTailChatData | undefined
++    let trigger: ExchangeTurn['trigger']
++    for (const key of snapshot.locations.getTurn(turn)) {
++      const node = snapshot.nodes.get(key) as ChatNode | undefined
++      if (node?.groupTree === 'exchange') opens = true
++      if (node?.kind === 'turn-tail') tail = node.data
++      else if (node?.kind === 'turn-trigger' && trigger === undefined) trigger = node.data
++    }
++    if (opens) close()
++    if (snapshot.timeline.turns.get(turn)?.status === 'open') open = true
++    if (tail === undefined) continue
++    if (tail.closing !== null) footer = turn
++    turns.push({ tail, trigger })
++  }
++  close()
++  return exchanges
 +}
++
++// Every tail asks for its exchange on every Chat update (spec 0022 row 5): they are read once per snapshot.
++const exchangesOf = new WeakMap<ChatSnapshot, ReadonlyMap<number, readonly ExchangeTurn[]>>()
 +
 +/**
 + * Rows 1-3: the exchange's Turns when `turn` is its footer Turn, else null. Bounds: back to the
@@ -754,30 +855,12 @@ index 0000000..308e542
 + * @returns the exchange's Turns in order, or null.
 + */
 +export function exchangeOf(snapshot: ChatSnapshot, turn: number): readonly ExchangeTurn[] | null {
-+  const order = snapshot.timeline.turnOrder
-+  const at = order.indexOf(turn)
-+  if (at === -1) return null
-+  let start = at
-+  while (start > 0 && !opensExchange(snapshot, order[start] as number)) start--
-+  let end = at
-+  while (end + 1 < order.length && !opensExchange(snapshot, order[end + 1] as number)) end++
-+  const turns: ExchangeTurn[] = []
-+  let footer: number | undefined
-+  for (let index = start; index <= end; index++) {
-+    const n = order[index] as number
-+    if (snapshot.timeline.turns.get(n)?.status === 'open') return null
-+    let tail: TurnTailChatData | undefined
-+    let trigger: ExchangeTurn['trigger']
-+    for (const key of snapshot.locations.getTurn(n)) {
-+      const node = snapshot.nodes.get(key) as ChatNode | undefined
-+      if (node?.kind === 'turn-tail') tail = node.data
-+      else if (node?.kind === 'turn-trigger' && trigger === undefined) trigger = node.data
-+    }
-+    if (tail === undefined) continue
-+    if (tail.closing !== null) footer = n
-+    turns.push({ tail, trigger })
++  let exchanges = exchangesOf.get(snapshot)
++  if (exchanges === undefined) {
++    exchanges = readExchanges(snapshot)
++    exchangesOf.set(snapshot, exchanges)
 +  }
-+  return footer === turn ? turns : null
++  return exchanges.get(turn) ?? null
 +}
 +
 +/** `useChat` equality: the same Turns with the same tails and notices. */
@@ -831,13 +914,14 @@ index 0000000..308e542
 +}
 diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts
 new file mode 100644
-index 0000000..31e0dba
+index 0000000..a398f64
 --- /dev/null
 +++ b/src/client/chat/kind-width.ts
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,51 @@
 +// dsh-hookah-ui (spec 0016 row 3): an opened step-group card lines its rows'
 +// details up on its widest kind label ("Create subagent", "Tool call").
 +import { useLayoutEffect, type RefObject } from 'react'
++import { measureOnResize, measureSoon } from './measure-batch.ts'
 +
 +/** The kind label of each row: the first word span of the row's visible text copy. */
 +const KIND = '[data-disclosure-row] > span:last-child > span:first-child > :first-child'
@@ -846,8 +930,8 @@ index 0000000..31e0dba
 +
 +/**
 + * Measure the widest kind label in a group's content and publish it as --hui-kind-width.
-+ * Re-measures, at most once a frame, when the content's size or text changes (rows
-+ * arriving, opening, relabelled) and when web fonts finish loading.
++ * Re-measures when the content's size or text changes (rows arriving, opening,
++ * relabelled) and when web fonts finish loading, together with the other rows' reads.
 + * @param contentRef - the group's [data-step-process-content] element.
 + * @param open - whether the group shows its body; a closed group is not measured.
 + */
@@ -857,35 +941,98 @@ index 0000000..31e0dba
 +    if (content === null || !open || typeof ResizeObserver === 'undefined') return
 +    const range = document.createRange()
 +    let width = -1
-+    const measure = (): void => {
++    const measure = (): (() => void) | undefined => {
 +      let widest = 0
 +      for (const label of content.querySelectorAll(KIND)) {
 +        range.selectNodeContents(label)
 +        widest = Math.max(widest, range.getBoundingClientRect().width)
 +      }
 +      const next = widest === 0 ? 0 : Math.ceil(widest) + GAP
-+      if (next === width) return
-+      width = next
-+      if (next === 0) content.style.removeProperty('--hui-kind-width')
-+      else content.style.setProperty('--hui-kind-width', `${next}px`)
++      if (next === width) return undefined
++      return () => {
++        width = next
++        if (next === 0) content.style.removeProperty('--hui-kind-width')
++        else content.style.setProperty('--hui-kind-width', `${next}px`)
++      }
 +    }
-+    let frame = 0
-+    const schedule = (): void => {
-+      if (frame === 0) frame = requestAnimationFrame(() => { frame = 0; measure() })
-+    }
-+    measure()
-+    const resized = new ResizeObserver(schedule)
-+    resized.observe(content)
++    let live = true
++    const schedule = (): void => { if (live) measureSoon(measure) }
++    schedule()
++    const stopWatching = measureOnResize(content, measure)
 +    const mutated = new MutationObserver(schedule)
 +    mutated.observe(content, { childList: true, subtree: true, characterData: true })
 +    void document.fonts?.ready.then(schedule)
 +    return () => {
-+      resized.disconnect()
++      stopWatching()
 +      mutated.disconnect()
-+      if (frame !== 0) cancelAnimationFrame(frame)
-+      frame = -1
++      live = false
 +    }
 +  }, [contentRef, open])
++}
+diff --git a/src/client/chat/measure-batch.ts b/src/client/chat/measure-batch.ts
+new file mode 100644
+index 0000000..43bde4a
+--- /dev/null
++++ b/src/client/chat/measure-batch.ts
+@@ -0,0 +1,59 @@
++// dsh-hookah-ui (spec 0022 row 1): layout reads of one commit run together, then their writes. A read
++// after another row's write makes the browser restyle and lay out the page again for every row.
++import { flushSync } from 'react-dom'
++
++/** A layout read; what it returns, if anything, applies the result. */
++export type Measurement = () => (() => void) | undefined
++
++let queue = new Set<Measurement>()
++
++/**
++ * Queue a layout read for the end of the current task, before the browser paints.
++ * Queued twice before it runs, a read runs once.
++ * @param read - reads layout only, and returns the write that applies what it read.
++ * @returns cancels the read if it has not run.
++ */
++export function measureSoon(read: Measurement): () => void {
++  if (queue.size === 0) queueMicrotask(flush)
++  queue.add(read)
++  return () => { queue.delete(read) }
++}
++
++function flush(): void {
++  const reads = queue
++  queue = new Set()
++  const writes: (() => void)[] = []
++  for (const read of reads) {
++    try {
++      const write = read()
++      if (write !== undefined) writes.push(write)
++    } catch (error) { reportError(error) }
++  }
++  // One React render for every row's state, still before paint.
++  if (writes.length > 0) flushSync(() => { for (const write of writes) write() })
++}
++
++const watched = new Map<Element, Measurement>()
++let sizes: ResizeObserver | undefined
++
++/**
++ * Queue a layout read whenever an element's size changes, its first size included. One observer serves every
++ * row: the browser runs microtasks between two observers' callbacks, which would split the batch.
++ * @param element - watched element; one read per element.
++ * @param read - as for {@link measureSoon}.
++ * @returns stops watching.
++ */
++export function measureOnResize(element: Element, read: Measurement): () => void {
++  sizes ??= new ResizeObserver((entries) => {
++    for (const entry of entries) {
++      const queued = watched.get(entry.target)
++      if (queued !== undefined) measureSoon(queued)
++    }
++  })
++  watched.set(element, read)
++  sizes.observe(element)
++  return () => {
++    watched.delete(element)
++    sizes?.unobserve(element)
++  }
 +}
 diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
 new file mode 100644
@@ -953,6 +1100,27 @@ index 0000000..c417227
 +  }, [time, now])
 +  return now
 +}
+diff --git a/src/client/chat/stat-dialog.module.css b/src/client/chat/stat-dialog.module.css
+index b66a519..ce20872 100644
+--- a/src/client/chat/stat-dialog.module.css
++++ b/src/client/chat/stat-dialog.module.css
+@@ -47,13 +47,15 @@
+   display: flex;
+   justify-content: space-between;
+   gap: 16px;
+-  margin-bottom: 8px;
++  /* dsh-hookah-ui (owner 2026-12-22): no rule under a heading; it stands 10px above its rows. */
++  margin-bottom: 10px;
+   color: var(--dsw-alias-label-primary);
+   font-weight: 500;
+ }
+ 
+ /* Rule under each section heading, above its rows. */
+ .titleRule {
++  display: none;
+   margin-bottom: 10px;
+   border-top: 0.5px solid var(--dsw-alias-border-l2);
+ }
 diff --git a/src/client/chat/step-process.ts b/src/client/chat/step-process.ts
 index 7237943..7cf9254 100644
 --- a/src/client/chat/step-process.ts
@@ -1042,6 +1210,30 @@ index 7237943..7cf9254 100644
  /**
   * Title an open group while no tool runs: the request analysis before any non-Context work, then the completed work and the next step.
   * @param summary - ranked work and phase evidence for this range.
+diff --git a/src/client/chat/turn-line.ts b/src/client/chat/turn-line.ts
+new file mode 100644
+index 0000000..78be63a
+--- /dev/null
++++ b/src/client/chat/turn-line.ts
+@@ -0,0 +1,18 @@
++import type { ChatNode } from '../contract/chat-nodes.ts'
++import { turnTriggerDetails } from './turn-trigger.ts'
++
++/**
++ * dsh-hookah-ui (spec 0022 row 3): the Turn line a seat shows, for the stylesheet. A closed Turn's own line
++ * ('Completed in') is 'open' or 'closed' with its aria-expanded; a notice line that stands in for it is 'notice'.
++ * @param node - the seat's Node.
++ * @param process - the Turn process state the seat hands to its view.
++ * @returns the line, or undefined for a seat without one.
++ */
++export function turnLineOf(node: ChatNode | undefined, process: { readonly foldable: boolean; readonly hasContent: boolean; readonly open: boolean } | undefined): 'open' | 'closed' | 'notice' | undefined {
++  const location = node?.location
++  if (process === undefined || (location?.kind !== 'turn' && location?.kind !== 'step') || location.turn.status !== 'closed') return undefined
++  // A Continue or Retry receipt is no line: the Turn keeps its own.
++  if (node?.kind === 'turn-trigger') return turnTriggerDetails(node.data).compact ? undefined : 'notice'
++  if (node?.kind !== 'turn-process') return undefined
++  return process.hasContent && (!process.foldable || process.open) ? 'open' : 'closed'
++}
 diff --git a/src/client/chat/use-chat-reading.ts b/src/client/chat/use-chat-reading.ts
 index 9b4512c..e1a2a49 100644
 --- a/src/client/chat/use-chat-reading.ts

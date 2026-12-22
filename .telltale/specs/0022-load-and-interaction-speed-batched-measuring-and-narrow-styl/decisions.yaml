@@ -1,0 +1,47 @@
+# telltale: the graded decision rows of spec 0022. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 22
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Layout reads in the chat copy go through measureSoon (chat/measure-batch.ts): queued reads run together at the end of the task and before paint, then their writes, React state in one flushSync; a read that throws is reported and does not drop the others. measureOnResize watches every measured row with one shared ResizeObserver, since the browser runs microtasks between two observers' callbacks and would split the batch. The kind column (spec 0016 row 3) and the Think rows (spec 0017 row 16) use both; a Think row under a [hidden] ancestor counts as cut without being read, and is read when the group opens.
+  history:
+  - at: "2026-12-22T05:00:05Z"
+    field: text
+    was: |-
+      Layout reads in the chat copy go through measureSoon (chat/measure-batch.ts): queued reads run together at the end of the task and before paint, then their writes, React state in one flushSync. The kind column (spec 0016 row 3) and the Think rows (spec 0017 row 16) use it; a Think row under a [hidden] ancestor counts as cut without being read, and its ResizeObserver reads it when the group opens.
+    why: "P1 review: one observer per row split the batch."
+- id: 2
+  grade: ASSUMED
+  text: |-
+    css.mjs compiles src/client/styles.css in the build: a list in :is() or :where() at the end of a selector becomes one selector per option, the weaker options padded with a :not(._) that always applies so specificity stays the list's; then esbuild minifies. Every selector of the result can be filed under a class, attribute or tag (test/css.test.mjs).
+  paths:
+  - css.mjs
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open); on each [data-conversation-scroll] data-hui-running (group, turn) and data-hui-card (question, plan, or answer: an answered card reopened), set by work.js; data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy); data-hui-live, -line-state (open, closed, notice), -chat-scroll (chat copy). Only the working animation's group is on <html> (data-hui-work). At most 12 selectors use :has(), none with a class inside it (test/css.test.mjs).
+  paths:
+  - "src/client/**"
+  history:
+  - at: "2026-12-22T04:57:59Z"
+    field: text
+    was: |-
+      The stylesheet reads page and row state from attributes, not with :has(): html[data-hui-side] (sidebar open), html[data-hui-group] (a step group runs), html[data-hui-ask=question|review] (a card waits), and data-hui-part, -dot, -wait, -menu, -open, -browser (workspace copy), data-hui-live, -line-state, -chat-scroll (chat copy). At most 12 selectors use :has(), none with a class inside it (test/css.test.mjs).
+    why: "P1 review: two conversations can stand side by side."
+    from: p1#4
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The session-panel copy marks [data-conversation-content] with data-hui-dock while the panel docks, and dsh's rule for the end reserve reads that mark instead of finding the probe with :has(), which restyled the whole conversation on every disclosure.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    exchangeOf (spec 0018) reads every exchange of a Chat snapshot in one pass and keeps them for that snapshot only, never across snapshots: dsh can change a Node without replacing its Turn's key list.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Sidebar rows are restyled only on the workspace copy (data-hui-row, data-hui-part): on a dsh it was not built for they show stock dsh, where the stylesheet used to restyle stock rows by child position.

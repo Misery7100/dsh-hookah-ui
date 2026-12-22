@@ -140,7 +140,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
 
 /* New session: a plain nav row like Plugins, Automation tasks and More
    (spec 0002 row 5: no Search row). */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) div:has(> [data-slot="sidebar.session.action"]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-window-drag] + div {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
@@ -150,7 +150,7 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) di
    and collapse button centred on it. */
 /* Web layout only: dsh desktop's macOS top strip (two drag rows) and Windows
    titlebar keep their own top rows. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])):not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
   box-sizing: border-box;
   height: 48px;
   min-height: 48px;
@@ -161,14 +161,14 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])):no
   align-items: center;
 }
 /* Collapsed rail: the same 48 px top row, its toggle level with the header. */
-html[data-hookah-ui] [data-slot="sidebar"]:has([data-collapsed="true"]):not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
   box-sizing: border-box;
   height: 48px;
   min-height: 48px;
   margin-top: -18px;
   align-items: center;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -187,17 +187,17 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
   line-height: 20px;
   cursor: pointer;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button svg {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button svg {
   width: 16px;
   height: 16px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button span {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button span {
   justify-content: flex-start;
   gap: 10px;
   width: auto;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.session.action"] button:hover,
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > *:hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button:hover,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span):hover {
   background: var(--hui-hover);
 }
 
@@ -205,10 +205,10 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) na
 /* The scrollport clips its content, so the nav must start inside it: move
    the scrollport up instead of pulling the nav above its top edge, or the
    first row's hover box loses its top 4 px. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
   margin-top: -4px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] > nav {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] > nav {
   margin-top: -8px;
 }
 /* The session list fills the sidebar below the nav instead of hugging its
@@ -217,16 +217,16 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [d
    and the list turns scrollable for the glide: "Ungrouped" blinks out and back
    (owner 2026-12-20). Past one viewport the section is still capped at 100cqh
    and the nav scrolls away first, as stock. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-scrollport] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
   grid-template-rows: 8px max-content 2px minmax(max-content, 1fr);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-slot="sidebar.workspaces"] > :has(> [data-sidebar-list-area]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-browser] {
   flex-grow: 1;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > * {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) {
   border-radius: 8px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > * > button:first-child {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child {
   /* The button fills its 32 px row, so the label centres in the hover box
      (spec 0002 p1#14, owner: shorter rows). */
   min-height: 32px;
@@ -234,29 +234,29 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) na
   gap: 10px;
   border-radius: 8px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) nav > * > button:first-child:hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:hover {
   background: transparent;
 }
 
 /* Workspaces label; its icons show on hover, keyboard focus or open search. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-workspace-header] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] {
   margin-top: 16px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-workspace-header] > span:first-child {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > span:first-child {
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   color: var(--dsw-alias-label-secondary);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-workspace-header] > :not(:first-child) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > :is(div, span:not(:first-child)) {
   opacity: 0;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) [data-sidebar-workspace-header]:is(:hover, :focus-within, :has([aria-expanded="true"])) > * {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header]:is(:hover, :focus-within, [data-hui-open]) > :is(div, span) {
   opacity: 1;
 }
 
 /* Workspace rows: grey group label, chevron after the name, no folder. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] {
   height: auto;
   min-height: 34px;
   padding-top: 12px;
@@ -265,19 +265,19 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
   color: var(--dsw-alias-label-secondary);
   background: transparent;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(1) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="folder"] {
   display: none;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(2) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"] {
   display: inline-flex;
   order: 2;
   width: 12px;
   color: inherit;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(2) svg {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"] svg {
   display: none;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(2)::before {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"]::before {
   content: '';
   width: 5px;
   height: 5px;
@@ -285,27 +285,27 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
   border-bottom: 1.5px solid currentColor;
   transform: translateX(-1px) rotate(-45deg);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"])[aria-expanded="true"] > :nth-child(2)::before {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"][aria-expanded="true"] > [data-hui-part="chevron"]::before {
   transform: translateY(-2px) rotate(45deg);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(3) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"] {
   order: 1;
   flex: 0 1 auto;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(3),
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(3) * {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"],
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"] span {
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
   color: inherit;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="workspace:"], [data-hui-row="workspace"]) > :nth-child(4) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="actions"] {
   order: 3;
   margin-left: auto;
 }
 
 /* Session rows: two lines (title + dot, status line); actions replace the dot. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas: "title pin act" "meta meta meta";
@@ -316,13 +316,13 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
   padding: 7px 10px;
   border-radius: 8px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]):hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:hover {
   background: var(--hui-hover);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"])[aria-selected="true"] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] {
   background: var(--hui-selected);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(1) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="status"] {
   /* The dot and the ··· button share the corner cell and swap in place
      (owner 2026-12-20): the cell is the button's 24 px and, like the
      button, reaches 4 px into the row's end padding. */
@@ -336,7 +336,7 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
 }
 /* The pin takes the corner (owner 2026-12-20), or sits just before the dot
    when the row has one; an empty status cell gives the corner up. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > [data-hui-pin] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-pin] {
   grid-area: act;
   display: flex;
   justify-content: center;
@@ -344,22 +344,22 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
   margin-right: -4px;
   color: var(--dsw-alias-label-secondary);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]):has(> :nth-child(1) [data-state]) > [data-hui-pin] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-dot] > [data-hui-pin] {
   grid-area: pin;
   width: auto;
   margin-right: 0;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(1):not(:has([data-state])) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([data-hui-dot]) > [data-hui-part="status"] {
   display: none;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(2) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"] {
   grid-area: title;
   margin: 0;
   /* 14/12px (owner 2026-12-20): rows keep 20/18 lines. */
   font-size: 14px;
   line-height: 20px;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(3) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] {
   grid-area: meta;
   display: flex;
   align-items: center;
@@ -369,10 +369,10 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"])[aria-selected="true"] > :nth-child(3) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] > [data-hui-part="meta"] {
   color: var(--hui-selected-meta);
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(3) > :first-child {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] > [data-hui-part="time"] {
   display: none;
 }
 html[data-hookah-ui] [data-hookah-ui-status] {
@@ -382,35 +382,35 @@ html[data-hookah-ui] [data-hookah-ui-status] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(4) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="menu"] {
   grid-area: act;
   justify-self: end;
 }
 /* P8 (owner): hover shows only the ··· menu, which holds Pin/Unpin and
    Archive; dsh's own archive and pin hover buttons stay hidden, other
    plugins' row actions still show. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > * {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > :is(span, div, button) {
   display: none;
 }
 /* P8 (owner): titles keep their ellipsis; dsh's hover marquee would slide
    the start of the title out of view. */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(2)[data-marquee] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] {
   text-overflow: ellipsis;
   mask-image: none;
   animation: none;
 }
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]) > :nth-child(2)[data-marquee] > * {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] > span {
   display: inline;
   animation: none;
   transform: none;
 }
 @media (hover: hover) {
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]):is(:hover, [aria-selected="true"], :has([aria-expanded="true"]:not([data-hui-family]))) > :is(:nth-child(1), [data-hui-pin]),
-html[data-hookah-ui][data-input-modality="keyboard"] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"]):focus-within > :is(:nth-child(1), [data-hui-pin]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is(:hover, [aria-selected="true"], [data-hui-menu]) > :is([data-hui-part="status"], [data-hui-pin]),
+html[data-hookah-ui][data-hui-side][data-input-modality="keyboard"] [data-slot="sidebar"] [data-hui-row="session"]:focus-within > :is([data-hui-part="status"], [data-hui-pin]) {
   display: none;
 }
 /* The open session's row always shows its ··· button (owner 2026-12-20). */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :is([data-row-key^="session:"], [data-hui-row="session"])[aria-selected="true"] > :nth-child(4) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] > [data-hui-part="menu"] {
   display: inline-flex;
 }
 }
@@ -421,53 +421,53 @@ html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) :i
 /* One solid 7px dot for every state (owner 2026-12-20: 8px felt big), in
    the rows and in their hover cards. */
 html[data-hookah-ui] [data-hui-hover] [data-state],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state] {
   width: 7px !important;
   height: 7px !important;
   margin: 0 1.5px;
   border-radius: 50%;
   corner-shape: round;
 }
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state] {
   margin: 0;
 }
 html[data-hookah-ui] [data-hui-hover] [data-state]::after,
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state]::after {
+html[data-hookah-ui] [data-hui-row="session"] [data-state]::after {
   inset: 0;
 }
 html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="ongoing"] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
   background: var(--dsw-alias-label-secondary);
   animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"] > *,
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="ongoing"] > * {
+html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"] > span,
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] > span {
   display: none;
 }
 html[data-hookah-ui] [data-hui-hover] [data-state="warning"],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="warning"] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state="warning"] {
   color: var(--hui-amber);
 }
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]):has([data-state="warning"]) [data-hookah-ui-status] {
+html[data-hookah-ui] [data-hui-row="session"][data-hui-wait] [data-hookah-ui-status] {
   color: var(--hui-amber);
 }
 html[data-hookah-ui] [data-hui-hover] [data-state="done"],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="done"] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state="done"] {
   color: var(--hui-blue);
 }
 html[data-hookah-ui] [data-hui-hover] [data-state="error"],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="error"] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state="error"] {
   color: var(--hui-red);
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"],
-html[data-hookah-ui] :is([data-row-key^="session:"], [data-hui-row="session"]) [data-state="ongoing"] {
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
     animation: none;
   }
 }
 
 /* Footer: round avatar, top hairline (p2#9: no extra gear). */
-html[data-hookah-ui] [data-slot="sidebar"]:not(:has([data-collapsed="true"])) div:has(> div > [data-slot="sidebar.settings"]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] > div > div:last-child {
   border-top: 1px solid var(--dsw-alias-border-l1);
   padding-top: 6px;
 }
@@ -579,21 +579,21 @@ html[data-hookah-ui] button[data-process-activity][aria-expanded="true"] [data-s
    work.js, which also defines the masks and the swap keyframes). The animation
    is a 20px mask over the 16px slot; ::after holds the group before it, which
    shrinks out while the new one grows in. Both share one grid cell. */
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon] > svg {
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] > svg {
   display: none;
 }
 /* ui-chat's turn clock row shows the same animation in place of its whale and
    'Deep diving for 9s' text (owner 2026-12-20); its screen-reader status
    stays. */
-html[data-hookah-ui] [data-chat-running] > span:last-child > * {
+html[data-hookah-ui] [data-chat-running] > span:last-child > :is(span, svg, div) {
   display: none;
 }
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon],
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon],
 html[data-hookah-ui] [data-chat-running] > span:last-child {
   display: inline-grid;
 }
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before,
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
 html[data-hookah-ui] [data-chat-running] > span:last-child::before,
 html[data-hookah-ui] [data-chat-running] > span:last-child::after {
   content: "";
@@ -605,7 +605,7 @@ html[data-hookah-ui] [data-chat-running] > span:last-child::after {
   mask: var(--hui-work-mask) center / 20px 20px no-repeat;
   animation: var(--hui-work-in) 0.2s ease-out;
 }
-html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
 html[data-hookah-ui] [data-chat-running] > span:last-child::after {
   opacity: 0;
   mask-image: var(--hui-was-mask, none);
@@ -634,15 +634,15 @@ html[data-hookah-ui] [class*="_toBottomSlot"] > button::before {
    (row 4 wins); dsh's holding status (data-holding) is not running. Wide
    screens only, like this whole block, which is where the takeover lives
    (p2#4). Still under reduced motion (p2#6). */
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent), var(--dsw-elevation-panel);
 }
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover) {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover) {
   display: grid;
   place-items: center;
 }
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before,
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::before,
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
   content: "";
   grid-area: 1 / 1;
   width: 20px;
@@ -651,14 +651,14 @@ html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([dat
   mask: var(--hui-work-mask) center / 20px 20px no-repeat;
   animation: var(--hui-work-in) 0.2s ease-out;
 }
-html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
   opacity: 0;
   mask-image: var(--hui-was-mask, none);
   animation: var(--hui-work-out, none) 0.2s ease-in;
 }
 /* Row 4: while a question or plan review waits, the button is the pill that
    replaced the 'Needs your input' chip (row 5). */
-html[data-hookah-ui] [data-conversation-scroll]:has(> [data-hui-takeover] > * > *):not(:has(> [data-hui-takeover] [data-hui-review])) [class*="_toBottomSlot"] > button {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button {
   width: auto;
   gap: 8px;
   padding: 0 14px 0 12px;
@@ -667,17 +667,17 @@ html[data-hookah-ui] [data-conversation-scroll]:has(> [data-hui-takeover] > * > 
   color: var(--hui-amber);
   background: color-mix(in srgb, var(--hui-amber) 14%, var(--dsw-alias-button-floating-fill));
 }
-html[data-hookah-ui] [data-conversation-scroll]:has(> [data-hui-takeover] > * > *):not(:has(> [data-hui-takeover] [data-hui-review])) [class*="_toBottomSlot"] > button:hover {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button:hover {
   background: color-mix(in srgb, var(--hui-amber) 20%, var(--dsw-alias-button-floating-fill));
 }
-html[data-hookah-ui] [data-conversation-scroll]:has(> [data-hui-takeover] > * > *):not(:has(> [data-hui-takeover] [data-hui-review])) [class*="_toBottomSlot"] > button::after {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button::after {
   content: "Needs your input";
 }
 /* Spec 0005 row 6 (owner 2026-12-20: solid, like the unread dot): a live
    group that waits for the user (a question, or any live group while a plan
    review card waits) shows one amber dot instead of the working dots. */
-html[data-hookah-ui] button[data-process-activity="questions"]:has([data-shimmer]) [data-step-process-icon]::before,
-html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] [data-plan-review-key]) button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before {
+html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [data-step-process-icon]::before,
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card="plan"] button[data-process-activity][data-hui-live] [data-step-process-icon]::before {
   width: 8px;
   height: 8px;
   margin: 4px;
@@ -687,13 +687,13 @@ html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] [data-pl
   mask: none;
   animation: none;
 }
-html[data-hookah-ui] button[data-process-activity="questions"]:has([data-shimmer]) [data-step-process-icon]::after,
-html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] [data-plan-review-key]) button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after {
+html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [data-step-process-icon]::after,
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card="plan"] button[data-process-activity][data-hui-live] [data-step-process-icon]::after {
   content: none;
 }
 /* The dots already show the turn working, so ui-chat's turn clock row
    ('Deep diving for 9s') hides while a group runs (owner 2026-12-20). */
-html[data-hookah-ui] [data-chat-flow]:has(button[data-process-activity] [data-shimmer]) [data-chat-running] {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running="group"] [data-chat-running] {
   display: none;
 }
 
@@ -756,7 +756,7 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
 /* Spec 0015 row 21: in a running group's card a new row grows in, so the
    conversation above moves up evenly instead of by a row at a time. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]):has(> * > button[data-process-activity] [data-shimmer]) [data-step-process-content] > [data-chat-flow-key] {
+  html[data-hookah-ui] [data-step-process][data-hui-live]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-key] {
     interpolate-size: allow-keywords;
     animation: hookah-ui-row-in 160ms cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -770,14 +770,14 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
 /* Spec 0017 row 7: what a step opens starts at the detail column; the kind
    column stays an empty gutter. A margin, not padding: the context body is
    itself the filled block. 6px under it, plus the seat's 6px. */
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-header]:not([data-disclosure-header] + * *) + * {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-header]:not([data-disclosure-header] + * *) + :is(div, pre, section) {
   margin-left: max(72px, var(--hui-kind-width, 72px));
   margin-bottom: 6px;
 }
 /* Spec 0017 p2#3: dsh's Inspect pill (hidden until the step is hovered)
    floats over the block's bottom-right corner instead of keeping 28px of
    room under every opened tool. */
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"]:has(> button[class$="_button"]) {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"] {
   position: relative;
 }
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"] > button[class$="_button"] {
@@ -806,8 +806,8 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
    (spec 0016 row 3; the chat copy measures it into --hui-kind-width), at
    least 72px. Both copies of the words, so a running row's shimmer stays
    over them. */
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :first-child,
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :first-child {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > span:first-child,
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > span:first-child {
   flex: none;
   width: var(--hui-kind-width, auto);
   min-width: 72px;
@@ -823,8 +823,8 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-shimmer-decoration] {
   display: none;
 }
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :nth-child(n+3),
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :nth-child(n+3) {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :is(span, button, a):nth-child(n+3),
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :is(span, button, a):nth-child(n+3) {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -838,7 +838,7 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-context-summary] {
   margin-left: 8px;
 }
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded]:hover > span:last-child > span:first-child > :nth-child(n+3) {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded]:hover > span:last-child > span:first-child > :is(span, button, a):nth-child(n+3) {
   color: var(--dsw-alias-label-primary);
 }
 /* Spec 0017 row 5: edit counts in colour on every card row, opened or not;
@@ -874,7 +874,7 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
   transform: rotate(90deg);
 }
 /* Row 6: paths and patterns in the code font, 12px, grey (not the text colour). */
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-tool="read"], [data-tool="read_image"], [data-tool="write"], [data-tool="edit"], [data-tool="apply_patch"], [data-tool="grep"], [data-tool="glob"]) [data-disclosure-row] > span:last-child :is(span:first-child, [class*="_highlight"]) > :nth-child(n+3) {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-tool="read"], [data-tool="read_image"], [data-tool="write"], [data-tool="edit"], [data-tool="apply_patch"], [data-tool="grep"], [data-tool="glob"]) [data-disclosure-row] > span:last-child :is(span:first-child, [class*="_highlight"]) > :is(span, button, a):nth-child(n+3) {
   font-family: var(--ds-font-family-code);
   font-size: 12px;
 }
@@ -922,7 +922,7 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
   font: 12px / 18px var(--ds-font-family-code);
 }
 /* Row 3: a closed group's header has no icon: words, then the chevron. */
-html[data-hookah-ui] button[data-process-activity]:not(:has([data-shimmer])) [data-step-process-icon] {
+html[data-hookah-ui] button[data-process-activity]:not([data-hui-live]) [data-step-process-icon] {
   display: none;
 }
 /* Row 9: an opened notice's text in a card; dsh's explanation line goes.
@@ -998,10 +998,10 @@ html[data-hookah-ui] [data-turn-trigger] > button[aria-expanded="true"] > svg:la
 /* Spec 0015 row 8: a notice line that carries its Turn's duration (the chat
    copy marks it) replaces that Turn's own 'Completed in' line. Only the
    button goes: the seat keeps dsh's role=status announcement. */
-html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-key] [data-turn-process] {
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-key] [data-turn-process] {
   display: none;
 }
-html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-key]:has([data-turn-process]) {
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"][data-hui-line-state] {
   margin-top: 0 !important;
 }
 html[data-hookah-ui] [data-hui-turn-duration] {
@@ -1182,7 +1182,7 @@ html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [da
    through them): folded seats only follow a turn line, so the first shown
    seat after a folded member or group is the first after the line, a
    footer included (spec 0018). */
-html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process]) + [data-chat-flow-key]:not([hidden]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state] + [data-chat-flow-key]:not([hidden]),
 html[data-hookah-ui] :is([data-turn-process-member], [data-step-process])[hidden] + [data-chat-flow-key]:not([hidden]) {
   margin-top: 24px !important;
 }
@@ -1202,7 +1202,7 @@ html[data-hookah-ui] [data-chat-flow-key][data-chat-group-part="response"],
 html[data-hookah-ui] [data-chat-group-part="response"]:not([hidden], :empty) + [data-chat-flow-key]:not([hidden], [class*="running"], :has([data-chat-steering-batch])) {
   --dsh-chat-flow-gap: 16px;
 }
-html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="turn-trigger"], [data-chat-flow-kind="turn-process"]:has([data-turn-process]), [data-step-process]):not([data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="turn-trigger"], [data-chat-flow-kind="turn-process"][data-hui-line-state], [data-step-process]):not([data-hui-new]),
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]) + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]),
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]),
 html[data-hookah-ui] [data-step-process][data-chat-flow-key] + [data-chat-flow-kind="turn-tail"],
@@ -1246,16 +1246,16 @@ html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
 /* Spec 0017 row 4: what an opened 'Completed in' line shows starts 8px
    under it, the rail with it. Under a notice line the hidden turn line sits
    between, and the first nested seat follows the notice's own card: 24px. */
-html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process][aria-expanded="true"]) + [data-hui-nested] {
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state][data-hui-line-state="open"] + [data-hui-nested] {
   margin-top: 8px !important;
 }
-html[data-hookah-ui] [data-chat-flow-kind="turn-process"]:has([data-turn-process][aria-expanded="true"]) + [data-hui-nested]:not([data-step-process] *)::before {
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state][data-hui-line-state="open"] + [data-hui-nested]:not([data-step-process] *)::before {
   top: -8px;
 }
-html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-kind="turn-process"] + [data-hui-nested] {
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"] + [data-hui-nested] {
   margin-top: 24px !important;
 }
-html[data-hookah-ui] [data-chat-flow-key]:has([data-hui-turn-line]) + [data-chat-flow-kind="turn-process"] + [data-hui-nested]:not([data-step-process] *)::before {
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"] + [data-hui-nested]:not([data-step-process] *)::before {
   top: -24px;
 }
 
@@ -1290,14 +1290,6 @@ html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:not(:has([data-turn-tail]
 html[data-hookah-ui] [data-hui-usage-turns] {
   margin-top: 16px;
 }
-/* Owner 2026-12-22: no rules under the headings, here and in the statistics
-   panels below the composer; a heading stands 10px above its rows. */
-html[data-hookah-ui] [role="dialog"] [class*="_titleRule"] {
-  display: none;
-}
-html[data-hookah-ui] [role="dialog"] :has(+ [class*="_titleRule"]) {
-  margin-bottom: 10px;
-}
 html[data-hookah-ui] [data-hui-usage-turn-list] {
   max-height: 200px;
   margin-right: -8px;
@@ -1317,7 +1309,12 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
    fade covers the padding box; a border-box ring added to it keeps the
    box's border whole. */
 @supports (animation-timeline: scroll()) {
-  html[data-hookah-ui] [data-chat-flow-key] :is([data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body], [data-changed-files] > ul, [data-turn-trigger] [class*="_content"], [data-terminal-output], [data-variant="others"][data-state] pre, [data-context-injection-body]) {
+  html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([data-group-expanded-mode]) > [data-step-process-body],
+  html[data-hookah-ui] [data-chat-flow-key] [data-changed-files] > ul,
+  html[data-hookah-ui] [data-chat-flow-key] [data-turn-trigger] [class*="_content"],
+  html[data-hookah-ui] [data-chat-flow-key] [data-terminal-output],
+  html[data-hookah-ui] [data-chat-flow-key] [data-variant="others"][data-state] pre,
+  html[data-hookah-ui] [data-chat-flow-key] [data-context-injection-body] {
     mask:
       linear-gradient(to bottom, transparent, #000 var(--hui-fade-top), #000 calc(100% - var(--hui-fade-end)), transparent) padding-box,
       linear-gradient(#000 0 0) padding-box,
@@ -1331,12 +1328,12 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
 /* Spec 0010 row 10: 48px between the transcript's end and the composer
    (dsh: 16px), on the chat's own scroll element, found by its flow slot. */
 @media (min-width: 768px) {
-  html[data-hookah-ui] [data-conversation-scroll] :has(> * > [data-slot="conversation.chat.flow"]) {
+  html[data-hookah-ui] [data-hui-chat-scroll] {
     padding-bottom: 48px;
   }
   /* A question card or plan review below the transcript takes the 48px
      (spec 0010 p0#2): the transcript ends 16px above it, as in dsh. */
-  html[data-hookah-ui] [data-conversation-scroll]:has([data-hui-takeover] > * > *) :has(> * > [data-slot="conversation.chat.flow"]) {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-card] [data-hui-chat-scroll] {
     padding-bottom: 16px;
   }
 }
@@ -1384,14 +1381,14 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::before,
+  html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
   html[data-hookah-ui] [data-chat-running] > span:last-child::before,
-  html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::before {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::before {
     animation: none;
   }
-  html[data-hookah-ui] button[data-process-activity]:has([data-shimmer]) [data-step-process-icon]::after,
+  html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
   html[data-hookah-ui] [data-chat-running] > span:last-child::after,
-  html[data-hookah-ui] [data-conversation-scroll]:has([data-chat-running]:not([data-holding]), button[data-process-activity] [data-shimmer]):not(:has(> [data-hui-takeover] > * > *)) [class*="_toBottomSlot"] > button:not(:hover)::after {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
     content: none;
   }
 }
@@ -1446,7 +1443,8 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
     --dsw-alias-settings-card-stroke: var(--hui-menu-line);
     --dsw-radius-xl: 12px;
   }
-  html[data-hookah-ui] [data-shortcut-modal='settings'] > :is(:has(> [data-slot='settings.header']), :has([data-slot='settings.close'])) {
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > div:first-child,
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > nav + div {
     border-bottom: 1px solid var(--hui-menu-line);
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav {
@@ -1460,18 +1458,22 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
   }
   /* Dropdowns and the theme tiles (a row of three pressed-state buttons)
      read as outlines; the hover keeps a fill. */
-  html[data-hookah-ui] [data-shortcut-modal='settings'] :is(button[aria-haspopup='menu'], :has(> button[aria-pressed] ~ button[aria-pressed] ~ button[aria-pressed]) > button[aria-pressed]) {
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-haspopup='menu'],
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-pressed]:first-child:nth-last-child(n+3),
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-pressed]:first-child:nth-last-child(n+3) ~ button[aria-pressed] {
     border-radius: 8px;
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--hui-menu-line);
   }
-  html[data-hookah-ui] [data-shortcut-modal='settings'] :has(> button[aria-pressed] ~ button[aria-pressed] ~ button[aria-pressed]) > button[aria-pressed='true'] {
+  html[data-hookah-ui] [data-shortcut-modal='settings'] :is(button[aria-pressed]:first-child:nth-last-child(n+3), button[aria-pressed]:first-child:nth-last-child(n+3) ~ button[aria-pressed])[aria-pressed='true'] {
     border-color: transparent;
     box-shadow: inset 0 0 0 1px var(--dsw-alias-label-primary);
   }
 }
 @media (min-width: 768px) and (hover: hover) {
-  html[data-hookah-ui] [data-shortcut-modal='settings'] :is(button[aria-haspopup='menu'], :has(> button[aria-pressed] ~ button[aria-pressed] ~ button[aria-pressed]) > button[aria-pressed]):hover {
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-haspopup='menu']:hover,
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-pressed]:first-child:nth-last-child(n+3):hover,
+  html[data-hookah-ui] [data-shortcut-modal='settings'] button[aria-pressed]:first-child:nth-last-child(n+3) ~ button[aria-pressed]:hover {
     background: var(--hui-hover);
   }
 }
@@ -1479,7 +1481,7 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
 /* P8 (owner): the sidebar's edge in a line grey (dsh draws it in
    rgba(255, 255, 255, 0.16), #434343 on the fill). */
 @media (min-width: 768px) {
-  html[data-hookah-ui] :has(> [data-slot="sidebar"]) {
+  html[data-hookah-ui] [class*="_sidebarCol"] {
     border-right-color: var(--hui-menu-line);
   }
 }
@@ -1561,7 +1563,7 @@ html[data-hookah-ui] .lc-duration { opacity: .6 }
 /* Insights (row 4), Context and Fleet (row 16): flat sections 32px apart,
    each anchored by a hairline under its title; 32px side gutters. */
 html[data-hookah-ui] .lc-ov-pagecontent { padding: 0 32px 32px }
-html[data-hookah-ui] :is(.lc-ov-page .lc-card, .lc-ov-kpi, .lc-root :is(.lc-card, .lc-stat, .lc-core-kv)) { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; padding-right: 0 }
+html[data-hookah-ui] :is(.lc-ov-page .lc-card, .lc-ov-kpi, .lc-root .lc-card, .lc-root .lc-stat, .lc-root .lc-core-kv) { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; padding-right: 0 }
 /* Page rhythm only where Context and Fleet are a conversation view, not in
    dsh-context's narrow right-pane tab; light-theme cards keep dark's 16px. */
 html[data-hookah-ui] [data-slot="conversation.view"] .lc-root { padding: 24px 32px 32px }
@@ -1647,12 +1649,19 @@ html[data-hookah-ui] .lc-ov-tile-body { scrollbar-width: thin; scrollbar-color: 
 
 /* Text (row 9): dsh-context's bold styles drop to medium; :where keeps this
    rule weaker than the targeted rules above, so order comes from size and grey. */
-html[data-hookah-ui] body :where(.lc-card-title, .lc-stat-label, .lc-stat-value, .lc-stat-q, .lc-stat-tip-head, .lc-sl-label, .lc-sl-pct, .lc-pi-label, .lc-pi-value, .lc-ledger-label, .lc-ledger-total, .lc-ledger-chip b, .lc-ledger-chip-label, .lc-core-kv b, .lc-core-kv-events-list, .lc-ledger-team-count, .lc-strip-pair b, .lc-settings-group-title, .lc-bar-tip-head, .lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-bar-tip-stat-fig, .lc-bar-tip-brief-tag, .lc-chip-label, .lc-chip-on, .lc-timeline-flag-label, .lc-turn, .lc-ms-count, .lc-detail-metric, .lc-kind, .lc-event-tokens, .lc-fa-n, .lc-fa-lang, .lc-fa-badge, .lc-fa-delta, .lc-fa-read, .lc-cmd-rail-h, .lc-cmd-kpi b, .lc-cmd-attn-k, .lc-cmd-attn-n, .lc-cmd-tool, .lc-cmd-dur-3, .lc-modal-title, .lc-gate-version-value, .lc-map-cat-label, .lc-br-cat-label, .lc-br-delta, .lc-br-tdelta, .lc-ts-card-head, .lc-ts-call-state, .lc-ts-param-name, .lc-ts-param-req, .lc-ts-desc-md div :is(h1,h2,h3,h4,h5,h6), .lc-att-ext, .lc-agent-pct, .lc-inspector-caption, .lc-comms-avatar, .lc-pulse-work-id, .lc-pulse-work-kind-badge, .lc-bal-option-head, .lc-ov-balance-value, .lc-ov-update-version, .lc-skilld-name, .lc-ov-list-title, .lc-ov-session-title, .lc-ov-mini-value, .lc-psec-figure b, .lc-psec-stat-tip-head, .lc-psec-stat-tip-head b, .lc-psec-rank-meta>b, .lc-psec-stat b, .lc-dp-today, .lc-recom-fallback, .lc-recom-brand, .lc-recom-promo, .lc-agent-label, .lc-comms-party-name, .lc-comms-outcome, .lc-comms-detail-caption, .lc-comms-person-direction, .lc-pulse-eyebrow, .lc-pulse-stat dd, .lc-pulse-task-lane-label, .lc-pulse-task-chip, .lc-pulse-lane-name, .lc-pulse-lane-linked, .lc-pulse-event-dot, .lc-pulse-delegation-label, .lc-pulse-work-group-owner, .lc-pulse-work-group-name, .lc-pulse-work-owner > span:not(.lc-comms-avatar), .lc-pulse-work-owner-name, .lc-pulse-work-subject, .lc-pulse-work-kind) { font-weight: 500 }
+html[data-hookah-ui] body :where(.lc-card-title, .lc-stat-label, .lc-stat-value, .lc-stat-q, .lc-stat-tip-head, .lc-sl-label, .lc-sl-pct, .lc-pi-label, .lc-pi-value, .lc-ledger-label, .lc-ledger-total, .lc-ledger-chip b, .lc-ledger-chip-label, .lc-core-kv b, .lc-core-kv-events-list, .lc-ledger-team-count, .lc-strip-pair b, .lc-settings-group-title, .lc-bar-tip-head, .lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-bar-tip-stat-fig, .lc-bar-tip-brief-tag, .lc-chip-label, .lc-chip-on, .lc-timeline-flag-label, .lc-turn, .lc-ms-count, .lc-detail-metric, .lc-kind, .lc-event-tokens, .lc-fa-n, .lc-fa-lang, .lc-fa-badge, .lc-fa-delta, .lc-fa-read, .lc-cmd-rail-h, .lc-cmd-kpi b, .lc-cmd-attn-k, .lc-cmd-attn-n, .lc-cmd-tool, .lc-cmd-dur-3, .lc-modal-title, .lc-gate-version-value, .lc-map-cat-label, .lc-br-cat-label, .lc-br-delta, .lc-br-tdelta, .lc-ts-card-head, .lc-ts-call-state, .lc-ts-param-name, .lc-ts-param-req, .lc-ts-desc-md div h1, .lc-ts-desc-md div h2, .lc-ts-desc-md div h3, .lc-ts-desc-md div h4, .lc-ts-desc-md div h5, .lc-ts-desc-md div h6, .lc-att-ext, .lc-agent-pct, .lc-inspector-caption, .lc-comms-avatar, .lc-pulse-work-id, .lc-pulse-work-kind-badge, .lc-bal-option-head, .lc-ov-balance-value, .lc-ov-update-version, .lc-skilld-name, .lc-ov-list-title, .lc-ov-session-title, .lc-ov-mini-value, .lc-psec-figure b, .lc-psec-stat-tip-head, .lc-psec-stat-tip-head b, .lc-psec-rank-meta>b, .lc-psec-stat b, .lc-dp-today, .lc-recom-fallback, .lc-recom-brand, .lc-recom-promo, .lc-agent-label, .lc-comms-party-name, .lc-comms-outcome, .lc-comms-detail-caption, .lc-comms-person-direction, .lc-pulse-eyebrow, .lc-pulse-stat dd, .lc-pulse-task-lane-label, .lc-pulse-task-chip, .lc-pulse-lane-name, .lc-pulse-lane-linked, .lc-pulse-event-dot, .lc-pulse-delegation-label, .lc-pulse-work-group-owner, .lc-pulse-work-group-name, .lc-pulse-work-owner > span:not(.lc-comms-avatar), .lc-pulse-work-owner-name, .lc-pulse-work-subject, .lc-pulse-work-kind) { font-weight: 500 }
 html[data-hookah-ui] :is(.lc-ov-page, .lc-root) :is(b, strong) { font-weight: 500 }
 /* Spec 0010 row 4: the session panel's context percentage, bold by an inline style. */
 html[data-hookah-ui] .lc-psec-pct { font-weight: 500 !important }
 /* Bold styles that out-rank the pass above: named one by one. */
-html[data-hookah-ui] :is(.lc-bar-tip-delta-head .lc-bar-tip-fig, .lc-ts-desc-md div :is(h1, h2, h3, h4, h5, h6), .lc-comms-party-to::before) { font-weight: 500 }
+html[data-hookah-ui] .lc-bar-tip-delta-head .lc-bar-tip-fig,
+html[data-hookah-ui] .lc-ts-desc-md div h1,
+html[data-hookah-ui] .lc-ts-desc-md div h2,
+html[data-hookah-ui] .lc-ts-desc-md div h3,
+html[data-hookah-ui] .lc-ts-desc-md div h4,
+html[data-hookah-ui] .lc-ts-desc-md div h5,
+html[data-hookah-ui] .lc-ts-desc-md div h6 { font-weight: 500 }
+html[data-hookah-ui] .lc-comms-party-to::before { font-weight: 500 }
 html[data-hookah-ui] :is(.lc-card-sub, .lc-card-rate) { color: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] :is(.lc-ov-tally-count, .lc-ov-tally-note) { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .lc-ov-tally-more { color: var(--dsw-alias-label-tertiary) }

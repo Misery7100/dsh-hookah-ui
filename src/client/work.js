@@ -54,7 +54,22 @@ function current() {
   return document.querySelector('[data-chat-running]:not([data-holding])') ? 'think' : undefined
 }
 
-/** Keep html[data-hui-work] and html[data-hui-work-was] in step with the transcript until disposed. */
+/** What one conversation shows: a running step group or turn, and the card below its transcript. */
+function conversation(scroll) {
+  const card = scroll.querySelector(':scope > [data-hui-takeover] > * > *') === null ? undefined
+    : scroll.querySelector('[data-hui-takeover] [data-plan-review-key]') ? 'plan'
+      : scroll.querySelector('[data-hui-takeover] [data-hui-review]') ? 'answer' : 'question'
+  const running = scroll.querySelector('button[data-process-activity] [data-shimmer]') ? 'group'
+    : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
+  return { huiRunning: running, huiCard: card }
+}
+
+/**
+ * Keep the page's state on attributes until disposed, so the stylesheet reads it there instead of
+ * searching the transcript with :has() on every restyle (spec 0022 row 3): on <html> the working group
+ * (data-hui-work, data-hui-work-was); on each conversation, since a subagent's can stand beside the main
+ * one, data-hui-running (group, turn) and data-hui-card (question, plan, or answer: one reopened to look at).
+ */
 export function watchWork(root = document.documentElement) {
   let frame = 0, wasTimer
   const set = holder((group, was) => {
@@ -66,17 +81,33 @@ export function watchWork(root = document.documentElement) {
     clearTimeout(wasTimer)
     wasTimer = setTimeout(() => delete root.dataset.huiWorkWas, 250)
   })
+  const mark = (element, state) => {
+    for (const [name, value] of Object.entries(state)) {
+      if (element.dataset[name] === value) continue
+      if (value === undefined) delete element.dataset[name]
+      else element.dataset[name] = value
+    }
+  }
+  const conversations = () => document.querySelectorAll('[data-conversation-scroll]')
+  const update = () => {
+    set(current())
+    for (const scroll of conversations()) mark(scroll, conversation(scroll))
+  }
+  // The first change of a frame is applied before that frame paints; the rest of it, once, in the next.
   const observer = new MutationObserver(() => {
-    frame ||= requestAnimationFrame(() => { frame = 0; set(current()) })
+    if (frame) return
+    update()
+    frame = requestAnimationFrame(() => { frame = 0; update() })
   })
-  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-shimmer', 'data-holding'] })
-  set(current())
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-shimmer', 'data-holding', 'data-hui-review'] })
+  update()
   return () => {
     observer.disconnect()
     cancelAnimationFrame(frame)
     clearTimeout(wasTimer)
     delete root.dataset.huiWork
     delete root.dataset.huiWorkWas
+    for (const scroll of conversations()) mark(scroll, { huiRunning: undefined, huiCard: undefined })
   }
 }
 

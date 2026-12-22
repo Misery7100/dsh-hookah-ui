@@ -3,6 +3,7 @@
 // FORKS is copied from the installed dsh, patched with patches/<pkg>.patch,
 // rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
 import { build } from 'esbuild'
+import { compile } from './css.mjs'
 import { execFileSync, execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -61,6 +62,11 @@ const lucide = {
   },
 }
 
+const css = {
+  name: 'css',
+  setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: compile(readFileSync(path, 'utf8')), loader: 'text' })) },
+}
+
 const { outputFiles } = await build({
   entryPoints: ['src/client/index.jsx'],
   bundle: true,
@@ -68,10 +74,9 @@ const { outputFiles } = await build({
   platform: 'browser',
   target: 'es2022',
   jsx: 'automatic',
-  loader: { '.css': 'text' },
   external: ['react', 'react/jsx-runtime', '@deepseek-ai/*/client'],
   write: false,
-  plugins: [lucide],
+  plugins: [lucide, css],
 })
 
 const body = outputFiles[0].text
