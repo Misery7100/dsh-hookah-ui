@@ -368,7 +368,7 @@ index c719749..b7d3c4b 100644
              />
            )
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..dde810e 100644
+index 6c97fc4..5986663 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -399,6 +399,36 @@ index 6c97fc4..dde810e 100644
  }
  
  interface Group {
+@@ -278,23 +285,23 @@ export interface SessionRowState {
+ }
+ 
+ /**
+- * Keep the visible New Session placeholder first, then partition pinned and
+- * ordinary rows without changing either partition's caller order.
++ * Partition pinned and ordinary rows without changing either partition's
++ * caller order. dsh-hookah-ui: the selected blank Session gets no row until
++ * its first message; the accounts keep its slot, so it then leads its list.
+  */
+ function sectionMembers(
+   members: readonly SessionSummary[],
+   pinned: ReadonlySet<SessionId>,
+   archived: ReadonlySet<SessionId>,
+ ): SessionSummary[] {
+-  const placeholders: SessionSummary[] = []
+   const leading: SessionSummary[] = []
+   const rest: SessionSummary[] = []
+   for (const member of members) {
+-    if (member.blank) placeholders.push(member)
+-    else if (!archived.has(member.id) && pinned.has(member.id)) leading.push(member)
++    if (member.blank) continue
++    if (!archived.has(member.id) && pinned.has(member.id)) leading.push(member)
+     else rest.push(member)
+   }
+-  return [...placeholders, ...leading, ...rest]
++  return [...leading, ...rest]
+ }
+ 
+ /**
 @@ -432,6 +439,31 @@ function sessionNode(
    }
  }

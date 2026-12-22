@@ -22,3 +22,23 @@ entries:
     keep the browser-local fork map: forks nest in the browser they were made in
   - "no fork map: only dsh-recorded parents nest"
   lean: "no fork map: only dsh-recorded parents nest"
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-22T00:08:03Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): on the new-session screen the sidebar already lists 'New Session' under the workspace, while the workspace shows below the input; the row should appear only once the session is started
+  evidence: ".forks/dsh-client-ui-workspace/src/client/tree.ts:291-305"
+  action: decided
+  proposal: |-
+    ASSUMED: A blank session (nothing sent yet) has no sidebar row, in the grouped and the flat list, even while it is the open session; its slot in the saved order stays, so its row appears at the top of its list once the first message is sent.
+  options:
+  - |-
+    drop it from the session accounts too: a manually ordered list would then place the started session by recency instead of at the top
+  lean: hide the row, keep the slot
+- n: 3
+  at: "2026-12-22T00:09:36Z"
+  note: |-
+    Blank session row, live on the dev profile (2026-12-22): on the new-session screen of test-3 no session row is a blank and none is selected; back in Greeting the list is unchanged. A session starting (its row appearing on top) is covered by test/families.test.mjs only; nothing was sent.

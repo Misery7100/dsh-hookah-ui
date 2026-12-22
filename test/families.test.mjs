@@ -1,6 +1,8 @@
 // Spec 0006: child sessions nested one level under their listed parent.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execSync } from 'node:child_process'
+import { join } from 'node:path'
 import { build } from 'esbuild'
 
 const out = await build({
@@ -48,4 +50,19 @@ test('a toggle press flips the fold; from an open child it always folds (spec 00
   assert.deepEqual(nextFolded(['p'], 'p', true), ['p'])
   assert.deepEqual(nextFolded([], 'p', true), ['p'])
   assert.deepEqual(nextFolded(['p'], 'p', false), [])
+})
+
+test('a blank session has no row, even while it is open', async () => {
+  const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
+  const tree = await build({
+    entryPoints: ['.forks/dsh-client-ui-workspace/src/client/tree.ts'], nodePaths: [join(dshRoot, 'node_modules')],
+    bundle: true, format: 'esm', write: false, platform: 'node',
+  })
+  const { deriveFlat, sessionMemberIds } = await import(`data:text/javascript;base64,${Buffer.from(tree.outputFiles[0].text).toString('base64')}`)
+  const session = (id, blank) => ({ id, blank, title: id, updatedAt: 0, retainedBy: blank ? { mainView: 1 } : {} })
+  const list = { projectionsBySession: {}, ids: ['n', 'a'], byId: { n: session('n', true), a: session('a', false) } }
+  const rows = l => deriveFlat(l, sessionMemberIds(l), { pinnedSessionIds: [], archivedSessionIds: [], archivedFilter: 'default' }, new Map()).map(r => r.id)
+  assert.deepEqual(rows(list), ['a'])
+  assert.deepEqual(sessionMemberIds(list), ['n', 'a'], 'its slot stays, so it leads once started')
+  assert.deepEqual(rows({ ...list, byId: { ...list.byId, n: session('n', false) } }), ['n', 'a'])
 })

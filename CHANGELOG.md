@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Your answers to a question card show on the agent's side, in a quiet outlined card of each question over its answer, without the short header labels, a time or a copy button.
 
+- A new session appears in the sidebar once you send its first message, not while its new-session screen is open.
+
 ### Deprecated
 
 - ...

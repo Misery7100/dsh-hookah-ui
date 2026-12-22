@@ -171,6 +171,13 @@ decisions:
   text: |-
     the toggle takes line 2's colour; the rail is one 1px segment per child row (top and bottom 2px); toggle text and label are English only; archived children never feed the rollup dot
   from: p2#14
+- id: 19
+  grade: ASSUMED
+  text: |-
+    A blank session (nothing sent yet) has no sidebar row, in the grouped and the flat list, even while it is the open session (owner 2026-12-22); its slot in the saved order stays, so its row appears at the top of its list, below pinned rows, once the first message is sent.
+  paths:
+  - ".forks/dsh-client-ui-workspace/src/client/tree.ts"
+  from: p0#2
 declined:
 - from: p2#8
   at: "2026-12-20T16:14:19Z"
