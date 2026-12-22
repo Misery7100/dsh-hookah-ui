@@ -283,7 +283,7 @@ decisions:
 - id: 15
   grade: ASSUMED
   text: |-
-    The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2.
+    The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2. Since spec 0024 row 5 it is #404040 again (light #e4e4e4).
   paths:
   - src/client/styles.css
   from: p1#8
@@ -294,6 +294,11 @@ decisions:
       The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 16
   grade: ASSUMED
   text: |-
@@ -885,7 +890,7 @@ decisions:
 - id: 64
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1.
+    On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1. Since spec 0024 row 1 both edges are #303030 (light #e6e6e6), half a pixel wide.
   paths:
   - src/client/styles.css
   from: p8#9
@@ -896,6 +901,11 @@ decisions:
       On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 65
   grade: ASSUMED
   text: |-
@@ -957,7 +967,7 @@ decisions:
 - id: 73
   grade: ASSUMED
   text: |-
-    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey.
+    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey. Since spec 0024 row 1 inline code is white at 7.5% (light: black at 6%).
   paths:
   - src/client/styles.css
   from: p10#11
@@ -974,6 +984,11 @@ decisions:
       Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 74
   grade: ASSUMED
   text: |-

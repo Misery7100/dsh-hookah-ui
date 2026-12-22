@@ -34,19 +34,37 @@ test('specificity counts ids, classes and tags, and lists by their strongest opt
   assert.equal(specificity(':nth-child(2):has(> [x] y)'), 2e3 + 1)
 })
 
-test('the token blocks use four fills, two lines and three text levels per theme, and no other grey', () => {
-  // Spec 0023 row 1. Light first: the blocks up to the dark one also hold dsh's ramp, whose 300 to 750 and 1000 steps colour text and controls.
+test('every kind of surface, line and text has the value measured from the reference', () => {
+  // Spec 0024 rows 1 and 5. A grey that is not listed here has no role: give it one, or use a listed role.
   const css = readFileSync('src/client/styles.css', 'utf8')
-  const start = css.indexOf('html[data-hookah-ui] body {'), dark = css.indexOf('html[data-hookah-ui] body[data-ds-dark-theme] {')
-  const greys = block => [...new Set([...block.matchAll(/^ {2}(--[\w-]+): (#([0-9a-f]{2})\3\3);/gm)]
-    .filter(([, name]) => !/bluish-([3-7]\d\d|1000)$|tooltip/.test(name)).map(([, , value]) => value))].sort()
-  const ladder = {
-    light: ['#1f1f1f', '#5f5f5f', '#737373', '#d9d9d9', '#e6e6e6', '#e8e8e8', '#f0f0f0', '#f7f7f7', '#ffffff'],
-    dark: ['#181818', '#1f1f1f', '#262626', '#2a2a2a', '#303030', '#383838', '#868686', '#a0a0a0', '#e8e8e8'],
+  const block = selector => { const start = css.indexOf(`${selector} {`); return Object.fromEntries([...css.slice(start, css.indexOf('\n}', start)).matchAll(/^ {2}(--[\w-]+): ([^;]+);/gm)].map(([, name, value]) => [name, value])) }
+  const light = block('html[data-hookah-ui] body'), dark = { ...light, ...block('html[data-hookah-ui] body[data-ds-dark-theme]') }
+  const roles = {
+    '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#f7f7f7', '#1f1f1f'], '--dsw-specific-bubble': ['#f0f0f0', '#252525'],
+    '--hui-hover': ['#ededed', '#2a2a2a'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
+    '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
+    '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#dedede', '#3d3d3d'],
+    '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],
+    '--dsw-alias-markdown-code-block': ['#f7f7f7', '#1f1f1f'], '--dsw-menu-surface-fill': ['#ffffff', '#252525'], '--dsw-alias-toast-bg': ['#ffffff', '#252525'],
+    '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'],
+    '--dsw-alias-label-primary': ['#1f1f1f', '#efefef'], '--dsw-alias-label-secondary': ['#5f5f5f', '#9c9c9c'], '--dsw-alias-label-tertiary': ['#737373', '#8e8e8e'],
   }
-  const light = greys(css.slice(start, dark).replace(/^ {2}--dsw-static[^;]+;/gm, ''))
-  assert.deepEqual(light, ladder.light)
-  assert.deepEqual(greys(css.slice(dark, css.indexOf('}', dark))).filter(value => !ladder.dark.includes(value)), ['#f7f7f7'], 'only the ramp step dsh uses as a light fill')
-  const ramp = greys(css.slice(start, dark)).filter(value => ![...ladder.light, ...ladder.dark].includes(value))
-  assert.deepEqual(ramp, [])
+  for (const [name, values] of Object.entries(roles)) assert.deepEqual([light[name], dark[name]], values, name)
+  const grey = value => /^#(..)\1\1$/.test(value)
+  const own = block('html[data-hookah-ui] body[data-ds-dark-theme]')
+  for (const [tokens, theme] of [[light, 0], [own, 1]]) {
+    const known = Object.values(roles).map(pair => pair[theme])
+    assert.deepEqual(Object.entries(tokens).filter(([name, value]) => grey(value) && !/^--dsw-static|tooltip-bg/.test(name) && !known.includes(value)), [])
+  }
+  // dsh's ramp feeds the roles it keeps: its fill steps are the same surfaces, and #363636 is a control on the composer.
+  const step = n => light[`--dsw-static-neutral-bluish-${n}`]
+  assert.deepEqual([50, 100, 150, 200, 800, 850, 875, 900, 950].map(step), ['#f7f7f7', '#f0f0f0', '#e6e6e6', '#e6e6e6', '#363636', '#2a2a2a', '#252525', '#1f1f1f', '#191919'])
+  // Inline code shows on the page, in messages and in the composer: a solid grey for it once equalled the composer's (spec 0024 §3).
+  for (const [theme, tokens] of [light, dark].entries()) {
+    const [, ink, strength] = tokens['--hui-icode'].match(/^rgb\((\d+) .+ \/ ([\d.]+)%\)$/).map(Number)
+    for (const under of ['--dsw-alias-bg-base', '--dsw-specific-bubble', '--dsw-specific-input-major']) {
+      const fill = parseInt(roles[under][theme].slice(1, 3), 16)
+      assert.ok(Math.abs(ink - fill) * strength / 100 >= 12, `inline code on ${under}`)
+    }
+  }
 })

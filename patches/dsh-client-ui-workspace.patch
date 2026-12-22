@@ -116,7 +116,7 @@ index 0000000..4ca6586
 +}
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
-index 0000000..9d6a3e5
+index 0000000..66fc9c1
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.module.css
 @@ -0,0 +1,72 @@
@@ -132,7 +132,7 @@ index 0000000..9d6a3e5
 +  bottom: 2px;
 +  left: calc(-6px - var(--dsh-sidebar-paint-inset, 0px));
 +  width: 1px;
-+  background: var(--hui-rail, #383838);
++  background: var(--hui-rail, var(--dsw-alias-border-l2));
 +  pointer-events: none;
 +}
 +.toggle {

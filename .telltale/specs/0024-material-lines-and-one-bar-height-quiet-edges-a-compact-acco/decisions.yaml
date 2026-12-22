@@ -1,0 +1,187 @@
+# telltale: the graded decision rows of spec 0024. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 24
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Dark fills: page #191919, sidebar and code blocks #1f1f1f, the user's messages, menus and toasts #252525, hover and pressed buttons #2a2a2a, composer #303030; code in text is white at 7.5% (light: black at 6%), so it shows on every fill. Lines are white (light: black) at a strength: card outline 4.5%, divider 5%, rail of nested work 9%, under the header and above the account 12%; sidebar and panel edges #303030; composer outline #3d3d3d; other outlines keep dsh's translucent values. Dark text #efefef, #9c9c9c, #8e8e8e.
+  history:
+  - at: "2026-12-22T15:09:07Z"
+    field: text
+    was: Strength of lines.
+    why: "Owner 2026-12-22: the richer palette may have been better"
+  - at: "2026-12-22T15:09:07Z"
+    field: options
+    was:
+    - "A: three strengths by job (the table in §5)"
+    - "B: the lines of 0.2.0"
+    - "C: one outline grey, as today"
+    why: "Owner 2026-12-22: the richer palette may have been better"
+  - at: "2026-12-22T15:09:07Z"
+    field: lean
+    was: "A: three strengths by job (the table in §5)"
+    why: "Owner 2026-12-22: the richer palette may have been better"
+  - at: "2026-12-22T15:31:53Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: options
+    was:
+    - "A: Claude's fills and line strengths (§5)"
+    - "B: 0.2.0's"
+    - "C: spec 0023's, as today"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: lean
+    was: "A: Claude's fills and line strengths (§5)"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: text
+    was: |-
+      The palette: fills, lines and text of the dark theme, and light by the same rules.
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The account bar is 44px high with a half-pixel line from edge to edge, a 20px avatar centred under the nav icons, a 13px name that starts where the nav labels do, and a chevron at the end; the whole bar opens dsh's account menu.
+  history:
+  - at: "2026-12-22T15:31:53Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: options
+    was:
+    - |-
+      A: 44px, edge line, 20px avatar, 13px name, chevron; the whole bar opens the menu
+    - |-
+      B: as A with a gear that opens Settings: needs a component in dsh's settings.notice slot
+    - "C: as A without the line"
+    - "D: as today, 65px"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: lean
+    was: |-
+      A: 44px, edge line, 20px avatar, 13px name, chevron; the whole bar opens the menu
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:53Z"
+    field: text
+    was: The account bar.
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The header, the sidebar's top row and the one-line composer are 44px high.
+  history:
+  - at: "2026-12-22T15:31:54Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: options
+    was:
+    - "A: 44px"
+    - "B: 48px, as today"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: lean
+    was: "A: 44px"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: text
+    was: Height of the header and the one-line composer.
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The hover controls use the gap around the user's messages: 8px between a turn's footer and the next message, 12px between a message and its turn.
+  history:
+  - at: "2026-12-22T15:31:54Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: options
+    was:
+    - |-
+      A: the hover controls use the gap: 8px after a turn's footer, 12px after a message's
+    - "B: they add to it, 24px each, as today"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: lean
+    was: |-
+      A: the hover controls use the gap: 8px after a turn's footer, 12px after a message's
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: text
+    was: "Room around the owner's messages."
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The open session and the open page are #404040 in dark with their second line in #adadad, and #e4e4e4 in light.
+  history:
+  - at: "2026-12-22T15:09:07Z"
+    field: text
+    was: Main text of the dark theme.
+    why: |-
+      The main text grey moved into row 1; the open row is reopened with the palette
+  - at: "2026-12-22T15:09:07Z"
+    field: options
+    was:
+    - "A: #efefef"
+    - "B: #e8e8e8, as today"
+    why: |-
+      The main text grey moved into row 1; the open row is reopened with the palette
+  - at: "2026-12-22T15:09:07Z"
+    field: lean
+    was: "A: #efefef"
+    why: |-
+      The main text grey moved into row 1; the open row is reopened with the palette
+  - at: "2026-12-22T15:31:54Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: options
+    was:
+    - "A: #404040, Claude's and 0.2.0's"
+    - "B: #303030, spec 0023 row 2"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: lean
+    was: "A: #404040, Claude's and 0.2.0's"
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-22T15:31:54Z"
+    field: text
+    was: Fill of the open session and the open page in dark.
+    why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    In the settings dialog cards take the card outline and row dividers the divider strength; the line under its header and beside its nav is the 12% half-pixel line; dropdowns and theme tiles keep the menu outline (14% dark, 12% light).
+  from: p2#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The round button over the transcript keeps dsh's own role, #2a2a2a in dark with dsh's 16% outline and shadow, which part it from messages (#252525); #363636 under the pointer.
+  from: p2#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Question and plan cards have the composer's outline, #3d3d3d dark and #dedede light; an answered question is a card in the conversation and has the card outline.
+  from: p2#4
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Light fills are page #ffffff, sidebar and code #f7f7f7, messages #f0f0f0, hover #ededed, composer #f5f5f5; the open row's second line is #555555. Menus, toasts and dialogs have a 1px outline of 14% white (light: 12% black). dsh's ramp steps 800, 850, 875 and 950 are #363636 (a control on the composer or in a form), #2a2a2a, #252525 and #191919. Quote bars have the rail strength. The avatar and the turn outline's dashes share the open row's fill. Tables and rules in replies keep dsh's half-pixel lines.
+  from: p2#5
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Signed out, the icon and 'More' line up with the nav rows like the avatar and the name; dsh's Settings button, shown without account access, has the bar's height and no chevron, since it opens no menu. The bar's padding belongs to the button, except 10px at its end, where dsh shows the connection state.
+  from: p2#6

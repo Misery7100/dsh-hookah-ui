@@ -347,7 +347,7 @@ index 0e99b68..cf6e5ad 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..2811fe8 100644
+index 8f2f736..3609400 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -416,7 +416,7 @@ index 8f2f736..2811fe8 100644
 +       2px end border, this column's gutter, the scroll body's gutter and its
 +       2px end margin, all of which lie between the content and the window edge. */
 +    padding: 4px max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)) 18px 16px;
-+    border-left: 1px solid var(--hui-menu-line, var(--dsw-alias-border-l1)); /* P8: the header's line grey */
++    border-left: 0.5px solid var(--hui-edge, var(--dsw-alias-border-l2)); /* like the sidebar's edge */
 +    border-radius: 0;
 +    background: var(--dsw-alias-bg-base);
 +    box-shadow: none;

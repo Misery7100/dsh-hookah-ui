@@ -8,10 +8,10 @@ html[data-hookah-ui] {
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
 }
 
-/* Spec 0023 row 1: four fills, two lines, three text levels per theme, and no
-   other grey (test/css.test.mjs). A role that shares a value points at it.
-   Untinted ramp: dsh's greys carry a blue cast (p1#2). Its fill steps sit on
-   the ladder; the steps from 300 to 750 colour text and controls. */
+/* Spec 0024 row 1: each kind of surface has its own fill, measured from the
+   reference. Lines are white (light: black) at a strength, so they take the
+   tone of the fill they lie on: the strength says what the line is.
+   Untinted ramp: dsh's greys carry a blue cast (p1#2). */
 html[data-hookah-ui] body {
   --dsw-static-neutral-bluish-00: #ffffff;
   --dsw-static-neutral-bluish-50: #f7f7f7;
@@ -29,11 +29,11 @@ html[data-hookah-ui] body {
   --dsw-static-neutral-bluish-600: #858585;
   --dsw-static-neutral-bluish-700: #656565;
   --dsw-static-neutral-bluish-750: #454545;
-  --dsw-static-neutral-bluish-800: #303030;
-  --dsw-static-neutral-bluish-850: #262626;
-  --dsw-static-neutral-bluish-875: #1f1f1f;
+  --dsw-static-neutral-bluish-800: #363636;
+  --dsw-static-neutral-bluish-850: #2a2a2a;
+  --dsw-static-neutral-bluish-875: #252525;
   --dsw-static-neutral-bluish-900: #1f1f1f;
-  --dsw-static-neutral-bluish-950: #181818;
+  --dsw-static-neutral-bluish-950: #191919;
   --dsw-static-neutral-bluish-1000: #111111;
 
   /* Light roles (P1 canvas, proposed set). */
@@ -43,19 +43,22 @@ html[data-hookah-ui] body {
   --dsw-specific-sidebar-fill: #f7f7f7;
   --dsw-alias-bg-layer-2: #f0f0f0;
   --dsw-specific-bubble: #f0f0f0;
-  --dsw-specific-input-major: #f7f7f7;
+  --dsw-specific-input-major: #f5f5f5;
   --dsw-specific-sidebar-nav-item-active: var(--hui-selected);
   --dsw-specific-sidebar-nav-item-active-accent: var(--hui-selected);
-  --dsw-alias-border-l1: #e8e8e8;
-  --dsw-alias-border-l2: #d9d9d9;
-  --dsw-alias-border-l2-darkmode-thin: var(--dsw-alias-border-l2);
-  --dsw-alias-border-l3: var(--dsw-alias-border-l2);
+  /* Lines. dsh's border-l1 is the divider; its l2 to l4 (buttons, inputs,
+     menus) are translucent already and stay. */
+  --dsw-alias-border-l1: rgb(0 0 0 / 7%);
+  --hui-line-card: rgb(0 0 0 / 7%);
+  --hui-line-bar: rgb(0 0 0 / 9%);
+  --hui-edge: #e6e6e6;
+  --hui-ring: #dedede;
   --dsw-alias-label-primary: #1f1f1f;
   --dsw-alias-label-secondary: #5f5f5f;
   --dsw-alias-label-tertiary: #737373;
   --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
   --dsw-alias-brand-primary: #c4633f;
-  --dsw-alias-button-primary-fill: #1f1f1f;
+  --dsw-alias-button-primary-fill: var(--dsw-alias-label-primary);
   --dsw-alias-button-info-fill: #c4633f;
   --dsw-alias-button-info-hover: #b05634;
   --dsw-alias-file-diff-added-marker: #2b7d36;
@@ -63,15 +66,15 @@ html[data-hookah-ui] body {
   --dsw-alias-state-success-primary: #2b7d36;
   --dsw-alias-state-error-primary: #c0392b;
   /* Plugin-own roles (P2 canvas). */
-  --hui-hover: #f0f0f0;
-  --hui-selected: #e6e6e6;
-  --hui-selected-meta: var(--dsw-alias-label-secondary);
+  --hui-hover: #ededed;
+  --hui-selected: #e4e4e4;
+  --hui-selected-meta: #555555;
   --hui-amber: #a16207;
   --hui-red: var(--dsw-alias-state-error-primary);
   /* Spec 0005 row 5: unread dots and the Recommended tag. */
   --hui-blue: #2563eb;
   --hui-blue-tint: rgba(37, 99, 235, 0.10);
-  --hui-rail: var(--dsw-alias-border-l2);
+  --hui-rail: rgb(0 0 0 / 9%);
   /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
   --dsw-alias-link: var(--dsw-alias-brand-primary);
   --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
@@ -82,58 +85,60 @@ html[data-hookah-ui] body {
   --dsw-alias-tooltip-bg: #1f1f1f;
   --dsw-alias-tooltip-label: #ffffff;
   --dsw-alias-toast-bg: #ffffff;
-  --dsw-alias-toast-label: #1f1f1f;
-  --hui-menu-line: var(--dsw-alias-border-l2);
+  --dsw-alias-toast-label: var(--dsw-alias-label-primary);
+  --hui-menu-line: rgb(0 0 0 / 12%);
   --hui-dialog: #ffffff;
   --hui-mark: var(--dsw-alias-label-tertiary);
   --dsw-alias-markdown-code-block: #f7f7f7;
   --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
-  --hui-icode: #e6e6e6;
+  /* Translucent: the same code background on the page, in messages and in the composer. */
+  --hui-icode: rgb(0 0 0 / 6%);
   --dsw-alias-markdown-inline-code: var(--hui-icode);
   --hui-fence: #e6e6e6;
-  --hui-qline: var(--dsw-alias-border-l2);
-  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, #ffffff);
+  --hui-qline: var(--hui-rail);
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-base));
 }
 
-/* Dark roles, sampled from the reference screenshot (row 5). */
+/* Dark roles, measured from the reference (spec 0024 §3). */
 html[data-hookah-ui] body[data-ds-dark-theme] {
   --dsw-static-neutral-bluish-60: #f7f7f7;
-  --dsw-alias-bg-base: #181818;
+  --dsw-alias-bg-base: #191919;
   --dsw-specific-sidebar-fill: #1f1f1f;
-  --dsw-alias-bg-layer-2: #262626;
-  --dsw-specific-bubble: #262626;
+  --dsw-alias-bg-layer-2: #252525;
+  --dsw-specific-bubble: #252525;
   --dsw-specific-input-major: #303030;
-  /* Floats over messages (#262626), so it takes the composer's fill. */
-  --dsw-alias-button-floating-fill: #303030;
-  --dsw-alias-button-floating-hover: #383838;
-  --dsw-alias-border-l1: #2a2a2a;
-  --dsw-alias-border-l2: #383838;
-  --dsw-alias-label-primary: #e8e8e8;
-  --dsw-alias-label-secondary: #a0a0a0;
-  --dsw-alias-label-tertiary: #868686;
+  --dsw-alias-border-l1: rgb(255 255 255 / 5%);
+  --hui-line-card: rgb(255 255 255 / 4.5%);
+  --hui-line-bar: rgb(255 255 255 / 12%);
+  --hui-edge: #303030;
+  --hui-ring: #3d3d3d;
+  --hui-rail: rgb(255 255 255 / 9%);
+  --hui-menu-line: rgb(255 255 255 / 14%);
+  --dsw-alias-label-primary: #efefef;
+  --dsw-alias-label-secondary: #9c9c9c;
+  --dsw-alias-label-tertiary: #8e8e8e;
   --dsw-alias-brand-primary: #d17b5f;
-  --dsw-alias-button-primary-fill: #e8e8e8;
   --dsw-alias-button-info-fill: #d17b5f;
   --dsw-alias-button-info-hover: #bf6c51;
   --dsw-alias-file-diff-added-marker: #6ab472;
   --dsw-alias-state-success-primary: #6ab472;
   --dsw-alias-state-error-primary: #ee6560;
-  --hui-hover: #262626;
-  --hui-selected: #303030;
+  --hui-hover: #2a2a2a;
+  --hui-selected: #404040;
+  --hui-selected-meta: #adadad;
   --hui-amber: #d99f38;
   --hui-blue: #78a9ee;
   --hui-blue-tint: rgba(120, 169, 238, 0.14);
-  --dsw-menu-surface-fill: #262626;
-  --dsw-alias-menu-group-header-fill: #262626;
+  --dsw-menu-surface-fill: #252525;
+  --dsw-alias-menu-group-header-fill: #252525;
   --dsw-alias-tooltip-bg: #000000;
-  --dsw-alias-tooltip-label: #e8e8e8;
-  --dsw-alias-toast-bg: #262626;
-  --dsw-alias-toast-label: #e8e8e8;
+  --dsw-alias-tooltip-label: var(--dsw-alias-label-primary);
+  --dsw-alias-toast-bg: #252525;
   --hui-dialog: #1f1f1f;
   --dsw-alias-markdown-code-block: #1f1f1f;
-  --hui-icode: #303030;
+  --hui-icode: rgb(255 255 255 / 7.5%);
   --hui-fence: #1f1f1f;
-  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, #181818);
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, var(--dsw-alias-bg-base));
 }
 
 /* ---- P2 sidebar. Wide sidebar only: the 56 px rail keeps its stock layout.
@@ -153,25 +158,25 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-window-drag] + d
   gap: 2px;
   margin-bottom: 2px;
 }
-/* Spec 0002 row 7: the sidebar's top row is the header's 48 px row, brand
+/* Spec 0002 row 7: the sidebar's top row is the header's 44 px row, brand
    and collapse button centred on it. */
 /* Web layout only: dsh desktop's macOS top strip (two drag rows) and Windows
    titlebar keep their own top rows. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
   box-sizing: border-box;
-  height: 48px;
-  min-height: 48px;
+  height: 44px;
+  min-height: 44px;
   margin-top: -6px;
   /* Owner, 2026-12-20: breathing room between the brand and the nav rows. */
   margin-bottom: 12px;
   padding-block: 0;
   align-items: center;
 }
-/* Collapsed rail: the same 48 px top row, its toggle level with the header. */
+/* Collapsed rail: the same 44 px top row, its toggle level with the header. */
 html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
   box-sizing: border-box;
-  height: 48px;
-  min-height: 48px;
+  height: 44px;
+  min-height: 44px;
   margin-top: -18px;
   align-items: center;
 }
@@ -474,10 +479,13 @@ html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
   }
 }
 
-/* Footer: round avatar, top hairline (p2#9: no extra gear). */
+/* Account bar (spec 0024 row 2): 44 px like the header and the composer, its
+   line from edge to edge. The 20px avatar is centred under the nav icons and
+   the name starts where their labels do; the chevron says it opens a menu. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] > div > div:last-child {
-  border-top: 1px solid var(--dsw-alias-border-l1);
-  padding-top: 6px;
+  margin: 0 -8px -6px;
+  padding: 0 8px;
+  border-top: 0.5px solid var(--hui-line-bar);
 }
 html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] {
   border-radius: 8px;
@@ -485,6 +493,46 @@ html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] {
 html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] > span:first-child {
   background: var(--hui-selected);
   color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup] {
+  position: relative;
+  height: 36px;
+  font-size: 13px;
+}
+/* The bar's room around the button is the button's too. */
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -4px -10px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--hui-hover);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] {
+  padding: 0 10px 0 8px;
+}
+/* Signed out, dsh shows a 14px "More" icon in place of the avatar. */
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"][data-signed-out="true"] {
+  gap: 11px;
+  padding-left: 13px;
+  border-inline: 0;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] > span:first-child {
+  width: 20px;
+  height: 20px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] > span:first-child svg {
+  width: 12px;
+  height: 12px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"]::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  background: var(--dsw-alias-label-tertiary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 }
 
@@ -742,7 +790,7 @@ html[data-hookah-ui] [data-tool] [data-disclosure-row] [data-shimmer-decoration]
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body] {
   border-radius: 14px;
   /* Spec 0016 row 4: a real border, so the edge fade's ring mask keeps it whole. */
-  border: 1px solid var(--dsw-alias-border-l2);
+  border: 1px solid var(--hui-line-card);
   mask-image: none;
   scrollbar-width: thin;
 }
@@ -955,7 +1003,7 @@ html[data-hookah-ui] [data-turn-trigger] > button + div {
   margin-top: 8px;
   padding: 8px 16px;
   border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
 }
 html[data-hookah-ui] [data-turn-trigger] > button + div > p {
   display: none;
@@ -1115,7 +1163,7 @@ html[data-hookah-ui] [data-changed-files] > button:not(:first-child) {
 html[data-hookah-ui] [data-changed-files] > ul {
   max-height: min(400px, 50vh);
   margin-top: 8px;
-  border: 1px solid var(--dsw-alias-border-l2);
+  border: 1px solid var(--hui-line-card);
   border-radius: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1199,9 +1247,10 @@ html[data-hookah-ui] [data-clock="end"] > span:last-child time {
    after them; text keeps dsh's 16px between paragraphs, also between two
    replies and around an answered question card. 24px from a 'Completed in'
    line (or a notice line, whose hidden turn line still holds a seat) to the
-   next seat that shows, from your message to its turn's first seat, and from
-   a turn tail to your next message; from a tail to the next agent turn 16px,
-   or 24px when either side is a trace line. */
+   next seat that shows; from a tail to the next agent turn 16px, or 24px when
+   either side is a trace line. Around your messages the controls that show on
+   hover are part of the room (spec 0024 row 4): 12px from your message's to
+   its turn's first seat, 8px from a turn tail's to your next message. */
 html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden], [data-step-process-content] *),
 html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [data-chat-flow-key]:not([hidden]),
 /* The first seat that shows after a line through folded seats (hidden
@@ -1214,10 +1263,10 @@ html[data-hookah-ui] :is([data-turn-process-member], [data-step-process])[hidden
   margin-top: 24px !important;
 }
 html[data-hookah-ui] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) + [data-chat-flow-key]:not([hidden], :empty, [data-hui-new], [data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) {
-  margin-top: 24px !important;
+  margin-top: 12px !important;
 }
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
-  margin-top: 24px !important;
+  margin-top: 8px !important;
 }
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
   margin-top: 16px !important;
@@ -1263,7 +1312,7 @@ html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
   top: -24px;
   bottom: 0;
   width: 1px;
-  background: var(--dsw-alias-border-l2);
+  background: var(--hui-rail);
   pointer-events: none;
 }
 html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
@@ -1467,15 +1516,17 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
      grid of title, nav, header and pages; hooks are its slots and the nav tag. */
   html[data-hookah-ui] [data-shortcut-modal='settings'] {
     --dsw-alias-settings-card-fill: transparent;
-    --dsw-alias-settings-card-stroke: var(--hui-menu-line);
+    /* Cards and the lines between their rows are as quiet as in the chat. */
+    --dsw-alias-settings-card-stroke: var(--hui-line-card);
+    --dsw-alias-border-l2: var(--dsw-alias-border-l1);
     --dsw-radius-xl: 12px;
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > div:first-child,
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav + div {
-    border-bottom: 1px solid var(--hui-menu-line);
+    border-bottom: 0.5px solid var(--hui-line-bar);
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav {
-    border-right: 1px solid var(--hui-menu-line);
+    border-right: 0.5px solid var(--hui-line-bar);
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav button {
     height: 32px;
@@ -1509,7 +1560,7 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
    rgba(255, 255, 255, 0.16), #434343 on the fill). */
 @media (min-width: 768px) {
   html[data-hookah-ui] [class*="_sidebarCol"] {
-    border-right-color: var(--hui-menu-line);
+    border-right-color: var(--hui-edge);
   }
 }
 
@@ -1591,7 +1642,7 @@ html[data-hookah-ui] :is(.lc-sl-dot, .lc-ov-tally-dot) { border-radius: 50% }
    stat tiles keep an outline (row 13). Context and Fleet are flat (row 16). */
 html[data-hookah-ui] .lc-card { border-radius: 12px; padding: 16px 18px; box-shadow: none }
 html[data-hookah-ui] .lc-card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px }
-html[data-hookah-ui] .lc-stat { background: transparent; border: 1px solid var(--dsw-alias-border-l2); border-radius: 10px; padding: 10px 12px; gap: 2px; box-shadow: none }
+html[data-hookah-ui] .lc-stat { background: transparent; border: 1px solid var(--hui-line-card); border-radius: 10px; padding: 10px 12px; gap: 2px; box-shadow: none }
 html[data-hookah-ui] .lc-stat-label { font-size: 12px; font-weight: 500 }
 html[data-hookah-ui] .lc-stat-sub { font-size: 12px }
 html[data-hookah-ui] .lc-stat-value { text-align: left }

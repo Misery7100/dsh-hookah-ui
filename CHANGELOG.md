@@ -15,9 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a turn edited several files, its "Edited N files" line opens a list of them under it, where it used to open the comparison of the first file. Pressing a file opens its own comparison.
 
-- One set of greys in each theme: four fills, two line greys and three text levels, where dark had ten fills and light nine. The faintest text in the light theme now has enough contrast to read, and Context Insights is white there like every other page.
+- Quieter lines: cards and dividers are close to the page, half-pixel lines part the sidebar, header and session panel, and only things you type in or press have a stronger outline. The main text in dark is a little brighter.
 
-- The open session and the open page look the same in the sidebar, in a softer fill. Chevrons in a turn's work share one quiet grey, and tags on the Plugins page are grey.
+- The faintest text in the light theme now has enough contrast to read, and Context Insights is white there like every other page. The open page looks like the open session in the sidebar.
+
+- The account bar at the foot of the sidebar is a third shorter, with a line from edge to edge and an arrow that shows it opens a menu. The header and the one-line input field have the same height, 44px instead of 48.
+
+- Less empty room above and below your messages: the buttons that show on hover use that room instead of adding to it.
+
+- Chevrons in a turn's work share one quiet grey, and tags on the Plugins page are grey.
 
 - Each theme has one red for deleted lines, failures and Uninstall. Dark had a pale one and a strong one.
 

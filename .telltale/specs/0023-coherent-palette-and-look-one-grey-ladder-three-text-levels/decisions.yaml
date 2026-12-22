@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    Fills are #181818 #1f1f1f #262626 #303030 in dark and #ffffff #f7f7f7 #f0f0f0 #e6e6e6 in light; lines #2a2a2a and #383838, #e8e8e8 and #d9d9d9; text greys #a0a0a0 and #868686, #5f5f5f and #737373. No other grey in the token blocks.
+    Fills are #181818 #1f1f1f #262626 #303030 in dark and #ffffff #f7f7f7 #f0f0f0 #e6e6e6 in light; lines #2a2a2a and #383838, #e8e8e8 and #d9d9d9; text greys #a0a0a0 and #868686, #5f5f5f and #737373. No other grey in the token blocks. Superseded by spec 0024 rows 1 and 5: each kind of surface has its own fill, and lines are translucent. The light text greys stay.
   history:
   - at: "2026-12-22T14:20:26Z"
     field: grade
@@ -27,10 +27,15 @@ decisions:
     field: text
     was: Fills, lines and text levels.
     why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 1A"
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      Fills are #181818 #1f1f1f #262626 #303030 in dark and #ffffff #f7f7f7 #f0f0f0 #e6e6e6 in light; lines #2a2a2a and #383838, #e8e8e8 and #d9d9d9; text greys #a0a0a0 and #868686, #5f5f5f and #737373. No other grey in the token blocks.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 2
   grade: ASSUMED
   text: |-
-    The open session and the open page in the sidebar have the same fill: #303030 in dark, #e6e6e6 in light, no accent bar.
+    The open session and the open page in the sidebar have the same fill: #303030 in dark, #e6e6e6 in light, no accent bar. The fill is #404040 / #e4e4e4 since spec 0024 row 5.
   history:
   - at: "2026-12-22T14:20:26Z"
     field: grade
@@ -51,6 +56,11 @@ decisions:
     field: text
     was: The open session and the open page in the sidebar.
     why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 2A"
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      The open session and the open page in the sidebar have the same fill: #303030 in dark, #e6e6e6 in light, no accent bar.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 3
   grade: ASSUMED
   text: |-
@@ -148,18 +158,41 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs.
+    The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs. The steps have new values since spec 0024 row 9.
   from: p2#2
+  history:
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
+  - at: "2026-12-22T15:41:43Z"
+    field: text
+    was: |-
+      The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs. The steps have new values since spec 0024 row 10.
+    why: Row number corrected
 - id: 8
   grade: ASSUMED
   text: |-
-    In dark the round button that floats over the transcript has the composer's fill, #303030, and #383838 under the pointer.
+    In dark the round button that floats over the transcript has the composer's fill, #303030, and #383838 under the pointer. Superseded by spec 0024 row 7.
   from: p2#3
+  history:
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      In dark the round button that floats over the transcript has the composer's fill, #303030, and #383838 under the pointer.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 9
   grade: ASSUMED
   text: |-
-    Every outline, trace rail and quote bar is --dsw-alias-border-l2 (#383838 dark, #d9d9d9 light); --dsw-alias-border-l1 is for dividers and the hairline of filled code blocks.
+    Every outline, trace rail and quote bar is --dsw-alias-border-l2 (#383838 dark, #d9d9d9 light); --dsw-alias-border-l1 is for dividers and the hairline of filled code blocks. Superseded by spec 0024 row 1.
   from: p2#4
+  history:
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      Every outline, trace rail and quote bar is --dsw-alias-border-l2 (#383838 dark, #d9d9d9 light); --dsw-alias-border-l1 is for dividers and the hairline of filled code blocks.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 10
   grade: ASSUMED
   text: |-
@@ -168,8 +201,14 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    The edges between the header, sidebar, panel and settings columns use the outline grey, as on the P1 canvas. dsh's --dsw-alias-border-l4 (inputs, checkboxes) and its translucent hover --dsw-alias-interactive-bg-hover keep their stock values: controls need the stronger line, and the hover has to work on any fill.
+    The edges between the header, sidebar, panel and settings columns use the outline grey, as on the P1 canvas. dsh's --dsw-alias-border-l4 (inputs, checkboxes) and its translucent hover --dsw-alias-interactive-bg-hover keep their stock values: controls need the stronger line, and the hover has to work on any fill. Superseded by spec 0024 row 1: the window's edges are half a pixel, #303030 or 12%.
   from: p2#6
+  history:
+  - at: "2026-12-22T15:40:58Z"
+    field: text
+    was: |-
+      The edges between the header, sidebar, panel and settings columns use the outline grey, as on the P1 canvas. dsh's --dsw-alias-border-l4 (inputs, checkboxes) and its translucent hover --dsw-alias-interactive-bg-hover keep their stock values: controls need the stronger line, and the hover has to work on any fill.
+    why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
 - id: 12
   grade: ASSUMED
   text: |-
