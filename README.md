@@ -51,9 +51,9 @@ such as dsh-dream-skin: install one per profile.
 
 dsh 0.3.0-rc.2 up to (not including) 0.4.0. The composer, session panel,
 question card, sidebar and turn work (notice lines, step-group titles, footer
-times) come from patched copies of dsh's own client packages (MIT), which
-switch on only for the dsh version a release was built for, currently
-0.3.0-rc.2. On another version those five parts show stock dsh,
+times, the list of edited files) come from patched copies of dsh's own client
+packages (MIT), which switch on only for the dsh version a release was built
+for, currently 0.3.0-rc.2. On another version those five parts show stock dsh,
 the rest of the theme still applies, and dsh prints at startup:
 
 ```text

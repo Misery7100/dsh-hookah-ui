@@ -20,3 +20,34 @@ entries:
   options:
   - "resume following when the dialog closes: more state for the same result"
   lean: skip aria-haspopup controls
+- n: 2
+  at: "2026-12-22T03:28:36Z"
+  note: |-
+    Owner 2026-12-22: with several files edited, the line's chevron sat at the far right of the column, and a click opened the first file's review instead of showing the files. The chevron follows the counts, and the line opens a list of the files; a file opens its own comparison.
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T03:28:36Z"
+  attempt: 1
+  claim: |-
+    the line belongs to dsh-client-ui-deliverables, whose button always opens the review; opening a list in place needs the component to change
+  evidence: src/client/styles.css:1011-1017
+  action: decided
+  proposal: |-
+    ASSUMED: the plugin ships a sixth package copy, dsh-client-ui-deliverables (loader row ui-deliverables), under spec 0001 row 8; it changes only ChangedFiles for several files at 768px and wider.
+  options:
+  - |-
+    A click listener in the plugin that swallows dsh's click and toggles an attribute: no copy to carry over to a new dsh, but the button keeps announcing itself as 'Review this turn's changes in the sidebar' and the state is lost on every remount
+  - "Only move the chevron: the click keeps opening the review"
+  lean: the sixth copy
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-22T03:34:38Z"
+  attempt: 1
+  claim: |-
+    live in the test session with 14 files: line 170px wide in a 760px column, list of 14 rows 8px under it, row 10 opens note-10.md, a second click closes it; one file still opens its comparison; at 700px dsh's card and its toggle
+  evidence: "`npm test` ℹ pass 55, ℹ fail 0"
+  action: decided

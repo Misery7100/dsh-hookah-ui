@@ -1,0 +1,56 @@
+diff --git a/src/client/ChangedFiles.tsx b/src/client/ChangedFiles.tsx
+index 39b08bb..348073e 100644
+--- a/src/client/ChangedFiles.tsx
++++ b/src/client/ChangedFiles.tsx
+@@ -1,5 +1,5 @@
+ /** Turn changes use a compact single-file card or a header with a folded file list. */
+-import { useCallback, useEffect, useId, useRef, useState } from 'react'
++import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+ import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
+ import { FileTypeIcon, HoverCard, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { InjectFace, PropsLocale, SessionStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+@@ -17,6 +17,14 @@ type PreviewProps = Pick<InjectFace<DeliverablesInjected>, 'useChangesDiff' | 'l
+ /** Rows shown before the fold; the design's summary height for a closing message. */
+ const COLLAPSED_ROWS = 4
+ 
++// dsh-hookah-ui (spec 0016 row 5): from 768px up, several files are one line that opens a list of them.
++const WIDE = '(min-width: 768px)'
++const subscribeWide = (change: () => void): (() => void) => {
++  const query = matchMedia(WIDE)
++  query.addEventListener('change', change)
++  return () => { query.removeEventListener('change', change) }
++}
++
+ const GROUPED = new Intl.NumberFormat('en-US')
+ 
+ /** Added and deleted line counts in the card's colors. */
+@@ -44,12 +52,17 @@ export function ChangedFiles({ changes, openReview, t, sessionId, useChangesDiff
+   const pathDescriptionId = useId()
+   const [expanded, setExpanded] = useState(false)
+   const singleFile = changes.total === 1 ? changes.files[0] : undefined
+-  const foldable = changes.files.length > COLLAPSED_ROWS
++  const listId = useId()
++  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
++  const line = wide && singleFile === undefined
++  const foldable = !line && changes.files.length > COLLAPSED_ROWS
+   const rows = foldable && !expanded ? changes.files.slice(0, COLLAPSED_ROWS) : changes.files
+   const header = <button type="button" className={css.header}
+-    aria-label={singleFile === undefined ? t('changes.openReview') : t('changes.viewDiff', { name: singleFile.display })}
++    aria-label={line ? undefined : singleFile === undefined ? t('changes.openReview') : t('changes.viewDiff', { name: singleFile.display })}
++    aria-expanded={line ? expanded : undefined}
++    aria-controls={line && expanded ? listId : undefined}
+     aria-describedby={singleFile === undefined ? undefined : pathDescriptionId}
+-    onClick={() => { openReview(0) }}>
++    onClick={() => { if (line) setExpanded(value => !value); else openReview(0) }}>
+     <span className={css.tile}>
+       {singleFile === undefined ? <FileTypeIcon kind="code" size={20} /> : <FileTypeIcon path={singleFile.path} size={20} />}
+     </span>
+@@ -73,7 +86,7 @@ export function ChangedFiles({ changes, openReview, t, sessionId, useChangesDiff
+           loadChangesDiff={loadChangesDiff} t={t} />} />
+       <span id={pathDescriptionId} hidden>{resolveWorkspacePath(changes.cwd, singleFile.path)}</span>
+     </>}
+-    {singleFile === undefined && <ul className={css.list}>
++    {singleFile === undefined && (!line || expanded) && <ul id={listId} className={css.list}>
+       {rows.map((file, index) => (
+         <li key={file.display}>
+           <HoverCard variant="preview" widthAnchorRef={cardRef} openDelayMs={500}

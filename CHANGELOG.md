@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- ...
+- When a turn edited several files, its "Edited N files" line opens a list of them under it, where it used to open the comparison of the first file. Pressing a file opens its own comparison.
 
 ### Deprecated
 
@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- ...
+- The chevron of the "Edited N files" line sits right after the counts, not at the far end of the conversation.
 
 ### Security
 

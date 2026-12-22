@@ -928,3 +928,23 @@ entries:
     package.json gains icon, two exports and two files entries; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
   evidence: "`npm test` ℹ pass 54, ℹ fail 0"
   action: decided
+- n: 81
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T03:34:38Z"
+  attempt: 1
+  claim: |-
+    cordis.patch.yml: one more copy swap (ui-deliverables) in the same form as the other five; nothing patched at runtime
+  evidence: "`npm test` ℹ pass 55, ℹ fail 0"
+  action: decided
+- n: 82
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T03:34:38Z"
+  attempt: 1
+  claim: |-
+    styles.css: the edited-files line and its list, scoped under html[data-hookah-ui]; no new keyframes
+  evidence: "`npm test` ℹ pass 55, ℹ fail 0"
+  action: decided

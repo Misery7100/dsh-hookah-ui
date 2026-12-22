@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const copies = createRequire(import.meta.url)('./lib/copies.cjs')
 
-const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat']
+const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables']
 const LOOK = 'so the composer, session panel, question card, sidebar and turn work show stock dsh'
 
 /**

@@ -1010,10 +1010,11 @@ html[data-hookah-ui] [data-hui-turn-duration] {
 
 /* Spec 0016 row 5 (replaces spec 0015 row 12): Edited files as one grey line
    in the group headers' style, no card: 'Edited {name}' or 'Edited N files',
-   the counts in the code font, a chevron after them. A click opens the turn's
-   review (dsh's header); the file list and its toggle go. The header is the
-   first button, or sits in a hover-card span when one file changed. Wide
-   screens only. */
+   the counts in the code font, a chevron after them. One file: a click opens
+   its comparison, and the header sits in a hover-card span. Several: the
+   header is the first button, and the deliverables copy opens the list of
+   files under it (aria-expanded); stock dsh opens the review, so its list and
+   toggle stay hidden. Wide screens only. */
 @media (min-width: 768px) {
 html[data-hookah-ui] [data-changed-files] {
   margin-top: 0;
@@ -1026,7 +1027,10 @@ html[data-hookah-ui] [data-changed-files] {
 html[data-hookah-ui] [data-changed-files] > button:first-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button {
   display: inline-flex;
+  align-self: flex-start;
   width: auto;
+  max-width: 100%;
+  gap: 0;
   height: 24px;
   padding: 0;
   background: none;
@@ -1043,6 +1047,9 @@ html[data-hookah-ui] [data-changed-files] > span:first-child > button::after {
   margin-left: 6px;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+html[data-hookah-ui] [data-changed-files] > button[aria-expanded="true"]::after {
+  transform: rotate(90deg);
 }
 html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child > span:first-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child > span:first-child {
@@ -1072,9 +1079,34 @@ html[data-hookah-ui] [data-changed-files] [class*="_stat"] {
 html[data-hookah-ui] [data-changed-files] > button:first-child > span:first-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:first-child,
 html[data-hookah-ui] [data-changed-files] [class*="_previewHint"],
-html[data-hookah-ui] [data-changed-files] > ul,
+html[data-hookah-ui] [data-changed-files] > button:first-child:not([aria-expanded="true"]) ~ ul,
 html[data-hookah-ui] [data-changed-files] > button:not(:first-child) {
   display: none !important;
+}
+/* The opened list: a step group's card (8px under its line, 14px radius, 32px
+   rows, dsh's height cap); path and counts side by side. */
+html[data-hookah-ui] [data-changed-files] > ul {
+  max-height: min(400px, 50vh);
+  margin-top: 8px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  border-radius: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html[data-hookah-ui] [data-changed-files] > ul button {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 16px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-changed-files] > ul button:hover {
+  background: none;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-changed-files] > ul button > span:first-child {
+  font: 12px / 24px var(--ds-font-family-code);
 }
 html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child,
 html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child {
@@ -1285,7 +1317,7 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
    fade covers the padding box; a border-box ring added to it keeps the
    box's border whole. */
 @supports (animation-timeline: scroll()) {
-  html[data-hookah-ui] [data-chat-flow-key] :is([data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body], [data-turn-trigger] [class*="_content"], [data-terminal-output], [data-variant="others"][data-state] pre, [data-context-injection-body]) {
+  html[data-hookah-ui] [data-chat-flow-key] :is([data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body], [data-changed-files] > ul, [data-turn-trigger] [class*="_content"], [data-terminal-output], [data-variant="others"][data-state] pre, [data-context-injection-body]) {
     mask:
       linear-gradient(to bottom, transparent, #000 var(--hui-fade-top), #000 calc(100% - var(--hui-fade-end)), transparent) padding-box,
       linear-gradient(#000 0 0) padding-box,
