@@ -233,7 +233,7 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..3a936c4 100644
+index 6ee6d49..c62aa22 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
 @@ -1,5 +1,5 @@
@@ -252,14 +252,14 @@ index 6ee6d49..3a936c4 100644
 +  const preview = usePresentation(policy => (!expanded || !running) && summary !== ''
      && (running || policy.settledReasoningPreview))
 +  const keepLine = expanded && !running && preview
-+  const summaryRef = useRef<HTMLSpanElement>(null)
 +  const rootRef = useRef<HTMLDivElement>(null)
 +  // Whether the settled summary line shows whole, kept current as the column resizes.
 +  const [lineWhole, setLineWhole] = useState(false)
 +  const measured = !running && preview
 +  useLayoutEffect(() => {
-+    const line = summaryRef.current
 +    const root = rootRef.current
++    // Found here, not by a ref: while the row runs, the shimmer mounts the line twice, and a ref keeps the copy that goes.
++    const line = root?.querySelector<HTMLElement>('[data-hui-line]') ?? null
 +    if (!measured || line === null || root === null) return
 +    // The text's own width (a Range: ellipsis only paints) against the row's room, keeping 18px for
 +    // the chevron, so the answer is the same whether the row can open or not. Re-measured as the
@@ -291,7 +291,7 @@ index 6ee6d49..3a936c4 100644
        <span className={css.separator} data-shimmer-decoration aria-hidden />
        <span className={css.summary} data-streaming={running || undefined}>
 -        <span className={css.summaryText}>
-+        <span ref={summaryRef} className={css.summaryText}>
++        <span className={css.summaryText} data-hui-line="">
            <TextShimmer>{summary}</TextShimmer>
          </span>
        </span>

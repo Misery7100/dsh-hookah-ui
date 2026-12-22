@@ -117,3 +117,18 @@ entries:
   - |-
     let the summary itself wrap: its markdown stays raw and selecting its text toggles the row
   lean: text starts on the line
+- n: 11
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T00:51:49Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): a one-line Think that ran live keeps its chevron and, once opened, cannot be closed. While a row runs, dsh's TextShimmer mounts its content twice; the width check held a ref to the second copy, which is null once the row settles, so the line counted as cut and the opened text covered the chevron
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx:74-100"
+  action: departed
+  proposal: |-
+    ASSUMED: The width check finds the summary line in the row's DOM when it runs, not through a ref.
+  options:
+  - "a callback ref that skips the copy: more code"
+  lean: query the row
