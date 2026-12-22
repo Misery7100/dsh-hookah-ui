@@ -195,10 +195,10 @@ index ecd6d43..3763d60 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..1d6765b
+index 0000000..6fc211b
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,64 @@
 +/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. */
 +.line {
 +  display: none;
@@ -244,9 +244,19 @@ index 0000000..1d6765b
 +
 +  .words {
 +    min-width: 0;
++  }
++
++  /* The last part gives way: a single item's name, or the words alone. */
++  .text {
++    flex: none;
++    white-space: pre;
++  }
++
++  .text:last-child {
++    flex: 0 1 auto;
++    min-width: 0;
 +    overflow: hidden;
 +    text-overflow: ellipsis;
-+    white-space: nowrap;
 +  }
 +
 +  .detail {
@@ -255,13 +265,13 @@ index 0000000..1d6765b
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..10efdf3
+index 0000000..914c9cd
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
 @@ -0,0 +1,57 @@
 +/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useEffect, useMemo, useState, type ReactNode } from 'react'
-+import { IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
 +import { backgroundWords, backgroundWork, waitedOnCommands } from './background.ts'
 +import { en } from './locales.ts'
@@ -303,10 +313,10 @@ index 0000000..10efdf3
 +  const content = (
 +    <>
 +      <ActivityStatusIcon status="running" />
-+      <span className={css.words}>
-+        {shown.words}
-+        {shown.detail !== '' && <span className={css.detail}>{` \u00b7 ${shown.detail}`}</span>}
-+      </span>
++      <TextShimmer active className={css.words}>
++        <TextShimmer className={css.text}>{shown.words}</TextShimmer>
++        {shown.detail !== '' && <TextShimmer className={`${css.text} ${css.detail}`}>{` \u00b7 ${shown.detail}`}</TextShimmer>}
++      </TextShimmer>
 +    </>
 +  )
 +  return dockable !== undefined && hidden ? (

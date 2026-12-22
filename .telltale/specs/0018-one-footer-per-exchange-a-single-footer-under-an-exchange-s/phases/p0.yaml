@@ -57,3 +57,18 @@ entries:
   options:
   - "tooltip only: the hover box still differs"
   lean: same as the others
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T01:44:04Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22: drop the horizontal rules in the usage panel for visual consistency; spacing separates its parts
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/stat-dialog.module.css:57-61"
+  action: departed
+  proposal: |-
+    ASSUMED: The usage panel, and the session statistics panels under the composer that share its look, have no rules under their headings; a heading stands 10px above its rows.
+  options:
+  - "only the exchange's panel: the same card would look two ways"
+  lean: all of them

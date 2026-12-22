@@ -189,8 +189,30 @@ decisions:
 - id: 18
   grade: ASSUMED
   text: |-
-    In English, every multi-word step kind is one noun naming its object: Context, Recall, Subagent (create, fork), Subagents (list), Tool (generic), Question, Todos, Goal, Automation (Automations for the list), Providers, Runtime, Plugins, Workflow, Ralph, Event (Events for search), Session (Sessions for search), Models, Message, Interrupt, Job (Jobs for the list), Terminal (Terminals for the list), Symbols, Definition, References, Implementation, Symbol, Teammate, Task (Tasks for the list), Waiting…, Code, Cordis, Image, Document, Workbook; other languages keep dsh's titles.
+    In English, every multi-word step kind is one noun naming its object: Context, Recall, Subagent (create, fork), Subagents (list), Tool (generic), Question, Todos, Goal, Automation (Automations for the list), Providers, Runtime, Plugins, Workflow, Ralph, Event (Events for search), Session (Sessions for search), Models, Message, Interrupt, Job (Jobs for the list), Terminal (Terminals for the list), Symbols, Definition, References, Implementation, Symbol, Teammate, Task (Tasks for the list), Waiting…, Code, Cordis, Image, Document, Workbook; other languages keep dsh's titles. A settled wait_agent row reads 'Waited', or 'Timeout' when it timed out.
   paths:
   - ".forks/dsh-client-ui-conversation/src/client/locales.ts"
   - ".forks/dsh-client-ui-chat/src/client/locale.ts"
   from: p0#6
+  history:
+  - at: "2026-12-22T01:47:49Z"
+    field: text
+    was: |-
+      In English, every multi-word step kind is one noun naming its object: Context, Recall, Subagent (create, fork), Subagents (list), Tool (generic), Question, Todos, Goal, Automation (Automations for the list), Providers, Runtime, Plugins, Workflow, Ralph, Event (Events for search), Session (Sessions for search), Models, Message, Interrupt, Job (Jobs for the list), Terminal (Terminals for the list), Symbols, Definition, References, Implementation, Symbol, Teammate, Task (Tasks for the list), Waiting…, Code, Cordis, Image, Document, Workbook; other languages keep dsh's titles.
+    why: "Owner's screenshot 2026-12-22: 'Wait ended' was still two words"
+    from: p0#14
+- id: 19
+  grade: ASSUMED
+  text: |-
+    On Compact (settledReasoningPreview false) a step card leaves its Think rows out ([data-hui-omit]); a card that holds nothing else shows them, with their preview line as in the other modes (owner 2026-12-22). dsh keeps the rows there and drops only their preview.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx"
+  - src/client/styles.css
+  from: p0#13
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Only step rows that open ([aria-expanded]) turn --dsw-alias-label-primary on hover.
+  paths:
+  - src/client/styles.css
+  from: p0#12

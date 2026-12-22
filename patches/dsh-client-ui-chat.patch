@@ -349,7 +349,7 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..c62aa22 100644
+index 6ee6d49..b4ce8cd 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
 @@ -1,5 +1,5 @@
@@ -359,14 +359,17 @@ index 6ee6d49..c62aa22 100644
  import { DisclosureRow, IconThinkOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { ChatViewSlotProps, UseDisclosure, UsePresentation } from '../contract/slots.ts'
-@@ -63,33 +63,72 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -63,33 +63,75 @@ export const ReasoningRow = memo(function ReasoningRow({
    }, [rawText])
    const summaryText = running ? latestCompletedParagraphFirstLine(text) : firstLine(text)
    const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
 -  const preview = usePresentation(policy => !expanded && summary !== ''
+-    && (running || policy.settledReasoningPreview))
 +  // dsh-hookah-ui (spec 0017 row 16): a settled row keeps its summary line, and its chevron, when opened.
-+  const preview = usePresentation(policy => (!expanded || !running) && summary !== ''
-     && (running || policy.settledReasoningPreview))
++  const preview = (!expanded || !running) && summary !== ''
++  // dsh-hookah-ui (spec 0017 row 19): Compact, where dsh drops the preview, leaves the row out of a card
++  // that holds anything else (styles.css); alone, it keeps its preview like the other modes.
++  const omitted = usePresentation(policy => !policy.settledReasoningPreview)
 +  const keepLine = expanded && !running && preview
 +  const rootRef = useRef<HTMLDivElement>(null)
 +  // Whether the settled summary line shows whole, kept current as the column resizes.
@@ -432,12 +435,13 @@ index 6ee6d49..c62aa22 100644
        data-state={running ? 'running' : 'ok'}
        data-expanded={expanded || undefined}
        data-preview={preview || undefined}
++      data-hui-omit={omitted || undefined}
 +      // In a card the text then starts on the cut line itself (styles.css), instead of repeating it below.
 +      data-hui-cut={(keepLine && !lineWhole) || undefined}
      >
        {running && <span className={a11yCss.visuallyHidden}>{t('row.running')}</span>}
        <DisclosureRow
-@@ -100,8 +139,9 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -100,8 +142,9 @@ export const ReasoningRow = memo(function ReasoningRow({
          title={t('message.think')}
          running={running}
          open={expanded}
@@ -1080,7 +1084,7 @@ index 113f0a3..374ea63 100644
          if (!content.current.opened) return
          navigation.requestHistoryCheck()
 diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
-index 1a9f404..e4a2678 100644
+index 1a9f404..73fd801 100644
 --- a/src/client/chat/use-chat-viewport.ts
 +++ b/src/client/chat/use-chat-viewport.ts
 @@ -26,6 +26,8 @@ interface ViewportEvents {
@@ -1092,7 +1096,116 @@ index 1a9f404..e4a2678 100644
    /** Recheck a prepared history page after an input or transition settles. */
    history?: () => void
  }
-@@ -1100,8 +1102,18 @@ export class ChatViewport {
+@@ -52,8 +54,8 @@ export interface FoldReader {
+ /** A top-level row a closing shrink may keep still, measured before the rows close. */
+ interface ShrinkAnchor {
+   readonly element: HTMLElement
+-  /** Distance from the row's top to the end of the content last painted. */
+-  readonly fromEnd: number
++  /** dsh-hookah-ui (spec 0015 row 20): the row's top as last painted, from the scrollport's top. */
++  readonly top: number
+ }
+ 
+ /** Layout measured at the first instant hide of a commit; only the size observation of that frame uses it. */
+@@ -70,6 +72,9 @@ interface PagingPosition {
+   readonly group: { readonly body: HTMLElement; readonly content: HTMLElement; readonly top: number } | null
+ }
+ 
++/** dsh-hookah-ui (spec 0015 row 20): how long rows take to glide after others close, in milliseconds. */
++const GLIDE_MS = 220
++
+ const READING_INTENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'beforematch'] as const
+ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
+ 
+@@ -88,7 +93,7 @@ export class ChatViewport {
+   private historyScrolling = new Set<EventTarget>()
+   private historyPointer = false
+   private historyTouch = false
+-  /** Rows measured before an instant close; see {@link ChatViewport.keepAboveClosing}. */
++  /** Rows measured before an instant close; see {@link ChatViewport.keepAtEndClosing}. */
+   private closing: ClosingLayout | null = null
+   /** Discards a closing measurement that no size observation consumed by the end of its frame. */
+   private closingFrame: number | null = null
+@@ -138,7 +143,7 @@ export class ChatViewport {
+         // leave the content height unchanged, so it is also the content this frame paints.
+         if (entries.some(entry => entry.target === elements.scroller)) this.historyHeight = elements.scroller.clientHeight
+         this.settledContent = elements.scroller.scrollHeight - this.spacerHeight()
+-        this.keepAboveClosing()
++        this.keepAtEndClosing()
+         this.reclaimBelow()
+         this.invalidate()
+         this.pruneHistoryScrolling()
+@@ -529,7 +534,7 @@ export class ChatViewport {
+     if (first < 0) return
+     const anchors: ShrinkAnchor[] = []
+     const add = (row: HTMLElement, rect: DOMRect): void => {
+-      if (rect.height > 0 && !row.hasAttribute('hidden')) anchors.push({ element: row, fromEnd: end(row) - (rect.top - origin) })
++      if (rect.height > 0 && !row.hasAttribute('hidden')) anchors.push({ element: row, top: screen(row, rect.top) })
+     }
+     add(rows[first] as HTMLElement, (rows[first] as HTMLElement).getBoundingClientRect())
+     // When the first visible row closes, the reader's eyes are on the rows that follow it on screen.
+@@ -564,15 +569,15 @@ export class ChatViewport {
+   }
+ 
+   /**
+-   * Keep a following reader's content still after rows closed at once, for example work details at Turn
+-   * completion: the first visible row keeps its screen position, or, when it closed, the first surviving row
+-   * that followed it on screen, else the nearest surviving row above it. Room below fills the gap, at most half
+-   * the scrollport; beyond that the content end stops at the scrollport's middle. Called from the size
+-   * observation, after layout and before paint; only the observation of the frame that closed the rows uses
+-   * the measurement, and only while the reader still follows the tail with no fold batch, native animation,
+-   * unsampled movement, or paging writing positions.
++   * dsh-hookah-ui (spec 0015 row 20): keep a following reader at the content end after rows closed at once,
++   * for example work details at Turn completion. The reply keeps its place on screen and the measured rows
++   * glide from where they were painted to where they now are; dsh keeps the first visible row still instead
++   * and reserves the difference as empty room below. Called from the size observation, after layout and
++   * before paint; only the observation of the frame that closed the rows uses the measurement, and only
++   * while the reader still follows the tail with no fold batch, native animation, unsampled movement, or
++   * paging writing positions.
+    */
+-  private keepAboveClosing(): void {
++  private keepAtEndClosing(): void {
+     const closing = this.closing
+     const elements = this.elements
+     const reader = this.reader
+@@ -584,23 +589,21 @@ export class ChatViewport {
+     const content = scroller.scrollHeight - this.spacerHeight()
+     // Growth in the same commit can outweigh the closed rows; nothing then shrank to compensate.
+     if (content >= closing.content - 0.5) return
+-    const height = scroller.clientHeight
+-    const origin = scroller.getBoundingClientRect().top - scroller.scrollTop
+-    const cap = height / 2
+-    let top = content + cap - height
+-    for (const row of closing.rows) {
+-      if (!row.element.isConnected || row.element.closest('[hidden]') !== null) continue
+-      const rect = row.element.getBoundingClientRect()
+-      if (rect.height === 0) continue
+-      top = rect.top - origin - (height - row.fromEnd)
+-      break
+-    }
+-    if (top + height - content > cap) top = content + cap - height
+-    top = Math.max(0, top)
+-    this.setSpacer(top === 0 ? 0 : Math.max(0, top + height - content))
+-    if (scroller.scrollTop !== top) scroller.scrollTop = top
++    this.setSpacer(0)
++    scroller.scrollTop = scrollMetrics(scroller).floor
+     const metrics = scrollMetrics(scroller)
+     this.observation = { top: metrics.top, landing: { metrics, position: null, turn: this.latestTurn } }
++    if (typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
++    const viewportTop = scroller.getBoundingClientRect().top
++    const moves = closing.rows.flatMap(({ element, top }) => {
++      if (!element.isConnected || element.closest('[hidden]') !== null) return []
++      const rect = element.getBoundingClientRect()
++      const shift = top - (rect.top - viewportTop)
++      return rect.height === 0 || Math.abs(shift) < 1 ? [] : [{ element, shift }]
++    })
++    for (const { element, shift } of moves) {
++      element.animate([{ translate: `0 ${shift}px` }, { translate: '0 0' }], { duration: GLIDE_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' })
++    }
+   }
+ 
+   /** Clear fold reservations after a display-mode change, allowing the scroll range to shrink. */
+@@ -1100,8 +1103,18 @@ export class ChatViewport {
  
    private readonly onIntent = (event: Event): void => {
      if (event.type === 'keydown' || event.type === 'pointerdown') {

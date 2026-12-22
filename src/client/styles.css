@@ -747,6 +747,24 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
   padding: 6px 16px;
   border-top: 1px solid transparent;
 }
+/* Spec 0017 row 19: on Compact ([data-hui-omit]) thoughts are left out of a
+   card that holds anything else. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content]:has([data-disclosure-row]:not([data-hui-omit] *)) [data-hui-omit],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content]:has([data-disclosure-row]:not([data-hui-omit] *)) > [data-chat-flow-key]:has([data-hui-omit]):not(:has([data-disclosure-row]:not([data-hui-omit] *))) {
+  display: none;
+}
+/* Spec 0015 row 21: in a running group's card a new row grows in, so the
+   conversation above moves up evenly instead of by a row at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]):has(> * > button[data-process-activity] [data-shimmer]) [data-step-process-content] > [data-chat-flow-key] {
+    interpolate-size: allow-keywords;
+    animation: hookah-ui-row-in 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+@keyframes hookah-ui-row-in {
+  from { height: 0; padding-block: 0; opacity: 0; overflow: clip }
+  to { height: auto; overflow: clip }
+}
 /* Spec 0017 row 6 (owner 2026-12-21): no line between steps, opened or
    not; the transparent border above keeps every row's height. */
 /* Spec 0017 row 7: what a step opens starts at the detail column; the kind
@@ -820,7 +838,7 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-context-summary] {
   margin-left: 8px;
 }
-html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:hover > span:last-child > span:first-child > :nth-child(n+3) {
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded]:hover > span:last-child > span:first-child > :nth-child(n+3) {
   color: var(--dsw-alias-label-primary);
 }
 /* Spec 0017 row 5: edit counts in colour on every card row, opened or not;
@@ -1239,6 +1257,14 @@ html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:not(:has([data-turn-tail]
    tertiary. */
 html[data-hookah-ui] [data-hui-usage-turns] {
   margin-top: 16px;
+}
+/* Owner 2026-12-22: no rules under the headings, here and in the statistics
+   panels below the composer; a heading stands 10px above its rows. */
+html[data-hookah-ui] [role="dialog"] [class*="_titleRule"] {
+  display: none;
+}
+html[data-hookah-ui] [role="dialog"] :has(+ [class*="_titleRule"]) {
+  margin-bottom: 10px;
 }
 html[data-hookah-ui] [data-hui-usage-turn-list] {
   max-height: 200px;

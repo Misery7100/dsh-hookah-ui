@@ -132,3 +132,48 @@ entries:
   options:
   - "a callback ref that skips the copy: more code"
   lean: query the row
+- n: 12
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T01:44:04Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): a one-line Think row, which cannot open, still turns bright on hover
+  evidence: src/client/styles.css:823
+  action: departed
+  proposal: "ASSUMED: Only card rows that open turn label-primary on hover."
+  options:
+  - "keep it on all rows: hints at a click that does nothing"
+  lean: only rows that open
+- n: 13
+  decision: 16
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:44:04Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): on Compact, Think rows are a bare 'Think' and a chevron. dsh keeps the rows on Compact and drops only their preview (settledReasoningPreview false)
+  evidence: ".forks/dsh-client-ui-chat/src/client/presentation-policy.ts:28-35"
+  action: departed
+  proposal: |-
+    ASSUMED: On Compact a step card leaves its Think rows out; a card that holds nothing else shows them, with their preview line.
+  options:
+  - "show the previews on Compact as well: then it lists as much as Standard"
+  - "always leave them out: a card of thoughts alone would open empty"
+  lean: leave out unless alone
+- n: 14
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:44:33Z"
+  attempt: 1
+  claim: |-
+    In the owner's 2026-12-22 screenshot a settled wait_agent row's kind is still two words, 'Wait ended'; a timed-out one says 'Wait timed out'
+  evidence: ".forks/dsh-client-ui-conversation/src/client/locales.ts:707-708"
+  action: departed
+  proposal: |-
+    ASSUMED: In English a settled wait_agent row's kind is 'Waited', or 'Timeout' when it timed out.
+  options:
+  - leave them
+  lean: one word

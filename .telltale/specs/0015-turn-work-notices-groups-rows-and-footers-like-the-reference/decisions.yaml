@@ -208,6 +208,20 @@ decisions:
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
   from: p0#3
+- id: 20
+  grade: ASSUMED
+  text: |-
+    When rows close by themselves while the reader follows the tail ('On completion' timing), the conversation stays at its end with no room reserved below: the reply keeps its place on screen and the visible rows above glide to theirs over 220ms, at once under prefers-reduced-motion (owner 2026-12-22). 'Next input' timing keeps dsh's fold.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
+  from: p0#7
+- id: 21
+  grade: ASSUMED
+  text: |-
+    In a running group's card a new row grows from nothing to its height over 160ms and fades in (hookah-ui-row-in), so what is above moves evenly; none under prefers-reduced-motion, and a browser that cannot animate to an automatic height only fades it.
+  paths:
+  - src/client/styles.css
+  from: p0#8
 declined:
 - from: p2#7
   at: "2026-12-21T06:57:31Z"

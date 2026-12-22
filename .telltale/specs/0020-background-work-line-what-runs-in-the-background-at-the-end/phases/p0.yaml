@@ -1,0 +1,22 @@
+# telltale: the log of spec 0020 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 20
+phase: 0
+entries:
+- n: 1
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T01:44:04Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22: the background work line should have the same moving gradient as the running group's header
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx:42-52"
+  action: departed
+  proposal: |-
+    ASSUMED: The line's words, a single item's name included, carry dsh's TextShimmer, like a running group's header.
+  options:
+  - words still, loader only
+  lean: shimmer

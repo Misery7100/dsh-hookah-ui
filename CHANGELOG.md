@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A turn's work reads in three levels: replies stay bright, step-group titles and turn lines are grey, and an opened group is one outlined card with a row per step (its kind, then the detail). Group titles count the work, like "Ran 2 commands, wrote a file, and 2 more".
 
-- Steps show in the same cards in every work-details mode, where dsh lists bare rows on Verbose and for a running turn on Detailed. Detailed's running cards are open and follow the newest step; Verbose's are always open, at full height.
+- Steps show in the same cards in every work-details mode, where dsh lists bare rows on Verbose and for a running turn on Detailed. Detailed's running cards are open and follow the newest step; Verbose's are always open, at full height; Compact leaves thoughts out.
 
 - A turn woken by a notice opens with one line, like "Background task updated · 2s", whose chevron opens the notice text and the turn's work together. Footer times read "3 min ago", with the full date on hover, and footer icons are smaller.
 
@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your answers to a question card show on the agent's side, in a quiet outlined card of each question over its answer, without the short header labels, a time or a copy button.
 
 - In the session panel's lists, a running item is a dot in a turning ring. Completed, failed, stopped and idle items are a plain tick, cross or dash with no circle around them.
+
+- When a turn ends and its work folds, the reply stays where it is and the rows above slide into place, where dsh leaves empty space below the reply. New steps in a running card grow in instead of jumping.
 
 - A new session appears in the sidebar once you send its first message, not while its new-session screen is open.
 

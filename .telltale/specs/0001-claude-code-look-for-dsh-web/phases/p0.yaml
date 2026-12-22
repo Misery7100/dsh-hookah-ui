@@ -898,3 +898,13 @@ entries:
     styles.css: the Usage button's size and hover, scoped under html[data-hookah-ui]; no new keyframes
   evidence: "`npm test` ℹ pass 49, ℹ fail 0"
   action: decided
+- n: 78
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T01:47:49Z"
+  attempt: 1
+  claim: |-
+    styles.css: growing rows, Compact's thoughts, hover on rows that open, no rules in the statistics panels; all scoped under html[data-hookah-ui], the new keyframes are hookah-ui-row-in
+  evidence: "`npm test` ℹ pass 52, ℹ fail 0"
+  action: decided

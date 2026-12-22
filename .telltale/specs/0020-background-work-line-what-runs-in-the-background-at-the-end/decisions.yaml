@@ -20,9 +20,16 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A).
+    The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A). The words, a single item's name included, carry dsh's TextShimmer, as a running group's header does; none under prefers-reduced-motion.
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+  history:
+  - at: "2026-12-22T01:47:49Z"
+    field: text
+    was: |-
+      The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A).
+    why: "Owner 2026-12-22: the same gradient as a running group's header"
+    from: p0#1
 - id: 4
   grade: ASSUMED
   text: |-
