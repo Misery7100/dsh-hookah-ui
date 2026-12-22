@@ -155,7 +155,7 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    Think rows (owner 2026-12-21 and 2026-12-22): a settled Think row whose whole text is one line and shows whole in the row (the text's own width plus 18px for the chevron within the row's room, re-measured as the line or row resizes) is not expandable: no chevron, no toggle. Any other settled Think row keeps its chevron in place when opened (DisclosureRow keepContentWhenOpen). A line that showed whole stays and the text below starts after it; in a step card, a line that was cut short is hidden but keeps its room ([data-hui-cut]) and the text starts on it, ending 18px before the row's right edge. Outside a step card a cut line is still repeated in full below. The check finds the summary line in the row's DOM each time it is set up ([data-hui-line]), never through a ref: while a row runs, dsh's shimmer mounts the line twice.
+    Think rows (owner 2026-12-21 and 2026-12-22): a settled Think row whose whole text is one line and shows whole in the row (the text's own width plus 18px for the chevron within the row's room, re-measured as the line or row resizes) is not expandable: no chevron, no toggle. Any other settled Think row keeps its chevron in place when opened (DisclosureRow keepContentWhenOpen). A line that showed whole stays and the text below starts after it; in a step card, a line that was cut short is hidden but keeps its room ([data-hui-cut]) and the text starts on it, ending 18px before the row's right edge. Outside a step card a cut line is still repeated in full below. The check finds the summary line in the row's DOM each time it is set up ([data-hui-line]), never through a ref: while a row runs, dsh's shimmer mounts the line twice. A click on an opened text's first line closes the row, as a click on any other row does, unless it ends a selection or is on a link; the pointer says so.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/ReasoningRow.tsx"
   from: p0#4
@@ -179,6 +179,11 @@ decisions:
     why: |-
       Owner 2026-12-22: a one-line thought that ran live kept its chevron and could not be closed
     from: p0#11
+  - at: "2026-12-22T15:56:28Z"
+    field: text
+    was: |-
+      Think rows (owner 2026-12-21 and 2026-12-22): a settled Think row whose whole text is one line and shows whole in the row (the text's own width plus 18px for the chevron within the row's room, re-measured as the line or row resizes) is not expandable: no chevron, no toggle. Any other settled Think row keeps its chevron in place when opened (DisclosureRow keepContentWhenOpen). A line that showed whole stays and the text below starts after it; in a step card, a line that was cut short is hidden but keeps its room ([data-hui-cut]) and the text starts on it, ending 18px before the row's right edge. Outside a step card a cut line is still repeated in full below. The check finds the summary line in the row's DOM each time it is set up ([data-hui-line]), never through a ref: while a row runs, dsh's shimmer mounts the line twice.
+    why: Owner 2026-12-22
 - id: 17
   grade: ASSUMED
   text: |-

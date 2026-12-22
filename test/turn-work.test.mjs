@@ -183,3 +183,13 @@ test('a seat names the turn line its view draws', () => {
   assert.equal(turnLineOf(node('turn-trigger', 'closed', { source: { kind: 'retry' }, content: [] }), folded), undefined)
   assert.equal(turnLineOf(node('assistant-step'), folded), undefined)
 })
+
+test('the pointer on any Turn of an exchange finds the footer that ends it', async () => {
+  const { footerOf } = await load(`${chat}/chat/footer-reveal.ts`)
+  // Seats of two exchanges: the first of two Turns (only the last tail has actions), the second still running.
+  const seats = ['user', 'turn-process', 'assistant-step', 'turn-tail', 'turn-trigger', 'steering', 'assistant-step', 'turn-tail+', 'user', 'assistant-step', 'turn-tail']
+    .map(kind => ({ getAttribute: () => kind.replace('+', ''), querySelector: () => kind.endsWith('+') ? {} : null }))
+  seats.forEach((seat, i) => { seat.nextElementSibling = seats[i + 1] ?? null; seat.previousElementSibling = seats[i - 1] ?? null })
+  const found = seats.map(seat => seats.indexOf(footerOf(seat)))
+  assert.deepEqual(found, [-1, 7, 7, 7, 7, -1, 7, 7, -1, -1, -1])
+})

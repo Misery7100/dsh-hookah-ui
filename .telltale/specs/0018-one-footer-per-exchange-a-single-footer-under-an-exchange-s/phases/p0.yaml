@@ -72,3 +72,7 @@ entries:
   options:
   - "only the exchange's panel: the same card would look two ways"
   lean: all of them
+- n: 6
+  at: "2026-12-22T15:56:28Z"
+  note: |-
+    Owner 2026-12-22: hover on any Turn of an exchange shows its footer. footer-reveal.ts marks it with one pointerover listener; a sibling selector would restyle every later seat on each move (spec 0022). Style per mouse move 8.2 ms against 8 before.

@@ -45,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The chevron of the "Edited N files" line sits right after the counts, not at the far end of the conversation.
 
+- The buttons under a reply show while the pointer is on any turn your message set off, not only the last one, and stay on the way from the text to them.
+
+- A click on the first line of an opened thought closes it, as on every other row. Only its chevron did when the text was longer than one line.
+
 ### Security
 
 - ...

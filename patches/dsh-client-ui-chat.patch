@@ -300,10 +300,26 @@ index 9999911..e17d508 100644
  }
  
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..324af93 100644
+index 9927264..16b2ce1 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
-@@ -256,7 +256,7 @@ export function ChatView({
+@@ -20,6 +20,7 @@ import { ChatAside } from './ChatAside.tsx'
+ import { mergeTurnRailItems } from './turn-rail-items.ts'
+ import { useTextInteraction } from './text-interaction.ts'
+ import { useChatScroll } from './use-chat-scroll.ts'
++import { revealFooters } from './footer-reveal.ts'
+ import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+ import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+ import css from './ChatView.module.css'
+@@ -235,6 +236,7 @@ export function ChatView({
+     transcriptView,
+   })
+   const { listRef } = scroll
++  useEffect(() => listRef.current === null ? undefined : revealFooters(listRef.current), [listRef])
+   const focusTranscript = useCallback(() => { listRef.current?.focus({ preventScroll: true }) }, [listRef])
+   const interactionSurfaceRef = useRef<HTMLDivElement>(null)
+   const interactionIds = useInteractionIds(ids => ids)
+@@ -256,7 +258,7 @@ export function ChatView({
        <ChatAside renderSlot={renderSlot} />
        <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
          data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
@@ -312,7 +328,7 @@ index 9927264..324af93 100644
            <div ref={scroll.columnRef} className={css.column} data-chat-flow=""
              data-chat-motion={deferCompletedTurns && scroll.initialized
                && (running || motionTail || pendingInputs.length > 0) ? '' : undefined}>
-@@ -299,6 +299,8 @@ export function ChatView({
+@@ -299,6 +301,8 @@ export function ChatView({
                  cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
                }, { hookContext: flowContext })}
              </MarkdownDelegateProvider>
@@ -322,10 +338,10 @@ index 9927264..324af93 100644
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
-index de70efe..fa943f4 100644
+index de70efe..dc7e3ca 100644
 --- a/src/client/chat/MessageIconActions.module.css
 +++ b/src/client/chat/MessageIconActions.module.css
-@@ -36,26 +36,21 @@
+@@ -36,26 +36,20 @@
    color: var(--dsw-alias-label-tertiary);
  }
  
@@ -334,10 +350,9 @@ index de70efe..fa943f4 100644
 -   devices without hover keep every row visible. */
 +/* dsh-hookah-ui (spec 0018 row 2): every user-authored flow row and turn tail,
 +   the last ones included, reveals its actions row while the message is hovered
-+   (a tail: also the seat right above it), a button in it has keyboard focus, or
-+   its menu or panel is open. Opacity keeps layout stable, the delay spans the
-+   gap between a reply and its tail, and devices without hover keep every row
-+   visible. */
++   (a tail: while the pointer is on any Turn of its exchange, footer-reveal.ts),
++   a button in it has keyboard focus, or its menu or panel is open. Opacity keeps
++   layout stable, and devices without hover keep every row visible. */
  @media (hover: hover) {
 -  [data-actions-reveal='hover'] .actions,
 -  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
@@ -358,7 +373,7 @@ index de70efe..fa943f4 100644
 -    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
 -  ):focus-within .actions {
 +  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):hover .actions,
-+  [data-chat-flow-key]:hover + [data-chat-flow-kind='turn-tail'] .actions,
++  [data-hui-reveal] .actions,
 +  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering']) .actions:has(:focus-visible, [aria-expanded='true']) {
      opacity: 1;
    }
@@ -417,13 +432,13 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..4cc8a72 100644
+index 6ee6d49..545124b 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
-@@ -1,9 +1,10 @@
+@@ -1,14 +1,19 @@
  /** Assistant reasoning disclosure, independent of Tool-call presentation. */
 -import { memo, useMemo } from 'react'
-+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
  import { DisclosureRow, IconThinkOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { ChatViewSlotProps, UseDisclosure, UsePresentation } from '../contract/slots.ts'
@@ -432,7 +447,16 @@ index 6ee6d49..4cc8a72 100644
  import a11yCss from './accessibility.module.css'
  import css from './ReasoningRow.module.css'
  
-@@ -63,33 +64,73 @@ export const ReasoningRow = memo(function ReasoningRow({
+ const THINK_ICON = <IconThinkOutlineRegular size={14} />
+ 
++/** Whether the pointer is on the first line of an opened thought's text, 26px with the room above it, and not on a link. */
++const onFirstLine = (event: MouseEvent<HTMLElement>): boolean =>
++  event.clientY - event.currentTarget.getBoundingClientRect().top < 26 && (event.target as Element).closest('a, button') === null
++
+ function firstLine(text: string): string {
+   const newline = text.indexOf('\n')
+   return newline === -1 ? text : text.slice(0, newline)
+@@ -63,33 +68,78 @@ export const ReasoningRow = memo(function ReasoningRow({
    }, [rawText])
    const summaryText = running ? latestCompletedParagraphFirstLine(text) : firstLine(text)
    const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
@@ -476,6 +500,7 @@ index 6ee6d49..4cc8a72 100644
 +    const newline = text.indexOf('\n')
 +    return newline === -1 ? '' : text.slice(newline + 1).replace(/^(?:[\t ]*\r?\n)+/, '')
 +  }, [keepLine, lineWhole, text])
++  const cut = keepLine && !lineWhole
    const collapsedContent = useMemo(() => (
      <>
        <span className={css.separator} data-shimmer-decoration aria-hidden />
@@ -488,13 +513,18 @@ index 6ee6d49..4cc8a72 100644
      </>
    ), [running, summary])
 -  const content = useMemo(() => expanded ? (
-+  const content = useMemo(() => expanded && bodyText.trim() !== '' ? (
-     <div className={css.thinkBody} data-text-interaction-source={textInteractionSource && !running ? '' : undefined}>
+-    <div className={css.thinkBody} data-text-interaction-source={textInteractionSource && !running ? '' : undefined}>
 -      {renderSlot('conversation.chat.reasoning.body', { rawText, text, running })}
++  const content = useMemo(() => expanded && bodyText.trim() !== '' ? (
++    <div className={css.thinkBody} data-text-interaction-source={textInteractionSource && !running ? '' : undefined}
++      // The text starts on the row's own line there and covers it: its first line closes the row, as every
++      // row's does, unless the click ends a selection.
++      onClick={cut ? (event) => { if (onFirstLine(event) && getSelection()?.isCollapsed !== false) toggle() } : undefined}
++      onMouseMove={cut ? (event) => { event.currentTarget.style.cursor = onFirstLine(event) ? 'pointer' : '' } : undefined}>
 +      {renderSlot('conversation.chat.reasoning.body', { rawText, text: bodyText, running })}
      </div>
 -  ) : undefined, [expanded, renderSlot, running, rawText, text, textInteractionSource])
-+  ) : undefined, [expanded, bodyText, renderSlot, running, rawText, textInteractionSource])
++  ) : undefined, [expanded, bodyText, renderSlot, running, rawText, textInteractionSource, cut, toggle])
  
    if (hidden) return null
  
@@ -508,11 +538,11 @@ index 6ee6d49..4cc8a72 100644
        data-preview={preview || undefined}
 +      data-hui-omit={omitted || undefined}
 +      // In a card the text then starts on the cut line itself (styles.css), instead of repeating it below.
-+      data-hui-cut={(keepLine && !lineWhole) || undefined}
++      data-hui-cut={cut || undefined}
      >
        {running && <span className={a11yCss.visuallyHidden}>{t('row.running')}</span>}
        <DisclosureRow
-@@ -100,8 +141,9 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -100,8 +150,9 @@ export const ReasoningRow = memo(function ReasoningRow({
          title={t('message.think')}
          running={running}
          open={expanded}
@@ -910,6 +940,70 @@ index 0000000..b457303
 +    ...(cacheWriteTokens === undefined ? {} : { cacheWriteTokens }),
 +    ...(reasoningTokens === undefined ? {} : { reasoningTokens }),
 +    ...(routes === undefined ? {} : { routes }),
++  }
++}
+diff --git a/src/client/chat/footer-reveal.ts b/src/client/chat/footer-reveal.ts
+new file mode 100644
+index 0000000..d9074b0
+--- /dev/null
++++ b/src/client/chat/footer-reveal.ts
+@@ -0,0 +1,58 @@
++/**
++ * dsh-hookah-ui (spec 0018 row 2): the footer of an exchange shows while the pointer is on any of its
++ * Turns. It sits in the last Turn's tail, a later sibling, so one listener marks it (data-hui-reveal,
++ * MessageIconActions.module.css); a sibling selector would restyle every later seat on each move.
++ */
++
++const SEAT = '[data-chat-flow-key]'
++const kindOf = (seat: Element | null): string | null => seat?.getAttribute('data-chat-flow-kind') ?? null
++
++/** The list's own seat around `target`: a step's seat sits inside its group's. */
++function seatOf(target: EventTarget | null): Element | null {
++  let seat = target instanceof Element ? target.closest(SEAT) : null
++  for (let outer = seat; outer !== null; outer = outer.parentElement?.closest(SEAT) ?? null) seat = outer
++  return seat
++}
++
++/** The tail with actions that ends the exchange of `seat`; null for the owner's messages, which have their own. */
++export function footerOf(seat: Element): Element | null {
++  if (kindOf(seat) === 'user' || kindOf(seat) === 'steering') return null
++  for (let next: Element | null = seat; next !== null; next = next.nextElementSibling) {
++    // The owner's next message opens another exchange, a steer only when nothing runs.
++    if (kindOf(next) === 'user' || (kindOf(next) === 'steering' && kindOf(next.previousElementSibling) === 'turn-tail')) return null
++    if (kindOf(next) === 'turn-tail' && next.querySelector('[data-actions-reveal]') !== null) return next
++  }
++  return null
++}
++
++/**
++ * Mark the footer of the exchange under the pointer.
++ * @param list - the transcript's scroll element.
++ * @returns the cleanup.
++ */
++export function revealFooters(list: HTMLElement): () => void {
++  let shown: Element | null = null
++  const show = (footer: Element | null): void => {
++    if (footer === shown) return
++    shown?.removeAttribute('data-hui-reveal')
++    footer?.setAttribute('data-hui-reveal', '')
++    shown = footer
++  }
++  const over = (event: PointerEvent): void => {
++    const seat = seatOf(event.target)
++    if (seat !== null) show(footerOf(seat))
++    else if (shown !== null) {
++      // Between two seats the footer stays, so the way from a reply to its buttons has no hole; beside the column it goes.
++      const { left, right } = shown.getBoundingClientRect()
++      if (event.clientX < left || event.clientX > right) show(null)
++    }
++  }
++  const leave = (): void => { show(null) }
++  list.addEventListener('pointerover', over)
++  list.addEventListener('pointerleave', leave)
++  return () => {
++    list.removeEventListener('pointerover', over)
++    list.removeEventListener('pointerleave', leave)
++    leave()
 +  }
 +}
 diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts
