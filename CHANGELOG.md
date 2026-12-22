@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A turn's work reads in three levels: replies stay bright, step-group titles and turn lines are grey, and an opened group is one outlined card with a row per step (its kind, then the detail). Group titles count the work, like "Ran 2 commands, wrote a file, and 2 more".
 
+- With work details on Detailed, a running turn shows its steps in the same cards as a finished one. They are open and follow the newest step, where dsh lists bare rows until the turn ends.
+
 - A turn woken by a notice opens with one line, like "Background task updated · 2s", whose chevron opens the notice text and the turn's work together. Footer times read "3 min ago", with the full date on hover, and footer icons are smaller.
 
 - With "Replies After Collapse" on All replies, a folded turn's line folds only the work before its first reply. Work after a middle reply shows where it happened, as its own group line between the replies.

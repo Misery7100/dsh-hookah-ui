@@ -17,7 +17,7 @@ const load = async (entry) => {
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 }
 const chat = '.forks/dsh-client-ui-chat/src/client'
-const { countedTitle, processTitle } = await load(`${chat}/chat/step-process.ts`)
+const { countedTitle, processTitle, stepRunsGrouped, stepRunsLive } = await load(`${chat}/chat/step-process.ts`)
 const { en, zh } = await load(`${chat}/locale.ts`)
 const { relativeClock, relativeClocks } = await load(`${chat}/chat/relative-clock.ts`)
 
@@ -156,4 +156,12 @@ test('following resumes when content shrinks to the end, never when it grows', a
   assert.equal(reading.followingTail, false, 'shrunk, but more is still below')
   resize(100)
   assert.equal(reading.followingTail, true, 'closed: the view is at the end')
+})
+
+test('Detailed groups a running turn and keeps its groups open; Standard keeps them closed; Verbose has none', () => {
+  assert.deepEqual(['collapsed', 'history', 'none'].map(stepRunsGrouped), [true, true, false])
+  assert.equal(stepRunsLive('history', true, false), true)
+  assert.equal(stepRunsLive('history', false, true), true, 'the latest turn, waiting for the next input')
+  assert.equal(stepRunsLive('history', false, false), false)
+  assert.equal(stepRunsLive('collapsed', true, true), false)
 })

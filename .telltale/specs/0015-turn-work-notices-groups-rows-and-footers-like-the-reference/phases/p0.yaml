@@ -9,3 +9,39 @@ entries:
   at: "2026-12-21T17:33:48Z"
   note: |-
     Correction to the p4#7 decline's reason: p4#7 (the 8px rule's limits, the 'New' divider seat) is folded into row 13's amendment (answering p4#4), not row 11's; p4#6 is the one folded into row 11.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T00:51:49Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): while a turn runs, its steps are bare icon rows, not our cards. With work details on Detailed (stepGrouping 'history') dsh groups steps only once the turn has ended; the approved card (row 3) covers groups only
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/step-process.ts:15-21"
+  action: decided
+  proposal: |-
+    ASSUMED: With work details on Detailed, a running turn's step runs (and, with 'next input' collapse timing, the latest finished turn's) are step groups like any other, shown open: the header with the working animation, then the card with its rows. The reader can close one. When the turn ends they close, as in dsh. Verbose keeps dsh's ungrouped rows.
+  options:
+  - |-
+    style dsh's bare rows like a card: no header, no working animation, and a jump when the turn ends
+  - "closed while running, as in Standard: hides what Detailed is for"
+  lean: open groups
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T00:51:49Z"
+  attempt: 1
+  claim: |-
+    An open running group's header repeats the running step's detail, which its card shows one line below
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx:115-125"
+  action: decided
+  proposal: |-
+    ASSUMED: A running group's header names its detail (the command, path or thought) only while the group is closed.
+  options:
+  - "keep it: the same words twice"
+  lean: only while closed
+- n: 4
+  at: "2026-12-22T00:53:58Z"
+  note: |-
+    Live in Greeting after a rebuild, 2026-12-22 (three test messages): the running group is an open card from its first row, header 'Running commands' with the working animation; a 14-row group stayed 400px high at its newest row, the page at its end, no go-back button; closed mid-run it stayed closed and its header named the detail again; at the end it folded under 'Completed in 14s'. One-line thoughts: no chevron while running, after, and in the opened group. Usage: 24px like the icons, label-primary on hover, tooltip 'Turn usage', none while the panel is open.

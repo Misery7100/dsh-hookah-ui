@@ -1,7 +1,14 @@
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..2cefae1 100644
+index ba9f481..98db122 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
+@@ -1,5 +1,5 @@
+ /** Stable process container; display policy changes visibility, never member parents. */
+-import { memo, useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
++import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+ import {
+   IconAgentsOutlineRegular, IconApiOutlineRegular, IconBrowseOutlineRegular, IconChevronDownOutlineRegular,
+   IconChevronUpOutlineRegular, IconCodeOutlineRegular, IconContextInjectionOutlineRegular, IconEditOutlineRegular,
 @@ -11,13 +11,15 @@ import type { ProcessActivity, RunningProcessActivity } from '../contract/proces
  import type { ChatStoreState } from '../contract/store.ts'
  import type { ChatFlowSlotProps } from '../contract/slots.ts'
@@ -11,7 +18,7 @@ index ba9f481..2cefae1 100644
  import { hiddenOrCollapsing } from './flow-motion.ts'
  import { chatRenderKey } from './render-entry.ts'
 -import { processTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
-+import { countedTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
++import { countedTitle, stepRunsGrouped, stepRunsLive, thinkingTitle } from './step-process.ts'
  import { useDisclosure } from './use-disclosure.ts'
  import { useProcessScroll } from './use-process-scroll.ts'
  import css from './ChatGroupSeat.module.css'
@@ -19,7 +26,17 @@ index ba9f481..2cefae1 100644
  
  type SeatProps = Omit<ComponentProps<typeof ChatNodeSeat>, 'nodeKey' | 'groupPart'>
  type ChatGroupSeatProps = SeatProps & {
-@@ -111,7 +113,7 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
+@@ -103,7 +105,8 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
+   readonly toggle: () => void
+ }) {
+   const data = useChatGroup(groupKey, group => group?.data)
+-  const detailed = usePresentation(policy => data?.closed === false && policy.liveProcessDetail)
++  // dsh-hookah-ui (spec 0015): an open group's rows already show the running step.
++  const detailed = usePresentation(policy => data?.closed === false && policy.liveProcessDetail) && !open
+   const live = useStableLiveProcessTitle({
+     activity: data?.summary.running ?? 'thinking',
+     detail: data?.summary.runningDetail ?? '',
+@@ -111,7 +114,7 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
      thinking: data === undefined || data.closed || data.summary.running !== undefined ? '' : thinkingTitle(data.summary, t),
    }, data !== undefined && !data.closed)
    if (data === undefined) return null
@@ -28,7 +45,36 @@ index ba9f481..2cefae1 100644
      : live.preparing ? t(`message.stepProcess.prepare.${live.activity === 'thinking' ? 'tools' : live.activity}`)
        : live.activity === 'thinking' ? live.thinking : t(`message.stepProcess.${live.activity}`)
    const detail = detailed && !data.closed ? live.detail : ''
-@@ -158,8 +160,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -139,7 +142,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+   const turn = useChatGroup(groupKey, group => group?.data.turn)
+   const closed = useChatGroup(groupKey, group => group?.data.closed)
+   const foldCompleted = props.usePresentation(policy => policy.foldCompletedTurns)
+-  const { expanded: open, setExpanded: setOpen } = useDisclosure()
++  const { expanded, setExpanded } = useDisclosure()
+   const firstKey = members?.[0]?.key ?? ''
+   const bottom = props.useChatNodeBottom(firstKey)
+   const deferCollapse = bottom === true && props.deferCollapse
+@@ -148,9 +151,16 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+     const location = node?.location
+     return location?.kind === 'turn' || location?.kind === 'step' ? location.turn : undefined
+   })
+-  // Detailed keeps the latest completed Turn flat, like a running one, until the next input.
+-  const grouped = props.usePresentation(policy =>
+-    stepRunsGrouped(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
++  const grouped = props.usePresentation(policy => stepRunsGrouped(policy.stepGrouping))
++  // dsh-hookah-ui (spec 0015): Detailed shows a live group open until the reader closes it; dsh lists its rows flat.
++  const live = props.usePresentation(policy =>
++    stepRunsLive(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
++  const [liveClosed, setLiveClosed] = useState(false)
++  const open = live ? !liveClosed : expanded
++  const setOpen = useCallback((next: boolean) => {
++    if (live) setLiveClosed(!next)
++    else setExpanded(next)
++  }, [live, setExpanded])
+   const reason = turnLocation?.end?.data.reason.kind
+   const alwaysOpen = presentation?.turnClosed === false || presentation?.hasInterleavedInput === true
+     || reason === 'aborted' || reason === 'interrupted' || reason === 'error'
+@@ -158,8 +168,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const selectOpen = useCallback((state: Readonly<ChatStoreState>) => spec !== undefined
      && turnProcessOpen(state, spec, deferCollapse), [spec, deferCollapse])
    const storedOpen = props.useStore(selectOpen)
@@ -47,15 +93,17 @@ index ba9f481..2cefae1 100644
    const revealOuter = useCallback(() => {
      if (spec !== undefined && !alwaysOpen) props.actions.setTurnProcessOpen(spec.turn, spec.answerStep ?? 0, true)
    }, [props.actions, spec, alwaysOpen])
-@@ -177,6 +188,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -177,6 +196,9 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const contentRef = useRef<HTMLDivElement>(null)
    const bodyId = useId()
    const { edges, events, initialize } = useProcessScroll(bodyRef, contentRef, open, grouped)
 +  useKindWidth(contentRef, open && grouped)
++  // A live card opens at its newest row and follows it, like one the reader opens while it runs.
++  useLayoutEffect(() => { if (live && open) initialize('bottom') }, [live, open, initialize])
    const toggle = useCallback(() => {
      if (!open) initialize(closed === false ? 'bottom' : 'top')
      setOpen(!open)
-@@ -195,7 +207,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -195,7 +217,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
      <div ref={rootRef} className={css.root} data-chat-group-key={groupKey}
        data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
        data-chat-paging-anchor={grouped && !open || undefined}
@@ -65,7 +113,7 @@ index ba9f481..2cefae1 100644
          <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
            usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..8b611f7 100644
+index 748f73b..b3166a7 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
 @@ -4,6 +4,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -128,7 +176,20 @@ index 748f73b..8b611f7 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -172,6 +188,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +148,7 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+       disclosureReset.set(disclosureReset.getSnapshot() + 1)
+     }
+   }, [processMember, processHidden, wrapperRef, disclosureReset])
+-  const turnOpen = routedNode?.location.kind === 'turn' || routedNode?.location.kind === 'step'
+-    ? routedNode.location.turn.status === 'open'
+-    : false
+-  const stepRunsGroupedHere = usePresentation(policy =>
+-    stepRunsGrouped(policy.stepGrouping, turnOpen, bottom === true && deferCollapse))
++  const stepRunsGroupedHere = usePresentation(policy => stepRunsGrouped(policy.stepGrouping))
+   const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
+     ? null
+     : {
+@@ -172,6 +184,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
@@ -794,10 +855,10 @@ index 0000000..c417227
 +  return now
 +}
 diff --git a/src/client/chat/step-process.ts b/src/client/chat/step-process.ts
-index 7237943..8a5c141 100644
+index 7237943..a21d83c 100644
 --- a/src/client/chat/step-process.ts
 +++ b/src/client/chat/step-process.ts
-@@ -1,7 +1,8 @@
+@@ -1,22 +1,33 @@
  /** Step-run grouping and localized titles for projected step-process activity. */
  import type { ChatViewSlotProps } from '../contract/slots.ts'
 -import type { ProcessActivitySummary } from '../contract/process-groups.ts'
@@ -807,7 +868,37 @@ index 7237943..8a5c141 100644
  
  /**
   * Decide whether a Turn shows its step runs behind group headers or flat.
-@@ -44,6 +45,52 @@ export function processTitle(
+- * Detailed keeps the open Turn, and the latest completed Turn until the next input, flat.
++ * dsh-hookah-ui (spec 0015): dsh keeps Detailed's running Turn flat; here only Verbose is flat.
+  * @param grouping - the work-details mode's step grouping.
+- * @param turnOpen - whether the Turn is still running.
+- * @param deferCollapse - whether the latest completed Turn stays flat until the next input.
+  * @returns whether the step runs render as group headers.
+  */
+-export function stepRunsGrouped(
++export function stepRunsGrouped(grouping: ChatPresentationPolicy['stepGrouping']): boolean {
++  return grouping !== 'none'
++}
++
++/**
++ * dsh-hookah-ui (spec 0015): decide whether a Turn's groups start open.
++ * Detailed opens the running Turn's, and the latest completed Turn's until the next input.
++ * @param grouping - the work-details mode's step grouping.
++ * @param turnOpen - whether the Turn is still running.
++ * @param deferCollapse - whether the latest completed Turn waits for the next input to collapse.
++ * @returns whether the groups are open until the reader closes them.
++ */
++export function stepRunsLive(
+   grouping: ChatPresentationPolicy['stepGrouping'],
+   turnOpen: boolean,
+   deferCollapse: boolean,
+ ): boolean {
+-  return grouping === 'collapsed' || (grouping === 'history' && !turnOpen && !deferCollapse)
++  return grouping === 'history' && (turnOpen || deferCollapse)
+ }
+ 
+ /**
+@@ -44,6 +55,52 @@ export function processTitle(
    return summary.counts.length > 3 ? t('message.stepProcess.more', { title }) : title
  }
  
