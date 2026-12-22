@@ -1,0 +1,147 @@
+# telltale: the graded decision rows of spec 0023. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 23
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Fills are #181818 #1f1f1f #262626 #303030 in dark and #ffffff #f7f7f7 #f0f0f0 #e6e6e6 in light; lines #2a2a2a and #383838, #e8e8e8 and #d9d9d9; text greys #a0a0a0 and #868686, #5f5f5f and #737373. No other grey in the token blocks.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 1A"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - "A: four fills, two lines, text greys further apart (the table in §5)"
+    - "B: today's values"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 1A"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "A: four fills, two lines, text greys further apart (the table in §5)"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 1A"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: Fills, lines and text levels.
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 1A"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The open session and the open page in the sidebar have the same fill: #303030 in dark, #e6e6e6 in light, no accent bar.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 2A"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - "A: one soft fill for both"
+    - "B: that fill with a 3px accent bar"
+    - "C: as today, two different fills"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 2A"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "A: one soft fill for both"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 2A"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: The open session and the open page in the sidebar.
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 2A"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Closed steps in a card always show their chevron, in the third text grey, like the trace lines'; it takes the first text level under the pointer.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 3A"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - "A: always there, in the trace lines' grey"
+    - "B: only on the row under the pointer"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 3A"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "A: always there, in the trace lines' grey"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 3A"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: Chevrons of closed steps in a card.
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 3A"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Tags on the Plugins page are the second text grey on a quiet fill at 11px; tags with the danger or warning tone keep their colour.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 4A"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - "A: grey"
+    - "B: accent, as today"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 4A"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "A: grey"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 4A"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: Status tags on the Plugins page.
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 4A"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The session panel's Context section has no text under 12px, and its small print starts on the section's left edge.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 5A"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - "A: 12px, on the section's left edge"
+    - "B: 10 and 11px, as today"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 5A"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "A: 12px, on the section's left edge"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 5A"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: "Small print of the session panel's Context section."
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 5A"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The dark theme has one red, #ee6560, and the light theme #c0392b, for deleted lines, failures, destructive buttons and dsh-context's over-90% mark. The tints behind them stay dsh's.
+  history:
+  - at: "2026-12-22T14:20:26Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 6B"
+  - at: "2026-12-22T14:20:26Z"
+    field: options
+    was:
+    - |-
+      #e5857f, soft: close to the clay accent, and a 7px failed dot reads salmon
+    - "#ee6560, clear: deleted lines are louder"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 6B"
+  - at: "2026-12-22T14:20:26Z"
+    field: lean
+    was: "#ee6560, clear: deleted lines are louder"
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 6B"
+  - at: "2026-12-22T14:20:26Z"
+    field: text
+    was: |-
+      The one red of the dark theme, for deleted lines, failures and destructive buttons.
+    why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 6B"
