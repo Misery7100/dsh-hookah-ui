@@ -41,3 +41,19 @@ entries:
   at: "2026-12-22T00:03:28Z"
   note: |-
     Owner's three points (2026-12-22), live in Greeting after a rebuild: 12 exchange footers and every owner message footer at opacity 0 at rest, the last ones included; hovering the last reply shows its footer; the footer stays while its usage panel is open. Usage clicked at the end: no go-back button. Last turn line opened then closed at the end: go-back button shows while open (32px below), gone once closed (it stayed before ChatReading.onResize took follow up again). Usage panel with its 2 turns padded to 19 in the page: both sections share heading and rule, list 200px of 450px, scrolls. Opened cut Think (spec 0017 row 16): the text's first letter sits exactly where the cut line's did, chevron in place, text selectable, label and chevron clickable.
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T00:51:49Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshots): the Usage button's hover differs from the other footer buttons (28px high, stays grey) and it has no tooltip
+  evidence: |-
+    .forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.module.css:20-60
+  action: departed
+  proposal: |-
+    ASSUMED: The Usage button is 24px high with a 14px icon and turns label-primary on hover and while its panel is open, like the footer's other buttons; its tooltip below it reads 'Exchange usage' or 'Turn usage' and is off while the panel is open.
+  options:
+  - "tooltip only: the hover box still differs"
+  lean: same as the others

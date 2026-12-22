@@ -553,9 +553,18 @@ index 3a46576..38f2dbc 100644
          <div className={css.content}><NoticeBody content={node.data.content} source={node.data.source} t={t} /></div>
        </div>}
 diff --git a/src/client/chat/TurnUsagePanel.tsx b/src/client/chat/TurnUsagePanel.tsx
-index 56146e6..24c01d8 100644
+index 56146e6..b1240b5 100644
 --- a/src/client/chat/TurnUsagePanel.tsx
 +++ b/src/client/chat/TurnUsagePanel.tsx
+@@ -1,7 +1,7 @@
+ /** Completed-Turn token usage action and its accounting details dialog. */
+ 
+ import { createPortal } from 'react-dom'
+-import { IconDatabaseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { IconDatabaseOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { TurnTokenUsage } from '../contract/chat-nodes.ts'
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+ import { formatCacheHitPercent, formatExactTokens, formatTokens } from './token-format.ts'
 @@ -11,6 +11,8 @@ import dialogCss from './stat-dialog.module.css'
  
  export interface TurnUsagePanelProps {
@@ -565,7 +574,7 @@ index 56146e6..24c01d8 100644
    /** The owning view's locale seat, passed down as a plain prop. */
    t: ChatViewSlotProps['t']
  }
-@@ -28,7 +30,7 @@ function formatExactCount(value: number, t: ChatViewSlotProps['t']): string {
+@@ -28,39 +30,42 @@ function formatExactCount(value: number, t: ChatViewSlotProps['t']): string {
   * @param props - Turn usage buckets and locale seat.
   * @returns The trigger and, while open, its portaled dialog anchored above the trigger.
   */
@@ -574,23 +583,54 @@ index 56146e6..24c01d8 100644
    const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
  
    const cacheHit = usage.cacheReadTokens === undefined
-@@ -54,13 +56,13 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
+     ? null
+     : formatCacheHitPercent(usage.cacheReadTokens, usage.totalTokens - usage.outputTokens, 1)
+   const total = formatCompactCount(usage.totalTokens, t)
++  const title = turns === undefined ? t('message.turnUsage.title') : t('message.exchangeUsage.title')
+   const routes = usage.routes?.map(route => `${route.provider}/${route.model}`).join(', ') ?? ''
+ 
+   return (
+     <span ref={rootRef} style={{ anchorName }} className={css.root}>
+-      <button
+-        type="button"
+-        className={css.trigger}
+-        aria-haspopup="dialog"
+-        aria-expanded={open}
+-        onClick={() => { setOpen(!open) }}
+-      >
+-        <IconDatabaseOutlineRegular />
+-        <span className={css.label}>{t('message.turnUsage.consumed', { total })}</span>
+-      </button>
++      <Tooltip label={title} side="bottom" disabled={open}>
++        <button
++          type="button"
++          className={css.trigger}
++          aria-haspopup="dialog"
++          aria-expanded={open}
++          onClick={() => { setOpen(!open) }}
++        >
++          <IconDatabaseOutlineRegular />
++          <span className={css.label}>{t('message.turnUsage.consumed', { total })}</span>
++        </button>
++      </Tooltip>
+       {open && createPortal(
+         <div
            ref={panelRef}
            className={dialogCss.panel}
            role="dialog"
 -          aria-label={t('message.turnUsage.title')}
-+          aria-label={turns === undefined ? t('message.turnUsage.title') : t('message.exchangeUsage.title')}
++          aria-label={title}
            style={{ positionAnchor: anchorName }}
          >
            <div className={dialogCss.title}>
              <span className={dialogCss.titleLabel}>
                <IconDatabaseOutlineRegular />
 -              {t('message.turnUsage.title')}
-+              {turns === undefined ? t('message.turnUsage.title') : t('message.exchangeUsage.title')}
++              {title}
              </span>
              <span className={dialogCss.titleValue}>{formatExactCount(usage.totalTokens, t)}</span>
            </div>
-@@ -102,6 +104,26 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
+@@ -102,6 +107,26 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
                )}
              </dd>
            </dl>

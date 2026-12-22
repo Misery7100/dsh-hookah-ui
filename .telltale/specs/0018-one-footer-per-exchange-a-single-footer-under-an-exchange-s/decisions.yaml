@@ -48,7 +48,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats. Then a 'Turns' section with the panel's own heading (the number of turns at its right, a rule under it, 16px above it) and one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total; the list is at most 200px high, about 8 turns, and scrolls beyond with faded edges. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
+    Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats. Then a 'Turns' section with the panel's own heading (the number of turns at its right, a rule under it, 16px above it) and one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total; the list is at most 200px high, about 8 turns, and scrolls beyond with faded edges. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today. The Usage button matches the footer's icon buttons: 24px high, 14px icon, label-primary on hover and while its panel is open; its tooltip reads 'Exchange usage' or 'Turn usage' and is off while the panel is open.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.tsx"
   history:
@@ -58,6 +58,13 @@ decisions:
       Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats; then a 'Turns' list, one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
     why: "Owner 2026-12-22: inconsistent separator, and 19 turns fill the window"
     from: p0#2
+  - at: "2026-12-22T00:53:58Z"
+    field: text
+    was: |-
+      Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats. Then a 'Turns' section with the panel's own heading (the number of turns at its right, a rule under it, 16px above it) and one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total; the list is at most 200px high, about 8 turns, and scrolls beyond with faded edges. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today.
+    why: |-
+      Owner 2026-12-22: the Usage button's hover differed from its neighbours and it had no tooltip
+    from: p0#4
 - id: 6
   grade: ASSUMED
   text: |-

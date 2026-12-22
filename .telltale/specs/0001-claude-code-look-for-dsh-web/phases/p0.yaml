@@ -888,3 +888,13 @@ entries:
     styles.css: owner bubble width and padding, scoped under html[data-hookah-ui]; no new keyframes
   evidence: "`npm test` ℹ pass 48, ℹ fail 0"
   action: decided
+- n: 77
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T00:53:59Z"
+  attempt: 1
+  claim: |-
+    styles.css: the Usage button's size and hover, scoped under html[data-hookah-ui]; no new keyframes
+  evidence: "`npm test` ℹ pass 49, ℹ fail 0"
+  action: decided

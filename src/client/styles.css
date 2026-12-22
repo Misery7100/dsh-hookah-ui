@@ -1095,6 +1095,18 @@ html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] butto
 html[data-hookah-ui] [data-clock="end"] > span:last-child {
   margin-left: 6px;
 }
+/* Spec 0018 row 5: the Usage button matches the icon buttons beside it. */
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"] {
+  height: calc(24px + var(--dsh-content-font-delta, 0px));
+  padding: 0 6px;
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"] svg {
+  width: calc(14px + var(--dsh-content-font-delta, 0px));
+  height: calc(14px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"]:is(:hover, [aria-expanded="true"]) {
+  color: var(--dsw-alias-label-primary);
+}
 html[data-hookah-ui] [data-clock="end"] > span:last-child time {
   font-size: 12px;
   color: var(--dsw-alias-label-tertiary);
