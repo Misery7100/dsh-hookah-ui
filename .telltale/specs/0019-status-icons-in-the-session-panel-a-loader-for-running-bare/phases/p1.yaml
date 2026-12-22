@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0019: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 19
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-22T00:34:02Z"
+  note: |-
+    Owner 2026-12-22, on canvas page '0019 · P1 Status icons' (boards S19P1Design, S19P1Choices): 'A A A'. 1 A: dot in a turning ring. 2 A: green bare tick. 3 A: failed, stopped and idle bare too. Reverses the owner's 2026-12-20 'glyphs in a circle' (spec 0001 row 53).

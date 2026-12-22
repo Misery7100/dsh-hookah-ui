@@ -1,0 +1,47 @@
+# telltale: the graded decision rows of spec 0019. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 19
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Running, on screens 768px and wider (owner's pick 1 A): a 16px icon in --dsw-alias-brand-primary, a filled dot of radius 2.75 in a ring of radius 6.25 (stroke 1.5, 28% opacity) with a quarter arc of the same ring at full opacity and round ends; the whole icon turns once a second, linearly, and stands still under prefers-reduced-motion. Loaders turn in step: each one's animation-delay at mount is minus the page clock's position in the 1s period.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.tsx"
+  - |-
+    .forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.module.css
+  history:
+  - at: "2026-12-22T00:43:26Z"
+    field: text
+    was: |-
+      Running, on screens 768px and wider (owner's pick 1 A): a 16px icon in --dsw-alias-brand-primary, a filled dot of radius 2.75 in a ring of radius 6.25 (stroke 1.5, 28% opacity) with a quarter arc of the same ring at full opacity and round ends; the whole icon turns once a second, linearly, and stands still under prefers-reduced-motion.
+    why: "Review: silent on several running items"
+    from: p2#3
+- id: 2
+  grade: ASSUMED
+  text: |-
+    At rest, on screens 768px and wider (owner's picks 2 A and 3 A): no ring, one 1.5 stroke with round ends and joins in the 16px box: done M2.75 8.6 6.25 12 13.25 4.5 in --dsw-alias-state-success-primary, failed M4 4 12 12M12 4 4 12 in --hui-red, canceled the same cross in --dsw-alias-label-tertiary, inactive M4 8H12 in --dsw-alias-label-tertiary.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.tsx"
+  - |-
+    .forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.module.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Unchanged: attention stays dsh's filled circle in --hui-amber, waiting dsh's ringed clock in --dsw-alias-label-tertiary; below 768px every status keeps dsh's own icon.
+  paths:
+  - |-
+    .forks/dsh-client-ui-session-panel/src/client/ActivityStatusIcon.module.css
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The session panel's activity rows and those rows' own hover cards change. The left sidebar and its hover card keep their solid dots (spec 0005 row 7), the chat keeps its working animation (spec 0013), the change-requests card its own marks.
+  history:
+  - at: "2026-12-22T00:43:26Z"
+    field: text
+    was: |-
+      Only the session panel's activity rows change. The left sidebar and its hover card keep their solid dots (spec 0005 row 7), the chat keeps its working animation (spec 0013), the change-requests card its own marks.
+    why: "Review: an activity row's hover card shows the row's own icon"
+    from: p2#4

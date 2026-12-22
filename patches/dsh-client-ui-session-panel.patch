@@ -36,10 +36,10 @@ index 0d74952..f64394c 100644
 +  }
 +}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..c517771 100644
+index c5d661c..01e409b 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
-@@ -21,3 +21,53 @@
+@@ -21,3 +21,59 @@
  .icon[data-activity-icon='inactive'] {
    color: var(--dsw-alias-label-tertiary);
  }
@@ -48,30 +48,37 @@ index c5d661c..c517771 100644
 +  display: contents;
 +}
 +
-+/* dsh-hookah-ui (spec 0001 row 53): states differ at a glance. Owner
-+   2026-12-20: running is a pulsing accent dot; done and failed keep dsh's
-+   ringed check and cross in success green and error red, at 16px; needs
-+   action takes the plugin's amber. */
++/* dsh-hookah-ui (spec 0019, owner 2026-12-22): from 768px up a ring means
++   something is still going on and a bare mark means it is at rest. Running is a
++   dot in a ring whose arc turns; done, failed, canceled and inactive lose their
++   ring. Below 768px dsh's own drawings show. */
++.bare,
++.loader {
++  display: none;
++}
++
 +@media (min-width: 768px) {
-+  .icon {
++  .icon,
++  .loader {
 +    width: 16px;
 +    height: 16px;
 +  }
 +
-+  .running {
-+    display: block;
-+    width: 8px;
-+    height: 8px;
-+    margin: 4px;
-+    flex: none;
-+    border-radius: 50%;
-+    corner-shape: round;
-+    background: var(--dsw-alias-brand-primary);
-+    animation: hui-running-pulse 1s ease-in-out infinite alternate;
++  .ringed,
++  .running > :not(.loader) {
++    display: none;
 +  }
 +
-+  .running > * {
-+    display: none;
++  .bare {
++    display: inline;
++  }
++
++  /* All but the arc is round, so the whole icon turns: a compositor-only animation. */
++  .loader {
++    display: block;
++    flex: none;
++    color: var(--dsw-alias-brand-primary);
++    animation: hui-running-turn 1s linear infinite;
 +  }
 +
 +  .icon[data-activity-icon='attention'] {
@@ -84,29 +91,108 @@ index c5d661c..c517771 100644
 +}
 +
 +@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
-+  .running {
++  .loader {
 +    animation: none;
 +  }
 +}
 +
-+@keyframes hui-running-pulse {
-+  from { opacity: 0.35; }
-+  to { opacity: 1; }
++@keyframes hui-running-turn {
++  to { transform: rotate(360deg); }
 +}
 diff --git a/src/client/ActivityStatusIcon.tsx b/src/client/ActivityStatusIcon.tsx
-index ecd6d43..57343ad 100644
+index ecd6d43..3763d60 100644
 --- a/src/client/ActivityStatusIcon.tsx
 +++ b/src/client/ActivityStatusIcon.tsx
-@@ -45,7 +45,8 @@ export interface ActivityStatusIconProps {
+@@ -3,8 +3,10 @@
+  * compositor-driven ongoing loader so every running indicator stays in phase
+  * with minimal CPU; the other six states draw 14px circle-framed glyphs with
+  * the exact same outer ring diameter (12.25px) and stroke weight (1.17px).
++ * dsh-hookah-ui (spec 0019): that is the drawing below 768px; wider screens
++ * draw the module's own loader and ringless marks.
+  */
+-import type { ReactNode } from 'react'
++import { useState, type ReactNode } from 'react'
+ import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { SessionPanelActivityItemStatus } from './activities.ts'
+ import css from './ActivityStatusIcon.module.css'
+@@ -31,6 +33,18 @@ function assertNever(value: never): never {
+   )
+ }
+ 
++/** dsh-hookah-ui (spec 0019 row 1): a dot in a turning ring. The delay starts every loader at the same angle. */
++function RunningLoader(): ReactNode {
++  const [animationDelay] = useState(() => `${-Math.round(performance.now() % 1000)}ms`)
++  return (
++    <svg className={css.loader} style={{ animationDelay }} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
++      <circle cx="8" cy="8" r="2.75" fill="currentColor" stroke="none" />
++      <circle cx="8" cy="8" r="6.25" strokeOpacity={0.28} />
++      <path d="M8 1.75A6.25 6.25 0 0 1 14.25 8" strokeLinecap="round" />
++    </svg>
++  )
++}
++
+ /** Props of {@link ActivityStatusIcon}. */
+ export interface ActivityStatusIconProps {
+   /** Activity item lifecycle status to render. */
+@@ -45,7 +59,15 @@ export interface ActivityStatusIconProps {
   * @returns the aria-hidden status indicator.
   */
  export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProps): ReactNode {
 -  if (status === 'running') return <StateDot state="ongoing" size={size} />
-+  // dsh-hookah-ui: the wrapper lets wide screens draw an accent dot in place of the loader.
-+  if (status === 'running') return <span className={css.running} data-activity-icon="running"><StateDot state="ongoing" size={size} /></span>
++  // dsh-hookah-ui (spec 0019): wide screens draw a dot in a turning ring in place of dsh's loader.
++  if (status === 'running') {
++    return (
++      <span className={css.running} data-activity-icon="running">
++        <StateDot state="ongoing" size={size} />
++        <RunningLoader />
++      </span>
++    )
++  }
    if (status === 'attention') {
      return (
        <svg
+@@ -63,21 +85,27 @@ export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProp
+   }
+ 
+   let inner: ReactNode
++  // dsh-hookah-ui (spec 0019): the ringless mark wide screens draw for an item at rest.
++  let bare: string | undefined
+   switch (status) {
+     case 'waiting':
+       inner = <path d="M8 4.75V8.15L10.35 9.55" stroke="currentColor" strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round" />
+       break
+     case 'done':
+       inner = <path d="M5.25 8.15L7.1 10L10.95 6.15" stroke="currentColor" strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round" />
++      bare = 'M2.75 8.6 6.25 12 13.25 4.5'
+       break
+     case 'failed':
+       inner = <path d="M5.75 5.75L10.25 10.25M10.25 5.75L5.75 10.25" stroke="currentColor" strokeWidth={STROKE_WIDTH} strokeLinecap="round" />
++      bare = 'M4 4 12 12M12 4 4 12'
+       break
+     case 'canceled':
+       inner = <path d="M5.4 5.4L10.6 10.6" stroke="currentColor" strokeWidth={STROKE_WIDTH} strokeLinecap="round" />
++      bare = 'M4 4 12 12M12 4 4 12'
+       break
+     case 'inactive':
+       inner = <path d="M5.35 8H10.65" stroke="currentColor" strokeWidth={STROKE_WIDTH} strokeLinecap="round" />
++      bare = 'M4 8H12'
+       break
+     /* v8 ignore next -- closed status union */
+     default: return assertNever(status)
+@@ -93,8 +121,11 @@ export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProp
+       data-activity-icon={status}
+       aria-hidden="true"
+     >
+-      <circle cx="8" cy="8" r={RING_RADIUS} stroke="currentColor" strokeWidth={STROKE_WIDTH} />
+-      {inner}
++      <g className={bare === undefined ? undefined : css.ringed}>
++        <circle cx="8" cy="8" r={RING_RADIUS} stroke="currentColor" strokeWidth={STROKE_WIDTH} />
++        {inner}
++      </g>
++      {bare !== undefined && <path className={css.bare} d={bare} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />}
+     </svg>
+   )
+ }
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
 index 0e99b68..cf6e5ad 100644
 --- a/src/client/ProjectRow.module.css

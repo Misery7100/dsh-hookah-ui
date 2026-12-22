@@ -752,7 +752,7 @@ decisions:
 - id: 53
   grade: ASSUMED
   text: |-
-    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; status icons 16px: running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done = dsh's check in a ring in --dsw-alias-state-success-primary; failed = cross in a ring in --cui-red (#ef5350 dark, #d1242f light); attention = --cui-amber; waiting, canceled and inactive keep dsh's ringed glyphs in label-tertiary; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; status icons 16px, drawn as spec 0019 rows 1-3 say (a turning loader for running, ringless marks for items at rest); the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   from: p5#4
@@ -770,6 +770,12 @@ decisions:
     why: |-
       Owner 2026-12-20: colour per state, glyphs in a circle; dsh's dark error colour is a pale pink, so failed takes --cui-red
     from: p0#11
+  - at: "2026-12-22T00:43:26Z"
+    field: text
+    was: |-
+      Wide-screen session panel sections: padding 14px 0 10px with a 1px --dsw-alias-border-l1 rule between sections; title 14px/500 --dsw-alias-label-primary; count as 14px/400 --dsw-alias-label-secondary text, no pill; activity rows 32px tall, 10px gap, 8px radius, 14px text, times in label-secondary; project row icons and parent path in label-secondary; drag handle in the column's 16px start padding; fold chevron at the head's end; status icons 16px: running = 8px --dsw-alias-brand-primary dot pulsing (none under reduced motion), drawn by a wrapper ActivityStatusIcon puts around dsh's loader; done = dsh's check in a ring in --dsw-alias-state-success-primary; failed = cross in a ring in --cui-red (#ef5350 dark, #d1242f light); attention = --cui-amber; waiting, canceled and inactive keep dsh's ringed glyphs in label-tertiary; the drop line takes the accent through P3's business-blue mapping, with no rule of its own.
+    why: |-
+      Owner 2026-12-22: spec 0019 replaces the pulsing dot and the ringed glyphs asked for on 2026-12-20
 - id: 54
   grade: ASSUMED
   text: |-
