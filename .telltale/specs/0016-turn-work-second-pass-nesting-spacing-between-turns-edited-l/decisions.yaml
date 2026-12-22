@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    Opening grows downward (owner 2026-12-21): a primary-button pointerdown on, or Enter/Space at, an [aria-expanded] control inside the Chat list (not in [data-composer-seat]), menus included, first stops a follow animation in flight, then releases bottom follow (ChatReading.pauseFollowing) before the click, so the opened part grows down, the text above keeps its place, and closing it restores the same view; while a turn runs, following stops until the reader returns to the bottom.
+    Opening grows downward (owner 2026-12-21): a primary-button pointerdown on, or Enter/Space at, an [aria-expanded] control without aria-haspopup inside the Chat list (not in [data-composer-seat]) first stops a follow animation in flight, then releases bottom follow (ChatReading.pauseFollowing) before the click, so the opened part grows down, the text above keeps its place, and closing it restores the same view. Menus and dialogs (aria-haspopup) grow nothing and leave follow alone. Follow resumes when the reader returns to the bottom, or when content shrinks until the view is within 1px of the end (ChatReading.onResize), as when the opened row closes; growth never resumes it.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
   - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-scroll.ts"
@@ -19,6 +19,13 @@ decisions:
     why: |-
       menus count (p2#3); primary button, control inside the list, animation stopped first (review)
     from: p2#3
+  - at: "2026-12-22T00:03:28Z"
+    field: text
+    was: |-
+      Opening grows downward (owner 2026-12-21): a primary-button pointerdown on, or Enter/Space at, an [aria-expanded] control inside the Chat list (not in [data-composer-seat]), menus included, first stops a follow animation in flight, then releases bottom follow (ChatReading.pauseFollowing) before the click, so the opened part grows down, the text above keeps its place, and closing it restores the same view; while a turn runs, following stops until the reader returns to the bottom.
+    why: |-
+      Owner 2026-12-22: the go-back button showed at the end of the transcript after clicking Usage
+    from: p0#1
 - id: 2
   grade: ASSUMED
   text: |-

@@ -1,0 +1,22 @@
+# telltale: the log of spec 0016 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 16
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-21T23:57:52Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22: clicking Usage at the end of the transcript shows the go-back button. The Usage button carries aria-expanded, so row 1's release of bottom follow fires for a dialog that grows nothing
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts:1103-1115"
+  action: departed
+  proposal: |-
+    ASSUMED: Row 1 applies to [aria-expanded] controls without aria-haspopup: menus and dialogs float over the transcript, grow nothing, and leave bottom follow alone.
+  options:
+  - "resume following when the dialog closes: more state for the same result"
+  lean: skip aria-haspopup controls

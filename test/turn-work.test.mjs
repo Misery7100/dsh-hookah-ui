@@ -10,7 +10,7 @@ const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding:
 // relative-clock.ts's hook needs React only when rendered; the formatters are tested here.
 const react = { name: 'react', setup(b) {
   b.onResolve({ filter: /^react$/ }, () => ({ path: 'react', namespace: 'stub' }))
-  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const useEffect = () => {}; export const useState = v => [v, () => {}]', loader: 'js' }))
+  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const useEffect = () => {}; export const useLayoutEffect = () => {}; export const useState = v => [v, () => {}]', loader: 'js' }))
 } }
 const load = async (entry) => {
   const out = await build({ entryPoints: [entry], bundle: true, format: 'esm', write: false, platform: 'node', nodePaths: [join(dshRoot, 'node_modules')], plugins: [react] })
@@ -132,4 +132,28 @@ test('exchange usage sums every bucket; optional ones only when every turn has t
   assert.deepEqual(sum, { uncachedInputTokens: 30, outputTokens: 12, totalTokens: 300, cacheWriteTokens: 14,
     routes: [route, { provider: 'deepseek', model: 'v4-flash' }] })
   assert.equal(sumUsage([{ uncachedInputTokens: 1, outputTokens: 1, totalTokens: 2 }, { uncachedInputTokens: 1, outputTokens: 1, totalTokens: 2, routes: [route] }]).routes, undefined)
+})
+
+// Spec 0016 row 1: a row opened at the end holds its place; closing it takes bottom follow up again.
+test('following resumes when content shrinks to the end, never when it grows', async () => {
+  const { ChatReading } = await load(`${chat}/chat/use-chat-reading.ts`)
+  const metrics = { top: 100, floor: 100, height: 500 }
+  const landing = () => ({ metrics, position: null, turn: 1 })
+  const viewport = { latestTurn: 1, readScroll: () => ({ metrics: { ...metrics }, movedByReader: false }),
+    scrollToBottom: () => { metrics.top = metrics.floor; return landing() }, readVisibleTurn: () => 1 }
+  const follow = { nearBottom: m => m.floor - m.top <= 24, setFollowing() {} }
+  const reading = new ChatReading(viewport, { read: () => null, save() {} },
+    { initialized: true, followingTail: true, activeTurn: 1 }, () => {}, follow)
+  const resize = (floor) => { metrics.floor = floor; metrics.top = Math.min(metrics.top, floor); reading.onResize() }
+  resize(100)
+  reading.pauseFollowing()
+  resize(100.5)
+  assert.equal(reading.followingTail, false, 'the first pixels of an opening row')
+  resize(300)
+  assert.equal(reading.followingTail, false)
+  assert.equal(metrics.top, 100, 'an opened row grows down')
+  resize(200)
+  assert.equal(reading.followingTail, false, 'shrunk, but more is still below')
+  resize(100)
+  assert.equal(reading.followingTail, true, 'closed: the view is at the end')
 })

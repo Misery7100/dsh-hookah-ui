@@ -777,6 +777,34 @@ index 7237943..8a5c141 100644
  /**
   * Title an open group while no tool runs: the request analysis before any non-Context work, then the completed work and the next step.
   * @param summary - ranked work and phase evidence for this range.
+diff --git a/src/client/chat/use-chat-reading.ts b/src/client/chat/use-chat-reading.ts
+index 9b4512c..e1a2a49 100644
+--- a/src/client/chat/use-chat-reading.ts
++++ b/src/client/chat/use-chat-reading.ts
+@@ -28,6 +28,8 @@ export class ChatReading {
+   private sampleTimer: number | null = null
+   private probeFrame: number | null = null
+   private sampled: ((sample: ReadingSample) => void) | null = null
++  /** dsh-hookah-ui (spec 0016 row 1): the scroll floor at the latest size observation. */
++  private floor = 0
+ 
+   constructor(
+     private readonly viewport: ChatViewport,
+@@ -191,8 +193,13 @@ export class ChatReading {
+ 
+   /** Reconcile a layout change without overriding unsampled reader input. */
+   onResize(): void {
++    // dsh-hookah-ui (spec 0016 row 1): a row the reader opened released bottom follow; content that
++    // shrinks (the row closing) until the view is at the end takes it up again. Growth never does.
++    const metrics = this.viewport.readScroll()?.metrics
++    const closedToEnd = metrics !== undefined && metrics.floor < this.floor && metrics.floor - metrics.top < 1
++    this.floor = metrics?.floor ?? 0
+     if (this.pending) return
+-    if (this.state.followingTail) this.followTail()
++    if (this.state.followingTail || closedToEnd) this.followTail()
+     else this.refreshActiveTurn()
+   }
+ 
 diff --git a/src/client/chat/use-chat-scroll.ts b/src/client/chat/use-chat-scroll.ts
 index 113f0a3..374ea63 100644
 --- a/src/client/chat/use-chat-scroll.ts
@@ -791,7 +819,7 @@ index 113f0a3..374ea63 100644
          if (!content.current.opened) return
          navigation.requestHistoryCheck()
 diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
-index 1a9f404..2e2a75e 100644
+index 1a9f404..e4a2678 100644
 --- a/src/client/chat/use-chat-viewport.ts
 +++ b/src/client/chat/use-chat-viewport.ts
 @@ -26,6 +26,8 @@ interface ViewportEvents {
@@ -803,7 +831,7 @@ index 1a9f404..2e2a75e 100644
    /** Recheck a prepared history page after an input or transition settles. */
    history?: () => void
  }
-@@ -1100,8 +1102,17 @@ export class ChatViewport {
+@@ -1100,8 +1102,18 @@ export class ChatViewport {
  
    private readonly onIntent = (event: Event): void => {
      if (event.type === 'keydown' || event.type === 'pointerdown') {
@@ -813,8 +841,9 @@ index 1a9f404..2e2a75e 100644
 +      if (target.closest?.('[data-composer-seat]') != null) return
 +      const key = (event as KeyboardEvent).key
 +      // dsh-hookah-ui (spec 0016 row 1): a chevron in the transcript grows its own
-+      // row downward, so following the tail stops before the click lands.
-+      const control = target.closest?.('[aria-expanded]')
++      // row downward, so following the tail stops before the click lands. Menus
++      // and dialogs (aria-haspopup) float over the transcript and grow nothing.
++      const control = target.closest?.('[aria-expanded]:not([aria-haspopup])')
 +      if ((event.type === 'pointerdown' ? (event as PointerEvent).button === 0 : key === 'Enter' || key === ' ')
 +        && control != null && this.elements?.list.contains(control) === true) {
 +        this.events?.disclose?.()
