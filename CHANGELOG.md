@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.2.0] - 2026-12-22
+
+### Added
+
 - Opening a session that finished work while you were away draws a blue wavy "New" line above the first part you haven't read, however many turns ran. It uses the read position dsh already keeps, so it works in every browser.
 
 - More room between the end of the conversation and the composer on wide screens: 48px instead of 16px.
@@ -65,14 +91,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Your messages take up to four fifths of the chat's width, with a little more room above and below the text.
 
-### Deprecated
-
-- ...
-
-### Removed
-
-- ...
-
 ### Fixed
 
 - A second press on + closes the menu the first press opened.
@@ -84,10 +102,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Trajectory view sits on the page background, like the header and the chat, instead of a raised grey that read as a layer above the conversation.
 
 - A question card no longer slips under the composer when the next question is shorter, and after the last answer the conversation follows the agent's reply. Scrolling away yourself still leaves the card where you put it.
-
-### Security
-
-- ...
 
 ## [0.1.0] - 2026-12-20
 
@@ -105,5 +119,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...HEAD
+[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Misery7100/dsh-hookah-ui/releases/tag/v0.1.0

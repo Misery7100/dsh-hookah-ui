@@ -908,3 +908,13 @@ entries:
     styles.css: growing rows, Compact's thoughts, hover on rows that open, no rules in the statistics panels; all scoped under html[data-hookah-ui], the new keyframes are hookah-ui-row-in
   evidence: "`npm test` ℹ pass 52, ℹ fail 0"
   action: decided
+- n: 79
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T02:55:45Z"
+  attempt: 1
+  claim: |-
+    package.json: version 0.2.0 only; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
+  evidence: "`npm test` ℹ pass 52, ℹ fail 0"
+  action: decided
