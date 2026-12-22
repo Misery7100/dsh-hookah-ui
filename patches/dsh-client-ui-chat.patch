@@ -337,6 +337,67 @@ index 9927264..16b2ce1 100644
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
+diff --git a/src/client/chat/MessageClamp.tsx b/src/client/chat/MessageClamp.tsx
+new file mode 100644
+index 0000000..4d8b791
+--- /dev/null
++++ b/src/client/chat/MessageClamp.tsx
+@@ -0,0 +1,55 @@
++/** dsh-hookah-ui (spec 0025 row 1): a long message of the owner shows its first lines until it is opened. */
++import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
++import { flushSync } from 'react-dom'
++import type { ChatViewSlotProps } from '../contract/slots.ts'
++import { measureOnResize, measureSoon } from './measure-batch.ts'
++import { cutAt } from './message-length.ts'
++import css from './MessageItem.module.css'
++
++/**
++ * The bubble's content, cut with a fade while closed, and its button when it is long.
++ * @param props.children - the message's text and extra blocks.
++ * @param props.t - the chat's locale seat.
++ */
++export function MessageClamp({ children, t }: { children: ReactNode } & Pick<ChatViewSlotProps, 't'>) {
++  const [limit, setLimit] = useState<number>()
++  const [open, setOpen] = useState(false)
++  const box = useRef<HTMLDivElement>(null)
++  const content = useRef<HTMLDivElement>(null)
++  useLayoutEffect(() => {
++    const element = content.current
++    if (element === null) return
++    const read = () => {
++      const height = element.offsetHeight
++      if (height === 0) return undefined
++      // Markdown has its own line height, a plain text the bubble's.
++      const next = cutAt(height, parseFloat(getComputedStyle(element.querySelector('p, li') ?? element).lineHeight))
++      return () => { setLimit(next) }
++    }
++    const stops = [measureSoon(read), measureOnResize(element, read)]
++    return () => { for (const stop of stops) stop() }
++  }, [])
++  const cut = limit !== undefined && !open
++  // Tab reaches a link or a file behind the fade: show it.
++  const reveal = useCallback((event: FocusEvent<HTMLDivElement>) => {
++    if (event.target.getBoundingClientRect().bottom > event.currentTarget.getBoundingClientRect().bottom) setOpen(true)
++  }, [])
++  const toggle = useCallback(() => {
++    flushSync(() => { setOpen(!open) })
++    // Closed from its end, the message would leave the reader in what follows it. Opened, it grows down.
++    if (open) box.current?.scrollIntoView({ block: 'nearest' })
++  }, [open])
++  return (
++    <>
++      <div ref={box} className={cut ? `${css.messageBox} ${css.messageCut}` : css.messageBox}
++        style={cut ? { maxHeight: limit } : undefined} onFocus={cut ? reveal : undefined}>
++        <div ref={content}>{children}</div>
++      </div>
++      {limit !== undefined && (
++        <button type="button" className={css.messageToggle} aria-expanded={open} onClick={toggle}>
++          {t(open ? 'message.showLess' : 'message.showMore')}
++        </button>
++      )}
++    </>
++  )
++}
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
 index de70efe..dc7e3ca 100644
 --- a/src/client/chat/MessageIconActions.module.css
@@ -431,6 +492,51 @@ index d6e58e2..962910b 100644
          : usageAction}
      </div>
    )
+diff --git a/src/client/chat/MessageItem.module.css b/src/client/chat/MessageItem.module.css
+index 8e749b4..3efb68c 100644
+--- a/src/client/chat/MessageItem.module.css
++++ b/src/client/chat/MessageItem.module.css
+@@ -348,3 +348,40 @@
+   font-size: 12px;
+   line-height: 15px;
+ }
++
++/* dsh-hookah-ui (spec 0025 row 1): a long message's first 10 lines, fading into
++   the bubble. clip, not hidden: find-in-page and focus must not scroll it. */
++/* Closing scrolls its start into view: the bubble's padding and some room above it. */
++.messageBox {
++  scroll-margin-top: 28px;
++}
++
++.messageCut {
++  overflow: clip;
++  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
++}
++
++.messageToggle {
++  display: block;
++  margin-top: 8px;
++  padding: 0;
++  border: 0;
++  background: none;
++  color: var(--dsw-alias-label-secondary);
++  font: inherit;
++  font-size: 13px;
++  line-height: 20px;
++  cursor: pointer;
++}
++
++@media (hover: hover) {
++  .messageToggle:hover {
++    color: var(--dsw-alias-label-primary);
++  }
++}
++
++.messageToggle:focus-visible {
++  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
++  outline-offset: 2px;
++  border-radius: 4px;
++}
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
 index 6ee6d49..545124b 100644
 --- a/src/client/chat/ReasoningRow.tsx
@@ -817,6 +923,44 @@ index 56146e6..b1240b5 100644
          </div>,
          document.body,
        )}
+diff --git a/src/client/chat/UserContent.tsx b/src/client/chat/UserContent.tsx
+index ee5638e..86744bd 100644
+--- a/src/client/chat/UserContent.tsx
++++ b/src/client/chat/UserContent.tsx
+@@ -2,6 +2,8 @@
+ import { Fragment, useCallback } from 'react'
+ import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import { fileExtension, FileTypeIcon, fileSizeText, JsonBlock, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { MessageClamp } from './MessageClamp.tsx'
++import { isBrief } from './message-length.ts'
+ import css from './MessageItem.module.css'
+ 
+ const EMPTY_LABELS: readonly string[] = []
+@@ -18,6 +20,12 @@ FactoryComponentPropsOf<'conversation.chat.user.content'>) {
+   const compactImages = attachments.length > 1
+   const truncated = useCallback((total: number): string => t('json.truncated', { total }), [t])
+   const showBubble = text !== '' || extraBlocks.length > 0
++  const bubble = showBubble && <>
++    {renderFactorySlot('conversation.user.text', { text, facts, interactive, ellipsis })}
++    {extraBlocks.map((block, index) => (
++      <JsonBlock key={index} label={t('message.extraBlock')} payload={block} truncatedLabel={truncated} />
++    ))}
++  </>
+   return (
+     <div className={css.userStack}>
+       {attachments.length > 0 && (
+@@ -45,10 +53,7 @@ FactoryComponentPropsOf<'conversation.chat.user.content'>) {
+         </div>
+       )}
+       {showBubble && <UserMessageBubble data-message-bubble="" data-text-interaction-source="">
+-        {renderFactorySlot('conversation.user.text', { text, facts, interactive, ellipsis })}
+-        {extraBlocks.map((block, index) => (
+-          <JsonBlock key={index} label={t('message.extraBlock')} payload={block} truncatedLabel={truncated} />
+-        ))}
++        {ellipsis || (extraBlocks.length === 0 && isBrief(text)) ? bubble : <MessageClamp t={t}>{bubble}</MessageClamp>}
+       </UserMessageBubble>}
+       {referenceLabels.length > 0 && (
+         <div className={css.referenceSummary}>
 diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
 new file mode 100644
 index 0000000..b457303
@@ -1128,6 +1272,25 @@ index 0000000..43bde4a
 +    sizes?.unobserve(element)
 +  }
 +}
+diff --git a/src/client/chat/message-length.ts b/src/client/chat/message-length.ts
+new file mode 100644
+index 0000000..66de6f2
+--- /dev/null
++++ b/src/client/chat/message-length.ts
+@@ -0,0 +1,13 @@
++/** dsh-hookah-ui (spec 0025 row 1): a message is cut only past 12 lines, so the button never hides just a line or two. */
++const LONG_LINES = 12
++const SHOWN_LINES = 10
++
++/** Where text `height` px tall, in lines of `line` px, is cut, in px; undefined when it shows whole. */
++export const cutAt = (height: number, line: number): number | undefined =>
++  height > LONG_LINES * line + 1 ? SHOWN_LINES * line : undefined
++
++/**
++ * Whether a message is too short to pass {@link cutAt}'s limit at any width, so it need not be measured
++ * (spec 0022 row 1: opening a session lays out every message it measures).
++ */
++export const isBrief = (text: string): boolean => text.length < 400 && text.split('\n').length < 8
 diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
 new file mode 100644
 index 0000000..c417227
@@ -1627,10 +1790,10 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..432a7e0 100644
+index 4a67799..d285434 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
-@@ -215,6 +215,10 @@ export const zh = {
+@@ -215,6 +215,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -1638,10 +1801,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': '本次交流用量',
 +  'message.exchangeUsage.turns': '轮次',
 +  'message.exchangeUsage.turn': '第 {n} 轮',
++  'message.showMore': '展开',
++  'message.showLess': '收起',
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -376,8 +380,9 @@ export const en = {
+@@ -376,8 +382,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -1653,7 +1818,7 @@ index 4a67799..432a7e0 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -444,6 +449,10 @@ export const en = {
+@@ -444,6 +451,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -1661,10 +1826,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Exchange usage',
 +  'message.exchangeUsage.turns': 'Turns',
 +  'message.exchangeUsage.turn': 'Turn {n}',
++  'message.showMore': 'Show more',
++  'message.showLess': 'Show less',
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -670,6 +679,10 @@ export const ja = {
+@@ -670,6 +683,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -1672,10 +1839,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'やり取りの使用量',
 +  'message.exchangeUsage.turns': 'ターン',
 +  'message.exchangeUsage.turn': 'ターン {n}',
++  'message.showMore': 'もっと見る',
++  'message.showLess': '折りたたむ',
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -896,6 +909,10 @@ export const es = {
+@@ -896,6 +915,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -1683,10 +1852,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Uso del intercambio',
 +  'message.exchangeUsage.turns': 'Turnos',
 +  'message.exchangeUsage.turn': 'Turno {n}',
++  'message.showMore': 'Mostrar más',
++  'message.showLess': 'Mostrar menos',
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1122,6 +1139,10 @@ export const fr = {
+@@ -1122,6 +1147,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -1694,10 +1865,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Utilisation de l’échange',
 +  'message.exchangeUsage.turns': 'Tours',
 +  'message.exchangeUsage.turn': 'Tour {n}',
++  'message.showMore': 'Afficher plus',
++  'message.showLess': 'Afficher moins',
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1348,6 +1369,10 @@ export const de = {
+@@ -1348,6 +1379,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -1705,10 +1878,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Nutzung des Austauschs',
 +  'message.exchangeUsage.turns': 'Runden',
 +  'message.exchangeUsage.turn': 'Runde {n}',
++  'message.showMore': 'Mehr anzeigen',
++  'message.showLess': 'Weniger anzeigen',
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1574,6 +1599,10 @@ export const ru = {
+@@ -1574,6 +1611,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -1716,10 +1891,12 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Расход за обмен',
 +  'message.exchangeUsage.turns': 'Ходы',
 +  'message.exchangeUsage.turn': 'Ход {n}',
++  'message.showMore': 'Развернуть',
++  'message.showLess': 'Свернуть',
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1800,6 +1829,10 @@ export const pt = {
+@@ -1800,6 +1843,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',
@@ -1727,6 +1904,8 @@ index 4a67799..432a7e0 100644
 +  'message.exchangeUsage.title': 'Uso da troca',
 +  'message.exchangeUsage.turns': 'Turnos',
 +  'message.exchangeUsage.turn': 'Turno {n}',
++  'message.showMore': 'Mostrar mais',
++  'message.showLess': 'Mostrar menos',
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',

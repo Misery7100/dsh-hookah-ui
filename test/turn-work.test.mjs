@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
@@ -192,4 +193,18 @@ test('the pointer on any Turn of an exchange finds the footer that ends it', asy
   seats.forEach((seat, i) => { seat.nextElementSibling = seats[i + 1] ?? null; seat.previousElementSibling = seats[i - 1] ?? null })
   const found = seats.map(seat => seats.indexOf(footerOf(seat)))
   assert.deepEqual(found, [-1, 7, 7, 7, 7, -1, 7, 7, -1, -1, -1])
+})
+
+test('a message is cut past 12 lines, to its first 10', async () => {
+  const { cutAt, isBrief } = await load(`${chat}/chat/message-length.ts`)
+  assert.deepEqual([11, 12, 13].map(lines => cutAt(lines * 24, 24)), [undefined, undefined, 240])
+  assert.deepEqual(['Fix the test', 'a\nb\nc\nd\ne\nf\ng\nh', 'x'.repeat(400)].map(isBrief), [true, false, false])
+})
+
+test('a queued text keeps one line of room whatever draws it', () => {
+  // Spec 0025 row 2: another plugin's text node may be a block of many lines.
+  const css = readFileSync('.forks/dsh-client-ui-conversation/src/client/queue/QueueDock.module.css', 'utf8')
+  const rule = css.slice(css.indexOf('\n.preview {'), css.indexOf('}', css.indexOf('\n.preview {')))
+  assert.match(rule, /\n {2}height: 20px;/)
+  assert.match(rule, /\n {2}overflow: clip;/)
 })

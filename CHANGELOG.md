@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Session titles and status lines that don't fit fade out just before the row's icon instead of ending in an ellipsis, and an answered question stands further from its answer.
 
+- A message of yours longer than 12 lines shows its first 10 with "Show more", and "Show less" once it is open.
+
+- Queued messages take one line each, with their buttons on that line, and open on a click. Up to three show, then the number of the others. A plugin that draws message text as Markdown no longer makes a queued message fill the space above the input field.
+
+- The working animation is larger beside its text, most of all while the agent thinks, where it no longer fades out between two curls.
+
 ### Deprecated
 
 - ...

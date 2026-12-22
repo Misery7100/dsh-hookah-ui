@@ -1,0 +1,117 @@
+# telltale: the graded decision rows of spec 0025. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 25
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A message of the owner longer than 12 lines shows its first 10, fading into the bubble over the last 56px, with a 'Show more' button in the bubble; opened, 'Show less' stands at its end. Shorter messages have no button. Copy takes the whole text.
+  history:
+  - at: "2026-12-22T16:19:27Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: options
+    was:
+    - |-
+      A: about the first 10 lines, fading into the bubble, with 'Show more' in the bubble; opened, 'Show less' at its end
+    - "B: the same with the button under the bubble"
+    - "C: whole, as today"
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: lean
+    was: |-
+      A: about the first 10 lines, fading into the bubble, with 'Show more' in the bubble; opened, 'Show less' at its end
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: text
+    was: Messages of the owner longer than 12 lines.
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Each queued message takes one line (36px) with its icon and buttons on that line, whatever draws its text; text that does not fit fades out over 24px. A click on it opens the whole text as Markdown under the same line, at most 200px high with its own scroll and edge fades; another click closes it. Up to three rows show, then a row with the count of the others, which shows them all.
+  history:
+  - at: "2026-12-22T16:19:27Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: options
+    was:
+    - |-
+      A: one line each, buttons on that line; a click opens the text to at most 200px with its own scroll; up to three rows, then a count
+    - |-
+      B: outlined bubbles on the owner's side, two lines each, buttons on hover
+    - "C: one line with the count, which opens A's list"
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: lean
+    was: |-
+      A: one line each, buttons on that line; a click opens the text to at most 200px with its own scroll; up to three rows, then a count
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: text
+    was: Queued messages.
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The working animation beside a line of text is drawn in a box of 32px for Think, 30px for Look, 25px for Do and 21px for Delegate, in a 22px slot 10px before the text. Think draws two curls half a cycle apart, each at full strength from 20% to 75% of its cycle, so one always shows.
+  history:
+  - at: "2026-12-22T16:19:27Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: options
+    was:
+    - |-
+      A: boxes of 32, 30, 25 and 21px for Think, Look, Do and Delegate, and a second curl in Think
+    - "B: 26, 25, 22 and 20px, with the second curl"
+    - "C: 20px for all, as today"
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: lean
+    was: |-
+      A: boxes of 32, 30, 25 and 21px for Think, Look, Do and Delegate, and a second curl in Think
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-22T16:19:27Z"
+    field: text
+    was: Size of the working animation beside 14px text.
+    why: |-
+      Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The cut of long messages and the one-line queue apply at every width (a departure from spec 0001 row 36). Below 768px an opened queue text is plain text without edge fades, as message bubbles are there.
+  from: p2#2
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A message's length is its height in lines of its own text (24px for Markdown), so gaps, code blocks and extra blocks count. Moving the keyboard focus to something under the fade opens the message. 'Show less' scrolls the message's start into view when it is above; 'Show more' never scrolls.
+  from: p2#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Only a queued text that does not fit its line opens; the click is on the text, and one that ends a selection does nothing. The row with the count is 32px, turns into 'Show less', waits while a message is edited or sent, and says 'Sending…' when a hidden one is being sent. The whole list is at most 400px or half the window high. A text another plugin draws as several short blocks shows its first line with no fade.
+  from: p2#4
+- id: 7
+  grade: ASSUMED
+  text: |-
+    On the round button over the transcript the animation keeps its 20px box: the button is 34px and has no text beside it.
+  from: p2#5

@@ -656,9 +656,10 @@ html[data-hookah-ui] button[data-process-activity][aria-expanded="true"] [data-s
 }
 /* Spec 0013 rows 7-10: a running group shows the working animation in place of
    its icon, in the group of what the turn is doing (html[data-hui-work], set by
-   work.js, which also defines the masks and the swap keyframes). The animation
-   is a 20px mask over the 16px slot; ::after holds the group before it, which
-   shrinks out while the new one grows in. Both share one grid cell. */
+   work.js, which also defines the masks, their sizes and the swap keyframes).
+   The animation overhangs its 22 by 16px slot (spec 0025 row 3); ::after holds
+   the group before it, which shrinks out while the new one grows in. Both
+   share one grid cell. */
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] > svg {
   display: none;
 }
@@ -671,22 +672,31 @@ html[data-hookah-ui] [data-chat-running] > span:last-child > :is(span, svg, div)
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon],
 html[data-hookah-ui] [data-chat-running] > span:last-child {
   display: inline-grid;
+  align-content: center;
+  width: 22px;
+}
+/* 10px to the words; the chevron keeps the header's 8px. */
+html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] {
+  height: 16px;
+  margin-right: 2px;
 }
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
 html[data-hookah-ui] [data-chat-running] > span:last-child::before,
 html[data-hookah-ui] [data-chat-running] > span:last-child::after {
+  --hui-box: var(--hui-work-size);
   content: "";
   grid-area: 1 / 1;
-  width: 20px;
-  height: 20px;
-  margin: -2px;
+  width: var(--hui-box);
+  height: var(--hui-box);
+  margin: calc((16px - var(--hui-box)) / 2) calc((22px - var(--hui-box)) / 2);
   background: var(--dsw-alias-brand-primary);
-  mask: var(--hui-work-mask) center / 20px 20px no-repeat;
+  mask: var(--hui-work-mask) center / contain no-repeat;
   animation: var(--hui-work-in) 0.2s ease-out;
 }
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
 html[data-hookah-ui] [data-chat-running] > span:last-child::after {
+  --hui-box: var(--hui-was-size, 20px);
   opacity: 0;
   mask-image: var(--hui-was-mask, none);
   animation: var(--hui-work-out, none) 0.2s ease-in;
@@ -760,7 +770,7 @@ html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [d
 html[data-hookah-ui] [data-conversation-scroll][data-hui-card="plan"] button[data-process-activity][data-hui-live] [data-step-process-icon]::before {
   width: 8px;
   height: 8px;
-  margin: 4px;
+  margin: 4px 7px;
   border-radius: 50%;
   corner-shape: round;
   background: var(--hui-amber);
@@ -1404,6 +1414,7 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
   html[data-hookah-ui] [data-chat-flow-key] [data-changed-files] > ul,
   html[data-hookah-ui] [data-chat-flow-key] [data-turn-trigger] [class*="_content"],
   html[data-hookah-ui] [data-chat-flow-key] [data-terminal-output],
+  html[data-hookah-ui] [data-queue-dock] [data-hui-queue-text="open"],
   html[data-hookah-ui] [data-chat-flow-key] [data-variant="others"][data-state] pre,
   html[data-hookah-ui] [data-chat-flow-key] [data-context-injection-body] {
     mask:

@@ -1,0 +1,11 @@
+# telltale: the log of spec 0025 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 25
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-22T16:37:02Z"
+  note: |-
+    Opening the test session took 258ms with the clamp against 230ms before it, because every message was measured. Messages under 400 characters and 8 lines are no longer measured (isBrief): 232ms.

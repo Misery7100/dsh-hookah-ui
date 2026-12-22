@@ -87,3 +87,11 @@ test('the wordmark letters keep BrandWordmark metrics', () => {
   })
   assert.ok(Math.abs(129.348 + BADGE_SHIFT - boxes[5].x1 - 7.83) < 0.1)
 })
+
+test('each group draws in its own box, and one of the two curls always shows', () => {
+  // Spec 0025 row 3: boxes that make the four look equally tall beside text.
+  const size = g => workCss.match(new RegExp(`data-hui-work="${g}"\\] \\{[^}]*--hui-work-size: (\\d+)px`))[1]
+  assert.deepEqual(['think', 'look', 'do', 'delegate'].map(size), ['32', '30', '25', '21'])
+  for (const g of ['think', 'look', 'do', 'delegate']) assert.match(workCss, new RegExp(`data-hui-work-was="${g}"\\] \\{[^}]*--hui-was-size: ${size(g)}px`))
+  assert.deepEqual(svg('think').match(/animation-delay:-?[\d.]+s/g), ['animation-delay:0s', 'animation-delay:-0.7s'])
+})

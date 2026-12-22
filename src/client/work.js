@@ -112,23 +112,26 @@ export function watchWork(root = document.documentElement) {
 }
 
 // The four animations (canvas page '0013 · P1 Hookah identity', board S13P1Working), drawn on a 16-unit
-// grid inside a 20-unit box so a puff can leave the 16px slot. Used as masks, so the ink is black.
+// grid inside a 20-unit box so a puff can leave its slot. Used as masks, so the ink is black.
 const SPIRAL = 'M' + Array.from({ length: 51 }, (_, k) => {
   const a = k * 0.25, r = 0.6 + 0.43 * a
   return `${(8 + r * Math.cos(a)).toFixed(2)} ${(8 + r * Math.sin(a)).toFixed(2)}`
 }).join(' L')
+// size: the box, in px, that makes a group look about 15px tall beside text (spec 0025 row 3).
 const ART = {
-  // B3 Swirl: a curl of smoke spinning out from the centre.
+  // B3 Swirl: a curl of smoke spinning out from the centre, and the next one half a cycle behind it.
   think: {
-    body: `<g class="s"><path d="${SPIRAL}" pathLength="100" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></g>`,
+    size: 32,
+    body: `<g class="s">${[0, -0.7].map(d => `<path style="animation-delay:${d}s" d="${SPIRAL}" pathLength="100" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g>`,
     style: '.s{transform-box:view-box;transform-origin:8px 8px;animation:spin 1.4s linear infinite}'
       + '.s path{stroke-dasharray:28 72;animation:curl 1.4s ease-in-out infinite}'
       + '@keyframes spin{to{transform:rotate(360deg)}}'
-      + '@keyframes curl{0%{stroke-dashoffset:28;opacity:.2}50%{opacity:1}100%{stroke-dashoffset:-72;opacity:.2}}',
+      + '@keyframes curl{0%{stroke-dashoffset:28;opacity:0}20%{opacity:1}75%{opacity:1}100%{stroke-dashoffset:-72;opacity:0}}',
     still: '.s,.s path{animation-delay:-.7s!important}',
   },
   // B2 Smoke rings: rings rise from the bottom and widen to the box's edges.
   look: {
+    size: 30,
     body: [0, -0.5, -1].map(d => `<ellipse style="animation-delay:${d}s" cx="8" cy="13" rx="2.3" ry="1" fill="none" stroke="#000" stroke-width="1.3"/>`).join(''),
     style: 'ellipse{animation:ring 1.5s ease-out infinite}'
       + '@keyframes ring{0%{cy:13.5px;rx:1.2px;ry:.5px;opacity:0}15%{opacity:1}100%{cy:2.6px;rx:6.6px;ry:2.5px;opacity:0}}',
@@ -136,6 +139,7 @@ const ART = {
   },
   // B1 Bubbles: four bubbles rise, swaying, and pop at the top.
   do: {
+    size: 25,
     body: [[5, 0], [10.5, -0.4], [7.6, -0.8], [12, -1.2]].map(([x, d]) => `<circle style="animation-delay:${d}s" cx="${x}" cy="14" r="1.6" fill="none" stroke="#000" stroke-width=".95"/>`).join(''),
     style: 'circle{animation:bub 1.6s cubic-bezier(.4,0,.7,1) infinite}'
       + '@keyframes bub{0%{transform:translate(0,0) scale(.45);opacity:0}12%{opacity:1}35%{transform:translate(1px,-4px) scale(.8)}65%{transform:translate(-1px,-8.5px) scale(1)}86%{transform:translate(0,-11.2px) scale(1.1);opacity:1}100%{transform:translate(0,-12px) scale(1.7);opacity:0}}',
@@ -143,6 +147,7 @@ const ART = {
   },
   // B5 Hop: the hookah mark hops, squashing and stretching, and puffs a ring at each hop.
   delegate: {
+    size: 21,
     body: `<g class="h"><g transform="matrix(.6667 0 0 .6667 -1.0667 0)"><path d="${MARK}"/><path d="${HOSE}" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round"/></g></g>`
       + '<ellipse class="p" cx="8.4" cy=".6" rx="1.6" ry=".7" fill="none" stroke="#000" stroke-width="1"/>',
     style: '.h{transform-origin:50% 100%;animation:hop .9s cubic-bezier(.3,0,.4,1) infinite}'
@@ -177,14 +182,17 @@ ${each(g => `    --hui-mask-${g}: ${url(svg(g, true))};`)}
 }
 html[data-hookah-ui] {
   --hui-work-mask: var(--hui-mask-think);
+  --hui-work-size: ${ART.think.size}px;
   --hui-work-in: hookah-ui-in-think;
 }
 ${each(g => `html[data-hookah-ui][data-hui-work="${g}"] {
   --hui-work-mask: var(--hui-mask-${g});
+  --hui-work-size: ${ART[g].size}px;
   --hui-work-in: hookah-ui-in-${g};
 }
 html[data-hookah-ui][data-hui-work-was="${g}"] {
   --hui-was-mask: var(--hui-mask-${g});
+  --hui-was-size: ${ART[g].size}px;
   --hui-work-out: hookah-ui-out-${g};
 }
 @keyframes hookah-ui-in-${g} { from { opacity: 0; scale: 0.55 } }

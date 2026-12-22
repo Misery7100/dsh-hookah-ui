@@ -562,7 +562,7 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px).
+    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width.
   paths:
   - "patches/**"
   from: p7#8
@@ -573,6 +573,11 @@ decisions:
       A copy that changes markup renders dsh's stock markup below 768 px, switching on useMediaQuery('(min-width: 768px)'); its CSS changes sit inside @media (min-width: 768px).
     why: "UserText and the editor have no injected useMediaQuery; review p10#14."
     from: p10#12
+  - at: "2026-12-22T16:31:11Z"
+    field: text
+    was: |-
+      A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px).
+    why: Superseded by spec 0025 (owner 2026-12-22)
 - id: 37
   grade: ASSUMED
   text: |-

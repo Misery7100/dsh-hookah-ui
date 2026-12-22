@@ -993,10 +993,19 @@ index a99edf3..5440718 100644
    }
  
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..44297a0 100644
+index 7781523..cf68814 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -515,17 +515,18 @@ export const en = {
+@@ -400,6 +400,8 @@ export const zh = {
+   'web.contentTruncated': '内容已截断',
+   'details.running': '运行中…',
+   'queue.count': '{n} 条排队消息',
++  'queue.more': '还有 {n} 条',
++  'queue.less': '收起',
+   'queue.sending': '发送中…',
+   'queue.image': '排队消息图片',
+   'queue.file': '排队文件 {name}',
+@@ -515,17 +517,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1025,7 +1034,7 @@ index 7781523..44297a0 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +580,41 @@ export const en = {
+@@ -579,41 +582,41 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
@@ -1102,7 +1111,7 @@ index 7781523..44297a0 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +704,8 @@ export const en = {
+@@ -703,8 +706,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1113,7 +1122,7 @@ index 7781523..44297a0 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +729,7 @@ export const en = {
+@@ -728,7 +731,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1122,7 +1131,7 @@ index 7781523..44297a0 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -762,17 +763,17 @@ export const en = {
+@@ -762,17 +765,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1150,11 +1159,255 @@ index 7781523..44297a0 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
+@@ -825,6 +828,8 @@ export const en = {
+   'web.contentTruncated': 'Content truncated',
+   'details.running': 'Running…',
+   'queue.count': '{n} queued messages',
++  'queue.more': '{n} more',
++  'queue.less': 'Show less',
+   'queue.sending': 'Sending…',
+   'queue.image': 'Queued message image',
+   'queue.file': 'Queued file {name}',
+@@ -1249,6 +1254,8 @@ export const ja = {
+   'web.contentTruncated': '内容を切り詰めました',
+   'details.running': '実行中…',
+   'queue.count': '{n}件のキュー済みメッセージ',
++  'queue.more': '他 {n} 件',
++  'queue.less': '折りたたむ',
+   'queue.sending': '送信中…',
+   'queue.image': 'キュー済みメッセージの画像',
+   'queue.file': 'キュー済みファイル {name}',
+@@ -1666,6 +1673,8 @@ export const es = {
+   'web.contentTruncated': 'Contenido truncado',
+   'details.running': 'Corriendo…',
+   'queue.count': 'Mensajes en cola {n}',
++  'queue.more': '{n} más',
++  'queue.less': 'Mostrar menos',
+   'queue.sending': 'Enviando…',
+   'queue.image': 'Imagen de mensaje en cola',
+   'queue.file': 'Archivo en cola {name}',
+@@ -2090,6 +2099,8 @@ export const fr = {
+   'web.contentTruncated': 'Contenu tronqué',
+   'details.running': 'Courir…',
+   'queue.count': "Messages en file d'attente {n}",
++  'queue.more': '{n} de plus',
++  'queue.less': 'Afficher moins',
+   'queue.sending': 'Envoi…',
+   'queue.image': "Image du message en file d'attente",
+   'queue.file': "Fichier en file d'attente {name}",
+@@ -2514,6 +2525,8 @@ export const de = {
+   'web.contentTruncated': 'Inhalt abgeschnitten',
+   'details.running': 'Laufen…',
+   'queue.count': '{n} Nachrichten in der Warteschlange',
++  'queue.more': '{n} weitere',
++  'queue.less': 'Weniger anzeigen',
+   'queue.sending': 'Senden…',
+   'queue.image': 'Nachrichtenbild in der Warteschlange',
+   'queue.file': 'Datei in der Warteschlange {name}',
+@@ -2938,6 +2951,8 @@ export const ru = {
+   'web.contentTruncated': 'Содержание усечено',
+   'details.running': 'Бег…',
+   'queue.count': 'Сообщения в очереди {n}',
++  'queue.more': 'Ещё {n}',
++  'queue.less': 'Свернуть',
+   'queue.sending': 'Отправка…',
+   'queue.image': 'Изображение сообщения в очереди',
+   'queue.file': 'Файл в очереди {name}',
+@@ -3362,6 +3377,8 @@ export const pt = {
+   'web.contentTruncated': 'Conteúdo truncado',
+   'details.running': 'Correndo…',
+   'queue.count': '{n} mensagens na fila',
++  'queue.more': 'Mais {n}',
++  'queue.less': 'Mostrar menos',
+   'queue.sending': 'Enviando…',
+   'queue.image': 'Imagem de mensagem na fila',
+   'queue.file': 'Arquivo na fila {name}',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..2036848 100644
+index 1783694..0b97b65 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
-@@ -246,3 +246,21 @@
+@@ -58,33 +58,6 @@
+   pointer-events: none;
+ }
+ 
+-.header {
+-  box-sizing: border-box;
+-  display: flex;
+-  align-items: center;
+-  gap: 10px;
+-  width: 100%;
+-  height: 36px;
+-  /* Right inset 12px puts the chevron on the same vertical line as the Todo
+-     header's chevron (12px body padding there). */
+-  padding: 4px 12px;
+-  border: none;
+-  border-radius: var(--dsw-radius-md);
+-  background: transparent;
+-  color: var(--dsw-alias-label-primary);
+-  text-align: left;
+-  cursor: pointer;
+-}
+-
+-.header:focus-visible {
+-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+-  outline-offset: -2px;
+-}
+-
+-.header:disabled {
+-  cursor: default;
+-}
+-
+ .lead {
+   display: grid;
+   flex: none;
+@@ -92,26 +65,8 @@
+   color: var(--dsw-alias-label-tertiary);
+ }
+ 
+-.count {
+-  flex: 1 1 auto;
+-  min-width: 0;
+-  font-family: Inter, var(--dsw-font-family);
+-  font-size: 13px;
+-  font-weight: 500;
+-  line-height: 24px;
+-}
+-
+-.chevron {
+-  display: grid;
+-  flex: none;
+-  place-items: center;
+-  width: 14px;
+-  height: 14px;
+-  color: var(--dsw-alias-label-tertiary);
+-}
+-
+ .list {
+-  max-height: 180px;
++  max-height: min(400px, 50vh);
+   overflow-y: auto;
+   margin: 0;
+   padding: 0;
+@@ -121,13 +76,23 @@
+ .row {
+   box-sizing: border-box;
+   display: flex;
+-  align-items: center;
++  /* The icon and the buttons stay on the first line of an opened text. */
++  align-items: flex-start;
+   gap: 10px;
+   width: 100%;
+-  /* Grows with the inline editor's content; the other rows stay 36px. */
++  /* Grows with the inline editor's content or an opened text; the other rows stay 36px. */
+   min-height: 36px;
+-  padding: 4px 5px 4px 12px;
+-  border-radius: var(--dsw-radius-md);
++  padding: 4px 5px 4px 14px;
++}
++
++.row > :is(.lead, .status) {
++  height: 28px;
++  line-height: 28px;
++}
++
++.row > .attachments {
++  height: 28px;
++  align-items: center;
+ }
+ 
+ .row + .row {
+@@ -195,11 +160,87 @@
+ }
+ 
+ .preview {
+-  flex: 1 1 auto;
++  flex: 1 1 0;
+   min-width: 0;
++  height: 20px;
++  margin: 4px 0;
++  overflow: clip;
+   font: var(--dsw-font-xs-13);
+-  font-family: Inter, var(--dsw-font-family);
+-  color: var(--dsw-alias-label-primary-dimmed);
++  font-family: var(--dsw-font-family);
++  line-height: 20px;
++  color: var(--dsw-alias-label-primary);
++}
++
++.previewLine {
++  width: max-content;
++  white-space: nowrap;
++}
++
++.preview[data-hui-queue-text='cut'] {
++  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
++  cursor: pointer;
++}
++
++.preview[data-hui-queue-text='open'] {
++  height: auto;
++  max-height: 200px;
++  overflow: hidden auto;
++  overscroll-behavior: contain;
++  scrollbar-width: thin;
++  color: var(--dsw-alias-label-secondary);
++  cursor: pointer;
++}
++
++.preview[data-hui-queue-text='open'] > .previewLine {
++  /* Markdown's own size, colour and 16px between blocks, down to the row's. */
++  --dsw-font-markdown-base: 13px / 20px var(--dsw-font-family);
++  --dsw-alias-label-primary: var(--dsw-alias-label-secondary);
++  width: auto;
++  white-space: pre-wrap;
++  overflow-wrap: anywhere;
++}
++
++.preview[data-hui-queue-text='open'] > .previewLine :is(p, ul, ol, pre) {
++  margin-block: 0 8px;
++}
++
++.preview:focus-visible {
++  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
++  /* Inside: the edge fades would mask a ring around it. */
++  outline-offset: -2px;
++  border-radius: 4px;
++}
++
++.more {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  width: 100%;
++  height: 32px;
++  /* Its text starts where the messages' do. */
++  padding: 0 14px 0 38px;
++  border: 0;
++  box-shadow: inset 0 1px 0 var(--dsw-alias-border-l1);
++  background: none;
++  color: var(--dsw-alias-label-secondary);
++  font: var(--dsw-font-xs-13);
++  text-align: left;
++  cursor: pointer;
++}
++
++.more:disabled {
++  cursor: default;
++}
++
++.more:focus-visible {
++  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
++  outline-offset: -2px;
++}
++
++@media (hover: hover) {
++  .more:hover:not(:disabled) {
++    color: var(--dsw-alias-label-primary);
++  }
+ }
+ 
+ .actions {
+@@ -246,3 +287,21 @@
    cursor: default;
    opacity: 0.45;
  }
@@ -1175,6 +1428,242 @@ index 1783694..2036848 100644
 +  .panel::after {
 +    border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
 +  }
++}
+diff --git a/src/client/queue/QueueDock.tsx b/src/client/queue/QueueDock.tsx
+index 6b65b25..1477f22 100644
+--- a/src/client/queue/QueueDock.tsx
++++ b/src/client/queue/QueueDock.tsx
+@@ -5,7 +5,7 @@ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-att
+ import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import {
+-  IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular,
++  IconCheckOutlineRegular, IconCloseOutlineRegular,
+   FileTypeIcon, fileSizeText, IconEditOutlineRegular, InlineEditor, IconQueueOutlineRegular, IconSendOutlineRegular,
+   IconTrashOutlineRegular, Tooltip,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+@@ -14,6 +14,7 @@ import type { QueueAction } from '@deepseek-ai/dsh-api-session-controller/types'
+ import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+ import type { UserTextFacts } from '../index.ts'
+ import { NS } from '../locales.ts'
++import { QueueText } from './QueueText.tsx'
+ import css from './QueueDock.module.css'
+ 
+ const EMPTY_QUEUE = [] as const
+@@ -21,6 +22,9 @@ const QUEUE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {
+   collapseWhitespace: true,
+   trimWhitespace: true,
+ }
++const WHOLE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {}
++/** dsh-hookah-ui (spec 0025 row 2): rows shown before the row that counts the others. */
++const SHOWN_ROWS = 3
+ 
+ function textOf(content: InboxState['next-turn'][number]['content']): string | null {
+   if (!content.every(block => block.type === 'text')) return null
+@@ -104,8 +108,8 @@ export type QueueDockProps = PropsRuntime<'conversation.input.dock'> & QueueDock
+   & PropsRenderFactories
+ 
+ /**
+- * Queue strip: one item renders directly; multiple items default to a
+- * collapsible count header; an empty queue renders nothing. Local queued submissions
++ * Queue strip: every item is a row of one line, three at most until the reader asks for the others
++ * (dsh-hookah-ui, spec 0025 row 2); an empty queue renders nothing. Local queued submissions
+  * show sending status and disabled actions until their Host queue rows arrive.
+  */
+ export function QueueDock({
+@@ -133,7 +137,7 @@ export function QueueDock({
+   const queueMutable = useSession(s => s.subagent === null || s.subagent.address.mode === 'continuable')
+   const [editing, setEditing] = useState<{ id: MessageId; text: string; original: string } | null>(null)
+   const [busy, setBusy] = useState<MessageId | null>(null)
+-  const [collapsed, setCollapsed] = useState(true)
++  const [all, setAll] = useState(false)
+   const listId = useId()
+   const cancelEdit = useCallback((): void => { setEditing(null) }, [])
+   const changeEdit = useCallback((text: string): void => {
+@@ -141,7 +145,7 @@ export function QueueDock({
+   }, [])
+ 
+   useEffect(() => {
+-    if (rowCount === 0 && !collapsed) setCollapsed(true)
++    if (rowCount <= SHOWN_ROWS && all) setAll(false)
+     // A save in flight decides its own edit.
+     if (editing === null || busy === editing.id || (queueMutable && queue.some(row => row.id === editing.id))) return
+     // The row left the queue unsaved: the agent took it, it was steered, or another
+@@ -150,7 +154,7 @@ export function QueueDock({
+       notify('error', t('queue.editFailed'))
+     }
+     setEditing(null)
+-  }, [appendToDraft, busy, collapsed, editing, notify, queue, queueMutable, rowCount, t])
++  }, [appendToDraft, all, busy, editing, notify, queue, queueMutable, rowCount, t])
+ 
+   const applyAction = useCallback(async (
+     itemId: MessageId,
+@@ -185,33 +189,16 @@ export function QueueDock({
+   if (rowCount === 0) return null
+ 
+   const interactionActive = queueMutable && (editing !== null || busy !== null)
+-  const expanded = !collapsed || interactionActive
+-  const listVisible = rowCount === 1 || expanded
++  const shown = all ? rowCount : SHOWN_ROWS
++  const userText = (text: string) => (whole: boolean) => renderFactorySlot('conversation.user.text', {
++    text, facts: whole ? WHOLE_TEXT_FACTS : QUEUE_TEXT_FACTS, interactive: false, ellipsis: false,
++  })
+ 
+   return (
+     <div className={css.dock} data-queue-dock="">
+       <div className={css.panel}>
+-        {rowCount > 1 && (
+-          <button
+-            type="button"
+-            className={css.header}
+-            aria-controls={listId}
+-            aria-expanded={expanded}
+-            disabled={interactionActive}
+-            onClick={() => { setCollapsed(value => !value) }}
+-          >
+-            <span className={css.lead} aria-hidden><IconQueueOutlineRegular /></span>
+-            <span className={css.count}>{t('queue.count', { n: rowCount })}</span>
+-            {!listVisible && pendingQueue.length > 0 && (
+-              <span className={css.status} role="status">{t('queue.sending')}</span>
+-            )}
+-            <span className={css.chevron} aria-hidden>
+-              {expanded ? <IconChevronDownOutlineRegular /> : <IconChevronUpOutlineRegular />}
+-            </span>
+-          </button>
+-        )}
+-        <ul id={listId} className={css.list} hidden={!listVisible}>
+-          {listVisible && queue.map((row) => {
++        <ul id={listId} className={css.list} aria-label={t('queue.count', { n: rowCount })}>
++          {queue.slice(0, shown).map((row) => {
+             const attachments = queueAttachments(row.content)
+             const text = textOf(row.content)
+             // Disabled buttons fire no hover events, so these hints stay native titles.
+@@ -219,8 +206,7 @@ export function QueueDock({
+             const steerHint = running ? undefined : t('queue.steer.unavailable')
+             return (
+               <li key={row.id} className={css.row}>
+-                {/* Single-item strip has no count header, so the row itself carries the queue glyph. */}
+-                {rowCount === 1 && <span className={css.lead} aria-hidden><IconQueueOutlineRegular /></span>}
++                <span className={css.lead} aria-hidden><IconQueueOutlineRegular /></span>
+                 {editing?.id === row.id
+                   ? (
+                     <InlineEditor
+@@ -253,11 +239,7 @@ export function QueueDock({
+                             ))}
+                         </span>
+                       )}
+-                      <span className={css.preview}>{renderFactorySlot('conversation.user.text', {
+-                        text: extractTextContent(row.content),
+-                        facts: QUEUE_TEXT_FACTS,
+-                        interactive: false, ellipsis: true,
+-                      })}</span>
++                      <QueueText render={userText(extractTextContent(row.content))} />
+                     </>
+                   )}
+                 {queueMutable && <div className={css.actions}>
+@@ -345,10 +327,10 @@ export function QueueDock({
+               </li>
+             )
+           })}
+-          {listVisible && pendingQueue.map((submission) => {
++          {pendingQueue.slice(0, Math.max(0, shown - queue.length)).map((submission) => {
+             return (
+               <li key={submission.requestId} className={`${css.row} ${css.pendingRow}`} data-submission-echo="">
+-                {rowCount === 1 && <span className={css.lead} aria-hidden><IconQueueOutlineRegular /></span>}
++                <span className={css.lead} aria-hidden><IconQueueOutlineRegular /></span>
+                 {submission.attachments.length > 0 && (
+                   <span className={css.attachments}>
+                     {submission.attachments.map((attachment, index) => attachment.type === 'image'
+@@ -369,11 +351,7 @@ export function QueueDock({
+                       ))}
+                   </span>
+                 )}
+-                <span className={css.preview}>{renderFactorySlot('conversation.user.text', {
+-                  text: submission.text,
+-                  facts: QUEUE_TEXT_FACTS,
+-                  interactive: false, ellipsis: true,
+-                })}</span>
++                <QueueText render={userText(submission.text)} />
+                 <span className={css.status} role="status">{t('queue.sending')}</span>
+                 {queueMutable && <div className={css.actions}>
+                   <button
+@@ -408,6 +386,21 @@ export function QueueDock({
+             )
+           })}
+         </ul>
++        {rowCount > SHOWN_ROWS && (
++          <button
++            type="button"
++            className={css.more}
++            aria-controls={listId}
++            aria-expanded={all}
++            disabled={interactionActive}
++            onClick={() => { setAll(value => !value) }}
++          >
++            {all ? t('queue.less') : t('queue.more', { n: rowCount - SHOWN_ROWS })}
++            {!all && pendingQueue.length > Math.max(0, SHOWN_ROWS - queue.length) && (
++              <span className={css.status} role="status">{t('queue.sending')}</span>
++            )}
++          </button>
++        )}
+       </div>
+     </div>
+   )
+diff --git a/src/client/queue/QueueText.tsx b/src/client/queue/QueueText.tsx
+new file mode 100644
+index 0000000..e947cf7
+--- /dev/null
++++ b/src/client/queue/QueueText.tsx
+@@ -0,0 +1,50 @@
++/** dsh-hookah-ui (spec 0025 row 2): a queued message's text, one line until it is opened. */
++import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
++import css from './QueueDock.module.css'
++
++/**
++ * One line whatever draws the text: another plugin's text node may be a block of many lines. A line that
++ * does not fit fades out and opens on click.
++ * @param props.render - the text, as one line or whole.
++ */
++export function QueueText({ render }: { render: (whole: boolean) => ReactNode }) {
++  const [open, setOpen] = useState(false)
++  const [cut, setCut] = useState(false)
++  const box = useRef<HTMLDivElement>(null)
++  const line = useRef<HTMLDivElement>(null)
++  useLayoutEffect(() => {
++    if (open || box.current === null || line.current === null) return
++    const outer = box.current, inner = line.current
++    const measure = () => { setCut(inner.offsetWidth > outer.clientWidth || inner.offsetHeight > outer.clientHeight) }
++    measure()
++    const sizes = new ResizeObserver(measure)
++    sizes.observe(outer)
++    sizes.observe(inner)
++    return () => { sizes.disconnect() }
++  }, [open])
++  const expandable = cut || open
++  const onClick = (event: MouseEvent<HTMLDivElement>): void => {
++    // The end of a selection, or a link in the opened text.
++    if (getSelection()?.isCollapsed === false || (event.target as Element).closest('a, button') !== null) return
++    setOpen(value => !value)
++  }
++  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
++    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
++    event.preventDefault()
++    setOpen(value => !value)
++  }
++  return (
++    <div
++      ref={box}
++      className={css.preview}
++      data-hui-queue-text={open ? 'open' : cut ? 'cut' : ''}
++      role={expandable ? 'button' : undefined}
++      tabIndex={expandable ? 0 : undefined}
++      aria-expanded={expandable ? open : undefined}
++      onClick={expandable ? onClick : undefined}
++      onKeyDown={expandable ? onKeyDown : undefined}
++    >
++      <div ref={line} className={css.previewLine}>{render(open)}</div>
++    </div>
++  )
 +}
 diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
 index 9c7cf9c..d9f05e8 100644
