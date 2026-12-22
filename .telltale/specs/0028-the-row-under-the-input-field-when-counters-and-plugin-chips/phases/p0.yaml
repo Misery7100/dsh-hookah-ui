@@ -1,0 +1,11 @@
+# telltale: the log of spec 0028 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 28
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-22T22:31:54Z"
+  note: |-
+    Opened after the phase: the start screen (its row as before, no bar) and a window 597px high (the card fits whole, with three chips). Still not opened: dsh's Compact mode and a session without counters.

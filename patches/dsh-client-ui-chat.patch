@@ -659,6 +659,174 @@ index 6ee6d49..545124b 100644
          onToggle={toggle}
          collapsedContent={collapsedContent}
        >
+diff --git a/src/client/chat/StatsPills.module.css b/src/client/chat/StatsPills.module.css
+index 18a7fd9..518b3fd 100644
+--- a/src/client/chat/StatsPills.module.css
++++ b/src/client/chat/StatsPills.module.css
+@@ -61,3 +61,64 @@ button.pill[aria-expanded='true'] {
+   color: var(--dsw-alias-separator-primary);
+   margin: 0 6px;
+ }
++
++/* dsh-hookah-ui (spec 0028 row 2): the same figures as a section of the session card. */
++.huiSection {
++  /* Before plugins' chips, whatever order they ask for. */
++  order: -1;
++  width: 100%;
++  /* With the dock's own 6px: 16px to the next section, 14px to plugins' chips. */
++  margin-bottom: 8px;
++}
++
++:global([data-slot-item]) + :global([data-slot-item]) > .huiSection {
++  margin-top: 2px;
++}
++
++:global([data-slot-item]):last-child > .huiSection {
++  margin-bottom: 0;
++}
++
++.huiTitle {
++  display: flex;
++  justify-content: space-between;
++  gap: 16px;
++  margin-bottom: 8px;
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.huiTitle > :last-child {
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++  font-variant-numeric: tabular-nums;
++}
++
++.huiSection > dl {
++  display: grid;
++  grid-template-columns: 1fr auto;
++  gap: 5px 16px;
++  margin: 0;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.huiSection > dl > dd {
++  margin: 0;
++  color: var(--dsw-alias-label-primary);
++  font-variant-numeric: tabular-nums;
++  text-align: right;
++}
++
++.huiPlain {
++  order: -1;
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  width: 100%;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.huiPlain svg {
++  width: 14px;
++  height: 14px;
++}
+diff --git a/src/client/chat/StatsPills.tsx b/src/client/chat/StatsPills.tsx
+index 857651e..a6f0189 100644
+--- a/src/client/chat/StatsPills.tsx
++++ b/src/client/chat/StatsPills.tsx
+@@ -127,6 +127,8 @@ export interface StatPillProps extends InjectFace<PerformanceUsageInjected> {
+   useProjection: UseProjection
+   /** The owning dock's locale seat. */
+   t: Translate
++  /** dsh-hookah-ui (spec 0028 row 2): set by ui-conversation's copy, whose session card shows each entry as a section. */
++  huiCard?: boolean
+ }
+ 
+ /** Dock entry id carried as `data-composer-stat` on each pill. */
+@@ -138,6 +140,8 @@ interface PillContent {
+   label: ReactNode
+   /** The full reading as plain text: the accessible name and the tooltip shown while the label is cut off. */
+   text: string
++  /** dsh-hookah-ui: see StatPillProps. */
++  huiCard?: boolean | undefined
+ }
+ 
+ function exactCount(value: number, t: Translate): string {
+@@ -179,7 +183,8 @@ function decodeSpeed(stats: WindowStats, t: Translate): string {
+ const FULL_READING_TOOLTIP = { side: 'top', portal: true, delayMs: 200, onlyWhenClipped: true } as const
+ 
+ /** A static reading: used when the pill has no dialog rows or the mode is Compact. */
+-function PlainPill({ stat, icon, label, text }: PillContent) {
++function PlainPill({ stat, icon, label, text, huiCard }: PillContent) {
++  if (huiCard) return <span className={css.huiPlain} data-composer-stat={stat}>{icon}{text}</span>
+   return (
+     <span className={css.anchor} data-composer-stat={stat}>
+       {/* No dialog carries a static reading, so a tap also pins the full text. */}
+@@ -198,12 +203,20 @@ function PlainPill({ stat, icon, label, text }: PillContent) {
+  * state; useStatDialog closes it on Escape or an outside pointerdown or click,
+  * so at most one dialog is open across the dock.
+  */
+-function DialogPill({ stat, icon, label, text, title, titleValue, children }: PillContent & {
++function DialogPill({ stat, icon, label, text, title, titleValue, children, huiCard }: PillContent & {
+   title: string
+   titleValue?: string
+   children: ReactNode
+ }) {
+   const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
++  if (huiCard) {
++    return (
++      <section className={css.huiSection} data-composer-stat={stat}>
++        <div className={css.huiTitle}><span>{title}</span><span>{titleValue}</span></div>
++        {children}
++      </section>
++    )
++  }
+   return (
+     <span ref={rootRef} style={{ anchorName }} className={css.anchor} data-composer-stat={stat}>
+       {/* The open dialog already shows every figure; a tooltip would cover it. */}
+@@ -248,15 +261,15 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
+  * Turn and step counts with whole-session speed, opening the time and speed
+  * dialog; Compact keeps only the speed reading.
+  */
+-export const ActivityPill = memo(function ActivityPill({ useChat, useProjection, usePerformanceUsage, t }: StatPillProps) {
++export const ActivityPill = memo(function ActivityPill({ useChat, useProjection, usePerformanceUsage, t, huiCard }: StatPillProps) {
+   const mode = usePerformanceUsage(value => value)
+   const stats = useSessionStats(useChat, useProjection)
+   const speed = stats.decodeMs > 0 ? decodeSpeed(stats, t) : null
+   const icon = <IconGaugeOutlineRegular />
+-  if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
++  if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} huiCard={huiCard} {...reading(speed, null)} />
+   if (stats.steps === 0) return null
+   const counts = t('stats.counts', { turns: stats.turns, steps: stats.steps })
+-  const content: PillContent = { stat: 'activity', icon, ...reading(counts, speed) }
++  const content: PillContent = { stat: 'activity', icon, huiCard, ...reading(counts, speed) }
+   // A window without one timed figure has no dialog rows to show, so the pill
+   // stays a plain reading instead of a button opening an empty dialog.
+   if (stats.llmMs <= 0 && stats.toolMs <= 0 && stats.ttftSteps <= 0 && speed === null) return <PlainPill {...content} />
+@@ -294,7 +307,7 @@ export const ActivityPill = memo(function ActivityPill({ useChat, useProjection,
+ })
+ 
+ /** Whole-log token total and cache hit; Compact keeps only the cache hit. */
+-export const UsagePill = memo(function UsagePill({ useProjection, usePerformanceUsage, t }: StatPillProps) {
++export const UsagePill = memo(function UsagePill({ useProjection, usePerformanceUsage, t, huiCard }: StatPillProps) {
+   const mode = usePerformanceUsage(value => value)
+   const usage = useProjection('tokenUsage')
+   // Gated on actual token activity: a session whose steps all settled without
+@@ -304,7 +317,7 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+   const cacheHitText = cacheHit !== null ? t('stats.cacheHit', { percent: cacheHit }) : null
+   const icon = <IconDatabaseOutlineRegular />
+   if (mode === 'compact') {
+-    return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
++    return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} huiCard={huiCard} {...reading(cacheHitText, null)} />
+   }
+   // Same aggregate as the Turn pill's totalTokens: every prompt-side billing bucket plus output.
+   const total = billedInputTokens(usage) + usage.outputTokens
+@@ -313,6 +326,7 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+     <DialogPill
+       stat="usage"
+       icon={icon}
++      huiCard={huiCard}
+       {...reading(totalText, cacheHitText)}
+       title={t('stats.dialog.usageTitle')}
+       titleValue={exactCount(total, t)}
 diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
 index 54d84df..935fc0c 100644
 --- a/src/client/chat/TurnTailNodeView.tsx

@@ -1706,88 +1706,28 @@ index 0000000..e947cf7
 +    </div>
 +  )
 +}
-diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
-index 9c7cf9c..d9f05e8 100644
---- a/src/client/skeleton/ContextMeter.module.css
-+++ b/src/client/skeleton/ContextMeter.module.css
-@@ -222,3 +222,34 @@
-   align-self: safe start;
-   justify-self: safe end;
- }
-+
-+/* dsh-hookah-ui (spec 0001 P4): the wide docked composer's meter is a 28 x 6
-+   bar; grey below 60 %, amber from 60 %, error pink from 85 %. */
-+@media (min-width: 768px) {
-+  /* Owner 2026-12-20: the percentage takes the meta row's one grey; hover
-+     fills only the background. */
-+  .trigger {
-+    color: var(--dsw-alias-label-secondary);
-+  }
-+
-+  .huiBar {
-+    display: inline-flex;
-+    width: 28px;
-+    height: 6px;
-+    border-radius: 3px;
-+    overflow: hidden;
-+    background: var(--dsw-alias-border-l3);
-+  }
-+
-+  .huiBarFill {
-+    background: var(--dsw-alias-label-tertiary);
-+  }
-+
-+  .huiBar[data-level='warn'] .huiBarFill {
-+    background: var(--hui-amber, var(--dsw-alias-label-tertiary));
-+  }
-+
-+  .huiBar[data-level='high'] .huiBarFill {
-+    background: var(--dsw-alias-state-error-primary);
-+  }
-+}
 diff --git a/src/client/skeleton/ContextMeter.tsx b/src/client/skeleton/ContextMeter.tsx
-index 37a761a..e529ad4 100644
+index 37a761a..5faf27d 100644
 --- a/src/client/skeleton/ContextMeter.tsx
 +++ b/src/client/skeleton/ContextMeter.tsx
-@@ -52,9 +52,11 @@ export interface ContextMeterProps {
-   t: ComposerBarProps['t']
-   /** The owning bar's application-document portal, which holds the breakdown panel. */
-   Portal: ReturnType<ComposerBarProps['useDocumentPortal']>
-+  /** dsh-hookah-ui: draw a 28 x 6 bar instead of the ring (wide docked composer). */
-+  bar?: boolean
- }
+@@ -25,7 +25,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+ const READING_SLOT = '\u0000'
  
--export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
-+export function ContextMeter({ useProjection, t, Portal, bar = false }: ContextMeterProps) {
-   const pressure = useProjection('contextPressure')
-   const breakdown = useProjection('contextBreakdown')
-   const [open, setOpen] = useState(false)
-@@ -105,7 +107,15 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
-           aria-expanded={open}
-           onClick={() => { setOpen(!open) }}
-         >
--          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
-+          {bar ? (
-+            <span
-+              className={css.huiBar}
-+              data-level={percent >= 85 ? 'high' : percent >= 60 ? 'warn' : undefined}
-+              aria-hidden
-+            >
-+              <span className={css.huiBarFill} style={{ width: `${Math.min(100, percent)}%` }} />
-+            </span>
-+          ) : <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden>
-             <circle className={css.track} cx="7" cy="7" r={RADIUS} />
-             <circle
-               className={css.fill}
-@@ -115,7 +125,7 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
-               strokeDasharray={`${CIRCUMFERENCE * percent / 100} ${CIRCUMFERENCE}`}
-               transform="rotate(-90 7 7)"
-             />
--          </svg>
-+          </svg>}
-           <span>{reading}</span>
-         </button>
-       </Tooltip>
+ /** Panel legend rows, in bar-segment order; each color class carries the shared swatch/segment tint. */
+-const ROWS = [
++export const ROWS = [
+   { key: 'systemTokens', label: 'context.system', color: css.colorSystem },
+   { key: 'toolsTokens', label: 'context.tools', color: css.colorTools },
+   { key: 'messageTokens', label: 'context.messages', color: css.colorMessages },
+@@ -37,7 +37,7 @@ const ROWS = [
+  * @param t - Conversation locale seat with shared compact-number templates.
+  * @returns Compact localized count using K or M when needed.
+  */
+-function formatTokens(value: number, t: ComposerBarProps['t']): string {
++export function formatTokens(value: number, t: ComposerBarProps['t']): string {
+   const scaled = (candidate: number): string => candidate >= 100
+     ? String(Math.round(candidate))
+     : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
 index 9ba7c15..22debf3 100644
 --- a/src/client/skeleton/ConversationContent.tsx
@@ -2432,10 +2372,10 @@ index b77a34c..0bfcfbe 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..951f481 100644
+index fc64245..50c090f 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,470 @@
+@@ -461,3 +461,500 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -2750,8 +2690,7 @@ index fc64245..951f481 100644
 +  }
 +
 +  .huiMetaEnd {
-+    flex: 1 1 0;
-+    justify-content: flex-end;
++    flex: none;
 +    gap: 12px;
 +  }
 +
@@ -2760,25 +2699,47 @@ index fc64245..951f481 100644
 +    gap: 12px;
 +  }
 +
++  /* Spec 0028 row 4: counters and chips are in the session card. Docked, the
++     start's parts share the row with the end, so the workspace name can give
++     way before the model's, and the controls between them never do. */
++  .huiMeta:not(.huiMetaHome) {
++    gap: 10px;
++  }
++
++  .huiMeta:not(.huiMetaHome) > .huiMetaStart:not([hidden]) {
++    display: contents;
++  }
++
++  .huiMeta:not(.huiMetaHome) .huiWorkspace {
++    flex: 0 1000 auto;
++    /* Its icon, the gap and four letters. */
++    min-width: calc(20px + 4ch);
++  }
++
++  .huiMeta:not(.huiMetaHome) > .huiMetaEnd,
++  .huiMeta:not(.huiMetaHome) .huiSeats:not([hidden]),
++  .huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > *) {
++    display: flex;
++    flex: 0 1 auto;
++    min-width: 0;
++  }
++
++  .huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > * > button) {
++    min-width: 0;
++  }
++
++  .huiMeta:not(.huiMetaHome) > .huiMetaEnd {
++    margin-left: auto;
++  }
++
 +  .huiMetaStart[hidden],
 +  .huiSeats[hidden] {
 +    display: none;
 +  }
 +
 +  .huiMeta .modes {
++    flex: none;
 +    gap: 10px;
-+  }
-+
-+  /* ui-chat's session stats shrink first when the row is tight. */
-+  .huiStats {
-+    display: flex;
-+    flex: 0 1 auto;
-+    min-width: 0;
-+    overflow: hidden;
-+    white-space: nowrap;
-+    /* Owner 2026-12-20: one grey on the meta row; the pills read tertiary
-+       ink at rest, the chips secondary. Their dialogs are portalled out. */
-+    --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
 +  }
 +
 +  .huiWorkspace {
@@ -2790,6 +2751,10 @@ index fc64245..951f481 100644
 +    font-size: 13px;
 +    line-height: 18px;
 +    white-space: nowrap;
++  }
++
++  .huiWorkspace > svg {
++    flex: none;
 +  }
 +
 +  .huiWorkspace > span {
@@ -2805,23 +2770,28 @@ index fc64245..951f481 100644
 +  }
 +}
 +
-+/* The stock row collapses the model to its icon by measuring the row inside
-+   the card; on the meta row the same switch follows the row's width.
-+   ponytail: fixed 560px threshold, measure like control-row-layout.ts if
-+   chips of other widths make it wrong. */
++/* Spec 0028 row 4: the permission gives up its words first, the model last.
++   ponytail: fixed thresholds, measure like control-row-layout.ts if longer
++   names make them wrong. */
 +@media (min-width: 768px) {
++  @container (max-width: 520px) {
++    /* A preset without an icon keeps its name. */
++    .huiMeta:not(.huiMetaHome) .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
++      display: none;
++    }
++  }
++
 +  @container (max-width: 560px) {
-+    .huiSeats {
++    .huiMetaHome .huiSeats {
 +      --dsh-composer-model-text-display: none;
 +      --dsh-composer-model-icon-display: block;
 +    }
 +  }
 +
-+  /* Spec 0001 row 42: too tight for the stats to read; hide them rather than
-+     clip each pill to its icon and a letter. */
-+  @container (max-width: 480px) {
-+    .huiStats {
-+      display: none;
++  @container (max-width: 400px) {
++    .huiSeats {
++      --dsh-composer-model-text-display: none;
++      --dsh-composer-model-icon-display: block;
 +    }
 +  }
 +}
@@ -2907,7 +2877,7 @@ index fc64245..951f481 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..c2ff2ca 100644
+index 9ccf870..02b3a17 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -2924,19 +2894,20 @@ index 9ccf870..c2ff2ca 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  // Type-only: the `useMobile` standard prop merge.
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-@@ -39,9 +39,11 @@ import {
+@@ -39,9 +39,12 @@ import {
  import { resolveSubmitMode } from '../input/submission-policy.ts'
  import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 +import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import { ContextMeter } from './ContextMeter.tsx'
++import { SessionMeter } from './SessionMeter.tsx'
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
-@@ -53,13 +55,24 @@ export const InputBar = memo(function InputBar({
+@@ -53,13 +56,24 @@ export const InputBar = memo(function InputBar({
    useAccess, useMobile, useDocumentPortal,
    useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
    workspacePickerOpen = false, onRequestWorkspace,
@@ -2963,7 +2934,7 @@ index 9ccf870..c2ff2ca 100644
    const Portal = useDocumentPortal()
    // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
    // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
-@@ -154,6 +167,9 @@ export const InputBar = memo(function InputBar({
+@@ -154,6 +168,9 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -2973,7 +2944,7 @@ index 9ccf870..c2ff2ca 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +220,49 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +221,49 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -3023,7 +2994,7 @@ index 9ccf870..c2ff2ca 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,6 +409,11 @@ export const InputBar = memo(function InputBar({
+@@ -350,6 +410,11 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -3035,7 +3006,7 @@ index 9ccf870..c2ff2ca 100644
      // The menu is a combobox over the editor, so the keyboard has to be there
      // before the launcher opens it: activating the button from the keyboard
      // leaves focus on the button, and restoring it afterwards would re-track an
-@@ -437,6 +501,103 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +502,104 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -3132,14 +3103,15 @@ index 9ccf870..c2ff2ca 100644
 +    </Tooltip>
 +  )
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
-+    ? renderSlot('conversation.composer.dock', {})
++    // dsh-hookah-ui (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`; other plugins ignore it.
++    ? renderSlot('conversation.composer.dock', restyled ? { huiCard: true } : {})
 +    : null
-+  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} bar={restyled} />
++  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />
 +
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,8 +622,9 @@ export const InputBar = memo(function InputBar({
+@@ -461,8 +624,9 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -3150,7 +3122,7 @@ index 9ccf870..c2ff2ca 100644
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +651,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +653,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -3158,7 +3130,7 @@ index 9ccf870..c2ff2ca 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -506,105 +669,64 @@ export const InputBar = memo(function InputBar({
+@@ -506,105 +671,63 @@ export const InputBar = memo(function InputBar({
            hint={hint}
            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
          />
@@ -3242,12 +3214,11 @@ index 9ccf870..c2ff2ca 100644
 -                : renderSlot('conversation.input.right', {})}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
 +            <div className={css.huiMetaEnd}>
-+              <div className={css.huiStats}>{dockSeat}</div>
 +              <div className={css.huiSeats} hidden={activity}>
 +                {rightSeat}
 +                {modelSeat}
 +              </div>
-+              {heroMeta ? null : meter}
++              {heroMeta || activity ? null : <SessionMeter useProjection={useProjection} t={t} Portal={Portal}>{dockSeat}</SessionMeter>}
              </div>
 -            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 -              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
@@ -3318,6 +3289,318 @@ index 9ccf870..c2ff2ca 100644
      </div>
    )
  })
+diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
+new file mode 100644
+index 0000000..b806cad
+--- /dev/null
++++ b/src/client/skeleton/SessionMeter.module.css
+@@ -0,0 +1,169 @@
++/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
++
++.trigger {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  flex: none;
++  height: 22px;
++  padding: 0 8px;
++  border: 0;
++  border-radius: var(--dsw-radius-sm);
++  background: transparent;
++  color: var(--dsw-alias-label-secondary);
++  cursor: pointer;
++}
++
++.trigger[aria-expanded='true'] {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
++
++@media (hover: hover) {
++  .trigger:hover {
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++}
++
++.bar {
++  display: inline-flex;
++  width: 28px;
++  height: 6px;
++  border-radius: 3px;
++  overflow: hidden;
++  background: var(--dsw-alias-border-l3);
++}
++
++.fill {
++  background: var(--dsw-alias-label-tertiary);
++}
++
++.trigger[data-level='warn'] .fill {
++  background: var(--hui-amber, var(--dsw-alias-label-tertiary));
++}
++
++.trigger[data-level='high'] .fill {
++  background: var(--dsw-alias-state-error-primary);
++}
++
++/* Its right edge on the bar's. A chip's own popover may leave the card, so the
++   card scrolls, and clips, only in a window too low for it. */
++.card {
++  position: fixed;
++  z-index: 1100;
++  right: anchor(right);
++  bottom: calc(anchor(top) + 8px);
++  box-sizing: border-box;
++  width: 296px;
++  padding: 14px 16px;
++  border-radius: 12px;
++  background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), 0 8px 24px rgba(0, 0, 0, 0.24);
++  color: var(--dsw-alias-label-primary);
++  font-size: 12px;
++  line-height: 18px;
++  cursor: default;
++}
++
++.card:focus {
++  outline: none;
++}
++
++/* Nothing reported yet and no plugin has a chip. */
++.card:not(:has(section, [data-composer-stat], [data-slot-item]:not(:empty)))::before {
++  content: 'Nothing to show yet';
++  color: var(--dsw-alias-label-secondary);
++}
++
++@media (max-height: 620px) {
++  .card {
++    max-height: calc(100dvh - 120px);
++    overflow-y: auto;
++    scrollbar-width: thin;
++  }
++}
++
++.title {
++  display: flex;
++  justify-content: space-between;
++  gap: 16px;
++  margin-bottom: 8px;
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.title > :last-child {
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++  font-variant-numeric: tabular-nums;
++}
++
++.parts {
++  display: flex;
++  gap: 2px;
++  height: 6px;
++  margin-bottom: 10px;
++  border-radius: 3px;
++  overflow: hidden;
++  background: var(--dsw-alias-border-l3);
++}
++
++.parts > span {
++  flex: none;
++  min-width: 2px;
++  background: var(--meter-tint, var(--dsw-alias-label-tertiary));
++}
++
++.rows {
++  display: grid;
++  gap: 5px;
++  margin: 0;
++}
++
++.rows > div {
++  display: flex;
++  justify-content: space-between;
++  gap: 16px;
++}
++
++.rows dt {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.rows dt > span {
++  width: 7px;
++  height: 7px;
++  border-radius: 2px;
++  background: var(--meter-tint);
++}
++
++.rows dd {
++  margin: 0;
++  font-variant-numeric: tabular-nums;
++}
++
++/* The dock's entries. ui-chat's two are sections as wide as the card; any
++   other plugin's is a chip that draws itself, on a pill of ours. */
++.dock {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 6px;
++}
++
++.context + .dock {
++  margin-top: 16px;
++}
++
++.context + .dock:not(:has([data-slot-item]:not(:empty))) {
++  margin-top: 0;
++}
++
++.dock [data-slot-item]:not(:empty, [data-plugin='@deepseek-ai/dsh-client-ui-chat']) {
++  display: inline-flex !important;
++  align-items: center;
++  min-height: 26px;
++  border-radius: 7px;
++  background: var(--hui-icode, var(--dsw-alias-interactive-bg-hover));
++}
+diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
+new file mode 100644
+index 0000000..57e731f
+--- /dev/null
++++ b/src/client/skeleton/SessionMeter.tsx
+@@ -0,0 +1,131 @@
++/**
++ * dsh-hookah-ui (spec 0028): the context bar at the end of the wide composer's row, its reading as a
++ * tooltip, and the session card a click opens: context, dsh's counters, and the chips plugins add to
++ * the composer dock. The row has no room for them, whatever their number.
++ */
++import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
++import { IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { contextOccupancy } from '../context-occupancy.ts'
++import { formatTokens, ROWS, type ContextMeterProps } from './ContextMeter.tsx'
++import { glance } from './session-glance.ts'
++import css from './SessionMeter.module.css'
++
++/**
++ * @param props.children - the composer dock's entries; mounted only while the card is open.
++ * @returns the bar, or a gauge while no model has reported its context.
++ */
++export function SessionMeter({ useProjection, t, Portal, children }: ContextMeterProps & { children: ReactNode }) {
++  const context = contextOccupancy(useProjection('contextPressure'))
++  const breakdown = useProjection('contextBreakdown')
++  const stats = useProjection('sessionStats')
++  const [open, setOpen] = useState(false)
++  const root = useRef<HTMLButtonElement>(null)
++  const card = useRef<HTMLDivElement>(null)
++  const byKeyboard = useRef(false)
++  // React sends a press in a popover that a chip portals elsewhere through the card, the DOM does not.
++  const pressedInside = useRef(false)
++  const pressInside = useCallback((): void => { pressedInside.current = true }, [])
++  const anchorName = `--dsh-hui-session-${useId().replace(/[^\w-]/g, '')}`
++
++  const toggle = (event: MouseEvent): void => {
++    byKeyboard.current = event.detail === 0
++    setOpen(value => !value)
++  }
++  useEffect(() => {
++    if (!open) return
++    if (byKeyboard.current) card.current?.focus()
++    const begin = (): void => { pressedInside.current = false }
++    const end = (event: Event): void => {
++      if (!pressedInside.current && root.current?.contains(event.target as Node) !== true) setOpen(false)
++    }
++    document.addEventListener('pointerdown', begin, true)
++    document.addEventListener('pointerdown', end)
++    return () => {
++      document.removeEventListener('pointerdown', begin, true)
++      document.removeEventListener('pointerdown', end)
++    }
++  }, [open])
++  const closeOnEscape = useCallback((event: KeyboardEvent | globalThis.KeyboardEvent): void => {
++    if (event.key !== 'Escape' || event.defaultPrevented) return
++    // This Escape belongs to the popover a chip has open; the next one is the card's.
++    if (card.current?.querySelector('[aria-expanded="true"]') != null) return
++    // Handled here: it must not count as the first press of dsh's Esc Esc, which stops the turn.
++    event.preventDefault()
++    // The focus was on the bar, in the card, or in a popover that goes with it.
++    root.current?.focus()
++    setOpen(false)
++  }, [])
++
++  const label = glance(
++    context === null ? undefined : {
++      share: t('context.aria', { percent: `${context.percent}%` }),
++      used: formatTokens(context.usedTokens, t),
++      window: formatTokens(context.contextWindow, t),
++    },
++    stats,
++  )
++  const total = breakdown === undefined ? 0 : ROWS.reduce((sum, row) => sum + breakdown[row.key], 0)
++  return (
++    <>
++      <Tooltip label={label} side="top" align="end" delayMs={200} disabled={open} portal>
++        <button
++          ref={root}
++          type="button"
++          className={css.trigger}
++          style={{ anchorName }}
++          data-level={context === null ? undefined : context.percent >= 85 ? 'high' : context.percent >= 60 ? 'warn' : undefined}
++          aria-label={label}
++          aria-haspopup="dialog"
++          aria-expanded={open}
++          onClick={toggle}
++        >
++          {context === null ? <IconGaugeOutlineRegular size={14} /> : (
++            <span className={css.bar} aria-hidden>
++              <span className={css.fill} style={{ width: `${Math.min(100, context.percent)}%` }} />
++            </span>
++          )}
++        </button>
++      </Tooltip>
++      {open && <Portal onKeyDown={closeOnEscape}>
++        <div
++          ref={card}
++          className={css.card}
++          style={{ positionAnchor: anchorName }}
++          role="dialog"
++          aria-label="Session details"
++          tabIndex={-1}
++          onPointerDownCapture={pressInside}
++        >
++          {context !== null && (
++            <section className={css.context}>
++              <div className={css.title}>
++                <span>{t('context.aria', { percent: `${context.percent}%` })}</span>
++                {/* `~`: like dsh's own panel, the sum is partly estimated. */}
++                <span>{`~${formatTokens(context.usedTokens, t)} / ${formatTokens(context.contextWindow, t)}`}</span>
++              </div>
++              <div className={css.parts}>
++                {(breakdown === undefined || total === 0
++                  ? [{ key: 'total', color: undefined, width: context.percent }]
++                  : ROWS.map(row => ({ key: row.key, color: row.color, width: context.percent * breakdown[row.key] / total }))
++                ).filter(part => part.width > 0).map(part => (
++                  <span key={part.key} className={part.color} style={{ width: `${part.width}%` }} />
++                ))}
++              </div>
++              {breakdown !== undefined && (
++                <dl className={css.rows}>
++                  {ROWS.map(row => (
++                    <div key={row.key}>
++                      <dt><span className={row.color} aria-hidden />{t(row.label)}</dt>
++                      <dd>{`~${formatTokens(breakdown[row.key], t)}`}</dd>
++                    </div>
++                  ))}
++                </dl>
++              )}
++            </section>
++          )}
++          <div className={css.dock}>{children}</div>
++        </div>
++      </Portal>}
++    </>
++  )
++}
 diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
 index 46b5826..c7e8adf 100644
 --- a/src/client/skeleton/TodoPanel.module.css
@@ -3390,6 +3673,30 @@ index 0000000..209a53d
 +  const i = items.findIndex(item => Number(item.getAttribute('data-chat-turn')) >= turn)
 +  if (i < 0) return undefined
 +  return items[i].getAttribute('data-chat-flow-kind') === 'user' ? items[i + 1] : items[i]
++}
+diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
+new file mode 100644
+index 0000000..76bbd7f
+--- /dev/null
++++ b/src/client/skeleton/session-glance.ts
+@@ -0,0 +1,18 @@
++/** dsh-hookah-ui (spec 0028): what the context bar says at a glance. */
++
++/**
++ * Join the readings that exist: how much of the context is used, tokens of capacity, decode speed.
++ * @param context - localized readings, absent before a model has reported its context.
++ * @param stats - dsh's whole-session totals, absent without its projection.
++ * @returns the bar's tooltip and accessible name.
++ */
++export function glance(
++  context: { share: string; used: string; window: string } | undefined,
++  stats: { decodeTokens: number; decodeMs: number } | undefined,
++): string {
++  const speed = stats === undefined || stats.decodeMs <= 0 ? undefined : stats.decodeTokens / (stats.decodeMs / 1000)
++  return [
++    ...(context === undefined ? ['Session details'] : [context.share, `${context.used} / ${context.window}`]),
++    ...(speed === undefined ? [] : [`${speed >= 10 ? Math.round(speed) : Math.round(speed * 10) / 10} tok/s`]),
++  ].join(' · ')
 +}
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
 index f43e80d..4b4dffe 100644

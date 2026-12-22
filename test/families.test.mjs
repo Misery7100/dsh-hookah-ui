@@ -72,6 +72,16 @@ test('a session card names every live status, and its age once it has settled', 
   assert.equal(hoverStatusText([s('idle', 'Idle')], undefined), 'Idle', 'a blank session has no age')
 })
 
+test('the context bar says how full, of how much, and how fast, as far as each is known', async () => {
+  const out = await build({ entryPoints: ['.forks/dsh-client-ui-conversation/src/client/skeleton/session-glance.ts'], bundle: true, format: 'esm', write: false })
+  const { glance } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  const context = { share: '7% of context used', used: '70.5K', window: '1M' }
+  assert.equal(glance(context, { decodeTokens: 3180, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 318 tok/s')
+  assert.equal(glance(context, { decodeTokens: 94, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 9.4 tok/s')
+  assert.equal(glance(context, { decodeTokens: 0, decodeMs: 0 }), '7% of context used · 70.5K / 1M')
+  assert.equal(glance(undefined, undefined), 'Session details')
+})
+
 test('a row knows a change request dsh\'s forge plugin shows for its session', async () => {
   // Spec 0027 row 1: the row keeps room for the icon only when there is one.
   const { hasRequest } = await treeModule()

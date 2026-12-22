@@ -1,0 +1,98 @@
+# telltale: the graded decision rows of spec 0028. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 28
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    On screens 768px and wider the row under the docked input field shows, at rest, only the workspace, the permission and plan controls, other plugins' input controls, the model and the context as a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42. (Owner 2026-12-23: 1A, then a tooltip and no percentage)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-22T22:31:20Z"
+    field: text
+    was: |-
+      On screens 768px and wider the row under the docked input field shows, at rest, only the workspace, the permission and plan controls, other plugins' input controls, the model and the context reading (28 x 6px bar and percent, amber from 60%, red from 85%, as in spec 0001 row 16). Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 row 42. (Owner 2026-12-23: 1A 2A)
+    why: Owner 2026-12-23, having seen the build.
+    from: p2#6
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The session card: 296px wide, menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context reading's. Top to bottom: context (how much is used, tokens of capacity, the bar with its three parts and their rows), dsh's counters as two sections (title and total, then label and value rows, every row their popovers had; in dsh's Compact mode one line each: speed, cache hit), plugins' chips as they draw themselves, each on a 26px pill in --hui-icode, wrapping. Headings 13px, rows 12px/18px, all regular weight; dsh's words. In a window lower than 720px the card scrolls; otherwise a chip's own popover may leave it. (Owner 2026-12-23: 1A)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-chat.patch
+  history:
+  - at: "2026-12-22T22:31:20Z"
+    field: text
+    was: |-
+      The session card: 296px wide, menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context reading's. Top to bottom: context (how much is used, tokens of capacity, the bar with its three parts and their rows), dsh's counters as sections (title and total, then label and value rows, with every figure their popovers had), plugins' chips as they draw themselves, each on a quiet 26px pill, wrapping. Headings 13px, rows 12px/18px, all regular weight. (Owner 2026-12-23: 1A)
+    why: Built and reviewed (p2#3).
+    from: p2#3
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A click on the context bar opens the card and the next one closes it, as do a press outside and Escape; a press in the card does not. A popover that a plugin's chip opens belongs to the card; while a control in the card says aria-expanded=true, Escape is the popover's and the next one the card's. The card's Escape puts the focus on the bar and does not count towards dsh's Esc Esc. Opened from the keyboard, the card takes the focus. (Owner 2026-12-23: click only)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-22T22:31:20Z"
+    field: text
+    was: |-
+      The card opens after 200ms of the pointer on the context reading and closes 200ms after the pointer has left both; a click on the reading, or anywhere in the card, keeps it open until the next click on the reading, a press outside or Escape. A popover that a plugin's chip opens belongs to the card. Opened from the keyboard, the card takes the focus and Escape gives it back. (Canvas 1A)
+    why: "Owner 2026-12-23: click only."
+    from: p2#7
+  - at: "2026-12-22T22:31:20Z"
+    field: text
+    was: |-
+      A click on the context bar opens the card and the next one closes it, as do a press outside and Escape; a press in the card does not. A popover that a plugin's chip opens belongs to the card. Opened from the keyboard, the card takes the focus and Escape gives it back. (Owner 2026-12-23)
+    why: "Review: Escape, one layer at a time."
+    from: p2#10
+- id: 4
+  grade: ASSUMED
+  text: |-
+    When the docked row is short of width the workspace's name fades first, down to four letters, then the model's effort and name end in dots; the permission control and the bar keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name); at 400px or less the model is its icon. Nothing overlaps. The start screen keeps its own limits. Supersedes spec 0001 row 43 for the docked row. (Canvas, tight places)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      When the row is short of width the workspace's name fades first; under 520px the permission control is its icon and chevron; the model's name gives way to its icon only under 400px. (Canvas, tight places)
+    why: "Review: long names overlapped."
+    from: p2#9
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Before a model has reported its context the bar is a 14px gauge icon, named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-22T22:31:21Z"
+    field: grade
+    was: OPEN
+    why: Built with the lean (p2#2).
+  - at: "2026-12-22T22:31:21Z"
+    field: options
+    was:
+    - "a gauge icon that opens the card: counters and chips stay reachable"
+    - "nothing, as dsh: a plugin's chip cannot be reached until the first reply"
+    why: Built with the lean (p2#2).
+  - at: "2026-12-22T22:31:21Z"
+    field: lean
+    was: a gauge icon that opens the card
+    why: Built with the lean (p2#2).
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      What stands in the reading's place before a model has reported its context.
+    why: Built with the lean.
+    from: p2#2
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      Before a model has reported its context the reading is a 14px gauge icon, named 'Session details', that opens the same card without its context section.
+    why: "Review: an empty card."
+    from: p2#11

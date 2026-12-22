@@ -1128,3 +1128,32 @@ entries:
     the card's rules moved out of the wide-screen block; every selector still starts at html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 67, ℹ fail 0"
   action: decided
+- n: 99
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T22:16:00Z"
+  attempt: 1
+  claim: |-
+    spec 0028 adds one selector to an existing rule of the stylesheet; it starts at html[data-hookah-ui]; the rest is in the copies' own CSS modules
+  evidence: "`npm test` ℹ pass 67, ℹ fail 0"
+  action: decided
+- n: 100
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T22:16:00Z"
+  attempt: 1
+  claim: "the session card uses dsh's gauge icon and adds no name or asset"
+  evidence: patches/dsh-client-ui-conversation.patch:3522
+  action: decided
+- n: 101
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T22:31:04Z"
+  attempt: 1
+  claim: |-
+    after the review the stylesheet's part of spec 0028 is still one selector, starting at html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 68, ℹ fail 0"
+  action: decided

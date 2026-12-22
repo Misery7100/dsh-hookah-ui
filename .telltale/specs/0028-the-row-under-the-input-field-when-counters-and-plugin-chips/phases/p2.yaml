@@ -1,0 +1,141 @@
+# telltale: the log of phase 2 of spec 0028: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 28
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T22:11:33Z"
+  plan: |-
+    Files: .forks/dsh-client-ui-conversation skeleton/SessionMeter.tsx and .module.css (new; rows 1-3, 5), skeleton/ContextMeter.tsx and .module.css (back to stock, exports two helpers), skeleton/InputBar.tsx and .module.css (rows 1, 4); .forks/dsh-client-ui-chat chat/StatsPills.tsx and .module.css (row 2: sections); src/client/styles.css (row 4: the workspace name's fade); CHANGELOG.md; built patches and lib. Governs: spec 0001 rows 3 and 6 (LOCKED). Unsettled: row 5 (lean: gauge icon).
+- n: 2
+  decision: 5
+  grade: OPEN
+  class: spec-gap
+  at: "2026-12-22T22:15:59Z"
+  attempt: 1
+  claim: |-
+    before the first reply there is no context to show, and Tersio's mode or a quota chip must still be reachable
+  evidence: patches/dsh-client-ui-conversation.patch:3522
+  action: decided
+  proposal: |-
+    ASSUMED: Before a model has reported its context the reading is a 14px gauge icon, named 'Session details', that opens the same card without its context section.
+  options:
+  - nothing, as dsh
+  lean: a gauge icon that opens the card
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T22:16:00Z"
+  attempt: 1
+  claim: |-
+    the canvas drew five figures of the session; the card shows every row the two popovers had (nine), in dsh's own words, so nothing is lost with the popovers
+  evidence: patches/dsh-client-ui-conversation.patch:3068
+  action: departed
+  proposal: |-
+    ASSUMED: The session card: 296px wide, menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context reading's. Top to bottom: context (how much is used, tokens of capacity, the bar with its three parts and their rows), dsh's counters as two sections (title and total, then label and value rows, every row their popovers had; in dsh's Compact mode one line each: speed, cache hit), plugins' chips as they draw themselves, each on a 26px pill in --hui-icode, wrapping. Headings 13px, rows 12px/18px, all regular weight; dsh's words. In a window lower than 720px the card scrolls; otherwise a chip's own popover may leave it. (Owner 2026-12-23: 1A)
+  options:
+  - |-
+    the five drawn figures: 90px less height, but uncached and cached input, output and first-token time would be nowhere
+  lean: every row
+- n: 4
+  at: "2026-12-22T22:16:00Z"
+  note: |-
+    Checked in the test session's page, dark and light, at 792, 560, 500, 430 and 380px: hover, leave, pin, outside press, Enter, Escape. Plugin chips: four test entries added only in the test browser: one with a popover inside itself (as Tersio's), one with a popover portalled to the body, one that renders nothing, one plain. Both popovers work and keep the card open; closed, no entry is mounted.
+- n: 5
+  at: "2026-12-22T22:16:00Z"
+  note: |-
+    ContextMeter is dsh's own again apart from three exports; it still serves screens under 768px, with the counters and chips beside it as before.
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T22:23:05Z"
+  attempt: 1
+  claim: |-
+    owner, 2026-12-23, having seen the build: no card on hover; a tooltip with the quick reading instead, and no percentage in the row
+  evidence: patches/dsh-client-ui-conversation.patch:3492
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768px and wider the row under the docked input field shows, at rest, only the workspace, the permission and plan controls, other plugins' input controls, the model and the context as a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42. (Owner 2026-12-23: 1A, then a tooltip and no percentage)
+  options:
+  - "keep the number beside the bar: exact at a glance, 23px wider"
+  lean: "the owner's"
+- n: 7
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T22:23:05Z"
+  attempt: 1
+  claim: "owner, 2026-12-23: the card opens on a click only"
+  evidence: patches/dsh-client-ui-conversation.patch:1687
+  action: departed
+  proposal: |-
+    ASSUMED: A click on the context bar opens the card and the next one closes it, as do a press outside and Escape; a press in the card does not. A popover that a plugin's chip opens belongs to the card. Opened from the keyboard, the card takes the focus and Escape gives it back. (Owner 2026-12-23)
+  options:
+  - hover opens, a click pins (canvas 1A)
+  lean: "the owner's"
+- n: 8
+  at: "2026-12-22T22:23:05Z"
+  note: |-
+    A first review of the hover version was stopped before it reported, because the owner changed how the card opens. On the click version these ran again in the test session's page: tooltip and no card on hover, click, second click, pointer leaving, press outside, Enter, Escape, the four test chips, and the row at 792, 560, 500, 430 and 380px. The light theme was looked at for the tooltip only; the card in light was seen on the hover version, and its styles did not change.
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T22:31:04Z"
+  attempt: 1
+  claim: |-
+    the row says what gives way first but not that nothing may overlap; with a long model name the first build ran it over the bar, and a permission preset without an icon lost its only label
+  evidence: patches/dsh-client-ui-conversation.patch:2716
+  action: departed
+  proposal: |-
+    ASSUMED: When the docked row is short of width the workspace's name fades first, down to four letters, then the model's effort and name end in dots; the permission control and the bar keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name); at 400px or less the model is its icon. Nothing overlaps. The start screen keeps its own limits. Supersedes spec 0001 row 43 for the docked row. (Canvas, tight places)
+  options:
+  - |-
+    model to its icon as soon as the names do not fit: needs measuring in script
+  lean: names shorten, controls do not
+- n: 10
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T22:31:04Z"
+  attempt: 1
+  claim: |-
+    the row is silent on Escape while a chip's popover is open, and on dsh's Esc Esc, which stops a turn
+  evidence: patches/dsh-client-ui-conversation.patch:3523
+  action: departed
+  proposal: |-
+    ASSUMED: A click on the context bar opens the card and the next one closes it, as do a press outside and Escape; a press in the card does not. A popover that a plugin's chip opens belongs to the card; while a control in the card says aria-expanded=true, Escape is the popover's and the next one the card's. The card's Escape puts the focus on the bar and does not count towards dsh's Esc Esc. Opened from the keyboard, the card takes the focus. (Owner 2026-12-23: click only)
+  options:
+  - one Escape closes both, as in the first build
+  lean: one Escape, one layer
+- n: 11
+  decision: 5
+  grade: OPEN
+  class: spec-gap
+  at: "2026-12-22T22:31:04Z"
+  attempt: 1
+  claim: |-
+    without context, counters or chips the card was an empty box; and once a speed is known the gauge's name carries it
+  evidence: patches/dsh-client-ui-conversation.patch:3370
+  action: decided
+  proposal: |-
+    ASSUMED: Before a model has reported its context the bar is a 14px gauge icon, named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+  options:
+  - |-
+    no gauge until there is something: a chip could not be known without mounting it
+  lean: say that there is nothing yet
+- n: 12
+  at: "2026-12-22T22:31:04Z"
+  note: |-
+    Kept as they are, from the review: 'Session details', 'Nothing to show yet' and 'tok/s' in the tooltip are English in every language, as the plugin's other own words; the tooltip's speed comes from dsh's sessionStats projection only, while the card can fall back to the visible messages; the card always opens upwards and has no fallback position; dsh's sections come first in the card by CSS order. In a window of 620px or lower the card scrolls and may cut a chip's own popover (the first build did so from 720px).
+- n: 13
+  at: "2026-12-22T22:31:04Z"
+  note: |-
+    After the review's fixes all browser checks ran again and passed, with these added: two presses of Escape with a chip's popover open, a chip that asks for the first place, a preset without an icon, and long workspace and model names at 693, 560, 500, 430 and 401px, measured for overlap including the text. Not opened: the start screen, dsh's Compact mode, a session without counters and a window under 620px; those rest on the review's reading of the code.
+- n: 14
+  at: "2026-12-22T22:31:04Z"
+  review: |-
+    15 findings: 9 fixed (1, 2, 3, 4, 5, 6, 7, 8, 15), 6 logged (p2#9-12: 9, 10 fixed with 6, 11, 12, 13, 14)

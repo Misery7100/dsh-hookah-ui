@@ -309,7 +309,7 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
+    Superseded 2026-12-23 by spec 0028: the bar has no number and opens the session card. Was: On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
   paths:
   - src/client/styles.css
   from: p1#14
@@ -327,6 +327,11 @@ decisions:
       On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens and the hero keep the ring.
     why: Stock hero hides its dock, so there was no ring to keep (p6#13).
     from: p6#13
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
+    why: Spec 0028.
 - id: 17
   grade: ASSUMED
   text: |-
@@ -676,13 +681,25 @@ decisions:
 - id: 42
   grade: ASSUMED
   text: |-
-    When the meta row is tight the composer.dock stats shrink first (min-width 0, overflow hidden); each ui-chat pill keeps its own ellipsis.
+    Superseded 2026-12-23 by spec 0028: the counters are in the session card, not in the row. Was: When the meta row is tight the composer.dock stats shrink first (min-width 0, overflow hidden); each ui-chat pill keeps its own ellipsis.
   from: p4#6
+  history:
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      When the meta row is tight the composer.dock stats shrink first (min-width 0, overflow hidden); each ui-chat pill keeps its own ellipsis.
+    why: Spec 0028.
 - id: 43
   grade: ASSUMED
   text: |-
-    On the wide docked composer the meta row is a size container and the model seat collapses to its icon (--dsh-composer-model-text-display none) when the row is 560px or narrower; the permission chip's own 460px container rule now reads the meta row.
+    Superseded 2026-12-23 by spec 0028: the docked row has its own limits; the start screen keeps this one. Was: On the wide docked composer the meta row is a size container and the model seat collapses to its icon (--dsh-composer-model-text-display none) when the row is 560px or narrower; the permission chip's own 460px container rule now reads the meta row.
   from: p4#11
+  history:
+  - at: "2026-12-22T22:31:21Z"
+    field: text
+    was: |-
+      On the wide docked composer the meta row is a size container and the model seat collapses to its icon (--dsh-composer-model-text-display none) when the row is 560px or narrower; the permission chip's own 460px container rule now reads the meta row.
+    why: Spec 0028.
 - id: 44
   grade: ASSUMED
   text: |-

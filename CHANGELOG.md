@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings are wider and quieter: every page is a plain list of rows, with dropdowns that show only their value and a small switch for the theme. Agent presets are a list, and "Open configuration file" is at the foot of the menu. The screens that open from settings follow the same look.
 
+- The row under the input field keeps the workspace, the permission, the model and a context bar, and no longer cuts text. The bar's tooltip has the numbers; a click opens one card with the context, the session's counters and the chips other plugins add.
+
 - A session's pull request shows as one icon beside its title, in GitHub's shapes: green when its checks passed, amber when it needs you, violet when merged, grey for drafts, running checks and closed ones. Failed checks put a red cross in its place.
 
 - The card on hovering a session is shorter: title, state with its age, then the pull request. The folder path shows only when the list is not grouped by workspace. Session and workspace cards look like the menus and follow the light theme.
