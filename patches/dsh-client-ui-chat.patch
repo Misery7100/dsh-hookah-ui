@@ -1,5 +1,5 @@
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..98db122 100644
+index ba9f481..c22f280 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
 @@ -1,5 +1,5 @@
@@ -18,7 +18,7 @@ index ba9f481..98db122 100644
  import { hiddenOrCollapsing } from './flow-motion.ts'
  import { chatRenderKey } from './render-entry.ts'
 -import { processTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
-+import { countedTitle, stepRunsGrouped, stepRunsLive, thinkingTitle } from './step-process.ts'
++import { countedTitle, stepRunsLive, thinkingTitle } from './step-process.ts'
  import { useDisclosure } from './use-disclosure.ts'
  import { useProcessScroll } from './use-process-scroll.ts'
  import css from './ChatGroupSeat.module.css'
@@ -54,15 +54,16 @@ index ba9f481..98db122 100644
    const firstKey = members?.[0]?.key ?? ''
    const bottom = props.useChatNodeBottom(firstKey)
    const deferCollapse = bottom === true && props.deferCollapse
-@@ -148,9 +151,16 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -148,9 +151,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
      const location = node?.location
      return location?.kind === 'turn' || location?.kind === 'step' ? location.turn : undefined
    })
 -  // Detailed keeps the latest completed Turn flat, like a running one, until the next input.
 -  const grouped = props.usePresentation(policy =>
 -    stepRunsGrouped(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
-+  const grouped = props.usePresentation(policy => stepRunsGrouped(policy.stepGrouping))
-+  // dsh-hookah-ui (spec 0015): Detailed shows a live group open until the reader closes it; dsh lists its rows flat.
++  // dsh-hookah-ui (spec 0015 row 18): every mode groups. Where dsh lists rows flat (Verbose, and Detailed's
++  // running Turn) the group shows open until the reader closes it.
++  const grouped = true
 +  const live = props.usePresentation(policy =>
 +    stepRunsLive(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
 +  const [liveClosed, setLiveClosed] = useState(false)
@@ -74,7 +75,7 @@ index ba9f481..98db122 100644
    const reason = turnLocation?.end?.data.reason.kind
    const alwaysOpen = presentation?.turnClosed === false || presentation?.hasInterleavedInput === true
      || reason === 'aborted' || reason === 'interrupted' || reason === 'error'
-@@ -158,8 +168,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -158,8 +169,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const selectOpen = useCallback((state: Readonly<ChatStoreState>) => spec !== undefined
      && turnProcessOpen(state, spec, deferCollapse), [spec, deferCollapse])
    const storedOpen = props.useStore(selectOpen)
@@ -93,7 +94,7 @@ index ba9f481..98db122 100644
    const revealOuter = useCallback(() => {
      if (spec !== undefined && !alwaysOpen) props.actions.setTurnProcessOpen(spec.turn, spec.answerStep ?? 0, true)
    }, [props.actions, spec, alwaysOpen])
-@@ -177,6 +196,9 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -177,6 +197,9 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const contentRef = useRef<HTMLDivElement>(null)
    const bodyId = useId()
    const { edges, events, initialize } = useProcessScroll(bodyRef, contentRef, open, grouped)
@@ -103,7 +104,16 @@ index ba9f481..98db122 100644
    const toggle = useCallback(() => {
      if (!open) initialize(closed === false ? 'bottom' : 'top')
      setOpen(!open)
-@@ -195,7 +217,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -188,14 +211,15 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+   const [closingCap, setClosingCap] = useState(shownCap ?? true)
+   if (shownCap !== undefined && shownCap !== closingCap) setClosingCap(shownCap)
+   if (members === undefined) return null
+-  const capped = grouped && (!deferCompletedTurns || (shownCap ?? closingCap))
++  // Verbose folds nothing, so its cards have no height cap.
++  const capped = foldCompleted && (!deferCompletedTurns || (shownCap ?? closingCap))
+   const classes = [css.body, !capped ? css.expandedBody : '',
+     capped && edges.canScrollUp ? css.fadeTop : '', capped && edges.canScrollDown ? css.fadeBottom : '']
+   return (
      <div ref={rootRef} className={css.root} data-chat-group-key={groupKey}
        data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
        data-chat-paging-anchor={grouped && !open || undefined}
@@ -113,10 +123,10 @@ index ba9f481..98db122 100644
          <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
            usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..b3166a7 100644
+index 748f73b..a88be62 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
-@@ -4,6 +4,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+@@ -4,13 +4,13 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
  import type { ConversationLocationDataStore, ConversationTurnDataMap } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type { ChatNodeHookContext, ChatNodeOwnerProps, ChatFlowSlotProps, UsePresentation } from '../contract/slots.ts'
  import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
@@ -124,7 +134,14 @@ index 748f73b..b3166a7 100644
  import type { ChatNode } from '../contract/chat-nodes.ts'
  import type { ChatNodeStore } from '../contract/snapshot.ts'
  import { isAtOrOutside } from '../contract/group-tree.ts'
-@@ -86,6 +87,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+ import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
+ import { turnProcessOpen } from '../stores.ts'
+ import { hiddenOrCollapsing } from './flow-motion.ts'
+-import { stepRunsGrouped } from './step-process.ts'
+ import css from './ChatView.module.css'
+ 
+ interface ChatNodeSeatProps extends ChatNodeOwnerProps {
+@@ -86,6 +86,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
    const processMember = routedNode !== undefined
      && processWindowReady
      && !replyRow
@@ -134,7 +151,7 @@ index 748f73b..b3166a7 100644
      && !isAtOrOutside(routedNode, 'turn')
      && routedNode.anchorSeq >= processSpec.processStartSeq
      && (liveProcess || processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq
-@@ -96,7 +100,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -96,7 +99,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      && groupPart !== 'reasoning'
      && routedNode.kind === 'assistant-step'
      && routedNode.data.step === processSpec.answerStep
@@ -144,7 +161,7 @@ index 748f73b..b3166a7 100644
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
    const turnProcess = useMemo(() => processSpec === undefined
-@@ -104,18 +109,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -104,18 +108,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      : {
        spec: processSpec,
        foldable,
@@ -176,7 +193,7 @@ index 748f73b..b3166a7 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +148,7 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +147,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        disclosureReset.set(disclosureReset.getSnapshot() + 1)
      }
    }, [processMember, processHidden, wrapperRef, disclosureReset])
@@ -185,11 +202,24 @@ index 748f73b..b3166a7 100644
 -    : false
 -  const stepRunsGroupedHere = usePresentation(policy =>
 -    stepRunsGrouped(policy.stepGrouping, turnOpen, bottom === true && deferCollapse))
-+  const stepRunsGroupedHere = usePresentation(policy => stepRunsGrouped(policy.stepGrouping))
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -172,6 +184,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,10 +158,11 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+       forkAt,
+       loadImage,
+       turnProcess,
+-      stepRunsGrouped: stepRunsGroupedHere,
++      // dsh-hookah-ui (spec 0015 row 18): in every work-details mode.
++      stepRunsGrouped: true,
+     }, [
+     node, groupPart, cwd, openFile, inspectCall, inspectRequest, forkAt,
+-    loadImage, turnProcess, stepRunsGroupedHere,
++    loadImage, turnProcess,
+   ])
+   if (routedNode === undefined || owner === null) return null
+   // Runtime dispatch owns the correlation: every Node's discriminant is the
+@@ -172,6 +183,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
@@ -895,10 +925,10 @@ index 0000000..c417227
 +  return now
 +}
 diff --git a/src/client/chat/step-process.ts b/src/client/chat/step-process.ts
-index 7237943..a21d83c 100644
+index 7237943..7cf9254 100644
 --- a/src/client/chat/step-process.ts
 +++ b/src/client/chat/step-process.ts
-@@ -1,22 +1,33 @@
+@@ -1,22 +1,24 @@
  /** Step-run grouping and localized titles for projected step-process activity. */
  import type { ChatViewSlotProps } from '../contract/slots.ts'
 -import type { ProcessActivitySummary } from '../contract/process-groups.ts'
@@ -907,38 +937,30 @@ index 7237943..a21d83c 100644
 +import { en } from '../locale.ts'
  
  /**
-  * Decide whether a Turn shows its step runs behind group headers or flat.
+- * Decide whether a Turn shows its step runs behind group headers or flat.
 - * Detailed keeps the open Turn, and the latest completed Turn until the next input, flat.
-+ * dsh-hookah-ui (spec 0015): dsh keeps Detailed's running Turn flat; here only Verbose is flat.
-  * @param grouping - the work-details mode's step grouping.
-- * @param turnOpen - whether the Turn is still running.
-- * @param deferCollapse - whether the latest completed Turn stays flat until the next input.
-  * @returns whether the step runs render as group headers.
-  */
--export function stepRunsGrouped(
-+export function stepRunsGrouped(grouping: ChatPresentationPolicy['stepGrouping']): boolean {
-+  return grouping !== 'none'
-+}
-+
-+/**
-+ * dsh-hookah-ui (spec 0015): decide whether a Turn's groups start open.
++ * dsh-hookah-ui (spec 0015 row 18): decide whether a Turn's step groups start open. Every mode groups
++ * step runs, where dsh lists Verbose's, and Detailed's running Turn's, as flat rows. Verbose opens all;
 + * Detailed opens the running Turn's, and the latest completed Turn's until the next input.
-+ * @param grouping - the work-details mode's step grouping.
-+ * @param turnOpen - whether the Turn is still running.
+  * @param grouping - the work-details mode's step grouping.
+  * @param turnOpen - whether the Turn is still running.
+- * @param deferCollapse - whether the latest completed Turn stays flat until the next input.
+- * @returns whether the step runs render as group headers.
 + * @param deferCollapse - whether the latest completed Turn waits for the next input to collapse.
 + * @returns whether the groups are open until the reader closes them.
-+ */
+  */
+-export function stepRunsGrouped(
 +export function stepRunsLive(
    grouping: ChatPresentationPolicy['stepGrouping'],
    turnOpen: boolean,
    deferCollapse: boolean,
  ): boolean {
 -  return grouping === 'collapsed' || (grouping === 'history' && !turnOpen && !deferCollapse)
-+  return grouping === 'history' && (turnOpen || deferCollapse)
++  return grouping === 'none' || (grouping === 'history' && (turnOpen || deferCollapse))
  }
  
  /**
-@@ -44,6 +55,52 @@ export function processTitle(
+@@ -44,6 +46,52 @@ export function processTitle(
    return summary.counts.length > 3 ? t('message.stepProcess.more', { title }) : title
  }
  

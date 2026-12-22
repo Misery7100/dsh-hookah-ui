@@ -45,3 +45,23 @@ entries:
   at: "2026-12-22T00:53:58Z"
   note: |-
     Live in Greeting after a rebuild, 2026-12-22 (three test messages): the running group is an open card from its first row, header 'Running commands' with the working animation; a 14-row group stayed 400px high at its newest row, the page at its end, no go-back button; closed mid-run it stayed closed and its header named the detail again; at the end it folded under 'Completed in 14s'. One-line thoughts: no chevron while running, after, and in the opened group. Usage: 24px like the icons, label-primary on hover, tooltip 'Turn usage', none while the panel is open.
+- n: 5
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T00:59:57Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshot): Verbose should look like the other modes too; row 18 leaves it with dsh's ungrouped rows
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/step-process.ts:7-40"
+  action: departed
+  proposal: |-
+    ASSUMED: On Verbose every step group, running or finished, is the same card, open until the reader closes it and without the 400px limit, because Verbose folds nothing.
+  options:
+  - |-
+    keep the 400px limit: finished work would hide behind a scroll box in the mode that shows everything
+  lean: no limit
+- n: 6
+  at: "2026-12-22T01:06:17Z"
+  note: |-
+    Verbose, live in Greeting on the dev profile (the mode set in Settings for the page only; the profile's file is unchanged): all 11 groups open, a 14-row group 591px high with nothing to scroll; after a run its group stayed open, closed and reopened by its header. Three test messages.

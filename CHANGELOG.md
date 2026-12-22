@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A turn's work reads in three levels: replies stay bright, step-group titles and turn lines are grey, and an opened group is one outlined card with a row per step (its kind, then the detail). Group titles count the work, like "Ran 2 commands, wrote a file, and 2 more".
 
-- With work details on Detailed, a running turn shows its steps in the same cards as a finished one. They are open and follow the newest step, where dsh lists bare rows until the turn ends.
+- Steps show in the same cards in every work-details mode, where dsh lists bare rows on Verbose and for a running turn on Detailed. Detailed's running cards are open and follow the newest step; Verbose's are always open, at full height.
 
 - A turn woken by a notice opens with one line, like "Background task updated · 2s", whose chevron opens the notice text and the turn's work together. Footer times read "3 min ago", with the full date on hover, and footer icons are smaller.
 

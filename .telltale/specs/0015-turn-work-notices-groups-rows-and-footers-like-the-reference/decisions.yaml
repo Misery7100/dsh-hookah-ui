@@ -189,11 +189,18 @@ decisions:
 - id: 18
   grade: ASSUMED
   text: |-
-    With work details on Detailed, a running turn's step runs (and, with 'next input' collapse timing, the latest finished turn's) are step groups like any other, shown open: the header with the working animation, then the card with its rows, at most 400px high and following its newest row (owner 2026-12-22). The reader can close one. When the turn ends they close, as in dsh. Verbose keeps dsh's ungrouped rows.
+    Every work-details mode groups step runs into the same cards, where dsh lists Verbose's, and Detailed's running turn's, as bare rows (owner 2026-12-22). On Detailed a running turn's groups (and, with 'next input' collapse timing, the latest finished turn's) show open: the header with the working animation, then the card, at most 400px high and following its newest row; when the turn ends they close, as in dsh. On Verbose every group, running or finished, shows open and without the height limit, because Verbose folds nothing. The reader can close any of them. Standard and Compact keep running groups closed, as in dsh.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/step-process.ts"
   - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
   from: p0#2
+  history:
+  - at: "2026-12-22T01:06:17Z"
+    field: text
+    was: |-
+      With work details on Detailed, a running turn's step runs (and, with 'next input' collapse timing, the latest finished turn's) are step groups like any other, shown open: the header with the working animation, then the card with its rows, at most 400px high and following its newest row (owner 2026-12-22). The reader can close one. When the turn ends they close, as in dsh. Verbose keeps dsh's ungrouped rows.
+    why: "Owner 2026-12-22: Verbose should be consistent with the other modes"
+    from: p0#5
 - id: 19
   grade: ASSUMED
   text: |-
