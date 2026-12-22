@@ -1,6 +1,6 @@
 # Spec 0023 — Coherent palette and look: one grey ladder, three text levels, one selected row
 
-- **Status:** 🚧 P1 canvas approved, P2 to build (canvas page "0023 · P1 Palette and look")
+- **Status:** ✅ Built 2026-12-22 — P1 canvas approved (1A 2A 3A 4A 5A 6B, page "0023 · P1 Palette and look"); P2 built, reviewed and checked on the dev profile
 - **Scope:** An audit of every colour, line, text size and weight the restyled
   client draws, and one set of values in place of the near-duplicates it
   found. Touches the token blocks and a few rules of `src/client/styles.css`
@@ -14,7 +14,10 @@
 
 ## 1. Summary
 
-Waits for P1.
+Each theme has four fills, two line greys, three text levels and one red
+(rows 1, 6-9, 11). The open session and the open page share a fill (row 2),
+trace chevrons and Plugins tags go quiet (rows 3-4), small print is 12px
+(rows 5, 10), and dsh-context's pages stand on the page fill (row 12).
 
 ## 2. Motivation
 

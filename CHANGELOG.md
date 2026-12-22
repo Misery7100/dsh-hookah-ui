@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a turn edited several files, its "Edited N files" line opens a list of them under it, where it used to open the comparison of the first file. Pressing a file opens its own comparison.
 
+- One set of greys in each theme: four fills, two line greys and three text levels, where dark had ten fills and light nine. The faintest text in the light theme now has enough contrast to read, and Context Insights is white there like every other page.
+
+- The open session and the open page look the same in the sidebar, in a softer fill. Chevrons in a turn's work share one quiet grey, and tags on the Plugins page are grey.
+
+- Each theme has one red for deleted lines, failures and Uninstall. Dark had a pale one and a strong one.
+
+- Code in steps is 12px throughout and follows dsh's code size setting, and the session panel's Context section has no text smaller than 12px.
+
 ### Deprecated
 
 - ...

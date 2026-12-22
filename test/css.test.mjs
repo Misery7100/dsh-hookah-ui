@@ -33,3 +33,20 @@ test('specificity counts ids, classes and tags, and lists by their strongest opt
   assert.equal(specificity('a:not(.b, #c) :where(.d)'), 1e6 + 1)
   assert.equal(specificity(':nth-child(2):has(> [x] y)'), 2e3 + 1)
 })
+
+test('the token blocks use four fills, two lines and three text levels per theme, and no other grey', () => {
+  // Spec 0023 row 1. Light first: the blocks up to the dark one also hold dsh's ramp, whose 300 to 750 and 1000 steps colour text and controls.
+  const css = readFileSync('src/client/styles.css', 'utf8')
+  const start = css.indexOf('html[data-hookah-ui] body {'), dark = css.indexOf('html[data-hookah-ui] body[data-ds-dark-theme] {')
+  const greys = block => [...new Set([...block.matchAll(/^ {2}(--[\w-]+): (#([0-9a-f]{2})\3\3);/gm)]
+    .filter(([, name]) => !/bluish-([3-7]\d\d|1000)$|tooltip/.test(name)).map(([, , value]) => value))].sort()
+  const ladder = {
+    light: ['#1f1f1f', '#5f5f5f', '#737373', '#d9d9d9', '#e6e6e6', '#e8e8e8', '#f0f0f0', '#f7f7f7', '#ffffff'],
+    dark: ['#181818', '#1f1f1f', '#262626', '#2a2a2a', '#303030', '#383838', '#868686', '#a0a0a0', '#e8e8e8'],
+  }
+  const light = greys(css.slice(start, dark).replace(/^ {2}--dsw-static[^;]+;/gm, ''))
+  assert.deepEqual(light, ladder.light)
+  assert.deepEqual(greys(css.slice(dark, css.indexOf('}', dark))).filter(value => !ladder.dark.includes(value)), ['#f7f7f7'], 'only the ramp step dsh uses as a light fill')
+  const ramp = greys(css.slice(start, dark)).filter(value => ![...ladder.light, ...ladder.dark].includes(value))
+  assert.deepEqual(ramp, [])
+})

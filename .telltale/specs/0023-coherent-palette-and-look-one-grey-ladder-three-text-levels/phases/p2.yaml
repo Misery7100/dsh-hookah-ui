@@ -1,0 +1,120 @@
+# telltale: the log of phase 2 of spec 0023: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 23
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T14:23:34Z"
+  plan: |-
+    Files: src/client/styles.css (token blocks: rows 1, 2, 6; step chevrons row 3; Plugins tags row 4; .lc-psec small print row 5; sidebar text on one left edge, code 12px in diffs, Insights figures 500: the parts of the canvas without a choice), .forks/dsh-client-ui-session-panel SessionPanel.module.css (dividers as wide as the text), test/css.test.mjs (greys in the token blocks), CHANGELOG.md, lib and patches from the build. Duplicated roles point at one token (--hui-red at state-error, --hui-menu-line, --hui-rail and --hui-qline at border-l2, --hui-mark at the third text level) instead of repeating its value. Unsettled: dsh's own ramp (--dsw-static-neutral-bluish-*) still feeds fills such as #232323, #2c2c2c and #363636; its fill steps move to the ladder, the steps used for text and controls stay. Spec 0001 row 3 (LOCKED) close-out owed; rows 5, 15, 17, 23, 57, 64, 73 of spec 0001 name replaced values. Checks: npm test, computed-style audit, real screens against the canvas.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T14:31:31Z"
+  attempt: 1
+  claim: |-
+    dsh's own ramp (--dsw-static-neutral-bluish-*) feeds fills the ladder does not name: #232323, #2c2c2c, #363636 in dark and #f3f3f3, #ececec in light
+  evidence: src/client/styles.css:17
+  action: decided
+  proposal: |-
+    ASSUMED: The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs.
+  options:
+  - |-
+    override each role that reads the ramp: about ten more tokens, and a new dsh role would bring a new grey
+  - "leave the ramp: three more greys in dark"
+  lean: "move the ramp's fill steps"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-22T14:31:31Z"
+  attempt: 1
+  claim: |-
+    on the ladder the round button over the transcript got the fill of the messages it floats over, and disappeared on them
+  evidence: src/client/styles.css:103
+  action: decided
+  proposal: |-
+    ASSUMED: In dark the round button that floats over the transcript has the composer's fill, #303030, and #383838 under the pointer.
+  options:
+  - "#262626 with an outline: a third kind of button"
+  - "#303030, the composer's fill"
+  lean: "#303030, the composer's fill"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T14:31:31Z"
+  attempt: 1
+  claim: |-
+    outlines were mixed per place (12% and 18% of the text colour, or the divider grey): notice cards, question cards, the plan and queue cards, the overlay session panel
+  evidence: src/client/styles.css:948
+  action: decided
+  proposal: |-
+    ASSUMED: Every outline, trace rail and quote bar is --dsw-alias-border-l2 (#383838 dark, #d9d9d9 light); --dsw-alias-border-l1 is for dividers and the hairline of filled code blocks.
+  options:
+  - "mix each from the text colour: follows a changed text colour"
+  - one token
+  lean: one token
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T14:40:24Z"
+  attempt: 1
+  claim: |-
+    the canvas showed parts without a choice that no row holds: one left edge for sidebar text, panel dividers as wide as the text, 12px code in steps, Insights figures at 500
+  evidence: src/client/styles.css:756
+  action: decided
+  proposal: |-
+    ASSUMED: Sidebar text starts at 20px (label, workspaces, sessions); session panel dividers are inset 6px, as wide as the text; code in steps is 12px/18px plus dsh's code size setting; Context Insights figures weigh 500.
+  options:
+  - "leave them to the canvas only: the next change can undo them unseen"
+  - one row
+  lean: one row
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T14:40:24Z"
+  attempt: 1
+  claim: |-
+    --hui-menu-line draws the window's own edges (header, sidebar, session panel, settings nav), which are neither card outlines nor dividers inside a list; dsh's --dsw-alias-border-l4 draws inputs and checkboxes
+  evidence: src/client/styles.css:86
+  action: decided
+  proposal: |-
+    ASSUMED: The edges between the header, sidebar, panel and settings columns use the outline grey, as on the P1 canvas. dsh's --dsw-alias-border-l4 (inputs, checkboxes) and its translucent hover --dsw-alias-interactive-bg-hover keep their stock values: controls need the stronger line, and the hover has to work on any fill.
+  options:
+  - "divider grey for the edges: weaker than the canvas"
+  - |-
+    ladder greys for l4 and the hover: faint checkboxes, no hover on #262626 menus
+  lean: keep all three
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-22T14:40:24Z"
+  attempt: 1
+  claim: |-
+    dsh-context paints its pages #f3f3f3 in light, for white cards that spec 0009 made flat, so they were the only pages not on the page fill
+  evidence: src/client/styles.css:42
+  action: decided
+  proposal: |-
+    ASSUMED: Context Insights, Context and Fleet stand on the page fill in light too (#ffffff).
+  options:
+  - "leave dsh-context's grey: one page fill more in light"
+  - the page fill
+  lean: the page fill
+- n: 8
+  at: "2026-12-22T14:40:24Z"
+  note: |-
+    Comparison (spec 0022 §6), 14 states against the 0022 build: colours, outlines and dividers as in rows 1 and 6; font sizes only in the Context section and tags; 1px moves in the sidebar; figures 600 to 500. Remaining differences come from the turn added to the test session since. Audit: visible greys are the ladder's, plus #969696 and #3f3f3f in three disabled or dsh-context controls. Session load 217 ms settled against 204 ms before, within its spread.
+- n: 9
+  at: "2026-12-22T14:40:24Z"
+  note: |-
+    Not checked live: warning and danger tags, a plan or queue card, the mobile drawer's open page. The composer's code fence stays #e6e6e6 in light (row 73 of spec 0001): it stands on the code fill. dsh's hover card red stays: that card is dark in both themes.
+- n: 10
+  at: "2026-12-22T14:40:24Z"
+  review: |-
+    22 findings: 11 fixed (1 for the edges by a logged row, 2, 3, 4, 9, 11, 14, 15, 16, 20, 8 as a note), 6 logged (p2#5-7: 1, 6, 7, 10, 13, 18-19 as a note), 3 already logged (5, 12, 17), 2 done after the phase (21, 22)

@@ -145,3 +145,33 @@ decisions:
     was: |-
       The one red of the dark theme, for deleted lines, failures and destructive buttons.
     why: "Owner 2026-12-22, on canvas page '0023 · P1 Palette and look': 6B"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The fill steps of dsh's grey ramp (50 to 200 and 800 to 950) take the ladder's values; the steps 300 to 750 and 1000, which colour text and controls, keep theirs.
+  from: p2#2
+- id: 8
+  grade: ASSUMED
+  text: |-
+    In dark the round button that floats over the transcript has the composer's fill, #303030, and #383838 under the pointer.
+  from: p2#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Every outline, trace rail and quote bar is --dsw-alias-border-l2 (#383838 dark, #d9d9d9 light); --dsw-alias-border-l1 is for dividers and the hairline of filled code blocks.
+  from: p2#4
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Sidebar text starts at 20px (label, workspaces, sessions); session panel dividers are inset 6px, as wide as the text; code in steps is 12px/18px plus dsh's code size setting; Context Insights figures weigh 500.
+  from: p2#5
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The edges between the header, sidebar, panel and settings columns use the outline grey, as on the P1 canvas. dsh's --dsw-alias-border-l4 (inputs, checkboxes) and its translucent hover --dsw-alias-interactive-bg-hover keep their stock values: controls need the stronger line, and the hover has to work on any fill.
+  from: p2#6
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Context Insights, Context and Fleet stand on the page fill in light too (#ffffff).
+  from: p2#7

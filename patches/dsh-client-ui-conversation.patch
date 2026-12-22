@@ -1151,7 +1151,7 @@ index 7781523..44297a0 100644
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..bde5bbb 100644
+index 1783694..2c26482 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -246,3 +246,21 @@
@@ -1173,7 +1173,7 @@ index 1783694..bde5bbb 100644
 +  }
 +
 +  .panel::after {
-+    border-bottom: 0.5px solid var(--dsw-alias-border-l1);
++    border: 0.5px solid var(--dsw-alias-border-l2);
 +  }
 +}
 diff --git a/src/client/skeleton/ContextMeter.module.css b/src/client/skeleton/ContextMeter.module.css
@@ -1902,7 +1902,7 @@ index b77a34c..0bfcfbe 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..8b0936c 100644
+index fc64245..a1c0c7f 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -461,3 +461,470 @@
@@ -1925,7 +1925,7 @@ index fc64245..8b0936c 100644
 +  }
 +
 +  .huiSkin:not(.huiCard):has(.scroll :focus) {
-+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
++    box-shadow: 0 0 0 1px var(--dsw-alias-border-l2);
 +  }
 +
 +  .huiSkin .add,
@@ -1982,7 +1982,7 @@ index fc64245..8b0936c 100644
 +    border-radius: inherit;
 +    background: var(--dsw-specific-input-major);
 +    /* Inset: outside the card 12% over the page comes out as the fill grey itself. */
-+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
++    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
 +    content: '';
 +    pointer-events: none;
 +  }
@@ -2789,7 +2789,7 @@ index 9ccf870..c2ff2ca 100644
    )
  })
 diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
-index 46b5826..07a3bab 100644
+index 46b5826..adaa80f 100644
 --- a/src/client/skeleton/TodoPanel.module.css
 +++ b/src/client/skeleton/TodoPanel.module.css
 @@ -123,3 +123,14 @@
@@ -2804,7 +2804,7 @@ index 46b5826..07a3bab 100644
 +    border-radius: 12px;
 +    background: var(--dsw-alias-bg-base);
 +    backdrop-filter: none;
-+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
++    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
 +  }
 +}
 diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts

@@ -347,7 +347,7 @@ index 0e99b68..cf6e5ad 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..ab272f5 100644
+index 8f2f736..2811fe8 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -392,7 +392,7 @@ index 8f2f736..ab272f5 100644
  }
  
  .panel {
-@@ -691,3 +705,158 @@
+@@ -691,3 +705,160 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
@@ -436,7 +436,7 @@ index 8f2f736..ab272f5 100644
 +  .panel[data-session-panel='overlay'] {
 +    border-radius: 12px;
 +    background: var(--dsw-specific-sidebar-fill);
-+    box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), var(--dsw-elevation-prominent);
++    box-shadow: 0 0 0 1px var(--dsw-alias-border-l2), var(--dsw-elevation-prominent);
 +  }
 +
 +  .section {
@@ -452,7 +452,9 @@ index 8f2f736..ab272f5 100644
 +  )) {
 +    margin-top: 0;
 +    padding-top: 14px;
-+    border-top: 1px solid var(--dsw-alias-border-l1);
++    border-top: 1px solid transparent;
++    /* Spec 0023: as wide as the text, which starts 6px inside the section. */
++    background: linear-gradient(var(--dsw-alias-border-l1) 0 0) 6px 0 / calc(100% - 12px) 1px no-repeat border-box;
 +  }
 +
 +  .title {

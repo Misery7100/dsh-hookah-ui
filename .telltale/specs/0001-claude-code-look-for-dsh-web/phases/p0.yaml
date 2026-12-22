@@ -958,3 +958,13 @@ entries:
     styles.css rewritten to attribute hooks and compiled by css.mjs; every selector still starts at html[data-hookah-ui], keyframes hookah-ui-*
   evidence: "`npm test` ℹ pass 59, ℹ fail 0"
   action: decided
+- n: 84
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T14:31:31Z"
+  attempt: 1
+  claim: |-
+    spec 0023 P2 changed token values and a few rules in src/client/styles.css; every rule is still scoped under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 61, ℹ fail 0"
+  action: decided

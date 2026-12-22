@@ -13,9 +13,16 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    dsh-context palette: the ten Tailwind 500 variables it uses are set on dsh-context's own elements only, html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) and the same under body:not([data-ds-dark-theme]). Dark: indigo #4e61d2, amber #b17000, green #43b966, purple #9d4bb5, orange #d75a07, blue #1174b4, teal #15b898, pink #be3c7a, violet #aa83fd, red #ef5350. Light: indigo #586dd4, amber #cd8301, green #0d7435, purple #782f8d, orange #c05008, blue #005ba9, teal #0ba694, pink #a7336b, violet #9f7deb, red #d1242f (dataviz validator: all three orders pass, worst CVD dE 10.6 dark, 11.9 light)
+    dsh-context palette: the ten Tailwind 500 variables it uses are set on dsh-context's own elements only, html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) and the same under body:not([data-ds-dark-theme]). Dark: indigo #4e61d2, amber #b17000, green #43b966, purple #9d4bb5, orange #d75a07, blue #1174b4, teal #15b898, pink #be3c7a, violet #aa83fd, red #ef5350. Light: indigo #586dd4, amber #cd8301, green #0d7435, purple #782f8d, orange #c05008, blue #005ba9, teal #0ba694, pink #a7336b, violet #9f7deb, red #d1242f (dataviz validator: all three orders pass, worst CVD dE 10.6 dark, 11.9 light) Red is the theme's one red since spec 0023 row 6: #ee6560 dark, #c0392b light.
   paths:
   - src/client/styles.css
+  history:
+  - at: "2026-12-22T14:40:33Z"
+    field: text
+    was: |-
+      dsh-context palette: the ten Tailwind 500 variables it uses are set on dsh-context's own elements only, html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) and the same under body:not([data-ds-dark-theme]). Dark: indigo #4e61d2, amber #b17000, green #43b966, purple #9d4bb5, orange #d75a07, blue #1174b4, teal #15b898, pink #be3c7a, violet #aa83fd, red #ef5350. Light: indigo #586dd4, amber #cd8301, green #0d7435, purple #782f8d, orange #c05008, blue #005ba9, teal #0ba694, pink #a7336b, violet #9f7deb, red #d1242f (dataviz validator: all three orders pass, worst CVD dE 10.6 dark, 11.9 light)
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 3
   grade: ASSUMED
   text: |-

@@ -116,7 +116,7 @@ index 0000000..4ca6586
 +}
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
-index 0000000..2f36edf
+index 0000000..9d6a3e5
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.module.css
 @@ -0,0 +1,72 @@
@@ -132,7 +132,7 @@ index 0000000..2f36edf
 +  bottom: 2px;
 +  left: calc(-6px - var(--dsh-sidebar-paint-inset, 0px));
 +  width: 1px;
-+  background: var(--hui-rail, #333333);
++  background: var(--hui-rail, #383838);
 +  pointer-events: none;
 +}
 +.toggle {
@@ -179,7 +179,7 @@ index 0000000..2f36edf
 +  corner-shape: round;
 +}
 +.roll[data-hui-roll='warning'] { background: var(--hui-amber, #d99f38); }
-+.roll[data-hui-roll='error'] { background: var(--hui-red, #ef5350); }
++.roll[data-hui-roll='error'] { background: var(--hui-red, #ee6560); }
 +.roll[data-hui-roll='done'] { background: var(--hui-blue, #78a9ee); }
 +.roll[data-hui-roll='ongoing'] {
 +  background: var(--dsw-alias-label-secondary);

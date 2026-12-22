@@ -8,17 +8,20 @@ html[data-hookah-ui] {
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
 }
 
-/* Untinted ramp: dsh's greys carry a blue cast; same lightness, no tint (p1#2). */
+/* Spec 0023 row 1: four fills, two lines, three text levels per theme, and no
+   other grey (test/css.test.mjs). A role that shares a value points at it.
+   Untinted ramp: dsh's greys carry a blue cast (p1#2). Its fill steps sit on
+   the ladder; the steps from 300 to 750 colour text and controls. */
 html[data-hookah-ui] body {
   --dsw-static-neutral-bluish-00: #ffffff;
-  --dsw-static-neutral-bluish-50: #fafafa;
+  --dsw-static-neutral-bluish-50: #f7f7f7;
   --dsw-static-neutral-bluish-55: #f7f7f7;
-  --dsw-static-neutral-bluish-60: #f6f6f6;
-  --dsw-static-neutral-bluish-75: #f3f3f3;
+  --dsw-static-neutral-bluish-60: #f7f7f7;
+  --dsw-static-neutral-bluish-75: #f0f0f0;
   --dsw-static-neutral-bluish-90: #f0f0f0;
-  --dsw-static-neutral-bluish-100: #eeeeee;
-  --dsw-static-neutral-bluish-150: #ececec;
-  --dsw-static-neutral-bluish-200: #e5e5e5;
+  --dsw-static-neutral-bluish-100: #f0f0f0;
+  --dsw-static-neutral-bluish-150: #e6e6e6;
+  --dsw-static-neutral-bluish-200: #e6e6e6;
   --dsw-static-neutral-bluish-300: #d2d2d2;
   --dsw-static-neutral-bluish-310: #d1d1d1;
   --dsw-static-neutral-bluish-400: #b1b1b1;
@@ -26,43 +29,49 @@ html[data-hookah-ui] body {
   --dsw-static-neutral-bluish-600: #858585;
   --dsw-static-neutral-bluish-700: #656565;
   --dsw-static-neutral-bluish-750: #454545;
-  --dsw-static-neutral-bluish-800: #363636;
-  --dsw-static-neutral-bluish-850: #2c2c2c;
-  --dsw-static-neutral-bluish-875: #232323;
-  --dsw-static-neutral-bluish-900: #1b1b1b;
-  --dsw-static-neutral-bluish-950: #151515;
+  --dsw-static-neutral-bluish-800: #303030;
+  --dsw-static-neutral-bluish-850: #262626;
+  --dsw-static-neutral-bluish-875: #1f1f1f;
+  --dsw-static-neutral-bluish-900: #1f1f1f;
+  --dsw-static-neutral-bluish-950: #181818;
   --dsw-static-neutral-bluish-1000: #111111;
 
   /* Light roles (P1 canvas, proposed set). */
   --dsw-alias-bg-base: #ffffff;
+  /* dsh-context's pages: grey in light, meant for white cards; ours are flat. */
+  --lc-canvas: var(--dsw-alias-bg-base);
   --dsw-specific-sidebar-fill: #f7f7f7;
   --dsw-alias-bg-layer-2: #f0f0f0;
   --dsw-specific-bubble: #f0f0f0;
-  --dsw-specific-input-major: #f4f4f4;
-  --dsw-specific-sidebar-nav-item-active: #e6e6e6;
-  --dsw-specific-sidebar-nav-item-active-accent: #e6e6e6;
-  --dsw-alias-border-l1: #ebebeb;
+  --dsw-specific-input-major: #f7f7f7;
+  --dsw-specific-sidebar-nav-item-active: var(--hui-selected);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--hui-selected);
+  --dsw-alias-border-l1: #e8e8e8;
+  --dsw-alias-border-l2: #d9d9d9;
+  --dsw-alias-border-l2-darkmode-thin: var(--dsw-alias-border-l2);
+  --dsw-alias-border-l3: var(--dsw-alias-border-l2);
   --dsw-alias-label-primary: #1f1f1f;
-  --dsw-alias-label-secondary: #6b6b6b;
-  --dsw-alias-label-caption: #6b6b6b;
+  --dsw-alias-label-secondary: #5f5f5f;
+  --dsw-alias-label-tertiary: #737373;
+  --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
   --dsw-alias-brand-primary: #c4633f;
   --dsw-alias-button-primary-fill: #1f1f1f;
   --dsw-alias-button-info-fill: #c4633f;
   --dsw-alias-button-info-hover: #b05634;
   --dsw-alias-file-diff-added-marker: #2b7d36;
-  --dsw-alias-file-diff-deleted-marker: #c0392b;
+  --dsw-alias-file-diff-deleted-marker: var(--dsw-alias-state-error-primary);
   --dsw-alias-state-success-primary: #2b7d36;
   --dsw-alias-state-error-primary: #c0392b;
   /* Plugin-own roles (P2 canvas). */
-  --hui-hover: #ededed;
+  --hui-hover: #f0f0f0;
   --hui-selected: #e6e6e6;
-  --hui-selected-meta: #4f4f4f;
+  --hui-selected-meta: var(--dsw-alias-label-secondary);
   --hui-amber: #a16207;
-  --hui-red: #d1242f;
+  --hui-red: var(--dsw-alias-state-error-primary);
   /* Spec 0005 row 5: unread dots and the Recommended tag. */
   --hui-blue: #2563eb;
   --hui-blue-tint: rgba(37, 99, 235, 0.10);
-  --hui-rail: #e0e0e0;
+  --hui-rail: var(--dsw-alias-border-l2);
   /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
   --dsw-alias-link: var(--dsw-alias-brand-primary);
   --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
@@ -74,58 +83,56 @@ html[data-hookah-ui] body {
   --dsw-alias-tooltip-label: #ffffff;
   --dsw-alias-toast-bg: #ffffff;
   --dsw-alias-toast-label: #1f1f1f;
-  --hui-menu-line: #e6e6e6;
+  --hui-menu-line: var(--dsw-alias-border-l2);
   --hui-dialog: #ffffff;
-  --hui-mark: #a3a3a3;
-  --hui-icode: #e8e8e8;
+  --hui-mark: var(--dsw-alias-label-tertiary);
+  --dsw-alias-markdown-code-block: #f7f7f7;
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
+  --hui-icode: #e6e6e6;
+  --dsw-alias-markdown-inline-code: var(--hui-icode);
   --hui-fence: #e6e6e6;
-  --hui-qline: rgb(0 0 0 / 10%);
+  --hui-qline: var(--dsw-alias-border-l2);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, #ffffff);
 }
 
 /* Dark roles, sampled from the reference screenshot (row 5). */
 html[data-hookah-ui] body[data-ds-dark-theme] {
-  --dsw-static-neutral-bluish-60: #fafafa;
+  --dsw-static-neutral-bluish-60: #f7f7f7;
   --dsw-alias-bg-base: #181818;
   --dsw-specific-sidebar-fill: #1f1f1f;
-  --dsw-alias-bg-layer-2: #252525;
-  --dsw-specific-bubble: #252525;
+  --dsw-alias-bg-layer-2: #262626;
+  --dsw-specific-bubble: #262626;
   --dsw-specific-input-major: #303030;
-  --dsw-specific-sidebar-nav-item-active: #404040;
-  --dsw-specific-sidebar-nav-item-active-accent: #404040;
-  --dsw-alias-border-l1: #262626;
+  /* Floats over messages (#262626), so it takes the composer's fill. */
+  --dsw-alias-button-floating-fill: #303030;
+  --dsw-alias-button-floating-hover: #383838;
+  --dsw-alias-border-l1: #2a2a2a;
+  --dsw-alias-border-l2: #383838;
   --dsw-alias-label-primary: #e8e8e8;
-  --dsw-alias-label-secondary: #9b9b9b;
-  --dsw-alias-label-tertiary: #8b8b8b;
-  --dsw-alias-label-caption: #9b9b9b;
+  --dsw-alias-label-secondary: #a0a0a0;
+  --dsw-alias-label-tertiary: #868686;
   --dsw-alias-brand-primary: #d17b5f;
   --dsw-alias-button-primary-fill: #e8e8e8;
   --dsw-alias-button-info-fill: #d17b5f;
   --dsw-alias-button-info-hover: #bf6c51;
   --dsw-alias-file-diff-added-marker: #6ab472;
-  --dsw-alias-file-diff-deleted-marker: #dd9d9a;
   --dsw-alias-state-success-primary: #6ab472;
-  --dsw-alias-state-error-primary: #dd9d9a;
-  --hui-hover: #2a2a2a;
-  --hui-selected: #404040;
-  --hui-selected-meta: #b0b0b0;
+  --dsw-alias-state-error-primary: #ee6560;
+  --hui-hover: #262626;
+  --hui-selected: #303030;
   --hui-amber: #d99f38;
-  --hui-red: #ef5350;
   --hui-blue: #78a9ee;
   --hui-blue-tint: rgba(120, 169, 238, 0.14);
-  --hui-rail: #333333;
   --dsw-menu-surface-fill: #262626;
   --dsw-alias-menu-group-header-fill: #262626;
   --dsw-alias-tooltip-bg: #000000;
   --dsw-alias-tooltip-label: #e8e8e8;
   --dsw-alias-toast-bg: #262626;
   --dsw-alias-toast-label: #e8e8e8;
-  --hui-menu-line: #333333;
   --hui-dialog: #1f1f1f;
-  --hui-mark: #7a7a7a;
-  --hui-icode: #383838;
+  --dsw-alias-markdown-code-block: #1f1f1f;
+  --hui-icode: #303030;
   --hui-fence: #1f1f1f;
-  --hui-qline: rgb(255 255 255 / 9%);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, #181818);
 }
 
@@ -247,6 +254,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspac
   line-height: 16px;
   font-weight: 500;
   color: var(--dsw-alias-label-secondary);
+  margin-left: 1px; /* 20px, where workspace and session names start (spec 0023) */
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > :is(div, span:not(:first-child)) {
   opacity: 0;
@@ -313,7 +321,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   column-gap: 8px;
   height: auto;
   min-height: 34px;
-  padding: 7px 10px;
+  padding: 7px 10px 7px 9px;
   border-radius: 8px;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:hover {
@@ -480,19 +488,16 @@ html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] > spa
 }
 }
 
+/* The open page is filled like the open session (spec 0023 row 2), in the rail
+   and the mobile drawer too. After the hover rule above, which it equals. */
+html[data-hookah-ui] [data-slot="sidebar"] nav > div:has(> [aria-current="page"][type="button"]) {
+  background: var(--hui-selected);
+}
+
 /* ---- P3 conversation (approved P3 canvas). Same hooks as P2: data and aria
    attributes, element types and child positions under data-slot anchors
    (row 8). Below 768 px the conversation stays stock (§7). ---- */
 
-/* Code fills are tokens (row 8). */
-html[data-hookah-ui] body {
-  --dsw-alias-markdown-code-block: #f7f7f7;
-  --dsw-alias-markdown-code-block-banner: #f7f7f7;
-}
-html[data-hookah-ui] body[data-ds-dark-theme] {
-  --dsw-alias-markdown-code-block: #1f1f1f;
-  --dsw-alias-markdown-code-block-banner: #1f1f1f;
-}
 /* The running line is grey with a white shimmer (row 18; links and the
    business blue take the accent app-wide since P6, in the token blocks). */
 html[data-hookah-ui] [data-conversation-content] {
@@ -539,6 +544,18 @@ html[data-hookah-ui] [data-turn-process] > svg {
 }
 html[data-hookah-ui] [data-turn-process][aria-expanded="true"] > svg {
   transform: rotate(0deg);
+}
+/* Spec 0023 row 3: every trace chevron is the third text grey until its line
+   is pointed at; the step rows' and the edited-files line's are drawn below. */
+html[data-hookah-ui] [data-turn-process] > svg,
+html[data-hookah-ui] [data-turn-trigger] > button > svg:last-child,
+html[data-hookah-ui] button[data-process-activity] [data-step-process-chevron] {
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-turn-process]:hover > svg,
+html[data-hookah-ui] [data-turn-trigger] > button:hover > svg:last-child,
+html[data-hookah-ui] button[data-process-activity]:hover [data-step-process-chevron] {
+  color: inherit;
 }
 
 /* Step groups: icon, words, then the chevron (right closed, down open). */
@@ -725,7 +742,7 @@ html[data-hookah-ui] [data-tool] [data-disclosure-row] [data-shimmer-decoration]
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body] {
   border-radius: 14px;
   /* Spec 0016 row 4: a real border, so the edge fade's ring mask keeps it whole. */
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  border: 1px solid var(--dsw-alias-border-l2);
   mask-image: none;
   scrollbar-width: thin;
 }
@@ -735,7 +752,9 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data
   border: 0;
 }
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] {
-  --dsw-font-markdown-code-block-small: 12px / 18px var(--ds-font-family-code);
+  /* 12px where dsh has 11px, and larger or smaller with its code size setting. */
+  --dsw-font-markdown-code-block-small: calc(12px + var(--dsh-code-font-delta, 0px)) / calc(18px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  --dsw-font-markdown-code-block: var(--dsw-font-markdown-code-block-small);
   margin-top: -1px;
 }
 /* Row 5: one row per member, a divider above each; dsh's 4px between members
@@ -863,9 +882,13 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
   width: 12px;
   height: 12px;
   margin-left: 6px;
-  background: currentColor;
+  /* Spec 0023 row 3: the trace lines' grey, not the row's. */
+  background: var(--dsw-alias-label-tertiary);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
   transition: transform 100ms ease;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:hover > span:last-child > span:first-child::after {
+  background: var(--dsw-alias-label-primary);
 }
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:not([aria-expanded]) > span:last-child > span:first-child::after {
   display: none;
@@ -932,7 +955,7 @@ html[data-hookah-ui] [data-turn-trigger] > button + div {
   margin-top: 8px;
   padding: 8px 16px;
   border-radius: 14px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
 }
 html[data-hookah-ui] [data-turn-trigger] > button + div > p {
   display: none;
@@ -1045,8 +1068,12 @@ html[data-hookah-ui] [data-changed-files] > span:first-child > button::after {
   width: 12px;
   height: 12px;
   margin-left: 6px;
-  background: currentColor;
+  background: var(--dsw-alias-label-tertiary);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child:hover::after,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button:hover::after {
+  background: var(--dsw-alias-label-primary);
 }
 html[data-hookah-ui] [data-changed-files] > button[aria-expanded="true"]::after {
   transform: rotate(90deg);
@@ -1088,7 +1115,7 @@ html[data-hookah-ui] [data-changed-files] > button:not(:first-child) {
 html[data-hookah-ui] [data-changed-files] > ul {
   max-height: min(400px, 50vh);
   margin-top: 8px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1236,7 +1263,7 @@ html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
   top: -24px;
   bottom: 0;
   width: 1px;
-  background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  background: var(--dsw-alias-border-l2);
   pointer-events: none;
 }
 html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
@@ -1493,6 +1520,17 @@ html[data-hookah-ui] [data-model-id] [data-tone] {
   display: none;
 }
 
+/* Spec 0023 row 4: tags on the Plugins page are grey, so the accent stays with
+   switches and links. Tags that warn or report a failure keep their colour. */
+html[data-hookah-ui] [class*="_statusTag"] {
+  font-size: 11px;
+}
+html[data-hookah-ui] [class*="_statusTag"]:not([data-tone="danger"], [data-tone="warning"]) {
+  border-color: transparent;
+  background: var(--hui-icode);
+  color: var(--dsw-alias-label-secondary);
+}
+
 /* Trajectory view (owner 2026-12-20): on the page's own background, like the
    header and the chat, so it no longer reads as a raised layer. */
 html[data-hookah-ui] [data-slot="conversation.view"] > [data-plugin$="/dsh-client-ui-trajectory"] {
@@ -1511,13 +1549,13 @@ html[data-hookah-ui] [data-slot="conversation.view"] > [data-plugin$="/dsh-clien
 html[data-hookah-ui] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) {
   --color-indigo-500: #4e61d2; --color-amber-500: #b17000; --color-green-500: #43b966; --color-purple-500: #9d4bb5;
   --color-orange-500: #d75a07; --color-blue-500: #1174b4; --color-teal-500: #15b898; --color-pink-500: #be3c7a;
-  --color-violet-500: #aa83fd; --color-red-500: #ef5350;
+  --color-violet-500: #aa83fd; --color-red-500: var(--dsw-alias-state-error-primary);
   --hui-heat: var(--dsw-alias-brand-primary);
 }
 html[data-hookah-ui] body:not([data-ds-dark-theme]) :is([class^="lc-"], [class*=" lc-"]) {
   --color-indigo-500: #586dd4; --color-amber-500: #cd8301; --color-green-500: #0d7435; --color-purple-500: #782f8d;
   --color-orange-500: #c05008; --color-blue-500: #005ba9; --color-teal-500: #0ba694; --color-pink-500: #a7336b;
-  --color-violet-500: #9f7deb; --color-red-500: #d1242f;
+  --color-violet-500: #9f7deb; --color-red-500: var(--dsw-alias-state-error-primary);
   --hui-heat: var(--dsw-alias-brand-primary);
 }
 html[data-hookah-ui] body {
@@ -1570,7 +1608,7 @@ html[data-hookah-ui] [data-slot="conversation.view"] .lc-root { padding: 24px 32
 html[data-hookah-ui] [data-slot="conversation.view"] .lc-root .lc-cols { gap: 32px; margin-bottom: 32px }
 html[data-hookah-ui] [data-slot="conversation.view"] .lc-root .lc-card { padding-top: 16px; padding-bottom: 16px }
 html[data-hookah-ui] .lc-pulse { gap: 32px }
-html[data-hookah-ui] :is(.lc-ov-page, .lc-root) .lc-card-title { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--dsw-alias-border-l2) }
+html[data-hookah-ui] :is(.lc-ov-page, .lc-root) .lc-card-title { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--dsw-alias-border-l1) }
 html[data-hookah-ui] :is(.lc-ov-first, .lc-ov-stats, .lc-ov-body) { gap: 32px }
 html[data-hookah-ui] :is(.lc-ov-first, .lc-ov-stats) { margin-bottom: 32px }
 
@@ -1578,7 +1616,7 @@ html[data-hookah-ui] :is(.lc-ov-first, .lc-ov-stats) { margin-bottom: 32px }
 html[data-hookah-ui] .lc-ov-kpis { gap: 16px }
 html[data-hookah-ui] .lc-ov-kpi { align-items: flex-start; justify-content: flex-start; gap: 6px; padding-top: 14px; padding-bottom: 14px }
 html[data-hookah-ui] .lc-ov-kpi .lc-stat-label { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui] .lc-ov-kpi .lc-stat-value { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .lc-ov-kpi .lc-stat-value { font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
 html[data-hookah-ui] .lc-ov-kpi .lc-stat-sub { margin-top: auto; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-tertiary); white-space: normal }
 
 /* Breakdown cards (row 6): a 176px thin donut and a one-line legend: dot,
@@ -1653,6 +1691,12 @@ html[data-hookah-ui] body :where(.lc-card-title, .lc-stat-label, .lc-stat-value,
 html[data-hookah-ui] :is(.lc-ov-page, .lc-root) :is(b, strong) { font-weight: 500 }
 /* Spec 0010 row 4: the session panel's context percentage, bold by an inline style. */
 html[data-hookah-ui] .lc-psec-pct { font-weight: 500 !important }
+/* Spec 0023 row 5: nothing under 12px in the session panel's Context section
+   (dsh-context: 10 to 11.5px), and its statistics start where its title does. */
+html[data-hookah-ui] .lc-psec-rank-meta > b,
+html[data-hookah-ui] :is(.lc-psec-steps, .lc-psec-steps-label, .lc-psec-foot, .lc-psec-rank-name, .lc-psec-agent-state, .lc-psec-stat-tip-summary, .lc-psec-stat-tip-foot) { font-size: 12px }
+html[data-hookah-ui] .lc-psec-tip :is(.lc-bar-tip-head, .lc-bar-tip-note, .lc-bar-tip-rows, .lc-bar-tip-stat-sub, .lc-bar-tip-brief-line, .lc-bar-tip-brief-tag, .lc-bar-tip-brief-more) { font-size: 12px }
+html[data-hookah-ui] .lc-psec-foot { padding-left: 0 }
 /* Bold styles that out-rank the pass above: named one by one. */
 html[data-hookah-ui] .lc-bar-tip-delta-head .lc-bar-tip-fig,
 html[data-hookah-ui] .lc-ts-desc-md div h1,
@@ -1669,7 +1713,7 @@ html[data-hookah-ui] .lc-ov-tally-more { color: var(--dsw-alias-label-tertiary) 
 /* Fleet (rows 11, 16, 17): a bare header over a hairline, no glow or
    gradients; agent cards and work items are soft tiles (things you click);
    its JavaScript agent hues blended toward the surface where drawn. */
-html[data-hookah-ui] .lc-pulse-header { background: transparent; border-color: transparent; border-bottom-color: var(--dsw-alias-border-l2); box-shadow: none; border-radius: 0; padding-top: 0; padding-left: 0; padding-right: 0 }
+html[data-hookah-ui] .lc-pulse-header { background: transparent; border-color: transparent; border-bottom-color: var(--dsw-alias-border-l1); box-shadow: none; border-radius: 0; padding-top: 0; padding-left: 0; padding-right: 0 }
 html[data-hookah-ui] .lc-pulse-header::after { display: none }
 html[data-hookah-ui] .lc-pulse-eyebrow { color: var(--dsw-alias-label-secondary); letter-spacing: .08em; font-weight: 500 }
 html[data-hookah-ui] .lc-pulse-stat { border-color: transparent; background: transparent; padding-left: 0; padding-right: 0 }
@@ -1697,7 +1741,7 @@ html[data-hookah-ui] :is(.lc-agents-links, .lc-pulse-arrows, .lc-pulse-lane-trac
    session panel, colour only on status icons and diff counts. Matched by its
    stable data attribute, then its CSS-module class suffixes. */
 html[data-hookah-ui] [data-forge-change] { background: transparent; --forge-card-surface: var(--dsw-alias-bg-layer-1) }
-html[data-hookah-ui] [data-forge-change] + [data-forge-change] { border-top: 1px solid var(--dsw-alias-border-l2); border-radius: 0 }
+html[data-hookah-ui] [data-forge-change] + [data-forge-change] { border-top: 1px solid var(--dsw-alias-border-l1); border-radius: 0 }
 html[data-hookah-ui] [data-forge-change] [class*="_tinted"][data-tone="open"] { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-forge-change] [class*="_rowValue"]:is([data-tone="error"], [data-tone="success"]) { color: var(--dsw-alias-label-primary) }
 html[data-hookah-ui] [data-forge-change] :is([class$="_action"], [class*="_issue"]:not([data-state="closed"])) { color: var(--dsw-alias-label-secondary) }

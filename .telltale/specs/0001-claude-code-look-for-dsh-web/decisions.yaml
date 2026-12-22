@@ -80,7 +80,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f.
+    Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
   - src/client/styles.css
   history:
@@ -91,6 +91,12 @@ decisions:
     why: |-
       P1: the placeholder paints label-caption, not label-tertiary; light set came from the approved P1 canvas.
     from: p1#13
+  - at: "2026-12-22T14:40:32Z"
+    field: text
+    was: |-
+      Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 6
   grade: LOCKED
   text: |-
@@ -277,10 +283,17 @@ decisions:
 - id: 15
   grade: ASSUMED
   text: |-
-    The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value.
+    The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2.
   paths:
   - src/client/styles.css
   from: p1#8
+  history:
+  - at: "2026-12-22T14:40:32Z"
+    field: text
+    was: |-
+      The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 16
   grade: ASSUMED
   text: |-
@@ -305,7 +318,7 @@ decisions:
 - id: 17
   grade: ASSUMED
   text: |-
-    Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey.
+    Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey. The dark red is #ee6560 since spec 0023 row 6.
   paths:
   - src/client/styles.css
   from: p1#15
@@ -315,6 +328,12 @@ decisions:
     was: |-
       Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours.
     why: P5 canvas, approved 2026-12-19, draws done in grey (p5#11).
+  - at: "2026-12-22T14:40:32Z"
+    field: text
+    was: |-
+      Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 18
   grade: ASSUMED
   text: |-
@@ -380,7 +399,7 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
   - "src/client/**"
   from: p2#14
@@ -409,6 +428,12 @@ decisions:
       The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #f7b316 / #a16207 (needs-you dot, the P4 meter, the session panel's attention glyph, the question card's 'Needs your input' chip); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
     why: |-
       Owner 2026-12-20: Claude Code's dimmer Waiting amber, still noticed without shouting
+  - at: "2026-12-22T14:40:32Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 24
   grade: ASSUMED
   text: |-
@@ -796,10 +821,17 @@ decisions:
 - id: 57
   grade: ASSUMED
   text: |-
-    Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff.
+    Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
   - src/client/styles.css
   from: p6#4
+  history:
+  - at: "2026-12-22T14:40:33Z"
+    field: text
+    was: |-
+      Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 58
   grade: ASSUMED
   text: |-
@@ -853,10 +885,17 @@ decisions:
 - id: 64
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule.
+    On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1.
   paths:
   - src/client/styles.css
   from: p8#9
+  history:
+  - at: "2026-12-22T14:40:33Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 65
   grade: ASSUMED
   text: |-
@@ -918,7 +957,7 @@ decisions:
 - id: 73
   grade: ASSUMED
   text: |-
-    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent.
+    Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey.
   paths:
   - src/client/styles.css
   from: p10#11
@@ -929,6 +968,12 @@ decisions:
       Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote rule) #555555 / #c8c8c8; the copy's CSS falls back to dsh tokens when they are absent.
     why: "Owner 2026-12-20: reference quote bar is a tint over its surface"
     from: p0#23
+  - at: "2026-12-22T14:40:33Z"
+    field: text
+    was: |-
+      Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent.
+    why: |-
+      Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
 - id: 74
   grade: ASSUMED
   text: |-
