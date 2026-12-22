@@ -859,3 +859,32 @@ entries:
     styles.css: usage panel Turns section, its scroll fade, and the opened cut Think row, all scoped under html[data-hookah-ui]; no new keyframes
   evidence: "`npm test` ℹ pass 47, ℹ fail 0"
   action: decided
+- n: 74
+  decision: 29
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T00:08:03Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-22 (screenshots of the reference and ours): cap the owner's bubble at 4/5 of the chat column and raise its padding a bit. Measured in the screenshots, both columns 1143px wide: reference bubble 84% of the column, ours 70%; text starts 25px from the bubble's side in both; the reference has about 12px above and below its text, ours 10px
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/MessageItem.module.css:10-21"
+  action: departed
+  proposal: |-
+    ASSUMED: On screens 768px and wider the owner's messages are at most 80% of the chat column (dsh: 70.2% of the column's width setting, at most 82%) and their bubble has 12px padding above and below, 16px at the sides (dsh: 10px 16px). The code-block language label and the turn-tail actions stay stock.
+  options:
+  - "84% as measured in the reference: the owner named 4/5"
+  lean: "80%, 12px 16px"
+- n: 75
+  at: "2026-12-22T00:09:36Z"
+  note: |-
+    Owner bubbles, live in Greeting (2026-12-22): widest 490px of a 613px column (0.8), none of 12 over 80%, padding 12px 16px.
+- n: 76
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T00:09:36Z"
+  attempt: 1
+  claim: |-
+    styles.css: owner bubble width and padding, scoped under html[data-hookah-ui]; no new keyframes
+  evidence: "`npm test` ℹ pass 48, ℹ fail 0"
+  action: decided

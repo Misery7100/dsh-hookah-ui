@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A new session appears in the sidebar once you send its first message, not while its new-session screen is open.
 
+- Your messages take up to four fifths of the chat's width, with a little more room above and below the text.
+
 ### Deprecated
 
 - ...

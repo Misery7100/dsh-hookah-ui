@@ -467,10 +467,18 @@ decisions:
 - id: 29
   grade: ASSUMED
   text: |-
-    User bubble padding, the code-block language label and the turn-tail actions stay stock; the bubble keeps dsh's content-width-based max width rather than the canvas's 72 %.
+    On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The code-block language label and the turn-tail actions stay stock.
   paths:
   - src/client/styles.css
   from: p3#13
+  history:
+  - at: "2026-12-22T00:09:28Z"
+    field: text
+    was: |-
+      User bubble padding, the code-block language label and the turn-tail actions stay stock; the bubble keeps dsh's content-width-based max width rather than the canvas's 72 %.
+    why: |-
+      Owner 2026-12-22: bubble up to 4/5 of the chat column, slightly larger padding, after the reference
+    from: p0#74
 - id: 30
   grade: ASSUMED
   text: |-
