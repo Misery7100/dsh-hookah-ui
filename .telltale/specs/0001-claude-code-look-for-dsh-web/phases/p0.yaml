@@ -1440,3 +1440,53 @@ entries:
     Spec 0034 P2: the dot rule in styles.css changed its size only and stays under html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 95, ℹ fail 0"
   action: decided
+- n: 131
+  at: "2026-12-23T05:25:27Z"
+  note: |-
+    Fix: settings of dsh's packages that run as our copies (ui-chat, ui-conversation, ui-workspace) were neither read nor saved, found while building spec 0035.
+- n: 132
+  decision: 32
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: |-
+    dsh reads and saves settings by the id of the running row, so with the stock row off a copy found no settings under 'ui-chat' and 'ui-conversation', and what the profile had saved there was ignored.
+  evidence: index.js:56
+  action: departed
+  proposal: |-
+    ASSUMED: dsh's own row holds the settings of a package copy: a copy asks under its own row id ('<id>-copy'); at startup index.js writes the stock row's saved config to the copy's row, and after every saved change it writes the copy's config back to the stock row, so the values stay when the copies do not match dsh or the plugin is removed
+  options:
+  - |-
+    only the copy's row: values are lost on removal and with every dsh update that has no copies yet
+  - "values in our own settings: dsh's settings page would not know them"
+  lean: both rows, the stock one counts
+- n: 133
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: |-
+    Spec 0035 P2 and the settings fix: package.json and cordis.patch.yml untouched; the host half in index.js grew
+  evidence: "`npm test` ℹ pass 100, ℹ fail 0"
+  action: decided
+- n: 134
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: |-
+    Spec 0035 P2 and the settings fix: styles.css untouched by it, the card's rules are in the package copy
+  evidence: "`npm test` ℹ pass 100, ℹ fail 0"
+  action: decided
+- n: 135
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: "Spec 0035 P2 and the settings fix: no new icon, no brand name"
+  evidence: "`npm test` ℹ pass 100, ℹ fail 0"
+  action: decided

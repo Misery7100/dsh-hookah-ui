@@ -4557,3 +4557,17 @@ index 05cc9f0..765d1ed 100644
  /**
   * Display an unmatched substring without business interpretation.
   * @param props - parser-produced plain-text node.
+diff --git a/src/submission-settings.ts b/src/submission-settings.ts
+index 2b95435..ca2828e 100644
+--- a/src/submission-settings.ts
++++ b/src/submission-settings.ts
+@@ -3,7 +3,8 @@
+ import z from '@deepseek-ai/schemastery'
+ 
+ /** Settings namespace owned by the conversation plugin. */
+-export const CONVERSATION_SETTINGS_NAMESPACE = 'ui-conversation'
++// dsh-hookah-ui: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
++export const CONVERSATION_SETTINGS_NAMESPACE = 'ui-conversation-copy'
+ 
+ /** Field carrying the delivery mode for plain Enter while an agent is busy. */
+ export const BUSY_ENTER_FIELD = 'busyEnter'

@@ -1,3 +1,17 @@
+diff --git a/src/chat-settings.ts b/src/chat-settings.ts
+index ae9333b..ee33fab 100644
+--- a/src/chat-settings.ts
++++ b/src/chat-settings.ts
+@@ -3,7 +3,8 @@
+ import z from '@deepseek-ai/schemastery'
+ 
+ /** Settings namespace owned by the Chat target. */
+-export const CHAT_SETTINGS_NAMESPACE = 'ui-chat'
++// dsh-hookah-ui: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
++export const CHAT_SETTINGS_NAMESPACE = 'ui-chat-copy'
+ 
+ /** Field carrying the work-details presentation mode. */
+ export const TRANSCRIPT_VIEW_FIELD = 'transcriptView'
 diff --git a/src/client/answer-text.ts b/src/client/answer-text.ts
 new file mode 100644
 index 0000000..b8558e0

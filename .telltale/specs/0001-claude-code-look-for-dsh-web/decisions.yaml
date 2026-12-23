@@ -1114,6 +1114,11 @@ decisions:
   text: |-
     The workspace copy marks session rows data-cui-row=session and workspace rows data-cui-row=workspace, and every plugin sidebar row rule matches :is([data-row-key^="session:"], [data-cui-row="session"]) (and the workspace pair), so dsh's fading clones keep the plugin's layout.
   from: p0#37
+- id: 81
+  grade: ASSUMED
+  text: |-
+    dsh's own row holds the settings of a package copy: a copy asks under its own row id ('<id>-copy'); at startup index.js gives the copy's row the config of the stock row, whatever it held, and after every saved change it writes the copy's config back to the stock row, outside dsh's own write. So the values stay when the copies do not match dsh or the plugin is removed. A write that fails is logged and not repeated; after a removal the unused '<id>-copy' entry stays in the profile file, which dsh skips with a warning.
+  from: p0#132
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"

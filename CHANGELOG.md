@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Chat settings are used and kept: "Performance & usage", "Work details", when details collapse, where links open, and what Enter does while the agent works. Saved values were ignored, and a change was lost with the next start.
+
 - A picture or file attached to a message stands on a row above the text. It used to push the plus button and the text to its right while the draft was one line.
 
 - The cross that removes an attachment is a quiet round button on the corner, not a white disc over the picture.

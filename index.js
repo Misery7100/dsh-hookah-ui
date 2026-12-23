@@ -42,6 +42,47 @@ export function updateWarning(forks, installed = pkg => copies.installed(pkg)) {
   return null
 }
 
+/** dsh packages with settings that run as our copies. */
+const SETTINGS = ['ui-chat', 'ui-conversation', 'ui-workspace']
+
+/**
+ * Keep the settings of dsh's own rows in use while our copies run in their place. dsh reads and saves a setting under
+ * the running row, `<id>-copy`; dsh's row keeps what was saved before the plugin came, and runs again when the copies
+ * do not match dsh. So its row is the one that counts: a copy starts with its config, whatever its own row held, and
+ * every change goes back to it.
+ * @param {{ entries: () => { options: { id: string, config?: object }, fiber?: object }[], editRow: (row: object, change: () => object) => Promise<void> }} editor - dsh's config editor.
+ * @param {(error: unknown) => void} failed - told of a row that could not be written; the others go on.
+ * @returns {{ start: () => Promise<void>, changed: (id: string) => Promise<void> }} the first run, and what to do when a row's settings changed.
+ */
+export function shareSettings(editor, failed = () => {}) {
+  const rows = (id) => {
+    const find = name => editor.entries().find(row => row.options.id === name)
+    const stock = find(id)
+    const copy = find(`${id}-copy`)
+    // No copy that runs, nothing to share: dsh's own row does its work.
+    return stock === undefined || copy?.fiber === undefined ? undefined : { stock, copy }
+  }
+  const same = (a, b) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {})
+  return {
+    async start() {
+      for (const id of SETTINGS) {
+        const pair = rows(id)
+        if (pair === undefined) continue
+        if (same(pair.copy.options.config, pair.stock.options.config)) continue
+        const config = structuredClone(pair.stock.options.config ?? {})
+        // Written, not only set: dsh puts every row back to its files whenever one setting is saved.
+        try { await editor.editRow(pair.copy, () => config) } catch (error) { failed(error) }
+      }
+    },
+    async changed(id) {
+      const pair = id.endsWith('-copy') && SETTINGS.includes(id.slice(0, -5)) ? rows(id.slice(0, -5)) : undefined
+      if (pair === undefined || same(pair.copy.options.config, pair.stock.options.config)) return
+      const config = structuredClone(pair.copy.options.config ?? {})
+      try { await editor.editRow(pair.stock, () => config) } catch (error) { failed(error) }
+    },
+  }
+}
+
 const WHEN = {
   useful: 'Use one where it says more than prose: figures to compare, a trend, a table of four rows or more, progress, a choice you offer. Otherwise reply as usual.',
   asked: 'Use one only when the user asks for a chart, a table, a form or another interactive view. Otherwise reply as usual.',
@@ -105,6 +146,18 @@ export function apply(ctx, config) {
     text: ({ session }) => session?.header.origin === 'subagent' ? '' : instructions(['asked', 'off'].includes(saved(config?.replies)) ? saved(config.replies) : 'useful'),
     retirement: 'The instructions for hookah-ui code blocks no longer apply: do not write them.',
   }))
+  ctx.inject(['configEditor', 'settings', 'loader'], (c) => {
+    const share = shareSettings(c.configEditor, (error) => {
+      c.logger?.warn('dsh-hookah-ui: a setting could not be written to its other row: %s', error?.message ?? error)
+    })
+    // dsh refuses a write asked for from inside another one: it announces a change there, and a plugin that is
+    // installed or switched on starts there. These wait for their turn outside it.
+    const outside = run => c.get('hmr')?.executing?.exit?.(run) ?? run()
+    // Only once the copies run; until they carry the saved values, nothing goes back to dsh's rows.
+    let started = false
+    void outside(async () => { await c.loader.await(); await share.start(); started = true })
+    c.on('settings/document-updated', (id) => { if (started) void outside(() => share.changed(id)) })
+  })
   // The setting has its own row in General, so no page of its own.
   ctx.inject(['settings'], c => c.effect(() => c.settings.configure({ auto: false }, ctx.fiber)))
 }
