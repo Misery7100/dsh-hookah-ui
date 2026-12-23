@@ -1,0 +1,85 @@
+# telltale: the log of phase 2 of spec 0037: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 37
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T13:59:33Z"
+  plan: |-
+    Files: chat copy NoticeLine.tsx and css (action), MessageItem.tsx (TurnErrorItem, TurnMaxTokensItem and their node views), register-node-renderers.ts (what sends), locale (three texts, eight languages); styles.css (toasts); tests notice-line and css. Rows 9-11 govern. Sending uses the conversation service of the session's scope, as interactive replies do (spec 0031). Not settled by the spec: what a phone does with the safe area at the top (added to the 60px), and the words a cut-off turn has without a button (the same short ones).
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T14:02:38Z"
+  attempt: 1
+  claim: |-
+    dsh words its archive toast as a sentence with two links in it, 'Session archived. You can undo or filter archived sessions', which cannot carry buttons.
+  evidence: ".forks/dsh-client-ui-workspace/src/client/locales.ts:230"
+  action: departed
+  proposal: |-
+    ASSUMED: The archive toasts say 'Session archived' (or how many) with the buttons 'Undo' and 'Show archived', in all eight languages of the workspace copy.
+  options:
+  - "short words and buttons: as on the canvas"
+  - "dsh's sentence with links: not as on the canvas"
+  - "Undo alone: loses the way to the archived sessions"
+  lean: "short words and buttons: as on the canvas"
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:02:38Z"
+  attempt: 1
+  claim: |-
+    Toasts differ in height, so a fixed distance for the second one overlaps or gapes.
+  evidence: src/client/styles.css:1884
+  action: departed
+  proposal: |-
+    ASSUMED: The second toast is anchored 8px from the first (CSS anchor positioning); a browser without it uses 68px.
+  options:
+  - anchored to the first
+  - "a fixed 68px everywhere: overlaps when the first has two lines"
+  lean: anchored to the first
+- n: 4
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:11:39Z"
+  attempt: 1
+  claim: |-
+    On ordinary laptop widths, 1366px with the sidebar open, a toast 16px from the bottom lies on the send button, so a press on Send can press Undo; the canvas was wrong to say nothing stands there.
+  evidence: src/client/styles.css:1887
+  action: departed
+  proposal: |-
+    ASSUMED: In an open session toasts stand 92px from the bottom, over the row of the input field (80px and 4px) and in the 48px the transcript leaves at its end; everywhere else 16px. Third and later toasts follow the same 8px. The conversation copy says so with html[data-hui-docked].
+  options:
+  - "over the input field's row: covers nothing"
+  - "16px as drawn: covers Send on most laptops"
+  - |-
+    anchored to the field: it stands still when the field moves, because the field is sticky
+  lean: "over the input field's row: covers nothing"
+- n: 5
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:11:39Z"
+  attempt: 1
+  claim: |-
+    An empty message sent the way words are leaves an echo that never goes, and dsh asks more before its own retry than the row says.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/next-step.ts:35"
+  action: departed
+  proposal: |-
+    ASSUMED: The next step of an ended turn is offered only while the session is open, idle, not removed, not a subagent's, with nothing sent or queued, and its input field is allowed and not blocked. 'Continue' goes the input field's way; 'Try again' is an empty prompt past it, as dsh's send button does.
+  options:
+  - "dsh's own conditions, but for the draft"
+  - "only open and idle: a press can be refused"
+  lean: "dsh's own conditions, but for the draft"
+- n: 6
+  at: "2026-12-23T14:11:39Z"
+  note: |-
+    Not changed after the review: an archive toast in German can put its second button on a line of its own (360px, row 11), and 'Open the original session...' says it twice beside its button; both are dsh's words. No test reads the toasts' rules: their places were measured in a browser at 1366, 1920, 700 and 390px.
+- n: 7
+  at: "2026-12-23T14:11:39Z"
+  review: |-
+    12 findings: 7 fixed (the echo a retry left, the queue, removed, blocked and denied sessions, a test of the real sender, the place over Send, a third toast, touch size, a German label), 3 logged (p2#2, p2#4, p2#5), 2 noted

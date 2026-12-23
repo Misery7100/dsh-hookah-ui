@@ -2319,6 +2319,29 @@ index 9ba7c15..9fea279 100644
 +    </HuiHeroMetaTarget.Provider>
    )
  }
+diff --git a/src/client/skeleton/ConversationMainPanel.tsx b/src/client/skeleton/ConversationMainPanel.tsx
+index ef0f2ad..1e974c9 100644
+--- a/src/client/skeleton/ConversationMainPanel.tsx
++++ b/src/client/skeleton/ConversationMainPanel.tsx
+@@ -1,3 +1,4 @@
++import { useLayoutEffect } from 'react'
+ import type { ConversationSlotProps } from '../contract/slots.ts'
+ import { conversationPhase } from '../contract/snapshot.ts'
+ import { ConversationWidthControls } from './ConversationWidthControls.tsx'
+@@ -33,6 +34,13 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
+   const hero = sessionId === undefined
+     || (shellPhase === 'blank' && (openState === 'open' || summaryBlank === true))
+   const phase = settling ? 'settling' : hero ? 'hero' : 'active'
++  // dsh-hookah-ui (spec 0037 row 10): the input field stands at the window's end, so toasts stand over its row.
++  const docked = phase === 'active'
++  useLayoutEffect(() => {
++    if (!docked) return
++    document.documentElement.dataset.huiDocked = ''
++    return () => { delete document.documentElement.dataset.huiDocked }
++  }, [docked])
+ 
+   return (
+     <div className={css.root} data-phase={phase}>
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
 index 59b93ac..9a23dd1 100644
 --- a/src/client/skeleton/ConversationRoot.module.css

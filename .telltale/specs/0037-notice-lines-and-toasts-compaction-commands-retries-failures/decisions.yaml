@@ -59,3 +59,47 @@ decisions:
   text: |-
     A compaction and a command stand between groups of steps (groupTree process), as a retry does, and end the group before them.
   from: p1#5
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A turn cut off by the output limit has the button 'Continue' (owner 1A, 2026-12-23), which sends that word as a message; a failed turn has 'Try again' only when dsh's conversationContinuation names its end, and sends an empty prompt past the input field, as dsh's send button does. Offered only under the last turn while the session is open, idle, not removed, not a subagent's, with nothing sent or queued, and its input field allowed and not blocked (chat/next-step.ts). A draft in the field stays.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx"
+  history:
+  - at: "2026-12-23T14:11:39Z"
+    field: text
+    was: |-
+      A turn cut off by the output limit has the button 'Continue' (owner 1A, 2026-12-23), which sends that word as a message; a failed turn has 'Try again' only when dsh's conversationContinuation names its end, and sends dsh's own empty retry message. Both only under the last turn of an open session that does not run, never in a subagent's conversation; a draft in the field stays.
+    why: "Built: what dsh asks before its own retry, and how it sends it."
+    from: p2#5
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: 16px from the bottom, or 92px in an open session (html[data-hui-docked], from the conversation copy), over the input field's row. The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T14:11:39Z"
+    field: text
+    was: |-
+      Toasts stand at the bottom right (owner 2A, 2026-12-23): 16px from both edges from 480px up, a second one above the first; below 480px at the top under the header, 12px from both sides.
+    why: "Built: at 16px a toast lies on the send button on most laptops."
+    from: p2#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, its actions as small buttons after the words. Its time stays dsh's. The archive toasts say 'Session archived' (or how many) with 'Undo' and 'Show archived', in the eight languages of the workspace copy.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T14:11:40Z"
+    field: text
+    was: |-
+      A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, an action as a small button at the end. Its time stays dsh's.
+    why: "Built: dsh's archive toast is a sentence with two links."
+    from: p2#2
+declined:
+- from: p2#3
+  at: "2026-12-23T14:11:40Z"
+  why: |-
+    Row 10 says it: the next toast 8px above, by CSS anchor positioning with fixed places as the fallback.

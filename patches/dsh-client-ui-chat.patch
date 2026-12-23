@@ -1140,10 +1140,14 @@ index 8e749b4..3efb68c 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..55fcdd9 100644
+index 9508d98..74e273c 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
-@@ -4,8 +4,7 @@ import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/
+@@ -1,11 +1,10 @@
+ import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+-import type { ReactNode } from 'react'
++import type { ComponentProps, ReactNode } from 'react'
+ import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
  import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import {
@@ -1153,17 +1157,18 @@ index 9508d98..55fcdd9 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type {
    ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,
-@@ -15,6 +14,9 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
+@@ -15,6 +14,10 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
  import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
  import { ContextInjectionRow } from './ContextInjectionRow.tsx'
  import { MessageIconActions } from './MessageIconActions.tsx'
++import { useStepOpen, type NextStepInjected } from './next-step.ts'
 +import { NoticeLine } from './NoticeLine.tsx'
 +import { runningPhase } from './running-phase.ts'
 +import { answerCode } from '../answer-text.ts'
  import a11yCss from './accessibility.module.css'
  import css from './MessageItem.module.css'
  
-@@ -65,26 +67,16 @@ function failureMessage(
+@@ -65,26 +68,16 @@ function failureMessage(
    return code === 'AUTH' ? t('message.failure.auth') : message
  }
  
@@ -1193,7 +1198,7 @@ index 9508d98..55fcdd9 100644
    // Anchor the host-scheduled delay to this browser's first render of the
    // retry node. Host event time and Date.now() may belong to different clocks.
    const deadline = useMemo(() => Date.now() + node.delayMs, [node.delayMs, node.seq])
-@@ -118,7 +110,8 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+@@ -118,7 +111,8 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
  
    // The row keeps one retrying state from the delay through the in-flight request, so the label and
    // shimmer do not flip to the settled text for the frames between two attempts.
@@ -1203,7 +1208,7 @@ index 9508d98..55fcdd9 100644
    const label = retrying
      ? t('message.retry.active')
      : node.retryState === 'cancelled'
-@@ -128,32 +121,17 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+@@ -128,64 +122,44 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
          : t('message.retry.scheduled')
    const seconds = active ? remainingSeconds : scheduledSeconds
  
@@ -1243,7 +1248,12 @@ index 9508d98..55fcdd9 100644
      </div>
    )
  }
-@@ -164,13 +142,10 @@ function TurnErrorItem({ node, t }: {
+ 
+ /** Persistent, turn-positioned feedback for a terminal failure. */
+-function TurnErrorItem({ node, t }: {
++function TurnErrorItem({ node, action, t }: {
+   node: TurnErrorNode
++  action: ComponentProps<typeof NoticeLine>['action']
    t: ChatViewSlotProps['t']
  }) {
    return (
@@ -1257,11 +1267,15 @@ index 9508d98..55fcdd9 100644
 +    <div role="status">
 +      <NoticeLine tone="error" t={t} detail={failureMessage(node.message, node.code, t)}
 +        title={node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}
-+        code={node.code === 'INTERRUPTED' ? undefined : node.code} />
++        code={node.code === 'INTERRUPTED' ? undefined : node.code} action={action} />
      </div>
    )
  }
-@@ -180,12 +155,8 @@ function TurnMaxTokensItem({ t }: {
+ 
+ /** Persistent, turn-positioned notice for a turn ended at the output-token cap. */
+-function TurnMaxTokensItem({ t }: {
++function TurnMaxTokensItem({ action, t }: {
++  action: ComponentProps<typeof NoticeLine>['action']
    t: ChatViewSlotProps['t']
  }) {
    return (
@@ -1272,11 +1286,11 @@ index 9508d98..55fcdd9 100644
 -        <span className={css.turnErrorMessage}>{t('message.maxTokens.hint')}</span>
 -      </div>
 +    <div role="status">
-+      <NoticeLine tone="warning" title={t('message.maxTokens')} detail={t('message.maxTokens.hint')} t={t} />
++      <NoticeLine tone="warning" title={t('message.maxTokens')} detail={t('message.maxTokens.cut')} action={action} t={t} />
      </div>
    )
  }
-@@ -246,6 +217,13 @@ function UserStyleBubble({
+@@ -246,6 +220,13 @@ function UserStyleBubble({
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
@@ -1290,7 +1304,7 @@ index 9508d98..55fcdd9 100644
    return (
      <div
        className={css.userRow}
-@@ -416,16 +394,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
+@@ -416,16 +397,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
  
  /** Automatic compaction keyed Chat renderer. */
  export const CompactionNodeView = memo(function CompactionNodeView({
@@ -1314,7 +1328,7 @@ index 9508d98..55fcdd9 100644
    }
    return <CompactionItem node={data} openCompaction={available ? openCompaction : undefined} t={t} />
  })
-@@ -441,7 +420,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -441,7 +423,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
      <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
        <span className={css.inheritedHistoryLine} aria-hidden />
        <span className={css.inheritedHistoryCaption} aria-hidden>
@@ -1322,7 +1336,7 @@ index 9508d98..55fcdd9 100644
          <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
        </span>
        <span className={css.inheritedHistoryLine} aria-hidden />
-@@ -450,12 +428,15 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -450,22 +431,31 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
  })
  
  /** Correlated retry-chain keyed Chat renderer. */
@@ -1340,12 +1354,32 @@ index 9508d98..55fcdd9 100644
  })
  
  /** Terminal turn-error keyed Chat renderer. */
+-export const TurnErrorNodeView = memo(function TurnErrorNodeView({ node, t }: ChatNodeViewProps<'turn-error'>) {
+-  return <TurnErrorItem node={node.data} t={t} />
++export const TurnErrorNodeView = memo(function TurnErrorNodeView({ node, sendMessage, t, ...session }: ChatNodeViewProps<'turn-error'> & InjectFace<NextStepInjected>) {
++  const location = node.location
++  const open = useStepOpen(location.kind === 'turn' || location.kind === 'step' ? location.turn.turn : undefined, session)
++  // dsh names the end of the turn it would try again.
++  const again = session.useProjection('conversationContinuation') === node.data.seq
++  return <TurnErrorItem node={node.data} t={t} action={open && again ? { label: t('message.turnError.again'), run: () => sendMessage('') } : undefined} />
+ })
+ 
+ /** Max-tokens turn-end notice keyed Chat renderer. */
+-export const TurnMaxTokensNodeView = memo(function TurnMaxTokensNodeView({ t }: ChatNodeViewProps<'turn-max-tokens'>) {
+-  return <TurnMaxTokensItem t={t} />
++export const TurnMaxTokensNodeView = memo(function TurnMaxTokensNodeView({ node, sendMessage, t, ...session }: ChatNodeViewProps<'turn-max-tokens'> & InjectFace<NextStepInjected>) {
++  const open = useStepOpen(node.data.turn, session)
++  const label = t('message.maxTokens.continue')
++  return <TurnMaxTokensItem t={t} action={open ? { label, run: () => sendMessage(label) } : undefined} />
+ })
+ 
+ /** Explicit unknown-surface keyed Chat renderer. */
 diff --git a/src/client/chat/NoticeLine.module.css b/src/client/chat/NoticeLine.module.css
 new file mode 100644
-index 0000000..49b018b
+index 0000000..6cabf16
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.module.css
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,142 @@
 +/* dsh-hookah-ui (spec 0037 row 1): lines about the conversation itself, in the type of the 'Completed in' line. */
 +.root {
 +  min-width: 0;
@@ -1431,6 +1465,38 @@ index 0000000..49b018b
 +  transform: rotate(90deg);
 +}
 +
++.action {
++  display: block;
++  margin: 10px 0 0;
++  padding: 3px 11px;
++  border: 0;
++  border-radius: 7px;
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover-solid));
++  color: var(--dsw-alias-label-primary);
++  font: inherit;
++  font-size: 13px;
++  line-height: 18px;
++  cursor: pointer;
++}
++
++.action:disabled {
++  color: var(--dsw-alias-label-tertiary);
++  cursor: default;
++}
++
++@media (hover: hover) {
++  .action:hover:not(:disabled) {
++    background: var(--hui-selected, var(--dsw-alias-interactive-bg-hover));
++  }
++}
++
++@media (pointer: coarse) {
++  .action {
++    padding: 9px 16px;
++    border-radius: 10px;
++  }
++}
++
 +/* The card of an opened notice (spec 0015 row 9). */
 +.body {
 +  max-height: 260px;
@@ -1458,10 +1524,10 @@ index 0000000..49b018b
 +}
 diff --git a/src/client/chat/NoticeLine.tsx b/src/client/chat/NoticeLine.tsx
 new file mode 100644
-index 0000000..df66f7c
+index 0000000..5030d70
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.tsx
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,66 @@
 +/**
 + * dsh-hookah-ui (spec 0037 row 1): one line about the conversation itself, a command, a compaction, a retry or a
 + * failure, in the look of the 'Completed in' line: words without an icon, and a chevron when there is more to see.
@@ -1486,11 +1552,14 @@ index 0000000..df66f7c
 +  readonly children?: ReactNode
 +  /** Opens more elsewhere; `label` says what. */
 +  readonly open?: { readonly label: string; readonly busy: boolean; readonly run: () => void } | undefined
++  /** The next step, as a button below (spec 0037 row 9); rejects when it did not work. */
++  readonly action?: { readonly label: string; readonly run: () => Promise<void> } | undefined
 +  readonly t: ChatViewSlotProps['t']
 +}
 +
-+export function NoticeLine({ title, detail, tone, live = false, code, children, open, t }: NoticeLineProps) {
++export function NoticeLine({ title, detail, tone, live = false, code, children, open, action, t }: NoticeLineProps) {
 +  const [expanded, setExpanded] = useState(false)
++  const [taken, setTaken] = useState(false)
 +  const id = useId()
 +  const more = children !== undefined && children !== null
 +  const dot = t('message.turnProcess.separator')
@@ -1517,6 +1586,10 @@ index 0000000..df66f7c
 +        : open !== undefined
 +          ? <button type="button" className={css.line} disabled={open.busy} aria-busy={open.busy} onClick={open.run}>{inside}</button>
 +          : <div className={css.line}>{inside}</div>}
++      {action !== undefined && <button type="button" className={css.action} disabled={taken} onClick={() => {
++        setTaken(true)
++        action.run().catch(() => { setTaken(false) })
++      }}>{action.label}</button>}
 +      {more && expanded && <div id={id} className={css.body} data-hui-fades="">{children}</div>}
 +    </div>
 +  )
@@ -2662,6 +2735,103 @@ index 0000000..66de6f2
 + * (spec 0022 row 1: opening a session lays out every message it measures).
 + */
 +export const isBrief = (text: string): boolean => text.length < 400 && text.split('\n').length < 8
+diff --git a/src/client/chat/next-step.ts b/src/client/chat/next-step.ts
+new file mode 100644
+index 0000000..b7f2708
+--- /dev/null
++++ b/src/client/chat/next-step.ts
+@@ -0,0 +1,59 @@
++/**
++ * dsh-hookah-ui (spec 0037 row 9): the next step of a turn that failed or was cut off, offered under its line, and what
++ * a press sends.
++ */
++import type { Context } from '@deepseek-ai/cordis'
++import type { InboxState } from '@deepseek-ai/dsh-agent/types'
++import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
++import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
++import type { ChatNodeViewProps } from '../contract/slots.ts'
++
++export interface NextStepInjected {
++  /** Why the session's input field takes nothing now, as another plugin says; undefined when it does. */
++  hooks: { composerBlock: ObservableSnapshot<unknown> }
++  /** Puts a message into the session; an empty one is dsh's own retry of a failed request. Rejects when refused. */
++  sendMessage: (text: string) => Promise<void>
++}
++
++const unblocked = createSnapshotStore<unknown>(undefined)
++
++/** Bind what an ended turn's line needs to its session.
++ * @param ctx - Chat plugin context.
++ * @returns the injected part of a session's rows.
++ */
++export function nextSteps(ctx: Context): (sessionId: SessionId) => NextStepInjected {
++  const conversationOf = (sessionId: SessionId) => ctx.sessions.scope(sessionId)?.get('conversation')
++  return sessionId => ({
++    hooks: { composerBlock: conversationOf(sessionId)?.blocks.storeFor(sessionId) ?? unblocked },
++    async sendMessage(text) {
++      const session = ctx.sessions.binding(sessionId)?.session
++      const conversation = conversationOf(sessionId)
++      if (session === undefined || conversation === undefined) throw new Error('chat: the session takes no message')
++      // As the input field does: words show at once as a message; a retry has none, and its echo would never go.
++      const sent = text === ''
++        ? (await session.prompt([], 'queue')).ok
++        : (await conversation.sendSession(session, text, [], 'queue')).kind !== 'error'
++      if (!sent) throw new Error('chat: the message was not sent')
++    },
++  })
++}
++
++type StepProps = Pick<ChatNodeViewProps<'turn-error'>, 'useSession' | 'useChat' | 'useProjection' | 'useAccess'>
++  & Pick<InjectFace<NextStepInjected>, 'useComposerBlock'>
++
++/** Whether the next step of an ended turn is still open: nothing began after it, nothing waits, and the session takes
++ * a message. What dsh asks before its own retry (`ConversationInputHub.retry`), but for the draft, which stays.
++ * @param turn - the ended turn.
++ * @param props - the session's readers.
++ * @returns whether to offer it.
++ */
++export function useStepOpen(turn: number | undefined, { useSession, useChat, useProjection, useAccess, useComposerBlock }: StepProps): boolean {
++  const idle = useSession(s => s.openState === 'open' && !s.running && !s.removed && s.subagent === null && s.pendingSubmissions.length === 0)
++  const last = useChat(s => s.timeline.turnOrder.at(-1) === turn)
++  const inbox = useProjection('inbox') as InboxState | undefined
++  const waits = (inbox?.['next-turn'].length ?? 0) > 0 || (inbox?.['next-step'].some(message => message.source.kind === 'user') ?? false)
++  const denied = useAccess('session/prompt') === false
++  const blocked = useComposerBlock(block => block !== undefined)
++  return idle && last && !waits && !denied && !blocked
++}
+diff --git a/src/client/chat/register-node-renderers.ts b/src/client/chat/register-node-renderers.ts
+index c499c10..861b58c 100644
+--- a/src/client/chat/register-node-renderers.ts
++++ b/src/client/chat/register-node-renderers.ts
+@@ -3,6 +3,7 @@ import { compactionRows } from './compaction-preview.ts'
+ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type { PerformanceUsageMode } from '../../chat-settings.ts'
+ import { NS } from '../locale.ts'
++import { nextSteps } from './next-step.ts'
+ import { AssistantNodeView, type AssistantNodeInjected } from './AssistantNodeView.tsx'
+ import { sessionFilePath } from '../file-path.ts'
+ import { CommandNodeView, ManualCompactionNodeView } from './CommandNodeView.tsx'
+@@ -26,6 +27,7 @@ export function registerChatNodeRenderers(
+   performanceUsage: ObservableSnapshot<PerformanceUsageMode>,
+ ): void {
+   const injectCompaction = compactionRows(ctx)
++  const injectNextStep = nextSteps(ctx)
+   ctx.effect(() => ctx.slots.registerFactory({
+     name: 'conversation.chat.reasoning.content',
+     scope: 'root',
+@@ -81,9 +83,9 @@ export function registerChatNodeRenderers(
+   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
+     { name: 'conversation.chat.node', key: 'model-retry', locale: NS }, RetryNodeView))
+   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
+-    { name: 'conversation.chat.node', key: 'turn-error', locale: NS }, TurnErrorNodeView))
++    { name: 'conversation.chat.node', key: 'turn-error', locale: NS, inject: injectNextStep }, TurnErrorNodeView))
+   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
+-    { name: 'conversation.chat.node', key: 'turn-max-tokens', locale: NS }, TurnMaxTokensNodeView))
++    { name: 'conversation.chat.node', key: 'turn-max-tokens', locale: NS, inject: injectNextStep }, TurnMaxTokensNodeView))
+   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
+     { name: 'conversation.chat.node', key: 'turn-process', locale: NS }, TurnProcessNodeView))
+   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({
 diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
 new file mode 100644
 index 0000000..1d7238c
@@ -3488,7 +3658,7 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..d4b2ab6 100644
+index 4a67799..89eb4a3 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
 @@ -90,6 +90,13 @@ export const zh = {
@@ -3530,7 +3700,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': '在侧栏查看压缩摘要',
    'message.compaction.notFound': '摘要不可用：预览服务不可用，或摘要记录缺失、为空或无效。',
    'message.compaction.readFailed': '无法读取摘要',
-@@ -215,6 +233,12 @@ export const zh = {
+@@ -204,6 +222,9 @@ export const zh = {
+   'message.turnError': '本轮运行失败',
+   'message.maxTokens': '已达到输出 token 上限',
+   'message.maxTokens.hint': '回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。',
++  'message.maxTokens.cut': '回复被截断了。',
++  'message.maxTokens.continue': '继续',
++  'message.turnError.again': '重试',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': '本轮用量',
+   'message.turnUsage.consumed': '用量 {total}',
+@@ -215,6 +236,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -3543,7 +3723,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -319,6 +343,13 @@ export const en = {
+@@ -319,6 +346,13 @@ export const en = {
    'stats.dialog.toolTime': 'Tool time',
    'stats.dialog.ttft': 'Avg time to first token (TTFT)',
    'stats.dialog.speed': 'Tokens per second (TPS)',
@@ -3557,7 +3737,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': 'Loading history…',
    'chat.loadError': 'Failed to load history: {message} ({code})',
    'chat.loadOlder': 'Load earlier',
-@@ -329,6 +360,15 @@ export const en = {
+@@ -329,6 +363,15 @@ export const en = {
    'chat.toBottom': 'Back to bottom',
    'chat.deepDiving': 'Deep diving',
    'chat.deepDivingFor': 'Deep diving for {duration} ···',
@@ -3573,7 +3753,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Turn navigation',
    'chat.turnNavigation.jump': 'Jump to turn {turn}',
    'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
-@@ -376,8 +416,9 @@ export const en = {
+@@ -376,8 +419,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -3585,7 +3765,7 @@ index 4a67799..d4b2ab6 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -394,6 +435,8 @@ export const en = {
+@@ -394,6 +438,8 @@ export const en = {
    'message.inheritedHistory': 'Inherited history above',
    'message.compaction.running': 'Compacting context…',
    'message.compaction.completed': 'Compacted {items} history items (~{tokens} tokens)',
@@ -3594,7 +3774,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'View compaction summary in the sidebar',
    'message.compaction.notFound': 'Summary unavailable: the preview service is unavailable, or the summary record is missing, empty or invalid.',
    'message.compaction.readFailed': 'Unable to read the summary',
-@@ -444,6 +487,12 @@ export const en = {
+@@ -433,6 +479,9 @@ export const en = {
+   'message.turnError': 'This turn failed',
+   'message.maxTokens': 'Output token limit reached',
+   'message.maxTokens.hint': 'The reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.',
++  'message.maxTokens.cut': 'The reply was cut off.',
++  'message.maxTokens.continue': 'Continue',
++  'message.turnError.again': 'Try again',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': 'Turn usage',
+   'message.turnUsage.consumed': 'Usage {total}',
+@@ -444,6 +493,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -3607,7 +3797,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -545,6 +594,13 @@ export const ja = {
+@@ -545,6 +600,13 @@ export const ja = {
    'stats.dialog.toolTime': 'ツール時間',
    'stats.dialog.ttft': '平均初回トークン時間（TTFT）',
    'stats.dialog.speed': '毎秒トークン数（TPS）',
@@ -3621,7 +3811,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': '履歴を読み込み中…',
    'chat.loadError': '履歴の読み込みに失敗しました: {message}（{code}）',
    'chat.loadOlder': '以前を読み込む',
-@@ -555,6 +611,15 @@ export const ja = {
+@@ -555,6 +617,15 @@ export const ja = {
    'chat.toBottom': '最下部へ戻る',
    'chat.deepDiving': '深掘り中',
    'chat.deepDivingFor': '{duration} の間深く分析中 ···',
@@ -3637,7 +3827,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'ターン移動',
    'chat.turnNavigation.jump': 'ターン {turn} へ移動',
    'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
-@@ -620,6 +685,8 @@ export const ja = {
+@@ -620,6 +691,8 @@ export const ja = {
    'message.inheritedHistory': 'ここまでは引き継いだ履歴です',
    'message.compaction.running': 'コンテキストを圧縮中…',
    'message.compaction.completed': '履歴 {items} 件を圧縮しました（約 {tokens} トークン）',
@@ -3646,7 +3836,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': '圧縮の要約をサイドバーで表示',
    'message.compaction.notFound': '要約を利用できません。プレビューサービスが利用できないか、要約が存在しない、空、または無効です。',
    'message.compaction.readFailed': '要約を読み込めません',
-@@ -670,6 +737,12 @@ export const ja = {
+@@ -659,6 +732,9 @@ export const ja = {
+   'message.turnError': 'このターンは失敗しました',
+   'message.maxTokens': '出力トークンの上限に達しました',
+   'message.maxTokens.hint': '応答が途中で打ち切られました。それまでの出力は会話に保持されています。「続けて」と送信するとモデルが再開します。',
++  'message.maxTokens.cut': '返信が途中で切れました。',
++  'message.maxTokens.continue': '続ける',
++  'message.turnError.again': 'もう一度試す',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': 'ターンの使用量',
+   'message.turnUsage.consumed': '使用量 {total}',
+@@ -670,6 +746,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -3659,7 +3859,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -771,6 +844,13 @@ export const es = {
+@@ -771,6 +853,13 @@ export const es = {
    'stats.dialog.toolTime': 'tiempo de herramienta',
    'stats.dialog.ttft': 'Tiempo promedio hasta el primer token (TTFT)',
    'stats.dialog.speed': 'Fichas por segundo (TPS)',
@@ -3673,7 +3873,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': 'Cargando historial…',
    'chat.loadError': 'No se pudo cargar el historial: {message} ({code})',
    'chat.loadOlder': 'Cargar antes',
-@@ -781,6 +861,15 @@ export const es = {
+@@ -781,6 +870,15 @@ export const es = {
    'chat.toBottom': 'Volver al fondo',
    'chat.deepDiving': 'Razonamiento profundo',
    'chat.deepDivingFor': 'Razonando a fondo durante {duration} ···',
@@ -3689,7 +3889,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Navegación por turnos',
    'chat.turnNavigation.jump': 'Ir al turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
-@@ -844,8 +933,10 @@ export const es = {
+@@ -844,8 +942,10 @@ export const es = {
    'message.context.recall.truncated': 'truncado',
    'message.compaction': 'Contexto compactado',
    'message.inheritedHistory': 'Historial heredado arriba',
@@ -3701,7 +3901,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'Ver el resumen de compactación en la barra lateral',
    'message.compaction.notFound': 'Resumen no disponible: el servicio no está disponible o el registro falta, está vacío o no es válido.',
    'message.compaction.readFailed': 'No se pudo leer el resumen',
-@@ -896,6 +987,12 @@ export const es = {
+@@ -885,6 +985,9 @@ export const es = {
+   'message.turnError': 'Este turno falló',
+   'message.maxTokens': 'Se alcanzó el límite del token de salida',
+   'message.maxTokens.hint': 'La respuesta fue cortada; La salida anterior se conserva en la conversación. Envíe "continuar" para permitir que se reanude el modelo.',
++  'message.maxTokens.cut': 'La respuesta quedó cortada.',
++  'message.maxTokens.continue': 'Continuar',
++  'message.turnError.again': 'Reintentar',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': 'Uso del turno',
+   'message.turnUsage.consumed': 'Uso {total}',
+@@ -896,6 +999,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -3714,7 +3924,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -997,6 +1094,13 @@ export const fr = {
+@@ -997,6 +1106,13 @@ export const fr = {
    'stats.dialog.toolTime': "Temps d'outil",
    'stats.dialog.ttft': "Temps moyen jusqu'au premier jeton (TTFT)",
    'stats.dialog.speed': 'Jetons par seconde (TPS)',
@@ -3728,7 +3938,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': "Chargement de l'historique…",
    'chat.loadError': "Échec du chargement de l'historique : {message} ({code})",
    'chat.loadOlder': 'Charger plus tôt',
-@@ -1007,6 +1111,15 @@ export const fr = {
+@@ -1007,6 +1123,15 @@ export const fr = {
    'chat.toBottom': 'Retour en bas',
    'chat.deepDiving': 'Réflexion approfondie',
    'chat.deepDivingFor': 'Réflexion approfondie depuis {duration} ···',
@@ -3744,7 +3954,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Navigation entre les tours',
    'chat.turnNavigation.jump': 'Aller au tour {turn}',
    'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
-@@ -1070,8 +1183,10 @@ export const fr = {
+@@ -1070,8 +1195,10 @@ export const fr = {
    'message.context.recall.truncated': 'tronqué',
    'message.compaction': 'Contexte compacté',
    'message.inheritedHistory': 'Historique hérité ci-dessus',
@@ -3756,7 +3966,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'Afficher le résumé de compactage dans le panneau latéral',
    'message.compaction.notFound': 'Résumé indisponible : le service est indisponible ou le résumé est absent, vide ou invalide.',
    'message.compaction.readFailed': 'Impossible de lire le résumé',
-@@ -1122,6 +1237,12 @@ export const fr = {
+@@ -1111,6 +1238,9 @@ export const fr = {
+   'message.turnError': 'Ce tour a échoué',
+   'message.maxTokens': 'Limite de jetons de sortie atteinte',
+   'message.maxTokens.hint': 'La réponse fut coupée ; la sortie antérieure est conservée dans la conversation. Envoyez « continuer » pour laisser le modèle reprendre.',
++  'message.maxTokens.cut': 'La réponse a été coupée.',
++  'message.maxTokens.continue': 'Continuer',
++  'message.turnError.again': 'Réessayer',
+   'message.tokensPerSecond': '{tps} jetons/s',
+   'message.turnUsage.title': 'Consommation du tour',
+   'message.turnUsage.consumed': 'Utilisation {total}',
+@@ -1122,6 +1252,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -3769,7 +3989,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1223,6 +1344,13 @@ export const de = {
+@@ -1223,6 +1359,13 @@ export const de = {
    'stats.dialog.toolTime': 'Werkzeugzeit',
    'stats.dialog.ttft': 'Durchschnittliche Zeit bis zum ersten Token (TTFT)',
    'stats.dialog.speed': 'Token pro Sekunde (TPS)',
@@ -3783,7 +4003,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': 'Verlauf wird geladen…',
    'chat.loadError': 'Fehler beim Laden des Verlaufs: {message} ({code})',
    'chat.loadOlder': 'Früher laden',
-@@ -1233,6 +1361,15 @@ export const de = {
+@@ -1233,6 +1376,15 @@ export const de = {
    'chat.toBottom': 'Zurück nach unten',
    'chat.deepDiving': 'Gründliches Nachdenken',
    'chat.deepDivingFor': 'Gründliches Nachdenken seit {duration} ···',
@@ -3799,7 +4019,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Rundennavigation',
    'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
    'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
-@@ -1296,8 +1433,10 @@ export const de = {
+@@ -1296,8 +1448,10 @@ export const de = {
    'message.context.recall.truncated': 'abgeschnitten',
    'message.compaction': 'Kontext verdichtet',
    'message.inheritedHistory': 'Übernommener Verlauf oben',
@@ -3811,7 +4031,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'Zusammenfassung der Komprimierung in der Seitenleiste anzeigen',
    'message.compaction.notFound': 'Zusammenfassung nicht verfügbar: Der Dienst ist nicht verfügbar oder der Eintrag fehlt, ist leer oder ungültig.',
    'message.compaction.readFailed': 'Zusammenfassung konnte nicht gelesen werden',
-@@ -1348,6 +1487,12 @@ export const de = {
+@@ -1337,6 +1491,9 @@ export const de = {
+   'message.turnError': 'Diese Runde ist fehlgeschlagen',
+   'message.maxTokens': 'Ausgabe-Token-Limit erreicht',
+   'message.maxTokens.hint': 'Die Antwort wurde abgeschnitten; Frühere Ausgaben bleiben in der Konversation erhalten. Senden Sie „Weiter“, um das Modell fortzusetzen.',
++  'message.maxTokens.cut': 'Die Antwort wurde abgeschnitten.',
++  'message.maxTokens.continue': 'Weiter',
++  'message.turnError.again': 'Erneut versuchen',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': 'Rundenverbrauch',
+   'message.turnUsage.consumed': 'Verwendung {total}',
+@@ -1348,6 +1505,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -3824,7 +4054,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1449,6 +1594,13 @@ export const ru = {
+@@ -1449,6 +1612,13 @@ export const ru = {
    'stats.dialog.toolTime': 'Время работы инструмента',
    'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
    'stats.dialog.speed': 'Токенов в секунду (TPS)',
@@ -3838,7 +4068,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': 'Загрузка истории…',
    'chat.loadError': 'Не удалось загрузить историю: {message} ({code})',
    'chat.loadOlder': 'Загрузить раньше',
-@@ -1459,6 +1611,15 @@ export const ru = {
+@@ -1459,6 +1629,15 @@ export const ru = {
    'chat.toBottom': 'Вернуться к низу',
    'chat.deepDiving': 'Глубокое размышление',
    'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
@@ -3854,7 +4084,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Навигация по ходам',
    'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
    'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
-@@ -1524,6 +1685,8 @@ export const ru = {
+@@ -1524,6 +1703,8 @@ export const ru = {
    'message.inheritedHistory': 'Выше — унаследованная история',
    'message.compaction.running': 'Сжатие контекста…',
    'message.compaction.completed': 'Сжатые элементы истории {items} (токены ~{tokens})',
@@ -3863,7 +4093,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'Открыть сводку сжатия на боковой панели',
    'message.compaction.notFound': 'Сводка недоступна: сервис недоступен либо запись отсутствует, пуста или недействительна.',
    'message.compaction.readFailed': 'Не удалось прочитать сводку',
-@@ -1574,6 +1737,12 @@ export const ru = {
+@@ -1563,6 +1744,9 @@ export const ru = {
+   'message.turnError': 'Этот ход завершился ошибкой',
+   'message.maxTokens': 'Достигнут предел выходных токенов',
+   'message.maxTokens.hint': 'Ответ был прерван; более ранний вывод сохраняется в разговоре. Отправьте «продолжить», чтобы модель возобновила работу.',
++  'message.maxTokens.cut': 'Ответ обрезан.',
++  'message.maxTokens.continue': 'Продолжить',
++  'message.turnError.again': 'Повторить',
+   'message.tokensPerSecond': '{tps} ток/с',
+   'message.turnUsage.title': 'Использование ресурсов за ход',
+   'message.turnUsage.consumed': 'Использование {total}',
+@@ -1574,6 +1758,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -3876,7 +4116,7 @@ index 4a67799..d4b2ab6 100644
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1675,6 +1844,13 @@ export const pt = {
+@@ -1675,6 +1865,13 @@ export const pt = {
    'stats.dialog.toolTime': 'Tempo da ferramenta',
    'stats.dialog.ttft': 'Tempo médio para o primeiro token (TTFT)',
    'stats.dialog.speed': 'Tokens por segundo (TPS)',
@@ -3890,7 +4130,7 @@ index 4a67799..d4b2ab6 100644
    'chat.loadingHistory': 'Carregando histórico…',
    'chat.loadError': 'Falha ao carregar o histórico: {message} ({code})',
    'chat.loadOlder': 'Carregar mais cedo',
-@@ -1685,6 +1861,15 @@ export const pt = {
+@@ -1685,6 +1882,15 @@ export const pt = {
    'chat.toBottom': 'De volta ao fundo',
    'chat.deepDiving': 'Raciocínio profundo',
    'chat.deepDivingFor': 'Raciocínio profundo há {duration} ···',
@@ -3906,7 +4146,7 @@ index 4a67799..d4b2ab6 100644
    'chat.turnNavigation.label': 'Navegação entre turnos',
    'chat.turnNavigation.jump': 'Ir para o turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
-@@ -1748,8 +1933,10 @@ export const pt = {
+@@ -1748,8 +1954,10 @@ export const pt = {
    'message.context.recall.truncated': 'truncado',
    'message.compaction': 'Contexto compactado',
    'message.inheritedHistory': 'Histórico herdado acima',
@@ -3918,7 +4158,17 @@ index 4a67799..d4b2ab6 100644
    'message.compaction.open': 'Ver o resumo da compactação na barra lateral',
    'message.compaction.notFound': 'Resumo indisponível: o serviço está indisponível ou o registro está ausente, vazio ou inválido.',
    'message.compaction.readFailed': 'Não foi possível ler o resumo',
-@@ -1800,6 +1987,12 @@ export const pt = {
+@@ -1789,6 +1997,9 @@ export const pt = {
+   'message.turnError': 'Este turno falhou',
+   'message.maxTokens': 'Limite de token de saída atingido',
+   'message.maxTokens.hint': 'A resposta foi cortada; a saída anterior é preservada na conversa. Envie "continuar" para permitir que o modelo seja retomado.',
++  'message.maxTokens.cut': 'A resposta foi cortada.',
++  'message.maxTokens.continue': 'Continuar',
++  'message.turnError.again': 'Tentar novamente',
+   'message.tokensPerSecond': '{tps} tok/s',
+   'message.turnUsage.title': 'Uso do turno',
+   'message.turnUsage.consumed': 'Uso {total}',
+@@ -1800,6 +2011,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',

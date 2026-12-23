@@ -1,10 +1,11 @@
 # Spec 0037 — Notice lines and toasts: compaction, commands, retries, failures, and where short messages stand
 
-- **Status:** 🚧 In progress. P1 is the owner's direct request of 2026-12-23. P2 is drawn on canvas page '0037 · P2
-  Failures and toasts' and waits for the owner's picks.
+- **Status:** 🚧 Built and reviewed 2026-12-23, awaiting the owner's check. P1 was the owner's direct request; P2 is
+  canvas page '0037 · P2 Failures and toasts', approved 2026-12-23 (1A a line with a button, 2A bottom right, 3A like our
+  menus).
 - **Scope:** Lines in the transcript that speak about the conversation itself, not about the work: a compaction, a slash
   command, a repeated model request, a failed or cut-off turn; and dsh's toasts. Touches the chat copy and
-  `src/client/styles.css`. No contract changes.
+  `src/client/styles.css`. No contract changes: the buttons use dsh's own message and retry calls.
 - **Related:** spec 0015 (turn work), spec 0017 (trace lines, their colour and room), spec 0032 (working animations).
 
 ---
@@ -65,6 +66,24 @@ compaction that runs; `ChatFlow` then draws no running row, and the line itself 
 `styles.css` gives the six kinds of seats (`command`, `compaction`, `manual-compaction`, `model-retry`, `turn-error`,
 `turn-max-tokens`) and the seat after them 24 px, except inside a group's card.
 
+### 5.4 What a failed or cut-off turn offers (P2)
+
+`NoticeLine` takes an `action` (`label`, `run`): a small button 10 px under the words, disabled from the press until the
+message is on its way, and again usable when sending failed.
+
+- A cut-off turn says 'Output token limit reached · The reply was cut off.' and has 'Continue', which sends the word
+  'Continue' as the owner's message. It shows only under the last turn of a session that is open and not running.
+- A failed turn has 'Try again' only where dsh itself would try again: when the projection `conversationContinuation`
+  names this turn's end. It sends dsh's own retry, an empty message, as the send button does while the field is empty.
+- Not in a subagent's conversation. A draft in the field stays as it is.
+
+### 5.5 Toasts (P2)
+
+CSS alone, on `body > [role='alert']`, where dsh's `Toast` stands. From 480 px up: 16 px from the right and the bottom, at
+most 360 px wide; a second one stands above the first. Below 480 px: 12 px from both sides, under the header. The look is
+the menus': their fill and ring, 13 px type, 12 px corners, the sign 16 px, an action as a small button at the end. It
+comes up 8 px and fades as before; its time stays dsh's.
+
 ## 6. Tests
 
 `test/running-phase.test.mjs` covers `elsewhere`. `test/notice-line.test.mjs` renders the line in its states. The look is
@@ -72,7 +91,7 @@ checked in a browser on a session with every kind, made by a scripted model.
 
 ## 7. Out of scope
 
-- What a failed or cut-off turn offers to do, and toasts: P2.
+- The wording of dsh's failures and toasts.
 
 ## 8. Risks
 
@@ -86,4 +105,4 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 ## 10. Phasing
 
 - **P1 — The grey lines.** Rows 1 to 4.
-- **P2 — Failures and toasts.** Canvas first; waits on the owner's picks.
+- **P2 — Failures and toasts.** Rows 9 to 11.

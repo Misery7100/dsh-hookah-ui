@@ -1529,3 +1529,13 @@ entries:
     Spec 0037 P1 adds rules for notice lines to styles.css; every rule stays under html[data-hookah-ui].
   evidence: "`npm test` ℹ pass 111, ℹ fail 0"
   action: decided
+- n: 140
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T14:02:38Z"
+  attempt: 1
+  claim: |-
+    Spec 0037 P2 restyles dsh's toasts in styles.css; every rule stays under html[data-hookah-ui] and the new keyframes start with hookah-ui-.
+  evidence: "`npm test` ℹ pass 115, ℹ fail 0"
+  action: decided

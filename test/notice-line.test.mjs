@@ -10,6 +10,7 @@ const stubs = {
   // Any part of dsh's, by its name.
   '@deepseek-ai/dsh-client-ui-primitives/client': `module.exports = Object.create(new Proxy({}, { get: (_, name) => typeof name === 'string' ? props => ({ type: name, props }) : undefined }))`,
 }
+stubs['@deepseek-ai/dsh-client-store'] = 'export const createSnapshotStore = value => ({ getSnapshot: () => value })'
 const plugin = { name: 'stubs', setup(b) {
   b.onResolve({ filter: /^(react(\/jsx-runtime)?|@deepseek-ai\/.*)$/ }, ({ path }) => ({ path, namespace: 'stub' }))
   b.onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({ contents: stubs[path] ?? '' }))
@@ -19,10 +20,11 @@ const out = await build({ bundle: true, format: 'esm', write: false, outdir: 'ou
   export { CompactionCommandCard } from '${C}/chat/CompactionCommandCard.tsx'
   export { GenericCommandCard } from '${C}/chat/GenericCommandCard.tsx'
   export { NoticeLine } from '${C}/chat/NoticeLine.tsx'
-  export { RetryNodeView, TurnMaxTokensNodeView } from '${C}/chat/MessageItem.tsx'
+  export { RetryNodeView, TurnErrorNodeView, TurnMaxTokensNodeView } from '${C}/chat/MessageItem.tsx'
+  export { nextSteps } from '${C}/chat/next-step.ts'
   export { TurnTriggerNodeView } from '${C}/chat/TurnTriggerNodeView.tsx'
   export { en } from '${C}/locale.ts'` } })
-const { CompactionCommandCard, GenericCommandCard, NoticeLine, RetryNodeView, TurnMaxTokensNodeView, TurnTriggerNodeView, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
+const { CompactionCommandCard, GenericCommandCard, NoticeLine, RetryNodeView, TurnErrorNodeView, TurnMaxTokensNodeView, TurnTriggerNodeView, nextSteps, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
 
 // 'number.thousand' is one of dsh's shared words.
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), en[key] ?? { 'number.thousand': '{value}K', 'duration.milliseconds': '{milliseconds} ms' }[key])
@@ -82,8 +84,43 @@ test('a retry shows that the turn works until its answer shows something, and no
   }
 })
 
-test('the output limit in amber, and the receipt of Continue without an icon', () => {
-  assert.ok(has(TurnMaxTokensNodeView({ t }), x => x.props['data-tone'] === 'warning'))
+// Spec 0037 row 9.
+test('the last turn offers its next step while nothing else has begun: Continue, or Try again where dsh would', async () => {
+  const sent = [], sendMessage = async text => { sent.push(text) }
+  const idle = { openState: 'open', running: false, removed: false, subagent: null, pendingSubmissions: [] }
+  const seat = ({ session = idle, turns = [1, 2], again = 9, inbox, access, block } = {}) => ({ t, sendMessage, useSession: f => f(session), useChat: f => f({ timeline: { turnOrder: turns } }),
+    useProjection: name => ({ conversationContinuation: again, inbox })[name], useAccess: () => access, useComposerBlock: f => f(block) })
+  const cut = options => TurnMaxTokensNodeView({ node: { data: { turn: 2 } }, ...seat(options) })
+  const failed = options => TurnErrorNodeView({ node: { data: { seq: 9, message: 'Not reachable.', code: 'TRANSPORT' }, location: { kind: 'turn', turn: { turn: 2 } } }, ...seat(options) })
+  const button = tree => walk(tree).find(x => x?.type === 'button')
+  assert.equal(words(cut()), 'Output token limit reached · The reply was cut off.Continue')
+  assert.ok(has(cut(), x => x.props['data-tone'] === 'warning'))
+  assert.equal(words(failed()), 'This turn failed · Not reachable. · TRANSPORTTry again')
+  button(cut()).props.onClick(); button(failed()).props.onClick()
+  assert.deepEqual(sent, ['Continue', ''], 'an empty message is dsh\'s own retry')
+  for (const other of [{ turns: [1, 2, 3] }, { session: { ...idle, running: true } }, { session: { ...idle, subagent: {} } }, { session: { ...idle, openState: 'loading' } }, { session: { ...idle, pendingSubmissions: [{}] } },
+    { session: { ...idle, removed: true } }, { inbox: { 'next-turn': [{}], 'next-step': [] } }, { inbox: { 'next-turn': [], 'next-step': [{ source: { kind: 'user' } }] } }, { access: false }, { block: { reason: 'read-only' } }]) {
+    assert.ok(!button(cut(other)) && !button(failed(other)), JSON.stringify(other))
+  }
+  assert.ok(!button(failed({ again: null })), 'a key that is wrong stays wrong')
+})
+
+test('Continue goes the input field\'s way, a retry past it: its empty message would stay on the screen', async () => {
+  const calls = []
+  const session = answer => ({ prompt: async (...args) => { calls.push(['prompt', ...args]); return { ok: answer } } })
+  const ctx = (answer = true) => ({ sessions: {
+    binding: () => ({ session: session(answer) }),
+    scope: () => ({ get: () => ({ blocks: { storeFor: () => 'store' }, sendSession: async (_, ...args) => { calls.push(['send', ...args]); return { kind: answer ? 'success' : 'error' } } }) }),
+  } })
+  const { hooks, sendMessage } = nextSteps(ctx())('s')
+  assert.equal(hooks.composerBlock, 'store')
+  await sendMessage('Continue'); await sendMessage('')
+  assert.deepEqual(calls, [['send', 'Continue', [], 'queue'], ['prompt', [], 'queue']])
+  for (const text of ['Continue', '']) await assert.rejects(nextSteps(ctx(false))('s').sendMessage(text), /not sent/)
+  await assert.rejects(nextSteps({ sessions: { binding: () => undefined, scope: () => undefined } })('s').sendMessage('Continue'), /takes no message/)
+})
+
+test('the receipt of Continue without an icon', () => {
   const receipt = TurnTriggerNodeView({ t, node: { data: { source: { kind: 'retry' }, content: [] }, location: { kind: 'unresolved' } }, turnProcess: undefined })
   assert.equal(words(receipt), en['message.continuation.requested'])
   assert.ok(!opens(receipt) && !has(receipt, x => /^Icon/.test(x.type)))

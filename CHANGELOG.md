@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Lines about the conversation itself, such as a compaction, a slash command, a repeated request or a failed turn, look like "Completed in": grey words in the text's size, without an icon. "Context compacted" says how much and opens the summary; while it runs, the line carries the working animation.
 
+- A reply that was cut off by the output limit has a "Continue" button, and a turn that failed on the connection a "Try again" button. Before, you had to write "continue", or find the round arrow on the send button.
+
+- Toasts stand at the bottom right and look like the menus, with their actions as buttons. In a session they stand above the level of the input field, so they never cover the send button; on a phone they stay at the top, under the header.
+
 - One amber sign says that something waits for you, and the words beside it say what: "Waiting for your answer", "your review" or "your approval".
 
 - Questions, plan reviews, command approvals and computer-use approvals share one card: what is asked, what you need to know, then the buttons. The amber strips and headers are gone.
