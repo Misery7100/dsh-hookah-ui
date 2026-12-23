@@ -1684,6 +1684,57 @@ html[data-hookah-ui] [data-hui-hover] [data-state="idle"] {
   color: var(--dsw-alias-label-tertiary);
 }
 
+/* Attachments in the composer (spec 0002 row 14): a row of their own above the
+   draft, in line with its text. The cross sits on the corner, filled like the
+   field; the strip scrolls, so it has room for the half that stands out. */
+html[data-hookah-ui] [data-composer-card] [data-slot='conversation.input.attachments'] > [class*="_rail"] {
+  box-sizing: border-box;
+  flex: 1 0 100%;
+  margin: 0 0 12px;
+  padding: 4px 4px 0;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_root"] > [class*="_rail"][role='group'] {
+  margin: -10px -10px 0 0;
+  padding: 10px 10px 0 0;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_thumbnail"] {
+  border: 0;
+  border-radius: 10px;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_imageItem"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_item"] > [class*="_card"] {
+  border: 1px solid var(--hui-ring);
+  border-radius: 10px;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_remove"] {
+  top: -9px;
+  right: -9px;
+  width: 20px;
+  height: 20px;
+  background: var(--dsw-specific-input-major);
+  box-shadow: inset 0 0 0 1px var(--hui-ring);
+  color: var(--dsw-alias-label-secondary);
+}
+/* More to the finger than the eye sees. */
+html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_remove"]::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_removeFailed"] {
+  color: var(--hui-red);
+}
+html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_remove"]:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
 /* ---- P6 home and overlays (approved P6 canvas). Colours are in the token
    blocks at every width; shapes follow. Hooks
    are roles, data attributes, slots and child positions, never hashed

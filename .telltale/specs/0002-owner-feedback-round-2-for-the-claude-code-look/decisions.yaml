@@ -180,6 +180,11 @@ decisions:
   paths:
   - patches/dsh-client-ui-session-panel.patch
   from: p0#2
+- id: 14
+  grade: ASSUMED
+  text: |-
+    with an attachment the composer always has its tall layout: attachments on a row of their own, 12px above the draft and in line with its text, then the draft with its placeholder, then + and send. The cross is a 20px circle centred on the attachment's top right corner, filled like the field, with a 1px ring and a grey ×; pictures and file cards have 10px corners
+  from: p0#10
 declined:
 - from: p1#13
   at: "2026-12-19T23:25:01Z"

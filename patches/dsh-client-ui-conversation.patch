@@ -3386,7 +3386,7 @@ index fc64245..3135fe1 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..612bf0c 100644
+index 9ccf870..c7b6247 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -3671,7 +3671,7 @@ index 9ccf870..612bf0c 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,11 +672,15 @@ export const InputBar = memo(function InputBar({
+@@ -458,11 +672,16 @@ export const InputBar = memo(function InputBar({
            their pointer events), so the WHOLE capsule is the pick target.
            pointerdown stops here so the Menu's outside-close cannot race the
            click's reopen (close-then-open flickers the chip's open echo). */}
@@ -3682,13 +3682,14 @@ index 9ccf870..612bf0c 100644
 -        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
 +        className={clsx(css.card, css.huiSkin, restyled && css.huiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
          data-composer-card
-+        data-hui-multiline={restyled && multiline ? '' : undefined}
++        // Attachments stand on a row of their own, so the draft has its own too, however short it is.
++        data-hui-multiline={restyled && (multiline || attachments.length > 0) ? '' : undefined}
 +        // A blocked field cannot take the focus, and the model chip is what unblocks it.
 +        data-hui-tools={restyled && (!phone || variant === 'hero' || tools || blocked !== undefined) ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +707,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +708,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -3696,7 +3697,7 @@ index 9ccf870..612bf0c 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +715,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +716,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -3705,9 +3706,12 @@ index 9ccf870..612bf0c 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -506,105 +725,63 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +724,65 @@ export const InputBar = memo(function InputBar({
+           workspacePickerOpen={workspacePickerOpen}
+           onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
-           showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
+-          showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
++          showPlaceholder={draft === '' && (restyled || attachments.length === 0) && !claimActive}
          />
 -        <div ref={rowRef} className={css.row}>
 -          <div className={css.tools} hidden={activity}>

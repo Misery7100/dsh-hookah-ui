@@ -110,3 +110,22 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: The sidebar brand is the plugin's hookah mark and 'hookah' name with the HARNESS badge (spec 0013 rows 1-3); the 48px top row and its spacing stay as this row describes.
+- n: 9
+  at: "2026-12-23T03:11:35Z"
+  note: |-
+    Owner 2026-12-23, with screenshots: an attached picture stood beside + and the text while the draft was one line; and the cross that removes it is worse than the reference's.
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T03:11:35Z"
+  attempt: 1
+  claim: |-
+    the one-line measurement looks at the draft's text only, so an attachment shared its row with + and the text
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:682"
+  action: decided
+  proposal: |-
+    ASSUMED: with an attachment the composer always has its tall layout: attachments on a row of their own, 12px above the draft and in line with its text, then the draft with its placeholder, then + and send. The cross is a 20px circle centred on the attachment's top right corner, filled like the field, with a 1px ring and a grey ×; pictures and file cards have 10px corners
+  options:
+  - "a copy of dsh's attachment package: an eighth copy for what CSS can do"
+  lean: tall layout and CSS

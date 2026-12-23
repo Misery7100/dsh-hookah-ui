@@ -1337,3 +1337,12 @@ entries:
     spec 0031 P4 adds a prompt section, a config field and a settings row through dsh's own services; cordis.patch.yml and package.json are unchanged
   evidence: "`npm test` ℹ pass 85, ℹ fail 0"
   action: decided
+- n: 120
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T03:11:35Z"
+  attempt: 1
+  claim: "the attachment rules (spec 0002 row 14) stand under html[data-hookah-ui]"
+  evidence: "`npm test` ℹ pass 85, ℹ fail 0"
+  action: decided
