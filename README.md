@@ -34,9 +34,8 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   with that plugin installed, its canvases, slides and documents open beside the
   chat like a part of the app. They come through dsh's own port, so a dsh you
   reach over a forwarded port (`ssh -L`) needs no second one. Open it there as
-  `localhost` or `127.0.0.1`. Behind a web proxy such as `tailscale serve`
-  artifacts stay closed. Do not hand dsh's port on as plain TCP to people you
-  do not trust: the artifacts would not ask them to sign in.
+  `localhost` or `127.0.0.1`, or [give them ports](#artifacts-from-another-device) if
+  you open dsh under a web address.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working
@@ -59,6 +58,42 @@ dsh plugin --profile <profile> remove dsh-hookah-ui
 
 It does not combine with another theme plugin that restyles the same tokens,
 such as dsh-dream-skin: install one per profile.
+
+## Artifacts from another device
+
+If you open dsh under a web address, for example with `tailscale serve`, Open
+Artifacts needs a range of ports there. A browser keeps pages apart by address,
+and neither dsh nor another artifact may share one with an artifact. So each
+kind of artifact and each web page an agent made gets a port of its own, and all
+of them lead to dsh's port (3080 here):
+
+```sh
+for port in $(seq 8443 8462); do
+  tailscale serve --bg --https=$port http://127.0.0.1:3080
+done
+```
+
+Then tell the plugin in `~/.dsh/profiles/<profile>/cordis.patch.yml` and restart
+dsh. If the file has a `hookah-ui` entry already, add the line to its `config`:
+
+```yaml
+- id: hookah-ui
+  config:
+    artifactPorts: 8443-8462
+```
+
+- Open dsh over https, under the same host name as these ports. dsh's own port
+  has to lie outside the range, and two dsh on one host name need two ranges.
+- Your sign-in to dsh counts there too, and ends when you sign out of dsh. A
+  page that is open at that moment shows changes until you close it.
+- The nine kinds and the page around them take ten ports. The other ten are for
+  web pages; one that nobody opened for a day makes room.
+- Keep the ports inside your own network, as you keep dsh. Do not hand dsh's
+  port on as plain TCP to people you do not trust: the artifacts would not ask
+  them to sign in.
+- A web page made by an agent can set cookies for the host name, though it cannot
+  read yours. If dsh answers 431 or asks you to sign in again and again after you
+  opened one, delete the cookies of that name.
 
 ## Compatibility
 

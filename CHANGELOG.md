@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Those pages come through dsh's own port, so a forwarded dsh needs no second one. Links to them in the chat open beside it.
 
+- They can be opened from a phone or another computer as well, when dsh has a web address, for example through `tailscale serve`. That takes a range of ports, set once; the README says how.
+
 ### Changed
 
 - ...

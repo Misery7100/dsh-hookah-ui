@@ -3874,10 +3874,10 @@ index 69a740c..969edfd 100644
  
 diff --git a/src/client/links-go.ts b/src/client/links-go.ts
 new file mode 100644
-index 0000000..7217d83
+index 0000000..989710e
 --- /dev/null
 +++ b/src/client/links-go.ts
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,24 @@
 +/** dsh-hookah-ui (spec 0040 row 2): where links of a reply open. */
 +import type { LinkOpening } from '../chat-settings.ts'
 +
@@ -3887,7 +3887,8 @@ index 0000000..7217d83
 + * @param url - the link.
 + * @returns true for an artifact's page.
 + */
-+export const isArtifact = (url: string): boolean => /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?\/a\/art_\w+\/?(?:[?#]|$)/.test(url)
++export const isArtifact = (url: string, port = (globalThis as { __HOOKAH_UI_GATEWAY__?: { port?: number } }).__HOOKAH_UI_GATEWAY__?.port, host = window.location.hostname): boolean =>
++  (port !== undefined && url.startsWith(`https://${host}:${String(port)}/a/art_`)) || /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?\/a\/art_\w+\/?(?:[?#]|$)/.test(url)
 +
 +/**
 + * The destination in force. On the web dsh has no Browser tab, so links open in a new tab of the browser. With Open

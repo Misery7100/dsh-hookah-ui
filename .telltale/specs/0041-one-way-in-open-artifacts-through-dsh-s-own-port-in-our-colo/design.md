@@ -1,6 +1,6 @@
 # Spec 0041 — One way in: Open Artifacts through dsh's own port, in our colours
 
-- **Status:** 🚧 P1 built and pushed 2026-12-24, not yet released; P2 (Tailscale) waits for the owner's word
+- **Status:** ✅ P1 and P2 built and pushed 2026-12-24, not yet released. 5.6 is the plan; what was built is in the rows that replace 18 to 22. P3 (other plugins) when the owner names one
 - **Scope:** The pages of `dsh-open-artifacts` come to the browser through dsh's own port, so a forwarded dsh needs no
   second port, and take Hookah Harness's colours on the way. A new server module (`gateway.js`, wired in `index.js`), its
   stylesheet (`artifacts.css`), the Browser tab's copy (the address a page is loaded from) and the chat copy (links to
@@ -86,6 +86,29 @@ canvas, is our blue, not our orange.
 The address in the tab's record, its address bar and Outputs stays `http://127.0.0.1:4800/a/art_…`. Only the frame's
 `src` is the name of 5.1, where the dsh page itself is open over HTTP as `localhost`, `*.localhost`, `127.x` or `::1`, and has a key.
 A link to an artifact in a reply opens in the tab beside the chat, whatever is set for links.
+
+### 5.6 From outside (phase 2)
+
+The owner, 2026-12-24, shown five ways to do it: "build it", for three configurable addresses, extra HTTPS ports of this
+computer's Tailscale name to begin with.
+
+A web address has no names below it, so three are set, `artifactAddresses` in the plugin's config: for the server's own
+pages, for all editors, for what artifacts are made of. Each leads to dsh's port through whatever terminates HTTPS
+(`tailscale serve --https=<port>`), and is known by its `Host`. The server has a name for each kind and each artifact, so
+the rest is read from the path:
+
+- editors: `/<kind>/<token>/` and `/_open-artifacts/editors/<kind>/` name the kind. `/f/<token>/`, the page around an
+  artifact's own HTML, belongs to the kind whose address it came in.
+- content: `/_f/<version>/`; which artifact has a version is learned from `/f/<token>/api/frame/session` and from that
+  page's WebSocket.
+
+Sign-in: dsh's page asks `GET /api/hookah-ui.artifacts-ticket` (signed in, owner only) for a ticket of one minute and
+hands it to `/_hookah-ui/in` on each address, which answers with a cookie of its own: 24 hours, `HttpOnly`, `Secure`,
+`SameSite=Strict`. Without it an address answers 401. One exception, since a browser sends no cookie with a preflight:
+an editor's `/<kind>/<token>/`, whose token of 128 bits is told only in answers to a signed-in page.
+
+An artifact's page shares its site, and with ports its host, with dsh. So while addresses are set dsh's own pages carry
+`X-Frame-Options: SAMEORIGIN`; dsh's cookie is `HttpOnly`, and it refuses requests of another `Origin`.
 
 ## 6. Tests
 

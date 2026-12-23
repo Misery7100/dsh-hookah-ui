@@ -8,6 +8,8 @@ const load = async (path) => {
   const text = out.outputFiles[0].text.replace(/import \{([^}]*)\} from "react";/, 'const react = 0;').replaceAll(/\buse(Effect|Ref|State|SyncExternalStore)\(/g, 'react(')
   return import(`data:text/javascript;base64,${Buffer.from(text).toString('base64')}`)
 }
+// The page these run in.
+globalThis.window = { location: { hostname: 'localhost', protocol: 'http:', port: '3181' } }
 const { artifactOf, ownAddress, hostHello, hear, throughDsh } = await load('.forks/dsh-client-ui-sidebar-browser/src/client/view/artifact-page.ts')
 const { isArtifact, linksGo } = await load('.forks/dsh-client-ui-chat/src/client/links-go.ts')
 
@@ -48,18 +50,24 @@ test('links go to the sidebar only where that was chosen, or where the tab is ds
 })
 
 test('a frame loads an artifact through the port dsh is open on, where names below localhost lead there', () => {
-  const key = 'k'.repeat(32), url = 'http://127.0.0.1:4800/a/art_1?x=1#page=2', at = (hostname, port = '3181', protocol = 'http:') => throughDsh(url, { protocol, hostname, port }, key)
+  const key = 'k'.repeat(32), url = 'http://127.0.0.1:4800/a/art_1?x=1#page=2', at = (hostname, port = '3181', protocol = 'http:', ways = { name: key }) => throughDsh(url, { protocol, hostname, port }, ways)
   for (const host of ['127.0.0.1', 'localhost', '[::1]', 'dsh.localhost']) assert.equal(at(host), `http://open-artifacts.${key}.localhost:3181/a/art_1?x=1#page=2`, host)
   assert.equal(at('localhost', ''), `http://open-artifacts.${key}.localhost/a/art_1?x=1#page=2`)
   for (const [host, port, protocol] of [['home-pc.example.ts.net', '', 'https:'], ['192.168.0.19'], ['localhost', '', 'https:'], ['127.0.0.1.evil.example']]) assert.equal(at(host, port, protocol), url, host)
   assert.equal(throughDsh(url, { protocol: 'http:', hostname: 'localhost', port: '1' }, undefined), url, 'no key: a dsh without the gateway')
-  assert.equal(throughDsh('https://example.com/a/art_1', { protocol: 'http:', hostname: 'localhost', port: '1' }, key), 'https://example.com/a/art_1')
+  assert.equal(throughDsh('https://example.com/a/art_1', { protocol: 'http:', hostname: 'localhost', port: '1' }, { name: key }), 'https://example.com/a/art_1')
+  const ways = { name: key, port: 8443 }, copied = 'https://pc.example:8443/a/art_1#page=2'
+  assert.equal(at('pc.example', '', 'https:', ways), 'https://pc.example:8443/a/art_1?x=1#page=2')
+  assert.equal(at('localhost', '3181', 'http:', ways), `http://open-artifacts.${key}.localhost:3181/a/art_1?x=1#page=2`, 'at the computer itself nothing changes')
+  assert.deepEqual([artifactOf(copied, ways, 'pc.example'), artifactOf(copied, { name: key }, 'pc.example'), artifactOf(copied, ways, 'other.example'), artifactOf('https://pc.example:8444/a/art_1', ways, 'pc.example')], ['art_1', undefined, undefined, undefined])
+  assert.equal(ownAddress(copied, ways, 'pc.example'), 'http://127.0.0.1:4800/a/art_1#page=2')
+  assert.ok(isArtifact(copied, 8443, 'pc.example')); assert.equal(isArtifact(copied, undefined, 'pc.example'), false)
 })
 
 test('a link to an artifact is known by its address', () => {
   assert.ok(isArtifact('http://127.0.0.1:4800/a/art_1')); assert.ok(isArtifact('http://localhost:4801/a/art_1#x'))
   const copied = `http://open-artifacts.${'0a'.repeat(16)}.localhost:3181/a/art_1`
   assert.ok(isArtifact(copied)); assert.equal(artifactOf(copied), 'art_1')
-  assert.equal(throughDsh(copied, { protocol: 'http:', hostname: 'localhost', port: '9' }, 'k'), 'http://open-artifacts.k.localhost:9/a/art_1', 'and it loads by the name that holds now')
+  assert.equal(throughDsh(copied, { protocol: 'http:', hostname: 'localhost', port: '9' }, { name: 'k' }), 'http://open-artifacts.k.localhost:9/a/art_1', 'and it loads by the name that holds now')
   for (const url of ['http://127.0.0.1:3000/', 'https://example.com/a/art_1', 'http://127.0.0.1:4800/a/art_1/copy']) assert.equal(isArtifact(url), false, url)
 })

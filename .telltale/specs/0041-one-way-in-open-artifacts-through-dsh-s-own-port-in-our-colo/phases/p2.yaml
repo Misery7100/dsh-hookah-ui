@@ -1,0 +1,171 @@
+# telltale: the log of phase 2 of spec 0041: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 41
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T22:22:54Z"
+  plan: |-
+    Files: gateway.js (addresses beside names, cookie and ticket, learning kinds and versions, X-Frame-Options; rows 18-21), index.js (config, ticket route, row 18, 20), .forks sidebar-browser artifact-page.ts, IframePresentation.ts, index.ts (hand the ticket on, load; row 22), .forks session-panel index.ts (rows outside), tests, README, CHANGELOG. Unsettled: what Host tailscale serve hands on (check first); whether the plugin's own library and cards, which open 127.0.0.1:4800 in a new window from another device, can be led to the address too.
+- n: 2
+  decision: 20
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T22:52:51Z"
+  attempt: 1
+  claim: |-
+    on one host the browser sends the cookie with every request but a preflight; an exception for the whole editor's path would let a WebSocket and a page in without it
+  evidence: gateway.js:202
+  action: departed
+  proposal: |-
+    ASSUMED: On an editor's /<kind>/<token>/ that was named in an answer to a signed-in page, a preflight (OPTIONS) goes without our cookie. If the three addresses have different host names, other requests there do too, since the server's page sends none across hosts; a WebSocket never.
+  options:
+  - the whole path without a cookie
+  lean: the preflight only
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T22:52:51Z"
+  attempt: 1
+  claim: |-
+    documents show light controls on a dark ground where dsh is dark and the system light: their dark colours are in a CSS layer, their light ones in none (dsh-open-artifacts 0.35.0)
+  evidence: gateway.js:298
+  action: departed
+  proposal: |-
+    ASSUMED: In the document editor's stylesheet ':root{--doc-ground:' becomes ':root:not([data-theme=dark]){--doc-ground:' on the way, so that its own dark colours hold. If that text is not there, nothing is changed.
+  options:
+  - its 53 dark colours copied into artifacts.css
+  lean: one selector
+- n: 4
+  decision: 22
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T22:52:51Z"
+  attempt: 1
+  claim: |-
+    from another device the plugin's library and chat cards open the address its route artifacts.open tells, http://127.0.0.1:4800, in a new window
+  evidence: gateway.js:309
+  action: departed
+  proposal: |-
+    ASSUMED: Where dsh is asked under another name than localhost and addresses are set, the answer of /api/open-artifacts.artifacts.open names the first address instead of 127.0.0.1. A tab that the agent opens by itself does not come up on another device: the plugin leaves that out there.
+  options:
+  - leave a window that leads nowhere
+  lean: name the address
+- n: 5
+  decision: 19
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T22:52:51Z"
+  attempt: 1
+  claim: |-
+    a kind of artifact that someone made may ask for files from the root of its address
+  evidence: gateway.js:183
+  action: departed
+  proposal: |-
+    ASSUMED: A path that names no kind belongs to the page that asked for it, by its Referer; without one it is 404.
+  options:
+  - guess the last kind used
+  lean: the Referer
+- n: 6
+  at: "2026-12-23T22:52:51Z"
+  note: |-
+    Live, dsh 0.3.0-rc.2 and dsh-open-artifacts 0.35.0 in a home of their own. Behind a stand-in for tailscale serve (HTTPS, HTTP/2, one host name, four ports), and over the owner's real Tailscale with three ports for some minutes, dsh's own page behind the stand-in: all nine kinds, a file changed on disk, a message to the agent, rename, delete, the server refusing and back, the library, a link in the chat, 390px wide, dsh refusing to be shown in an artifact, 401 without a sign-in. tailscale serve hands on Host with its port, X-Forwarded-For, -Host and -Proto. Not tested: a real phone, Safari, three different host names in a browser.
+- n: 7
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: |-
+    with one address for all artifacts, one of them can read another that is open beside it or that it opens, and act with its rights; with one for all editors an editor somebody made can do so to all
+  evidence: gateway.js:87
+  action: departed
+  proposal: |-
+    ASSUMED: Instead of row 18: the config artifactPorts is a range on dsh's own host name, '8443-8462' (3 to 1000 ports; anything else counts as none, with a warning). Each name of the artifact server has a port of its own: the first the server's pages, then every kind and every artifact with HTML of its own, given only where the server says that its page is about to be loaded (page, pageUrl, contentOrigin, shellOrigin) and kept with the time in <dsh home>/hookah-ui/artifact-ports-<first>.json. A port changes hands only when all are taken and nobody signed in asked for its name in 24 hours; until then the page says that none is free. HTML from a port that another name had before, or may have had, carries Clear-Site-Data for its storage.
+  options:
+  - "three addresses, as first built and planned: fewer ports to set up"
+  lean: a port for each
+- n: 8
+  decision: 19
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: |-
+    versions of artifacts are told in long messages, are the same for equal files, and uploads and runtime files name no version, so reading the name from the path went wrong in five ways
+  evidence: gateway.js:237
+  action: departed
+  proposal: |-
+    ASSUMED: Instead of row 19: the port alone tells the name. Nothing is read from paths or learned from answers.
+  options:
+  - mend each of the five
+  lean: by the port
+- n: 9
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: |-
+    a cookie of our own outlives a sign-out of dsh by a day and ends under an open page after one
+  evidence: gateway.js:240
+  action: departed
+  proposal: |-
+    ASSUMED: Instead of row 20: no cookie of ours lets anyone in. A browser sends dsh's own cookie to every port of its host, and dsh's page writes under which host it is open into hookah-ui-dsh-<first port>; any of several counts. For every request and WebSocket dsh's webserver/authorize is asked whether the two belong to its owner; else 401. Only a preflight from the first port goes without. Service workers are refused with 403. So the ports have to be on the host name dsh is opened by, over https.
+  options:
+  - a ticket and a cookie for a day, which would allow other host names
+  lean: "dsh's own sign-in"
+- n: 10
+  decision: 21
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: |-
+    an artifact could show the signed-in library or another artifact inside itself, or keep hold of a window with it
+  evidence: gateway.js:264
+  action: departed
+  proposal: |-
+    ASSUMED: Beside row 21: HTML from these ports carries frame-ancestors with 'self' and dsh, for editors and an artifact's content also the ports in use, and for the server's pages those only where one is asked for as a live card (open_artifacts_embed or open_artifacts_card); and Cross-Origin-Opener-Policy: same-origin-allow-popups. The server is told cross-site where the browser says same-site. A live card can be clicked in by the person, as on this computer.
+  options:
+  - X-Frame-Options on dsh alone
+  lean: on all of them
+- n: 11
+  decision: 22
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: without a ticket there is nothing to wait for before a frame is loaded
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:34
+  action: departed
+  proposal: |-
+    ASSUMED: Instead of row 22: where dsh is not open as localhost and artifactPorts is set, an artifact's frame loads https://<dsh's host name>:<first port>/a/<id> at once; Outputs shows the artifacts there too.
+  options:
+  - hand over a ticket first
+  lean: at once
+- n: 12
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T23:34:08Z"
+  attempt: 1
+  claim: |-
+    an exception inside the callback that sends an answer is nobody's to catch, and dsh ends on it
+  evidence: gateway.js:353
+  action: decided
+  proposal: |-
+    ASSUMED: What goes wrong while an answer of the artifact server is read or changed ends that answer only.
+  options:
+  - trust that no answer can throw
+  lean: catch it
+- n: 13
+  at: "2026-12-23T23:34:08Z"
+  note: |-
+    The rebuilt version, live: behind the stand-in with 20 ports all nine kinds, a file changed on disk, a message to the agent, the library, a link in the chat; over the owner's real Tailscale with three ports a page of a kind, 401 without a sign-in, 503 where no port was free. An artifact's page that tried to read the list, to read dsh, to rename another artifact, to frame one and to keep a window with one got nothing, while a live card of one was shown; after dsh's cookie was gone the same address answered 401 at once. Limits: a page an agent made can set cookies for the host name until dsh answers 431 or asks for a sign-in; a stream or socket that is open at a sign-out goes on until the page is closed; two dsh on one host name need two ranges. Not tested: a real phone, Safari.
+- n: 14
+  at: "2026-12-23T23:34:08Z"
+  review: |-
+    33 findings in two rounds by one reviewer: 28 fixed, half of them by giving every name a port of its own and asking dsh for the sign-in; 5 kept as limits and told in the README or the log (cookies of the host, streams open at a sign-out, two dsh on one host, one host name only, live cards)

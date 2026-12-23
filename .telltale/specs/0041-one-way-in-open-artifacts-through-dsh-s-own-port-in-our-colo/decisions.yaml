@@ -98,3 +98,85 @@ decisions:
   text: |-
     A link under open-artifacts.<key>.localhost counts as the artifact's own address: in the chat it opens beside it, and its tab keeps http://127.0.0.1:4800/a/<id> with the link's hash. Where dsh's own Browser tab is in force instead of our copy, the setting for links decides.
   from: p1#12
+- id: 18
+  grade: ASSUMED
+  text: |-
+    The plugin's config artifactAddresses holds three https origins in this order: the artifact server's own pages, the editors, what artifacts are made of. All lead to dsh's port. Any other number, scheme or a repeated one counts as none, with a warning at start.
+  paths:
+  - gateway.js
+  - index.js
+- id: 19
+  grade: ASSUMED
+  text: |-
+    Under these addresses the server's name comes from the path: /<kind>/<token>/ and /_open-artifacts/editors/<kind>/ for editors; /_f/<version>/ for content, the version's artifact learned from /f/<token>/api/frame/session and that page's WebSocket. What cannot be told gets 404.
+  paths:
+  - gateway.js
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Under these addresses every request needs our cookie, else 401: 24 hours, HttpOnly, Secure, SameSite=Strict, given by /_hookah-ui/in for a ticket of one minute that dsh gives its signed-in owner at /api/hookah-ui.artifacts-ticket. Exempt is an editor's /<kind>/<token>/ that was named in an answer to a signed-in page.
+  paths:
+  - gateway.js
+  - index.js
+- id: 21
+  grade: ASSUMED
+  text: |-
+    While addresses are set, dsh's own answers carry X-Frame-Options: SAMEORIGIN, since an artifact's page is of the same site as dsh.
+  paths:
+  - index.js
+  - gateway.js
+- id: 22
+  grade: ASSUMED
+  text: |-
+    Where dsh is not open as localhost and addresses are set, an artifact's frame loads the first of them, after the ticket has been handed to all three; Outputs shows the artifacts there too. Without addresses it is as before.
+  paths:
+  - patches/dsh-client-ui-sidebar-browser.patch
+  - patches/dsh-client-ui-session-panel.patch
+- id: 23
+  grade: ASSUMED
+  text: |-
+    In the document editor's stylesheet ':root{--doc-ground:' becomes ':root:not([data-theme=dark]){--doc-ground:' on the way, so that its own dark colours hold. If that text is not there, nothing is changed.
+  from: p2#3
+- id: 24
+  grade: ASSUMED
+  text: |-
+    Where dsh is asked under another name than localhost and addresses are set, the answer of /api/open-artifacts.artifacts.open names the first address instead of 127.0.0.1. A tab that the agent opens by itself does not come up on another device: the plugin leaves that out there.
+  from: p2#4
+- id: 25
+  grade: ASSUMED
+  text: |-
+    Instead of row 18: the config artifactPorts is a range on dsh's own host name, '8443-8462' (3 to 1000 ports; anything else counts as none, with a warning). Each name of the artifact server has a port of its own: the first the server's pages, then every kind and every artifact with HTML of its own, given only where the server says that its page is about to be loaded (page, pageUrl, contentOrigin, shellOrigin) and kept with the time in <dsh home>/hookah-ui/artifact-ports-<first>.json. A port changes hands only when all are taken and nobody signed in asked for its name in 24 hours; until then the page says that none is free. HTML from a port that another name had before, or may have had, carries Clear-Site-Data for its storage.
+  from: p2#7
+- id: 26
+  grade: ASSUMED
+  text: |-
+    Instead of row 19: the port alone tells the name. Nothing is read from paths or learned from answers.
+  from: p2#8
+- id: 27
+  grade: ASSUMED
+  text: |-
+    Instead of row 20: no cookie of ours lets anyone in. A browser sends dsh's own cookie to every port of its host, and dsh's page writes under which host it is open into hookah-ui-dsh-<first port>; any of several counts. For every request and WebSocket dsh's webserver/authorize is asked whether the two belong to its owner; else 401. Only a preflight from the first port goes without. Service workers are refused with 403. So the ports have to be on the host name dsh is opened by, over https.
+  from: p2#9
+- id: 28
+  grade: ASSUMED
+  text: |-
+    Beside row 21: HTML from these ports carries frame-ancestors with 'self' and dsh, for editors and an artifact's content also the ports in use, and for the server's pages those only where one is asked for as a live card (open_artifacts_embed or open_artifacts_card); and Cross-Origin-Opener-Policy: same-origin-allow-popups. The server is told cross-site where the browser says same-site. A live card can be clicked in by the person, as on this computer.
+  from: p2#10
+- id: 29
+  grade: ASSUMED
+  text: |-
+    Instead of row 22: where dsh is not open as localhost and artifactPorts is set, an artifact's frame loads https://<dsh's host name>:<first port>/a/<id> at once; Outputs shows the artifacts there too.
+  from: p2#11
+- id: 30
+  grade: ASSUMED
+  text: |-
+    What goes wrong while an answer of the artifact server is read or changed ends that answer only.
+  from: p2#12
+declined:
+- from: p2#2
+  at: "2026-12-23T23:34:09Z"
+  why: |-
+    Of the first build. The port tells the name and dsh's own sign-in lets in; only the preflight of the first port goes without, as in the row that replaces row 20.
+- from: p2#5
+  at: "2026-12-23T23:34:09Z"
+  why: "Of the first build: names are not read from paths any more."
