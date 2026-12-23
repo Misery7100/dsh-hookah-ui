@@ -2,15 +2,14 @@
 // screen's frame layer, which keeps the pixel whale's behaviour: a canvas behind the blank home, and a
 // click on blank space (not a control, not a text selection) plays the art.
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, HOSE, LETTERS, MARK } from './brand-art.js'
+import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, LETTERS, MARK, MARK_BOX } from './brand-art.js'
 import { attachPixelHookah } from './pixel-hookah.js'
 
-/** Drawing A1 (row 3), `size` px square, in currentColor. */
+/** Drawing A1 (row 3) with spec 0030's hose, `size` px square, in currentColor. */
 export function HookahMark({ size = 24 }) {
   return (
-    <svg width={size} height={size} viewBox="1.6 0 24 24" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox={MARK_BOX} fill="none" aria-hidden="true">
       <path d={MARK} fill="currentColor" />
-      <path d={HOSE} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   )
 }

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- ...
+- The hookah has a new hose: an S that passes behind the flask, with the mouthpiece pointing up at the left. The logo, the plugin's icon, the README banners and the start screen share it, and the smoke rings leave from the new mouthpiece.
 
 ### Deprecated
 

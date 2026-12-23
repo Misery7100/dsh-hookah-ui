@@ -22,3 +22,17 @@ test('the icon is a packaged SVG that follows the theme', () => {
   assert.ok(statSync(icon).size < 256 * 1024)
   assert.match(readFileSync(icon, 'utf8'), /prefers-color-scheme:dark/)
 })
+
+test('the mark is one path: every shape turns the same way, so no overlap cuts a hole, and the hose ends at the mouthpiece', async () => {
+  // Spec 0030 rows 1-2.
+  const { HOSE, TIP, MOUTH, STEM } = await import('../src/client/brand-art.js')
+  const turn = path => {
+    const points = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)(?=[LAZ]|$)/g)].map(m => [+m[1], +m[2]])
+    return points.reduce((sum, [x, y], i) => { const [u, v] = points[(i + 1) % points.length]; return sum + x * v - u * y }, 0)
+  }
+  const [right, left] = HOSE.split('Z').filter(Boolean).map(part => part + 'Z')
+  assert.ok(STEM.startsWith('M10.15 7.1H11.85V12.9'), 'the stem turns clockwise')
+  for (const part of [right, left, TIP]) assert.ok(turn(part) > 0, part.slice(0, 30))
+  const top = Math.min(...[...TIP.matchAll(/-?[\d.]+ (-?[\d.]+)(?=[LAZ]|$)/g)].map(m => +m[1]))
+  assert.ok(MOUTH[1] < top && MOUTH[1] > top - 1, 'the puff starts just above the mouthpiece')
+})

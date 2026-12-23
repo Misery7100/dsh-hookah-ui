@@ -1,0 +1,41 @@
+# telltale: the graded decision rows of spec 0030. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 30
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The hose is an S (owner's pick 1A, 2026-12-23): it leaves the stem's port at the right, follows the flask, passes behind it and comes up at the left, where a tapered mouthpiece points up. Where it passes behind, it ends 0.7 mark units from the flask's outline. Centre line 'M12.8 11.1C16.9 11.1 18.9 13.4 18.9 16.2C18.9 20 15.4 21.6 11 20.4C6.6 19.2 3 17.6 3 13.4', 1.3 wide. The mark's box is centred on the stem: viewBox '-1.1 0 24 24'. Supersedes the hose, mouthpiece and box of spec 0013 row 3.
+  paths:
+  - src/client/brand-art.js
+  - icon.svg
+  - ".github/assets/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    brand-art.js holds the visible hose as a filled outline (HOSE), so the mark is one path without strokes; hose.py beside this spec computes it from the centre line and the flask. The sidebar, icon.svg, both banners and the start screen draw from it.
+  paths:
+  - src/client/brand-art.js
+  - icon.svg
+  - ".github/assets/**"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    On the start screen the dot art stays centred, now on the stem, and a click's puff leaves the mouthpiece upwards at its new place; the rest of the animation is unchanged (spec 0013 row 6).
+  paths:
+  - src/client/brand-art.js
+  - icon.svg
+  - ".github/assets/**"
+  - src/client/pixel-hookah.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    a click's puff rises from the mouthpiece at 8 cells a second, leaning 3 to the left; the two rings start 3 cells above it and drift 8 cells left as they rise, so they stay beside the bowl and inside a phone's screen
+  from: p2#3
+- id: 5
+  grade: ASSUMED
+  text: |-
+    the hopping mark of the working animation (spec 0013 row 7, B5) shows the new hose, centred on the stem with its puff over the bowl; the other working animations are unchanged
+  from: p2#4

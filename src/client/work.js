@@ -2,7 +2,7 @@
 // The client entry watches the transcript and writes the group to html[data-hui-work], holding each
 // one at least a second; styles.css draws the group's animation as a mask on the places that showed
 // the working dots, and the one before it (html[data-hui-work-was]) shrinking out for 0.2 s.
-import { HOSE, MARK } from './brand-art.js'
+import { MARK } from './brand-art.js'
 
 const GROUPS = {
   thinking: 'think', plan: 'think',
@@ -151,8 +151,8 @@ const ART = {
   // B5 Hop: the hookah mark hops, squashing and stretching, and puffs a ring at each hop.
   delegate: {
     size: 21,
-    body: `<g class="h"><g transform="matrix(.6667 0 0 .6667 -1.0667 0)"><path d="${MARK}"/><path d="${HOSE}" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round"/></g></g>`
-      + '<ellipse class="p" cx="8.4" cy=".6" rx="1.6" ry=".7" fill="none" stroke="#000" stroke-width="1"/>',
+    body: `<g class="h"><g transform="matrix(.6667 0 0 .6667 .7333 0)"><path d="${MARK}"/></g></g>`
+      + '<ellipse class="p" cx="8.07" cy=".6" rx="1.6" ry=".7" fill="none" stroke="#000" stroke-width="1"/>',
     style: '.h{transform-origin:50% 100%;animation:hop .9s cubic-bezier(.3,0,.4,1) infinite}'
       + '@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}22%{transform:translateY(0) scale(1.1,.86)}50%{transform:translateY(-2px) scale(.94,1.08)}75%{transform:translateY(0) scale(1.02,.98)}}'
       + '.p{animation:pop .9s ease-out infinite}'

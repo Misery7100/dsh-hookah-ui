@@ -10,8 +10,8 @@ BODY = B['MARK'].replace(RIM, '', 1)
 # ---- icon: 36 box, as dsh draws plugin artwork -------------------------------------
 def icon():
     s = 1.16
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><style>.i{fill:#2b2b2b}.h{stroke:#2b2b2b}.e{fill:#c4633f}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}.h{stroke:#e8e8e8}.e{fill:#e08a6b}}</style>'
-            f'<g transform="translate({18 - 13.5 * s:.3f} {18 - 12.1 * s:.3f}) scale({s})"><path class="i" d="{BODY}"/><path class="h" d="{B["HOSE"]}" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="e" d="{RIM}"/></g></svg>\n')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><style>.i{fill:#2b2b2b}.e{fill:#c4633f}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}.e{fill:#e08a6b}}</style>'
+            f'<g transform="translate({18 - 11 * s:.3f} {18 - 12.1 * s:.3f}) scale({s})"><path class="i" d="{BODY}"/><path class="e" d="{RIM}"/></g></svg>\n')
 
 # ---- dot matrix -------------------------------------------------------------------
 def raster(svg, w, h):
@@ -35,11 +35,11 @@ def dots(cells, step, ink, cls='', rmax=.92, op=1.0, levels=6):
 def hookah_cells(cols, rows, s, ox, oy):
     """The mark at s cells per unit, lit from the upper left like the home screen's."""
     lin = lambda i, x0, x1, a, b: f'<linearGradient id="{i}" x1="{x0}" x2="{x1}" gradientUnits="userSpaceOnUse"><stop stop-color="rgb({a},{a},{a})"/><stop offset="1" stop-color="rgb({b},{b},{b})"/></linearGradient>'
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {cols} {rows}"><defs>{lin("b",7.9,14.1,255,150)}{lin("t",6,16,255,140)}{lin("s",9.4,13,255,150)}{lin("m",19,21.3,255,160)}'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {cols} {rows}"><defs>{lin("b",7.9,14.1,255,150)}{lin("t",6,16,255,140)}{lin("s",9.4,13,255,150)}{lin("m",1.9,4.1,255,160)}'
            f'<radialGradient id="g" cx="8.6" cy="15.6" r="6.6" gradientUnits="userSpaceOnUse"><stop stop-color="#969696"/><stop offset=".35" stop-color="#464646"/><stop offset="1" stop-color="#6e6e6e"/></radialGradient>'
            f'<radialGradient id="w" cx="8.4" cy="18.4" r="7" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".55" stop-color="#c8c8c8"/><stop offset="1" stop-color="#787878"/></radialGradient><clipPath id="v"><path d="{B["VASE"]}"/></clipPath></defs>'
            f'<g transform="translate({ox} {oy}) scale({s})"><path d="{B["VASE"]}" fill="url(#g)"/><g clip-path="url(#v)"><rect y="18.2" width="24" height="8" fill="url(#w)"/></g><path d="{B["VASE"]}" fill="none" stroke="#ebebeb" stroke-width=".4"/>'
-           f'<path d="{B["BOWL"]}" fill="url(#b)"/><path d="{B["TRAY"]}" fill="url(#t)"/><path d="{B["STEM"]}" fill="url(#s)"/><path d="{B["HOSE"]}" fill="none" stroke="#bebebe" stroke-width="1.3" stroke-linecap="round"/><path d="{B["TIP"]}" fill="url(#m)"/></g></svg>')
+           f'<path d="{B["BOWL"]}" fill="url(#b)"/><path d="{B["TRAY"]}" fill="url(#t)"/><path d="{B["STEM"]}" fill="url(#s)"/><path d="{B["HOSE"]}" fill="#bebebe"/><path d="{B["TIP"]}" fill="url(#m)"/></g></svg>')
     px = raster(svg, cols, rows).load(); body, coal = {}, {}
     for i in range(cols):
         for j in range(rows):
@@ -93,7 +93,7 @@ def banner(theme):
     defs = (f'<defs><pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="{t["grid"]}" opacity="{t["go"]}"/></pattern><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>'
             f'<radialGradient id="e" cx="960" cy="110" r="420" gradientUnits="userSpaceOnUse"><stop stop-color="{t["ember"]}" stop-opacity="{t["glow"]}"/><stop offset="1" stop-color="{t["ember"]}" stop-opacity="0"/></radialGradient><clipPath id="c"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>')
     base = ''.join(f'<rect width="{W}" height="{H}" fill="url(#{i})"/>' for i in 'bpe')
-    cols, rows, s = W // step, H // step, 2.36; ox, oy = 240 - 13.5 * s, 75.5 - 23.25 * s
+    cols, rows, s = W // step, H // step, 2.36; ox, oy = 240 - 11 * s, 75.5 - 23.25 * s
     body, coal = hookah_cells(cols, rows, s, ox, oy)
     top = (ox + 11 * s, oy + .6 * s)
     path = lambda q: (top[0] - 46 * q ** 1.7 + 6 * math.sin(q * 9) * (q + .1), top[1] - 26 * q ** .75)

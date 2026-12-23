@@ -3,7 +3,7 @@
 // wisp rises all the time; a click plays bubbles, glowing coals, a puff and two smoke rings for 5.5 s.
 // Clicks alternate like the whale's: odd clicks in dots, even clicks in code lettering. At rest the
 // hookah is sparse and faint (REST). Under Reduce Motion it is drawn once, at rest, and clicks do nothing.
-import { BOWL, HOSE, STEM, TIP, TRAY, VASE } from './brand-art.js'
+import { BOWL, HOSE, MOUTH, STEM, TIP, TRAY, VASE } from './brand-art.js'
 
 /**
  * Draw the hookah on a canvas until disposed.
@@ -21,7 +21,7 @@ export function attachPixelHookah(canvas) {
     'await agent.run()', 'return next()', 'useSession()', 'type Context = Harness', 'MCP.connect()']
   let nextFill = 'pixels', fill = 'pixels'
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  const S = 3.25, OX = 96 - 13.5 * S, OY = 104 - 23.2 * S   // mark units (24 box) to cells
+  const S = 3.25, OX = 96 - 11 * S, OY = 104 - 23.2 * S   // mark units (24 box) to cells
   const g = (x, y) => [OX + x * S, OY + y * S]
   const WATER = 18.2                                   // water line, mark units
   const base = new Float32Array(COLS * ROWS)           // body coverage per cell, 0..1
@@ -32,7 +32,6 @@ export function attachPixelHookah(canvas) {
     const o = off.getContext('2d', { willReadFrequently: true })
     o.setTransform(S, 0, 0, S, OX, OY)
     const fill = (d, v) => { o.fillStyle = `rgb(${v},${v},${v})`; o.fill(new Path2D(d)) }
-    o.lineCap = 'round'
     // Light from the upper left: each shape takes a gradient, so dot size carries the shading.
     const lin = (x0, x1, c0, c1) => { const gr = o.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr }
     const grey = v => `rgb(${v},${v},${v})`
@@ -48,8 +47,8 @@ export function attachPixelHookah(canvas) {
     o.fillStyle = lin(7.9, 14.1, grey(255), grey(150)); o.fill(new Path2D(BOWL))
     o.fillStyle = lin(6, 16, grey(255), grey(140)); o.fill(new Path2D(TRAY))
     o.fillStyle = lin(9.4, 13, grey(255), grey(150)); o.fill(new Path2D(STEM))
-    o.strokeStyle = grey(190); o.lineWidth = 1.3; o.stroke(new Path2D(HOSE))
-    o.fillStyle = lin(19, 21.3, grey(255), grey(160)); o.fill(new Path2D(TIP))
+    o.fillStyle = grey(190); o.fill(new Path2D(HOSE))
+    o.fillStyle = lin(1.9, 4.1, grey(255), grey(160)); o.fill(new Path2D(TIP))
     const px = o.getImageData(0, 0, COLS, ROWS).data
     // A fixed dither, like the whale atlas's uneven dots.
     for (let i = 0; i < COLS * ROWS; i++) { const n = Math.sin(i * 12.9898 + (i % COLS) * 78.233) * 43758.5453; base[i] = px[i * 4] / 255 * (0.82 + 0.36 * (n - Math.floor(n))) }
@@ -74,7 +73,7 @@ export function attachPixelHookah(canvas) {
   let width = 0, height = 0, cell = 0, left = 0, top = 0
   let raf = 0, last = 0, t0 = performance.now(), puffAt = -Infinity, spawnAcc = 0
   const [bx, by] = g(11, 0.9)                           // bowl top
-  const [mx, my] = g(20.15, 22)                        // mouthpiece end
+  const [mx, my] = g(...MOUTH)                          // the mouthpiece points up
   function spawn(x, y, n, o) {
     for (let k = 0; k < n; k++) parts.push({
       x0: x + (Math.random() - 0.5) * (o.spread ?? 1.5), x, y, vx: (o.vx ?? 0) + (Math.random() - 0.5) * 0.8,
@@ -97,14 +96,14 @@ export function attachPixelHookah(canvas) {
         bubbles.push({ x, y: g(0, 22.4)[1], v: 7 + Math.random() * 6 })
       }
       if (since > 0.4 && since < 2.6) spawn(bx, by, Math.random() < dt * 7 ? 1 : 0, { speed: 8, r1: 7, k: 0.7, life: 6.5, wob: 5, drift: 7 })
-      if (since > 1.1 && since < 1.9) spawn(mx + 1, my - 1, Math.random() < dt * 30 ? 1 : 0, { speed: 4, vx: 8, r1: 8, k: 0.5, life: 5, spread: 2, wob: 4, drift: 8 })
-      for (const at of [1.6, 2.5]) if (since - dt < at && since >= at) rings.push({ x: mx + 3, y: my - 9, age: 0 })
+      if (since > 1.1 && since < 1.9) spawn(mx, my - 1, Math.random() < dt * 30 ? 1 : 0, { speed: 8, vx: -3, r1: 8, k: 0.5, life: 5, spread: 2, wob: 4, drift: 8 })
+      for (const at of [1.6, 2.5]) if (since - dt < at && since >= at) rings.push({ x: mx, y: my - 3, age: 0 })
     }
     smoke.fill(0); ringf.fill(0)
-    // Smoke rings: an ellipse that rises, drifts left, widens and fades.
+    // Smoke rings: an ellipse that rises, drifts a little left, widens and fades.
     rings = rings.filter(r => (r.age += dt) < 4.5)
     for (const r of rings) {
-      const u = r.age / 4.5, R = 3 + 14 * Math.sqrt(u), cx = r.x - 22 * u, cy = r.y - 42 * u + ABOVE, a = 1.4 * Math.min(1, u * 10) * (1 - u) ** 1.2
+      const u = r.age / 4.5, R = 3 + 14 * Math.sqrt(u), cx = r.x - 8 * u, cy = r.y - 42 * u + ABOVE, a = 1.4 * Math.min(1, u * 10) * (1 - u) ** 1.2
       for (let y = Math.max(0, Math.floor(cy - R * 0.5 - 2)); y <= Math.ceil(cy + R * 0.5 + 2); y++) {
         for (let x = Math.max(0, Math.floor(cx - R - 2)); x <= Math.min(COLS - 1, Math.ceil(cx + R + 2)); x++) {
           const d = Math.abs(Math.hypot((x + 0.5 - cx) / R, (y + 0.5 - cy) / (R * 0.45)) - 1) * R

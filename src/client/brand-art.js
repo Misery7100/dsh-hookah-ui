@@ -1,15 +1,20 @@
-// Spec 0013 path data. The mark is drawing A1 (row 3): bowl with a rim, dish tray, stem with a knob and a
-// hose port, onion vase with a collar and a tapered mouthpiece, in viewBox '1.6 0 24 24' (the hose is a
-// 1.3 stroke). The letters are 'hookah' built from dsh's BrandWordmark 'deepseek' glyphs (row 2): k as is,
-// a = d with its stem cut to x-height, o = a ring of the d bowl's curves, h = a stem with that bowl's arch;
-// 10.4 units wide on a 12.03 advance from x 26.96. The badge is BrandWordmark's HARNESS, moved 24.008 left.
+// Spec 0013 path data. The mark is drawing A1 (row 3): bowl with a rim, dish tray, stem with a knob and a hose
+// port, onion vase with a collar. HOSE and TIP (spec 0030) are what shows of a hose that passes behind the vase,
+// and its mouthpiece; hose.py beside that spec writes them and MOUTH. The letters are 'hookah' built from dsh's
+// BrandWordmark 'deepseek' glyphs (row 2): k as is, a = d with its stem cut to x-height, o = a ring of the d
+// bowl's curves, h = a stem with that bowl's arch; 10.4 units wide on a 12.03 advance from x 26.96. The badge is
+// BrandWordmark's HARNESS, moved 24.008 left.
 export const BOWL = 'M8.4 1.5A.5.5 0 0 1 8.9 1H13.1A.5.5 0 0 1 13.6 1.5V1.9A.5.5 0 0 1 13.1 2.4H8.9A.5.5 0 0 1 8.4 1.9ZM9 2.4H13C13 3.7 12.25 4.3 11.9 5.1H10.1C9.75 4.3 9 3.7 9 2.4Z'
 export const TRAY = 'M6.2 5.6H15.8C15.8 6.65 13.9 7.15 11 7.15C8.1 7.15 6.2 6.65 6.2 5.6Z'
 export const STEM = 'M10.15 7.1H11.85V12.9H10.15ZM9.75 8.6H12.25A.65.65 0 0 1 12.25 9.9H9.75A.65.65 0 0 1 9.75 8.6ZM11.8 10.55H12.9V11.65H11.8Z'
 export const VASE = 'M9.35 12.75H12.65A.45.45 0 0 1 12.65 13.65H9.35A.45.45 0 0 1 9.35 12.75ZM9.95 13.6H12.05C12.05 15 16.2 15.7 16.2 19.05C16.2 21.95 13.9 23.25 11 23.25C8.1 23.25 5.8 21.95 5.8 19.05C5.8 15.7 9.95 15 9.95 13.6Z'
-export const TIP = 'M19.05 16.5H21.25L20.85 21.5C20.82 22.15 19.48 22.15 19.45 21.5Z'
-export const MARK = BOWL + TRAY + STEM + VASE + TIP
-export const HOSE = 'M12.8 11.1C17.5 11.1 20.15 12.9 20.15 16.7'
+export const TIP = 'M1.9 13.56L2.44 8.98A0.72 0.72 0 0 1 3.88 9.03L4.1 13.64Z'
+export const HOSE = 'M12.55 11.7L12.34 11.56L12.2 11.35L12.15 11.1L12.2 10.85L12.34 10.64L12.55 10.5L12.8 10.45L13.09 10.45L13.37 10.46L13.78 10.49L14.18 10.54L14.56 10.6L14.93 10.67L15.29 10.76L15.64 10.87L15.97 10.99L16.29 11.12L16.59 11.27L16.88 11.43L17.16 11.6L17.42 11.78L17.67 11.98L17.9 12.19L18.12 12.41L18.32 12.64L18.51 12.88L18.68 13.13L18.84 13.39L18.98 13.65L19.1 13.93L19.21 14.21L19.31 14.49L19.39 14.78L19.45 15.08L19.5 15.38L19.53 15.69L19.55 15.99L19.55 16.34L19.53 16.75L19.48 17.14L19.41 17.53L19.31 17.9L19.19 18.25L19.04 18.59L18.87 18.91L18.68 19.21L18.47 19.5L18.23 19.77L17.98 20.01L17.7 20.24L17.41 20.45L17.11 20.64L16.79 20.81L16.68 20.86L16.64 20.72L16.67 20.61L16.7 20.5L16.74 20.39L16.77 20.27L16.79 20.16L16.81 20.04L16.83 19.92L16.85 19.81L16.87 19.69L16.88 19.57L16.88 19.45L16.89 19.33L16.91 19.22L17.17 18.99L17.4 18.75L17.61 18.48L17.79 18.18L17.94 17.86L18.07 17.52L18.14 17.24L18.2 16.95L18.23 16.64L18.25 16.31L18.24 15.95L18.22 15.63L18.17 15.32L18.1 15.01L18.02 14.72L17.91 14.44L17.78 14.16L17.63 13.9L17.46 13.65L17.27 13.41L17.06 13.19L16.83 12.98L16.58 12.78L16.3 12.59L16 12.42L15.67 12.27L15.41 12.17L15.13 12.07L14.85 11.99L14.54 11.92L14.22 11.86L13.89 11.81L13.54 11.78L13.18 11.76L12.8 11.75ZM5.43 17.38L5.39 17.48L5.35 17.59L5.31 17.71L5.28 17.82L5.24 17.93L5.22 18.05L5.19 18.16L5.17 18.28L5.15 18.4L5.13 18.51L5.07 18.62L4.76 18.39L4.46 18.14L4.18 17.88L3.91 17.6L3.66 17.31L3.43 17.01L3.22 16.68L3.03 16.35L2.86 15.99L2.71 15.62L2.59 15.24L2.49 14.84L2.42 14.43L2.39 14.14L2.36 13.85L2.35 13.55L2.35 13.41L3.65 13.39L3.65 13.65L3.68 14.01L3.72 14.35L3.79 14.68L3.87 14.99L3.97 15.28L4.09 15.57L4.23 15.83L4.38 16.09L4.55 16.34L4.74 16.58L4.94 16.8L5.16 17.02L5.4 17.23Z'
+/** The mouthpiece's open end, where the start screen's puff comes out. */
+export const MOUTH = [3.19, 8.28]
+export const MARK = BOWL + TRAY + STEM + VASE + HOSE + TIP
+/** The mark's 24-unit box, centred on the stem. */
+export const MARK_BOX = '-1.1 0 24 24'
 // h, o, o, k, a, h
 export const GLYPHS = [
   'M29.350 8.926H29.790C29.838 8.871 29.885 8.824 29.934 8.777C30.533 8.231 31.451 8.035 32.353 8.035C33.767 8.035 35.180 8.386 36.106 9.363C37.032 10.340 37.360 11.840 37.360 13.332V18.622H35.371V13.324C35.371 12.426 35.171 11.528 34.613 10.942C34.054 10.356 33.207 10.145 32.361 10.145C31.515 10.145 30.660 10.356 30.109 10.942C29.558 11.528 29.350 12.426 29.350 13.324V18.622H26.956V4.628H29.350Z',
