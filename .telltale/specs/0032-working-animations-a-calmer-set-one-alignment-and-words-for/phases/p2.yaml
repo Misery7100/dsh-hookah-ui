@@ -1,0 +1,78 @@
+# telltale: the log of phase 2 of spec 0032: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 32
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T03:52:21Z"
+  plan: |-
+    work.js: the five drawings and the waiting sign in a 16px box, a fifth group write, the running row's phase, approvals as a card that waits. styles.css: one slot of 16px, no sizes per group, the waiting sign as a mask. Chat copy: running-phase.ts (pure: waiting, writing or finishing, and since when), RunningStatus shows its words, 8 languages. Session-panel copy: BackgroundLine with the sidebar's dot and the same slot. Tests: work, a new running-phase test, css. Unsettled: what counts as the beginning of a wait; how the stock chat (copy off) looks. Rows: 0032 rows 1-6; 0001 rows 3, 6 (LOCKED).
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:00:01Z"
+  attempt: 1
+  claim: row 5 does not say when a wait begins
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/running-phase.ts:21"
+  action: departed
+  proposal: |-
+    ASSUMED: a wait counts from the time of the turn's last record: the message, notice or tool call before it while the model is waited for, the answer while the turn finishes; without a time, from when the row appeared. A stop hook that sends the agent on starts a new wait. The row stands 20px under the text, in the 44px slot that the turn's footer takes over, so nothing moves
+  options:
+  - "the turn's whole time, as dsh's 'Deep diving for 9s'"
+  lean: "the wait's own"
+- n: 3
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:00:01Z"
+  attempt: 1
+  claim: |-
+    the line above a waiting approval still names the tool ('Running commands')
+  evidence: src/client/work.js:68
+  action: departed
+  proposal: |-
+    ASSUMED: until spec 0033 only the sign of a waiting approval changes, its words stay the tool's
+  options:
+  - "words now: they belong to the cards' redesign"
+  lean: the sign
+- n: 4
+  at: "2026-12-23T04:00:01Z"
+  note: |-
+    Run live in the test session: every phase of a plain reply; 'Finishing up' with its seconds behind a throwaway listener that held agent/turn-stopping for 13s; a real approval, rejected; a background job under the running row, whose words start at the same x (390.5px; 42px on a phone). Dark, light, 390px.
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T04:07:19Z"
+  attempt: 1
+  claim: |-
+    a subagent's chat can stand beside the main one, and one sign for the page showed the wrong one's work or none
+  evidence: src/client/work.js:50
+  action: decided
+  proposal: |-
+    ASSUMED: each conversation has its own working group, held a second on its own, on its scroll element (data-hui-work, data-hui-work-was); nothing about it stands on html any more
+  options:
+  - |-
+    one group for the page: an approval in one chat clears the sign of the other
+  lean: its own
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:07:19Z"
+  attempt: 1
+  claim: |-
+    row 5 does not give the running row's type, nor what a screen reader hears
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/RunningStatus.tsx:49"
+  action: departed
+  proposal: |-
+    ASSUMED: the running row is set like a running group's header, the text size in --dsw-alias-label-secondary with the gradient; a screen reader is told each phase politely, without the seconds
+  options:
+  - "dsh's 12px in its own blue"
+  lean: as the header
+- n: 7
+  at: "2026-12-23T04:07:19Z"
+  review: |-
+    11 findings: 9 fixed, 2 logged (p2#6 with the wrong sign beside another chat, p2#7 the row's type and what is read out)

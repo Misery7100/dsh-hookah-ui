@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Calmer working animations in one size, that of the text: a glowing ember while the agent thinks, and one of its own for writing. Before the words of every running line there is now the same room.
+
+- While no tool runs the conversation says what it waits for: "Waiting for the model", "Writing" or "Finishing up", with the time once it takes more than ten seconds.
+
+- The line about background work has the sidebar's blinking grey dot instead of a loader.
+
+- One amber sign says that something waits for you: a question, a plan or an approval. An approval used to keep the animation of the command that waited.
+
 - The hookah has a new hose: an S that passes behind the flask, with the mouthpiece pointing up at the left. The logo, the plugin's icon, the README banners and the start screen share it, and the smoke rings leave from the new mouthpiece.
 
 ### Deprecated

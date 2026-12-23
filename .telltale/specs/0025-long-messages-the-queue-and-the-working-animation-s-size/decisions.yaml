@@ -68,7 +68,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The working animation beside a line of text is drawn in a box of 32px for Think, 30px for Look, 25px for Do and 21px for Delegate, in a 22px slot 10px before the text. Think draws two curls half a cycle apart, each at full strength from 20% to 75% of its cycle, so one always shows.
+    The working animation beside a line of text is drawn in a box of 32px for Think, 30px for Look, 25px for Do and 21px for Delegate, in a 22px slot 10px before the text. Think draws two curls half a cycle apart, each at full strength from 20% to 75% of its cycle, so one always shows. Superseded by spec 0032 rows 1 and 3: one 16px box and slot.
   history:
   - at: "2026-12-22T16:19:27Z"
     field: grade
@@ -95,6 +95,12 @@ decisions:
     was: Size of the working animation beside 14px text.
     why: |-
       Owner 2026-12-22, on canvas page '0025 · P1 Queue and long messages': all A
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      The working animation beside a line of text is drawn in a box of 32px for Think, 30px for Look, 25px for Do and 21px for Delegate, in a 22px slot 10px before the text. Think draws two curls half a cycle apart, each at full strength from 20% to 75% of its cycle, so one always shows.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 4
   grade: ASSUMED
   text: |-

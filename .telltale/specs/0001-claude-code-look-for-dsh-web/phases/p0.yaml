@@ -1355,3 +1355,22 @@ entries:
   claim: "the hairline's rule stands under html[data-hookah-ui]"
   evidence: "`npm test` ℹ pass 86, ℹ fail 0"
   action: decided
+- n: 122
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:00:01Z"
+  attempt: 1
+  claim: |-
+    spec 0032's rules stand under html[data-hookah-ui], its keyframes in styles are hookah-ui-, those inside the masks belong to their SVG documents
+  evidence: "`npm test` ℹ pass 87, ℹ fail 0"
+  action: decided
+- n: 123
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:00:01Z"
+  attempt: 1
+  claim: "spec 0032's drawings are drawn fresh; the hop uses the plugin's own mark"
+  evidence: "`npm test` ℹ pass 87, ℹ fail 0"
+  action: decided

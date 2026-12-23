@@ -1,15 +1,35 @@
-// Spec 0013 rows 9 and 10: activity groups, and each group held a second before the latest shows.
+// Spec 0032 rows 1-2, spec 0013 row 10: activity groups, and each group held a second before the latest shows.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupOf, holder, svg, workCss } from '../src/client/work.js'
+import { groupIn, groupOf, holder, svg, waiting, workCss } from '../src/client/work.js'
 import { BADGE_SHIFT, GLYPHS } from '../src/client/brand-art.js'
 
-test('activities fall into the four groups and Wait', () => {
+test('activities fall into the five groups and Wait', () => {
   const by = kinds => kinds.map(groupOf)
   assert.deepEqual(by(['thinking', 'plan']), ['think', 'think'])
   assert.deepEqual(by(['read', 'readImage', 'search', 'webSearch', 'webFetch']), Array(5).fill('look'))
-  assert.deepEqual(by(['write', 'edit', 'commands', 'code', 'tools', 'someNewKind']), Array(6).fill('do'))
+  assert.deepEqual(by(['write', 'edit']), ['write', 'write'])
+  assert.deepEqual(by(['commands', 'code', 'tools', 'someNewKind']), Array(4).fill('do'))
   assert.deepEqual(by(['subagents', 'questions']), ['delegate', 'wait'])
+})
+
+test('each conversation has its own group, and none while something waits in it', () => {
+  // Stand-ins for the few lookups: what a selector finds, by the words in it.
+  const chat = ({ activities = [], phase, card }) => {
+    const row = phase && { dataset: { huiPhase: phase } }
+    const place = card && { querySelector: s => s.includes({ plan: 'plan-review', approval: 'approval-key', answer: 'hui-review' }[card] ?? 'none') ? {} : null, closest: () => place }
+    return {
+      querySelectorAll: () => activities.map(processActivity => ({ closest: () => ({ dataset: { processActivity } }) })),
+      querySelector: s => s.includes('takeover') ? place ?? null : s.includes('chat-running') ? row ?? null : null,
+    }
+  }
+  const group = state => { const it = chat(state); return groupIn(it, waiting(it)) }
+  assert.equal(group({ activities: ['read', 'subagents'] }), 'delegate', 'the last one that runs')
+  assert.equal(group({ activities: ['questions'] }), undefined)
+  assert.deepEqual([group({ phase: 'waiting' }), group({ phase: 'writing' }), group({ phase: 'finishing' }), group({})], ['think', 'write', 'think', undefined])
+  assert.deepEqual(['question', 'plan', 'approval', 'answer'].map(card => waiting(chat({ card }))), ['question', 'plan', 'approval', 'answer'])
+  for (const card of ['question', 'plan', 'approval']) assert.equal(group({ activities: ['commands'], card }), undefined, card)
+  assert.equal(group({ activities: ['commands'], card: 'answer' }), 'do', 'an answer looked at again asks nothing')
 })
 
 test('a group stays a second, then the latest asked for shows', () => {
@@ -51,13 +71,15 @@ test('the default clock calls setTimeout unbound, as a browser requires', async 
   }
 })
 
-test('each group has a mask, a still copy and its own swap keyframes', () => {
-  for (const g of ['think', 'look', 'do', 'delegate']) {
-    assert.match(svg(g), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="-2 -2 20 20">/)
+test('each group has a mask, a still copy and its own swap keyframes, all in one 16px box', () => {
+  for (const g of ['think', 'look', 'write', 'do', 'delegate', 'wait']) {
+    assert.match(svg(g), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16">/)
     assert.match(svg(g, true), /animation-play-state:paused/)
-    assert.match(workCss, new RegExp(`@keyframes hookah-ui-in-${g} `))
-    assert.match(workCss, new RegExp(`@keyframes hookah-ui-out-${g} `))
+    assert.equal(workCss.match(new RegExp(`--hui-mask-${g}: url`, 'g')).length, 2)
+    assert.equal(workCss.includes(`@keyframes hookah-ui-in-${g} `), g !== 'wait', 'waiting is no group')
   }
+  // What is empty in its first frame needs another one to stand still in.
+  for (const g of ['think', 'write', 'wait']) assert.match(svg(g, true), /animation-delay:-[\d.]+s!important/)
 })
 
 // Spec 0013 row 2: h o o k a h on a 12.03 advance from x 26.96, 10.4 wide (k is BrandWordmark's own, which
@@ -86,12 +108,4 @@ test('the wordmark letters keep BrandWordmark metrics', () => {
     assert.ok(b.y0 > 4.5 && b.y1 < 18.75, `glyph ${i} spans y ${b.y0}-${b.y1}`)
   })
   assert.ok(Math.abs(129.348 + BADGE_SHIFT - boxes[5].x1 - 7.83) < 0.1)
-})
-
-test('each group draws in its own box, and one of the two curls always shows', () => {
-  // Spec 0025 row 3: boxes that make the four look equally tall beside text.
-  const size = g => workCss.match(new RegExp(`data-hui-work="${g}"\\] \\{[^}]*--hui-work-size: (\\d+)px`))[1]
-  assert.deepEqual(['think', 'look', 'do', 'delegate'].map(size), ['32', '30', '25', '21'])
-  for (const g of ['think', 'look', 'do', 'delegate']) assert.match(workCss, new RegExp(`data-hui-work-was="${g}"\\] \\{[^}]*--hui-was-size: ${size(g)}px`))
-  assert.deepEqual(svg('think').match(/animation-delay:-?[\d.]+s/g), ['animation-delay:0s', 'animation-delay:-0.7s'])
 })

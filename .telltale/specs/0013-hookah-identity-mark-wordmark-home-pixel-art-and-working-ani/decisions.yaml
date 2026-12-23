@@ -140,7 +140,7 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary. Since spec 0025 row 3 Think draws two curls half a cycle apart.
+    The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary. Since spec 0025 row 3 Think draws two curls half a cycle apart. Since 2026-12-23 the drawings and groups are spec 0032 rows 1 and 2.
   paths:
   - "src/client/**"
   history:
@@ -207,10 +207,16 @@ decisions:
     was: |-
       The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary.
     why: Superseded by spec 0025 (owner 2026-12-22)
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary. Since spec 0025 row 3 Think draws two curls half a cycle apart.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 8
   grade: ASSUMED
   text: |-
-    The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px. dsh's hairline above the running row is hidden.
+    The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px. dsh's hairline above the running row is hidden. Since 2026-12-23 every drawing has a 16px box (spec 0032 row 1), and the running row has words (row 5).
   paths:
   - "src/client/**"
   history:
@@ -231,10 +237,16 @@ decisions:
       The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px.
     why: "Owner 2026-12-23: a stray border above the animation."
     from: p0#4
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px. dsh's hairline above the running row is hidden.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 9
   grade: ASSUMED
   text: |-
-    Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions, which writes no group and keeps today's solid waiting dot with no animation; Do = everything else, including write, edit, commands, code, tools and any kind dsh adds later.
+    Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions, which writes no group and keeps today's solid waiting dot with no animation; Do = everything else, including write, edit, commands, code, tools and any kind dsh adds later. Since 2026-12-23 the groups are spec 0032 row 2, with Write of its own.
   paths:
   - "src/client/**"
   history:
@@ -244,10 +256,16 @@ decisions:
       Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Do = write, edit, commands, code, tools; Delegate = subagents; Wait = questions, which keeps today's solid waiting dot and no animation.
     why: "P2: unlisted kinds fall to Do; a waiting question is no group"
     from: p2#10
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions, which writes no group and keeps today's solid waiting dot with no animation; Do = everything else, including write, edit, commands, code, tools and any kind dsh adds later.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 10
   grade: ASSUMED
   text: |-
-    Switching: the plugin's client entry watches the page and writes the current group to html[data-hui-work] (think, look, do, delegate; none while idle or a question waits), holding each group at least 1 s and then showing only the latest; idle is not held and cancels a pending hold. All three places follow it, a running tool group's icon included. html[data-hui-work-was] keeps the group before for 250 ms: on a change the old animation (::after) shrinks to .55 and fades out while the new one (::before) grows in from .55, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade.
+    Switching: the plugin's client entry watches the page and writes the current group to html[data-hui-work] (think, look, do, delegate; none while idle or a question waits), holding each group at least 1 s and then showing only the latest; idle is not held and cancels a pending hold. All three places follow it, a running tool group's icon included. html[data-hui-work-was] keeps the group before for 250 ms: on a change the old animation (::after) shrinks to .55 and fades out while the new one (::before) grows in from .55, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade. Since 2026-12-23 the group stands on each conversation, not on html (spec 0032).
   paths:
   - "src/client/**"
   history:
@@ -258,6 +276,12 @@ decisions:
     why: |-
       P2: all three places follow the held group (p2#2); the swap needs the outgoing group (p2#7)
     from: p2#7
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      Switching: the plugin's client entry watches the page and writes the current group to html[data-hui-work] (think, look, do, delegate; none while idle or a question waits), holding each group at least 1 s and then showing only the latest; idle is not held and cancels a pending hold. All three places follow it, a running tool group's icon included. html[data-hui-work-was] keeps the group before for 250 ms: on a change the old animation (::after) shrinks to .55 and fades out while the new one (::before) grows in from .55, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 11
   grade: ASSUMED
   text: |-

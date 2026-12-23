@@ -45,6 +45,47 @@ index be6b076..b177e17 100644
        },
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
+diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
+index 2c169ba..7f184cb 100644
+--- a/src/client/chat/ChatFlow.tsx
++++ b/src/client/chat/ChatFlow.tsx
+@@ -8,6 +8,7 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
+ import { PendingSteeringBubble, PendingSubmissionBubble } from './MessageItem.tsx'
+ import { chatRenderKey } from './render-entry.ts'
+ import { RunningStatus } from './RunningStatus.tsx'
++import { runningPhase } from './running-phase.ts'
+ 
+ /** A local submission echo, or a Host-pending steering item without a local submission. */
+ type PendingInput = ChatFlowSlotProps['pendingInputs'][number]
+@@ -33,17 +34,13 @@ export const ChatFlow = memo(function ChatFlow({
+   const running = useSession(snapshot => snapshot.running)
+   const disconnected = useConnectionState(state => state === 'disconnected' || state === 'connecting')
+   const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey)
+-  const runningStartTime = useChatNode(latestTurnAnchor ?? '', (node) => {
+-    const location = node?.location
+-    return location?.kind === 'turn' || location?.kind === 'step'
+-      ? location.turn.status === 'open' ? location.turn.start?.time : undefined
+-      : undefined
+-  })
+   const latestTurnOpen = useChatNode(latestTurnAnchor ?? '', (node) => {
+     const location = node?.location
+     return (location?.kind === 'turn' || location?.kind === 'step') && location.turn.status === 'open'
+   })
+   const holding = !running && latestTurnOpen
++  // dsh-hookah-ui (spec 0032 row 5): a string, so a chunk that keeps the phase renders nothing.
++  const phase = useChat(runningPhase)
+   const seatProps = {
+     nodeStore, useChatNode, useChatNodeBottom, useChatNodeProcess, usePresentation,
+     useStore, actions, renderSlot, t, useGroupAction, deferCollapse,
+@@ -93,7 +90,7 @@ export const ChatFlow = memo(function ChatFlow({
+   // the status slot (hidden) until its actions row takes the slot in the same commit.
+   return [
+     ...rows, ...leadingRows, ...openingRows,
+-    ...running || holding ? [<RunningStatus key="running" startTime={runningStartTime} paused={disconnected}
++    ...running || holding ? [<RunningStatus key="running" phase={phase} paused={disconnected}
+       holding={holding} t={t} />] : [],
+     ...pendingRows,
+   ]
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
 index ba9f481..7196195 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
@@ -303,7 +344,7 @@ index 748f73b..73dde4e 100644
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
 diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
-index 9999911..e17d508 100644
+index 9999911..62e6417 100644
 --- a/src/client/chat/ChatView.module.css
 +++ b/src/client/chat/ChatView.module.css
 @@ -99,10 +99,10 @@
@@ -349,6 +390,114 @@ index 9999911..e17d508 100644
    --dsh-chat-flow-gap: 16px;
  }
  
+@@ -261,10 +263,10 @@
+   flex-direction: column;
+   align-items: flex-start;
+   --dsh-chat-flow-gap: 12px;
+-  --dsw-alias-label-shimmer: var(--dsw-alias-label-deep-diving-shimmer);
+-  color: var(--dsw-alias-label-deep-diving);
+-  font-size: calc(var(--dsh-content-font-size, 14px) - 2px);
+-  line-height: calc(22px + var(--dsh-content-font-delta, 0px));
++  /* dsh-hookah-ui (spec 0032 rows 3, 5): a line like a running group's header. */
++  color: var(--dsw-alias-label-secondary);
++  font-size: var(--dsh-content-font-size, 14px);
++  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+   -webkit-user-select: none;
+   user-select: none;
+ }
+@@ -276,43 +278,15 @@
+   opacity: 0;
+ }
+ 
+-/* The last visible row before the status must contain output, not an input.
+-   Hidden and empty seats do not separate a user message from the status, and
+-   the steering/Inbox echoes after the status are outside the count. */
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > :nth-last-child(2 of :not([hidden]):not([data-pending-steering]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))):is(
+-  .flowItem:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="steering"]):not([data-chat-flow-kind="turn-trigger"]),
+-  [data-chat-group-key]
+-) ~ .running > .runningDivider {
+-  opacity: 1;
+-}
+-
+-/* Drawn inside the 16px offset above the status row, so showing or hiding it
+-   never changes the tail slot's height. */
+-.runningDivider {
+-  position: absolute;
+-  top: -4px;
+-  left: 0;
+-  right: 0;
+-  height: 0.5px;
+-  background: color-mix(in srgb, var(--dsw-alias-border-l1) 75%, var(--dsw-alias-border-l2));
+-  opacity: 0;
+-  pointer-events: none;
+-}
+-
+-@media (prefers-reduced-motion: no-preference) {
+-  .runningDivider {
+-    transition: opacity 160ms ease;
+-  }
+-}
+-
+ /* Same offset and height as the completed Turn's tail actions row. */
+ .runningContent {
+   display: inline-flex;
+   align-items: center;
+   min-width: 0;
+-  gap: 6px;
+-  margin-top: 4px;
+-  height: calc(28px + var(--dsh-content-font-delta, 0px));
++  gap: 10px;
++  /* At the slot's end: 20px under the text, and nothing moves when the actions row takes over. */
++  margin-top: 8px;
++  height: calc(24px + var(--dsh-content-font-delta, 0px));
+ }
+ 
+ .runningText {
+@@ -320,44 +294,6 @@
+   font-variant-numeric: tabular-nums;
+ }
+ 
+-.runningIcon {
+-  position: relative;
+-  display: inline-flex;
+-  flex: none;
+-  width: calc(14px + var(--dsh-content-font-delta, 0px));
+-  height: calc(14px + var(--dsh-content-font-delta, 0px));
+-  /* The fixed footprint contains the animation's layout and paint. */
+-  contain: strict;
+-  overflow: hidden;
+-}
+-
+-.runningWhaleAnimated {
+-  display: none;
+-  position: absolute;
+-  inset: 0;
+-}
+-
+-.runningWhaleStill {
+-  display: initial;
+-}
+-
+-@supports (mask-mode: alpha) and (mask-image: url('')) {
+-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+-    .runningWhaleAnimated {
+-      display: block;
+-      background: currentColor;
+-      mask: url('../assets/running-whale@2x.png') center / 100% 100% no-repeat;
+-      mask-mode: alpha;
+-      /* Keep animated-mask repaints on an icon-sized composited layer. */
+-      will-change: transform;
+-    }
+-
+-    .runningWhaleStill {
+-      display: none;
+-    }
+-  }
+-}
+-
+ .openError {
+   color: var(--dsw-alias-state-error-primary);
+   font-size: var(--dsh-content-font-size-secondary, 13px);
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
 index 9927264..16b2ce1 100644
 --- a/src/client/chat/ChatView.tsx
@@ -779,6 +928,84 @@ index 6ee6d49..3f8ca77 100644
          onToggle={toggle}
          collapsedContent={collapsedContent}
        >
+diff --git a/src/client/chat/RunningStatus.tsx b/src/client/chat/RunningStatus.tsx
+index 2405fd6..39bebd3 100644
+--- a/src/client/chat/RunningStatus.tsx
++++ b/src/client/chat/RunningStatus.tsx
+@@ -1,14 +1,18 @@
+-/** Running Turn clock isolated from the transcript's render cycle. */
++/** Running Turn status isolated from the transcript's render cycle. */
+ import { memo, useEffect, useState } from 'react'
+ import { TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+ import { formatRunDuration, LIVE_RUN_CLOCK_INTERVAL_MS } from './message-chrome.ts'
+-import { RunningWhaleTail } from './RunningWhaleTail.tsx'
++import type { RunningPhase } from './running-phase.ts'
+ import a11yCss from './accessibility.module.css'
+ import css from './ChatView.module.css'
+ 
++/** How long a wait lasts before its seconds show. */
++const PATIENCE_MS = 10_000
++
+ interface RunningStatusProps {
+-  readonly startTime: number | undefined
++  /** dsh-hookah-ui (spec 0032 row 5): the phase and when it began, from runningPhase. */
++  readonly phase: string
+   /** Freeze the shown duration while the Client cannot observe the Session. */
+   readonly paused: boolean
+   /** Keep the slot without showing or announcing the status: the Session stopped before its Turn closed. */
+@@ -17,31 +21,36 @@ interface RunningStatusProps {
+ }
+ 
+ /**
+- * Show live elapsed time after the current Turn's content without announcing ticks.
+- * @param props - Current Turn start time, pause state, and localized copy.
+- * @returns the blue running indicator; mount while the Session is running, or holding its slot hidden until the
++ * Say what the running Turn waits for after its content, and for how long once that takes a while.
++ * @param props - the phase, pause state, and localized copy.
++ * @returns the status row; mount while the Session is running, or holding its slot hidden until the
+  * Turn's actions row replaces it.
+  */
+-export const RunningStatus = memo(function RunningStatus({ startTime, paused, holding = false, t }: RunningStatusProps) {
++export const RunningStatus = memo(function RunningStatus({ phase, paused, holding = false, t }: RunningStatusProps) {
++  const [kind, began] = phase.split(' ') as [RunningPhase, string | undefined]
++  // A phase without a time of its own counts from when it showed.
++  const [shown, setShown] = useState(() => ({ phase, time: Date.now() }))
++  if (shown.phase !== phase) setShown({ phase, time: Date.now() })
++  const since = began === undefined ? shown.time : Number(began)
+   const [now, setNow] = useState(Date.now)
++  const clocked = kind !== 'writing'
+   useEffect(() => {
+-    if (startTime === undefined || paused || holding) return
++    if (!clocked || paused || holding) return
+     setNow(Date.now())
+     const timer = setInterval(() => { setNow(Date.now()) }, LIVE_RUN_CLOCK_INTERVAL_MS)
+     return () => { clearInterval(timer) }
+-  }, [startTime, paused, holding])
+-  const label = startTime === undefined ? t('chat.deepDiving') : t('chat.deepDivingFor', {
+-    duration: formatRunDuration(Math.max(1000, now - startTime), t).map(part => part.text).join(''),
+-  })
++  }, [clocked, since, paused, holding])
++  const words = t(`chat.running.${kind}`)
++  const waited = clocked && now - since >= PATIENCE_MS
++    ? formatRunDuration(now - since, t).map(part => part.text).join('') : ''
+   return (
+-    <div className={css.running} data-chat-running data-holding={holding ? '' : undefined} aria-hidden={holding || undefined}>
++    <div className={css.running} data-chat-running data-hui-phase={kind} data-holding={holding ? '' : undefined} aria-hidden={holding || undefined}>
+       {holding ? null : (
+-        <span className={a11yCss.visuallyHidden} role="status" aria-live="polite" aria-atomic="true">{t('chat.deepDiving')}</span>
++        <span className={a11yCss.visuallyHidden} role="status" aria-live="polite" aria-atomic="true">{words}</span>
+       )}
+-      <span className={css.runningDivider} aria-hidden="true" />
+-      <span className={css.runningContent}>
+-        <RunningWhaleTail />
+-        <TextShimmer active={!holding} className={css.runningText}>{label}</TextShimmer>
++      <span className={css.runningContent} aria-hidden="true">
++        <span data-hui-sign="" />
++        <TextShimmer active={!holding} className={css.runningText}>{waited === '' ? words : `${words}${t('message.turnProcess.separator')}${waited}`}</TextShimmer>
+       </span>
+     </div>
+   )
 diff --git a/src/client/chat/StatsPills.module.css b/src/client/chat/StatsPills.module.css
 index 18a7fd9..518b3fd 100644
 --- a/src/client/chat/StatsPills.module.css
@@ -1664,6 +1891,54 @@ index 0000000..c417227
 +  }, [time, now])
 +  return now
 +}
+diff --git a/src/client/chat/running-phase.ts b/src/client/chat/running-phase.ts
+new file mode 100644
+index 0000000..5407762
+--- /dev/null
++++ b/src/client/chat/running-phase.ts
+@@ -0,0 +1,42 @@
++/** dsh-hookah-ui (spec 0032 row 5): what a running turn waits for while no tool group runs. */
++import type { ChatNode } from '../contract/chat-nodes.ts'
++import type { ChatSnapshot } from '../contract/snapshot.ts'
++import { assistantText } from './turn-assistant.ts'
++
++/** waiting: for the model's first text; writing: text arrives; finishing: the answer is there, the turn still open. */
++export type RunningPhase = 'waiting' | 'writing' | 'finishing'
++
++/** A record's time: its own, a retry's latest attempt's, or a tool call's. */
++const timeOf = (node: ChatNode): number | undefined => {
++  type Timed = { readonly time?: unknown }
++  const data = node.data as (Timed & { readonly current?: Timed; readonly root?: Timed }) | undefined
++  return [data?.time, data?.current?.time, data?.root?.time].find(time => typeof time === 'number') as number | undefined
++}
++
++/**
++ * Read the phase of the latest turn off its last record.
++ * dsh closes a turn only after its listeners are done, the user's own stop hooks and the comparison of
++ * edited files among them; until then a settled answer is the last record.
++ * @param snapshot - the Chat snapshot.
++ * @returns the phase and the epoch ms it began at, joined by a space: one value that stays equal. Without a
++ * time when no record has one yet.
++ */
++export function runningPhase(snapshot: ChatSnapshot): string {
++  const turn = snapshot.timeline.turnOrder.at(-1)
++  const timing = turn === undefined ? undefined : snapshot.timeline.turns.get(turn)
++  // The session runs before its new turn is recorded; the latest one then is the turn before.
++  if (turn === undefined || timing?.status !== 'open') return 'waiting'
++  const keys = snapshot.locations.getTurn(turn)
++  const at0 = (phase: RunningPhase, time: number | undefined): string => `${phase} ${time ?? ''}`.trim()
++  const since = (phase: RunningPhase, node: ChatNode): string => at0(phase, timeOf(node))
++  let begun = false // a later step runs, without text yet
++  for (let at = keys.length - 1; at >= 0; at--) {
++    const node = snapshot.nodes.get(keys[at] as string) as ChatNode | undefined
++    if (node === undefined || node.kind === 'turn-process' || node.kind === 'turn-tail') continue
++    if (node.kind !== 'assistant-step') return since('waiting', node)
++    if (node.data.status !== 'running') return since(begun ? 'waiting' : 'finishing', node)
++    if (assistantText(node.data.blocks).trim() !== '') return 'writing'
++    begun = true
++  }
++  return at0('waiting', timing.start?.time)
++}
 diff --git a/src/client/chat/stat-dialog.module.css b/src/client/chat/stat-dialog.module.css
 index b66a519..ce20872 100644
 --- a/src/client/chat/stat-dialog.module.css
@@ -2127,10 +2402,21 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..d285434 100644
+index 4a67799..5a788a8 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
-@@ -215,6 +215,12 @@ export const zh = {
+@@ -100,6 +100,10 @@ export const zh = {
+   'chat.toBottom': '回到底部',
+   'chat.deepDiving': '深度求索中',
+   'chat.deepDivingFor': '深度求索中，用时 {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': '正在等待模型',
++  'chat.running.writing': '正在撰写',
++  'chat.running.finishing': '正在收尾',
+   'chat.turnNavigation.label': '轮次导航',
+   'chat.turnNavigation.jump': '跳转到第 {turn} 轮',
+   'chat.turnNavigation.jumpLoad': '加载并跳转到第 {turn} 轮',
+@@ -215,6 +219,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -2143,7 +2429,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -376,8 +382,9 @@ export const en = {
+@@ -329,6 +339,10 @@ export const en = {
+   'chat.toBottom': 'Back to bottom',
+   'chat.deepDiving': 'Deep diving',
+   'chat.deepDivingFor': 'Deep diving for {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'Waiting for the model',
++  'chat.running.writing': 'Writing',
++  'chat.running.finishing': 'Finishing up',
+   'chat.turnNavigation.label': 'Turn navigation',
+   'chat.turnNavigation.jump': 'Jump to turn {turn}',
+   'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
+@@ -376,8 +390,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -2155,7 +2452,7 @@ index 4a67799..d285434 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -444,6 +451,12 @@ export const en = {
+@@ -444,6 +459,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -2168,7 +2465,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -670,6 +683,12 @@ export const ja = {
+@@ -555,6 +576,10 @@ export const ja = {
+   'chat.toBottom': '最下部へ戻る',
+   'chat.deepDiving': '深掘り中',
+   'chat.deepDivingFor': '{duration} の間深く分析中 ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'モデルを待っています',
++  'chat.running.writing': '作成中',
++  'chat.running.finishing': '仕上げ中',
+   'chat.turnNavigation.label': 'ターン移動',
+   'chat.turnNavigation.jump': 'ターン {turn} へ移動',
+   'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
+@@ -670,6 +695,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -2181,7 +2489,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -896,6 +915,12 @@ export const es = {
+@@ -781,6 +812,10 @@ export const es = {
+   'chat.toBottom': 'Volver al fondo',
+   'chat.deepDiving': 'Razonamiento profundo',
+   'chat.deepDivingFor': 'Razonando a fondo durante {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'Esperando al modelo',
++  'chat.running.writing': 'Escribiendo',
++  'chat.running.finishing': 'Terminando',
+   'chat.turnNavigation.label': 'Navegación por turnos',
+   'chat.turnNavigation.jump': 'Ir al turno {turn}',
+   'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
+@@ -896,6 +931,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -2194,7 +2513,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1122,6 +1147,12 @@ export const fr = {
+@@ -1007,6 +1048,10 @@ export const fr = {
+   'chat.toBottom': 'Retour en bas',
+   'chat.deepDiving': 'Réflexion approfondie',
+   'chat.deepDivingFor': 'Réflexion approfondie depuis {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'En attente du modèle',
++  'chat.running.writing': 'Rédaction',
++  'chat.running.finishing': 'Finalisation',
+   'chat.turnNavigation.label': 'Navigation entre les tours',
+   'chat.turnNavigation.jump': 'Aller au tour {turn}',
+   'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
+@@ -1122,6 +1167,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -2207,7 +2537,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1348,6 +1379,12 @@ export const de = {
+@@ -1233,6 +1284,10 @@ export const de = {
+   'chat.toBottom': 'Zurück nach unten',
+   'chat.deepDiving': 'Gründliches Nachdenken',
+   'chat.deepDivingFor': 'Gründliches Nachdenken seit {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'Wartet auf das Modell',
++  'chat.running.writing': 'Schreibt',
++  'chat.running.finishing': 'Schließt ab',
+   'chat.turnNavigation.label': 'Rundennavigation',
+   'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
+   'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
+@@ -1348,6 +1403,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -2220,7 +2561,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1574,6 +1611,12 @@ export const ru = {
+@@ -1459,6 +1520,10 @@ export const ru = {
+   'chat.toBottom': 'Вернуться к низу',
+   'chat.deepDiving': 'Глубокое размышление',
+   'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'Ждёт ответа модели',
++  'chat.running.writing': 'Пишет',
++  'chat.running.finishing': 'Завершает',
+   'chat.turnNavigation.label': 'Навигация по ходам',
+   'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
+   'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
+@@ -1574,6 +1639,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -2233,7 +2585,18 @@ index 4a67799..d285434 100644
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1800,6 +1843,12 @@ export const pt = {
+@@ -1685,6 +1756,10 @@ export const pt = {
+   'chat.toBottom': 'De volta ao fundo',
+   'chat.deepDiving': 'Raciocínio profundo',
+   'chat.deepDivingFor': 'Raciocínio profundo há {duration} ···',
++  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  'chat.running.waiting': 'Aguardando o modelo',
++  'chat.running.writing': 'Escrevendo',
++  'chat.running.finishing': 'Finalizando',
+   'chat.turnNavigation.label': 'Navegação entre turnos',
+   'chat.turnNavigation.jump': 'Ir para o turno {turn}',
+   'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
+@@ -1800,6 +1875,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',

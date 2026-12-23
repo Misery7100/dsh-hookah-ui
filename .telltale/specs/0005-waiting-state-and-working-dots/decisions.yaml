@@ -94,7 +94,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay.
+    Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay. Since 2026-12-23 the dot sends out a ring, and an approval shows it too (spec 0032 row 6).
   paths:
   - src/client/styles.css
   history:
@@ -109,6 +109,12 @@ decisions:
     was: |-
       The waiting ring: 12 px, 1.5 px --cui-amber border, a 5 px --cui-amber centre. It replaces the working dots on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens, where the card sits in the conversation), and the amber dot on the plan review card's strip; dsh's words stay.
     why: "Owner 2026-12-20: solid dot, like the unread one, for consistency"
+  - at: "2026-12-23T04:07:20Z"
+    field: text
+    was: |-
+      Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay.
+    why: |-
+      Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
 - id: 7
   grade: ASSUMED
   text: |-

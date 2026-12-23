@@ -1,17 +1,18 @@
-// Spec 0013 rows 7, 9 and 10: the working animation follows what the turn is doing, in four groups.
-// The client entry watches the transcript and writes the group to html[data-hui-work], holding each
+// Spec 0032 rows 1-2 and spec 0013 row 10: the working animation follows what the turn is doing, in five groups.
+// The client entry watches each transcript and writes its group to data-hui-work on it, holding each
 // one at least a second; styles.css draws the group's animation as a mask on the places that showed
-// the working dots, and the one before it (html[data-hui-work-was]) shrinking out for 0.2 s.
+// the working dots, and the one before it (data-hui-work-was) shrinking out for 0.2 s.
 import { MARK } from './brand-art.js'
 
 const GROUPS = {
   thinking: 'think', plan: 'think',
   read: 'look', readImage: 'look', search: 'look', webSearch: 'look', webFetch: 'look',
+  write: 'write', edit: 'write',
   subagents: 'delegate',
   questions: 'wait',
 }
 
-/** The group of a dsh process activity (row 9): write, edit, commands, code, tools and any newer kind are Do. */
+/** The group of a dsh process activity: commands, code, tools and any newer kind are Do. */
 export const groupOf = activity => GROUPS[activity] ?? 'do'
 
 /**
@@ -40,50 +41,45 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
 }
 
 /**
- * The group the transcript shows now: the last running tool group's, else Think while a turn runs.
- * A waiting question is none: its group keeps the amber dot (row 9).
+ * The group one conversation shows now: its last running tool group's, else its running row's: Write while the
+ * reply is written, Think otherwise. None while something waits for the user: the group shows the amber sign
+ * (spec 0032 row 6).
+ * @param {ParentNode} scroll - the conversation's scroll element.
+ * @param {string | undefined} card - what waits in it, from {@link waiting}.
  */
-// ponytail: one group for the page, from the last running group header in document order; per
-// conversation if two transcripts ever run side by side.
-function current() {
-  const live = document.querySelectorAll('button[data-process-activity] [data-shimmer]')
+export function groupIn(scroll, card) {
+  if (card && card !== 'answer') return undefined
+  const live = scroll.querySelectorAll('button[data-process-activity] [data-shimmer]')
   if (live.length) {
     const group = groupOf(live[live.length - 1].closest('[data-process-activity]').dataset.processActivity)
     return group === 'wait' ? undefined : group
   }
-  return document.querySelector('[data-chat-running]:not([data-holding])') ? 'think' : undefined
+  const row = scroll.querySelector('[data-chat-running]:not([data-holding])')
+  return !row ? undefined : row.dataset.huiPhase === 'writing' ? 'write' : 'think'
 }
 
-/** What one conversation shows: a running step group or turn, and the card below its transcript. */
-function conversation(scroll) {
+/** The card below a conversation's transcript: question, plan, approval, or answer (a question reopened to look at). */
+export function waiting(scroll) {
   // In the transcript from 480px up, in the input field's place on a phone (spec 0029 row 9).
   const place = scroll.querySelector(':scope > [data-hui-takeover] > * > *')?.closest('[data-hui-takeover]')
-    ?? scroll.querySelector('[data-composer-seat] :is([data-question-key], [data-plan-review-key])')?.closest('[data-composer-seat]')
-  const card = !place ? undefined
+    ?? scroll.querySelector('[data-composer-seat] :is([data-question-key], [data-plan-review-key], [data-approval-key])')?.closest('[data-composer-seat]')
+  return !place ? undefined
     : place.querySelector('[data-plan-review-key]') ? 'plan'
-      : place.querySelector('[data-hui-review]') ? 'answer' : 'question'
-  const running = scroll.querySelector('button[data-process-activity] [data-shimmer]') ? 'group'
-    : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
-  return { huiRunning: running, huiCard: card }
+      : place.querySelector('[data-approval-key]') ? 'approval'
+        : place.querySelector('[data-hui-review]') ? 'answer' : 'question'
 }
 
+const runningIn = scroll => scroll.querySelector('button[data-process-activity] [data-shimmer]') ? 'group'
+  : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
+
 /**
- * Keep the page's state on attributes until disposed, so the stylesheet reads it there instead of
- * searching the transcript with :has() on every restyle (spec 0022 row 3): on <html> the working group
- * (data-hui-work, data-hui-work-was); on each conversation, since a subagent's can stand beside the main
- * one, data-hui-running (group, turn) and data-hui-card (question, plan, or answer: one reopened to look at).
+ * Keep each conversation's state on its own element until disposed, since a subagent's can stand beside the main
+ * one, so the stylesheet reads it there instead of searching the transcript with :has() on every restyle (spec
+ * 0022 row 3): the working group (data-hui-work, and data-hui-work-was for the one before), data-hui-running
+ * (group, turn) and data-hui-card (what waits).
  */
-export function watchWork(root = document.documentElement) {
-  let frame = 0, wasTimer
-  const set = holder((group, was) => {
-    if (group === undefined) delete root.dataset.huiWork
-    else root.dataset.huiWork = group
-    if (was === undefined) delete root.dataset.huiWorkWas
-    else root.dataset.huiWorkWas = was
-    // Once it has shrunk out, the old group goes, so a row mounted later does not replay its exit.
-    clearTimeout(wasTimer)
-    wasTimer = setTimeout(() => delete root.dataset.huiWorkWas, 250)
-  })
+export function watchWork() {
+  let frame = 0
   const mark = (element, state) => {
     for (const [name, value] of Object.entries(state)) {
       if (element.dataset[name] === value) continue
@@ -91,10 +87,28 @@ export function watchWork(root = document.documentElement) {
       else element.dataset[name] = value
     }
   }
+  const holders = new WeakMap() // conversation -> its own second of hold
+  const holderOf = scroll => {
+    let set = holders.get(scroll)
+    if (!set) {
+      let wasTimer
+      set = holder((group, was) => {
+        mark(scroll, { huiWork: group, huiWorkWas: was })
+        // Once it has shrunk out, the old group goes, so a row mounted later does not replay its exit.
+        clearTimeout(wasTimer)
+        wasTimer = setTimeout(() => mark(scroll, { huiWorkWas: undefined }), 250)
+      })
+      holders.set(scroll, set)
+    }
+    return set
+  }
   const conversations = () => document.querySelectorAll('[data-conversation-scroll]')
   const update = () => {
-    set(current())
-    for (const scroll of conversations()) mark(scroll, conversation(scroll))
+    for (const scroll of conversations()) {
+      const card = waiting(scroll)
+      mark(scroll, { huiRunning: runningIn(scroll), huiCard: card })
+      holderOf(scroll)(groupIn(scroll, card))
+    }
   }
   // The first change of a frame is applied before that frame paints; the rest of it, once, in the next.
   const observer = new MutationObserver(() => {
@@ -102,100 +116,100 @@ export function watchWork(root = document.documentElement) {
     update()
     frame = requestAnimationFrame(() => { frame = 0; update() })
   })
-  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-shimmer', 'data-holding', 'data-hui-review'] })
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-shimmer', 'data-holding', 'data-hui-phase', 'data-hui-review'] })
   update()
   return () => {
     observer.disconnect()
     cancelAnimationFrame(frame)
-    clearTimeout(wasTimer)
-    delete root.dataset.huiWork
-    delete root.dataset.huiWorkWas
-    for (const scroll of conversations()) mark(scroll, { huiRunning: undefined, huiCard: undefined })
+    for (const scroll of conversations()) {
+      holders.get(scroll)?.(undefined)
+      mark(scroll, { huiRunning: undefined, huiCard: undefined, huiWork: undefined, huiWorkWas: undefined })
+    }
   }
 }
 
-// The four animations (canvas page '0013 · P1 Hookah identity', board S13P1Working), drawn on a 16-unit
-// grid inside a 20-unit box so a puff can leave its slot. Used as masks, so the ink is black.
-const SPIRAL = 'M' + Array.from({ length: 51 }, (_, k) => {
-  const a = k * 0.25, r = 0.6 + 0.43 * a
-  return `${(8 + r * Math.cos(a)).toFixed(2)} ${(8 + r * Math.sin(a)).toFixed(2)}`
-}).join(' L')
-// size: the box, in px, that makes a group look about 15px tall beside text (spec 0025 row 3).
+// The drawings (canvas page '0032 · P1 Working animations'), on a 16-unit grid that is also their box, 16px beside
+// text. Used as masks, so the ink is black. `still` is the frame shown under Reduce Motion where the first is empty.
+const WAVE = 'M1.2 9.6C3 5.2 4.6 5.2 5.6 8.4S8 12.6 9.6 8.6S12.8 5.6 14.8 8'
 const ART = {
-  // B3 Swirl: a curl of smoke spinning out from the centre, and the next one half a cycle behind it.
+  // 1A Ember: a coal and its halo, glowing in place.
   think: {
-    size: 32,
-    body: `<g class="s">${[0, -0.7].map(d => `<path style="animation-delay:${d}s" d="${SPIRAL}" pathLength="100" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g>`,
-    style: '.s{transform-box:view-box;transform-origin:8px 8px;animation:spin 1.4s linear infinite}'
-      + '.s path{stroke-dasharray:28 72;animation:curl 1.4s ease-in-out infinite}'
-      + '@keyframes spin{to{transform:rotate(360deg)}}'
-      + '@keyframes curl{0%{stroke-dashoffset:28;opacity:0}20%{opacity:1}75%{opacity:1}100%{stroke-dashoffset:-72;opacity:0}}',
-    still: '.s,.s path{animation-delay:-.7s!important}',
+    body: '<circle class="h" cx="8" cy="8" r="6"/><circle class="e" cx="8" cy="8" r="3.4"/>',
+    style: '.e{animation:e 2.6s ease-in-out infinite}.h{animation:h 2.6s ease-in-out infinite}'
+      + '@keyframes e{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.05);opacity:1}}'
+      + '@keyframes h{0%,100%{transform:scale(.66);opacity:.08}50%{transform:scale(1.15);opacity:.24}}',
+    still: '*{animation-delay:-1.3s!important}',
   },
-  // B2 Smoke rings: rings rise from the bottom and widen to the box's edges.
+  // Smoke rings: they rise and widen to the box's edges.
   look: {
-    size: 30,
-    body: [0, -0.5, -1].map(d => `<ellipse style="animation-delay:${d}s" cx="8" cy="13" rx="2.3" ry="1" fill="none" stroke="#000" stroke-width="1.3"/>`).join(''),
-    style: 'ellipse{animation:ring 1.5s ease-out infinite}'
-      + '@keyframes ring{0%{cy:13.5px;rx:1.2px;ry:.5px;opacity:0}15%{opacity:1}100%{cy:2.6px;rx:6.6px;ry:2.5px;opacity:0}}',
+    body: [0, -0.8, -1.6].map(d => `<ellipse style="animation-delay:${d}s" cx="8" cy="13.4" rx="2" ry="1" fill="none" stroke="#000" stroke-width="1.3"/>`).join(''),
+    style: 'ellipse{animation:ring 2.4s ease-out infinite}'
+      + '@keyframes ring{0%{cy:14px;rx:1.2px;ry:.5px;opacity:0}15%{opacity:1}100%{cy:2.6px;rx:7px;ry:2.3px;opacity:0}}',
     still: '',
   },
-  // B1 Bubbles: four bubbles rise, swaying, and pop at the top.
+  // A wave that writes itself and leaves the way it came.
+  write: {
+    body: `<path pathLength="100" d="${WAVE}" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>`,
+    style: 'path{stroke-dasharray:100 100;animation:wr 2.4s cubic-bezier(.45,0,.4,1) infinite}'
+      + '@keyframes wr{0%{stroke-dashoffset:100}55%,70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:.7}}',
+    still: '*{animation-delay:-1.5s!important}',
+  },
+  // Bubbles: three rise, swaying, and pop at the top.
   do: {
-    size: 25,
-    body: [[5, 0], [10.5, -0.4], [7.6, -0.8], [12, -1.2]].map(([x, d]) => `<circle style="animation-delay:${d}s" cx="${x}" cy="14" r="1.6" fill="none" stroke="#000" stroke-width=".95"/>`).join(''),
-    style: 'circle{animation:bub 1.6s cubic-bezier(.4,0,.7,1) infinite}'
-      + '@keyframes bub{0%{transform:translate(0,0) scale(.45);opacity:0}12%{opacity:1}35%{transform:translate(1px,-4px) scale(.8)}65%{transform:translate(-1px,-8.5px) scale(1)}86%{transform:translate(0,-11.2px) scale(1.1);opacity:1}100%{transform:translate(0,-12px) scale(1.7);opacity:0}}',
+    body: [[4.6, 0], [11, -0.8], [7.8, -1.6]].map(([x, d]) => `<circle style="animation-delay:${d}s" cx="${x}" cy="14" r="1.7" fill="none" stroke="#000" stroke-width="1.1"/>`).join(''),
+    style: 'circle{animation:bub 2.4s cubic-bezier(.4,0,.7,1) infinite}'
+      + '@keyframes bub{0%{transform:translate(0,0) scale(.45);opacity:0}12%{opacity:1}35%{transform:translate(.8px,-3.6px) scale(.8)}65%{transform:translate(-.8px,-8px) scale(1)}88%{transform:translate(0,-11px) scale(1.1);opacity:1}100%{transform:translate(0,-11.8px) scale(1.5);opacity:0}}',
     still: '',
   },
-  // B5 Hop: the hookah mark hops, squashing and stretching, and puffs a ring at each hop.
+  // Hop: the hookah mark hops once and rests.
   delegate: {
-    size: 21,
-    body: `<g class="h"><g transform="matrix(.6667 0 0 .6667 .7333 0)"><path d="${MARK}"/></g></g>`
-      + '<ellipse class="p" cx="8.07" cy=".6" rx="1.6" ry=".7" fill="none" stroke="#000" stroke-width="1"/>',
-    style: '.h{transform-origin:50% 100%;animation:hop .9s cubic-bezier(.3,0,.4,1) infinite}'
-      + '@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}22%{transform:translateY(0) scale(1.1,.86)}50%{transform:translateY(-2px) scale(.94,1.08)}75%{transform:translateY(0) scale(1.02,.98)}}'
-      + '.p{animation:pop .9s ease-out infinite}'
-      + '@keyframes pop{0%,40%{transform:translateY(1px) scale(.4);opacity:0}55%{opacity:1}100%{transform:translateY(-3.5px) scale(1.5);opacity:0}}',
+    body: `<g class="m"><path transform="translate(1.4 1.4) scale(.6)" d="${MARK}"/></g>`,
+    style: '.m{transform-origin:50% 100%;animation:hop 1.5s cubic-bezier(.3,0,.4,1) infinite}'
+      + '@keyframes hop{0%,55%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.08,.88)}28%{transform:translateY(-1.2px) scale(.95,1.05)}42%{transform:translateY(0) scale(1.02,.98)}}',
     still: '',
+  },
+  // 5A Ripple, in amber: the user's turn (row 6). No group: styles.css draws it where something waits.
+  wait: {
+    body: '<circle cx="8" cy="8" r="3.2"/><circle class="r" cx="8" cy="8" r="6.6" fill="none" stroke="#000" stroke-width="1.3"/>',
+    style: '.r{animation:r 2.6s ease-out infinite}'
+      + '@keyframes r{0%,20%{transform:scale(.5);opacity:0}38%{opacity:.85}100%{transform:scale(1.08);opacity:0}}',
+    still: '.r{animation-delay:-1.3s!important}',
   },
 }
 
-/** One group's animation as an SVG document; `still` freezes it on one frame (an SVG mask ignores Reduce Motion). */
-export function svg(group, still = false) {
-  const { body, style, still: pose } = ART[group]
+/** One animation as an SVG document; `still` freezes it on one frame (an SVG mask ignores Reduce Motion). */
+export function svg(name, still = false) {
+  const { body, style, still: pose } = ART[name]
   const freeze = still ? `*{animation-play-state:paused!important}${pose}` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 20 20"><style>circle,.h,.p{transform-box:fill-box;transform-origin:center}${style}${freeze}</style>${body}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>circle,ellipse,.m{transform-box:fill-box;transform-origin:center}${style}${freeze}</style>${body}</svg>`
 }
 
 const url = text => `url("data:image/svg+xml,${encodeURIComponent(text)}")`
-const each = f => Object.keys(ART).map(f).join('\n')
+const masks = still => Object.keys(ART).map(name => `--hui-mask-${name}: ${url(svg(name, still))};`).join('\n')
+const each = f => Object.keys(ART).filter(name => name !== 'wait').map(f).join('\n')
 
 /**
  * The masks as custom properties and, per group, which mask and which entry and exit keyframes apply.
  * Each group has its own keyframe names, so a change of group restarts the 0.2 s swap.
  */
 export const workCss = `html[data-hookah-ui] {
-${each(g => `  --hui-mask-${g}: ${url(svg(g))};`)}
+${masks(false)}
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-hookah-ui] {
-${each(g => `    --hui-mask-${g}: ${url(svg(g, true))};`)}
+${masks(true)}
   }
 }
 html[data-hookah-ui] {
   --hui-work-mask: var(--hui-mask-think);
-  --hui-work-size: ${ART.think.size}px;
   --hui-work-in: hookah-ui-in-think;
 }
-${each(g => `html[data-hookah-ui][data-hui-work="${g}"] {
+${each(g => `html[data-hookah-ui] [data-hui-work="${g}"] {
   --hui-work-mask: var(--hui-mask-${g});
-  --hui-work-size: ${ART[g].size}px;
   --hui-work-in: hookah-ui-in-${g};
 }
-html[data-hookah-ui][data-hui-work-was="${g}"] {
+html[data-hookah-ui] [data-hui-work-was="${g}"] {
   --hui-was-mask: var(--hui-mask-${g});
-  --hui-was-size: ${ART[g].size}px;
   --hui-work-out: hookah-ui-out-${g};
 }
 @keyframes hookah-ui-in-${g} { from { opacity: 0; scale: 0.55 } }

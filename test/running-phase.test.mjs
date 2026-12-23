@@ -1,0 +1,42 @@
+// Spec 0032 row 5: what a running turn waits for while no tool group runs.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { build } from 'esbuild'
+
+const out = await build({ entryPoints: ['.forks/dsh-client-ui-chat/src/client/chat/running-phase.ts'], bundle: true, format: 'esm', write: false })
+const { runningPhase } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+
+const chat = (...list) => turnOf('open', list)
+const turnOf = (status, list) => {
+  const nodes = new Map(list.map((node, i) => [String(i), node]))
+  return { timeline: { turnOrder: [1, 2], turns: new Map([[2, { status, start: { time: 3 } }]]) }, locations: { getTurn: turn => turn === 2 ? [...nodes.keys()] : [] }, nodes }
+}
+const user = time => ({ kind: 'user', data: { time } })
+const step = (status, text, time) => ({ kind: 'assistant-step', data: { status, time, blocks: text === undefined ? [] : [{ kind: 'reasoning', text: 'hm' }, { kind: 'text', text }] } })
+
+test('waiting until the first text, writing while it arrives, finishing once it is there', () => {
+  assert.equal(runningPhase(chat()), 'waiting 3', 'nothing in the turn yet: from its start')
+  assert.equal(runningPhase(chat({ kind: 'turn-process', data: {} }, user(5))), 'waiting 5')
+  assert.equal(runningPhase(chat(user(5), step('running', undefined, 9))), 'waiting 5', 'a step without text')
+  assert.equal(runningPhase(chat(user(5), step('running', ' ', 9))), 'waiting 5')
+  assert.equal(runningPhase(chat(user(5), step('running', 'The parser', 9))), 'writing')
+  assert.equal(runningPhase(chat(user(5), step('settled', 'The parser is done.', 9), { kind: 'turn-tail', data: {} })), 'finishing 9')
+})
+
+test('a stop hook that sends the agent on makes it wait for the model again', () => {
+  const said = step('settled', 'Done.', 9)
+  assert.equal(runningPhase(chat(user(5), said, { kind: 'context', data: { time: 12 } })), 'waiting 12')
+  assert.equal(runningPhase(chat(user(5), said, step('running', undefined, 13))), 'waiting 9')
+  assert.equal(runningPhase(chat(user(5), said, { kind: 'steering', data: {} })), 'waiting', 'no time: the row counts from its own start')
+})
+
+test('a new message never reads the turn before it', () => {
+  // The session runs before the new turn is recorded, and between two queued turns.
+  assert.equal(runningPhase(turnOf('closed', [user(5), step('settled', 'Done.', 9)])), 'waiting')
+  assert.equal(runningPhase({ timeline: { turnOrder: [], turns: new Map() }, locations: { getTurn: () => [] }, nodes: new Map() }), 'waiting')
+})
+
+test('a retry and a tool call count from their own time', () => {
+  assert.equal(runningPhase(chat(user(5), { kind: 'model-retry', data: { current: { time: 40 } } })), 'waiting 40')
+  assert.equal(runningPhase(chat(user(5), { kind: 'tool-call', data: { root: { time: 50 } } })), 'waiting 50')
+})

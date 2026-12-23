@@ -1,0 +1,15 @@
+# telltale: the log of spec 0032 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 32
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-23T03:38:49Z"
+  note: |-
+    Owner 2026-12-23, on canvas page '0032 · P1 Working animations': 1A (ember), 2A (a set with one for writing), 4A (words for each wait). 3 open: a blinking grey dot as in the sidebar, since a still dot beside the gradient would look strange. New: the waiting dot is inconsistent with the rest (question 5).
+- n: 2
+  at: "2026-12-23T03:48:30Z"
+  note: |-
+    Owner 2026-12-23: 3B (the grey blinking dot, the gradient stays) and 5A (amber with a ripple). All five are picked.
