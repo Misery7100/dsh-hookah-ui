@@ -496,49 +496,49 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
 /* Status dots (spec 0005 row 7): running pulses grey, unread blue, failed
    red, waiting for the user amber (solid, like the others), and the row's
    status line turns amber with it. */
-/* One solid 7px dot for every state (owner 2026-12-20: 8px felt big), in
-   the rows and in their hover cards. */
-html[data-hookah-ui] [data-hui-hover] [data-state],
+/* One solid 6px dot for every state (spec 0034 row 2, like the reference's),
+   in the rows, in their hover cards and in the search's results. */
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state],
 html[data-hookah-ui] [data-hui-row="session"] [data-state] {
-  width: 7px !important;
-  height: 7px !important;
-  margin: 0 1.5px;
+  width: 6px !important;
+  height: 6px !important;
+  margin: 0 2px;
   border-radius: 50%;
   corner-shape: round;
 }
 html[data-hookah-ui] [data-hui-row="session"] [data-state] {
   margin: 0;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state]::after,
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state]::after,
 html[data-hookah-ui] [data-hui-row="session"] [data-state]::after {
   inset: 0;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"],
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
   background: var(--dsw-alias-label-secondary);
   animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"] > span,
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"] > span,
 html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] > span {
   display: none;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="warning"],
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="warning"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="warning"] {
   color: var(--hui-amber);
 }
 html[data-hookah-ui] [data-hui-row="session"][data-hui-wait] [data-hookah-ui-status] {
   color: var(--hui-amber);
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="done"],
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="done"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="done"] {
   color: var(--hui-blue);
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="error"],
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="error"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="error"] {
   color: var(--hui-red);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] [data-hui-hover] [data-state="ongoing"],
+  html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
     animation: none;
   }
@@ -752,8 +752,7 @@ html[data-hookah-ui] button[data-process-activity][aria-expanded="true"] [data-s
 /* Spec 0032 rows 1-3: a running group shows the working animation in place of
    its icon, in the group of what the turn is doing (data-hui-work on the
    conversation, set by work.js, which also defines the masks and the swap keyframes). It fills its
-   16px slot, 10px before the words, as in the running row and the background
-   line. ::after holds the group before it, which shrinks out while the new one
+   16px slot, 10px before the words, as in the running row. ::after holds the group before it, which shrinks out while the new one
    grows in. Both share one grid cell. */
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] > svg {
   display: none;
@@ -1745,7 +1744,7 @@ html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > [class*="
   color: var(--dsw-alias-label-secondary);
   line-height: 18px;
 }
-html[data-hookah-ui] [data-hui-hover] [data-state="idle"] {
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="idle"] {
   color: var(--dsw-alias-label-tertiary);
 }
 

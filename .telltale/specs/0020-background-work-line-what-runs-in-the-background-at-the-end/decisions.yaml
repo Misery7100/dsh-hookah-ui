@@ -27,7 +27,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A). The words, a single item's name included, carry dsh's TextShimmer, as a running group's header does; none under prefers-reduced-motion. Since 2026-12-23 the sign is the blinking grey dot of the sidebar, 10px before the words (spec 0032 rows 3 and 4).
+    No sign stands before the words (spec 0034 row 3). The words, a single item's name included, have the gradient of a running line; the chevron stands 8px after them.
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
   history:
@@ -43,6 +43,11 @@ decisions:
       The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A). The words, a single item's name included, carry dsh's TextShimmer, as a running group's header does; none under prefers-reduced-motion.
     why: |-
       Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
+  - at: "2026-12-23T05:08:43Z"
+    field: text
+    was: |-
+      The running loader of spec 0019 stands before the words, 16px, 8px apart (owner 3 A). The words, a single item's name included, carry dsh's TextShimmer, as a running group's header does; none under prefers-reduced-motion. Since 2026-12-23 the sign is the blinking grey dot of the sidebar, 10px before the words (spec 0032 rows 3 and 4).
+    why: "Superseded by spec 0034 row 3 (owner 2026-12-23: 3A)."
 - id: 4
   grade: ASSUMED
   text: |-

@@ -1,0 +1,29 @@
+# telltale: the log of phase 2 of spec 0034: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 34
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T05:05:34Z"
+  plan: |-
+    styles.css: the dot rule from 7px to 6px, its hover-card margin from 1.5px to 2px so the slot stays 10px. BackgroundLine.tsx/.module.css: drop the sign and its keyframes. Quotes: nothing to change, row 1 records the choice. Nothing unsettled. Rows: 0034 rows 1-3.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:08:43Z"
+  attempt: 1
+  claim: |-
+    The search's result rows draw the same dots without the session row's attribute, so dsh's 14px spinner and colours showed there.
+  evidence: src/client/styles.css:501
+  action: departed
+  proposal: |-
+    ASSUMED: a session's status dot is 6px in every state, in the sidebar's rows, the hover cards and the search's results, in the colours of spec 0005 row 7
+  options:
+  - "leave the search as dsh draws it: two looks of one sign"
+  lean: the same dot
+- n: 3
+  at: "2026-12-23T05:08:43Z"
+  review: |-
+    4 findings: 3 fixed (search results' dots, a comment, a changelog line; p2#2), 1 is design.md's status and the older specs' rows, written after done

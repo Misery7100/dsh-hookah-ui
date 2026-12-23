@@ -1,0 +1,13 @@
+# telltale: the log of phase 1 of spec 0034: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 34
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T04:52:40Z"
+  note: |-
+    Owner's points 1 to 3 of 2026-12-23: which quote is better for UX/UI, padded like the reference or not; match the reference's smaller status dots; remove the background line's dot, the gradient is enough, check how it looks. Canvas page '0034 · P1 Small signs' made: 1A/1B quotes, 2A dots, 3A/3B line.
+- n: 2
+  at: "2026-12-23T05:05:18Z"
+  note: "Owner 2026-12-23, on canvas page '0034 · P1 Small signs': 1A, 2A, 3A."

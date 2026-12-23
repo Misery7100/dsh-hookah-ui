@@ -17,11 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Calmer working animations in one size, that of the text: a glowing ember while the agent thinks, and one of its own for writing. Before the words of every running line there is now the same room.
+- Calmer working animations in one size, that of the text: a glowing ember while the agent thinks, and one of its own for writing. The words of a tool's line and of the lines while no tool runs start at the same place.
 
 - While no tool runs the conversation says what it waits for: "Waiting for the model", "Writing" or "Finishing up", with the time once it takes more than ten seconds.
 
-- The line about background work has the sidebar's blinking grey dot instead of a loader.
+- The line about background work has no loader any more: its moving gradient says that something runs, and its words start where the text does.
+
+- Status dots in the sidebar are 6px, a little smaller.
 
 - One amber sign says that something waits for you, and the words beside it say what: "Waiting for your answer", "your review" or "your approval".
 

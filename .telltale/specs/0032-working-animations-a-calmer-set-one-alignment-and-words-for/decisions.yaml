@@ -21,17 +21,30 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    Every line with a sign has it in a 16px slot, 10px before its words: a running tool group, the running row and the background line. The jump button keeps 20px.
+    Every line with a sign has it in a 16px slot, 10px before its words: a running tool group and the running row. The jump button keeps 20px.
   paths:
   - src/client/work.js
   - src/client/styles.css
   - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-23T05:08:43Z"
+    field: text
+    was: |-
+      Every line with a sign has it in a 16px slot, 10px before its words: a running tool group, the running row and the background line. The jump button keeps 20px.
+    why: "Spec 0034 row 3: the background line has no sign any more."
 - id: 4
   grade: ASSUMED
   text: |-
-    The background line's sign is the sidebar's: a 7px dot in --dsw-alias-label-secondary that pulses from .35 to 1 and back in 1s each way; still under prefers-reduced-motion. The words keep their gradient (owner 2026-12-23: 3B). The rows in the session panel keep the loader of spec 0019.
+    The background line has no sign (spec 0034 row 3); its words keep their gradient. The rows in the session panel keep the loader of spec 0019.
   paths:
   - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-23T05:08:43Z"
+    field: text
+    was: |-
+      The background line's sign is the sidebar's: a 7px dot in --dsw-alias-label-secondary that pulses from .35 to 1 and back in 1s each way; still under prefers-reduced-motion. The words keep their gradient (owner 2026-12-23: 3B). The rows in the session panel keep the loader of spec 0019.
+    why: |-
+      Superseded by spec 0034 row 3 (owner 2026-12-23: 3A): the line has no sign.
 - id: 5
   grade: ASSUMED
   text: |-

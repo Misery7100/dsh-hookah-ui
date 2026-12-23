@@ -301,7 +301,7 @@ index 337de85..dccd830 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..594a6d5 100644
+index a040d1b..4e414dd 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -9,11 +9,11 @@
@@ -444,6 +444,15 @@ index a040d1b..594a6d5 100644
      </div>
    )
  }
+@@ -458,7 +463,7 @@ export function SearchResultItem({
+         {/* Like session rows, the leading slot owns every row marker; on
+             archived rows it stays blank — the grayed row carries the
+             archived look. */}
+-        <span className={css.slot}>
++        <span className={css.slot} data-hui-dots="">
+           {!result.archived && primaryStatus.state !== 'idle' && (
+             <SessionStatusDots statuses={statuses} />
+           )}
 @@ -518,7 +523,7 @@ export function SearchResultItem({
   */
  export function SessionNodeItem({

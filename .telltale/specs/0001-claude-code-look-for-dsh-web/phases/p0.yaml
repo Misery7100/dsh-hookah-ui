@@ -1430,3 +1430,13 @@ entries:
   claim: "Spec 0033 P2 after its review: row 6 still holds"
   evidence: "`npm test` ℹ pass 95, ℹ fail 0"
   action: decided
+- n: 130
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T05:06:26Z"
+  attempt: 1
+  claim: |-
+    Spec 0034 P2: the dot rule in styles.css changed its size only and stays under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided

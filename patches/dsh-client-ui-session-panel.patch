@@ -197,11 +197,12 @@ index ecd6d43..32dc52e 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..b874c4e
+index 0000000..64e3e44
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
-@@ -0,0 +1,84 @@
-+/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. */
+@@ -0,0 +1,62 @@
++/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. No sign before the words
++   (spec 0034 row 3): their gradient says that something runs. */
 +.line {
 +  display: none;
 +}
@@ -210,7 +211,7 @@ index 0000000..b874c4e
 +  /* As wide as its words: only they are clickable. */
 +  align-self: flex-start;
 +  align-items: center;
-+  gap: 10px;
++  gap: 8px;
 +  box-sizing: border-box;
 +  max-width: 100%;
 +  height: 24px;
@@ -240,29 +241,6 @@ index 0000000..b874c4e
 +
 +.line > svg {
 +  flex: none;
-+  margin-left: -2px;
-+}
-+
-+/* Spec 0032 row 4: the sidebar's dot for a running session, in the slot of the working animation. */
-+.sign {
-+  flex: none;
-+  width: 7px;
-+  height: 7px;
-+  margin: 0 4.5px;
-+  border-radius: 50%;
-+  corner-shape: round;
-+  background: var(--dsw-alias-label-secondary);
-+  animation: background-pulse 1s ease-in-out infinite alternate;
-+}
-+
-+@keyframes background-pulse {
-+  from { opacity: 0.35; }
-+}
-+
-+@media (prefers-reduced-motion: reduce) {
-+  .sign {
-+    animation: none;
-+  }
 +}
 +
 +.words {
@@ -287,10 +265,10 @@ index 0000000..b874c4e
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..36dc433
+index 0000000..fc5a7b1
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,62 @@
 +/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -340,7 +318,6 @@ index 0000000..36dc433
 +  if (words === '' || shown.words === '') return null
 +  const content = (
 +    <>
-+      <span className={css.sign} aria-hidden="true" />
 +      <TextShimmer active className={css.words}>
 +        <TextShimmer className={css.text}>{shown.words}</TextShimmer>
 +        {shown.detail !== '' && <TextShimmer className={`${css.text} ${css.detail}`}>{` \u00b7 ${shown.detail}`}</TextShimmer>}

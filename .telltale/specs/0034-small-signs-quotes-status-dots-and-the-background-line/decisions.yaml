@@ -1,0 +1,32 @@
+# telltale: the graded decision rows of spec 0034. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 34
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A quote's 4px bar stands on the text's left edge, 16px before its words, in replies, messages and the input field's preview; it is not moved in like the reference's (owner 2026-12-23: 1A).
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-conversation.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A session's status dot is 6px in every state, in the sidebar's rows, the hover cards and the search's results, like the reference's, in the colours of spec 0005 row 7 (owner 2026-12-23: 2A; was 7px).
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T05:08:43Z"
+    field: text
+    was: |-
+      A session's status dot is 6px in every state, in the sidebar's rows and in the hover cards, like the reference's (owner 2026-12-23: 2A; was 7px, spec 0005 row 7).
+    why: "Review: the search's results draw the same dots."
+    from: p2#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The background line has no sign before its words; they keep the gradient and start on the text's left edge, where 'Completed in' and a running line's sign start (owner 2026-12-23: 3A). Supersedes spec 0032 row 4 for the line; the session panel's rows keep the loader of spec 0019.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
