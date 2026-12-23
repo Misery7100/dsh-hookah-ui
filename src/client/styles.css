@@ -2717,6 +2717,10 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
     box-shadow: 0 -1px 0 0 var(--hui-ring), 0 0 0 100vmax var(--dsw-alias-bg-mask-1);
     animation: hookah-ui-sheet 200ms ease-out;
   }
+  /* Our own sheets stay under dsh's dialogs (1000), which a control in them may open; its menus are over both. */
+  html[data-hookah-ui] [data-hui-sheet]:not([data-menu-material]) {
+    z-index: 990;
+  }
   /* The grip: a 36 by 4px mark in a strip a finger can drag. */
   html[data-hookah-ui] :is([data-menu-material]:not([data-composer-overlay] *), [data-hui-sheet])::before {
     content: "";

@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..2b1a877 100644
+index fb8b1a5..b55b824 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -13,7 +13,15 @@ index fb8b1a5..2b1a877 100644
  import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
  // Type-only service and declaration merges used by this assembly.
-@@ -82,6 +84,12 @@ const ABSENT_BLOCK = {
+@@ -47,6 +49,7 @@ import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
+ import { ConversationHeader } from './skeleton/ConversationHeader.tsx'
+ import { ConversationSession, ConversationSessionHeader } from './skeleton/ConversationSession.tsx'
+ import { InputBar } from './skeleton/InputBar.tsx'
++import { PLUGIN_SLOTS, pluginEntries, type PluginEntry } from './skeleton/plugin-entries.ts'
+ import { todoDockEntry } from './skeleton/TodoPanel.tsx'
+ import { installStopShortcut } from './stop-shortcut.ts'
+ import { TRAJECTORY_VIEW_ID, resolveActiveView } from './view-selection.ts'
+@@ -82,6 +85,12 @@ const ABSENT_BLOCK = {
    getSnapshot: (): ComposerBlock | undefined => undefined,
    subscribe: () => () => {},
  }
@@ -26,7 +34,7 @@ index fb8b1a5..2b1a877 100644
  const EMPTY_LEXICON: ReadonlyMap<'/' | '@', readonly string[]> = new Map()
  const ABSENT_LEXICON = {
    getSnapshot: () => EMPTY_LEXICON,
-@@ -163,6 +171,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -163,6 +172,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
@@ -41,7 +49,7 @@ index fb8b1a5..2b1a877 100644
    slots.registerFactory({
      name: 'conversation.user.text',
      scope: 'session',
-@@ -179,6 +195,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -179,6 +196,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        },
        createUserTextEvaluator: () => uiConversation.userText.createEvaluator(),
        reportTransformFailure: (error) => { console.error('[ui-conversation] user-text transformation failed:', error) },
@@ -49,7 +57,7 @@ index fb8b1a5..2b1a877 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -366,6 +383,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -366,6 +384,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -58,7 +66,7 @@ index fb8b1a5..2b1a877 100644
        },
        moveDraft: (nextId) => {
          if (sessionId !== undefined && nextId !== sessionId) {
-@@ -470,6 +489,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -470,9 +490,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
@@ -73,8 +81,58 @@ index fb8b1a5..2b1a877 100644
      }),
    }, ConversationSessionHeader)
  
++  // dsh-hookah-ui (spec 0035): plugins' entries around the input field, and dsh's command remote where the page has it.
++  let around: readonly PluginEntry[] = []
++  const aroundInput = {
++    getSnapshot: (): readonly PluginEntry[] => {
++      const next = PLUGIN_SLOTS.flatMap(slot => pluginEntries(slot, slots.entriesOfSlot(slot), entry => resolveSlotLabel(entry.options.label)))
++      if (JSON.stringify(next) !== JSON.stringify(around)) around = next
++      return around
++    },
++    subscribe: (listener: () => void): (() => void) => {
++      const stops = [...PLUGIN_SLOTS.map(slot => slots.subscribe(slot, listener)), ctx.locale.subscribe(listener)]
++      return () => { for (const stop of stops) stop() }
++    },
++  }
++  let commands: Context['remote']['commands'] | undefined
++  ctx.inject(['remote', 'remote.commands'], (scope) => {
++    commands = scope.remote.commands
++    scope.effect(() => () => { commands = undefined }, 'dsh-hookah-ui: compact')
++  })
+   const fileIntake = createComposerFileIntake()
+   const registerComposerBar = () => slots.register({
+     name: 'conversation.composer.bar',
+@@ -490,7 +536,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+           toggleCommandMenu: undefined,
+           stop: undefined,
+           retry: undefined,
++          compact: undefined,
+           hooks: {
++            pluginEntries: aroundInput,
+             stopShortcut,
+             busyEnter: submissionPolicy.busyEnter,
+             fileUploads: ABSENT_FILE_UPLOADS,
+@@ -570,7 +618,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+           },
+         stop: () => { stop(sessionId) },
+         retry: (failureSeq) => { inputHub.retry(sessionId, failureSeq) },
++        compact: async () => {
++          try {
++            const result = await commands?.execute(sessionId, '/compact', [])
++            if (result?.ok === false) return result.error.message
++            // The command's own outcome, good or bad, is a row of the conversation.
++            return result?.value === undefined ? '' : null
++          } catch (error: unknown) {
++            return error instanceof Error ? error.message : String(error)
++          }
++        },
+         hooks: {
++          pluginEntries: aroundInput,
+           stopShortcut,
+           busyEnter: submissionPolicy.busyEnter,
+           fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..7a33870 100644
+index ea9c713..28508c8 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -86,16 +144,17 @@ index ea9c713..7a33870 100644
  import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type {
    MaybeSnapshotSelectorHook, ObservableSnapshot, SnapshotSelectorHook,
-@@ -20,6 +20,8 @@ import type { ComposerBlock } from './composer-blocks.ts'
+@@ -20,6 +20,9 @@ import type { ComposerBlock } from './composer-blocks.ts'
  import type { DraftAttachmentId, InputActions, InputNotice, InputState } from './input.ts'
  import type { ComposerKeyboard, DraftSnapshot, EditSelection } from './draft-editor.ts'
  import type { createConversationStore } from '../stores.ts'
 +import type { HuiReadingSnapshot } from '../skeleton/huiNew.ts'
++import type { PluginEntry } from '../skeleton/plugin-entries.ts'
 +import type { MenuResolution } from '@deepseek-ai/dsh-client-ui-context-menu/client'
  import type { BusyEnterBehavior } from './composer-submission.ts'
  import type { ConversationSnapshot } from './snapshot.ts'
  import type { ConversationFocus, ConversationViewRequest, ViewTab } from './views.ts'
-@@ -179,6 +181,8 @@ export interface UserTextInjected {
+@@ -179,6 +182,8 @@ export interface UserTextInjected {
    createUserTextEvaluator: () => UserTextEvaluator
    /** Report a failed rule while the original text remains visible. */
    reportTransformFailure: (error: unknown) => void
@@ -104,7 +163,7 @@ index ea9c713..7a33870 100644
  }
  
  /** JSON-only owner data common to every business text node. */
-@@ -509,7 +513,11 @@ export interface ConversationInjected {
+@@ -509,7 +514,11 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -117,7 +176,7 @@ index ea9c713..7a33870 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -578,6 +586,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +587,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -126,6 +185,21 @@ index ea9c713..7a33870 100644
  }
  
  /** Owner share of the resident composer bar. */
+@@ -646,7 +657,14 @@ export interface ComposerBarInjected {
+    * @param failureSeq - sequence of the displayed failed turn/end.
+    */
+   retry: ((failureSeq: SessionSeq) => void) | undefined
++  /**
++   * dsh-hookah-ui (spec 0035 row 6): run dsh's /compact for the session.
++   * @returns null once dsh took it, and what came of it shows in the conversation; else why not, empty without the command.
++   */
++  compact: (() => Promise<string | null>) | undefined
+   hooks: {
++    /** dsh-hookah-ui (spec 0035 row 2): what is registered around the input field, slot by slot. */
++    pluginEntries: ObservableSnapshot<readonly PluginEntry[]>
+     /** Readable sequence while the fixed Stop command is registered. */
+     stopShortcut: ObservableSnapshot<readonly string[]>
+     /**
 diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
 index 8db74a3..f8c2ae9 100644
 --- a/src/client/input/editor/DraftEditor.tsx
@@ -1041,10 +1115,23 @@ index 6d1af8d..46f37ea 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..d9ea149 100644
+index 7781523..cfa4bfa 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -81,6 +81,7 @@ export const zh = {
+@@ -73,6 +73,12 @@ export const zh = {
+   'context.system': '系统提示词',
+   'context.tools': '工具定义',
+   'context.messages': '对话消息',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': '可用',
++  'hui.compact.note': '将较早的消息整理为摘要',
++  'hui.compact.now': '立即压缩',
++  'hui.compact.none': '此会话无法使用 /compact',
++  'hui.access': '权限',
+   'settings.enter.title': '繁忙时的发送行为',
+   'settings.enter.description': '智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为',
+   'settings.enter.queue': '排队发送',
+@@ -81,6 +87,7 @@ export const zh = {
    'hero.preview': '预览版',
    'hero.chooseWorkspace': '选择工作区',
    'header.more': '更多操作',
@@ -1052,7 +1139,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': '会话层级',
    'session.moreViews': '更多会话视图',
    'todo.title': '任务',
-@@ -400,6 +401,8 @@ export const zh = {
+@@ -400,6 +407,8 @@ export const zh = {
    'web.contentTruncated': '内容已截断',
    'details.running': '运行中…',
    'queue.count': '{n} 条排队消息',
@@ -1061,7 +1148,20 @@ index 7781523..d9ea149 100644
    'queue.sending': '发送中…',
    'queue.image': '排队消息图片',
    'queue.file': '排队文件 {name}',
-@@ -506,6 +509,7 @@ export const en = {
+@@ -498,6 +507,12 @@ export const en = {
+   'context.system': 'System prompt',
+   'context.tools': 'Tool definitions',
+   'context.messages': 'Messages',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Free',
++  'hui.compact.note': 'Summarizes older messages',
++  'hui.compact.now': 'Compact now',
++  'hui.compact.none': '/compact is not available in this session',
++  'hui.access': 'Access',
+   'settings.enter.title': 'Send behavior while busy',
+   'settings.enter.description': 'What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior',
+   'settings.enter.queue': 'Queue',
+@@ -506,6 +521,7 @@ export const en = {
    'hero.preview': 'Preview',
    'hero.chooseWorkspace': 'Choose workspace',
    'header.more': 'More actions',
@@ -1069,7 +1169,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Session hierarchy',
    'session.moreViews': 'More conversation views',
    'todo.title': 'To-dos',
-@@ -515,17 +519,18 @@ export const en = {
+@@ -515,17 +531,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1098,7 +1198,7 @@ index 7781523..d9ea149 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +584,41 @@ export const en = {
+@@ -579,41 +596,41 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
@@ -1175,7 +1275,7 @@ index 7781523..d9ea149 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +708,8 @@ export const en = {
+@@ -703,8 +720,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1186,7 +1286,7 @@ index 7781523..d9ea149 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +733,7 @@ export const en = {
+@@ -728,7 +745,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1195,7 +1295,7 @@ index 7781523..d9ea149 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -762,17 +767,17 @@ export const en = {
+@@ -762,17 +779,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1223,7 +1323,7 @@ index 7781523..d9ea149 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
-@@ -825,6 +830,8 @@ export const en = {
+@@ -825,6 +842,8 @@ export const en = {
    'web.contentTruncated': 'Content truncated',
    'details.running': 'Running…',
    'queue.count': '{n} queued messages',
@@ -1232,7 +1332,20 @@ index 7781523..d9ea149 100644
    'queue.sending': 'Sending…',
    'queue.image': 'Queued message image',
    'queue.file': 'Queued file {name}',
-@@ -930,6 +937,7 @@ export const ja = {
+@@ -922,6 +941,12 @@ export const ja = {
+   'context.system': 'システムプロンプト',
+   'context.tools': 'ツール定義',
+   'context.messages': 'メッセージ',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': '空き',
++  'hui.compact.note': '古いメッセージを要約します',
++  'hui.compact.now': '今すぐ圧縮',
++  'hui.compact.none': 'このセッションでは /compact を使用できません',
++  'hui.access': 'アクセス',
+   'settings.enter.title': '実行中の送信動作',
+   'settings.enter.description': 'エージェントの実行中にEnterキーと送信ボタンが行う動作。Cmd/Ctrl+Enterではもう一方の動作になります',
+   'settings.enter.queue': 'キュー',
+@@ -930,6 +955,7 @@ export const ja = {
    'hero.preview': 'プレビュー',
    'hero.chooseWorkspace': 'ワークスペースを選択',
    'header.more': 'その他の操作',
@@ -1240,7 +1353,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'セッション階層',
    'session.moreViews': 'その他の会話ビュー',
    'todo.title': 'ToDo',
-@@ -1249,6 +1257,8 @@ export const ja = {
+@@ -1249,6 +1275,8 @@ export const ja = {
    'web.contentTruncated': '内容を切り詰めました',
    'details.running': '実行中…',
    'queue.count': '{n}件のキュー済みメッセージ',
@@ -1249,7 +1362,20 @@ index 7781523..d9ea149 100644
    'queue.sending': '送信中…',
    'queue.image': 'キュー済みメッセージの画像',
    'queue.file': 'キュー済みファイル {name}',
-@@ -1352,6 +1362,7 @@ export const es = {
+@@ -1344,6 +1372,12 @@ export const es = {
+   'context.system': 'Aviso del sistema',
+   'context.tools': 'Definiciones de herramientas',
+   'context.messages': 'Mensajes',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Libre',
++  'hui.compact.note': 'Resume los mensajes antiguos',
++  'hui.compact.now': 'Compactar ahora',
++  'hui.compact.none': '/compact no está disponible en esta sesión',
++  'hui.access': 'Acceso',
+   'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
+   'settings.enter.description': 'Qué hacen los botones Intro y Enviar mientras el agente se está ejecutando; Cmd/Ctrl+Enter usa el otro comportamiento',
+   'settings.enter.queue': 'cola',
+@@ -1352,6 +1386,7 @@ export const es = {
    'hero.preview': 'Vista previa',
    'hero.chooseWorkspace': 'Elige espacio de trabajo',
    'header.more': 'Más acciones',
@@ -1257,7 +1383,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Jerarquía de sesiones',
    'session.moreViews': 'Más vistas de conversación',
    'todo.title': 'Tareas pendientes',
-@@ -1666,6 +1677,8 @@ export const es = {
+@@ -1666,6 +1701,8 @@ export const es = {
    'web.contentTruncated': 'Contenido truncado',
    'details.running': 'Corriendo…',
    'queue.count': 'Mensajes en cola {n}',
@@ -1266,7 +1392,20 @@ index 7781523..d9ea149 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagen de mensaje en cola',
    'queue.file': 'Archivo en cola {name}',
-@@ -1776,6 +1789,7 @@ export const fr = {
+@@ -1768,6 +1805,12 @@ export const fr = {
+   'context.system': 'Invite système',
+   'context.tools': "Définitions d'outils",
+   'context.messages': 'Messages',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Libre',
++  'hui.compact.note': 'Résume les anciens messages',
++  'hui.compact.now': 'Compacter maintenant',
++  'hui.compact.none': '/compact n’est pas disponible dans cette session',
++  'hui.access': 'Accès',
+   'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
+   'settings.enter.description': "Ce que font Entrée et le bouton Envoyer pendant l'exécution de l'agent ; Cmd/Ctrl+Entrée utilise l'autre comportement",
+   'settings.enter.queue': "File d'attente",
+@@ -1776,6 +1819,7 @@ export const fr = {
    'hero.preview': 'Aperçu',
    'hero.chooseWorkspace': 'Choisir un espace de travail',
    'header.more': 'Autres actions',
@@ -1274,7 +1413,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Hiérarchie des sessions',
    'session.moreViews': 'Plus de vues de conversations',
    'todo.title': 'À faire',
-@@ -2090,6 +2104,8 @@ export const fr = {
+@@ -2090,6 +2134,8 @@ export const fr = {
    'web.contentTruncated': 'Contenu tronqué',
    'details.running': 'Courir…',
    'queue.count': "Messages en file d'attente {n}",
@@ -1283,7 +1422,20 @@ index 7781523..d9ea149 100644
    'queue.sending': 'Envoi…',
    'queue.image': "Image du message en file d'attente",
    'queue.file': "Fichier en file d'attente {name}",
-@@ -2200,6 +2216,7 @@ export const de = {
+@@ -2192,6 +2238,12 @@ export const de = {
+   'context.system': 'Systemaufforderung',
+   'context.tools': 'Werkzeugdefinitionen',
+   'context.messages': 'Nachrichten',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Frei',
++  'hui.compact.note': 'Fasst ältere Nachrichten zusammen',
++  'hui.compact.now': 'Jetzt verdichten',
++  'hui.compact.none': '/compact ist in dieser Sitzung nicht verfügbar',
++  'hui.access': 'Zugriff',
+   'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
+   'settings.enter.description': 'Was die Eingabetaste und die Schaltfläche „Senden“ bewirken, während der Agent ausgeführt wird; Cmd/Strg+Enter verwendet das andere Verhalten',
+   'settings.enter.queue': 'Warteschlange',
+@@ -2200,6 +2252,7 @@ export const de = {
    'hero.preview': 'Vorschau',
    'hero.chooseWorkspace': 'Wählen Sie einen Arbeitsbereich',
    'header.more': 'Weitere Aktionen',
@@ -1291,7 +1443,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Sitzungshierarchie',
    'session.moreViews': 'Weitere Konversationsansichten',
    'todo.title': 'Aufgaben',
-@@ -2514,6 +2531,8 @@ export const de = {
+@@ -2514,6 +2567,8 @@ export const de = {
    'web.contentTruncated': 'Inhalt abgeschnitten',
    'details.running': 'Laufen…',
    'queue.count': '{n} Nachrichten in der Warteschlange',
@@ -1300,7 +1452,20 @@ index 7781523..d9ea149 100644
    'queue.sending': 'Senden…',
    'queue.image': 'Nachrichtenbild in der Warteschlange',
    'queue.file': 'Datei in der Warteschlange {name}',
-@@ -2624,6 +2643,7 @@ export const ru = {
+@@ -2616,6 +2671,12 @@ export const ru = {
+   'context.system': 'Системная подсказка',
+   'context.tools': 'Определения инструментов',
+   'context.messages': 'Сообщения',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Свободно',
++  'hui.compact.note': 'Кратко пересказывает старые сообщения',
++  'hui.compact.now': 'Сжать сейчас',
++  'hui.compact.none': 'Команда /compact недоступна в этой сессии',
++  'hui.access': 'Доступ',
+   'settings.enter.title': 'Отправлять поведение во время занятости',
+   'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
+   'settings.enter.queue': 'Очередь',
+@@ -2624,6 +2685,7 @@ export const ru = {
    'hero.preview': 'Предварительный просмотр',
    'hero.chooseWorkspace': 'Выберите рабочее пространство',
    'header.more': 'Другие действия',
@@ -1308,7 +1473,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Иерархия сеансов',
    'session.moreViews': 'Больше просмотров беседы',
    'todo.title': 'Дела',
-@@ -2938,6 +2958,8 @@ export const ru = {
+@@ -2938,6 +3000,8 @@ export const ru = {
    'web.contentTruncated': 'Содержание усечено',
    'details.running': 'Бег…',
    'queue.count': 'Сообщения в очереди {n}',
@@ -1317,7 +1482,20 @@ index 7781523..d9ea149 100644
    'queue.sending': 'Отправка…',
    'queue.image': 'Изображение сообщения в очереди',
    'queue.file': 'Файл в очереди {name}',
-@@ -3048,6 +3070,7 @@ export const pt = {
+@@ -3040,6 +3104,12 @@ export const pt = {
+   'context.system': 'Alerta do sistema',
+   'context.tools': 'Definições de ferramentas',
+   'context.messages': 'Mensagens',
++  // dsh-hookah-ui (spec 0035)
++  'hui.free': 'Livre',
++  'hui.compact.note': 'Resume as mensagens antigas',
++  'hui.compact.now': 'Compactar agora',
++  'hui.compact.none': '/compact não está disponível nesta sessão',
++  'hui.access': 'Acesso',
+   'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
+   'settings.enter.description': 'O que o botão Enter e o botão Enviar fazem enquanto o agente está em execução; Cmd/Ctrl+Enter usa o outro comportamento',
+   'settings.enter.queue': 'Fila',
+@@ -3048,6 +3118,7 @@ export const pt = {
    'hero.preview': 'Visualização',
    'hero.chooseWorkspace': 'Escolha o espaço de trabalho',
    'header.more': 'Mais ações',
@@ -1325,7 +1503,7 @@ index 7781523..d9ea149 100644
    'session.hierarchy': 'Hierarquia de sessão',
    'session.moreViews': 'Mais visualizações de conversas',
    'todo.title': 'Tarefas',
-@@ -3362,6 +3385,8 @@ export const pt = {
+@@ -3362,6 +3433,8 @@ export const pt = {
    'web.contentTruncated': 'Conteúdo truncado',
    'details.running': 'Correndo…',
    'queue.count': '{n} mensagens na fila',
@@ -2723,10 +2901,10 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..3135fe1 100644
+index fc64245..da15504 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,658 @@
+@@ -461,3 +461,663 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3092,6 +3270,11 @@ index fc64245..3135fe1 100644
 +  gap: 10px;
 +}
 +
++/* Spec 0035 row 1: the one access worth a colour. */
++.huiMeta .modes[data-hui-access='danger-full-access'] :global([data-slot='conversation.input.permission']) button {
++  color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
++}
++
 +.huiWorkspace {
 +  display: inline-flex;
 +  align-items: center;
@@ -3386,7 +3569,7 @@ index fc64245..3135fe1 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..c7b6247 100644
+index 9ccf870..8fcb3ea 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -3394,7 +3577,7 @@ index 9ccf870..c7b6247 100644
   */
  
 -import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
  import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
  import clsx from 'clsx'
  import {
@@ -3403,7 +3586,7 @@ index 9ccf870..c7b6247 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  // Type-only: the `useMobile` standard prop merge.
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-@@ -39,9 +39,12 @@ import {
+@@ -39,33 +39,54 @@ import {
  import { resolveSubmitMode } from '../input/submission-policy.ts'
  import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
@@ -3416,7 +3599,16 @@ index 9ccf870..c7b6247 100644
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
-@@ -53,13 +56,24 @@ export const InputBar = memo(function InputBar({
++/** dsh-hookah-ui (spec 0035 row 1): dsh's default access. Any other shows in the row, since it changes what a message can do. */
++const EVERYDAY_ACCESS = 'workspace-write'
++
+ export const InputBar = memo(function InputBar({
+   useSession, useInput, inputActions, keyboard, addFiles, removeAttachment, resolveDraftAttachments,
+   retryFileUpload, registerFileIntake,
+-  toggleCommandMenu, stop, retry, t,
+-  renderSlot, renderSlotChain, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
++  toggleCommandMenu, stop, retry, compact, t,
++  renderSlot, renderSlotChain, usePluginEntries, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
    useAccess, useMobile, useDocumentPortal,
    useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
    workspacePickerOpen = false, onRequestWorkspace,
@@ -3443,7 +3635,17 @@ index 9ccf870..c7b6247 100644
    const Portal = useDocumentPortal()
    // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
    // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
-@@ -154,6 +168,54 @@ export const InputBar = memo(function InputBar({
+   // without a Session, where the bar is an inert placeholder with no keyboard, stop, or file intake.
+   const promptDenied = useAccess('session/prompt') === false
+   const cancelDenied = useAccess('session/cancel') === false
++  // dsh-hookah-ui (spec 0035 row 6)
++  const commandsDenied = useAccess('commands/execute') === false
++  const shownSession = useRef(sessionId)
++  shownSession.current = sessionId
+   const uploadDenied = useAccess('fileUploads/upload') === false
+   const stopAction = cancelDenied ? undefined : stop
+   void useLexicon // hook seat stays bound by the inject compartment; text-ref decoration rides the shell's editor transforms
+@@ -154,6 +175,54 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -3498,7 +3700,7 @@ index 9ccf870..c7b6247 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +266,49 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +273,49 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -3548,7 +3750,7 @@ index 9ccf870..c7b6247 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,6 +455,11 @@ export const InputBar = memo(function InputBar({
+@@ -350,6 +462,11 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -3560,7 +3762,7 @@ index 9ccf870..c7b6247 100644
      // The menu is a combobox over the editor, so the keyboard has to be there
      // before the launcher opens it: activating the button from the keyboard
      // leaves focus on the button, and restoring it afterwards would re-track an
-@@ -437,6 +547,110 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +554,135 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -3591,18 +3793,26 @@ index 9ccf870..c7b6247 100644
 +      onChange={onPickFiles}
 +    />
 +  )
++  // dsh-hookah-ui (spec 0035 rows 1, 2): docked, the access you always work with and what plugins add are in the session card.
++  const docked = restyled && !heroMeta
++  const plugins = usePluginEntries(entries => entries)
++  const access = useProjection('permissions', selection => selection?.currentValue)
++  const everyday = docked && access === EVERYDAY_ACCESS
++  const entriesIn = (slot: 'conversation.input.left' | 'conversation.input.right') => docked
++    ? plugins.filter(entry => entry.own && entry.slot === slot).map(entry => <Fragment key={entry.id}>{renderSlot(slot, {}, { only: entry.id })}</Fragment>)
++    : renderSlot(slot, {})
 +  const modeSeats = (
-+    <div className={css.modes}>
-+      {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
++    <div className={css.modes} data-hui-access={docked ? access : undefined}>
++      {sessionId === undefined || everyday ? null : renderSlot('conversation.input.permission', { locked })}
 +      {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
 +    </div>
 +  )
 +  const leftSeat = input === undefined || sessionId === undefined
 +    ? null
-+    : renderSlot('conversation.input.left', {})
++    : entriesIn('conversation.input.left')
 +  const rightSeat = input === undefined || sessionId === undefined
 +    ? null
-+    : renderSlot('conversation.input.right', {})
++    : entriesIn('conversation.input.right')
 +  const modelSeat = sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })
 +  const activitySeat = input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 +    {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
@@ -3657,9 +3867,26 @@ index 9ccf870..c7b6247 100644
 +    </Tooltip>
 +  )
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
-+    // dsh-hookah-ui (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`; other plugins ignore it.
-+    ? renderSlot('conversation.composer.dock', restyled ? { huiCard: true } : {})
++    // dsh-hookah-ui (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`.
++    ? docked
++      ? plugins.filter(entry => entry.own && entry.slot === 'conversation.composer.dock').map(entry => (
++        <Fragment key={entry.id}>{renderSlot('conversation.composer.dock', { huiCard: true }, { only: entry.id })}</Fragment>
++      ))
++      : renderSlot('conversation.composer.dock', {})
 +    : null
++  // Mounted only while the card is open.
++  const cardEntries = !docked || sessionId === undefined ? [] : [
++    { key: 'access', name: t('hui.access'), node: renderSlot('conversation.input.permission', { locked }) },
++    ...input === undefined ? [] : plugins.filter(entry => !entry.own).map(entry => ({
++      key: `${entry.slot}:${entry.id}`, name: entry.name, node: renderSlot(entry.slot, {}, { only: entry.id }),
++    })),
++  ]
++  const onCompact = compact === undefined || commandsDenied || subagent !== null || removed ? undefined : (): void => {
++    void compact().then((refused) => {
++      // The refusal belongs to the conversation that asked.
++      if (refused !== null && shownSession.current === sessionId) showToast(refused === '' ? t('hui.compact.none') : refused)
++    })
++  }
 +  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />
 +
 +  // Spec 0029 row 5: a phone has the start screen's folder and preset above the field.
@@ -3671,7 +3898,7 @@ index 9ccf870..c7b6247 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,11 +672,16 @@ export const InputBar = memo(function InputBar({
+@@ -458,11 +704,16 @@ export const InputBar = memo(function InputBar({
            their pointer events), so the WHOLE capsule is the pick target.
            pointerdown stops here so the Menu's outside-close cannot race the
            click's reopen (close-then-open flickers the chip's open echo). */}
@@ -3689,7 +3916,7 @@ index 9ccf870..c7b6247 100644
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +708,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +740,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -3697,7 +3924,7 @@ index 9ccf870..c7b6247 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +716,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +748,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -3706,7 +3933,7 @@ index 9ccf870..c7b6247 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +724,65 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +756,68 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -3797,7 +4024,10 @@ index 9ccf870..c7b6247 100644
 +                {rightSeat}
 +                {modelSeat}
 +              </div>
-+              {heroMeta || activity ? null : <SessionMeter useProjection={useProjection} t={t} Portal={Portal}>{dockSeat}</SessionMeter>}
++              {heroMeta || activity ? null : (
++                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal} entries={cardEntries}
++                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
++              )}
              </div>
 -            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 -              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
@@ -3992,10 +4222,10 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..29630c3
+index 0000000..5c6ec23
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,293 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -4047,11 +4277,12 @@ index 0000000..29630c3
 +   card scrolls, and clips, only in a window too low for it. */
 +.card {
 +  position: fixed;
-+  z-index: 1100;
++  /* Under dsh's dialogs (1000), such as the one that confirms full access; its menus (1100) are over both. */
++  z-index: 990;
 +  right: anchor(right);
 +  bottom: calc(anchor(top) + 8px);
 +  box-sizing: border-box;
-+  width: 296px;
++  width: 320px;
 +  padding: 14px 16px;
 +  border-radius: 12px;
 +  background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
@@ -4071,11 +4302,12 @@ index 0000000..29630c3
 +  color: var(--dsw-alias-label-secondary);
 +}
 +
-+.card:has(section, [data-composer-stat], [data-slot-item]:not(:empty)) > .nothing {
++.card:has(section, .value :is(button, [data-slot-item]:not(:empty))) > .nothing {
 +  display: none;
 +}
 +
-+@media (max-height: 620px) {
++/* With every section and a few plugins it is about 700px high. */
++@media (max-height: 780px) {
 +  .card {
 +    max-height: calc(100dvh - 120px);
 +    overflow-y: auto;
@@ -4090,6 +4322,14 @@ index 0000000..29630c3
 +  margin-bottom: 8px;
 +  font-size: 13px;
 +  line-height: 20px;
++}
++
++.title[data-level='warn'] > :first-child {
++  color: var(--hui-amber, var(--dsw-alias-label-primary));
++}
++
++.title[data-level='high'] > :first-child {
++  color: var(--dsw-alias-state-error-primary);
 +}
 +
 +.title > :last-child {
@@ -4137,36 +4377,122 @@ index 0000000..29630c3
 +  width: 7px;
 +  height: 7px;
 +  border-radius: 2px;
-+  background: var(--meter-tint);
++  /* The free space has the empty bar's colour. */
++  background: var(--meter-tint, var(--dsw-alias-border-l3));
 +}
 +
 +.rows dd {
++  display: flex;
 +  margin: 0;
 +  font-variant-numeric: tabular-nums;
 +}
 +
-+/* The dock's entries. ui-chat's two are sections as wide as the card; any
-+   other plugin's is a chip that draws itself, on a pill of ours. */
-+.dock {
-+  display: flex;
-+  flex-wrap: wrap;
-+  gap: 6px;
++.rows dd > :first-child {
++  color: var(--dsw-alias-label-tertiary);
 +}
 +
-+.context + .dock {
++.rows dd > :last-child {
++  width: 50px;
++  text-align: right;
++}
++
++.compact {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  margin-top: 10px;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.compact > button {
++  flex: none;
++  height: 26px;
++  padding: 0 10px;
++  border: 0;
++  border-radius: 7px;
++  background: var(--hui-icode, var(--dsw-alias-interactive-bg-hover));
++  color: var(--dsw-alias-label-primary);
++  font: inherit;
++  cursor: pointer;
++}
++
++.compact > button:disabled {
++  color: var(--dsw-alias-label-tertiary);
++  cursor: default;
++}
++
++@media (hover: hover) {
++  .compact > button:hover:not(:disabled) {
++    background: var(--hui-selected, var(--dsw-alias-interactive-bg-hover));
++  }
++}
++
++/* dsh's counters, a section each (ui-chat's copy). */
++.dock {
++  display: flex;
++  flex-direction: column;
++  gap: 16px;
++}
++
++.context + .dock:has([data-composer-stat]) {
 +  margin-top: 16px;
 +}
 +
-+.context + .dock:not(:has([data-slot-item]:not(:empty))) {
-+  margin-top: 0;
++/* Spec 0035 row 4: the access choice, then plugins, each with its name. What a plugin draws stays its own; here its
++   control has the row's size and colours. */
++.entries {
++  margin: 12px -8px -6px;
 +}
 +
-+.dock [data-slot-item]:not(:empty, [data-plugin='@deepseek-ai/dsh-client-ui-chat']) {
-+  display: inline-flex !important;
++.entry {
++  display: flex;
 +  align-items: center;
-+  min-height: 26px;
++  justify-content: space-between;
++  gap: 16px;
++  min-height: 30px;
++  padding: 0 8px;
 +  border-radius: 7px;
-+  background: var(--hui-icode, var(--dsw-alias-interactive-bg-hover));
++  font-size: 13px;
++  line-height: 20px;
++}
++
++/* A plugin with nothing to show, and dsh's access choice before it has loaded. */
++.entry:not(:has(.value :is(button, [data-slot-item]:not(:empty)))) {
++  display: none;
++}
++
++.entry:has(:is(button, a[href], [role='button'], input):not(:disabled)) {
++  cursor: pointer;
++}
++
++@media (hover: hover) {
++  .entry:has(:is(button, a[href], [role='button'], input):not(:disabled)):hover {
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++}
++
++.entry > :first-child {
++  flex: none;
++}
++
++.value {
++  display: flex;
++  align-items: center;
++  justify-content: flex-end;
++  min-width: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++}
++
++.value :is([data-slot], [data-slot-item]) > button {
++  height: 24px;
++  min-width: 0;
++  padding: 0;
++  background: transparent;
++  color: inherit;
++  font-size: 12px;
++  font-weight: 400;
 +}
 +
 +/* Spec 0029 row 6: the plugin's stylesheet makes it a sheet on a phone. */
@@ -4179,33 +4505,87 @@ index 0000000..29630c3
 +    line-height: 22px;
 +  }
 +
-+  .dock [data-slot-item]:not(:empty, [data-plugin='@deepseek-ai/dsh-client-ui-chat']) {
-+    min-height: 36px;
++  .entry {
++    min-height: 44px;
++    font-size: 14px;
++  }
++
++  .value,
++  .value :is([data-slot], [data-slot-item]) > button {
++    font-size: 14px;
++  }
++
++  .compact > button {
++    height: 36px;
 +  }
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..25b4423
+index 0000000..e6c5505
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,189 @@
 +/**
-+ * dsh-hookah-ui (spec 0028): the context bar at the end of the wide composer's row, its reading as a
-+ * tooltip, and the session card a click opens: context, dsh's counters, and the chips plugins add to
-+ * the composer dock. The row has no room for them, whatever their number.
++ * dsh-hookah-ui (specs 0028, 0035): the context bar at the end of the composer's row, its reading as a
++ * tooltip, and the session card a click opens: context, dsh's counters, the access choice, and whatever
++ * plugins add around the input field. The row has no room for them, whatever their number.
 + */
-+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
++import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 +import { IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { contextOccupancy } from '../context-occupancy.ts'
 +import { formatTokens, ROWS, type ContextMeterProps } from './ContextMeter.tsx'
-+import { glance } from './session-glance.ts'
++import { contextParts, glance } from './session-glance.ts'
 +import css from './SessionMeter.module.css'
 +
++/** A row of the card: a name, and the control or reading it stands for. */
++export interface CardEntry {
++  readonly key: string
++  readonly name: string
++  readonly node: ReactNode
++}
++
++const TINT = { messageTokens: 'context.messages', toolsTokens: 'context.tools', systemTokens: 'context.system', free: 'hui.free' } as const
++
++/** An open menu of dsh's, other than the input field's own. */
++const OPEN_MENU = '[data-menu-material]:not([data-composer-overlay] *)'
++
++/** A press anywhere on a row presses the control in it, so a small icon is as easy to hit as a word. */
++function EntryRow({ name, node }: Omit<CardEntry, 'key'>): ReactNode {
++  // The press that closes a control's popover must not open it again.
++  const wasOpen = useRef(false)
++  const control = (row: HTMLElement): HTMLElement | null => row.querySelector('button, a[href], [role="button"], input')
++  return (
++    <div
++      className={css.entry}
++      onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) => {
++        // dsh's own menus do not say on their button that they are open.
++        wasOpen.current = control(event.currentTarget)?.getAttribute('aria-expanded') === 'true' || document.querySelector(OPEN_MENU) !== null
++      }}
++      onClick={(event) => {
++        // Only the row's own surface: a control in it, or a popover it opened elsewhere, has had its click.
++        const own = event.target === event.currentTarget || (event.target as Element).parentElement === event.currentTarget
++        if (own && !wasOpen.current) control(event.currentTarget)?.click()
++      }}
++    >
++      <span>{name}</span>
++      <span className={css.value}>{node}</span>
++    </div>
++  )
++}
++
 +/**
-+ * @param props.children - the composer dock's entries; mounted only while the card is open.
++ * @param props.children - dsh's counters; mounted, as the entries are, only while the card is open.
++ * @param props.entries - the access choice and what plugins add.
++ * @param props.compact - asks dsh to compact the session; absent where the page may not.
++ * @param props.busy - whether the agent works or a message is on its way, when dsh refuses to compact.
 + * @returns the bar, or a gauge while no model has reported its context.
 + */
-+export function SessionMeter({ useProjection, t, Portal, children }: ContextMeterProps & { children: ReactNode }) {
++export function SessionMeter({ useProjection, t, Portal, children, entries, compact, busy }: ContextMeterProps & {
++  children: ReactNode
++  entries: readonly CardEntry[]
++  compact: (() => void) | undefined
++  busy: boolean
++}) {
 +  const context = contextOccupancy(useProjection('contextPressure'))
 +  const breakdown = useProjection('contextBreakdown')
 +  const stats = useProjection('sessionStats')
@@ -4240,6 +4620,8 @@ index 0000000..25b4423
 +    if (event.key !== 'Escape' || event.defaultPrevented) return
 +    // This Escape belongs to the popover a chip has open; the next one is the card's.
 +    if (card.current?.querySelector('[aria-expanded="true"]') != null) return
++    // dsh's menus and dialogs opened from the card, which say nothing on their buttons.
++    if (document.querySelector(`${OPEN_MENU}, [role="dialog"][aria-modal="true"]`) !== null) return
 +    // Handled here: it must not count as the first press of dsh's Esc Esc, which stops the turn.
 +    event.preventDefault()
 +    // The focus was on the bar, in the card, or in a popover that goes with it.
@@ -4255,7 +4637,9 @@ index 0000000..25b4423
 +    },
 +    stats,
 +  )
-+  const total = breakdown === undefined ? 0 : ROWS.reduce((sum, row) => sum + breakdown[row.key], 0)
++  const parts = context === null ? [] : contextParts(context, breakdown)
++  const tint = (key: keyof typeof TINT): string | undefined => ROWS.find(row => row.key === key)?.color
++  const level = context === null ? undefined : context.percent >= 85 ? 'high' : context.percent >= 60 ? 'warn' : undefined
 +  return (
 +    <>
 +      <Tooltip label={label} side="top" align="end" delayMs={200} disabled={open} portal>
@@ -4264,7 +4648,7 @@ index 0000000..25b4423
 +          type="button"
 +          className={css.trigger}
 +          style={{ anchorName }}
-+          data-level={context === null ? undefined : context.percent >= 85 ? 'high' : context.percent >= 60 ? 'warn' : undefined}
++          data-level={level}
 +          aria-label={label}
 +          aria-haspopup="dialog"
 +          aria-expanded={open}
@@ -4291,32 +4675,40 @@ index 0000000..25b4423
 +          <div className={css.nothing}>Nothing to show yet</div>
 +          {context !== null && (
 +            <section className={css.context}>
-+              <div className={css.title}>
++              <div className={css.title} data-level={level}>
 +                <span>{t('context.aria', { percent: `${context.percent}%` })}</span>
 +                {/* `~`: like dsh's own panel, the sum is partly estimated. */}
 +                <span>{`~${formatTokens(context.usedTokens, t)} / ${formatTokens(context.contextWindow, t)}`}</span>
 +              </div>
 +              <div className={css.parts}>
-+                {(breakdown === undefined || total === 0
-+                  ? [{ key: 'total', color: undefined, width: context.percent }]
-+                  : ROWS.map(row => ({ key: row.key, color: row.color, width: context.percent * breakdown[row.key] / total }))
-+                ).filter(part => part.width > 0).map(part => (
-+                  <span key={part.key} className={part.color} style={{ width: `${part.width}%` }} />
-+                ))}
++                {parts.length === 0
++                  ? <span style={{ width: `${context.percent}%` }} />
++                  : parts.filter(part => part.key !== 'free' && part.tokens > 0).map(part => (
++                    <span key={part.key} className={tint(part.key)} style={{ width: `${100 * part.tokens / context.contextWindow}%` }} />
++                  ))}
 +              </div>
-+              {breakdown !== undefined && (
++              {parts.length > 0 && (
 +                <dl className={css.rows}>
-+                  {ROWS.map(row => (
-+                    <div key={row.key}>
-+                      <dt><span className={row.color} aria-hidden />{t(row.label)}</dt>
-+                      <dd>{`~${formatTokens(breakdown[row.key], t)}`}</dd>
++                  {parts.map(part => (
++                    <div key={part.key}>
++                      <dt><span className={tint(part.key)} aria-hidden />{t(TINT[part.key])}</dt>
++                      <dd><span>{formatTokens(part.tokens, t)}</span><span>{part.share}</span></dd>
 +                    </div>
 +                  ))}
 +                </dl>
 +              )}
++              {compact !== undefined && (
++                <div className={css.compact}>
++                  <span>{t('hui.compact.note')}</span>
++                  <button type="button" disabled={busy} onClick={() => { setOpen(false); compact() }}>{t('hui.compact.now')}</button>
++                </div>
++              )}
 +            </section>
 +          )}
 +          <div className={css.dock}>{children}</div>
++          <div className={css.entries}>
++            {entries.map(({ key, name, node }) => <EntryRow key={key} name={name} node={node} />)}
++          </div>
 +        </div>
 +      </Portal>}
 +    </>
@@ -4394,12 +4786,70 @@ index 0000000..e69328d
 +  const own = items[i].getAttribute('data-chat-flow-kind') === 'user' || items[i].getAttribute('data-hui-own') !== null
 +  return own ? items[i + 1] : items[i]
 +}
+diff --git a/src/client/skeleton/plugin-entries.ts b/src/client/skeleton/plugin-entries.ts
+new file mode 100644
+index 0000000..4c183ae
+--- /dev/null
++++ b/src/client/skeleton/plugin-entries.ts
+@@ -0,0 +1,52 @@
++/** dsh-hookah-ui (spec 0035 rows 2, 3): what plugins add around the input field, by name. */
++
++/** The slots of dsh a plugin can put a control or a reading in. */
++export const PLUGIN_SLOTS = ['conversation.input.left', 'conversation.input.right', 'conversation.composer.dock'] as const
++
++/** One entry of one of those slots. */
++export interface PluginEntry {
++  readonly slot: typeof PLUGIN_SLOTS[number]
++  readonly id: string
++  /** What its row in the session card is called. */
++  readonly name: string
++  /** One of dsh's own, which keep the place dsh gave them. */
++  readonly own: boolean
++}
++
++/**
++ * A readable name out of a package's: `@local/dsh-quota-chip` is `Quota`.
++ * @param pkg - the package name, or any id.
++ * @returns the name, never empty for a non-empty id.
++ */
++export function packageName(pkg: string): string {
++  const bare = pkg.slice(pkg.lastIndexOf('/') + 1)
++  const words = (bare.replace(/^dsh-(?:client-)?(?:ui-)?/, '').replace(/-(?:chip|plugin)$/, '') || bare).replace(/[-_]+/g, ' ').trim()
++  return words.charAt(0).toUpperCase() + words.slice(1)
++}
++
++/** The parts of a slot registration this needs. */
++interface Registration {
++  readonly options: { readonly id?: string; readonly order?: number }
++  readonly module?: string | undefined
++}
++
++/**
++ * List a slot's entries in the order the slot draws them.
++ * @param slot - the slot they are in.
++ * @param entries - its registrations.
++ * @param label - reads the label an entry registered.
++ * @returns one entry per id.
++ */
++export function pluginEntries<T extends Registration>(
++  slot: PluginEntry['slot'], entries: readonly T[], label: (entry: T) => string | undefined,
++): readonly PluginEntry[] {
++  return entries
++    .filter((entry): entry is T & { options: { id: string } } => entry.options.id !== undefined)
++    .sort((a, b) => (a.options.order ?? 0) - (b.options.order ?? 0))
++    .map(entry => ({
++      slot,
++      id: entry.options.id,
++      name: label(entry) ?? packageName(entry.module ?? entry.options.id),
++      own: entry.module?.startsWith('@deepseek-ai/') === true,
++    }))
++}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644
-index 0000000..76bbd7f
+index 0000000..474a129
 --- /dev/null
 +++ b/src/client/skeleton/session-glance.ts
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,49 @@
 +/** dsh-hookah-ui (spec 0028): what the context bar says at a glance. */
 +
 +/**
@@ -4417,6 +4867,37 @@ index 0000000..76bbd7f
 +    ...(context === undefined ? ['Session details'] : [context.share, `${context.used} / ${context.window}`]),
 +    ...(speed === undefined ? [] : [`${speed >= 10 ? Math.round(speed) : Math.round(speed * 10) / 10} tok/s`]),
 +  ].join(' · ')
++}
++
++/** One line of the card's context part. */
++export interface ContextPart {
++  readonly key: 'messageTokens' | 'toolsTokens' | 'systemTokens' | 'free'
++  readonly tokens: number
++  /** Share of the context window, such as `5.3%`. */
++  readonly share: string
++}
++
++/**
++ * What fills the context window (spec 0035 row 5). dsh estimates the three parts apart from the total the provider
++ * reports, so they are scaled to that total: together with the free space they add up to the window.
++ * @param context - tokens used and the window's size.
++ * @param breakdown - dsh's estimates, absent before a request.
++ * @returns the parts, largest kind first, then the free space; empty without an estimate.
++ */
++export function contextParts(
++  context: { usedTokens: number; contextWindow: number },
++  breakdown: { systemTokens: number; toolsTokens: number; messageTokens: number } | undefined,
++): readonly ContextPart[] {
++  const total = breakdown === undefined ? 0 : breakdown.systemTokens + breakdown.toolsTokens + breakdown.messageTokens
++  if (breakdown === undefined || total <= 0 || context.contextWindow <= 0) return []
++  const part = (key: ContextPart['key'], tokens: number): ContextPart => {
++    const share = 100 * tokens / context.contextWindow
++    return { key, tokens: Math.round(tokens), share: share > 0 && share < 0.1 ? '<0.1%' : `${share.toFixed(1)}%` }
++  }
++  return [
++    ...(['messageTokens', 'toolsTokens', 'systemTokens'] as const).map(key => part(key, context.usedTokens * breakdown[key] / total)),
++    part('free', Math.max(0, context.contextWindow - context.usedTokens)),
++  ]
 +}
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
 index f43e80d..4b4dffe 100644

@@ -1,0 +1,14 @@
+# telltale: the log of phase 1 of spec 0035: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 35
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T04:52:40Z"
+  note: |-
+    Owner's points 4 and 5 of 2026-12-23: Compact shows badges, maybe something closer to the reference's card, or not worth it; dsh-artifact-studio does not fold under the context bar, review the row again, the workspace write selector is barely used. Canvas page '0035 · P1 Row and session card' made: 1A to 1D the row, 2A to 2C the card.
+- n: 2
+  at: "2026-12-23T05:05:18Z"
+  note: |-
+    Owner 2026-12-23, on canvas page '0035 · P1 Row and session card': 1A, 2A.

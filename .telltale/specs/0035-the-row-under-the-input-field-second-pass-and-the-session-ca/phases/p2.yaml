@@ -1,0 +1,153 @@
+# telltale: the log of phase 2 of spec 0035: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 35
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T05:10:36Z"
+  plan: |-
+    Conversation copy: plugin-entries.ts (pure names, list of entries per slot), apply.ts injects the observable list and compact(); InputBar.tsx splits seats (own in the row, others in the card), access in the row only when not workspace-write; SessionMeter.tsx/.module.css: parts with shares, compact button, rows; session-glance.ts gets the pure share computation; locales in 8 languages. Chat copy: StatsPills sections for the card in both modes, words in 8 languages. Tests: names, shares. Unsettled: icons of the rows; which access levels return to the row. Rows: 0035 rows 1-7; 0028 rows 1, 2, 4; 0001 rows 2, 3, 6, 8.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:25:26Z"
+  attempt: 1
+  claim: |-
+    The canvas has an icon before each name, but a plugin's icon is part of what it draws and cannot be taken out.
+  evidence: patches/dsh-client-ui-conversation.patch:4528
+  action: departed
+  proposal: |-
+    ASSUMED: a card row has the name at the left without an icon; the plugin's own icon stays with its reading or button at the right, and the access row does the same
+  options:
+  - "one puzzle icon before every plugin: says nothing"
+  - "draw icons for known plugins: a list to keep"
+  lean: no icon before the name
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:25:26Z"
+  attempt: 1
+  claim: |-
+    dsh has more access levels than the canvas: auto review and a derived 'custom'.
+  evidence: patches/dsh-client-ui-conversation.patch:3595
+  action: departed
+  proposal: |-
+    ASSUMED: every access level but 'workspace-write' shows in the row, auto review and custom included
+  options:
+  - |-
+    only read only and full access: auto review would be hidden although it acts without asking
+  lean: everything but the default
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: |-
+    'Older messages become a summary' does not fit beside the button in one line.
+  evidence: patches/dsh-client-ui-conversation.patch:1156
+  action: departed
+  proposal: |-
+    ASSUMED: the words beside 'Compact now' are 'Summarizes older messages', in every language dsh ships
+  options:
+  - "two lines: the button's row grows"
+  lean: shorter words
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:25:27Z"
+  attempt: 1
+  claim: |-
+    The card stood over dsh's dialogs (z-index 1100 over 1000), so the full access confirmation opened from it was half covered.
+  evidence: patches/dsh-client-ui-conversation.patch:4260
+  action: departed
+  proposal: |-
+    ASSUMED: the session card is at z-index 990, under dsh's dialogs (1000) and menus (1100)
+  options:
+  - |-
+    close the card when a dialog opens: the dialog belongs to a control in the card and would go with it
+  lean: z-index 990
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:35:58Z"
+  attempt: 1
+  claim: |-
+    A page may be allowed to send messages but not to run commands, and dsh lists no commands in a subagent's conversation.
+  evidence: patches/dsh-client-ui-conversation.patch:3642
+  action: departed
+  proposal: |-
+    ASSUMED: 'Compact now' is absent where the page may not run commands (dsh's access 'commands/execute') and in a subagent's conversation; when dsh does not take the command, a toast says why in the conversation that asked
+  options:
+  - |-
+    judge by the right to send messages: a guest sees a button that is always refused
+  lean: the right to run commands
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T05:35:58Z"
+  attempt: 1
+  claim: |-
+    A plugin may draw a link, a checkbox or a popover inside its row, and dsh's own menus do not say on their button that they are open.
+  evidence: patches/dsh-client-ui-conversation.patch:4550
+  action: departed
+  proposal: |-
+    ASSUMED: a press on a row's name or empty space presses its first button, link or checkbox, unless that control, or a menu of dsh's, was open: then the press only closes it; presses on what the plugin drew beside its control do nothing more
+  options:
+  - |-
+    every press in the row counts: a press in a popover inside the row would close it
+  lean: name and empty space
+- n: 8
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T05:35:58Z"
+  attempt: 1
+  claim: |-
+    Very small shares and a context over its window do not fit the row's words.
+  evidence: patches/dsh-client-ui-conversation.patch:4895
+  action: departed
+  proposal: |-
+    ASSUMED: a share above nothing but under 0.1 shows as '<0.1%', and with more tokens in use than the window holds the free space is 0
+  options:
+  - "0.0%: looks like nothing"
+  lean: "<0.1%"
+- n: 9
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T05:35:58Z"
+  attempt: 1
+  claim: "Many packages are named dsh-client-ui-…, which says nothing to a reader."
+  evidence: patches/dsh-client-ui-conversation.patch:4817
+  action: departed
+  proposal: |-
+    ASSUMED: a plugin's row is named by the label it registers, or else by its package: without scope, 'dsh-', 'client-', 'ui-' and a closing '-chip' or '-plugin', words apart, first letter large
+  options:
+  - "keep 'client ui': longer, no meaning"
+  lean: without them
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T05:35:58Z"
+  attempt: 1
+  claim: |-
+    The card is about 520px high plus 30px per plugin, more than a low window has.
+  evidence: patches/dsh-client-ui-conversation.patch:4310
+  action: decided
+  proposal: |-
+    ASSUMED: in a window up to 780px high the session card is at most the window less 120px and scrolls; above that nothing clips it, so a plugin's own popover may leave it; it closes when another session opens. Replaces the 720px of spec 0028 row 2
+  options:
+  - "always scroll: plugins' popovers are cut"
+  lean: "780px"
+- n: 11
+  at: "2026-12-23T05:35:58Z"
+  review: |-
+    21 findings: 14 fixed (dialog under the phone sheet, writes inside dsh's writes, one failing row, leftover keys, low window, reopened menu, right to run commands, plain text entries, session switch, stock counters' gap, controls that are no buttons, English toast, tests), 6 logged (p2#6-10 and 0001 p0), 1 is design.md and spec 0028's rows, written after done

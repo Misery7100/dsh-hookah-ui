@@ -74,11 +74,17 @@ test('a session card names every live status, and its age once it has settled', 
 
 test('the context bar says how full, of how much, and how fast, as far as each is known', async () => {
   const out = await build({ entryPoints: ['.forks/dsh-client-ui-conversation/src/client/skeleton/session-glance.ts'], bundle: true, format: 'esm', write: false })
-  const { glance } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  const { glance, contextParts } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
   const context = { share: '7% of context used', used: '70.5K', window: '1M' }
   assert.equal(glance(context, { decodeTokens: 3180, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 318 tok/s')
   assert.equal(glance(context, { decodeTokens: 94, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 9.4 tok/s')
   assert.equal(glance(context, { decodeTokens: 0, decodeMs: 0 }), '7% of context used · 70.5K / 1M')
+  // Spec 0035 row 5: the estimates are scaled to the provider's total, and with the free space they fill the window.
+  const parts = contextParts({ usedTokens: 100_000, contextWindow: 1_000_000 }, { systemTokens: 10_000, toolsTokens: 30, messageTokens: 39_970 })
+  assert.deepEqual(parts.map(part => [part.key, part.tokens, part.share]), [['messageTokens', 79_940, '8.0%'], ['toolsTokens', 60, '<0.1%'], ['systemTokens', 20_000, '2.0%'], ['free', 900_000, '90.0%']])
+  assert.equal(parts.reduce((sum, part) => sum + part.tokens, 0), 1_000_000)
+  assert.equal(contextParts({ usedTokens: 1_100, contextWindow: 1_000 }, { systemTokens: 1, toolsTokens: 0, messageTokens: 0 }).at(-1).tokens, 0, 'over the window: nothing free')
+  assert.deepEqual(contextParts({ usedTokens: 5, contextWindow: 10 }, undefined), [])
   assert.equal(glance(undefined, undefined), 'Session details')
 })
 

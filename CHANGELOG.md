@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The hookah has a new hose: an S that passes behind the flask, with the mouthpiece pointing up at the left. The logo, the plugin's icon, the README banners and the start screen share it, and the smoke rings leave from the new mouthpiece.
 
+- The row under the input field is quiet: folder, model and context bar. The access choice moved into the card behind the bar and returns to the row, in amber for full access, whenever it is not "Workspace Write".
+
+- Everything plugins add around the input field, buttons included, is a named row of that card. A button such as Artifact Studio's used to stay in the row as a small icon.
+
+- The card shows how much of the context window messages, tools and system prompt take, what is free, and has a "Compact now" button. With "Performance & usage" on "Compact" it shows plain rows too, not badges.
+
 ### Deprecated
 
 - ...

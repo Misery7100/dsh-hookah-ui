@@ -1146,31 +1146,19 @@ index 2405fd6..39bebd3 100644
      </div>
    )
 diff --git a/src/client/chat/StatsPills.module.css b/src/client/chat/StatsPills.module.css
-index 18a7fd9..518b3fd 100644
+index 18a7fd9..718215c 100644
 --- a/src/client/chat/StatsPills.module.css
 +++ b/src/client/chat/StatsPills.module.css
-@@ -61,3 +61,64 @@ button.pill[aria-expanded='true'] {
+@@ -61,3 +61,35 @@ button.pill[aria-expanded='true'] {
    color: var(--dsw-alias-separator-primary);
    margin: 0 6px;
  }
 +
 +/* dsh-hookah-ui (spec 0028 row 2): the same figures as a section of the session card. */
-+.huiSection {
-+  /* Before plugins' chips, whatever order they ask for. */
-+  order: -1;
-+  width: 100%;
-+  /* With the dock's own 6px: 16px to the next section, 14px to plugins' chips. */
-+  margin-bottom: 8px;
++/* The card keeps 16px between sections; one without a title goes on with the one above. */
++.huiSection[data-hui-more] {
++  margin-top: -11px;
 +}
-+
-+:global([data-slot-item]) + :global([data-slot-item]) > .huiSection {
-+  margin-top: 2px;
-+}
-+
-+:global([data-slot-item]):last-child > .huiSection {
-+  margin-bottom: 0;
-+}
-+
 +.huiTitle {
 +  display: flex;
 +  justify-content: space-between;
@@ -1179,13 +1167,11 @@ index 18a7fd9..518b3fd 100644
 +  font-size: 13px;
 +  line-height: 20px;
 +}
-+
 +.huiTitle > :last-child {
 +  color: var(--dsw-alias-label-secondary);
 +  font-size: 12px;
 +  font-variant-numeric: tabular-nums;
 +}
-+
 +.huiSection > dl {
 +  display: grid;
 +  grid-template-columns: 1fr auto;
@@ -1193,82 +1179,63 @@ index 18a7fd9..518b3fd 100644
 +  margin: 0;
 +  color: var(--dsw-alias-label-secondary);
 +}
-+
 +.huiSection > dl > dd {
 +  margin: 0;
 +  color: var(--dsw-alias-label-primary);
 +  font-variant-numeric: tabular-nums;
 +  text-align: right;
 +}
-+
-+.huiPlain {
-+  order: -1;
-+  display: flex;
-+  align-items: center;
-+  gap: 8px;
-+  width: 100%;
-+  color: var(--dsw-alias-label-secondary);
-+}
-+
-+.huiPlain svg {
-+  width: 14px;
-+  height: 14px;
-+}
 diff --git a/src/client/chat/StatsPills.tsx b/src/client/chat/StatsPills.tsx
-index 857651e..a6f0189 100644
+index 857651e..ee440a2 100644
 --- a/src/client/chat/StatsPills.tsx
 +++ b/src/client/chat/StatsPills.tsx
+@@ -4,7 +4,7 @@
+ // token totals, and click-open dialogs. Settled-node identity prevents
+ // stream-delta updates from rerendering the pills.
+ 
+-import { memo, useMemo, type ReactNode } from 'react'
++import { Fragment, memo, useMemo, type ReactNode } from 'react'
+ import { createPortal } from 'react-dom'
+ import { IconDatabaseOutlineRegular, IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
 @@ -127,6 +127,8 @@ export interface StatPillProps extends InjectFace<PerformanceUsageInjected> {
    useProjection: UseProjection
    /** The owning dock's locale seat. */
    t: Translate
-+  /** dsh-hookah-ui (spec 0028 row 2): set by ui-conversation's copy, whose session card shows each entry as a section. */
++  /** dsh-hookah-ui (spec 0028 row 2): set by ui-conversation's copy, whose session card shows each entry as a section (spec 0035 row 7). */
 +  huiCard?: boolean
  }
  
  /** Dock entry id carried as `data-composer-stat` on each pill. */
-@@ -138,6 +140,8 @@ interface PillContent {
-   label: ReactNode
-   /** The full reading as plain text: the accessible name and the tooltip shown while the label is cut off. */
-   text: string
-+  /** dsh-hookah-ui: see StatPillProps. */
-+  huiCard?: boolean | undefined
+@@ -244,15 +246,51 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
+   )
  }
  
- function exactCount(value: number, t: Translate): string {
-@@ -179,7 +183,8 @@ function decodeSpeed(stats: WindowStats, t: Translate): string {
- const FULL_READING_TOOLTIP = { side: 'top', portal: true, delayMs: 200, onlyWhenClipped: true } as const
- 
- /** A static reading: used when the pill has no dialog rows or the mode is Compact. */
--function PlainPill({ stat, icon, label, text }: PillContent) {
-+function PlainPill({ stat, icon, label, text, huiCard }: PillContent) {
-+  if (huiCard) return <span className={css.huiPlain} data-composer-stat={stat}>{icon}{text}</span>
-   return (
-     <span className={css.anchor} data-composer-stat={stat}>
-       {/* No dialog carries a static reading, so a tap also pins the full text. */}
-@@ -198,12 +203,20 @@ function PlainPill({ stat, icon, label, text }: PillContent) {
-  * state; useStatDialog closes it on Escape or an outside pointerdown or click,
-  * so at most one dialog is open across the dock.
-  */
--function DialogPill({ stat, icon, label, text, title, titleValue, children }: PillContent & {
-+function DialogPill({ stat, icon, label, text, title, titleValue, children, huiCard }: PillContent & {
-   title: string
-   titleValue?: string
-   children: ReactNode
- }) {
-   const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
-+  if (huiCard) {
-+    return (
-+      <section className={css.huiSection} data-composer-stat={stat}>
-+        <div className={css.huiTitle}><span>{title}</span><span>{titleValue}</span></div>
-+        {children}
-+      </section>
-+    )
-+  }
-   return (
-     <span ref={rootRef} style={{ anchorName }} className={css.anchor} data-composer-stat={stat}>
-       {/* The open dialog already shows every figure; a tooltip would cover it. */}
-@@ -248,15 +261,15 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
++/**
++ * dsh-hookah-ui (spec 0035 row 7): one entry as a section of the session card. A missing title continues the section
++ * above, as the cache hit does in Compact mode.
++ */
++function CardSection({ stat, title, total, exact, rows }: {
++  readonly stat: StatId
++  readonly title?: string
++  readonly total?: string
++  readonly exact?: string
++  /** Name, value and, where the value is shortened, the exact one; a null row is left out. */
++  readonly rows: readonly (readonly [name: string, value: string, exact?: string] | null)[]
++}): ReactNode {
++  return (
++    <section className={css.huiSection} data-composer-stat={stat} data-hui-more={title === undefined || undefined}>
++      {title !== undefined && <div className={css.huiTitle}><span>{title}</span><span title={exact}>{total}</span></div>}
++      <dl>
++        {rows.filter(row => row !== null).map(([name, value, full]) => (
++          <Fragment key={name}><dt>{name}</dt><dd title={full}>{value}</dd></Fragment>
++        ))}
++      </dl>
++    </section>
++  )
++}
++
+ /**
   * Turn and step counts with whole-session speed, opening the time and speed
   * dialog; Compact keeps only the speed reading.
   */
@@ -1278,16 +1245,22 @@ index 857651e..a6f0189 100644
    const stats = useSessionStats(useChat, useProjection)
    const speed = stats.decodeMs > 0 ? decodeSpeed(stats, t) : null
    const icon = <IconGaugeOutlineRegular />
--  if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
-+  if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} huiCard={huiCard} {...reading(speed, null)} />
++  if (huiCard) {
++    return stats.steps === 0 ? null : <CardSection stat="activity" title={t('hui.session')}
++      total={t('stats.counts', { turns: stats.turns, steps: stats.steps })}
++      rows={[
++        speed === null ? null : [t('hui.speed'), speed],
++        ...mode === 'compact' ? [] : [
++          stats.ttftSteps > 0 ? [t('hui.first'), formatDuration(stats.ttftMs / stats.ttftSteps, t)] as const : null,
++          stats.llmMs > 0 ? [t('hui.model'), formatDuration(stats.llmMs, t)] as const : null,
++          stats.toolMs > 0 ? [t('hui.tools'), formatDuration(stats.toolMs, t)] as const : null,
++        ],
++      ]} />
++  }
+   if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
    if (stats.steps === 0) return null
    const counts = t('stats.counts', { turns: stats.turns, steps: stats.steps })
--  const content: PillContent = { stat: 'activity', icon, ...reading(counts, speed) }
-+  const content: PillContent = { stat: 'activity', icon, huiCard, ...reading(counts, speed) }
-   // A window without one timed figure has no dialog rows to show, so the pill
-   // stays a plain reading instead of a button opening an empty dialog.
-   if (stats.llmMs <= 0 && stats.toolMs <= 0 && stats.ttftSteps <= 0 && speed === null) return <PlainPill {...content} />
-@@ -294,7 +307,7 @@ export const ActivityPill = memo(function ActivityPill({ useChat, useProjection,
+@@ -294,7 +332,7 @@ export const ActivityPill = memo(function ActivityPill({ useChat, useProjection,
  })
  
  /** Whole-log token total and cache hit; Compact keeps only the cache hit. */
@@ -1296,23 +1269,27 @@ index 857651e..a6f0189 100644
    const mode = usePerformanceUsage(value => value)
    const usage = useProjection('tokenUsage')
    // Gated on actual token activity: a session whose steps all settled without
-@@ -304,7 +317,7 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+@@ -303,6 +341,20 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+   const cacheHit = cacheHitPercent(usage)
    const cacheHitText = cacheHit !== null ? t('stats.cacheHit', { percent: cacheHit }) : null
    const icon = <IconDatabaseOutlineRegular />
++  if (huiCard) {
++    const hit = cacheHit === null ? null : [t('message.turnUsage.cacheHit'), `${cacheHit}%`] as const
++    if (mode === 'compact') return hit === null ? null : <CardSection stat="usage" rows={[hit]} />
++    const row = (name: string, value: number) => [name, formatTokens(value, t), exactCount(value, t)] as const
++    const all = billedInputTokens(usage) + usage.outputTokens
++    return <CardSection stat="usage" title={t('hui.tokens')} total={formatTokens(all, t)} exact={exactCount(all, t)}
++      rows={[
++        hit,
++        row(t('message.turnUsage.input'), usage.uncachedInputTokens),
++        row(t('message.turnUsage.cacheRead'), usage.cacheReadTokens),
++        usage.cacheWriteTokens === 0 ? null : row(t('message.turnUsage.cacheWrite'), usage.cacheWriteTokens),
++        row(t('message.turnUsage.output'), usage.outputTokens),
++      ]} />
++  }
    if (mode === 'compact') {
--    return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
-+    return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} huiCard={huiCard} {...reading(cacheHitText, null)} />
+     return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
    }
-   // Same aggregate as the Turn pill's totalTokens: every prompt-side billing bucket plus output.
-   const total = billedInputTokens(usage) + usage.outputTokens
-@@ -313,6 +326,7 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
-     <DialogPill
-       stat="usage"
-       icon={icon}
-+      huiCard={huiCard}
-       {...reading(totalText, cacheHitText)}
-       title={t('stats.dialog.usageTitle')}
-       titleValue={exactCount(total, t)}
 diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
 index 54d84df..935fc0c 100644
 --- a/src/client/chat/TurnTailNodeView.tsx
@@ -2570,10 +2547,24 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..9008896 100644
+index 4a67799..74a2fbf 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
-@@ -100,6 +100,15 @@ export const zh = {
+@@ -90,6 +90,13 @@ export const zh = {
+   'stats.dialog.toolTime': '工具调用用时',
+   'stats.dialog.ttft': '首 token 平均（TTFT）',
+   'stats.dialog.speed': '输出速度（TPS）',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': '本会话',
++  'hui.speed': '速度',
++  'hui.first': '首 token 用时',
++  'hui.model': '模型用时',
++  'hui.tools': '工具用时',
++  'hui.tokens': 'Token',
+   'chat.loadingHistory': '载入历史…',
+   'chat.loadError': '历史加载失败：{message}（{code}）',
+   'chat.loadOlder': '加载更早',
+@@ -100,6 +107,15 @@ export const zh = {
    'chat.toBottom': '回到底部',
    'chat.deepDiving': '深度求索中',
    'chat.deepDivingFor': '深度求索中，用时 {duration} ···',
@@ -2589,7 +2580,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': '轮次导航',
    'chat.turnNavigation.jump': '跳转到第 {turn} 轮',
    'chat.turnNavigation.jumpLoad': '加载并跳转到第 {turn} 轮',
-@@ -215,6 +224,12 @@ export const zh = {
+@@ -215,6 +231,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -2602,7 +2593,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -329,6 +344,15 @@ export const en = {
+@@ -319,6 +341,13 @@ export const en = {
+   'stats.dialog.toolTime': 'Tool time',
+   'stats.dialog.ttft': 'Avg time to first token (TTFT)',
+   'stats.dialog.speed': 'Tokens per second (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'This session',
++  'hui.speed': 'Speed',
++  'hui.first': 'First token after',
++  'hui.model': 'Model time',
++  'hui.tools': 'Tool time',
++  'hui.tokens': 'Tokens',
+   'chat.loadingHistory': 'Loading history…',
+   'chat.loadError': 'Failed to load history: {message} ({code})',
+   'chat.loadOlder': 'Load earlier',
+@@ -329,6 +358,15 @@ export const en = {
    'chat.toBottom': 'Back to bottom',
    'chat.deepDiving': 'Deep diving',
    'chat.deepDivingFor': 'Deep diving for {duration} ···',
@@ -2618,7 +2623,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Turn navigation',
    'chat.turnNavigation.jump': 'Jump to turn {turn}',
    'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
-@@ -376,8 +400,9 @@ export const en = {
+@@ -376,8 +414,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -2630,7 +2635,7 @@ index 4a67799..9008896 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -444,6 +469,12 @@ export const en = {
+@@ -444,6 +483,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -2643,7 +2648,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -555,6 +586,15 @@ export const ja = {
+@@ -545,6 +590,13 @@ export const ja = {
+   'stats.dialog.toolTime': 'ツール時間',
+   'stats.dialog.ttft': '平均初回トークン時間（TTFT）',
+   'stats.dialog.speed': '毎秒トークン数（TPS）',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'このセッション',
++  'hui.speed': '速度',
++  'hui.first': '最初のトークンまで',
++  'hui.model': 'モデル時間',
++  'hui.tools': 'ツール時間',
++  'hui.tokens': 'トークン',
+   'chat.loadingHistory': '履歴を読み込み中…',
+   'chat.loadError': '履歴の読み込みに失敗しました: {message}（{code}）',
+   'chat.loadOlder': '以前を読み込む',
+@@ -555,6 +607,15 @@ export const ja = {
    'chat.toBottom': '最下部へ戻る',
    'chat.deepDiving': '深掘り中',
    'chat.deepDivingFor': '{duration} の間深く分析中 ···',
@@ -2659,7 +2678,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'ターン移動',
    'chat.turnNavigation.jump': 'ターン {turn} へ移動',
    'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
-@@ -670,6 +710,12 @@ export const ja = {
+@@ -670,6 +731,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -2672,7 +2691,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -781,6 +827,15 @@ export const es = {
+@@ -771,6 +838,13 @@ export const es = {
+   'stats.dialog.toolTime': 'tiempo de herramienta',
+   'stats.dialog.ttft': 'Tiempo promedio hasta el primer token (TTFT)',
+   'stats.dialog.speed': 'Fichas por segundo (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'Esta sesión',
++  'hui.speed': 'Velocidad',
++  'hui.first': 'Primer token tras',
++  'hui.model': 'Tiempo del modelo',
++  'hui.tools': 'Tiempo de herramientas',
++  'hui.tokens': 'Tokens',
+   'chat.loadingHistory': 'Cargando historial…',
+   'chat.loadError': 'No se pudo cargar el historial: {message} ({code})',
+   'chat.loadOlder': 'Cargar antes',
+@@ -781,6 +855,15 @@ export const es = {
    'chat.toBottom': 'Volver al fondo',
    'chat.deepDiving': 'Razonamiento profundo',
    'chat.deepDivingFor': 'Razonando a fondo durante {duration} ···',
@@ -2688,7 +2721,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Navegación por turnos',
    'chat.turnNavigation.jump': 'Ir al turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
-@@ -896,6 +951,12 @@ export const es = {
+@@ -896,6 +979,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -2701,7 +2734,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1007,6 +1068,15 @@ export const fr = {
+@@ -997,6 +1086,13 @@ export const fr = {
+   'stats.dialog.toolTime': "Temps d'outil",
+   'stats.dialog.ttft': "Temps moyen jusqu'au premier jeton (TTFT)",
+   'stats.dialog.speed': 'Jetons par seconde (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'Cette session',
++  'hui.speed': 'Vitesse',
++  'hui.first': 'Premier jeton après',
++  'hui.model': 'Temps du modèle',
++  'hui.tools': 'Temps des outils',
++  'hui.tokens': 'Jetons',
+   'chat.loadingHistory': "Chargement de l'historique…",
+   'chat.loadError': "Échec du chargement de l'historique : {message} ({code})",
+   'chat.loadOlder': 'Charger plus tôt',
+@@ -1007,6 +1103,15 @@ export const fr = {
    'chat.toBottom': 'Retour en bas',
    'chat.deepDiving': 'Réflexion approfondie',
    'chat.deepDivingFor': 'Réflexion approfondie depuis {duration} ···',
@@ -2717,7 +2764,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Navigation entre les tours',
    'chat.turnNavigation.jump': 'Aller au tour {turn}',
    'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
-@@ -1122,6 +1192,12 @@ export const fr = {
+@@ -1122,6 +1227,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -2730,7 +2777,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1233,6 +1309,15 @@ export const de = {
+@@ -1223,6 +1334,13 @@ export const de = {
+   'stats.dialog.toolTime': 'Werkzeugzeit',
+   'stats.dialog.ttft': 'Durchschnittliche Zeit bis zum ersten Token (TTFT)',
+   'stats.dialog.speed': 'Token pro Sekunde (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'Diese Sitzung',
++  'hui.speed': 'Tempo',
++  'hui.first': 'Erstes Token nach',
++  'hui.model': 'Modellzeit',
++  'hui.tools': 'Werkzeugzeit',
++  'hui.tokens': 'Token',
+   'chat.loadingHistory': 'Verlauf wird geladen…',
+   'chat.loadError': 'Fehler beim Laden des Verlaufs: {message} ({code})',
+   'chat.loadOlder': 'Früher laden',
+@@ -1233,6 +1351,15 @@ export const de = {
    'chat.toBottom': 'Zurück nach unten',
    'chat.deepDiving': 'Gründliches Nachdenken',
    'chat.deepDivingFor': 'Gründliches Nachdenken seit {duration} ···',
@@ -2746,7 +2807,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Rundennavigation',
    'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
    'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
-@@ -1348,6 +1433,12 @@ export const de = {
+@@ -1348,6 +1475,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -2759,7 +2820,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1459,6 +1550,15 @@ export const ru = {
+@@ -1449,6 +1582,13 @@ export const ru = {
+   'stats.dialog.toolTime': 'Время работы инструмента',
+   'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
+   'stats.dialog.speed': 'Токенов в секунду (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'Эта сессия',
++  'hui.speed': 'Скорость',
++  'hui.first': 'Первый токен через',
++  'hui.model': 'Время модели',
++  'hui.tools': 'Время инструментов',
++  'hui.tokens': 'Токены',
+   'chat.loadingHistory': 'Загрузка истории…',
+   'chat.loadError': 'Не удалось загрузить историю: {message} ({code})',
+   'chat.loadOlder': 'Загрузить раньше',
+@@ -1459,6 +1599,15 @@ export const ru = {
    'chat.toBottom': 'Вернуться к низу',
    'chat.deepDiving': 'Глубокое размышление',
    'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
@@ -2775,7 +2850,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Навигация по ходам',
    'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
    'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
-@@ -1574,6 +1674,12 @@ export const ru = {
+@@ -1574,6 +1723,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -2788,7 +2863,21 @@ index 4a67799..9008896 100644
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1685,6 +1791,15 @@ export const pt = {
+@@ -1675,6 +1830,13 @@ export const pt = {
+   'stats.dialog.toolTime': 'Tempo da ferramenta',
+   'stats.dialog.ttft': 'Tempo médio para o primeiro token (TTFT)',
+   'stats.dialog.speed': 'Tokens por segundo (TPS)',
++  // dsh-hookah-ui (spec 0035 row 7)
++  'hui.session': 'Esta sessão',
++  'hui.speed': 'Velocidade',
++  'hui.first': 'Primeiro token após',
++  'hui.model': 'Tempo do modelo',
++  'hui.tools': 'Tempo das ferramentas',
++  'hui.tokens': 'Tokens',
+   'chat.loadingHistory': 'Carregando histórico…',
+   'chat.loadError': 'Falha ao carregar o histórico: {message} ({code})',
+   'chat.loadOlder': 'Carregar mais cedo',
+@@ -1685,6 +1847,15 @@ export const pt = {
    'chat.toBottom': 'De volta ao fundo',
    'chat.deepDiving': 'Raciocínio profundo',
    'chat.deepDivingFor': 'Raciocínio profundo há {duration} ···',
@@ -2804,7 +2893,7 @@ index 4a67799..9008896 100644
    'chat.turnNavigation.label': 'Navegação entre turnos',
    'chat.turnNavigation.jump': 'Ir para o turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
-@@ -1800,6 +1915,12 @@ export const pt = {
+@@ -1800,6 +1971,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',

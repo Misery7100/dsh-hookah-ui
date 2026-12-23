@@ -1,0 +1,99 @@
+# telltale: the graded decision rows of spec 0035. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 35
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    At rest the row under the docked input field holds the folder, the model and the context bar (owner 2026-12-23: 1A). The access choice stands in it only while it is something else than workspace write, in --hui-amber for full access; plan mode only while it is on. The start screen's row keeps the access choice.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row of the session card: the plugin's name at the left, without an icon, what it draws, its icon included, at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-23T05:35:58Z"
+    field: text
+    was: |-
+      Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row of the session card: the plugin's name at the left, what it draws at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
+    why: "A plugin's icon cannot be taken out of what it draws."
+    from: p2#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A plugin's row is named by the label it registers, or else by its package: without scope, 'dsh-', 'client-', 'ui-' and a closing '-chip' or '-plugin', words apart, first letter large ('dsh-artifact-studio' is 'Artifact studio').
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-23T05:35:58Z"
+    field: text
+    was: |-
+      A plugin's row is named by the label it registers, or else by its package: without scope, 'dsh-' and a closing '-chip' or '-plugin', words apart, first letter large ('dsh-artifact-studio' is 'Artifact studio').
+    why: Review.
+    from: p2#9
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The card's rows are 30px high and light up under the pointer; a press anywhere on one presses the control in it. The access row is the first and always there; its menu and dsh's confirmation open over the card, and Escape closes the menu before the card.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The card is 320px wide. Its context part lists messages, tool definitions, system prompt and free space, each with its tokens and its share of the context window to one decimal; the title turns amber from 60% and red from 85%, as the bar does (owner 2026-12-23: 2A). dsh estimates the three parts, so they are scaled to the tokens the provider reported and all four add up to the window.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Under the parts stands 'Summarizes older messages' and the button 'Compact now', which runs dsh's /compact for the session and closes the card; the outcome shows in the conversation, as for a typed /compact. It is off while the agent works. The limit at which dsh compacts by itself is not shown: it stays on the host.
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-23T05:35:58Z"
+    field: text
+    was: |-
+      Under the parts stands 'Older messages become a summary' and the button 'Compact now', which runs dsh's /compact for the session and closes the card; the outcome shows in the conversation, as for a typed /compact. It is off while the agent works and absent where the page may not write to the session. The limit at which dsh compacts by itself is not shown: it stays on the host.
+    why: Shorter words, one line.
+    from: p2#4
+- id: 7
+  grade: ASSUMED
+  text: |-
+    In the card dsh's counters are rows in both modes of its setting 'Performance and usage'. Detailed: 'This session' (turns and steps; speed, first token after, model time, tool time) and 'Tokens' (total; cache hit, uncached input, cached input, cache write, output), counts in short form with the exact one as tooltip. Compact: 'This session' with speed and cache hit. No icons, no pills.
+  paths:
+  - patches/dsh-client-ui-chat.patch
+- id: 8
+  grade: ASSUMED
+  text: |-
+    every access level but 'workspace-write' shows in the row, auto review and custom included
+  from: p2#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    the session card is at z-index 990, under dsh's dialogs (1000) and menus (1100)
+  from: p2#5
+- id: 10
+  grade: ASSUMED
+  text: |-
+    'Compact now' is absent where the page may not run commands (dsh's access 'commands/execute') and in a subagent's conversation; when dsh does not take the command, a toast says why in the conversation that asked
+  from: p2#6
+- id: 11
+  grade: ASSUMED
+  text: |-
+    a press on a row's name or empty space presses its first button, link or checkbox, unless that control, or a menu of dsh's, was open: then the press only closes it; presses on what the plugin drew beside its control do nothing more
+  from: p2#7
+- id: 12
+  grade: ASSUMED
+  text: |-
+    a share above nothing but under 0.1 shows as '<0.1%', and with more tokens in use than the window holds the free space is 0
+  from: p2#8
+- id: 13
+  grade: ASSUMED
+  text: |-
+    in a window up to 780px high the session card is at most the window less 120px and scrolls; above that nothing clips it, so a plugin's own popover may leave it; it closes when another session opens. Replaces the 720px of spec 0028 row 2
+  from: p2#10
