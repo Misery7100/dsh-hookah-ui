@@ -1,0 +1,186 @@
+# telltale: the graded decision rows of spec 0029. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 29
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Three ranges of width. From 768px up nothing changes. 480 to 767px is a small window: the desktop's layout and sizes (title bar, one-line input field with its row, menus, session card, buttons on hover), without the sidebar's column. Under 480px is a phone. Amends spec 0001 row 36 and every earlier row that names 768px as the start of the plugin's layout (among them 0001 rows 25, 28, 39-41, 44 and 64, 0002 row 10, 0003 row 9, 0005 row 9, 0012 row 1, 0019 row 3, 0020 row 1, 0025 row 4): read 480px there, except for the settings window (0026 row 1). A copy renders dsh's stock markup under 480px only until this spec's phone phases replace it. (Owner 2026-12-23: 6A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-22T23:40:59Z"
+    field: text
+    was: |-
+      Three ranges of width. From 768px up nothing changes. 480 to 767px is a small window: the desktop's layout and sizes (title bar, one-line input field with its row, menus, session card, buttons on hover), without the sidebar's column. Under 480px is a phone. Amends spec 0001 row 36: a copy renders dsh's stock markup under 480px only until this spec's phone phases replace it. (Owner 2026-12-23: 6A)
+    why: "Review of P2: earlier rows still named 768px."
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Small window: the sidebar is dsh's drawer over the chat, as wide as the owner made the sidebar (280px by default, at most the window less 48px), with the desktop's rows and top row; a click beside it or the choice of a session closes it. The session panel floats over the chat, as it does from 768px. (Owner 2026-12-23: 6A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-22T23:40:59Z"
+    field: text
+    was: |-
+      Small window: the sidebar is dsh's drawer over the chat, 280px wide, with the desktop's rows and top row; a click beside it or the choice of a session closes it. The session panel floats over the chat, as it does from 768px. (Owner 2026-12-23: 6A)
+    why: "dsh sizes the drawer from the saved sidebar width; 280px is its default."
+    from: p2#5
+- id: 3
+  grade: ASSUMED
+  text: |-
+    On a touch screen of 480px and wider without hover, the buttons under messages follow row 7, and controls in the title bar and the row under the field are at least 40px high.
+  paths:
+  - "src/client/**"
+  - "patches/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Phone title bar: one row of 48px with the sidebar button, the session's title with a chevron in the middle, and the session panel button. A tap on the title opens a sheet with the views, the files and terminal pane, and the session's actions. The start screen has no title, so its files and terminal button stays at the right. (Owner 2026-12-23: 1A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:01:09Z"
+    field: text
+    was: |-
+      Phone title bar: one row of 48px with the sidebar button, the session's title with a chevron in the middle, and the session panel button. A tap on the title opens a sheet with the views, the files and terminal pane, and the session's actions. (Owner 2026-12-23: 1A)
+    why: |-
+      The canvas left the button out; without it the pane cannot be opened before the first message.
+    from: p3#3
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Phone input field: at rest one line of 48px with attach and send, 16px text, 22px corners, nothing under it; its placeholder is the first clause of dsh's. While the field or one of the row's controls has the focus, or a menu is open, a 36px row stands under it, above the keyboard, with the permission as an icon, the model's whole name and the context bar; the focus dsh gives the card after a send does not count, and a field blocked until a model is chosen keeps the row. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:01:09Z"
+    field: text
+    was: |-
+      Phone input field: at rest one line of 48px with attach and send, 16px text, 22px corners, nothing under it. While the field has the focus a 36px row with permission, model and context bar stands under it, above the keyboard; it leaves with the focus unless a menu it opened is open. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
+    why: "The names do not fit together in 366px; see also p3#7."
+    from: p3#5
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Phone menus, the session card and the session panel are sheets from the bottom: full width, 20px top corners, a 36 x 4px grip, menu fill, the page dimmed behind, menu rows of at least 48px and panel rows of at least 44px, at most 75% of the height with scrolling inside, standing on the on-screen keyboard; a tap beside the sheet closes it, and a menu over the panel or the card closes alone. The panel is rendered at the end of the page, so its sheet covers the title bar and the input field. The model sheet shows the efforts as a segmented control without a second menu. What the input field suggests stays above the field. (Owner 2026-12-23: 3A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:22:48Z"
+    field: text
+    was: |-
+      Phone menus, the session card and the session panel are sheets from the bottom: full width, 20px top corners, a 36 x 4px grip, menu fill, the page dimmed behind, rows of at least 48px, at most 75% of the height with scrolling inside; a tap beside the sheet closes it. The model sheet shows the efforts as a segmented control without a second menu. (Owner 2026-12-23: 3A)
+    why: "The panel lived under the input field; the rest as built and reviewed."
+    from: p4#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Without hover the row of buttons under a message is hidden and keeps its height; a tap on the message shows it and the next tap, or a tap on another message, hides it. Nothing moves. A tap that selects text, follows a link or presses a control does not count. A keyboard or a screen reader still reaches the buttons. (Owner 2026-12-23: 4A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:01:09Z"
+    field: text
+    was: |-
+      Without hover the row of buttons under a message is hidden; a tap on the message shows it and the next tap, or a tap on another message, hides it. A tap that selects text, follows a link or presses a control does not count. (Owner 2026-12-23: 4A)
+    why: |-
+      The transcript's spacing counts the row; hiding its height would move the text on every tap.
+    from: p3#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Phone session list: a drawer of 324px (at most the width less 48px) with a 1px edge and the desktop's two-line rows at touch size (title 15px, state 13px, request icon, dot), nav rows of 44px and the account at the foot; search, view options and new workspace stay in the Sessions header, always visible. (Owner 2026-12-23: 5A)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:42:54Z"
+    field: text
+    was: |-
+      Phone session list: a drawer of 324px (at most the width less 48px) with the desktop's two-line rows at touch size (title 15px, state 13px, request icon, dot), search in its top row, nav rows of 44px and the account at the foot. (Owner 2026-12-23: 5A)
+    why: |-
+      dsh opens the search field in the Sessions header, where its button stands.
+    from: p5#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Other phone screens. A question replaces the input field: the wide card's parts at a finger's size, with letters, the pager with its arrows above the question, a close button in the corner (also on touch screens from 480px, which have no Esc), answers of at least 48px in outlined boxes, Skip at the left and Next or Submit at the right; a tap on a single choice answers it. A plan review stands there too, with 48px answers. Open work details show the kind above the description, with a line between steps. The start screen has the headline in the middle and the field at the bottom. Settings are full screen with the sections as a row that scrolls sideways. (Canvas, other screens)
+  paths:
+  - "src/client/**"
+  - "patches/**"
+  history:
+  - at: "2026-12-23T00:42:54Z"
+    field: text
+    was: |-
+      Other phone screens as drawn: a question replaces the input field with answers of at least 48px; open work details show the kind above the description; settings are full screen with the sections as a row that scrolls sideways and the desktop's rows at 60px. (Canvas, other screens)
+    why: The canvas had no way back to the first question.
+    from: p5#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    from 480 to 767px the transcript is min(600px, column width - 72px), so the input card keeps 20px to the window's edges; a dragged width does not apply there
+  from: p2#2
+- id: 11
+  grade: ASSUMED
+  text: |-
+    from 480 to 767px the start screen's permission chip shows only its icon, and the model chip becomes an icon when the row is at most 500px wide
+  from: p2#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    from 480 to 767px settings fill the window without rounded corners: a 44px title row with the configuration file button and close, the pages in a row that scrolls sideways (32px buttons, icons kept) over a hairline, then the desktop's rows with 20px at the sides
+  from: p2#4
+- id: 13
+  grade: ASSUMED
+  text: |-
+    from 480 to 767px dsh's narrow form stays for the session panel button (icon and count), settings rows with a text field (label above it) and the files and terminal pane (the whole window)
+  from: p2#6
+- id: 14
+  grade: ASSUMED
+  text: |-
+    no turn outline under about 748px, where the margin beside the text is less than dsh's 74px
+  from: p2#7
+- id: 15
+  grade: ASSUMED
+  text: |-
+    a phone's title menu lists, in this order: the title with the session's mode; for a subagent's session its parents, each a way back; the views, the open one with a check; Files, terminal and tools; then Pin, Rename, Fork, Copy as Markdown, Download log, Feedback, Archive, each only where dsh offers it. Read marks, Copy session ID and Open with... stay out
+  from: p3#2
+- id: 16
+  grade: ASSUMED
+  text: |-
+    a drag of 60px or more down from the top 28px of a phone's sheet closes it; a shorter one lets it back; below the grip a drag scrolls the sheet
+  from: p4#3
+- id: 17
+  grade: ASSUMED
+  text: |-
+    dsh-client-ui-model-selection is the seventh package copy; it changes only a phone's model menu: the models, the efforts as a segmented control and the plugins' options on one page
+  from: p4#4
+- id: 18
+  grade: ASSUMED
+  text: |-
+    a phone's start screen shows dsh's headline in the middle over the pixel hookah, without a second mark, and the field at the bottom
+  from: p5#4
+- id: 19
+  grade: ASSUMED
+  text: |-
+    on a phone a step's description stays grey, 14px, paths and patterns in the 12px code font; settings rows are 60px on General, other pages keep the desktop's rows of at least 52px
+  from: p5#6
+- id: 20
+  grade: ASSUMED
+  text: |-
+    the plugin adds interactive-widget=resizes-content to dsh's viewport tag and takes it away when it is disabled, so Chrome and Firefox on Android shrink the page above the keyboard; iOS ignores it, where only sheets stand on the keyboard
+  from: p5#7
+declined:
+- from: p3#7
+  at: "2026-12-23T00:01:09Z"
+  why: Folded into row 5 with p3#5.

@@ -1,0 +1,78 @@
+// Spec 0029 row 6: on a phone every menu, the session card and the session panel are sheets from the bottom
+// (styles.css). What takes the taps beside one is the sheet's own pseudo-element, so to dsh's listeners such a tap is
+// inside. This hands it on as the press outside that they close on; a drag down from the grip does the same.
+const SHEET = '[data-menu-material], [data-hui-sheet]'
+const GRIP = 28 // px from the sheet's top
+const PULL = 60 // px down that close it
+
+/** The sheet around `target`; what the input field suggests is a menu too, but no sheet. */
+function sheetOf(target) {
+  const sheet = target?.closest?.(SHEET)
+  return sheet && !sheet.closest('[data-composer-overlay]') ? sheet : null
+}
+
+export function watchSheets(doc = document) {
+  const phone = () => matchMedia('(width < 480px)').matches
+  const top = sheet => sheet.getBoundingClientRect().top
+  // A menu opened from the panel or the card closes alone: the press lands on the sheet under it.
+  const close = sheet => {
+    const under = [...doc.querySelectorAll('[data-hui-sheet]')].find(other => other !== sheet) ?? doc.body
+    under.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  }
+  // A mouse in a narrow window. On click, not on press: with the sheet gone first, the click would land under it.
+  const click = event => {
+    const sheet = sheetOf(event.target)
+    if (sheet !== event.target || !phone() || event.clientY >= top(sheet)) return
+    event.stopPropagation()
+    close(sheet)
+  }
+  // Fingers, on their own events: iOS sends no click for a tap on something without a click handler.
+  let touch
+  const back = sheet => { sheet.style.removeProperty('translate') }
+  const start = event => {
+    if (touch) back(touch.sheet)
+    touch = undefined
+    const sheet = event.touches.length === 1 ? sheetOf(event.target) : null
+    if (!sheet || !phone()) return
+    const from = event.touches[0].clientY
+    const down = from - top(sheet)
+    if (down <= GRIP) touch = { sheet, from, by: 0, beside: down < 0 }
+  }
+  const move = event => {
+    if (!touch) return
+    touch.by = event.touches[0].clientY - touch.from
+    if (!touch.beside) touch.sheet.style.setProperty('translate', `0 ${Math.max(0, touch.by)}px`)
+  }
+  const end = event => {
+    if (!touch) return
+    const { sheet, by, beside } = touch
+    touch = undefined
+    if (event.type === 'touchend' && (beside ? Math.abs(by) < 10 : by >= PULL)) {
+      if (event.cancelable) event.preventDefault() // no click after it, on what is under the sheet
+      close(sheet)
+      // It leaves from where the finger left it; one that stays open goes back.
+      setTimeout(back, 400, sheet)
+    } else back(sheet)
+  }
+  // Where the browser can (Chrome and Firefox on Android), the page gives way to the on-screen keyboard, so the row
+  // under the input field and a question's buttons stand above it.
+  const meta = doc.querySelector('meta[name="viewport"]')
+  const content = meta?.getAttribute('content')
+  if (content && !content.includes('interactive-widget')) meta.setAttribute('content', `${content}, interactive-widget=resizes-content`)
+  // Elsewhere (iOS) it lies over the page; a sheet stands on it.
+  const view = globalThis.visualViewport
+  const keyboard = () => {
+    const height = view.scale === 1 ? Math.round(innerHeight - view.height - view.offsetTop) : 0
+    doc.documentElement.style.setProperty('--hui-keyboard', `${Math.max(0, height)}px`)
+  }
+  const on = [['click', click, true], ['touchstart', start, { passive: true }], ['touchmove', move, { passive: true }],
+    ['touchend', end, { passive: false }], ['touchcancel', end, { passive: true }]]
+  for (const args of on) doc.addEventListener(...args)
+  view?.addEventListener('resize', keyboard)
+  return () => {
+    for (const args of on) doc.removeEventListener(...args)
+    view?.removeEventListener('resize', keyboard)
+    if (view) doc.documentElement.style.removeProperty('--hui-keyboard')
+    if (content) meta.setAttribute('content', content)
+  }
+}

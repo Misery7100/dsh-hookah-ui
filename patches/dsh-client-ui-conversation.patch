@@ -1,18 +1,19 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..d73541b 100644
+index fb8b1a5..2b1a877 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
-@@ -6,7 +6,8 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+@@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
  import type { ConversationConfig } from '../types.ts'
  import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
  import { IconPaperclipOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 -import { createSnapshotStore, type BoundActions } from '@deepseek-ai/dsh-client-store'
 +import { createSnapshotStore, type BoundActions, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 +import type { HuiReadingSnapshot } from './skeleton/huiNew.ts'
++import type { ContextMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
  import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
  // Type-only service and declaration merges used by this assembly.
-@@ -82,6 +83,12 @@ const ABSENT_BLOCK = {
+@@ -82,6 +84,12 @@ const ABSENT_BLOCK = {
    getSnapshot: (): ComposerBlock | undefined => undefined,
    subscribe: () => () => {},
  }
@@ -25,7 +26,7 @@ index fb8b1a5..d73541b 100644
  const EMPTY_LEXICON: ReadonlyMap<'/' | '@', readonly string[]> = new Map()
  const ABSENT_LEXICON = {
    getSnapshot: () => EMPTY_LEXICON,
-@@ -163,6 +170,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -163,6 +171,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
@@ -40,7 +41,7 @@ index fb8b1a5..d73541b 100644
    slots.registerFactory({
      name: 'conversation.user.text',
      scope: 'session',
-@@ -179,6 +194,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -179,6 +195,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        },
        createUserTextEvaluator: () => uiConversation.userText.createEvaluator(),
        reportTransformFailure: (error) => { console.error('[ui-conversation] user-text transformation failed:', error) },
@@ -48,7 +49,7 @@ index fb8b1a5..d73541b 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -366,6 +382,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -366,6 +383,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -57,8 +58,23 @@ index fb8b1a5..d73541b 100644
        },
        moveDraft: (nextId) => {
          if (sessionId !== undefined && nextId !== sessionId) {
+@@ -470,6 +489,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+         activateView(sessionId, view)
+         actions.setView(view)
+       },
++      resolveSessionMenus: () => {
++        const menus = ctx.get('contextMenus') as ContextMenus | undefined
++        const displayTitle = sessions.list.getSnapshot().byId[sessionId]?.displayTitle ?? ''
++        return menus === undefined ? [] : [
++          menus.resolve({ kind: 'session', value: { sessionId, displayTitle } }),
++          menus.resolve({ kind: 'sessionHeader', value: { sessionId } }),
++        ]
++      },
+     }),
+   }, ConversationSessionHeader)
+ 
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..0af675d 100644
+index ea9c713..7a33870 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -70,15 +86,16 @@ index ea9c713..0af675d 100644
  import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type {
    MaybeSnapshotSelectorHook, ObservableSnapshot, SnapshotSelectorHook,
-@@ -20,6 +20,7 @@ import type { ComposerBlock } from './composer-blocks.ts'
+@@ -20,6 +20,8 @@ import type { ComposerBlock } from './composer-blocks.ts'
  import type { DraftAttachmentId, InputActions, InputNotice, InputState } from './input.ts'
  import type { ComposerKeyboard, DraftSnapshot, EditSelection } from './draft-editor.ts'
  import type { createConversationStore } from '../stores.ts'
 +import type { HuiReadingSnapshot } from '../skeleton/huiNew.ts'
++import type { MenuResolution } from '@deepseek-ai/dsh-client-ui-context-menu/client'
  import type { BusyEnterBehavior } from './composer-submission.ts'
  import type { ConversationSnapshot } from './snapshot.ts'
  import type { ConversationFocus, ConversationViewRequest, ViewTab } from './views.ts'
-@@ -179,6 +180,8 @@ export interface UserTextInjected {
+@@ -179,6 +181,8 @@ export interface UserTextInjected {
    createUserTextEvaluator: () => UserTextEvaluator
    /** Report a failed rule while the original text remains visible. */
    reportTransformFailure: (error: unknown) => void
@@ -87,7 +104,7 @@ index ea9c713..0af675d 100644
  }
  
  /** JSON-only owner data common to every business text node. */
-@@ -509,7 +512,11 @@ export interface ConversationInjected {
+@@ -509,7 +513,11 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -100,6 +117,15 @@ index ea9c713..0af675d 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
+@@ -578,6 +586,8 @@ export interface ConversationSessionHeaderInjected {
+   open: (sessionId: SessionId) => void
+   /** Select and activate one registered Conversation View. */
+   selectView: (view: string) => void
++  /** dsh-hookah-ui (spec 0029 row 4): the actions dsh's menus hold for this Session; the caller disposes them. */
++  resolveSessionMenus: () => readonly MenuResolution[]
+ }
+ 
+ /** Owner share of the resident composer bar. */
 diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
 index 8db74a3..f8c2ae9 100644
 --- a/src/client/input/editor/DraftEditor.tsx
@@ -147,7 +173,7 @@ index 8db74a3..f8c2ae9 100644
      </div>
    )
 diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
-index 31c4a40..a15c615 100644
+index 31c4a40..af4f40d 100644
 --- a/src/client/input/editor/keymap.ts
 +++ b/src/client/input/editor/keymap.ts
 @@ -27,6 +27,7 @@ import type { ArbitrateKey, ArbitrateOutcome } from '../../contract/draft-editor
@@ -180,7 +206,7 @@ index 31c4a40..a15c615 100644
 +      // dsh-hookah-ui P10: otherwise it starts a new paragraph (one per line), so
 +      // live Markdown can style each line; the projection joins them with \n.
 +      if (event?.shiftKey === true) {
-+        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 768px)').matches) return false
++        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 480px)').matches) return false
 +        event.preventDefault()
 +        // Spec 0012 rows 5 and 15: open a code block, or continue or end a list, before a plain new line.
 +        if ($markdownShiftEnter()) return true
@@ -383,7 +409,7 @@ index 0000000..b441414
 +}
 diff --git a/src/client/input/editor/markdown.ts b/src/client/input/editor/markdown.ts
 new file mode 100644
-index 0000000..a23be77
+index 0000000..ca7ffcd
 --- /dev/null
 +++ b/src/client/input/editor/markdown.ts
 @@ -0,0 +1,552 @@
@@ -414,7 +440,7 @@ index 0000000..a23be77
 +import type { LineLayout, Run } from './markdown-parse.ts'
 +
 +/** Live Markdown runs only on the wide composer (spec 0001 row 36); narrow screens edit as stock. */
-+const WIDE = '(min-width: 768px)'
++const WIDE = '(min-width: 480px)'
 +const wide = (): boolean => matchMedia(WIDE).matches
 +
 +/** A block marker or a fence: no space unless the wide composer leaves the line raw. */
@@ -940,7 +966,7 @@ index 0000000..a23be77
 +  )
 +}
 diff --git a/src/client/input/editor/runtime.ts b/src/client/input/editor/runtime.ts
-index a99edf3..5440718 100644
+index a99edf3..c364ddd 100644
 --- a/src/client/input/editor/runtime.ts
 +++ b/src/client/input/editor/runtime.ts
 @@ -22,6 +22,7 @@ import { ReferenceChipNode, $createReferenceChipNode } from './chip-node.tsx'
@@ -969,7 +995,7 @@ index a99edf3..5440718 100644
 +      // dsh-hookah-ui P10: one paragraph per pasted line, so live Markdown can style each line.
 +      const insert = () => {
 +        // Narrow screens keep dsh's own single insert (row 36).
-+        const [first = '', ...rest] = matchMedia('(min-width: 768px)').matches ? clean.split('\n') : [clean]
++        const [first = '', ...rest] = matchMedia('(min-width: 480px)').matches ? clean.split('\n') : [clean]
 +        $getSelection()?.insertText(first)
 +        for (const line of rest) {
 +          const at = $getSelection()
@@ -993,10 +1019,18 @@ index a99edf3..5440718 100644
    }
  
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..cf68814 100644
+index 7781523..d9ea149 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -400,6 +400,8 @@ export const zh = {
+@@ -81,6 +81,7 @@ export const zh = {
+   'hero.preview': '预览版',
+   'hero.chooseWorkspace': '选择工作区',
+   'header.more': '更多操作',
++  'header.files': '文件、终端和工具',
+   'session.hierarchy': '会话层级',
+   'session.moreViews': '更多会话视图',
+   'todo.title': '任务',
+@@ -400,6 +401,8 @@ export const zh = {
    'web.contentTruncated': '内容已截断',
    'details.running': '运行中…',
    'queue.count': '{n} 条排队消息',
@@ -1005,7 +1039,15 @@ index 7781523..cf68814 100644
    'queue.sending': '发送中…',
    'queue.image': '排队消息图片',
    'queue.file': '排队文件 {name}',
-@@ -515,17 +517,18 @@ export const en = {
+@@ -506,6 +509,7 @@ export const en = {
+   'hero.preview': 'Preview',
+   'hero.chooseWorkspace': 'Choose workspace',
+   'header.more': 'More actions',
++  'header.files': 'Files, terminal and tools',
+   'session.hierarchy': 'Session hierarchy',
+   'session.moreViews': 'More conversation views',
+   'todo.title': 'To-dos',
+@@ -515,17 +519,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1034,7 +1076,7 @@ index 7781523..cf68814 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +582,41 @@ export const en = {
+@@ -579,41 +584,41 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
@@ -1111,7 +1153,7 @@ index 7781523..cf68814 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +706,8 @@ export const en = {
+@@ -703,8 +708,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1122,7 +1164,7 @@ index 7781523..cf68814 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +731,7 @@ export const en = {
+@@ -728,7 +733,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1131,7 +1173,7 @@ index 7781523..cf68814 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -762,17 +765,17 @@ export const en = {
+@@ -762,17 +767,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1159,7 +1201,7 @@ index 7781523..cf68814 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
-@@ -825,6 +828,8 @@ export const en = {
+@@ -825,6 +830,8 @@ export const en = {
    'web.contentTruncated': 'Content truncated',
    'details.running': 'Running…',
    'queue.count': '{n} queued messages',
@@ -1168,7 +1210,15 @@ index 7781523..cf68814 100644
    'queue.sending': 'Sending…',
    'queue.image': 'Queued message image',
    'queue.file': 'Queued file {name}',
-@@ -1249,6 +1254,8 @@ export const ja = {
+@@ -930,6 +937,7 @@ export const ja = {
+   'hero.preview': 'プレビュー',
+   'hero.chooseWorkspace': 'ワークスペースを選択',
+   'header.more': 'その他の操作',
++  'header.files': 'ファイル、ターミナル、ツール',
+   'session.hierarchy': 'セッション階層',
+   'session.moreViews': 'その他の会話ビュー',
+   'todo.title': 'ToDo',
+@@ -1249,6 +1257,8 @@ export const ja = {
    'web.contentTruncated': '内容を切り詰めました',
    'details.running': '実行中…',
    'queue.count': '{n}件のキュー済みメッセージ',
@@ -1177,7 +1227,15 @@ index 7781523..cf68814 100644
    'queue.sending': '送信中…',
    'queue.image': 'キュー済みメッセージの画像',
    'queue.file': 'キュー済みファイル {name}',
-@@ -1666,6 +1673,8 @@ export const es = {
+@@ -1352,6 +1362,7 @@ export const es = {
+   'hero.preview': 'Vista previa',
+   'hero.chooseWorkspace': 'Elige espacio de trabajo',
+   'header.more': 'Más acciones',
++  'header.files': 'Archivos, terminal y herramientas',
+   'session.hierarchy': 'Jerarquía de sesiones',
+   'session.moreViews': 'Más vistas de conversación',
+   'todo.title': 'Tareas pendientes',
+@@ -1666,6 +1677,8 @@ export const es = {
    'web.contentTruncated': 'Contenido truncado',
    'details.running': 'Corriendo…',
    'queue.count': 'Mensajes en cola {n}',
@@ -1186,7 +1244,15 @@ index 7781523..cf68814 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagen de mensaje en cola',
    'queue.file': 'Archivo en cola {name}',
-@@ -2090,6 +2099,8 @@ export const fr = {
+@@ -1776,6 +1789,7 @@ export const fr = {
+   'hero.preview': 'Aperçu',
+   'hero.chooseWorkspace': 'Choisir un espace de travail',
+   'header.more': 'Autres actions',
++  'header.files': 'Fichiers, terminal et outils',
+   'session.hierarchy': 'Hiérarchie des sessions',
+   'session.moreViews': 'Plus de vues de conversations',
+   'todo.title': 'À faire',
+@@ -2090,6 +2104,8 @@ export const fr = {
    'web.contentTruncated': 'Contenu tronqué',
    'details.running': 'Courir…',
    'queue.count': "Messages en file d'attente {n}",
@@ -1195,7 +1261,15 @@ index 7781523..cf68814 100644
    'queue.sending': 'Envoi…',
    'queue.image': "Image du message en file d'attente",
    'queue.file': "Fichier en file d'attente {name}",
-@@ -2514,6 +2525,8 @@ export const de = {
+@@ -2200,6 +2216,7 @@ export const de = {
+   'hero.preview': 'Vorschau',
+   'hero.chooseWorkspace': 'Wählen Sie einen Arbeitsbereich',
+   'header.more': 'Weitere Aktionen',
++  'header.files': 'Dateien, Terminal und Werkzeuge',
+   'session.hierarchy': 'Sitzungshierarchie',
+   'session.moreViews': 'Weitere Konversationsansichten',
+   'todo.title': 'Aufgaben',
+@@ -2514,6 +2531,8 @@ export const de = {
    'web.contentTruncated': 'Inhalt abgeschnitten',
    'details.running': 'Laufen…',
    'queue.count': '{n} Nachrichten in der Warteschlange',
@@ -1204,7 +1278,15 @@ index 7781523..cf68814 100644
    'queue.sending': 'Senden…',
    'queue.image': 'Nachrichtenbild in der Warteschlange',
    'queue.file': 'Datei in der Warteschlange {name}',
-@@ -2938,6 +2951,8 @@ export const ru = {
+@@ -2624,6 +2643,7 @@ export const ru = {
+   'hero.preview': 'Предварительный просмотр',
+   'hero.chooseWorkspace': 'Выберите рабочее пространство',
+   'header.more': 'Другие действия',
++  'header.files': 'Файлы, терминал и инструменты',
+   'session.hierarchy': 'Иерархия сеансов',
+   'session.moreViews': 'Больше просмотров беседы',
+   'todo.title': 'Дела',
+@@ -2938,6 +2958,8 @@ export const ru = {
    'web.contentTruncated': 'Содержание усечено',
    'details.running': 'Бег…',
    'queue.count': 'Сообщения в очереди {n}',
@@ -1213,7 +1295,15 @@ index 7781523..cf68814 100644
    'queue.sending': 'Отправка…',
    'queue.image': 'Изображение сообщения в очереди',
    'queue.file': 'Файл в очереди {name}',
-@@ -3362,6 +3377,8 @@ export const pt = {
+@@ -3048,6 +3070,7 @@ export const pt = {
+   'hero.preview': 'Visualização',
+   'hero.chooseWorkspace': 'Escolha o espaço de trabalho',
+   'header.more': 'Mais ações',
++  'header.files': 'Arquivos, terminal e ferramentas',
+   'session.hierarchy': 'Hierarquia de sessão',
+   'session.moreViews': 'Mais visualizações de conversas',
+   'todo.title': 'Tarefas',
+@@ -3362,6 +3385,8 @@ export const pt = {
    'web.contentTruncated': 'Conteúdo truncado',
    'details.running': 'Correndo…',
    'queue.count': '{n} mensagens na fila',
@@ -1223,7 +1313,7 @@ index 7781523..cf68814 100644
    'queue.image': 'Imagem de mensagem na fila',
    'queue.file': 'Arquivo na fila {name}',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..9095c58 100644
+index 1783694..333a486 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -58,33 +58,6 @@
@@ -1446,29 +1536,27 @@ index 1783694..9095c58 100644
  }
  
  .actions {
-@@ -246,3 +317,23 @@
+@@ -246,3 +317,21 @@
    cursor: default;
    opacity: 0.45;
  }
 +
-+/* dsh-hookah-ui (spec 0001 P4): on wide screens the queue is its own hairline
++/* dsh-hookah-ui (spec 0001 P4): the queue is its own hairline
 +   card with a 12px radius above the composer instead of a tab joined to it. */
-+@media (min-width: 768px) {
-+  .panel {
-+    margin-bottom: 8px;
-+    /* A row's hover fill reaches the card's edge. */
-+    padding: 0;
-+    border-radius: 12px;
-+  }
++.panel {
++  margin-bottom: 8px;
++  /* A row's hover fill reaches the card's edge. */
++  padding: 0;
++  border-radius: 12px;
++}
 +
-+  .panel::before {
-+    background: var(--dsw-alias-bg-base);
-+    backdrop-filter: none;
-+  }
++.panel::before {
++  background: var(--dsw-alias-bg-base);
++  backdrop-filter: none;
++}
 +
-+  .panel::after {
-+    border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
-+  }
++.panel::after {
++  border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
 diff --git a/src/client/queue/QueueDock.tsx b/src/client/queue/QueueDock.tsx
 index 6b65b25..1477f22 100644
@@ -1729,7 +1817,7 @@ index 37a761a..5faf27d 100644
      ? String(Math.round(candidate))
      : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..22debf3 100644
+index 9ba7c15..1c1fb72 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,10 +1,21 @@
@@ -1746,7 +1834,7 @@ index 9ba7c15..22debf3 100644
 +import { huiFirstUnreadTurn, huiNewItem, type HuiReadingSnapshot } from './huiNew.ts'
 +
 +// dsh-hookah-ui (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
-+const WIDE = '(min-width: 768px)'
++const WIDE = '(min-width: 480px)'
 +const subscribeWide = (change: () => void): (() => void) => {
 +  const query = matchMedia(WIDE)
 +  query.addEventListener('change', change)
@@ -1971,113 +2059,126 @@ index 9ba7c15..22debf3 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..10aad9b 100644
+index 59b93ac..6b667a4 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,112 @@
+@@ -284,6 +284,125 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
-+/* dsh-hookah-ui (spec 0001 P3 canvas): on wide screens the header is one
++/* dsh-hookah-ui (spec 0001 P3 canvas): the header is one
 +   44 px row (spec 0024 row 3): title, More actions and mode on the left, the views as a
 +   segmented control on the right, then the utilities and the corner. The
 +   --hui-* fallbacks apply when only the plugin's own row is switched off. */
-+@media (min-width: 768px) {
-+  .header:not(.headerBlank) {
-+    align-items: center;
-+    min-height: 44px;
-+    padding: 0 12px;
-+    /* P8: a hairline under the header. */
-+    border-bottom: 0.5px solid var(--hui-line-bar, var(--dsw-alias-border-l2));
-+  }
++.header:not(.headerBlank) {
++  align-items: center;
++  min-height: 44px;
++  padding: 0 12px;
++  /* P8: a hairline under the header. */
++  border-bottom: 0.5px solid var(--hui-line-bar, var(--dsw-alias-border-l2));
++}
 +
-+  /* Spec 0002 row 10: the view dropdown, a quiet 28px button. */
-+  .viewsDropdown {
-+    height: 28px;
-+    gap: 6px;
-+    padding: 0 8px 0 10px;
-+    border-radius: 8px;
-+    color: var(--dsw-alias-label-primary);
-+    font-size: 13px;
-+    line-height: 18px;
-+  }
++/* Spec 0002 row 10: the view dropdown, a quiet 28px button. */
++.viewsDropdown {
++  height: 28px;
++  gap: 6px;
++  padding: 0 8px 0 10px;
++  border-radius: 8px;
++  color: var(--dsw-alias-label-primary);
++  font-size: 13px;
++  line-height: 18px;
++}
 +
-+  .viewsDropdown > svg {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.viewsDropdown > svg {
++  color: var(--dsw-alias-label-secondary);
++}
 +
-+  .viewsDropdown[aria-expanded='true'] {
-+    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
-+  }
++.viewsDropdown[aria-expanded='true'] {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
 +
-+  /* Spec 0002 row 8: dsh pulls the corner 16 px into the end padding. */
-+  .header:not(.headerBlank) .headerCorner {
-+    margin-right: 0;
-+  }
++/* Spec 0002 row 8: dsh pulls the corner 16 px into the end padding. */
++.header:not(.headerBlank) .headerCorner {
++  margin-right: 0;
++}
 +
-+  .titleRow:has(> .tabs) .titleCluster {
-+    flex: 0 1 auto;
-+    gap: 8px;
-+  }
++.titleRow:has(> .tabs) .titleCluster {
++  flex: 0 1 auto;
++  gap: 8px;
++}
 +
-+  .titleRow .crumbCurrent {
-+    max-width: 480px;
-+  }
++.titleRow .crumbCurrent {
++  max-width: 480px;
++}
 +
-+  .titleRow .headerActions {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.titleRow .headerActions {
++  color: var(--dsw-alias-label-secondary);
++}
 +
-+  /* Owner 2026-12-20: title, then the preset (header actions), then More actions. */
-+  .titleRow .titleCluster > :not(.crumbs, .headerActions),
-+  .titleRow .titleCluster > :not(.crumbs, .headerActions) > * {
-+    order: 1; /* the wrapper may be display: contents; its button is then the item */
-+  }
++/* Owner 2026-12-20: title, then the preset (header actions), then More actions. */
++.titleRow .titleCluster > :not(.crumbs, .headerActions),
++.titleRow .titleCluster > :not(.crumbs, .headerActions) > * {
++  order: 1; /* the wrapper may be display: contents; its button is then the item */
++}
 +
-+  /* dsh fits floor((width - 48) / 120) views; the strip takes the free width. */
-+  .titleRow > .tabs {
-+    flex: 1 1 0;
-+    flex-wrap: nowrap;
-+    align-items: center;
-+    justify-content: flex-end;
-+    gap: 4px;
-+    width: auto;
-+    margin: 0 0 0 12px;
-+    padding: 0;
-+  }
++/* dsh fits floor((width - 48) / 120) views; the strip takes the free width. */
++.titleRow > .tabs {
++  flex: 1 1 0;
++  flex-wrap: nowrap;
++  align-items: center;
++  justify-content: flex-end;
++  gap: 4px;
++  width: auto;
++  margin: 0 0 0 12px;
++  padding: 0;
++}
 +
-+  .titleRow > .tabs .viewTabs {
-+    flex-wrap: nowrap;
-+    gap: 2px;
-+    min-height: 0;
-+  }
++/* The view dropdown keeps its width; a long title gives way (spec 0029). */
++.titleRow > .tabs[data-conversation-tabs] {
++  flex-basis: auto;
++  flex-shrink: 0;
++}
 +
-+  .titleRow > .tabs .tab {
-+    min-height: 0;
-+    margin: 0;
-+    padding: 3px 10px;
-+    border-radius: 6px;
-+    font-size: 13px;
-+    font-weight: 400;
-+    line-height: 18px;
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.titleRow > .tabs .viewTabs {
++  flex-wrap: nowrap;
++  gap: 2px;
++  min-height: 0;
++}
 +
-+  .titleRow > .tabs .tab::after {
++.titleRow > .tabs .tab {
++  min-height: 0;
++  margin: 0;
++  padding: 3px 10px;
++  border-radius: 6px;
++  font-size: 13px;
++  font-weight: 400;
++  line-height: 18px;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.titleRow > .tabs .tab::after {
++  display: none;
++}
++
++.titleRow > .tabs .tabActive {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  color: var(--dsw-alias-label-primary);
++}
++
++.titleRow:has(> .tabs) .headerUtilities {
++  margin-left: 8px;
++}
++
++/* Spec 0029 row 10. */
++@media (max-width: 767px) {
++  /* The width follows the window here; a drag would only overwrite the width
++     saved for wide windows. */
++  .widthHandle {
 +    display: none;
-+  }
-+
-+  .titleRow > .tabs .tabActive {
-+    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
-+    color: var(--dsw-alias-label-primary);
-+  }
-+
-+  .titleRow:has(> .tabs) .headerUtilities {
-+    margin-left: 8px;
 +  }
 +}
 +
-+@media (min-width: 768px) and (hover: hover) {
++@media (hover: hover) {
 +  .titleRow > .tabs .tab:hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +    color: var(--dsw-alias-label-primary);
@@ -2087,7 +2188,7 @@ index 59b93ac..10aad9b 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +897,56 @@
+@@ -791,3 +910,225 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -2102,23 +2203,19 @@ index 59b93ac..10aad9b 100644
 +   stock: no inset at all when the reserve exceeds the maximum, where the
 +   panel shows as an overlay instead. It sets the non-inherited resolved
 +   value, as stock does, so a docking request does not restyle the body. */
-+@media (min-width: 768px) {
-+  .body:not(.embeddedBody) {
-+    --dsh-chat-end-inset-resolved: min(
-+      max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
-+      var(--hui-chat-panel-inset, var(--dsh-chat-end-reserve, 0px))
-+    );
-+  }
++.body:not(.embeddedBody) {
++  --dsh-chat-end-inset-resolved: min(
++    max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
++    var(--hui-chat-panel-inset, var(--dsh-chat-end-reserve, 0px))
++  );
 +}
 +
 +/* dsh-hookah-ui (spec 0001 P6): 24px between the home headline and the card. */
-+@media (min-width: 768px) {
-+  .composerHero {
-+    gap: 24px;
-+  }
++.composerHero {
++  gap: 24px;
 +}
 +
-+/* dsh-hookah-ui (spec 0005 row 1): on wide screens the composer chain's
++/* dsh-hookah-ui (spec 0005 row 1): from 480px the composer chain's
 +   takeover (question card, plan review) sits in the transcript column after
 +   the last turn; the styles.css jump button says one waits (spec 0011 row 4). */
 +.huiTakeover {
@@ -2144,8 +2241,181 @@ index 59b93ac..10aad9b 100644
 +  clip-path: inset(50%);
 +  white-space: nowrap;
 +}
++
++/* dsh-hookah-ui (spec 0029 row 4): a phone's title bar: the drawer's opener
++   (ui-layout's seat over the first 48px), the title in the middle, the session
++   panel's button. PhoneTitle.tsx holds the rest in the title's menu. */
++.headerCorner[hidden] {
++  display: none;
++}
++
++.phoneTitleHead {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  padding: 6px 10px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.phoneTitleHead > span:first-child,
++.phoneTitle > span {
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.phoneTitleView {
++  display: flex;
++  flex: 1;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++}
++
++/* The pane opens at the right. */
++.phoneTitleFiles {
++  transform: scaleX(-1);
++}
++
++@media (width < 480px) {
++  .header:not(.headerBlank) {
++    min-height: 48px;
++    padding: 0 4px;
++  }
++
++  .headerBlank {
++    padding: 2px 4px 0;
++  }
++
++  .headerBlank .titleRow {
++    min-height: 44px;
++  }
++
++  .headerBlank .headerCorner {
++    margin-right: 0;
++  }
++
++  .headerCorner button {
++    min-width: 44px;
++    min-height: 44px;
++  }
++
++  /* A phone's own bar lies over the text and takes no room; the strip kept for
++     one would leave the right margin wider than the left. */
++  .scrollBody {
++    margin-right: 0;
++    scrollbar-gutter: auto;
++    scrollbar-width: none;
++  }
++
++  .scrollBody::-webkit-scrollbar {
++    display: none;
++  }
++
++  .scrollBody > .composerSeat {
++    --dsh-scrollbar-width: 0px;
++  }
++
++  .header:not(.headerBlank) .titleRow {
++    min-height: 48px;
++    padding-inline-start: 44px;
++  }
++
++  .phoneTitleAnchor {
++    flex: 1;
++    justify-content: center;
++    min-width: 0;
++  }
++
++  .phoneTitle {
++    display: flex;
++    align-items: center;
++    gap: 6px;
++    min-width: 0;
++    max-width: 100%;
++    height: 44px;
++    padding: 0 8px;
++    border: 0;
++    background: none;
++    color: var(--dsw-alias-label-primary);
++    font: inherit;
++    font-size: 15px;
++    line-height: 22px;
++  }
++
++  .phoneTitle > svg {
++    flex: none;
++    color: var(--dsw-alias-label-secondary);
++  }
++
++  .titleRow .headerUtilities {
++    min-width: 44px;
++    margin: 0;
++  }
++
++  .headerUtilities button {
++    min-width: 44px;
++    min-height: 44px;
++  }
++}
++
++@media (480px <= width < 768px) {
++  /* On the start screen the corner's button is level with the drawer's opener,
++     both centred at 22px. */
++  :global(html:not([data-platform])) .headerBlank {
++    padding-top: 7px;
++  }
++}
++
++/* Spec 0029 row 3. */
++@media (width >= 480px) and (hover: none) {
++  .header button {
++    min-width: 40px;
++    min-height: 40px;
++  }
++
++  .headerBlank {
++    padding-top: 5px;
++  }
++}
++
++@media (480px <= width < 768px) and (hover: none) {
++  :global(html:not([data-platform])) .headerBlank {
++    padding-top: 2px;
++  }
++}
++
++/* Spec 0029 rows 5 and 9: a phone's start screen has the headline in the middle
++   and the field where the chat has it. */
++@media (width < 480px) {
++  /* A field taller than the room scrolls from its top. */
++  .root[data-phase='hero'] :where(:scope, *) .scrollBody {
++    justify-content: safe center;
++  }
++
++  .root[data-phase='hero'] :where(:scope, *) .scrollBody > .composerSeat {
++    display: flex;
++    flex: 1 0 auto;
++    flex-direction: column;
++  }
++
++  .composerHero {
++    flex: 1 0 auto;
++    gap: 0;
++    padding-bottom: 8px;
++  }
++
++  .composerHero > :first-child {
++    flex: 1;
++    justify-content: center;
++  }
++}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..c8908cc 100644
+index d294135..c1da5b7 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
 @@ -2,7 +2,7 @@
@@ -2157,12 +2427,20 @@ index d294135..c8908cc 100644
  import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
  import type {
-@@ -44,6 +44,28 @@ function ViewsMoreMenu({ label, current, entries, onOpen, onPinnedChange, render
+@@ -11,6 +11,7 @@ import type {
+ import { resolveActiveView } from '../view-selection.ts'
+ import { FIXED_VIEW_ID } from '../view-pins.ts'
+ import { DefaultConversationViews } from './DefaultConversationViews.tsx'
++import { PhoneTitle } from './PhoneTitle.tsx'
+ import css from './ConversationRoot.module.css'
+ 
+ /** Full props composed from the strict session body contract. */
+@@ -44,6 +45,28 @@ function ViewsMoreMenu({ label, current, entries, onOpen, onPinnedChange, render
    )
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0002 row 10): on wide screens one button names the active
++ * dsh-hookah-ui (spec 0002 row 10): one button names the active
 + * View; its menu is the views actions slot given every View, so each View is a
 + * row with a check on the active one, followed by the plugin rows.
 + */
@@ -2186,29 +2464,39 @@ index d294135..c8908cc 100644
  /** Approximate 13px text advance: full-width glyphs take one em, other glyphs about half. */
  const WIDE_GLYPH = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u
  const WIDE_GLYPH_WIDTH = 13
-@@ -110,7 +132,11 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
+@@ -109,8 +132,12 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
+  */
  export function ConversationSessionHeader({
    sessionId, hideChrome, useSessions, useConversationViews, useStore,
-   renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
+-  renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
 -}: ConversationSessionHeaderProps) {
++  renderSlot, renderFactorySlot, open, useContextMenu, selectView, resolveSessionMenus, setPinned, t, useEntryPins, useEntryActions,
 +  useMediaQuery,
 +}: ConversationSessionHeaderProps & { useMediaQuery: (query: string) => boolean }) {
-+  // dsh-hookah-ui: wide screens get one header row (title, More actions, mode, views, utilities);
-+  // below 768 px the stock two-row markup renders unchanged.
-+  const wide = useMediaQuery('(min-width: 768px)')
++  // dsh-hookah-ui: one header row (title, More actions, mode, views, utilities); on a phone
++  // the title is a button whose menu holds all but the utilities (spec 0029 row 4).
++  const phone = useMediaQuery('(width < 480px)')
    const { getTriggerProps } = useContextMenu()
    const tabs = useConversationViews(value => value)
    const selectedId = useStore(s => s.view)
-@@ -140,7 +166,7 @@ export function ConversationSessionHeader({
+@@ -120,6 +147,7 @@ export function ConversationSessionHeader({
+   const hasEntryActions = useEntryActions(registered => registered)
+   const showTabs = !hideChrome && tabs.length > 1
+   const tabRow = useRef<HTMLDivElement>(null)
++  const headerActions = useRef<HTMLDivElement>(null)
+   // Until the first delivery every preferred View stays outside, which is already final when they fit.
+   // A narrow row may show them for one frame before the delivery folds the rest into More.
+   const [visibleViewLimit, setVisibleViewLimit] = useState(Number.POSITIVE_INFINITY)
+@@ -140,7 +168,7 @@ export function ConversationSessionHeader({
      })
      observer.observe(row, { box: 'border-box' })
      return () => { observer.disconnect() }
 -  }, [showTabs, hasEntryActions])
-+  }, [showTabs, hasEntryActions, wide])
++  }, [showTabs, hasEntryActions, phone])
    const { visibleTabs, moreTabs } = useMemo(() => {
      const preferred = [
        ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
-@@ -151,6 +177,56 @@ export function ConversationSessionHeader({
+@@ -151,6 +179,71 @@ export function ConversationSessionHeader({
      return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
    }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
    const currentInMore = moreTabs.some(tab => tab.id === active?.id)
@@ -2216,7 +2504,7 @@ index d294135..c8908cc 100644
 +    target: { kind: 'sessionHeader', value: { sessionId } },
 +    label: t('header.more'), size: 'sm',
 +  })
-+  const tabStrip = showTabs && (wide && hasEntryActions ? (
++  const tabStrip = showTabs && (hasEntryActions ? (
 +    <div ref={tabRow} className={css.tabs} data-conversation-tabs="">
 +      <ViewsDropdown
 +        label={active?.label ?? ''}
@@ -2262,30 +2550,44 @@ index d294135..c8908cc 100644
 +      )}
 +    </div>
 +  ))
++  if (phone && !hideChrome) {
++    return (
++      <div className={css.titleRow}>
++        <PhoneTitle ancestry={ancestry} fallback={sessionId} tabs={tabs} activeId={active?.id} open={open} selectView={selectView}
++          resolveSessionMenus={resolveSessionMenus} mode={headerActions} t={t} />
++        {/* Not shown, but mounted: dsh opens the agent's terminals from here. The title's menu shows its text. */}
++        <div ref={headerActions} hidden>{renderSlot('conversation.session.header.actions', {})}</div>
++        <div className={css.headerUtilities}>{renderSlot('conversation.session.header.utilities', {})}</div>
++        {/* Not shown: the title's menu presses its button. */}
++        <div className={css.headerCorner} data-conversation-header-corner="" hidden>
++          {renderSlot('conversation.session.header.corner', {})}
++        </div>
++      </div>
++    )
++  }
    return (
      <>
        <div className={css.titleRow}>
-@@ -211,16 +287,15 @@ export function ConversationSessionHeader({
+@@ -211,16 +304,14 @@ export function ConversationSessionHeader({
                  })}
                  {ancestry.length === 0 && <span className={css.crumbCurrent}>{sessionId}</span>}
                </nav>
-+              {wide && more}
++              {more}
                <div className={css.headerActions}>
                  {renderSlot('conversation.session.header.actions', {})}
                </div>
              </div>
-+            {wide && tabStrip}
++            {tabStrip}
              <div className={css.headerUtilities}>
                {renderSlot('conversation.session.header.utilities', {})}
 -              {renderFactorySlot('contextMenu.button', {
 -                target: { kind: 'sessionHeader', value: { sessionId } },
 -                label: t('header.more'), size: 'sm',
 -              })}
-+              {!wide && more}
              </div>
            </>
          )}
-@@ -228,39 +303,7 @@ export function ConversationSessionHeader({
+@@ -228,39 +319,6 @@ export function ConversationSessionHeader({
            {renderSlot('conversation.session.header.corner', {})}
          </div>
        </div>
@@ -2322,65 +2624,62 @@ index d294135..c8908cc 100644
 -          )}
 -        </div>
 -      )}
-+      {!wide && tabStrip}
      </>
    )
  }
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
-index b77a34c..0bfcfbe 100644
+index b77a34c..52470e8 100644
 --- a/src/client/skeleton/HeroShell.module.css
 +++ b/src/client/skeleton/HeroShell.module.css
-@@ -235,3 +235,40 @@
+@@ -235,3 +235,38 @@
    line-height: 18px;
    color: var(--dsw-alias-state-error-primary);
  }
 +
-+/* dsh-hookah-ui (spec 0001 P6): wide screens show the headline alone at 28px
++/* dsh-hookah-ui (spec 0001 P6): the headline shows alone at 28px
 +   regular, with Preview as a grey outline tag; the brand mark is hidden. */
-+@media (min-width: 768px) {
-+  .fishHitbox {
-+    display: none;
-+  }
++.fishHitbox {
++  display: none;
++}
 +
-+  .headline {
-+    font-size: 28px;
-+    line-height: 36px;
-+    font-weight: 400;
-+    letter-spacing: -0.01em;
-+  }
++.headline {
++  font-size: 28px;
++  line-height: 36px;
++  font-weight: 400;
++  letter-spacing: -0.01em;
++}
 +
-+  /* The workspace chip sits on the composer's meta row: its grey 13px. */
-+  .workspace,
-+  .folder {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++/* The workspace chip sits on the composer's meta row: its grey 13px. */
++.workspace,
++.folder {
++  color: var(--dsw-alias-label-secondary);
++}
 +
-+  .workspace {
-+    font-weight: 400;
-+  }
++.workspace {
++  font-weight: 400;
++}
 +
-+  .previewBadge {
-+    padding: 0 7px;
-+    border-radius: 6px;
-+    background: transparent;
-+    box-shadow: inset 0 0 0 1px var(--hui-menu-line, var(--dsw-alias-border-l1));
-+    color: var(--dsw-alias-label-secondary);
-+    font-family: inherit;
-+    font-size: 11px;
-+    font-weight: 400;
-+    line-height: 18px;
-+  }
++.previewBadge {
++  padding: 0 7px;
++  border-radius: 6px;
++  background: transparent;
++  box-shadow: inset 0 0 0 1px var(--hui-menu-line, var(--dsw-alias-border-l1));
++  color: var(--dsw-alias-label-secondary);
++  font-family: inherit;
++  font-size: 11px;
++  font-weight: 400;
++  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..50c090f 100644
+index fc64245..3135fe1 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,500 @@
+@@ -461,3 +461,658 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
 +
-+/* dsh-hookah-ui (spec 0001 P4). Wide screens only (row 36).
++/* dsh-hookah-ui (spec 0001 P4).
 +   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
 +   transparent + and a primary-ink send square.
@@ -2388,415 +2687,429 @@ index fc64245..50c090f 100644
 +   with the meta row at the card's foot; ::before paints the card behind the
 +   line only, so the meta row reads as sitting under the card while staying
 +   inside [data-composer-card] for the seats that look the card up. */
-+@media (min-width: 768px) {
-+  .huiSkin {
-+    border-radius: 14px;
-+    box-shadow: none;
-+  }
++.huiSkin {
++  border-radius: 14px;
++  box-shadow: none;
++}
 +
-+  .huiSkin:not(.huiCard):has(.scroll :focus) {
-+    box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
-+  }
++.huiSkin:not(.huiCard):has(.scroll :focus) {
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
++}
 +
-+  .huiSkin .add,
-+  .huiSkin .primary {
-+    border-radius: 8px;
-+  }
++.huiSkin .add,
++.huiSkin .primary {
++  border-radius: 8px;
++}
 +
-+  /* Spec 0010 row 8: a larger white plus, as in the reference. */
-+  .huiSkin .add {
-+    background: transparent;
-+    color: var(--dsw-alias-label-primary);
-+  }
++/* Spec 0010 row 8: a larger white plus, as in the reference. */
++.huiSkin .add {
++  background: transparent;
++  color: var(--dsw-alias-label-primary);
++}
 +
-+  .huiSkin .add svg {
-+    width: 18px;
-+    height: 18px;
-+  }
++.huiSkin .add svg {
++  width: 18px;
++  height: 18px;
++}
 +
-+  /* P8: the accent square with white ink, dimmed while there is nothing to send. */
-+  .huiSkin .primary {
-+    background: var(--dsw-alias-brand-primary);
-+    color: var(--dsw-alias-label-on-color);
-+  }
++/* P8: the accent square with white ink, dimmed while there is nothing to send. */
++.huiSkin .primary {
++  background: var(--dsw-alias-brand-primary);
++  color: var(--dsw-alias-label-on-color);
++}
 +
-+  /* Spec 0010 row 7: nothing to send is a quiet grey arrow with no fill. */
-+  .huiSkin .primary:disabled:not([data-sending]) {
-+    opacity: 1;
-+    background: transparent;
-+    color: var(--dsw-alias-label-tertiary);
-+  }
++/* Spec 0010 row 7: nothing to send is a quiet grey arrow with no fill. */
++.huiSkin .primary:disabled:not([data-sending]) {
++  opacity: 1;
++  background: transparent;
++  color: var(--dsw-alias-label-tertiary);
++}
 +
-+  /* Spec 0010 row 6: stop is a white square with no accent fill. */
-+  .huiSkin .primary[data-hui-stop] {
-+    background: transparent;
-+    color: var(--dsw-alias-label-primary);
-+  }
++/* Spec 0010 row 6: stop is a white square with no accent fill. */
++.huiSkin .primary[data-hui-stop] {
++  background: transparent;
++  color: var(--dsw-alias-label-primary);
++}
 +
-+  .huiCard {
-+    --hui-meta-height: 36px;
-+    isolation: isolate;
-+    flex-direction: row;
-+    flex-wrap: wrap;
-+    align-items: flex-end;
-+    gap: 0 8px;
-+    padding: 8px 10px 0 8px; /* one line is 44px (spec 0024 row 3) */
-+    background: transparent;
-+  }
++.huiCard {
++  --hui-meta-height: 36px;
++  isolation: isolate;
++  flex-direction: row;
++  flex-wrap: wrap;
++  align-items: flex-end;
++  gap: 0 8px;
++  padding: 8px 10px 0 8px; /* one line is 44px (spec 0024 row 3) */
++  background: transparent;
++}
 +
-+  /* Spec 0002 row 1: the hairline shows always; focus does not change it. */
-+  .huiCard::before {
-+    position: absolute;
-+    z-index: -1;
-+    inset: 0 0 var(--hui-meta-height) 0;
-+    border-radius: inherit;
-+    background: var(--dsw-specific-input-major);
-+    /* Inset: outside the card 12% over the page comes out as the fill grey itself. */
-+    box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
-+    content: '';
-+    pointer-events: none;
-+  }
++/* Spec 0002 row 1: the hairline shows always; focus does not change it. */
++.huiCard::before {
++  position: absolute;
++  z-index: -1;
++  inset: 0 0 var(--hui-meta-height) 0;
++  border-radius: inherit;
++  background: var(--dsw-specific-input-major);
++  /* Inset: outside the card 12% over the page comes out as the fill grey itself. */
++  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
++  content: '';
++  pointer-events: none;
++}
 +
-+  /* Attachments, accessory and the overlay anchor keep whole rows above the line. */
-+  .huiCard > * {
-+    flex: 1 0 100%;
-+    min-width: 0;
-+  }
++/* Attachments, accessory and the overlay anchor keep whole rows above the line. */
++.huiCard > * {
++  flex: 1 0 100%;
++  min-width: 0;
++}
 +
-+  .huiCard > .huiAdd {
-+    display: flex;
-+    flex: none;
-+  }
++.huiCard > .huiAdd {
++  display: flex;
++  flex: none;
++}
 +
-+  .huiCard > .huiAdd[hidden] {
-+    display: none;
-+  }
++.huiCard > .huiAdd[hidden] {
++  display: none;
++}
 +
-+  .huiCard > .scroll {
-+    flex: 1 1 0;
-+    margin-right: 0;
-+  }
++.huiCard > .scroll {
++  flex: 1 1 0;
++  margin-right: 0;
++}
 +
-+  .huiCard > .huiActions {
-+    display: flex;
-+    flex: none;
-+    align-items: center;
-+    gap: 8px;
-+  }
++.huiCard > .huiActions {
++  display: flex;
++  flex: none;
++  align-items: center;
++  gap: 8px;
++}
 +
-+  .huiCard > .huiActions:has(> .activityExpanded) {
-+    flex: 1 1 0;
-+  }
++.huiCard > .huiActions:has(> .activityExpanded) {
++  flex: 1 1 0;
++}
 +
-+  .huiCard .input {
-+    min-height: 28px;
-+    padding: 2px 4px 2px 6px;
-+  }
++.huiCard .input {
++  min-height: 28px;
++  padding: 2px 4px 2px 6px;
++}
 +
-+  .huiCard .placeholder {
-+    inset: 2px 4px auto 6px;
-+  }
++.huiCard .placeholder {
++  inset: 2px 4px auto 6px;
++}
 +
-+  .huiCard .accessory {
-+    padding: 0 4px 8px;
-+  }
++.huiCard .accessory {
++  padding: 0 4px 8px;
++}
 +
-+  .huiCard .add,
-+  .huiCard .primary {
-+    width: 28px;
-+    height: 28px;
-+  }
++.huiCard .add,
++.huiCard .primary {
++  width: 28px;
++  height: 28px;
++}
 +
-+  .huiCard .primary svg {
-+    width: 14px;
-+    height: 14px;
-+  }
++.huiCard .primary svg {
++  width: 14px;
++  height: 14px;
++}
 +
-+  .huiCard .primary[data-hui-stop] svg {
-+    width: 16px;
-+    height: 16px;
-+  }
++.huiCard .primary[data-hui-stop] svg {
++  width: 16px;
++  height: 16px;
++}
 +
-+  /* P10: two rows once the draft is more than one line: the draft spans the
-+     card, + and send/stop sit on a row under it. CSS order keeps the DOM (and
-+     focus) as it is. */
-+  .huiCard[data-hui-multiline] > .scroll {
-+    flex: 1 0 100%;
-+  }
++/* P10: two rows once the draft is more than one line: the draft spans the
++   card, + and send/stop sit on a row under it. CSS order keeps the DOM (and
++   focus) as it is. */
++.huiCard[data-hui-multiline] > .scroll {
++  flex: 1 0 100%;
++}
 +
-+  .huiCard[data-hui-multiline] > .huiAdd,
-+  .huiCard[data-hui-multiline] > .huiActions {
-+    order: 1;
-+    margin-top: 6px;
-+  }
++.huiCard[data-hui-multiline] > .huiAdd,
++.huiCard[data-hui-multiline] > .huiActions {
++  order: 1;
++  margin-top: 6px;
++}
 +
-+  .huiCard[data-hui-multiline] > .huiActions {
-+    margin-left: auto;
-+  }
++.huiCard[data-hui-multiline] > .huiActions {
++  margin-left: auto;
++}
 +
-+  .huiCard[data-hui-multiline] > .huiMeta {
-+    order: 2;
-+  }
++.huiCard[data-hui-multiline] > .huiMeta {
++  order: 2;
++}
 +
-+  /* P10: live Markdown. markdown.ts styles runs with these properties and
-+     marks lines with data-hui-md; neither shows below 768px. */
-+  .huiSkin .input {
-+    --hui-md-strong: 600;
-+    --hui-md-em: italic;
-+    --hui-md-mono: var(--ds-font-family-code);
-+    --hui-md-mono-size: 0.93em;
-+    --hui-md-code-bg: var(--hui-icode, rgb(127 127 127 / 18%));
-+    --hui-md-mark: var(--hui-mark, var(--dsw-alias-label-caption));
-+    /* Spec 0012 row 8: inline markers are hidden; a line sets --hui-md-mN: 1
-+       for each span the selection touches. */
-+    --hui-md-mk-show: 0;
-+    --hui-md-code-pad: 0 2px;
-+  }
++/* P10: live Markdown. markdown.ts styles runs with these properties and
++   marks lines with data-hui-md; neither shows below 480px. */
++.huiSkin .input {
++  --hui-md-strong: 600;
++  --hui-md-em: italic;
++  --hui-md-mono: var(--ds-font-family-code);
++  --hui-md-mono-size: 0.93em;
++  --hui-md-code-bg: var(--hui-icode, rgb(127 127 127 / 18%));
++  --hui-md-mark: var(--hui-mark, var(--dsw-alias-label-caption));
++  /* Spec 0012 row 8: inline markers are hidden; a line sets --hui-md-mN: 1
++     for each span the selection touches. */
++  --hui-md-mk-show: 0;
++  --hui-md-code-pad: 0 2px;
++}
 +
-+  /* Spec 0012 rows 1, 3, 6: block markers and fence runs take no space unless
-+     the line is raw (a fence line the selection is on). */
-+  .huiSkin .input p[data-hui-md]:not([data-hui-md-raw]) {
-+    --hui-md-lead-size: 0;
-+    --hui-md-lead-lh: 0;
-+  }
++/* Spec 0012 rows 1, 3, 6: block markers and fence runs take no space unless
++   the line is raw (a fence line the selection is on). */
++.huiSkin .input p[data-hui-md]:not([data-hui-md-raw]) {
++  --hui-md-lead-size: 0;
++  --hui-md-lead-lh: 0;
++}
 +
-+  .huiSkin .input p[data-hui-md^='h']:not([data-hui-md-raw]) {
-+    font-weight: 600;
-+  }
++.huiSkin .input p[data-hui-md^='h']:not([data-hui-md-raw]) {
++  font-weight: 600;
++}
 +
-+  .huiSkin .input p[data-hui-md='h1']:not([data-hui-md-raw]) {
-+    font-size: 1.43em;
-+    line-height: 1.4;
-+  }
++.huiSkin .input p[data-hui-md='h1']:not([data-hui-md-raw]) {
++  font-size: 1.43em;
++  line-height: 1.4;
++}
 +
-+  .huiSkin .input p[data-hui-md='h2']:not([data-hui-md-raw]) {
-+    font-size: 1.21em;
-+    line-height: 1.47;
-+  }
++.huiSkin .input p[data-hui-md='h2']:not([data-hui-md-raw]) {
++  font-size: 1.21em;
++  line-height: 1.47;
++}
 +
-+  .huiSkin .input p[data-hui-md='h3']:not([data-hui-md-raw]) {
-+    font-size: 1.07em;
-+    line-height: 1.53;
-+  }
++.huiSkin .input p[data-hui-md='h3']:not([data-hui-md-raw]) {
++  font-size: 1.07em;
++  line-height: 1.53;
++}
 +
-+  .huiSkin .input p[data-hui-md='quote']:not([data-hui-md-raw]) {
-+    padding-left: 16px;
-+    border-left: 4px solid var(--hui-qline, var(--dsw-alias-border-l1));
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.huiSkin .input p[data-hui-md='quote']:not([data-hui-md-raw]) {
++  padding-left: 16px;
++  border-left: 4px solid var(--hui-qline, var(--dsw-alias-border-l1));
++  color: var(--dsw-alias-label-secondary);
++}
 +
-+  .huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw]) {
-+    position: relative;
-+    padding-left: 1.3em;
-+  }
++.huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw]) {
++  position: relative;
++  padding-left: 1.3em;
++}
 +
-+  /* Spec 0012 row 17: a line holding only its marker. At font-size 0 the
-+     marker would give the caret no height, so it keeps its size, out of the
-+     flow and transparent, ending where the line's text will start. */
-+  .huiSkin .input p[data-hui-md-bare] {
-+    position: relative;
-+    min-height: 1lh;
-+  }
++/* Spec 0012 row 17: a line holding only its marker. At font-size 0 the
++   marker would give the caret no height, so it keeps its size, out of the
++   flow and transparent, ending where the line's text will start. */
++.huiSkin .input p[data-hui-md-bare] {
++  position: relative;
++  min-height: 1lh;
++}
 +
-+  .huiSkin .input p[data-hui-md-bare] > span:first-child {
-+    position: absolute;
-+    top: 0;
-+    right: calc(100% - var(--hui-md-bare-pad, 0px));
-+    color: transparent;
-+    font-size: 1em !important;
-+    line-height: inherit !important;
-+  }
++.huiSkin .input p[data-hui-md-bare] > span:first-child {
++  position: absolute;
++  top: 0;
++  right: calc(100% - var(--hui-md-bare-pad, 0px));
++  color: transparent;
++  font-size: 1em !important;
++  line-height: inherit !important;
++}
 +
-+  .huiSkin .input p[data-hui-md-bare][data-hui-md='quote'] {
-+    --hui-md-bare-pad: 16px;
-+  }
++.huiSkin .input p[data-hui-md-bare][data-hui-md='quote'] {
++  --hui-md-bare-pad: 16px;
++}
 +
-+  .huiSkin .input p[data-hui-md-bare][data-hui-md-list='bullet'] {
-+    --hui-md-bare-pad: 1.3em;
-+  }
++.huiSkin .input p[data-hui-md-bare][data-hui-md-list='bullet'] {
++  --hui-md-bare-pad: 1.3em;
++}
 +
-+  .huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw])::before {
-+    content: '•';
-+    position: absolute;
-+    left: 0.35em;
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.huiSkin .input p[data-hui-md-list='bullet']:not([data-hui-md-raw])::before {
++  content: '•';
++  position: absolute;
++  left: 0.35em;
++  color: var(--dsw-alias-label-secondary);
++}
 +
-+  .huiSkin .input p[data-hui-md='fence'],
-+  .huiSkin .input p[data-hui-md='code'] {
-+    /* Spec 0002 row 3: no negative margin, or .scroll scrolls sideways. */
-+    padding: 0 10px;
-+    background: var(--hui-fence, rgb(127 127 127 / 14%));
-+    font-family: var(--ds-font-family-code);
-+    font-size: 0.93em;
-+    line-height: 1.54;
-+  }
++.huiSkin .input p[data-hui-md='fence'],
++.huiSkin .input p[data-hui-md='code'] {
++  /* Spec 0002 row 3: no negative margin, or .scroll scrolls sideways. */
++  padding: 0 10px;
++  background: var(--hui-fence, rgb(127 127 127 / 14%));
++  font-family: var(--ds-font-family-code);
++  font-size: 0.93em;
++  line-height: 1.54;
++}
 +
-+  .huiSkin .input p[data-hui-md='fence'] {
-+    color: var(--hui-md-mark);
-+  }
++.huiSkin .input p[data-hui-md='fence'] {
++  color: var(--hui-md-mark);
++}
 +
-+  /* Spec 0012 row 6: an opening fence shows its language as a label, a
-+     closing fence only ends the shading. */
-+  .huiSkin .input p[data-hui-md-fence='open']:not([data-hui-md-raw]) {
-+    --hui-md-label-font: var(--dsw-font-family);
-+    --hui-md-label-size: 12px;
-+    --hui-md-label-color: var(--dsw-alias-label-caption);
-+  }
++/* Spec 0012 row 6: an opening fence shows its language as a label, a
++   closing fence only ends the shading. */
++.huiSkin .input p[data-hui-md-fence='open']:not([data-hui-md-raw]) {
++  --hui-md-label-font: var(--dsw-font-family);
++  --hui-md-label-size: 12px;
++  --hui-md-label-color: var(--dsw-alias-label-caption);
++}
 +
-+  .huiSkin .input p[data-hui-md-fence='close']:not([data-hui-md-raw]) {
-+    font-size: 0;
-+    line-height: 0;
-+  }
++.huiSkin .input p[data-hui-md-fence='close']:not([data-hui-md-raw]) {
++  font-size: 0;
++  line-height: 0;
++}
 +
-+  .huiSkin .input p[data-hui-md-edge~='top'] {
-+    margin-top: 2px;
-+    padding-top: 6px;
-+    border-top-left-radius: 8px;
-+    border-top-right-radius: 8px;
-+  }
++.huiSkin .input p[data-hui-md-edge~='top'] {
++  margin-top: 2px;
++  padding-top: 6px;
++  border-top-left-radius: 8px;
++  border-top-right-radius: 8px;
++}
 +
-+  .huiSkin .input p[data-hui-md-edge~='bottom'] {
-+    margin-bottom: 2px;
-+    padding-bottom: 6px;
-+    border-bottom-left-radius: 8px;
-+    border-bottom-right-radius: 8px;
-+  }
++.huiSkin .input p[data-hui-md-edge~='bottom'] {
++  margin-bottom: 2px;
++  padding-bottom: 6px;
++  border-bottom-left-radius: 8px;
++  border-bottom-right-radius: 8px;
++}
 +
-+  /* The meta row: 10px of card below the line, then the row itself. */
-+  .huiCard > .huiMeta {
-+    box-sizing: border-box;
-+    display: flex;
-+    align-items: center;
-+    justify-content: space-between;
-+    gap: 12px;
-+    height: var(--hui-meta-height);
-+    margin: 8px -10px 0 -8px;
-+    padding: 8px 8px 0;
-+    container-type: inline-size;
-+  }
++/* The meta row: 10px of card below the line, then the row itself. */
++.huiCard > .huiMeta {
++  box-sizing: border-box;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  height: var(--hui-meta-height);
++  margin: 8px -10px 0 -8px;
++  padding: 8px 8px 0;
++  container-type: inline-size;
++}
 +
-+  .huiMetaStart,
-+  .huiMetaEnd,
-+  .huiSeats {
-+    display: flex;
-+    align-items: center;
-+    min-width: 0;
-+  }
++.huiMetaStart,
++.huiMetaEnd,
++.huiSeats {
++  display: flex;
++  align-items: center;
++  min-width: 0;
++}
 +
-+  .huiMetaStart {
-+    flex: 0 1 auto;
-+    gap: 10px;
-+  }
++.huiMetaStart {
++  flex: 0 1 auto;
++  gap: 10px;
++}
 +
-+  .huiMetaEnd {
-+    flex: none;
-+    gap: 12px;
-+  }
++.huiMetaEnd {
++  flex: none;
++  gap: 12px;
++}
 +
-+  .huiSeats {
-+    flex: none;
-+    gap: 12px;
-+  }
++.huiSeats {
++  flex: none;
++  gap: 12px;
++}
 +
-+  /* Spec 0028 row 4: counters and chips are in the session card. Docked, the
-+     start's parts share the row with the end, so the workspace name can give
-+     way before the model's, and the controls between them never do. */
-+  .huiMeta:not(.huiMetaHome) {
-+    gap: 10px;
-+  }
++/* Spec 0028 row 4: counters and chips are in the session card. Docked, the
++   start's parts share the row with the end, so the workspace name can give
++   way before the model's, and the controls between them never do. */
++.huiMeta:not(.huiMetaHome) {
++  gap: 10px;
++}
 +
-+  .huiMeta:not(.huiMetaHome) > .huiMetaStart:not([hidden]) {
-+    display: contents;
-+  }
++.huiMeta:not(.huiMetaHome) > .huiMetaStart:not([hidden]) {
++  display: contents;
++}
 +
-+  .huiMeta:not(.huiMetaHome) .huiWorkspace {
-+    flex: 0 1000 auto;
-+    /* Its icon, the gap and four letters. */
-+    min-width: calc(20px + 4ch);
-+  }
++.huiMeta:not(.huiMetaHome) .huiWorkspace {
++  flex: 0 1000 auto;
++  /* Its icon, the gap and four letters. */
++  min-width: calc(20px + 4ch);
++}
 +
-+  .huiMeta:not(.huiMetaHome) > .huiMetaEnd,
-+  .huiMeta:not(.huiMetaHome) .huiSeats:not([hidden]),
-+  .huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > *) {
-+    display: flex;
-+    flex: 0 1 auto;
-+    min-width: 0;
-+  }
++.huiMeta:not(.huiMetaHome) > .huiMetaEnd,
++.huiMeta:not(.huiMetaHome) .huiSeats:not([hidden]),
++.huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > *) {
++  display: flex;
++  flex: 0 1 auto;
++  min-width: 0;
++}
 +
-+  .huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > * > button) {
-+    min-width: 0;
-+  }
++.huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > * > button) {
++  min-width: 0;
++}
 +
-+  .huiMeta:not(.huiMetaHome) > .huiMetaEnd {
-+    margin-left: auto;
-+  }
++.huiMeta:not(.huiMetaHome) > .huiMetaEnd {
++  margin-left: auto;
++}
 +
-+  .huiMetaStart[hidden],
-+  .huiSeats[hidden] {
-+    display: none;
-+  }
++.huiMetaStart[hidden],
++.huiSeats[hidden] {
++  display: none;
++}
 +
-+  .huiMeta .modes {
-+    flex: none;
-+    gap: 10px;
-+  }
++.huiMeta .modes {
++  flex: none;
++  gap: 10px;
++}
 +
-+  .huiWorkspace {
-+    display: inline-flex;
-+    align-items: center;
-+    gap: 6px;
-+    min-width: 0;
-+    color: var(--dsw-alias-label-secondary);
-+    font-size: 13px;
-+    line-height: 18px;
-+    white-space: nowrap;
-+  }
++.huiWorkspace {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  min-width: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
++  white-space: nowrap;
++}
 +
-+  .huiWorkspace > svg {
-+    flex: none;
-+  }
++.huiWorkspace > svg {
++  flex: none;
++}
 +
-+  .huiWorkspace > span {
-+    overflow: hidden;
-+    text-overflow: ellipsis;
-+  }
++.huiWorkspace > span {
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
 +
-+  /* Other plugins' chips keep their components; only weight follows the
-+     canvas. The model stays grey like the permission chip (owner
-+     2026-12-20): stock ink, hover fills only the background. */
-+  .huiMeta [data-slot^='conversation.input.'] button {
-+    font-weight: 400;
-+  }
++/* Other plugins' chips keep their components; only weight follows the
++   canvas. The model stays grey like the permission chip (owner
++   2026-12-20): stock ink, hover fills only the background. */
++.huiMeta [data-slot^='conversation.input.'] button {
++  font-weight: 400;
 +}
 +
 +/* Spec 0028 row 4: the permission gives up its words first, the model last.
 +   ponytail: fixed thresholds, measure like control-row-layout.ts if longer
 +   names make them wrong. */
-+@media (min-width: 768px) {
-+  @container (max-width: 520px) {
-+    /* A preset without an icon keeps its name. */
-+    .huiMeta:not(.huiMetaHome) .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
-+      display: none;
-+    }
++@container (max-width: 520px) {
++  /* A preset without an icon keeps its name. */
++  .huiMeta:not(.huiMetaHome) .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
++    display: none;
 +  }
++}
 +
++@container (max-width: 400px) {
++  .huiSeats {
++    --dsh-composer-model-text-display: none;
++    --dsh-composer-model-icon-display: block;
++  }
++}
++
++/* The start screen's row also holds the folder and the preset. */
++@media (min-width: 768px) {
 +  @container (max-width: 560px) {
 +    .huiMetaHome .huiSeats {
 +      --dsh-composer-model-text-display: none;
 +      --dsh-composer-model-icon-display: block;
 +    }
 +  }
++}
 +
-+  @container (max-width: 400px) {
-+    .huiSeats {
++/* Spec 0029 row 1: a small window has no room for all four names, so the
++   permission shows its icon there from the start. */
++@media (max-width: 767px) {
++  .huiMetaHome .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
++    display: none;
++  }
++
++  @container (max-width: 500px) {
++    .huiMetaHome .huiSeats {
 +      --dsh-composer-model-text-display: none;
 +      --dsh-composer-model-icon-display: block;
 +    }
 +  }
 +}
 +
-+@media (min-width: 768px) and (hover: hover) {
++@media (hover: hover) {
 +  .huiSkin .add:hover:not(:disabled) {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
@@ -2815,69 +3128,213 @@ index fc64245..50c090f 100644
 +/* dsh-hookah-ui (spec 0001 P6): on the wide home screen the hero's workspace
 +   row (workspace chip, agent preset, options) sits at the start of the meta
 +   row, its chips at the meta row's 13px regular weight. */
-+@media (min-width: 768px) {
-+  .huiHeroMeta {
-+    display: contents;
++.huiHeroMeta {
++  display: contents;
++}
++
++/* P8: the hero chips shrink (labels end in an ellipsis) rather than run
++   under the model chip when the row is short of width. */
++.huiHeroMeta > * {
++  flex: 0 1 auto;
++  min-width: 0;
++  gap: 4px;
++  margin: 0;
++  padding: 0;
++}
++
++/* On home the end holds only the model chip: it keeps its width and the
++   start gives way. */
++.huiMetaHome .huiMetaStart {
++  flex: 1 1 0;
++}
++
++.huiMetaHome .huiMetaEnd {
++  flex: 0 0 auto;
++}
++
++/* Wrappers and buttons may shrink; inside a button only text-only spans
++   do (icon and chevron spans keep the chip's own sizing). */
++.huiMetaHome .huiMetaStart :is(div, span):not(button *) {
++  min-width: 0;
++  flex-shrink: 1;
++}
++
++.huiMetaHome .huiMetaStart button {
++  min-width: 0;
++  flex-shrink: 1;
++  max-width: 100%;
++  overflow: hidden;
++}
++
++/* Owner 2026-12-20: grey like the permission chip, and like it hover only
++   fills the background; the colour stays. */
++.huiHeroMeta button,
++.huiHeroMeta button:hover {
++  font-weight: 400;
++  color: var(--dsw-alias-label-secondary);
++}
++
++/* The agent preset colours its icon itself; icons follow the chip. */
++.huiHeroMeta button svg {
++  color: inherit;
++}
++
++/* :is() first, so :has() is only asked of these spans, not of every span on the page (spec 0022). */
++.huiMetaHome .huiMetaStart span:is(.huiMetaHome button *):not(:has(svg)) {
++  min-width: 0;
++  flex-shrink: 1;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++/* Spec 0029 row 5: a phone's input field. One 48px line at rest; the row under
++   it shows while data-hui-tools is set (InputBar.tsx). 16px text, which also
++   keeps iOS from zooming in on the field. */
++@media (width < 480px) {
++  .huiSkin {
++    border-radius: 22px;
++    font-size: 16px;
++    line-height: 24px;
 +  }
 +
-+  /* P8: the hero chips shrink (labels end in an ellipsis) rather than run
-+     under the model chip when the row is short of width. */
-+  .huiHeroMeta > * {
-+    flex: 0 1 auto;
-+    min-width: 0;
-+    gap: 4px;
-+    margin: 0;
-+    padding: 0;
++  .huiCard {
++    padding: 6px 8px 0;
 +  }
 +
-+  /* On home the end holds only the model chip: it keeps its width and the
-+     start gives way. */
-+  .huiMetaHome .huiMetaStart {
-+    flex: 1 1 0;
++  .huiCard:not([data-hui-tools]) {
++    --hui-meta-height: 0px;
 +  }
 +
-+  .huiMetaHome .huiMetaEnd {
-+    flex: 0 0 auto;
++  .huiCard:not([data-hui-tools]) > .huiMeta {
++    display: none;
 +  }
 +
-+  /* Wrappers and buttons may shrink; inside a button only text-only spans
-+     do (icon and chevron spans keep the chip's own sizing). */
-+  .huiMetaHome .huiMetaStart :is(div, span):not(button *) {
-+    min-width: 0;
-+    flex-shrink: 1;
++  .huiCard .input {
++    min-height: 36px;
++    padding-block: 6px;
 +  }
 +
-+  .huiMetaHome .huiMetaStart button {
-+    min-width: 0;
-+    flex-shrink: 1;
-+    max-width: 100%;
-+    overflow: hidden;
-+  }
-+
-+  /* Owner 2026-12-20: grey like the permission chip, and like it hover only
-+     fills the background; the colour stays. */
-+  .huiHeroMeta button,
-+  .huiHeroMeta button:hover {
-+    font-weight: 400;
-+    color: var(--dsw-alias-label-secondary);
-+  }
-+
-+  /* The agent preset colours its icon itself; icons follow the chip. */
-+  .huiHeroMeta button svg {
-+    color: inherit;
-+  }
-+
-+  /* :is() first, so :has() is only asked of these spans, not of every span on the page (spec 0022). */
-+  .huiMetaHome .huiMetaStart span:is(.huiMetaHome button *):not(:has(svg)) {
-+    min-width: 0;
-+    flex-shrink: 1;
-+    overflow: hidden;
-+    text-overflow: ellipsis;
++  .huiCard .placeholder {
++    top: 6px;
 +    white-space: nowrap;
++  }
++
++  .huiCard .add,
++  .huiCard .primary {
++    width: 36px;
++    height: 36px;
++    border-radius: 50%;
++    corner-shape: round;
++  }
++
++  .huiCard .add svg {
++    width: 20px;
++    height: 20px;
++  }
++
++  .huiCard .primary svg {
++    width: 18px;
++    height: 18px;
++  }
++
++  .huiCard[data-hui-multiline] > .huiAdd,
++  .huiCard[data-hui-multiline] > .huiActions {
++    margin-top: 0;
++    padding-bottom: 6px;
++  }
++
++  .huiCard:not([data-hui-multiline]) > .huiAdd,
++  .huiCard:not([data-hui-multiline]) > .huiActions,
++  .huiCard:not([data-hui-multiline]) > .scroll {
++    margin-bottom: 6px;
++  }
++
++  /* The folder is in the session list and the session panel. The permission is
++     its icon, so the model's name has room. */
++  .huiCard > .huiMeta {
++    margin: 0 -4px;
++    padding: 0 4px;
++  }
++
++  /* 44px to the finger, over what the eye sees. */
++  .huiCard .add,
++  .huiCard .primary,
++  .huiMeta button {
++    position: relative;
++  }
++
++  .huiCard .add::after,
++  .huiCard .primary::after,
++  .huiMeta button::after {
++    content: '';
++    position: absolute;
++    inset: -4px;
++  }
++
++  .huiMeta button::after {
++    inset-inline: 0;
++  }
++
++  .huiMeta button {
++    min-height: 36px;
++  }
++
++  .huiWorkspace {
++    display: none;
++  }
++
++  .huiMeta .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
++    display: none;
++  }
++
++  .huiMeta .huiSeats {
++    --dsh-composer-model-text-display: block;
++    --dsh-composer-model-icon-display: none;
++  }
++
++  .huiHeroAbove {
++    display: flex;
++    gap: 16px;
++    box-sizing: border-box;
++    width: 100%;
++    padding: 0 12px;
++  }
++
++  .huiHeroAbove button {
++    min-height: 44px;
++  }
++}
++
++/* Spec 0029 row 3: a tablet's fingers need more than the desktop's 28px. */
++@media (width >= 480px) and (hover: none) {
++  .huiCard {
++    --hui-meta-height: 44px;
++  }
++
++  .huiCard > .huiMeta {
++    margin-top: 4px;
++    padding-top: 0;
++  }
++
++  .huiMeta button {
++    min-height: 40px;
++  }
++
++  .huiCard .add,
++  .huiCard .primary {
++    position: relative;
++  }
++
++  .huiCard .add::after,
++  .huiCard .primary::after {
++    content: '';
++    position: absolute;
++    inset: -6px;
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..02b3a17 100644
+index 9ccf870..612bf0c 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -2920,12 +3377,12 @@ index 9ccf870..02b3a17 100644
    const busyEnter = useBusyEnter(s => s)
    const stopKeys = useStopShortcut(keys => keys)
    const mobile = useMobile()
-+  // dsh-hookah-ui: on wide screens every card takes the canvas skin; the
++  // dsh-hookah-ui: every card takes the canvas skin; the
 +  // docked composer also puts + and send on the draft's line and moves the
 +  // chips to a meta row at the card's foot (still inside [data-composer-card],
-+  // so seats that look the card up keep finding it). Narrow screens keep stock.
-+  const wide = useMediaQuery('(min-width: 768px)')
-+  const restyled = wide && (variant === 'composer' || variant === 'hero')
++  // so seats that look the card up keep finding it).
++  const restyled = variant === 'composer' || variant === 'hero'
++  const phone = useMediaQuery('(width < 480px)')
 +  const heroMeta = restyled && variant === 'hero'
 +  const setHeroMetaTarget = useContext(HuiHeroMetaTarget)
 +  const workspaceTitle = useWorkspaces(s => sessionId === undefined
@@ -2934,17 +3391,62 @@ index 9ccf870..02b3a17 100644
    const Portal = useDocumentPortal()
    // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
    // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
-@@ -154,6 +168,9 @@ export const InputBar = memo(function InputBar({
+@@ -154,6 +168,54 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
 +  // dsh-hookah-ui P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
++  // Spec 0029 row 5: on a phone the meta row stands under the field only while
++  // the field or the row has the focus, or a menu opened from it is up. A tap on
++  // a chip blurs the draft before its click, so the row waits before it leaves.
++  // dsh gives the card itself the focus after a send, which is not typing.
++  const [tools, setTools] = useState(false)
++  useEffect(() => {
++    const card = cardRef.current
++    if (!phone || card === null) return undefined
++    let timer = 0
++    const focused = (): boolean => document.activeElement !== card && card.contains(document.activeElement)
++    const settle = (): void => {
++      window.clearTimeout(timer)
++      timer = window.setTimeout(() => {
++        // Not every chip says that its menu is open, and a menu closed by a tap
++        // beside it gives the focus to no one: look again while one is up.
++        const menu = document.querySelector('[data-menu-material], [data-hui-sheet]') !== null
++        setTools(was => focused() || (was && menu))
++        if (menu) settle()
++      }, 250)
++    }
++    // The row lifts the field, so it comes after the press that gave the focus:
++    // before it, + or send would leave from under the finger and miss its click.
++    let pressed = false
++    const enter = (): void => {
++      if (!focused()) { settle(); return }
++      window.clearTimeout(timer)
++      timer = window.setTimeout(() => { if (!pressed) setTools(true) })
++    }
++    const press = (): void => { pressed = true }
++    const release = (): void => { pressed = false; if (focused()) enter() }
++    card.addEventListener('pointerdown', press)
++    document.addEventListener('pointerup', release)
++    document.addEventListener('pointercancel', release)
++    card.addEventListener('focusin', enter)
++    card.addEventListener('focusout', settle)
++    enter()
++    return () => {
++      window.clearTimeout(timer)
++      card.removeEventListener('pointerdown', press)
++      document.removeEventListener('pointerup', release)
++      document.removeEventListener('pointercancel', release)
++      card.removeEventListener('focusin', enter)
++      card.removeEventListener('focusout', settle)
++    }
++  }, [phone])
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +221,49 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +266,49 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -2994,7 +3496,7 @@ index 9ccf870..02b3a17 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,6 +410,11 @@ export const InputBar = memo(function InputBar({
+@@ -350,6 +455,11 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -3006,7 +3508,7 @@ index 9ccf870..02b3a17 100644
      // The menu is a combobox over the editor, so the keyboard has to be there
      // before the launcher opens it: activating the button from the keyboard
      // leaves focus on the button, and restoring it afterwards would re-track an
-@@ -437,6 +502,104 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +547,110 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -3108,21 +3610,33 @@ index 9ccf870..02b3a17 100644
 +    : null
 +  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />
 +
++  // Spec 0029 row 5: a phone has the start screen's folder and preset above the field.
++  const heroAbove = phone && heroMeta && setHeroMetaTarget !== undefined
++  // A phone has room for the first clause; the button's name keeps the rest.
++  const shortPlaceholder = phone && !disabled && !canSteerQueue && !planActive
++    ? placeholderText.split(/[,，、]/)[0] ?? placeholderText : placeholderText
++
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,8 +624,9 @@ export const InputBar = memo(function InputBar({
+@@ -458,11 +672,15 @@ export const InputBar = memo(function InputBar({
+           their pointer events), so the WHOLE capsule is the pick target.
+           pointerdown stops here so the Menu's outside-close cannot race the
+           click's reopen (close-then-open flickers the chip's open echo). */}
++      {heroAbove && <div className={css.huiHeroAbove}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
        <div
          ref={cardRef}
          tabIndex={-1}
 -        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
-+        className={clsx(css.card, wide && css.huiSkin, restyled && css.huiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
++        className={clsx(css.card, css.huiSkin, restyled && css.huiCard, workspaceTrigger && css.cardWorkspaceTrigger)}
          data-composer-card
 +        data-hui-multiline={restyled && multiline ? '' : undefined}
++        // A blocked field cannot take the focus, and the model chip is what unblocks it.
++        data-hui-tools={restyled && (!phone || variant === 'hero' || tools || blocked !== undefined) ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +653,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +707,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -3130,7 +3644,16 @@ index 9ccf870..02b3a17 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -506,105 +671,63 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +715,7 @@ export const InputBar = memo(function InputBar({
+           editable={editable}
+           editorDisabled={editorDisabled}
+           phase={input?.phase ?? 'inert'}
+-          placeholderText={placeholderText}
++          placeholderText={shortPlaceholder}
+           placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
+           renderSlotChain={renderSlotChain}
+           ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
+@@ -506,105 +725,63 @@ export const InputBar = memo(function InputBar({
            hint={hint}
            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
          />
@@ -3193,7 +3716,7 @@ index 9ccf870..02b3a17 100644
 +          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
 +            <div className={css.huiMetaStart} hidden={activity}>
 +              {heroMeta && setHeroMetaTarget !== undefined
-+                ? <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
++                ? heroAbove ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
 +                : workspaceTitle === undefined ? null : (
 +                <span className={css.huiWorkspace}>
 +                  <IconFolderCloseRegular size={14} />
@@ -3289,12 +3812,134 @@ index 9ccf870..02b3a17 100644
      </div>
    )
  })
+diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
+new file mode 100644
+index 0000000..c32bd21
+--- /dev/null
++++ b/src/client/skeleton/PhoneTitle.tsx
+@@ -0,0 +1,116 @@
++/**
++ * dsh-hookah-ui (spec 0029 row 4): the title bar's middle on a phone. The title is a button; its menu holds what the
++ * parent links, the views, the files button and More actions hold in wider windows.
++ */
++import { useCallback, useEffect, useState, type RefObject } from 'react'
++import {
++  IconArchiveOutlineRegular, IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular,
++  IconChevronLeftOutlineRegular, IconCopyOutlineRegular, IconDownloadOutlineRegular, IconEditOutlineRegular,
++  IconPanelLeftOutlineRegular, IconPaperPlaneOutlineRegular, IconPinFillRegular, IconPinOutlineRegular,
++  IconUnarchiveOutlineRegular, Menu, MenuItemButton,
++} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { MenuActionView } from '@deepseek-ai/dsh-client-ui-context-menu/client'
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
++import type { ConversationSessionHeaderSlotProps } from '../contract/slots.ts'
++import type { ViewTab } from '../contract/views.ts'
++import css from './ConversationRoot.module.css'
++
++/**
++ * The session's own actions, by the icon keys dsh's menus give them, with the icons those keys stand for: only dsh's
++ * menu may render them through its slot. An action that is not listed (read marks, Open with...) stays out.
++ */
++const ACTIONS = {
++  'workspace.pin': IconPinOutlineRegular,
++  'workspace.unpin': IconPinFillRegular,
++  'workspace.rename': IconEditOutlineRegular,
++  'workspace.fork': IconBranchOutlineRegular,
++  'session-log-download.copy': IconCopyOutlineRegular,
++  'session-log-download.download': IconDownloadOutlineRegular,
++  'session-log-download.feedback': IconPaperPlaneOutlineRegular,
++  'workspace.archive': IconArchiveOutlineRegular,
++  'workspace.unarchive': IconUnarchiveOutlineRegular,
++}
++const ORDER = Object.keys(ACTIONS)
++
++type Resolve = ConversationSessionHeaderSlotProps['resolveSessionMenus']
++interface Row { readonly item: MenuActionView; readonly key: keyof typeof ACTIONS; readonly run: () => void }
++
++/** The listed actions of every menu dsh has for the session, live while the menu is open. */
++function SessionRows({ resolve, onDismiss }: { readonly resolve: Resolve; readonly onDismiss: () => void }) {
++  const [rows, setRows] = useState<readonly Row[]>([])
++  useEffect(() => {
++    const menus = resolve()
++    const read = (): void => {
++      setRows(menus.flatMap(menu => menu.source.getSnapshot().flatMap((item) => {
++        const key = item.icon?.key
++        return key !== undefined && key in ACTIONS
++          ? [{ item, key: key as keyof typeof ACTIONS, run: () => { menu.select(item.id) } }]
++          : []
++      })).sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key)))
++    }
++    const stop = menus.map(menu => menu.source.subscribe(read))
++    read()
++    return () => {
++      for (const off of stop) off()
++      for (const menu of menus) menu.dispose()
++    }
++  }, [resolve])
++  return <>{rows.map(({ item, key, run }, index) => {
++    const Icon = ACTIONS[key]
++    return <MenuItemButton key={item.id} icon={<Icon size={16} />} disabled={item.disabled === true} separatorBefore={index === 0}
++      onSelect={() => { run(); onDismiss() }}>
++      {item.label}
++    </MenuItemButton>
++  })}</>
++}
++
++/** Press the corner's button, which owns the files and terminal pane. */
++function openFiles(): void {
++  document.querySelector<HTMLButtonElement>('[data-conversation-header-corner] [data-sidebar-right-expand]')?.click()
++}
++
++export function PhoneTitle({ ancestry, fallback, tabs, activeId, open, selectView, resolveSessionMenus, mode, t }: {
++  readonly ancestry: readonly { readonly id: SessionId; readonly displayTitle: string }[]
++  readonly fallback: string
++  readonly tabs: readonly ViewTab[]
++  readonly activeId: string | undefined
++  /** Holds the session's mode, whose words head the menu. */
++  readonly mode: RefObject<HTMLElement | null>
++} & Pick<ConversationSessionHeaderSlotProps, 'open' | 'selectView' | 'resolveSessionMenus' | 't'>) {
++  const [shown, setShown] = useState(false)
++  const dismiss = useCallback((): void => { setShown(false) }, [])
++  const title = ancestry.at(-1)?.displayTitle ?? fallback
++  return (
++    <Menu open={shown} onClose={dismiss} portal autoFocus className={css.phoneTitleAnchor} listClassName={css.phoneTitleMenu}
++      anchor={(
++        <button type="button" className={css.phoneTitle} aria-haspopup="menu" aria-expanded={shown} onClick={() => { setShown(value => !value) }}>
++          <span>{title}</span>
++          <IconChevronDownOutlineRegular size={12} />
++        </button>
++      )}>
++      <div className={css.phoneTitleHead}>
++        <span>{title}</span>
++        <span>{mode.current?.textContent}</span>
++      </div>
++      {ancestry.slice(0, -1).map(parent => (
++        <MenuItemButton key={parent.id} icon={<IconChevronLeftOutlineRegular size={16} />} onSelect={() => { dismiss(); open(parent.id) }}>
++          {parent.displayTitle}
++        </MenuItemButton>
++      ))}
++      {tabs.map((view, index) => (
++        <MenuItemButton key={view.id} current={view.id === activeId} separatorBefore={index === 0 && ancestry.length > 1}
++          onSelect={() => { dismiss(); selectView(view.id) }}>
++          <span className={css.phoneTitleView}>
++            {view.label}
++            {view.id === activeId && <IconCheckOutlineRegular size={16} />}
++          </span>
++        </MenuItemButton>
++      ))}
++      <MenuItemButton icon={<IconPanelLeftOutlineRegular size={16} className={css.phoneTitleFiles} />} separatorBefore
++        onSelect={() => { dismiss(); openFiles() }}>
++        {t('header.files')}
++      </MenuItemButton>
++      <SessionRows resolve={resolveSessionMenus} onDismiss={dismiss} />
++    </Menu>
++  )
++}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..b806cad
+index 0000000..29630c3
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,187 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -3366,9 +4011,12 @@ index 0000000..b806cad
 +}
 +
 +/* Nothing reported yet and no plugin has a chip. */
-+.card:not(:has(section, [data-composer-stat], [data-slot-item]:not(:empty)))::before {
-+  content: 'Nothing to show yet';
++.nothing {
 +  color: var(--dsw-alias-label-secondary);
++}
++
++.card:has(section, [data-composer-stat], [data-slot-item]:not(:empty)) > .nothing {
++  display: none;
 +}
 +
 +@media (max-height: 620px) {
@@ -3464,12 +4112,27 @@ index 0000000..b806cad
 +  border-radius: 7px;
 +  background: var(--hui-icode, var(--dsw-alias-interactive-bg-hover));
 +}
++
++/* Spec 0029 row 6: the plugin's stylesheet makes it a sheet on a phone. */
++@media (width < 480px) {
++  .card {
++    --hui-sheet-side: 20px;
++
++    overflow-y: auto;
++    font-size: 14px;
++    line-height: 22px;
++  }
++
++  .dock [data-slot-item]:not(:empty, [data-plugin='@deepseek-ai/dsh-client-ui-chat']) {
++    min-height: 36px;
++  }
++}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..57e731f
+index 0000000..25b4423
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,133 @@
 +/**
 + * dsh-hookah-ui (spec 0028): the context bar at the end of the wide composer's row, its reading as a
 + * tooltip, and the session card a click opens: context, dsh's counters, and the chips plugins add to
@@ -3562,12 +4225,14 @@ index 0000000..57e731f
 +        <div
 +          ref={card}
 +          className={css.card}
++          data-hui-sheet=""
 +          style={{ positionAnchor: anchorName }}
 +          role="dialog"
 +          aria-label="Session details"
 +          tabIndex={-1}
 +          onPointerDownCapture={pressInside}
 +        >
++          <div className={css.nothing}>Nothing to show yet</div>
 +          {context !== null && (
 +            <section className={css.context}>
 +              <div className={css.title}>
@@ -3602,23 +4267,21 @@ index 0000000..57e731f
 +  )
 +}
 diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
-index 46b5826..c7e8adf 100644
+index 46b5826..79f68de 100644
 --- a/src/client/skeleton/TodoPanel.module.css
 +++ b/src/client/skeleton/TodoPanel.module.css
-@@ -123,3 +123,14 @@
+@@ -123,3 +123,12 @@
    text-overflow: ellipsis;
    white-space: nowrap;
  }
 +
-+/* dsh-hookah-ui (spec 0001 P4): on wide screens the to-do card is a hairline
++/* dsh-hookah-ui (spec 0001 P4): the to-do card is a hairline
 +   card with a 12px radius on the page fill. */
-+@media (min-width: 768px) {
-+  .root {
-+    border-radius: 12px;
-+    background: var(--dsw-alias-bg-base);
-+    backdrop-filter: none;
-+    box-shadow: inset 0 0 0 1px var(--hui-line-card, var(--dsw-alias-border-l1));
-+  }
++.root {
++  border-radius: 12px;
++  background: var(--dsw-alias-bg-base);
++  backdrop-filter: none;
++  box-shadow: inset 0 0 0 1px var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
 diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts
 new file mode 100644
@@ -3717,13 +4380,13 @@ index f43e80d..4b4dffe 100644
 +}
 +
 diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
-index 05cc9f0..6f7f4d2 100644
+index 05cc9f0..765d1ed 100644
 --- a/src/client/user-text/UserText.tsx
 +++ b/src/client/user-text/UserText.tsx
 @@ -1,7 +1,9 @@
  /** User-text presentation delegates evaluation to its data-layer document and renders JSON business nodes. */
 -import { Fragment, useEffect, useMemo } from 'react'
-+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
++import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 +import type { ReactNode } from 'react'
 +import { createPortal } from 'react-dom'
  import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -3732,24 +4395,17 @@ index 05cc9f0..6f7f4d2 100644
  import type { UserTextNodeProps } from '../contract/slots.ts'
  import type { UserTextNode } from '../contract/user-text.ts'
  import css from './UserText.module.css'
-@@ -14,10 +16,64 @@ type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'
+@@ -14,9 +16,55 @@ type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'
   * @param props - original text, confirmed facts, display policy, and framework seats.
   * @returns ordered inline nodes with raw-text fallbacks for missing registrations.
   */
 +// dsh-hookah-ui (spec 0001 P10, spec 0002 row 4): message bubbles render their
 +// text as Markdown with dsh's own renderer and the body variant agent replies
-+// use, on wide screens. Every business node (file, session,
++// use. Every business node (file, session,
 +// secret mask, ...) becomes a private-use placeholder in the Markdown source and
 +// its slot renders into the placeholder's spot through a portal; if any
 +// placeholder does not come out as plain text (inside a code block, say), the
 +// message falls back to dsh's own run rendering, so a masked secret never shows.
-+const WIDE = '(min-width: 768px)'
-+const subscribeWide = (listener: () => void) => {
-+  const query = window.matchMedia(WIDE)
-+  query.addEventListener('change', listener)
-+  return () => { query.removeEventListener('change', listener) }
-+}
-+const isWide = () => window.matchMedia(WIDE).matches
 +const PLACEHOLDER = /\uE000(\d+)\uE001/u
 +
 +function MarkdownUserText({ source, slots, markdownLabels, fallback }: {
@@ -3794,16 +4450,14 @@ index 05cc9f0..6f7f4d2 100644
 -  useUserTextRevision, createUserTextEvaluator, reportTransformFailure, renderSlot,
 +  useUserTextRevision, createUserTextEvaluator, reportTransformFailure, renderSlot, markdownLabels,
  }: FactoryComponentPropsOf<'conversation.user.text'>) {
-+  const wide = useSyncExternalStore(subscribeWide, isWide)
    useUserTextRevision(revision => revision)
    const evaluate = useMemo(createUserTextEvaluator, [createUserTextEvaluator])
-   let nodes: readonly UserTextNode[] | undefined
-@@ -42,9 +98,47 @@ export function UserText({
+@@ -42,9 +90,47 @@ export function UserText({
        })}
      </Fragment>
    })}</>, [nodes, text, interactive, renderSlot])
 +  const markdown = useMemo(() => {
-+    if (!wide || ellipsis || facts.collapseWhitespace === true || nodes === undefined) return undefined
++    if (ellipsis || facts.collapseWhitespace === true || nodes === undefined) return undefined
 +    const slots: ReactNode[] = []
 +    const source = nodes.map((node) => {
 +      const raw = text.slice(node.start, node.end)
@@ -3815,7 +4469,7 @@ index 05cc9f0..6f7f4d2 100644
 +      return `\uE000${slots.length - 1}\uE001`
 +    }).join('')
 +    return { source: endQuotes(source), slots }
-+  }, [wide, ellipsis, facts.collapseWhitespace, nodes, text, interactive, renderSlot])
++  }, [ellipsis, facts.collapseWhitespace, nodes, text, interactive, renderSlot])
 +  if (markdown !== undefined) {
 +    return <HoverCardGroup as="div" className={css.root}>
 +      <MarkdownUserText key={markdown.source} source={markdown.source} slots={markdown.slots}

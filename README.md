@@ -30,7 +30,7 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working
   animations that follow what the turn is doing.
 
-Below 768 px dsh keeps its own layout.
+Windows under 768 px get the same look with the sidebar as a drawer; phones, under 480 px, have a layout of their own.
 
 ## Install
 
@@ -52,13 +52,14 @@ such as dsh-dream-skin: install one per profile.
 
 dsh 0.3.0-rc.2 up to (not including) 0.4.0. The composer, session panel,
 question card, sidebar and turn work (notice lines, step-group titles, footer
-times, the list of edited files) come from patched copies of dsh's own client
-packages (MIT), which switch on only for the dsh version a release was built
-for, currently 0.3.0-rc.2. On another version those five parts show stock dsh,
-the rest of the theme still applies, and dsh prints at startup:
+times, the list of edited files) and a phone's model menu come from patched
+copies of dsh's own client packages (MIT), which switch on only for the dsh
+version a release was built for, currently 0.3.0-rc.2. On another version those
+parts show stock dsh, the rest of the theme still applies, and dsh prints at
+startup:
 
 ```text
-dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card, sidebar and turn work show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.
+dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card, sidebar, turn work and model menu show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.
 ```
 
 ## Licence

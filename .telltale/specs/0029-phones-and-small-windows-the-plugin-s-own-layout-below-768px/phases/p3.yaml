@@ -1,0 +1,102 @@
+# telltale: the log of phase 3 of spec 0029: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 29
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-22T23:43:05Z"
+  plan: |-
+    Files: src/client/styles.css, the copies conversation (ConversationSession.tsx, ConversationRoot/InputBar/HeroShell/QueueDock/TodoPanel css, InputBar.tsx, apply.ts, contract/slots.ts, locales.ts, UserText.tsx), chat (footer-reveal.ts, MessageIconActions.module.css), session-panel css, deliverables ChangedFiles.tsx, user-questions hui.tsx, test/, CHANGELOG, README. 1) The gates at 480px go away: a phone gets the same markup and the same rules as the desktop, so dsh's stock narrow markup is no longer used (row 1); what a phone needs differently is one '(width < 480px)' layer. The editor's live Markdown and the question card's place in the transcript keep the 480px switch. 2) Title bar (row 4): the header copy renders a title button with a menu: the ancestors of a subagent session, the views, files and terminal, then the session's own actions resolved from dsh's context menu service. 3) Input field (row 5): the row under it shows while the field has the focus. 4) Buttons under messages (rows 3, 7): footer-reveal.ts handles taps, MessageIconActions hides the rows without hover. Later phases: menus as sheets (P4), session rows, questions, trace, start screen and settings at touch size (P5). Unsettled: which session actions the title menu lists; the files button on the start screen; the text size on phones. Governing rows: 0029 rows 1, 3, 4, 5, 7; 0001 row 3 (LOCKED), row 6 (LOCKED, icons).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:52:41Z"
+  attempt: 1
+  claim: |-
+    the canvas shows four session actions in the title's menu; dsh offers more, in two menus
+  evidence: patches/dsh-client-ui-conversation.patch:3750
+  action: decided
+  proposal: |-
+    ASSUMED: a phone's title menu lists, in this order: the title with the session's mode; for a subagent's session its parents, each a way back; the views, the open one with a check; Files, terminal and tools; then Pin, Rename, Fork, Copy as Markdown, Download log, Feedback, Archive, each only where dsh offers it. Read marks, Copy session ID and Open with... stay out
+  options:
+  - "all of dsh's rows: 16 and more"
+  - |-
+    only the canvas's four: fork, download and feedback have no other place on a phone
+  lean: the seven
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T23:52:41Z"
+  attempt: 1
+  claim: |-
+    the start screen has no title to hold the files button, and the canvas leaves it out
+  evidence: patches/dsh-client-ui-conversation.patch:2298
+  action: departed
+  proposal: |-
+    ASSUMED: on a phone's start screen the files and terminal button stays at the right of the title bar
+  options:
+  - |-
+    leave it out as drawn: the pane could not be opened before the first message
+  lean: keep it
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T23:52:41Z"
+  attempt: 1
+  claim: |-
+    the canvas draws the message buttons as a row that appears between messages; the transcript's spacing already counts that row's height
+  evidence: patches/dsh-client-ui-chat.patch:447
+  action: departed
+  proposal: |-
+    ASSUMED: a hidden row of message buttons keeps its height, as with a mouse, so a tap moves nothing
+  options:
+  - |-
+    no height while hidden: 24px less between messages, and the text jumps on every tap
+  lean: keep the height
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-22T23:52:41Z"
+  attempt: 1
+  claim: |-
+    a phone's row is 366px at most: the permission's words, the model's name and the bar do not fit together; the canvas shortens both names in ways dsh has no text for
+  evidence: patches/dsh-client-ui-conversation.patch:3203
+  action: departed
+  proposal: |-
+    ASSUMED: in a phone's row the permission is its icon, the model keeps its whole name, the folder is left to the session list; the placeholder is its first clause, and the field's accessible name keeps all of it
+  options:
+  - the model as an icon and the permission in words
+  lean: "the model's name: it changes more often"
+- n: 6
+  at: "2026-12-22T23:52:41Z"
+  note: |-
+    The 480px gates are gone from styles.css and from the copies' styles and components. What still switches at 480px: the editor's live Markdown (markdown.ts, runtime.ts, keymap.ts: Android's composing input is untested), the question card's place and markup (P5), and a phone's own layer. Text size stays the owner's font size setting (14px by default); the canvas drew 15px. The field is 16px. On a phone the transcript's scroller keeps no strip for a scrollbar, so both margins are 16px. Deliberately not built: a slide for the row under the field.
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T00:01:08Z"
+  attempt: 1
+  claim: |-
+    dsh gives the whole card the focus after a send, and a menu gives it back to its chip; a field that waits for a model cannot take it at all
+  evidence: patches/dsh-client-ui-conversation.patch:3378
+  action: departed
+  proposal: |-
+    ASSUMED: a phone's row stands while the field or one of the row's own controls has the focus or a menu is open, and always while the field is blocked until a model is chosen; the focus dsh puts on the card after a send does not count
+  options:
+  - |-
+    the field's focus only: the row would leave as soon as a chip's menu closes, and a blocked field would hide the model chip that unblocks it
+  lean: field, row and open menus
+- n: 8
+  at: "2026-12-23T00:01:08Z"
+  note: |-
+    Left out of a phone's title menu beside p3#2: the subagent switcher (a parent's session panel lists its subagents) and the views menu's plugin rows (the Plugins page has them). The question card and the plan review have wide styles over stock markup on a phone until P5. Phones already get row 12's settings layout; P5 refines it. The row of chips is 36px high as row 5 says, with 44px to the finger.
+- n: 9
+  at: "2026-12-23T00:01:09Z"
+  review: |-
+    17 findings: 12 fixed (focus after a send, chips without aria-expanded, terminals opened while the menu is closed, finger sizes, start screen on tablets, state at start, stylus, keyboard and screen readers, folded thoughts, seat width, changelog, comments), a test for the taps added, 2 left to P5 (question card, plan review), 2 logged (p3#7-8)

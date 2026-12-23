@@ -1,8 +1,8 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..f64394c 100644
+index 0d74952..3b17b68 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
-@@ -290,3 +290,32 @@ button.rowBody:focus-visible {
+@@ -290,3 +290,37 @@ button.rowBody:focus-visible {
      color: var(--dsw-alias-label-primary);
    }
  }
@@ -10,36 +10,41 @@ index 0d74952..f64394c 100644
 +/* dsh-hookah-ui (spec 0001 P5): 32px rows with 14px text, the plugin's
 +   hover fill, times in label-secondary; running is an 8px accent dot that
 +   pulses, as on the sidebar (P2). */
-+@media (min-width: 768px) {
-+  .rowLine {
-+    min-height: 32px;
-+    gap: 10px;
-+    border-radius: 8px;
-+  }
-+
-+  .rowBody {
-+    gap: 10px;
-+  }
-+
-+  .text {
-+    font-size: 14px;
-+  }
-+
-+  .time {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.rowLine {
++  min-height: 32px;
++  gap: 10px;
++  border-radius: 8px;
 +}
 +
-+@media (min-width: 768px) and (hover: hover) {
++.rowBody {
++  gap: 10px;
++}
++
++.text {
++  font-size: 14px;
++}
++
++.time {
++  color: var(--dsw-alias-label-secondary);
++}
++
++@media (hover: hover) {
 +  .rowInteractive:hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
++
++/* Spec 0029 row 6: finger-high rows in a phone's sheet. */
++@media (width < 480px) {
++  .rowBody {
++    min-height: 44px;
++  }
++}
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..01e409b 100644
+index c5d661c..3eadd5f 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
-@@ -21,3 +21,59 @@
+@@ -21,3 +21,56 @@
  .icon[data-activity-icon='inactive'] {
    color: var(--dsw-alias-label-tertiary);
  }
@@ -48,49 +53,46 @@ index c5d661c..01e409b 100644
 +  display: contents;
 +}
 +
-+/* dsh-hookah-ui (spec 0019, owner 2026-12-22): from 768px up a ring means
++/* dsh-hookah-ui (spec 0019, owner 2026-12-22): a ring means
 +   something is still going on and a bare mark means it is at rest. Running is a
 +   dot in a ring whose arc turns; done, failed, canceled and inactive lose their
-+   ring. Below 768px dsh's own drawings show. */
++   ring. */
 +.bare,
 +.loader {
 +  display: none;
 +}
-+
-+@media (min-width: 768px) {
-+  .icon,
-+  .loader {
-+    width: 16px;
-+    height: 16px;
-+  }
-+
-+  .ringed,
-+  .running > :not(.loader) {
-+    display: none;
-+  }
-+
-+  .bare {
-+    display: inline;
-+  }
-+
-+  /* All but the arc is round, so the whole icon turns: a compositor-only animation. */
-+  .loader {
-+    display: block;
-+    flex: none;
-+    color: var(--dsw-alias-brand-primary);
-+    animation: hui-running-turn 1s linear infinite;
-+  }
-+
-+  .icon[data-activity-icon='attention'] {
-+    color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
-+  }
-+
-+  .icon[data-activity-icon='failed'] {
-+    color: var(--hui-red, var(--dsw-alias-state-error-primary));
-+  }
++.icon,
++.loader {
++  width: 16px;
++  height: 16px;
 +}
 +
-+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
++.ringed,
++.running > :not(.loader) {
++  display: none;
++}
++
++.bare {
++  display: inline;
++}
++
++/* All but the arc is round, so the whole icon turns: a compositor-only animation. */
++.loader {
++  display: block;
++  flex: none;
++  color: var(--dsw-alias-brand-primary);
++  animation: hui-running-turn 1s linear infinite;
++}
++
++.icon[data-activity-icon='attention'] {
++  color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
++}
++
++.icon[data-activity-icon='failed'] {
++  color: var(--hui-red, var(--dsw-alias-state-error-primary));
++}
++
++@media (prefers-reduced-motion: reduce) {
 +  .loader {
 +    animation: none;
 +  }
@@ -100,15 +102,15 @@ index c5d661c..01e409b 100644
 +  to { transform: rotate(360deg); }
 +}
 diff --git a/src/client/ActivityStatusIcon.tsx b/src/client/ActivityStatusIcon.tsx
-index ecd6d43..3763d60 100644
+index ecd6d43..32dc52e 100644
 --- a/src/client/ActivityStatusIcon.tsx
 +++ b/src/client/ActivityStatusIcon.tsx
 @@ -3,8 +3,10 @@
   * compositor-driven ongoing loader so every running indicator stays in phase
   * with minimal CPU; the other six states draw 14px circle-framed glyphs with
   * the exact same outer ring diameter (12.25px) and stroke weight (1.17px).
-+ * dsh-hookah-ui (spec 0019): that is the drawing below 768px; wider screens
-+ * draw the module's own loader and ringless marks.
++ * dsh-hookah-ui (spec 0019) hides those for the module's own loader and
++ * ringless marks.
   */
 -import type { ReactNode } from 'react'
 +import { useState, type ReactNode } from 'react'
@@ -139,7 +141,7 @@ index ecd6d43..3763d60 100644
   */
  export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProps): ReactNode {
 -  if (status === 'running') return <StateDot state="ongoing" size={size} />
-+  // dsh-hookah-ui (spec 0019): wide screens draw a dot in a turning ring in place of dsh's loader.
++  // dsh-hookah-ui (spec 0019): a dot in a turning ring in place of dsh's loader.
 +  if (status === 'running') {
 +    return (
 +      <span className={css.running} data-activity-icon="running">
@@ -155,7 +157,7 @@ index ecd6d43..3763d60 100644
    }
  
    let inner: ReactNode
-+  // dsh-hookah-ui (spec 0019): the ringless mark wide screens draw for an item at rest.
++  // dsh-hookah-ui (spec 0019): the ringless mark for an item at rest.
 +  let bare: string | undefined
    switch (status) {
      case 'waiting':
@@ -195,73 +197,70 @@ index ecd6d43..3763d60 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..6fc211b
+index 0000000..13f5f0a
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,61 @@
 +/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. */
 +.line {
 +  display: none;
 +}
++.line {
++  display: flex;
++  /* As wide as its words: only they are clickable. */
++  align-self: flex-start;
++  align-items: center;
++  gap: 8px;
++  box-sizing: border-box;
++  max-width: 100%;
++  height: 24px;
++  margin-top: 24px;
++  padding: 0;
++  border: 0;
++  background: none;
++  color: var(--dsw-alias-label-secondary);
++  font: inherit;
++  font-size: 14px;
++  line-height: 24px;
++  text-align: left;
++}
 +
-+@media (min-width: 768px) {
-+  .line {
-+    display: flex;
-+    /* As wide as its words: only they are clickable. */
-+    align-self: flex-start;
-+    align-items: center;
-+    gap: 8px;
-+    box-sizing: border-box;
-+    max-width: 100%;
-+    height: 24px;
-+    margin-top: 24px;
-+    padding: 0;
-+    border: 0;
-+    background: none;
-+    color: var(--dsw-alias-label-secondary);
-+    font: inherit;
-+    font-size: 14px;
-+    line-height: 24px;
-+    text-align: left;
-+  }
++/* A finished turn ends with its footer's row, which keeps its room while hidden. */
++[data-slot='conversation.chat.flow']:has(> [data-chat-flow-kind='turn-tail']:last-child [data-clock]) + [data-slot] > .line {
++  margin-top: 8px;
++}
 +
-+  /* A finished turn ends with its footer's row, which keeps its room while hidden. */
-+  [data-slot='conversation.chat.flow']:has(> [data-chat-flow-kind='turn-tail']:last-child [data-clock]) + [data-slot] > .line {
-+    margin-top: 8px;
-+  }
++button.line {
++  cursor: pointer;
++}
 +
-+  button.line {
-+    cursor: pointer;
-+  }
++button.line:hover {
++  color: var(--dsw-alias-label-primary);
++}
 +
-+  button.line:hover {
-+    color: var(--dsw-alias-label-primary);
-+  }
++.line > svg {
++  flex: none;
++}
 +
-+  .line > svg {
-+    flex: none;
-+  }
++.words {
++  min-width: 0;
++}
 +
-+  .words {
-+    min-width: 0;
-+  }
++/* The last part gives way: a single item's name, or the words alone. */
++.text {
++  flex: none;
++  white-space: pre;
++}
 +
-+  /* The last part gives way: a single item's name, or the words alone. */
-+  .text {
-+    flex: none;
-+    white-space: pre;
-+  }
++.text:last-child {
++  flex: 0 1 auto;
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
 +
-+  .text:last-child {
-+    flex: 0 1 auto;
-+    min-width: 0;
-+    overflow: hidden;
-+    text-overflow: ellipsis;
-+  }
-+
-+  .detail {
-+    color: var(--dsw-alias-label-tertiary);
-+  }
++.detail {
++  color: var(--dsw-alias-label-tertiary);
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
@@ -327,27 +326,25 @@ index 0000000..914c9cd
 +  ) : <div className={css.line} data-hui-background="">{content}</div>
 +}
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..cf6e5ad 100644
+index 0e99b68..cc105fb 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
-@@ -39,3 +39,15 @@
+@@ -39,3 +39,13 @@
    padding: 0 4px;
    content: '·' / '';
  }
 +
 +/* dsh-hookah-ui (spec 0001 P5): the folder row reads at the panel's 14px. */
-+@media (min-width: 768px) {
-+  .folder {
-+    font-size: 14px;
-+    line-height: 20px;
-+  }
++.folder {
++  font-size: 14px;
++  line-height: 20px;
++}
 +
-+  .parent {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.parent {
++  color: var(--dsw-alias-label-secondary);
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..3609400 100644
+index 8f2f736..5f2f14d 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -392,12 +389,12 @@ index 8f2f736..3609400 100644
  }
  
  .panel {
-@@ -691,3 +705,160 @@
+@@ -691,3 +705,168 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
 +
-+/* dsh-hookah-ui (spec 0001 P5). Wide screens only (row 36). The docked
++/* dsh-hookah-ui (spec 0001 P5). The docked
 +   panel is a full-height 300px column under the header with a hairline on
 +   its left and the page fill; the Conversation body gives it that width
 +   (the ui-conversation copy's end inset), so the transcript and the composer
@@ -405,96 +402,94 @@ index 8f2f736..3609400 100644
 +   read 14px medium with the count in grey; sections part with a hairline;
 +   the drag handle sits in the column's start padding and the fold chevron
 +   at the row's end. Greys are label-secondary, as the canvas draws them. */
-+@media (min-width: 768px) {
-+  .panel[data-session-panel='docked'] {
-+    top: 0;
-+    right: 0;
-+    width: var(--panel-min-width);
-+    height: var(--dsh-conversation-viewport-height, 100dvh);
-+    max-height: none;
-+    /* Spec 0010 row 1: the end inset matches the 16px start one, counting the
-+       2px end border, this column's gutter, the scroll body's gutter and its
-+       2px end margin, all of which lie between the content and the window edge. */
-+    padding: 4px max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)) 18px 16px;
-+    border-left: 0.5px solid var(--hui-edge, var(--dsw-alias-border-l2)); /* like the sidebar's edge */
-+    border-radius: 0;
-+    background: var(--dsw-alias-bg-base);
-+    box-shadow: none;
-+    --dsh-scrollbar-track-margin: 0px;
-+  }
-+
-+  /* At the end edge a slide would cross the scrollport and give the body a
-+     sideways scroll range for the length of the motion: the column fades only. */
-+  .panel[data-session-panel='docked'][data-session-panel-motion='enter'] {
-+    animation-name: hui-panel-fade-in;
-+  }
-+
-+  .panel[data-session-panel='docked'][data-session-panel-motion='exit'] {
-+    animation-name: hui-panel-fade-out;
-+  }
-+
-+  .panel[data-session-panel='overlay'] {
-+    border-radius: 12px;
-+    background: var(--dsw-specific-sidebar-fill);
-+    box-shadow: 0 0 0 1px var(--dsw-alias-border-l2), var(--dsw-elevation-prominent);
-+  }
-+
-+  .section {
-+    padding: 14px 0 10px;
-+  }
-+
-+  .section:nth-child(n + 2 of .section:is(
-+    :has(> .body > [data-session-panel-activities]),
-+    :has(> .body > [data-slot] > :not([data-slot-item]:empty)):not(
-+      :has(> .body > [data-slot] > * > [data-slot]:only-child:empty),
-+      :has(> .body > [data-slot] > * > [data-slot]:only-child > [data-slot-item]:empty):not(:has(> .body > [data-slot] > * > [data-slot] > :not([data-slot-item]:empty)))
-+    )
-+  )) {
-+    margin-top: 0;
-+    padding-top: 14px;
-+    border-top: 1px solid transparent;
-+    /* Spec 0023: as wide as the text, which starts 6px inside the section. */
-+    background: linear-gradient(var(--dsw-alias-border-l1) 0 0) 6px 0 / calc(100% - 12px) 1px no-repeat border-box;
-+  }
-+
-+  .title {
-+    color: var(--dsw-alias-label-primary);
-+    font-size: 14px;
-+    line-height: 20px;
-+    font-weight: 500;
-+  }
-+
-+  .badgeTotal {
-+    min-width: 0;
-+    padding: 0;
-+    background: transparent;
-+    color: var(--dsw-alias-label-secondary);
-+    font-size: 14px;
-+    font-weight: 400;
-+    line-height: 20px;
-+  }
-+
-+  .headFoldIcon {
-+    order: 1;
-+    margin-left: auto;
-+  }
-+
-+  .grip {
-+    right: auto;
-+    left: -16px;
-+    width: 16px;
-+  }
-+
-+  .body {
-+    margin-top: 4px;
-+  }
-+
-+  .panel :where([data-session-panel-row] [data-row-part='icon']) {
-+    color: var(--dsw-alias-label-secondary);
-+  }
++.panel[data-session-panel='docked'] {
++  top: 0;
++  right: 0;
++  width: var(--panel-min-width);
++  height: var(--dsh-conversation-viewport-height, 100dvh);
++  max-height: none;
++  /* Spec 0010 row 1: the end inset matches the 16px start one, counting the
++     2px end border, this column's gutter, the scroll body's gutter and its
++     2px end margin, all of which lie between the content and the window edge. */
++  padding: 4px max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)) 18px 16px;
++  border-left: 0.5px solid var(--hui-edge, var(--dsw-alias-border-l2)); /* like the sidebar's edge */
++  border-radius: 0;
++  background: var(--dsw-alias-bg-base);
++  box-shadow: none;
++  --dsh-scrollbar-track-margin: 0px;
 +}
 +
-+@media (min-width: 768px) and (hover: hover) {
++/* At the end edge a slide would cross the scrollport and give the body a
++   sideways scroll range for the length of the motion: the column fades only. */
++.panel[data-session-panel='docked'][data-session-panel-motion='enter'] {
++  animation-name: hui-panel-fade-in;
++}
++
++.panel[data-session-panel='docked'][data-session-panel-motion='exit'] {
++  animation-name: hui-panel-fade-out;
++}
++
++.panel[data-session-panel='overlay'] {
++  border-radius: 12px;
++  background: var(--dsw-specific-sidebar-fill);
++  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2), var(--dsw-elevation-prominent);
++}
++
++.section {
++  padding: 14px 0 10px;
++}
++
++.section:nth-child(n + 2 of .section:is(
++  :has(> .body > [data-session-panel-activities]),
++  :has(> .body > [data-slot] > :not([data-slot-item]:empty)):not(
++    :has(> .body > [data-slot] > * > [data-slot]:only-child:empty),
++    :has(> .body > [data-slot] > * > [data-slot]:only-child > [data-slot-item]:empty):not(:has(> .body > [data-slot] > * > [data-slot] > :not([data-slot-item]:empty)))
++  )
++)) {
++  margin-top: 0;
++  padding-top: 14px;
++  border-top: 1px solid transparent;
++  /* Spec 0023: as wide as the text, which starts 6px inside the section. */
++  background: linear-gradient(var(--dsw-alias-border-l1) 0 0) 6px 0 / calc(100% - 12px) 1px no-repeat border-box;
++}
++
++.title {
++  color: var(--dsw-alias-label-primary);
++  font-size: 14px;
++  line-height: 20px;
++  font-weight: 500;
++}
++
++.badgeTotal {
++  min-width: 0;
++  padding: 0;
++  background: transparent;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 14px;
++  font-weight: 400;
++  line-height: 20px;
++}
++
++.headFoldIcon {
++  order: 1;
++  margin-left: auto;
++}
++
++.grip {
++  right: auto;
++  left: -16px;
++  width: 16px;
++}
++
++.body {
++  margin-top: 4px;
++}
++
++.panel :where([data-session-panel-row] [data-row-part='icon']) {
++  color: var(--dsw-alias-label-secondary);
++}
++
++@media (hover: hover) {
 +  .head:hover:has(> .grip) > .actions {
 +    visibility: visible;
 +  }
@@ -507,41 +502,35 @@ index 8f2f736..3609400 100644
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
-+
-+@media (min-width: 768px) {
-+  .panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])) {
-+    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
-+  }
++.panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])) {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +}
 +
 +/* dsh-hookah-ui (spec 0002 row 12): the resize handle, on the docked
-+   column's start edge only (over its hairline), wide screens only. */
++   column's start edge only (over its hairline). */
 +.resize {
 +  display: none;
 +}
++/* Sticky in the column's scrollport, so it spans the visible height however
++   far the sections scroll; the negative margins take it out of the flow and
++   onto the inner side of the hairline. */
++.panel[data-session-panel='docked'] > .resize {
++  display: block;
++  position: sticky;
++  top: 0;
++  z-index: 2; /* above the section grips (z-index 1) that share the start padding */
++  width: 6px;
++  height: var(--dsh-conversation-viewport-height, 100dvh);
++  margin: -4px 0 calc(4px - var(--dsh-conversation-viewport-height, 100dvh)) -16px;
++  cursor: col-resize;
++  touch-action: none;
++}
 +
-+@media (min-width: 768px) {
-+  /* Sticky in the column's scrollport, so it spans the visible height however
-+     far the sections scroll; the negative margins take it out of the flow and
-+     onto the inner side of the hairline. */
-+  .panel[data-session-panel='docked'] > .resize {
-+    display: block;
-+    position: sticky;
-+    top: 0;
-+    z-index: 2; /* above the section grips (z-index 1) that share the start padding */
-+    width: 6px;
-+    height: var(--dsh-conversation-viewport-height, 100dvh);
-+    margin: -4px 0 calc(4px - var(--dsh-conversation-viewport-height, 100dvh)) -16px;
-+    cursor: col-resize;
-+    touch-action: none;
-+  }
-+
-+  /* Like dsh's sidebar edge: the cursor alone on hover and drag; a line only
-+     for keyboard focus. */
-+  .panel[data-session-panel='docked'] > .resize:focus-visible {
-+    outline: none;
-+    background: linear-gradient(to right, transparent 2px, var(--dsw-alias-label-tertiary) 2px, var(--dsw-alias-label-tertiary) 4px, transparent 4px);
-+  }
++/* Like dsh's sidebar edge: the cursor alone on hover and drag; a line only
++   for keyboard focus. */
++.panel[data-session-panel='docked'] > .resize:focus-visible {
++  outline: none;
++  background: linear-gradient(to right, transparent 2px, var(--dsw-alias-label-tertiary) 2px, var(--dsw-alias-label-tertiary) 4px, transparent 4px);
 +}
 +
 +@keyframes hui-panel-fade-in {
@@ -553,11 +542,27 @@ index 8f2f736..3609400 100644
 +  from { opacity: 1; }
 +  to { opacity: 0; }
 +}
++
++/* dsh-hookah-ui (spec 0029 row 6): finger-high rows and heads in a phone's sheet. */
++@media (width < 480px) {
++  .head,
++  .panel :where([data-session-panel-row]),
++  .fold,
++  .panel :where([data-session-panel-row] > [data-row-part='body']),
++  .fold > :where([data-row-part='body']) {
++    min-height: 44px;
++  }
++
++  .panel :where([data-session-panel-row] > [data-row-part='menu']) button {
++    min-width: 44px;
++    min-height: 44px;
++  }
++}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..1dca3e0 100644
+index 530f999..5d4ffe9 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -1,6 +1,7 @@
+@@ -1,12 +1,14 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
 -  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
@@ -566,7 +571,14 @@ index 530f999..1dca3e0 100644
  } from 'react'
  import {
    IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
-@@ -228,6 +229,87 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+   isBehindModal, observeComposition, useRowDragPreview,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ // Type-only: the `useMediaQuery` standard prop merge.
++import { createPortal } from 'react-dom'
+ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+ import type { SessionPanelActivityItem } from './activities.ts'
+ import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
+@@ -228,6 +230,92 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
@@ -651,10 +663,15 @@ index 530f999..1dca3e0 100644
 +    onPointerDown={onPointerDown} onKeyDown={onKeyDown} />
 +}
 +
++/** On a phone the panel is a sheet (spec 0029 row 6): over the input field and the title bar, so out of the transcript's layer. */
++function inSheet(panel: ReactNode, sheet: boolean): ReactNode {
++  return sheet ? createPortal(panel, document.body) : panel
++}
++
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
    createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-@@ -235,6 +317,7 @@ export function SessionPanel({
+@@ -235,6 +323,7 @@ export function SessionPanel({
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
    const [probeRef] = useState(() => createProbeRef(sessionId, probe))
@@ -662,15 +679,17 @@ index 530f999..1dca3e0 100644
    const fits = useProbes(probes => probes.get(probe) === true)
    const presentation = useVisibility(visibility => presentationOf(fits, visibility, sessionId))
    const docks = useVisibility(visibility => visibility.pinned)
-@@ -243,6 +326,7 @@ export function SessionPanel({
+@@ -242,7 +331,9 @@ export function SessionPanel({
+   const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
++  const phone = useMediaQuery('(width < 480px)')
    const panel = useRef<HTMLElement>(null)
 +  const panelWidth = usePanelWidth()
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -276,13 +360,23 @@ export function SessionPanel({
+@@ -276,16 +367,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -694,15 +713,31 @@ index 530f999..1dca3e0 100644
 +        data-session-panel-reserve={reserve ? '' : undefined /* dsh-hookah-ui P8: reserve only while it docks */}
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
-       {owner !== undefined && (
-@@ -297,6 +391,7 @@ export function SessionPanel({
+-      {owner !== undefined && (
++      {owner !== undefined && inSheet(
+         <aside
+           id={panelElementId(sessionId)}
+           className={css.panel}
+@@ -295,8 +396,10 @@ export function SessionPanel({
+           onBlur={focus.onBlur}
+           onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
++          data-hui-sheet={owner.presentation === 'overlay' ? '' : undefined /* spec 0029 row 6 */}
            data-session-panel-motion={motion.phase}
          >
 +          <PanelResizeHandle width={panelWidth} />
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
+@@ -370,7 +473,7 @@ export function SessionPanel({
+             )
+           })}
+         </aside>
+-      )}
++      , phone && owner.presentation === 'overlay')}
+     </>
+   )
+ }
 diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
 index fe6f11f..d3d9384 100644
 --- a/src/client/SessionPanelToggle.tsx

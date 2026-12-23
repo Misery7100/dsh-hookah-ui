@@ -1157,3 +1157,104 @@ entries:
     after the review the stylesheet's part of spec 0028 is still one selector, starting at html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 68, ℹ fail 0"
   action: decided
+- n: 102
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T23:33:50Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P2 changed src/client/styles.css; every selector is still under html[data-hookah-ui] and no keyframes were added
+  evidence: "`npm test` ℹ pass 68, ℹ fail 0"
+  action: decided
+- n: 103
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T23:40:47Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P2 after its review: the new hover and touch rules in src/client/styles.css are under html[data-hookah-ui], no keyframes were added
+  evidence: "`npm test` ℹ pass 69, ℹ fail 0"
+  action: decided
+- n: 104
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T23:52:59Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P3 changed src/client/styles.css: rules lost their width gate or were added under html[data-hookah-ui], no keyframes added
+  evidence: "`npm test` ℹ pass 69, ℹ fail 0"
+  action: decided
+- n: 105
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T23:52:59Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P3's title menu uses icons of dsh's ui-primitives only (PhoneTitle.tsx), which icons.json maps to Lucide; no new artwork and no reference name in the product
+  evidence: "`npm test` ℹ pass 69, ℹ fail 0"
+  action: decided
+- n: 106
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:01:08Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P3 after its review: the touch rules added to src/client/styles.css are under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 70, ℹ fail 0"
+  action: decided
+- n: 107
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:12:03Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P4 added a phone's sheet rules to src/client/styles.css, all under html[data-hookah-ui]; its two keyframes are hookah-ui-sheet and hookah-ui-sheet-out
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
+- n: 108
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:12:52Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P4 added two rows to cordis.patch.yml: the stock ui-model-selection row off and its copy on, both only while the copy matches the running dsh; the copy is built from the installed dsh's source under row 8 and keeps the stock package name and LICENSE; package.json and every installed dsh file are unchanged
+  evidence: |-
+    `node --test test/forks.test.mjs` ✔ dsh-client-ui-model-selection copy is swapped in under the stock name; ℹ fail 0
+  action: decided
+- n: 109
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:22:48Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P4 after its review: the sheet rules in src/client/styles.css are under html[data-hookah-ui], keyframes hookah-ui-sheet and hookah-ui-sheet-out
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
+- n: 110
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:29:20Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P5's phone rules in src/client/styles.css are under html[data-hookah-ui], no keyframes added
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
+- n: 111
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T00:42:54Z"
+  attempt: 1
+  claim: |-
+    spec 0029 P5 after its review: the phone rules in src/client/styles.css are under html[data-hookah-ui], no keyframes added
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided

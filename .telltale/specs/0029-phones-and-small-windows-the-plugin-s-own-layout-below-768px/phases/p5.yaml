@@ -1,0 +1,101 @@
+# telltale: the log of phase 5 of spec 0029: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 29
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-23T00:23:08Z"
+  plan: |-
+    Files: src/client/styles.css (phone rules for the session list, the trace table, settings), the copies user-questions (QuestionComposer.tsx/.module.css, PlanReviewPanel.module.css, hui.tsx), conversation (HeroShell/ConversationRoot css), deliverables if the trace needs it, test/css.test.mjs, CHANGELOG. 1) Session list (row 8). 2) The question card and the plan review take the desktop's markup on a phone, in the input field's place, with 48px answers (row 9). 3) Work details: kind above description (row 9). 4) Start screen: mark and headline in the middle, the field at the bottom (rows 5, 9). 5) Settings: 60px rows, the pages in a row (row 9). Unsettled: where search stands, letters or numbers on answers, how a phone closes a question. Governing rows: 0029 rows 5, 8, 9; 0001 rows 3 and 6 (LOCKED).
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T00:29:20Z"
+  attempt: 1
+  claim: |-
+    the canvas puts the search button into the drawer's top row; dsh opens the search field in the Sessions header, where its button stands
+  evidence: |-
+    .forks/dsh-client-ui-workspace/src/client/rows/WorkspaceBrowser.module.css:1
+  action: departed
+  proposal: |-
+    ASSUMED: in a phone's drawer the search button stays in the Sessions header, always visible, beside the view options and the new workspace button, as in the wide sidebar
+  options:
+  - "move it to the top row: the field would open 300px below its button"
+  lean: the Sessions header
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T00:29:20Z"
+  attempt: 1
+  claim: |-
+    the canvas numbers the answers and draws 'Question 1 of 2'; the wide card has letters and a pager with arrows
+  evidence: patches/dsh-client-ui-user-questions.patch:365
+  action: departed
+  proposal: |-
+    ASSUMED: a phone's question card is the wide card at a finger's size: letters, the pager with its arrows above the question, a close button in the corner (dsh's own: it dismisses the questions), 48px answers in outlined boxes, Skip at the left and Next or Submit at the right; a tap on a single choice answers it; the minimize button is gone at every width
+  options:
+  - |-
+    as drawn, with numbers and without arrows: no way back to the first question
+  lean: "the wide card's parts"
+- n: 4
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T00:29:20Z"
+  attempt: 1
+  claim: |-
+    the canvas draws the hookah mark above the start screen's headline; the pixel hookah already stands behind it
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:1
+  action: departed
+  proposal: |-
+    ASSUMED: a phone's start screen shows dsh's headline in the middle over the pixel hookah, without a second mark, and the field at the bottom
+  options:
+  - "a mark above the headline: two hookahs on one screen"
+  lean: the headline alone
+- n: 5
+  at: "2026-12-23T00:29:20Z"
+  note: |-
+    Checked with real questions in the test session at 390px (dark and light) and 1440px. Not checked live: a plan review on a phone, its rules follow the question card's. Lines between steps show on phones only (canvas); wide cards keep none (spec 0017 row 6).
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T00:42:54Z"
+  attempt: 1
+  claim: |-
+    the canvas draws descriptions in the text colour and every settings row at 60px; the owner muted opened work on 2026-12-21 so it does not compete with the replies, and only the General page's rows are dsh rows of one shape
+  evidence: src/client/styles.css:2701
+  action: departed
+  proposal: |-
+    ASSUMED: on a phone a step's description stays grey, 14px, paths and patterns in the 12px code font; settings rows are 60px on General, other pages keep the desktop's rows of at least 52px
+  options:
+  - "text colour and 14px code: opened work as loud as the replies"
+  lean: grey, as on the desktop
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T00:42:54Z"
+  attempt: 1
+  claim: |-
+    on Android the on-screen keyboard covers the page unless the viewport tag asks otherwise, so the row under the field could lie under it
+  evidence: src/client/sheets.js:61
+  action: departed
+  proposal: |-
+    ASSUMED: the plugin adds interactive-widget=resizes-content to dsh's viewport tag and takes it away when it is disabled, so Chrome and Firefox on Android shrink the page above the keyboard; iOS ignores it, where only sheets stand on the keyboard
+  options:
+  - |-
+    resize the page by script from visualViewport: untested on a device, and iOS pans the page by itself
+  lean: the viewport tag
+- n: 8
+  at: "2026-12-23T00:42:54Z"
+  note: |-
+    After the review: the close button also shows on touch screens from 480px, which have no Esc. Left as they are: a streaming thought without a finished first line shows its kind over an empty line; the question copy keeps dsh's expand buttons, hidden since spec 0014, so the patch stays small. No real phone or tablet was used: touch, a phone's user agent and widths of 360 to 430px in a test browser.
+- n: 9
+  at: "2026-12-23T00:42:54Z"
+  review: |-
+    19 findings: 15 fixed (rows with counters and long paths, closing on tablets, countdown line, finger sizes, opened thoughts, Android keyboard, drawer edge, plan answers, waiting state, short thoughts, short descriptions, tall start field, footers from 480 to 720px, comments, this close-out), 4 logged (p5#6, p5#8)

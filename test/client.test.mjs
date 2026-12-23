@@ -29,7 +29,9 @@ test('bundle registers, scopes, and cleans up', () => {
   const sprite = { children: ['copy-outline-regular', 'copy-outline-medium', 'like-outline-regular', 'like-fill-regular', 'tree-corner-regular'].map(g => symbol(`dsw-icon-${g}`)) }
   const [copyRegular, copyMedium, likeRegular, likeFill, treeCorner] = sprite.children
   const tabTitle = {}, tabIcon = { href: './favicon.svg', getAttribute() { return this.href }, setAttribute(name, value) { this[name] = value } }
+  const listening = new Set()
   const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }), title: 'DeepSeek Harness',
+    addEventListener: (name, run) => { listening.add(run) }, removeEventListener: (name, run) => { listening.delete(run) },
     querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : s === 'title' ? tabTitle : null, querySelectorAll: s => s === 'link[rel="icon"]' ? [tabIcon] : [] }
   const watchers = []
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
@@ -102,5 +104,6 @@ test('bundle registers, scopes, and cleans up', () => {
   }
   assert.equal(recreated.attr('viewBox'), '0 0 16 16')
   assert.equal('hookahUi' in document.documentElement.dataset, false)
+  assert.equal(listening.size, 0, 'no listener is left on the page')
   assert.equal(watchers.some(w => w.target === document.body), false)
 })

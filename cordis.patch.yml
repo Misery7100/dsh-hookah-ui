@@ -54,3 +54,10 @@
     - id: ui-deliverables-copy
       name: ./forks/dsh-client-ui-deliverables/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-deliverables') } catch { return false } })()"
+# The model menu as one sheet on a phone (spec 0029 row 6).
+- id: ui-model-selection
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-model-selection') } catch { return false } })()"
+- insert:
+    - id: ui-model-selection-copy
+      name: ./forks/dsh-client-ui-model-selection/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-model-selection') } catch { return false } })()"

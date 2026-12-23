@@ -1,0 +1,112 @@
+# telltale: the log of phase 2 of spec 0029: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 29
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-22T23:24:40Z"
+  plan: |-
+    Files: src/client/styles.css and the six copies under .forks (conversation, session-panel, user-questions, deliverables, chat, workspace), rebuilt into patches/ and lib/client.js; test/*.mjs where a test names 768px; CHANGELOG.md. 1) Every '(min-width: 768px)' that this plugin added (CSS blocks and matchMedia constants) becomes '(min-width: 480px)' (row 1). 2) dsh's own drawer (AppFrame, viewport < 768) stays as it is and gets the desktop's sidebar styles from step 1 (row 2); the leading seat with the opener is aligned with our title bar. 3) dsh's '(max-width: 767px)' rules inside the copies are read one by one and moved to 479px where they fight the desktop look. 4) Captures at 480, 560, 640, 700, 767, 768 and 1024px, dark and light, with drawer, session panel, session card, menus and settings; 390px must look as before. Unsettled by the spec: settings between 480 and 767px (dsh's own mobile settings layout applies there; settings-general is not one of our copies). Governing rows: 0029 rows 1 and 2; 0001 rows 3 (LOCKED, scoping) and 36.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:33:37Z"
+  attempt: 1
+  claim: |-
+    the canvas draws the small window's margins but gives no column width; the desktop rule (column less 176px) leaves 464px of text in a 640px window
+  evidence: src/client/styles.css:634
+  action: decided
+  proposal: |-
+    ASSUMED: from 480 to 767px the transcript is min(600px, column width - 72px), so the input card keeps 20px to the window's edges; a dragged width does not apply there
+  options:
+  - "no cap: 695px of text at 767px, then 536px at 768px, a visible jump"
+  - "the desktop rule: 88px empty on both sides at 640px"
+  lean: min(600px, column width - 72px)
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:33:37Z"
+  attempt: 1
+  claim: |-
+    the start screen's row holds folder, preset, permission and model; at 640px three of the four names were cut with dots
+  evidence: patches/dsh-client-ui-conversation.patch:2810
+  action: decided
+  proposal: |-
+    ASSUMED: from 480 to 767px the start screen's permission chip shows only its icon, and the model chip becomes an icon when the row is at most 500px wide
+  options:
+  - "a second row for folder and preset: taller, unlike the desktop"
+  lean: permission as an icon, as spec 0028 row 4 orders it
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:33:37Z"
+  attempt: 1
+  claim: |-
+    the canvas has no settings screen for the small window; dsh gives settings the whole window under 768px with the pages in a row, and the desktop shell rules collided with that layout
+  evidence: src/client/styles.css:1758
+  action: decided
+  proposal: |-
+    ASSUMED: from 480 to 767px settings fill the window without rounded corners: a 44px title row with the configuration file button and close, the pages in a row that scrolls sideways (32px buttons, icons kept) over a hairline, then the desktop's rows with 20px at the sides
+  options:
+  - "a centred window with the 220px menu: 340px left for the rows at 640px"
+  lean: "dsh's full window with our title row"
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-22T23:40:39Z"
+  attempt: 1
+  claim: |-
+    dsh sizes the drawer from the saved sidebar width (264 to 420px, at most the window less 48px) in an inline style on two elements; 280px is only the default
+  evidence: |-
+    `grep -n "const sidebarWidth = drawer" -A2 AppFrame.tsx (dsh-client-ui-layout 0.3.0-rc.2)` "? Math.min(layoutInfo.sidebar || SIDEBAR_DEFAULT, Math.max(0, viewport - 48))"
+  action: departed
+  proposal: |-
+    ASSUMED: the small window's drawer has the width the owner gave the sidebar (280px by default), at most the window less 48px
+  options:
+  - "force 280px with !important on both elements: ignores a chosen width"
+  lean: "keep dsh's width"
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:40:39Z"
+  attempt: 1
+  claim: |-
+    dsh's narrow rules for three parts still apply from 480 to 767px and were kept: the session panel button shows icon and count without the section's title, the font-family rows in settings stack, and the files and terminal pane covers the window
+  evidence: |-
+    .forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.module.css:134
+  action: decided
+  proposal: |-
+    ASSUMED: from 480 to 767px dsh's narrow form stays for the session panel button (icon and count), settings rows with a text field (label above it) and the files and terminal pane (the whole window)
+  options:
+  - |-
+    the desktop's form of each: the title takes room from the session's title, the pane leaves no chat to see
+  lean: "dsh's narrow form"
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-22T23:40:39Z"
+  attempt: 1
+  claim: |-
+    the turn outline needs 74px beside the text and so shows only from about 748px
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/TurnNavigator.module.css:226"
+  action: decided
+  proposal: |-
+    ASSUMED: no turn outline under about 748px, where the margin beside the text is less than dsh's 74px
+  options:
+  - "an outline over the text's margin: too close to the text"
+  lean: none
+- n: 8
+  at: "2026-12-22T23:40:39Z"
+  note: |-
+    Added beside the rows: a 1px ring on the open drawer's edge (as drawn on the canvas), the opener moved to the title bar's middle, 7px instead of 10px above the start screen's header. Transcript width handles are hidden from 480 to 767px: a drag there did nothing but overwrote the saved desktop width. Without hover, at every width from 480px: the Sessions header's icons always show, and ··· stands only in the open session's row. A long title no longer runs under the view menu, also from 768px. dsh's desktop apps (macOS, Windows title bar) keep dsh's own settings window and, on Windows, a sidebar column under 768px; the plugin targets the web client.
+- n: 9
+  at: "2026-12-22T23:40:47Z"
+  review: |-
+    18 findings: 5 fixed (width handles, long titles under the view menu, dot and menu overlap on touch, Sessions header icons on touch, a threshold test), 6 logged (p2#5-8), 4 already logged (p2#2-4), 1 folded into row 1 (older rows that name 768px), 2 no change (title gap reads 8px, desktop apps noted)

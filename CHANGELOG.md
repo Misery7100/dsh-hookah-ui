@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Windows from 480 to 767 px wide have the plugin's look now: one title bar, the one-line input field with its row, and the sidebar as a drawer over the chat. Settings fill such a window, with their pages in a row at the top.
+
+- Phones have their own layout: one title bar whose title opens the views, files and the session's actions, and a one-line input field with permission, model and context under it while you type. On every touch screen a tap on a message shows its buttons.
+
+- On phones every menu, the session card and the session panel slide up from the bottom, with rows a finger can hit. A tap beside one or a drag down closes it. The model and its effort are chosen in one sheet.
+
+- On phones the session list has the two-line rows of the wide sidebar, and opened work details put each step's kind above its text. A question takes the input field's place with large answers, the start screen has its field at the bottom, and settings rows are taller.
+
 - When a turn edited several files, its "Edited N files" line opens a list of them under it, where it used to open the comparison of the first file. Pressing a file opens its own comparison.
 
 - Quieter lines: cards and dividers are close to the page, half-pixel lines part the sidebar, header and session panel, and only things you type in or press have a stronger outline. The main text in dark is a little brighter.
@@ -60,6 +68,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ...
 
 ### Fixed
+
+- A long session title is cut before the view menu instead of running under it.
+
+- On touch screens the Sessions header shows its buttons, and a session's dot and its ··· menu no longer overlap: the menu stands in the open session's row.
 
 - The outline of menus, dialogs and toasts no longer lets the text behind it show through.
 

@@ -195,6 +195,42 @@ test('the pointer on any Turn of an exchange finds the footer that ends it', asy
   assert.deepEqual(found, [-1, 7, 7, 7, 7, -1, 7, 7, -1, -1, -1])
 })
 
+test('without hover a tap on a message shows its buttons and the next tap hides them', async () => {
+  const saved = { Element: globalThis.Element, matchMedia: globalThis.matchMedia, getSelection: globalThis.getSelection }
+  const media = { matches: false }
+  let collapsed = true
+  class Node { // a seat, or something inside one
+    constructor(kind, seat) { this.kind = kind; this.seat = seat; this.marked = false }
+    get parentElement() { return null }
+    closest(selector) { return selector === '[data-chat-flow-key]' ? this.seat ?? this : this.kind === 'link' ? this : null }
+    getAttribute() { return this.kind }
+    querySelector() { return this.kind === 'turn-tail' ? {} : null }
+    setAttribute() { this.marked = true }
+    removeAttribute() { this.marked = false }
+  }
+  Object.assign(globalThis, { Element: Node, matchMedia: () => media, getSelection: () => ({ isCollapsed: collapsed }) })
+  try {
+    const { revealFooters } = await load(`${chat}/chat/footer-reveal.ts`)
+    const [mine, reply, tail] = ['user', 'assistant-step', 'turn-tail'].map(kind => new Node(kind))
+    Object.assign(mine, { nextElementSibling: reply }); Object.assign(reply, { nextElementSibling: tail }); Object.assign(tail, { nextElementSibling: null })
+    const on = {}
+    const stop = revealFooters({ addEventListener: (name, run) => { on[name] = run }, removeEventListener() {} })
+    const shown = () => [mine, tail].map(seat => seat.marked)
+    const tap = target => { on.pointerover({ target }); on.pointerleave({}); on.click({ target }); return shown() }
+    assert.deepEqual(tap(reply), [false, true])
+    assert.deepEqual(tap(mine), [true, false], 'another message takes over')
+    assert.deepEqual(tap(new Node('link', reply)), [true, false], 'a link is not a tap on the message')
+    collapsed = false
+    assert.deepEqual(tap(reply), [true, false], 'nor is selecting its text')
+    collapsed = true
+    assert.deepEqual(tap(mine), [false, false])
+    media.matches = true
+    on.click({ target: reply })
+    assert.deepEqual(shown(), [false, false], 'with hover a click changes nothing')
+    stop()
+  } finally { Object.assign(globalThis, saved) }
+})
+
 test('a message is cut past 12 lines, to its first 10', async () => {
   const { cutAt, isBrief } = await load(`${chat}/chat/message-length.ts`)
   assert.deepEqual([11, 12, 13].map(lines => cutAt(lines * 24, 24)), [undefined, undefined, 240])

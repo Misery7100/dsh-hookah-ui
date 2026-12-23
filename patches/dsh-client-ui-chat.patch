@@ -399,10 +399,10 @@ index 0000000..4d8b791
 +  )
 +}
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
-index de70efe..dc7e3ca 100644
+index de70efe..68dbf1a 100644
 --- a/src/client/chat/MessageIconActions.module.css
 +++ b/src/client/chat/MessageIconActions.module.css
-@@ -36,26 +36,20 @@
+@@ -36,26 +36,22 @@
    color: var(--dsw-alias-label-tertiary);
  }
  
@@ -413,7 +413,9 @@ index de70efe..dc7e3ca 100644
 +   the last ones included, reveals its actions row while the message is hovered
 +   (a tail: while the pointer is on any Turn of its exchange, footer-reveal.ts),
 +   a button in it has keyboard focus, or its menu or panel is open. Opacity keeps
-+   layout stable, and devices without hover keep every row visible. */
++   layout stable. Without hover a tap on the message shows its row (spec 0029
++   row 7); a hidden row takes no taps, but a keyboard or a screen reader
++   reaches its buttons. */
  @media (hover: hover) {
 -  [data-actions-reveal='hover'] .actions,
 -  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
@@ -439,6 +441,21 @@ index de70efe..dc7e3ca 100644
      opacity: 1;
    }
  
+@@ -67,6 +63,14 @@
+   }
+ }
+ 
++@media (hover: none) {
++  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
++    .actions:not([data-hui-reveal] *, :has(:focus-visible, [aria-expanded='true'], [data-action-ongoing])) {
++    opacity: 0;
++    pointer-events: none;
++  }
++}
++
+ .action {
+   display: inline-flex;
+   align-items: center;
 diff --git a/src/client/chat/MessageIconActions.tsx b/src/client/chat/MessageIconActions.tsx
 index d6e58e2..962910b 100644
 --- a/src/client/chat/MessageIconActions.tsx
@@ -537,8 +554,23 @@ index 8e749b4..3efb68c 100644
 +  outline-offset: 2px;
 +  border-radius: 4px;
 +}
+diff --git a/src/client/chat/ReasoningRow.module.css b/src/client/chat/ReasoningRow.module.css
+index 0fe5aab..5aab8bd 100644
+--- a/src/client/chat/ReasoningRow.module.css
++++ b/src/client/chat/ReasoningRow.module.css
+@@ -75,3 +75,10 @@
+   padding: 4px 0 4px calc(22px + var(--dsh-content-font-delta, 0px));
+   min-width: 0;
+ }
++
++/* dsh-hookah-ui (spec 0029 row 9): on a phone the thought stands under its kind. */
++@media (width < 480px) {
++  .root:not([data-expanded]) {
++    height: 38px;
++  }
++}
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..545124b 100644
+index 6ee6d49..3f8ca77 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
 @@ -1,14 +1,19 @@
@@ -562,7 +594,7 @@ index 6ee6d49..545124b 100644
  function firstLine(text: string): string {
    const newline = text.indexOf('\n')
    return newline === -1 ? text : text.slice(0, newline)
-@@ -63,33 +68,78 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -63,33 +68,81 @@ export const ReasoningRow = memo(function ReasoningRow({
    }, [rawText])
    const summaryText = running ? latestCompletedParagraphFirstLine(text) : firstLine(text)
    const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
@@ -584,7 +616,8 @@ index 6ee6d49..545124b 100644
 +    const line = root?.querySelector<HTMLElement>('[data-hui-line]') ?? null
 +    if (!measured || line === null || root === null) return
 +    // The text's own width (a Range: ellipsis only paints) against the row's room, keeping 18px for
-+    // the chevron, so the answer is the same whether the row can open or not. Re-measured as the
++    // the chevron, so the answer is the same whether the row can open or not; on a phone the
++    // chevron stands on the kind's line (spec 0029 row 9). Re-measured as the
 +    // line or the row resizes; a folded row (no width) counts as cut.
 +    const row = root.querySelector<HTMLElement>('[data-disclosure-row]')
 +    const range = document.createRange()
@@ -594,7 +627,8 @@ index 6ee6d49..545124b 100644
 +      range.selectNodeContents(line)
 +      const text = range.getBoundingClientRect()
 +      const right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
-+      return () => { setLineWhole(text.right + 18 <= right + 0.5) }
++      const chevron = matchMedia('(width < 480px)').matches ? 0 : 18
++      return () => { setLineWhole(text.right + chevron <= right + 0.5) }
 +    }
 +    const stops = [measureSoon(measure), measureOnResize(line, measure), measureOnResize(root, measure)]
 +    return () => { for (const stop of stops) stop() }
@@ -623,6 +657,7 @@ index 6ee6d49..545124b 100644
 -      {renderSlot('conversation.chat.reasoning.body', { rawText, text, running })}
 +  const content = useMemo(() => expanded && bodyText.trim() !== '' ? (
 +    <div className={css.thinkBody} data-text-interaction-source={textInteractionSource && !running ? '' : undefined}
++      data-hui-press={cut ? '' : undefined}
 +      // The text starts on the row's own line there and covers it: its first line closes the row, as every
 +      // row's does, unless the click ends a selection.
 +      onClick={cut ? (event) => { if (onFirstLine(event) && getSelection()?.isCollapsed !== false) toggle() } : undefined}
@@ -648,7 +683,7 @@ index 6ee6d49..545124b 100644
      >
        {running && <span className={a11yCss.visuallyHidden}>{t('row.running')}</span>}
        <DisclosureRow
-@@ -100,8 +150,9 @@ export const ReasoningRow = memo(function ReasoningRow({
+@@ -100,8 +153,9 @@ export const ReasoningRow = memo(function ReasoningRow({
          title={t('message.think')}
          running={running}
          open={expanded}
@@ -1256,10 +1291,10 @@ index 0000000..b457303
 +}
 diff --git a/src/client/chat/footer-reveal.ts b/src/client/chat/footer-reveal.ts
 new file mode 100644
-index 0000000..d9074b0
+index 0000000..2c0ab17
 --- /dev/null
 +++ b/src/client/chat/footer-reveal.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,75 @@
 +/**
 + * dsh-hookah-ui (spec 0018 row 2): the footer of an exchange shows while the pointer is on any of its
 + * Turns. It sits in the last Turn's tail, a later sibling, so one listener marks it (data-hui-reveal,
@@ -1268,6 +1303,10 @@ index 0000000..d9074b0
 +
 +const SEAT = '[data-chat-flow-key]'
 +const kindOf = (seat: Element | null): string | null => seat?.getAttribute('data-chat-flow-kind') ?? null
++
++const isOwners = (seat: Element): boolean => kindOf(seat) === 'user' || kindOf(seat) === 'steering'
++/** What a tap does something with already. */
++const CONTROL = 'a, button, input, textarea, select, summary, [role="button"], [role="link"], [contenteditable], [data-hui-press]'
 +
 +/** The list's own seat around `target`: a step's seat sits inside its group's. */
 +function seatOf(target: EventTarget | null): Element | null {
@@ -1278,7 +1317,7 @@ index 0000000..d9074b0
 +
 +/** The tail with actions that ends the exchange of `seat`; null for the owner's messages, which have their own. */
 +export function footerOf(seat: Element): Element | null {
-+  if (kindOf(seat) === 'user' || kindOf(seat) === 'steering') return null
++  if (isOwners(seat)) return null
 +  for (let next: Element | null = seat; next !== null; next = next.nextElementSibling) {
 +    // The owner's next message opens another exchange, a steer only when nothing runs.
 +    if (kindOf(next) === 'user' || (kindOf(next) === 'steering' && kindOf(next.previousElementSibling) === 'turn-tail')) return null
@@ -1300,7 +1339,9 @@ index 0000000..d9074b0
 +    footer?.setAttribute('data-hui-reveal', '')
 +    shown = footer
 +  }
++  const hover = matchMedia('(hover: hover)')
 +  const over = (event: PointerEvent): void => {
++    if (!hover.matches) return
 +    const seat = seatOf(event.target)
 +    if (seat !== null) show(footerOf(seat))
 +    else if (shown !== null) {
@@ -1309,13 +1350,24 @@ index 0000000..d9074b0
 +      if (event.clientX < left || event.clientX > right) show(null)
 +    }
 +  }
-+  const leave = (): void => { show(null) }
++  const leave = (): void => { if (hover.matches) show(null) }
++  // Without hover a tap on a message shows its buttons, and the next one hides them (spec 0029 row 7).
++  const tap = (event: MouseEvent): void => {
++    if (hover.matches || !(event.target instanceof Element)) return
++    if (event.target.closest(CONTROL) !== null || getSelection()?.isCollapsed === false) return
++    const seat = seatOf(event.target)
++    if (seat === null) return
++    const footer = isOwners(seat) ? seat : footerOf(seat)
++    show(footer === shown ? null : footer)
++  }
 +  list.addEventListener('pointerover', over)
 +  list.addEventListener('pointerleave', leave)
++  list.addEventListener('click', tap)
 +  return () => {
 +    list.removeEventListener('pointerover', over)
 +    list.removeEventListener('pointerleave', leave)
-+    leave()
++    list.removeEventListener('click', tap)
++    show(null)
 +  }
 +}
 diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts

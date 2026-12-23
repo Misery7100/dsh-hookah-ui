@@ -1,7 +1,7 @@
 // The stylesheet stays cheap to match (spec 0022 rows 2-3), and css.mjs keeps what its rules match.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { bucket, compile, file, preludes, specificity, split } from '../css.mjs'
 
 const selectors = preludes(compile(readFileSync('src/client/styles.css', 'utf8'))).flatMap(([text]) => split(text, ','))
@@ -69,4 +69,14 @@ test('every kind of surface, line and text has the value measured from the refer
       assert.ok(Math.abs(ink - fill) * strength / 100 >= 12, `inline code on ${under}`)
     }
   }
+})
+
+test('one layout for every width: only named parts wait for a wider window', () => {
+  // Spec 0029 row 1. 768px: the settings window, and the start screen's row in wide windows. 480px: the editor's live
+  // Markdown (three places) and the question card's place in the transcript. A phone's own rules use (width < 480px).
+  const own = readFileSync('src/client/styles.css', 'utf8')
+  const added = readdirSync('patches').flatMap(name => readFileSync(`patches/${name}`, 'utf8').split('\n').filter(line => line.startsWith('+'))).join('\n')
+  const count = (text, width) => text.match(new RegExp(`\\(min-width: ${width}px\\)`, 'g'))?.length ?? 0
+  assert.deepEqual([count(own, 768), count(added, 768)], [1, 1])
+  assert.deepEqual([count(own, 480), count(added, 480)], [1, 4])
 })

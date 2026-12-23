@@ -1,0 +1,66 @@
+# telltale: the log of phase 4 of spec 0029: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 29
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-23T00:01:37Z"
+  plan: |-
+    Files: src/client/styles.css (one '(width < 480px)' block), src/client/sheets.js (new), src/client/index.jsx, a seventh package copy (dsh-client-ui-model-selection: build.mjs FORKS, cordis.patch.yml, patches/), SessionMeter.tsx/.module.css and SessionPanel.tsx/.module.css in their copies, PhoneTitle, test/, CHANGELOG. 1) Every dsh menu (MenuSurface marks it data-menu-material), its submenus, the session card and the session panel take the sheet's geometry by CSS (row 6); the composer's own suggestion lists (data-composer-overlay) stay above the field. The dim is the sheet's own pseudo-element. 2) sheets.js turns a tap on the dim, and a drag down on the grip, into the outside press dsh's menus already close on. 3) The model copy shows, on a phone only, the models, the efforts as a segmented control and the plugins' options in one sheet. Unsettled: what drags close, the copy's name for the efforts control. Governing rows: 0029 rows 5, 6, 15; 0001 rows 3 and 6 (LOCKED), 8 (copies).
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T00:11:45Z"
+  attempt: 1
+  claim: |-
+    the session panel lives in a layer of the transcript, under the input field and the title bar
+  evidence: patches/dsh-client-ui-session-panel.patch:651
+  action: departed
+  proposal: |-
+    ASSUMED: on a phone the session panel is rendered at the end of the page, like dsh's menus, so its sheet and its dim cover the title bar and the input field
+  options:
+  - "leave it in the transcript: the input field stays in front of the sheet"
+  lean: the end of the page
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T00:11:45Z"
+  attempt: 1
+  claim: "the canvas says a drag down closes a sheet; the rows do not"
+  evidence: src/client/sheets.js:6
+  action: decided
+  proposal: |-
+    ASSUMED: a drag of 60px or more down from the top 28px of a phone's sheet closes it; a shorter one lets it back; below the grip a drag scrolls the sheet
+  options:
+  - taps only
+  lean: the drag, as the canvas says
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T00:11:45Z"
+  attempt: 1
+  claim: |-
+    row 6 puts the efforts into the model sheet, and dsh's model menu is a package the plugin did not copy
+  evidence: patches/dsh-client-ui-model-selection.patch:105
+  action: decided
+  proposal: |-
+    ASSUMED: dsh-client-ui-model-selection is the seventh package copy; it changes only a phone's model menu: the models, the efforts as a segmented control and the plugins' options on one page
+  options:
+  - "dsh's menu in a sheet: two more taps to change the effort"
+  lean: the copy
+- n: 5
+  at: "2026-12-23T00:11:45Z"
+  note: |-
+    What the input field suggests (/, @, +) stays above the field: a sheet would lie under the keyboard. The usage panel of a reply keeps dsh's card. Dialogs (rename, delete) stay centred. The session panel's own sections keep their type sizes; its activity rows are 52px apart.
+- n: 6
+  at: "2026-12-23T00:22:48Z"
+  note: |-
+    After the review: fingers close a sheet on their own touch events, since iOS sends no click for a tap on something without a click handler (not tried on an iPhone); sheets slide by translate, because the sheet's place is !important and beats an animation of bottom; a sheet stands on the on-screen keyboard (--hui-keyboard, from visualViewport). Kept as they are: a choice of model or effort closes the sheet, as in dsh; a popover that a plugin's chip opens inside the session card can be cut off when the card scrolls; resizing across 480px with the session panel open mounts it again; plugin chips in the card are 36px high, as on the canvas.
+- n: 7
+  at: "2026-12-23T00:22:48Z"
+  review: |-
+    20 findings: 16 fixed (taps on iOS, the slide, panel row heights, copy lists and notices, suggestion lists, search and list position in the model sheet, panel fill, a menu over the panel, keyboard, scrolling cost, reduced motion, effort size and keys, second finger, loading models, hover cards), 4 logged (p4#6)

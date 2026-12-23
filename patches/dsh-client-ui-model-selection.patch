@@ -1,0 +1,215 @@
+diff --git a/src/client/ModelSelect.module.css b/src/client/ModelSelect.module.css
+index 5f31baa..f8747de 100644
+--- a/src/client/ModelSelect.module.css
++++ b/src/client/ModelSelect.module.css
+@@ -392,3 +392,71 @@
+   height: 12px;
+   color: var(--dsw-alias-label-tertiary);
+ }
++
++/* dsh-hookah-ui (spec 0029 row 6): the model menu as one sheet on a phone. The
++   sheet's own shape is in the plugin's stylesheet. */
++@media (width < 480px) {
++  .menu :is(.option, .cell) {
++    min-height: 48px;
++    padding: 6px 12px;
++  }
++
++  .menu :is(.modelName, .cell) {
++    font-size: 15px;
++    line-height: 22px;
++  }
++
++  /* The check marks the model in use; nothing points at a row here. */
++  .menu .optionActive:not(:focus-visible) {
++    background: none;
++  }
++}
++
++.sheetHead {
++  flex: none;
++  padding: 2px 12px 6px;
++  font-size: 15px;
++  line-height: 22px;
++}
++
++.sheetEfforts {
++  flex: none;
++  margin: 8px 12px 6px;
++  padding-top: 12px;
++  border-top: 0.5px solid var(--dsw-alias-border-l2);
++}
++
++.sheetLabel {
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
++}
++
++.sheetSegments {
++  display: flex;
++  margin-top: 8px;
++  padding: 3px;
++  overflow-x: auto;
++  border-radius: 10px;
++  background: var(--hui-seg, var(--dsw-alias-interactive-bg-hover));
++  scrollbar-width: none;
++}
++
++.sheetSegments > button {
++  flex: 1 0 auto;
++  min-width: 64px;
++  height: 44px;
++  padding: 0 10px;
++  border: 0;
++  border-radius: 8px;
++  background: transparent;
++  color: var(--dsw-alias-label-secondary);
++  font: inherit;
++  font-size: 14px;
++  white-space: nowrap;
++}
++
++.sheetSegments > button[aria-checked='true'] {
++  background: var(--hui-seg-on, var(--dsw-alias-bg-base));
++  color: var(--dsw-alias-label-primary);
++}
+diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
+index 3cb84c2..1033e81 100644
+--- a/src/client/ModelSelect.tsx
++++ b/src/client/ModelSelect.tsx
+@@ -79,8 +79,8 @@ interface EffortChoice {
+  * @returns the trigger and, while open, the two-level menu.
+  */
+ export function ModelSelect(
+-  { locked, available, directory, load, select, resolveText, t, renderSlot, useMobile, useDocumentPortal }:
+-  ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useDocumentPortal'> & PropsLocale<'model'>
++  { locked, available, directory, load, select, resolveText, t, renderSlot, useMobile, useMediaQuery, useDocumentPortal }:
++  ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useMediaQuery' | 'useDocumentPortal'> & PropsLocale<'model'>
+     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
+ ) {
+   const state = useSyncExternalStore(
+@@ -88,9 +88,13 @@ export function ModelSelect(
+     () => directory.getSnapshot(),
+   )
+   const mobile = useMobile()
++  const phone = useMediaQuery('(width < 480px)')
+   const Portal = useDocumentPortal()
+   const [open, setOpen] = useState(false)
+   const [pane, setPane] = useState<Pane>(ROOT_PANE)
++  // dsh-hookah-ui (spec 0029 row 6): on a phone the first page is one sheet with the models, the efforts and the options.
++  const sheet = phone && pane.kind === 'root'
++  const showsModels = pane.kind === 'model' || sheet
+   const [query, setQuery] = useState('')
+   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
+   const [selectionFocus, setSelectionFocus] = useState(false)
+@@ -251,10 +255,10 @@ export function ModelSelect(
+   }, [available, open, pane, filteredGroups])
+ 
+   useLayoutEffect(() => {
+-    if (open && pane.kind === 'model' && activeModelIndex >= 0) {
++    if (open && showsModels && activeModelIndex >= 0) {
+       itemRefs.current[activeModelIndex]?.scrollIntoView({ block: 'nearest' })
+     }
+-  }, [open, pane, activeModelIndex, visibleModels])
++  }, [open, showsModels, activeModelIndex, visibleModels])
+ 
+   const changeQuery = useCallback((next: string): void => {
+     setQuery(next)
+@@ -273,7 +277,8 @@ export function ModelSelect(
+     setQuery('')
+     setHighlightedIndex(null)
+     if (currentChoice === undefined) paneFocus.current = 'drill'
+-    setPane(currentChoice === undefined ? MODEL_PANE : ROOT_PANE)
++    // A phone's first page lists the models, also those still loading.
++    setPane(currentChoice === undefined && !phone ? MODEL_PANE : ROOT_PANE)
+     setOpen(true)
+     reload()
+   }
+@@ -313,7 +318,7 @@ export function ModelSelect(
+ 
+   const moveFocus = (offset: number): void => {
+     const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
+-      'button[role="menuitem"]:not([disabled]), button[role="menuitemradio"]:not([disabled]), button[role="switch"]:not([disabled])',
++      'button[role="menuitem"]:not([disabled]), button[role="menuitemradio"]:not([disabled]), button[role="radio"]:not([disabled]), button[role="switch"]:not([disabled])',
+     ) ?? [])
+     if (items.length === 0) return
+     const active = items.findIndex(item => item === document.activeElement)
+@@ -341,7 +346,7 @@ export function ModelSelect(
+       close(true)
+       return
+     }
+-    if (pane.kind === 'model' && showSearch && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
++    if (showsModels && showSearch && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+       event.preventDefault()
+       if (!busy && visibleModels.length > 0) {
+         const direction = event.key === 'ArrowDown' ? 1 : -1
+@@ -351,7 +356,7 @@ export function ModelSelect(
+       return
+     }
+     // The search field is the model pane's only text input.
+-    if (pane.kind === 'model' && showSearch && event.target === searchRef.current
++    if (showsModels && showSearch && event.target === searchRef.current
+       && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
+       if (event.key === 'Tab' && visibleModels.length === 0) return
+       event.preventDefault()
+@@ -385,7 +390,7 @@ export function ModelSelect(
+       }
+       if (focused !== triggerRef.current) return
+       event.preventDefault()
+-      if (pane.kind === 'model' && showSearch) {
++      if (showsModels && showSearch) {
+         setHighlightedIndex(null)
+         searchRef.current?.focus()
+         return
+@@ -557,11 +562,11 @@ export function ModelSelect(
+           className={clsx(css.menu, (pane.kind === 'root' || pane.kind === 'detail') && css.settingsMenu)}
+           style={anchorStyle}
+           // A detail pane holds plugin controls and prose, not menu items.
+-          role={pane.kind === 'model' || pane.kind === 'detail' ? 'group' : 'menu'}
++          role={showsModels || pane.kind === 'detail' ? 'group' : 'menu'}
+           aria-label={pane.kind === 'detail' ? pane.pane.title : t('menu.aria')}
+           aria-busy={state.status === 'loading' || busy}
+         >
+-          {pane.kind === 'root' && (
++          {pane.kind === 'root' && !sheet && (
+             <>
+               <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill(MODEL_PANE) }}>
+                 <span className={css.cellLabel}>{t('menu.model')}</span>
+@@ -577,11 +582,11 @@ export function ModelSelect(
+                   <IconChevronRightOutlineRegular className={css.cellChevron} />
+                 </button>
+               )}
+-              {renderSlot('conversation.input.model.options', { ...controls, openPane: (pane) => { drill({ kind: 'detail', pane }) } })}
+             </>
+           )}
+ 
+-          {pane.kind === 'model' && (
++          {sheet && <div className={css.sheetHead}>{t('menu.model')}</div>}
++          {showsModels && (
+             <>
+               {showSearch && <div className={css.searchRow}>
+                 <Input
+@@ -684,6 +689,22 @@ export function ModelSelect(
+             </>
+           )}
+ 
++          {sheet && effortChoices.length > 0 && (
++            <div className={css.sheetEfforts}>
++              <div id={`${id}-efforts`} className={css.sheetLabel}>{t('menu.effort')}</div>
++              <div role="radiogroup" aria-labelledby={`${id}-efforts`} className={css.sheetSegments}>
++                {effortChoices.map(level => (
++                  <button type="button" role="radio" aria-checked={effectiveEffort === level.effort} key={level.key} disabled={busy}
++                    onClick={() => { chooseEffort(level.effort) }}>
++                    {level.label}
++                  </button>
++                ))}
++              </div>
++            </div>
++          )}
++          {pane.kind === 'root'
++            && renderSlot('conversation.input.model.options', { ...controls, openPane: (pane) => { drill({ kind: 'detail', pane }) } })}
++
+           {pane.kind === 'effort' && (
+             <>
+               {state.error !== null && lastActionRef.current === 'load' && (

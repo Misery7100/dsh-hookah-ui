@@ -56,9 +56,12 @@ function current() {
 
 /** What one conversation shows: a running step group or turn, and the card below its transcript. */
 function conversation(scroll) {
-  const card = scroll.querySelector(':scope > [data-hui-takeover] > * > *') === null ? undefined
-    : scroll.querySelector('[data-hui-takeover] [data-plan-review-key]') ? 'plan'
-      : scroll.querySelector('[data-hui-takeover] [data-hui-review]') ? 'answer' : 'question'
+  // In the transcript from 480px up, in the input field's place on a phone (spec 0029 row 9).
+  const place = scroll.querySelector(':scope > [data-hui-takeover] > * > *')?.closest('[data-hui-takeover]')
+    ?? scroll.querySelector('[data-composer-seat] :is([data-question-key], [data-plan-review-key])')?.closest('[data-composer-seat]')
+  const card = !place ? undefined
+    : place.querySelector('[data-plan-review-key]') ? 'plan'
+      : place.querySelector('[data-hui-review]') ? 'answer' : 'question'
   const running = scroll.querySelector('button[data-process-activity] [data-shimmer]') ? 'group'
     : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
   return { huiRunning: running, huiCard: card }

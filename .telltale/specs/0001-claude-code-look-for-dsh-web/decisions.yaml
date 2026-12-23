@@ -574,7 +574,7 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width. Exceptions: the message cut and one-line queue (spec 0025 row 4) and the hover cards (spec 0027 rows 5-7) apply at every width.
+    Superseded in part by spec 0029 row 1 (2026-12-23): the threshold is 480px, and the phone phases of spec 0029 replace the stock markup under it. A copy that changes markup switches on a media query: through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside the same query. Exceptions: the message cut and one-line queue (spec 0025 row 4) and the hover cards (spec 0027 rows 5-7) apply at every width.
   paths:
   - "patches/**"
   from: p7#8
@@ -595,6 +595,11 @@ decisions:
     was: |-
       A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width.
     why: Spec 0027 P3 review.
+  - at: "2026-12-22T23:40:59Z"
+    field: text
+    was: |-
+      A copy that changes markup renders dsh's stock markup below 768 px, switching on (min-width: 768px): through the injected useMediaQuery where the component has it, otherwise window.matchMedia (subscribed with useSyncExternalStore in components, read at event time in editor commands and transforms); its CSS changes sit inside @media (min-width: 768px). Exceptions since spec 0025 row 4: the queue's rows and the cut of long messages apply at every width. Exceptions: the message cut and one-line queue (spec 0025 row 4) and the hover cards (spec 0027 rows 5-7) apply at every width.
+    why: Spec 0029 row 1 moves the threshold (owner 2026-12-23).
 - id: 37
   grade: ASSUMED
   text: |-

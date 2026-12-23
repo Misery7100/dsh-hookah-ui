@@ -6,6 +6,7 @@ import { installIcons } from './icons.js'
 import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
+import { watchSheets } from './sheets.js'
 
 export const inject = ['slots']
 
@@ -47,6 +48,7 @@ export function apply(ctx) {
   }, 'hookah-ui scope')
   ctx.inject(['theme'], installIcons)
   ctx.effect(() => watchWork(), 'hookah-ui working group')
+  ctx.effect(() => watchSheets(), 'hookah-ui sheets')
   ctx.effect(() => brandTab(icon), 'hookah-ui browser tab')
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
