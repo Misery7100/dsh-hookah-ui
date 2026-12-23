@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A setting for them in Settings, General, Chat experience: "Interactive replies" is "When useful" by default, or "When I ask", or "Off". Unless it is off, it adds about 600 tokens to the instructions of a session you talk to.
 
+- Other plugins can say which session another one belongs under, and the sidebar nests it there: `ctx.inject(['sessionOwners'], c => c.effect(() => c.sessionOwners.set('my-plugin', { childId: ownerId })))`. It runs only where this plugin's sidebar does.
+
 ### Changed
 
 - Calmer working animations in one size, that of the text: a glowing ember while the agent thinks, and one of its own for writing. The words of a tool's line and of the lines while no tool runs start at the same place.

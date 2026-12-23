@@ -61,6 +61,80 @@ const treeModule = async () => {
   return import(`data:text/javascript;base64,${Buffer.from(tree.outputFiles[0].text).toString('base64')}`)
 }
 
+const ownersModule = async () => {
+  const out = await build({ entryPoints: ['.forks/dsh-client-ui-workspace/src/client/session-owners.ts'], bundle: true, format: 'esm', write: false })
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+}
+
+test('the sidebar nests a session under the owner another plugin names, else under dsh\'s parent (spec 0038)', async () => {
+  const { deriveGroups } = await treeModule()
+  const { createSessionOwners } = await ownersModule()
+  const session = (id, parentId) => ({ id, parentId, blank: false, title: id, updatedAt: 0, retainedBy: {} })
+  // c1, the archived coordinator, made t1 and t2; the owner started t3 from a panel; r is a rewind of t1.
+  const all = [session('c2'), session('c1'), session('t1', 'c1'), session('t2', 'c1'), session('t3'), session('r', 't1')]
+  const list = { projectionsBySession: {}, ids: all.map(s => s.id), byId: Object.fromEntries(all.map(s => [s.id, s])) }
+  const workspaces = [{ workspaceId: 'w', path: '/w', title: 'w', createdAt: 0, sessionIds: list.ids }]
+  const state = { pinnedSessionIds: [], archivedSessionIds: ['c1'], archivedFilter: 'default' }
+  const tree = huiOwners => deriveGroups(list, workspaces, state, new Map(), { expandedGroups: ['w'], ungroupedOrder: [], ...(huiOwners && { huiOwners }) })[0].sessions
+  const shape = rows => rows.map(row => (row.huiChild ? '>' : '') + row.id).join(' ')
+  const owners = createSessionOwners()
+  assert.equal(shape(tree()), 'c2 t1 >r t2 t3')
+  assert.deepEqual(tree(owners.getSnapshot()), tree(), 'a service without a source changes nothing')
+  const dispose = owners.set('one', { t1: 'c2', t2: 'c2', t3: 'c2' })
+  assert.equal(shape(tree(owners.getSnapshot())), 'c2 >t1 >t2 >t3 >r', 'a rewind of an owned session goes along, one level deep')
+  dispose()
+  assert.deepEqual(tree(owners.getSnapshot()), tree())
+  // A chat, t3, started the coordinator: dsh's parent would take the whole family there.
+  list.byId.c2 = session('c2', 't3')
+  owners.set('one', { t1: 'c2', t2: 'c2' })
+  assert.equal(shape(tree(owners.getSnapshot())), 't3 >c2 >t1 >t2 >r')
+  owners.set('one', { c2: 'c2', t1: 'c2', t2: 'c2' })
+  assert.equal(shape(tree(owners.getSnapshot())), 'c2 >t1 >t2 >r t3', 'its own owner: at the top level, and its threads with it')
+  list.byId.c2 = session('c2')
+  owners.set('one', { t3: 'not listed' })
+  assert.deepEqual(tree(owners.getSnapshot()), tree(), 'an owner outside the group nests nothing')
+})
+
+test('the source that was set first keeps a session; a change gives one new snapshot (spec 0038)', async (t) => {
+  const { createSessionOwners } = await ownersModule()
+  const owners = createSessionOwners()
+  let calls = 0
+  const error = console.error
+  console.error = () => {}
+  t.after(() => { console.error = error })
+  owners.subscribe(() => { throw new Error('a broken plugin') })
+  const unsubscribe = owners.subscribe(() => { calls += 1 })
+  const map = { t1: 'a', t2: 'a' }
+  const disposeOne = owners.set('one', map)
+  const disposeTwo = owners.set('two', { t1: 'b', t3: 'b' })
+  assert.deepEqual(['t1', 't2', 't3', 'x'].map(owners.ownerOf), ['a', 'a', 'b', undefined])
+  owners.set('one', { t1: 'c' })
+  assert.deepEqual(['t1', 't2'].map(owners.ownerOf), ['c', undefined], 'a set replaces the whole map and keeps the source\'s place')
+  assert.equal(calls, 3)
+  const seen = owners.getSnapshot()
+  owners.set('one', { t1: 'c' })
+  owners.set('two', { t1: 'z', t3: 'b' })
+  assert.equal(owners.getSnapshot(), seen, 'nobody changed owner: the same snapshot')
+  assert.equal(calls, 3)
+  owners.set('one', { t1: undefined })
+  assert.equal(owners.ownerOf('t1'), 'z', 'an entry without an owner counts as absent')
+  owners.set('one', {})
+  owners.set('one', { t1: 'c' })
+  assert.equal(owners.ownerOf('t1'), 'c', 'an empty map did not give the place up')
+  map.t2 = 'changed later'
+  disposeOne()
+  disposeOne()
+  assert.deepEqual(['t1', 't2'].map(owners.ownerOf), ['z', undefined], 'the first dispose clears what was set since')
+  owners.set('one', { t1: 'c', t4: 'c' })()
+  owners.set('one', { t1: 'c', t4: 'c' })
+  assert.deepEqual(['t1', 't4'].map(owners.ownerOf), ['z', 'c'], 'a dispose gives the place up')
+  const before = calls
+  unsubscribe()
+  disposeTwo()
+  assert.equal(owners.ownerOf('t1'), 'c')
+  assert.equal(calls, before)
+})
+
 test('a session card names every live status, and its age once it has settled', async () => {
   const out = await build({ entryPoints: ['.forks/dsh-client-ui-workspace/src/client/rows/hover-status.ts'], bundle: true, format: 'esm', write: false })
   const { hoverStatusText } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)

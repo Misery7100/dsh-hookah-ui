@@ -1,3 +1,16 @@
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index 7cba1a7..73b343b 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -292,6 +292,8 @@ export type WorkspaceBrowserInjected = {
+     hostInfo: HostObservable<RemoteHostFacts>
+     workspaceShortcuts: HostObservable<WorkspaceShortcutState>
+     shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
++    /** dsh-hookah-ui (spec 0038): owners that other plugins named, by session id. */
++    sessionOwners: HostObservable<ReadonlyMap<string, string>>
+   }
+   /** Open the browser search and focus its input. */
+   requestSearch: () => void
 diff --git a/src/client/families.ts b/src/client/families.ts
 new file mode 100644
 index 0000000..4ca6586
@@ -114,6 +127,46 @@ index 0000000..4ca6586
 +export function writeFolded(ids: readonly SessionId[]): void {
 +  try { localStorage.setItem(FOLDED_KEY, JSON.stringify(ids)) } catch { /* private mode: folds last until reload */ }
 +}
+diff --git a/src/client/index.ts b/src/client/index.ts
+index dabb0b8..4850ee1 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -52,6 +52,7 @@ import {
+ } from './contract/slots.ts'
+ import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
+ import { UiWorkspaceService } from './navigation.ts'
++import { createSessionOwners } from './session-owners.ts'
+ import { createWorkspaceViewStore } from './stores.ts'
+ import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
+ import { ArchiveSessionRowButton, SessionArchiveConfirmDialog } from './session-actions/ArchiveSession.tsx'
+@@ -65,6 +66,7 @@ import { WorkspacePicker, WorkspacePickerFactory } from './WorkspacePicker.tsx'
+ import { en, ja, es, fr, de, ru, pt, zh, type WorkspaceKey } from './locales.ts'
+ 
+ export type { StartSessionOptions, UiWorkspace } from './navigation.ts'
++export type { SessionOwners } from './session-owners.ts'
+ export type {
+   DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
+   MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
+@@ -169,6 +171,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+   const viewHandle = createWorkspaceViewStore()
+   const viewInstance = viewHandle.create()
+   const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
++  // dsh-hookah-ui (spec 0038): other plugins name the session each session belongs under.
++  const { getSnapshot: ownersNow, ...sessionOwners } = createSessionOwners()
++  ctx.provide('sessionOwners', sessionOwners)
+   const rowToast = createSnapshotStore<RowToastState | null>(null)
+   let toastSeq = 0
+   const notify = (toast: RowToast): void => { rowToast.set({ ...toast, seq: ++toastSeq }) }
+@@ -408,7 +413,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+     closeAddWorkspace: shortcutControls.closeAdd,
+     setDirectoryBusy: shortcutControls.directoryBusy,
+     hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
+-      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog },
++      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog,
++      sessionOwners: { getSnapshot: ownersNow, subscribe: sessionOwners.subscribe } },
+   })
+   const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
+     createWorkspace: input => workspaces.create(input),
 diff --git a/src/client/locales.ts b/src/client/locales.ts
 index f47ef97..084ec94 100644
 --- a/src/client/locales.ts
@@ -843,7 +896,7 @@ index a040d1b..4e414dd 100644
          renderSlot={renderSlot}
          t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..b70f8c2 100644
+index c719749..1274103 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -42,6 +42,7 @@ import {
@@ -887,7 +940,33 @@ index c719749..b70f8c2 100644
    return (
      <Menu
        open={open}
-@@ -373,6 +378,15 @@ function SessionTree({
+@@ -258,7 +263,7 @@ type SessionTreeProps = Pick<
+   WorkspaceBrowserProps,
+   'useSessionStatus' | 'startSession' | 'open' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'
+   | 'insertWorkspaceBefore' | 't' | 'usePanelInfo'
+-  | 'useSessionAccess' | 'useWorkspaceAccess'
++  | 'useSessionAccess' | 'useWorkspaceAccess' | 'useSessionOwners'
+ > & PropsRenderSlots<
+   | 'sidebar.workspaces.session.row.action'
+   | 'sidebar.session.row.trailing'
+@@ -350,7 +355,7 @@ Omit<ComponentProps<typeof ProjectRowItem>, 'group' | 'onToggle' | 'onCreate'> &
+ 
+ /** The scrolling session tree; unmounting drops the sessions subscription and the session watermarks. */
+ function SessionTree({
+-  list, useSessionStatus, startSession, open, workspaces, ungroupedSessionIds,
++  list, useSessionStatus, useSessionOwners, startSession, open, workspaces, ungroupedSessionIds,
+   rowState, onLeaveArchivedOnly,
+   workspaceReady, animationResetKey, usePanelInfo, useSessionAccess, useWorkspaceAccess,
+   onSessionRenameRequest,
+@@ -362,6 +367,7 @@ function SessionTree({
+ }: SessionTreeProps) {
+   const panelActive = usePanelInfo(info => info.activePanelId !== null)
+   const statuses = useSessionStatus(s => s)
++  const huiOwners = useSessionOwners(owners => owners)
+   const current = panelActive
+     ? undefined
+     : currentRowSessionId(list)
+@@ -373,6 +379,15 @@ function SessionTree({
    const [storedWatermarks, setStoredWatermarks] = useState<Readonly<Record<string, number>>>({})
    // Advances on user-driven watermark changes so AnimatedRows settles them; automatic raises animate.
    const [watermarkMotionKey, setWatermarkMotionKey] = useState(0)
@@ -903,18 +982,19 @@ index c719749..b70f8c2 100644
    // Transient drag marker state; the selected mode owns the resulting order.
    const [drag, setDrag] = useState<DragState | null>(null)
    const sessionDropCommitted = useRef(false)
-@@ -412,8 +426,9 @@ function SessionTree({
+@@ -412,8 +427,10 @@ function SessionTree({
      () => deriveGroups(list, workspaces, rowState, statuses, {
        expandedGroups,
        ungroupedOrder: ungroupedSessionIds,
 +      huiFolded,
++      huiOwners,
      }),
 -    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds],
-+    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds, huiFolded],
++    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds, huiFolded, huiOwners],
    )
    useEffect(() => {
      for (let key = revealGroup; key !== undefined; key = parents.get(key)) {
-@@ -646,9 +661,11 @@ function SessionTree({
+@@ -646,9 +663,11 @@ function SessionTree({
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
                onReveal={node.id === revealSessionId && group.key === revealGroup ? revealSession : undefined}
@@ -926,7 +1006,7 @@ index c719749..b70f8c2 100644
                t={t}
              />
            )
-@@ -777,6 +794,7 @@ function FlatList({
+@@ -777,6 +796,7 @@ function FlatList({
                renderSlot={renderSlot}
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
@@ -934,7 +1014,15 @@ index c719749..b70f8c2 100644
                onReveal={node.id === revealSessionId ? revealSession : undefined}
                useSessionAccess={useSessionAccess}
                drag={{
-@@ -1108,6 +1126,7 @@ export function WorkspaceBrowser({
+@@ -936,6 +956,7 @@ export function WorkspaceBrowser({
+   useSectionScroller,
+   useSessions,
+   useSessionStatus,
++  useSessionOwners,
+   useSessionAccess,
+   useWorkspaceAccess,
+   useWorkspaces,
+@@ -1108,6 +1129,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
@@ -942,7 +1030,7 @@ index c719749..b70f8c2 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1264,8 +1283,9 @@ export function WorkspaceBrowser({
+@@ -1264,8 +1286,9 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -954,7 +1042,7 @@ index c719749..b70f8c2 100644
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
              {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
-@@ -1331,6 +1351,8 @@ export function WorkspaceBrowser({
+@@ -1331,6 +1354,8 @@ export function WorkspaceBrowser({
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
            {wide && (
              <ViewOptionsMenu
@@ -963,6 +1051,14 @@ index c719749..b70f8c2 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
+@@ -1447,6 +1472,7 @@ export function WorkspaceBrowser({
+                 list={list}
+                 shortcuts={shortcuts}
+                 useSessionStatus={useSessionStatus}
++                useSessionOwners={useSessionOwners}
+                 onSessionRenameRequest={requestSessionRename}
+                 renderSlot={renderSlot}
+                 renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
 diff --git a/src/client/rows/hover-status.ts b/src/client/rows/hover-status.ts
 new file mode 100644
 index 0000000..06eee13
@@ -982,8 +1078,78 @@ index 0000000..06eee13
 +  const busy = statuses[0]?.state === 'ongoing' || statuses[0]?.state === 'warning'
 +  return [...statuses.map(status => status.label), ...(busy || age === undefined ? [] : [age])].join(' · ')
 +}
+diff --git a/src/client/session-owners.ts b/src/client/session-owners.ts
+new file mode 100644
+index 0000000..6bbc133
+--- /dev/null
++++ b/src/client/session-owners.ts
+@@ -0,0 +1,64 @@
++/**
++ * dsh-hookah-ui (spec 0038): the optional `sessionOwners` client service.
++ * dsh's session header says who created a session; a plugin says here which
++ * session it belongs under now, and the sidebar nests it there. Pure, so
++ * test/families.test.mjs runs it without a browser.
++ */
++
++/** Owners named by other plugins, each under its own source key. */
++export interface SessionOwners {
++  /**
++   * Replace everything `source` says about owners. Of two sources that name an
++   * owner for the same session, the one that was set first keeps it. A session
++   * named as its own owner stays at the top level, whoever created it.
++   * @param source - the calling plugin's namespace.
++   * @param owners - session id to the id of the session it belongs under.
++   * @returns a dispose that clears the source, whatever it has set since.
++   */
++  set: (source: string, owners: Readonly<Record<string, string>>) => () => void
++  /** The owner a source gave this session, or undefined. */
++  ownerOf: (sessionId: string) => string | undefined
++  /** Call `listener` after an owner changed; returns the unsubscribe. */
++  subscribe: (listener: () => void) => () => void
++}
++
++declare module '@deepseek-ai/cordis' {
++  interface Context {
++    sessionOwners: SessionOwners
++  }
++}
++
++/** The service, plus the snapshot the sidebar's hook reads: a new map only when an owner changed. */
++export function createSessionOwners(): SessionOwners & { getSnapshot: () => ReadonlyMap<string, string> } {
++  const sources = new Map<string, [string, string][]>()
++  const listeners = new Set<() => void>()
++  let merged: ReadonlyMap<string, string> = new Map()
++  const merge = (): void => {
++    const next = new Map<string, string>()
++    for (const entries of sources.values()) {
++      for (const [id, owner] of entries) if (owner && !next.has(id)) next.set(id, owner)
++    }
++    if (next.size === merged.size && [...next].every(([id, owner]) => merged.get(id) === owner)) return
++    merged = next
++    // One plugin's failing listener must not cost the others their call, nor the caller its dispose.
++    for (const listener of [...listeners]) {
++      try { listener() } catch (error) { console.error('sessionOwners: a listener failed:', error) }
++    }
++  }
++  return {
++    set: (source, owners) => {
++      sources.set(source, Object.entries(owners))
++      merge()
++      return () => {
++        sources.delete(source)
++        merge()
++      }
++    },
++    ownerOf: id => merged.get(id),
++    subscribe: (listener) => {
++      listeners.add(listener)
++      return () => { listeners.delete(listener) }
++    },
++    getSnapshot: () => merged,
++  }
++}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..ab6c1ed 100644
+index 6c97fc4..1fca574 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -1007,16 +1173,18 @@ index 6c97fc4..ab6c1ed 100644
  }
  
  /** Session order selected by the Workspace browser. */
-@@ -132,6 +139,8 @@ export interface TreeView {
+@@ -132,6 +139,10 @@ export interface TreeView {
    expandedGroups: readonly string[]
    /** Browser-local order for Sessions without a backing Workspace account. */
    ungroupedOrder?: readonly string[]
 +  /** dsh-hookah-ui (spec 0006): parents whose nested sessions are folded. */
 +  huiFolded?: readonly SessionId[]
++  /** dsh-hookah-ui (spec 0038): the session each session belongs under, as other plugins say. */
++  huiOwners?: ReadonlyMap<string, string>
  }
  
  interface Group {
-@@ -278,23 +287,23 @@ export interface SessionRowState {
+@@ -278,23 +289,23 @@ export interface SessionRowState {
  }
  
  /**
@@ -1046,7 +1214,7 @@ index 6c97fc4..ab6c1ed 100644
  }
  
  /**
-@@ -429,9 +438,43 @@ function sessionNode(
+@@ -429,9 +440,46 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -1073,9 +1241,12 @@ index 6c97fc4..ab6c1ed 100644
 +  pinned: ReadonlySet<SessionId>,
 +  archived: ReadonlySet<SessionId>,
 +  folded: readonly SessionId[] | undefined,
++  owners: ReadonlyMap<string, string> | undefined,
 +  current: SessionId | undefined,
 +): SessionNode[] {
-+  return nestFamilies(members, id => list.byId[id]?.parentId, archived).flatMap(({ member, children }) => {
++  // A named owner stands in for the header's parent, which only says who created the session (spec 0038).
++  const parentOf = (id: SessionId): SessionId | undefined => (owners?.get(id) as SessionId | undefined) ?? list.byId[id]?.parentId
++  return nestFamilies(members, parentOf, archived).flatMap(({ member, children }) => {
 +    const node = sessionNode(member, list, statuses, pinned, archived)
 +    if (children.length === 0) return [node]
 +    const kids = children.map(child => ({ ...sessionNode(child, list, statuses, pinned, archived), huiChild: true as const }))
@@ -1090,13 +1261,13 @@ index 6c97fc4..ab6c1ed 100644
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +518,7 @@ export function deriveGroups(
+@@ -475,8 +523,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded
 -        ? sectionMembers(g.sessions, pinned, archived)
 -          .map(session => sessionNode(session, list, statuses, pinned, archived))
-+        ? huiNest(sectionMembers(g.sessions, pinned, archived), list, statuses, pinned, archived, view.huiFolded, current)
++        ? huiNest(sectionMembers(g.sessions, pinned, archived), list, statuses, pinned, archived, view.huiFolded, view.huiOwners, current)
          : [],
      })
    }

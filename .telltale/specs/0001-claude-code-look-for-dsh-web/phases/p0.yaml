@@ -1569,3 +1569,13 @@ entries:
     The first frame draws the plugin's own mark and lettering from src/client/brand-art.js.
   evidence: splash.mjs:5
   action: decided
+- n: 144
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T17:56:46Z"
+  attempt: 1
+  claim: |-
+    spec 0038 adds no style: the sidebar's owner service touches only the workspace copy's scripts
+  evidence: "`npm test` pass 122,fail 0"
+  action: decided

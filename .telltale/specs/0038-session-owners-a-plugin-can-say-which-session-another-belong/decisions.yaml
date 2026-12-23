@@ -1,0 +1,57 @@
+# telltale: the graded decision rows of spec 0038. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 38
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The client service 'sessionOwners' has three methods: set(source, owners) replaces everything that source says (session id to owner id) and returns a dispose; ownerOf(sessionId) gives the owner or undefined; subscribe(listener) returns an unsubscribe. This plugin names no source and knows none.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The workspace copy provides the service, not the plugin's own client half: it exists exactly while the sidebar that reads it runs. On a dsh version the copy does not match, a plugin's ctx.inject(['sessionOwners'], …) callback never runs.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The sidebar's parent of a session is its owner from the service, else the parentId in dsh's header, at every step up the chain; the header's parent is not tried when an owner is named. The nesting rules of spec 0006 (same group, archived, one level, cycles) stay as they are.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Two sources that name an owner for one session: the source that was set first keeps it. Setting again, also with an empty map, keeps a source's place; its dispose gives the place up.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A dispose clears its source whatever that source has set since, so the dispose of the first set is enough for a plugin that sets again later. A plugin that makes a new effect for each map must dispose the old one before it sets the new one.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A set or dispose that changes no owner makes no new snapshot and calls no listener, so a source may set its map again on every change of its own state without redrawing the sidebar. An entry without an owner (undefined, null or an empty string) counts as absent.
+  paths:
+  - patches/dsh-client-ui-workspace.patch
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A listener of sessionOwners that throws is reported with console.error; the other listeners are still called and set still returns its dispose.
+  from: p1#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A session named as its own owner stays at the top level whoever created it, and what belongs to it nests under it. A source does this for an owner whose header names a listed parent; without it the topmost listed session of the chain takes the family (spec 0006 row 2).
+  from: p1#4
+- id: 9
+  grade: ASSUMED
+  text: |-
+    sessionOwners is provided without a guard, like every service in dsh: a second provider of the same name is an error the console names, not a silent loss of one of the two.
+  from: p1#5

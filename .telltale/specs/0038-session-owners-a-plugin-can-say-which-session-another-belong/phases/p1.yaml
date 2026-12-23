@@ -1,0 +1,70 @@
+# telltale: the log of phase 1 of spec 0038: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 38
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T17:50:51Z"
+  plan: |-
+    New session-owners.ts in the workspace copy (service, row 1, 4, 5, 6); index.ts provides it and hands it to the browser as a hook (row 2); contract/slots.ts names the hook; WorkspaceBrowser.tsx reads it in SessionTree and passes it to deriveGroups; tree.ts asks it first (row 3). Tests in test/families.test.mjs. CHANGELOG. Live check with a small second plugin in the bench's own dsh home. Nothing unsettled.
+- n: 2
+  at: "2026-12-23T17:52:27Z"
+  note: |-
+    Live, dsh 0.3.0-rc.2 in a home of its own with a second plugin that uses ctx.inject(['sessionOwners'], …) as the proposal writes it: three sessions nest under the first, move together to the second on the next set, and stand as before once the plugin is stopped. 50 sets of the same map: no listener call, no change in the page.
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T17:56:24Z"
+  attempt: 1
+  claim: |-
+    the spec does not say what a failing listener does; unguarded, one plugin's throw left the sidebar uncalled and the caller without its dispose
+  evidence: patches/dsh-client-ui-workspace.patch:1131
+  action: decided
+  proposal: |-
+    ASSUMED: A listener of sessionOwners that throws is reported with console.error; the other listeners are still called and set still returns its dispose.
+  options:
+  - |-
+    let it throw: the caller sees another plugin's error and loses its dispose
+  lean: catch it for each listener
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T17:56:24Z"
+  attempt: 1
+  claim: |-
+    a coordinator that a chat session started has that chat as its header parent, so by the one-level rule its threads nest under the chat, not under it
+  evidence: patches/dsh-client-ui-workspace.patch:1099
+  action: decided
+  proposal: |-
+    ASSUMED: A session named as its own owner stays at the top level whoever created it, and what belongs to it nests under it. A source does this for an owner whose header names a listed parent; without it the topmost listed session of the chain takes the family (spec 0006 row 2).
+  options:
+  - |-
+    a named owner ends the walk: the family would nest under a row that is itself nested, or need two levels
+  lean: the source names the owner as its own owner
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T17:56:24Z"
+  attempt: 1
+  claim: |-
+    the service's name could already be taken by another plugin; cordis then throws in apply and the sidebar does not load
+  evidence: patches/dsh-client-ui-workspace.patch:156
+  action: decided
+  proposal: |-
+    ASSUMED: sessionOwners is provided without a guard, like every service in dsh: a second provider of the same name is an error the console names, not a silent loss of one of the two.
+  options:
+  - |-
+    catch it and go on without the service: the sidebar stays, and nesting fails silently
+  lean: "no guard; dsh 0.3.0-rc.2 has no such name"
+- n: 6
+  at: "2026-12-23T17:56:24Z"
+  note: |-
+    Reviewer's remarks left as they are: the exported type and the Context merge serve only our own sources; a map that is not an object throws in the caller, before anything is stored.
+- n: 7
+  at: "2026-12-23T17:56:46Z"
+  review: |-
+    7 findings: 4 fixed (a failing listener, the changelog's example, the snapshot no longer public, a test for the place a dispose gives up), 1 logged (p1#5), 2 noted (p1#6); of its two remarks on nesting one is p1#4, the other the rule of spec 0006
