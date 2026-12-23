@@ -32,7 +32,11 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   from.
 - Made for [Open Artifacts](https://www.npmjs.com/package/dsh-open-artifacts):
   with that plugin installed, its canvases, slides and documents open beside the
-  chat like a part of the app.
+  chat like a part of the app. They come through dsh's own port, so a dsh you
+  reach over a forwarded port (`ssh -L`) needs no second one. Open it there as
+  `localhost` or `127.0.0.1`. Behind a web proxy such as `tailscale serve`
+  artifacts stay closed. Do not hand dsh's port on as plain TCP to people you
+  do not trust: the artifacts would not ask them to sign in.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working

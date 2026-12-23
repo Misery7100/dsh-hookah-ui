@@ -192,7 +192,7 @@ test('the agent is told the whole format, in few words', async () => {
   assert.equal(Config, undefined, 'no dsh around this test')
 
   const sections = []
-  const ctx = { on() {}, inject: (deps, fn) => { if (deps[0] === 'systemPrompt') fn({ systemPrompt: { getSectionOrder: () => 9000, section: s => sections.push(s) } }) } }
+  const ctx = { on() {}, get() {}, inject: (deps, fn) => { if (deps[0] === 'systemPrompt') fn({ systemPrompt: { getSectionOrder: () => 9000, section: s => sections.push(s) } }) } }
   let mode = 'asked'
   const warn = console.warn
   console.warn = () => {}

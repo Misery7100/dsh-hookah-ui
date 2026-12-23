@@ -1629,3 +1629,13 @@ entries:
     spec 0040 adds one row that inserts a ninth package copy, built from dsh's MIT source; nothing else of dsh is changed and no code of dsh-open-artifacts is taken
   evidence: "`npm test` pass 141, fail 0"
   action: decided
+- n: 150
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T21:31:14Z"
+  attempt: 1
+  claim: |-
+    spec 0041 adds gateway.js and artifacts.css to the files of the package; name, entry, engines and dependencies are as they were, and no code of dsh-open-artifacts is taken
+  evidence: "`npm test` pass 156, fail 0"
+  action: decided

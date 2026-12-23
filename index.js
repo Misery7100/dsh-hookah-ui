@@ -5,8 +5,9 @@
 // (spec 0004 row 6).
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gateway, gatewayKey, nameKey } from './gateway.js'
 import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./lib/copies.cjs')
@@ -146,6 +147,19 @@ export function apply(ctx, config) {
   if (warning) console.warn(warning)
   // First in the table: dsh's own scripts there hold the page back until they have run.
   ctx.on('webserver/index-inject', (table) => { table.unshift(...splash) })
+  // The pages of Open Artifacts through dsh's own port (spec 0041), where that plugin is installed.
+  const profile = ctx.get('profileContext')
+  if (profile !== undefined && existsSync(join(profile.dir, 'node_modules/dsh-open-artifacts'))) {
+    const key = gatewayKey(profile.home)
+    const live = (path, handler) => ctx.inject(['webServer'], c => c.effect(() => c.webServer.registerUpgrade({ path, handler, auth: 'anonymous' })))
+    const { request, authorize } = gateway({ key, live })
+    ctx.on('webserver/request', request, { prepend: true })
+    ctx.on('webserver/authorize', authorize, { prepend: true })
+    // The way in is the owner's: nobody else's page is told its name.
+    ctx.on('webserver/index-inject', (table, peer) => {
+      if (peer?.principal?.kind === 'owner') table.unshift({ kind: 'global', name: '__HOOKAH_UI_GATEWAY__', value: nameKey(key, 'open-artifacts') })
+    })
+  }
   ctx.inject(['systemPrompt'], c => c.systemPrompt.section({
     name: 'hookah-ui:interactive-replies',
     order: c.systemPrompt.getSectionOrder('DELIVERABLE_FILE_REFERENCES') + 1,

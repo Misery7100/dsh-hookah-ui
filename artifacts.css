@@ -1,0 +1,59 @@
+/* Open Artifacts' colours set to ours (spec 0041 row 4), for its page and its editors, never for an artifact.
+   The values are those of src/client/styles.css; test/gateway.test.mjs compares them. The last one is the ground of a
+   document, nearly black in the dark. */
+html:root:root {
+  /* Grey, not dsh's white: white artboards lie on it. */
+  --open-artifacts-canvas: #f0f0f0;
+  --open-artifacts-surface: #ffffff;
+  --open-artifacts-surface-2: #f7f7f7;
+  --open-artifacts-hover: #ededed;
+  --open-artifacts-line: rgb(0 0 0 / 9%);
+  --open-artifacts-line-strong: #dedede;
+  --open-artifacts-fg: #1f1f1f;
+  --open-artifacts-fg-muted: #5f5f5f;
+  --open-artifacts-fg-subtle: #737373;
+  --open-artifacts-accent: #2563eb;
+  --open-artifacts-accent-soft: rgba(37, 99, 235, 0.10);
+  --open-artifacts-danger: #c0392b;
+  --open-artifacts-warning: #a16207;
+  --open-artifacts-success: #2b7d36;
+  --open-artifacts-select: #2563eb;
+}
+html:root[data-theme=dark], html:root[data-mode=dark] {
+  --open-artifacts-canvas: #191919;
+  --open-artifacts-surface: #1f1f1f;
+  --open-artifacts-surface-2: #252525;
+  --open-artifacts-hover: #2a2a2a;
+  --open-artifacts-line: rgb(255 255 255 / 12%);
+  --open-artifacts-line-strong: #3d3d3d;
+  --open-artifacts-fg: #efefef;
+  --open-artifacts-fg-muted: #9c9c9c;
+  --open-artifacts-fg-subtle: #8e8e8e;
+  --open-artifacts-accent: #78a9ee;
+  --open-artifacts-accent-soft: rgba(120, 169, 238, 0.14);
+  --open-artifacts-danger: #ee6560;
+  --open-artifacts-warning: #d99f38;
+  --open-artifacts-success: #6ab472;
+  --open-artifacts-select: #78a9ee;
+  --doc-ground: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme]):not([data-mode]) {
+    --open-artifacts-canvas: #191919;
+    --open-artifacts-surface: #1f1f1f;
+    --open-artifacts-surface-2: #252525;
+    --open-artifacts-hover: #2a2a2a;
+    --open-artifacts-line: rgb(255 255 255 / 12%);
+    --open-artifacts-line-strong: #3d3d3d;
+    --open-artifacts-fg: #efefef;
+    --open-artifacts-fg-muted: #9c9c9c;
+    --open-artifacts-fg-subtle: #8e8e8e;
+    --open-artifacts-accent: #78a9ee;
+    --open-artifacts-accent-soft: rgba(120, 169, 238, 0.14);
+    --open-artifacts-danger: #ee6560;
+    --open-artifacts-warning: #d99f38;
+    --open-artifacts-success: #6ab472;
+    --open-artifacts-select: #78a9ee;
+    --doc-ground: #191919;
+  }
+}

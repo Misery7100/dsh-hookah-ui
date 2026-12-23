@@ -1,0 +1,100 @@
+# telltale: the graded decision rows of spec 0041. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 41
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    dsh's port passes a request on to the server of dsh-open-artifacts, and to nothing else of this computer, when its Host is open-artifacts.<key>.localhost, <label>.type.<key>.localhost or <id>.frame.<key>.localhost. Any other request goes to dsh untouched.
+  paths:
+  - gateway.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The key is 32 hex digits (128 random bits), kept in <dsh home>/hookah-ui/gateway-key with mode 0600, compared in constant time, and given only to a page whose peer's principal is the owner, as the global __HOOKAH_UI_GATEWAY__.
+  paths:
+  - gateway.js
+  - index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The artifact server sees its own names in Host, Origin and Referer and gets no Cookie or Authorization of dsh. Its names are replaced in answers' headers and in the HTML, JSON and shell.js of its own pages; an artifact's files (/_api/file, everything on <id>.frame.localhost) pass byte for byte.
+  paths:
+  - gateway.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    artifacts.css gives Open Artifacts' 15 colours our palette's values in light and dark, on its page and its editors' pages, never on an artifact's own. Its accent is our blue, since it marks selections on a canvas.
+  paths:
+  - artifacts.css
+  - gateway.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The tab's record, its address bar and Outputs keep http://127.0.0.1:<port>/a/<id>; only the frame loads the name behind dsh's port, and only where dsh is open over HTTP as localhost, *.localhost, 127.x or ::1.
+  paths:
+  - patches/dsh-client-ui-sidebar-browser.patch
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A link in a reply to an artifact's page opens in the tab beside the chat, whatever is set for links.
+  paths:
+  - patches/dsh-client-ui-chat.patch
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Live updates of these pages come as event streams: dsh closes WebSockets of paths it does not know before a plugin sees them, and the pages fall back by themselves. We do not reach into dsh's server for them.
+  paths:
+  - gateway.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Live updates come as event streams, except for the page of an artifact's own HTML: when /f/<id>/ is passed on, its path /f/<id>/api/frame/events is registered with dsh's registerUpgrade, and its WebSocket is passed on too. After a restart of dsh such a page that is still open is not live until it is loaded again.
+  from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    On dsh's webserver/authorize our listener lets in an upgrade only when its path was announced by us, its Host is one of our names with the key, and its Origin is that same host. It decides nothing else: every other request gets dsh's own answer.
+  from: p1#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Names are replaced in the bodies of six answers only: the server's pages /, /a/<id> and /<kind>/<id>/, /api/open-artifacts.(artifact|artifacts|artifacts.boot|embed), /f/<id>/shell.js and /f/<id>/api/frame/session; and in the one script the server puts before a person's HTML (window.__FRAME_PREAMBLE). Bodies are read as bytes, and an answer in which nothing was replaced keeps its headers.
+  from: p1#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    In light the canvas is our #f0f0f0, not dsh's white; in dark a document's ground (--doc-ground) is #191919. A dashboard keeps its own ground, which its theme sets.
+  from: p1#5
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The listeners and the key exist only when node_modules/dsh-open-artifacts is in the profile as dsh starts.
+  from: p1#6
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The kept key is a secret that stays on the server. Each name has its own: the first 32 hex digits of HMAC-SHA256(secret, name), with name open-artifacts, <label>.type or <id>.frame. The owner's page gets that of open-artifacts. Host, Origin and Referer count only with their own name's key. It is no sign-in: a page inside an artifact can learn the name of the page around it.
+  from: p1#8
+- id: 14
+  grade: ASSUMED
+  text: |-
+    A request under our names is dsh's business, not ours, when it has a header x-forwarded-*, x-real-ip, forwarded, via or tailscale-*, or comes from an address that is not loopback. A tunnel such as ssh -L adds none. dsh's port handed on as plain TCP cannot be told apart; the README warns of it.
+  from: p1#9
+- id: 15
+  grade: ASSUMED
+  text: |-
+    In those answers an address is replaced only where it is a whole JSON string, and never under title, text, prompt, name, note, label or description. Of an artifact's HTML only the start is read, to the end of its first script and 1 MB at most; of other answers 16 MB at most, and a larger one passes as it is.
+  from: p1#10
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The port in daemon.json counts only while the process it names runs. The file is looked for where that server keeps it: OPEN_ARTIFACTS_HOME or OPEN_ARTIFACT_HOME with ~, else ~/.agents/open-artifact if that is a folder, else ~/.agents/open-artifacts.
+  from: p1#11
+- id: 17
+  grade: ASSUMED
+  text: |-
+    A link under open-artifacts.<key>.localhost counts as the artifact's own address: in the chat it opens beside it, and its tab keeps http://127.0.0.1:4800/a/<id> with the link's hash. Where dsh's own Browser tab is in force instead of our copy, the setting for links decides.
+  from: p1#12

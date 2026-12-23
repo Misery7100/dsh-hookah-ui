@@ -48,18 +48,18 @@ index 0000000..b8558e0
 +  }).join(', ')
 +}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index be6b076..2edbe0e 100644
+index be6b076..2c66952 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -46,6 +46,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
  import { createChatStore } from './stores.ts'
  import { TranscriptViewPolicy } from './transcript-view.ts'
  import { derivePresentationPolicy } from './presentation-policy.ts'
-+import { linksGo } from './links-go.ts'
++import { isArtifact, linksGo } from './links-go.ts'
  import { CHAT_SETTINGS_NAMESPACE, DEFAULT_LINK_OPENING, DEFAULT_TRANSCRIPT_VIEW_MODE, type ChatSettings } from '../chat-settings.ts'
  import { LinkOpeningRow, type LinkOpeningRowInjected } from './settings/LinkOpeningRow.tsx'
  import { PerformanceUsageRow, type PerformanceUsageRowInjected } from './settings/PerformanceUsageRow.tsx'
-@@ -161,13 +162,18 @@ export function apply(ctx: Context): void {
+@@ -161,13 +162,19 @@ export function apply(ctx: Context): void {
    const chatStore = createChatStore()
    const chatScrollPositions = new Map<SessionId, ChatScrollPosition>()
    const chatSettings = ctx.configForms.get<ChatSettings>(CHAT_SETTINGS_NAMESPACE)
@@ -67,7 +67,8 @@ index be6b076..2edbe0e 100644
 -  ctx.effect(() => chatSettings.subscribe(() => {
 -    const accepted = chatSettings.getSnapshot().value?.linkOpening
 +  // dsh-hookah-ui (spec 0040 row 2): links-go.ts.
-+  const destination = () => linksGo(chatSettings.getSnapshot(), (ctx.get('sidebarRightTabs')?.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true)
++  const ourBrowser = (): boolean => (ctx.get('sidebarRightTabs')?.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true
++  const destination = () => linksGo(chatSettings.getSnapshot(), ourBrowser())
 +  const linkOpening = createSnapshotStore(destination() ?? DEFAULT_LINK_OPENING)
 +  const followLinks = (): void => {
 +    const accepted = destination()
@@ -82,7 +83,7 @@ index be6b076..2edbe0e 100644
      const browserAvailable: ObservableSnapshot<boolean> = {
        getSnapshot: () => tabs.get('browser') !== undefined,
        subscribe: listener => tabs.subscribe(listener),
-@@ -265,6 +271,7 @@ export function apply(ctx: Context): void {
+@@ -265,6 +272,7 @@ export function apply(ctx: Context): void {
          'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
          'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
          'conversation.chat.aside': { kind: 'single', scope: 'session' },
@@ -90,7 +91,16 @@ index be6b076..2edbe0e 100644
        },
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
-@@ -368,6 +375,6 @@ export function apply(ctx: Context): void {
+@@ -299,7 +307,7 @@ export function apply(ctx: Context): void {
+           },
+           resolveFilePath: sessionFilePath(ctx, sessionId),
+           openExternalLink: (url) => {
+-            if (linkOpening.getSnapshot() === 'sidebar' && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
++            if ((linkOpening.getSnapshot() === 'sidebar' || (ourBrowser() && isArtifact(url))) && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
+               ctx.sidebarRight.openTab('browser', { params: { url } })
+             } else {
+               window.open(url, '_blank', 'noopener,noreferrer')
+@@ -368,6 +376,6 @@ export function apply(ctx: Context): void {
    })
  
    ctx.slots.inject('conversation.approval.detail', () =>
@@ -3864,12 +3874,20 @@ index 69a740c..969edfd 100644
  
 diff --git a/src/client/links-go.ts b/src/client/links-go.ts
 new file mode 100644
-index 0000000..53178d2
+index 0000000..7217d83
 --- /dev/null
 +++ b/src/client/links-go.ts
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,23 @@
 +/** dsh-hookah-ui (spec 0040 row 2): where links of a reply open. */
 +import type { LinkOpening } from '../chat-settings.ts'
++
++/**
++ * Whether a link leads to an artifact of Open Artifacts, which has its place beside the chat (spec 0041 row 6). Its own
++ * address is one of the computer dsh runs on, so in a new tab of a browser elsewhere it would lead nowhere.
++ * @param url - the link.
++ * @returns true for an artifact's page.
++ */
++export const isArtifact = (url: string): boolean => /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?\/a\/art_\w+\/?(?:[?#]|$)/.test(url)
 +
 +/**
 + * The destination in force. On the web dsh has no Browser tab, so links open in a new tab of the browser. With Open

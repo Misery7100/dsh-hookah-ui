@@ -45,14 +45,14 @@ index 2921921..c1a509b 100644
    }, BrowserTitle)), 'ui-sidebar-browser.title')
  }
 diff --git a/src/client/view/BrowserBody.tsx b/src/client/view/BrowserBody.tsx
-index 5a00176..5dda72a 100644
+index 5a00176..d7a3bf5 100644
 --- a/src/client/view/BrowserBody.tsx
 +++ b/src/client/view/BrowserBody.tsx
 @@ -16,6 +16,7 @@ import type { BrowserInjected } from '../browser/BrowserController.ts'
  import { emptyBrowserFrame } from '../browser/BrowserFrame.ts'
  import { currentBrowserTarget } from '../browser/BrowserPersistence.ts'
  import type { BrowserStore } from '../browser/store.ts'
-+import { artifactOf, useArtifact, useArtifactPage, withoutTicket } from './artifact-page.ts'
++import { artifactOf, ownAddress, throughDsh, useArtifact, useArtifactPage } from './artifact-page.ts'
  import css from './Browser.module.css'
  
  const EMPTY_FRAME = emptyBrowserFrame()
@@ -61,11 +61,11 @@ index 5a00176..5dda72a 100644
    const saved = useStore(state => state.byTab[tab.id])
    const initial = useRef(saved)
 -  const initialUrl = useRef(tab.navigation.params?.url)
-+  const initialUrl = useRef(withoutTicket(tab.navigation.params?.url))
++  const initialUrl = useRef(ownAddress(tab.navigation.params?.url))
    const viewportId = useId()
    const [mountEpoch, setMountEpoch] = useState(0)
    const state = useBrowserState(tab.id)
-@@ -77,10 +78,21 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+@@ -77,10 +78,22 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
    const submit = (event: SyntheticEvent): void => { event.preventDefault(); loadUrl(tab.id, draft) }
  
    const restoreTab = useCallback((): void => { restore(tab.id) }, [restore, tab.id])
@@ -73,10 +73,11 @@ index 5a00176..5dda72a 100644
 +  // that keeps silent, or that the plugin does not know, is an ordinary one: with its address, and a way to load it anew.
 +  const artifact = artifactOf(target?.url ?? initialUrl.current)
 +  const { title, now, foreign } = useArtifact(artifact)
-+  const silent = useArtifactPage(viewportId, artifact, frame.loading, { load: (url) => { loadUrl(tab.id, url) }, close: () => { tab.actions.close() } })
++  const silent = useArtifactPage(viewportId, artifact, artifact === undefined ? '' : new URL(target?.url ?? initialUrl.current ?? '').origin, frame.loading, { load: (url) => { loadUrl(tab.id, url) }, close: () => { tab.actions.close() } })
 +  const plain = artifact === undefined || silent || foreign
 +  // The plugin's server has another port than when the tab was opened.
-+  const moved = now !== undefined && target !== undefined && artifactOf(now) === artifact && new URL(now).origin !== new URL(target.url).origin ? now : undefined
++  const moved = now !== undefined && target !== undefined && artifactOf(now) === artifact && new URL(now).origin !== new URL(target.url).origin
++    ? new URL(target.url.slice(new URL(target.url).origin.length), now).href : undefined
 +  useEffect(() => { if (moved !== undefined && mountEpoch > 0) loadUrl(tab.id, moved) }, [loadUrl, moved, mountEpoch, tab.id])
 +  const returns = artifact !== undefined && restoreTarget !== undefined && mountEpoch > 0
 +  useEffect(() => { if (returns) restoreTab() }, [returns, restoreTab])
@@ -88,7 +89,16 @@ index 5a00176..5dda72a 100644
          <button type="button" className={css.tool} aria-label={t('back')} title={t('back')} disabled={!frame.canGoBack} onClick={() => { goBack(tab.id) }}><IconChevronLeftOutlineRegular /></button>
          <button type="button" className={css.tool} aria-label={t('forward')} title={t('forward')} disabled={!frame.canGoForward} onClick={() => { goForward(tab.id) }}><IconChevronRightOutlineRegular /></button>
          <Tooltip label={t('reload')} shortcutKeys={tab.refreshShortcut?.keys} side="bottom" delayMs={500}>
-@@ -109,15 +121,15 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+@@ -99,7 +112,7 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+           <button type="submit" className={[css.tool, css.addressGo].join(' ')} aria-label={t('go')} title={t('go')}><IconLinkOutlineRegular /></button>
+         </div>
+         <button type="button" className={css.tool} aria-label={t('external')} title={t('external')} disabled={externalUrl === undefined}
+-          onClick={externalUrl === undefined ? undefined : () => { window.open(externalUrl, '_blank', 'noopener,noreferrer') }}
++          onClick={externalUrl === undefined ? undefined : () => { window.open(throughDsh(externalUrl), '_blank', 'noopener,noreferrer') }}
+         ><IconRightUpOutlineRegular size={14} /></button>
+         {sandboxed !== undefined && <button
+           type="button"
+@@ -109,15 +122,15 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
            aria-pressed={!sandboxed}
            onClick={() => { setSandbox(tab.id, !sandboxed) }}
          ><SandboxPolicyIcon sandboxed={sandboxed} /></button>}
@@ -161,18 +171,24 @@ index 45847b0..10b7466 100644
    return <><IconGlobeOutlineRegular className={css.titleIcon} />{entry?.title ?? tab.title}</>
  }
 diff --git a/src/client/view/IframePresentation.ts b/src/client/view/IframePresentation.ts
-index fc064f5..c01099d 100644
+index fc064f5..9e3dced 100644
 --- a/src/client/view/IframePresentation.ts
 +++ b/src/client/view/IframePresentation.ts
 @@ -1,6 +1,7 @@
  /** Iframe DOM and revision-tagged load observations. */
  import type { BrowserTarget } from '../browser/url.ts'
  import type { BrowserPresentation } from './BrowserPresentation.ts'
-+import { artifactOf } from './artifact-page.ts'
++import { artifactOf, throughDsh } from './artifact-page.ts'
  import css from './Browser.module.css'
  
  /** Fixed iframe policy; top navigation and downloads are not granted directly. */
-@@ -75,6 +76,12 @@ export class IframePresentation implements BrowserPresentation {
+@@ -70,11 +71,17 @@ export class IframePresentation implements BrowserPresentation {
+     this.element?.remove()
+     const element = document.createElement('iframe')
+     element.className = css.frame as string
+-    element.src = current.target.url
++    element.src = throughDsh(current.target.url)
+     element.title = current.target.title
      element.referrerPolicy = 'no-referrer'
      element.dataset.sidebarBrowserFrame = 'iframe'
      if (current.sandboxed) element.setAttribute('sandbox', WEB_BROWSER_SANDBOX)
@@ -187,10 +203,10 @@ index fc064f5..c01099d 100644
      })
 diff --git a/src/client/view/artifact-page.ts b/src/client/view/artifact-page.ts
 new file mode 100644
-index 0000000..6429ce5
+index 0000000..e343415
 --- /dev/null
 +++ b/src/client/view/artifact-page.ts
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,182 @@
 +/**
 + * dsh-hookah-ui (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
 + * sidebar they are part of the app, not pages someone browses to.
@@ -202,24 +218,45 @@ index 0000000..6429ce5
 +
 +/**
 + * The artifact a page shows.
-+ * @param url - the page's address.
++ * @param url - the page's address: its own, or the name behind dsh's port, which a link copied from the page has.
 + * @returns the artifact's id; undefined for every other page.
 + */
 +export function artifactOf(url: string | undefined): string | undefined {
-+  return /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/a\/(art_\w+)\/?(?:[?#]|$)/.exec(url ?? '')?.[1]
++  return /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?\/a\/(art_\w+)\/?(?:[?#]|$)/.exec(url ?? '')?.[1]
 +}
 +
 +/**
-+ * An artifact's address without its view ticket. The plugin adds one where it opens a tab itself; it serves once, so a
-+ * page that comes back with it has no host, and while it lasts the page does not hear the tab it stands in.
++ * An artifact's own address, as a tab keeps it. Without the view ticket the plugin adds where it opens a tab itself: it
++ * serves once, so a page that comes back with it has no host, and while it lasts the page does not hear the tab it stands
++ * in. And without the name behind dsh's port that a copied link has; its place in the artifact, the hash, stays.
 + * @param url - any address, or none.
-+ * @returns the address to load.
++ * @returns the address to keep; the port is the usual one until the plugin says where its server is.
 + */
-+export function withoutTicket(url: string | undefined): string | undefined {
++export function ownAddress(url: string | undefined): string | undefined {
 +  if (url === undefined || artifactOf(url) === undefined) return url
 +  const page = new URL(url)
 +  page.searchParams.delete('oa_view')
++  if (page.hostname.startsWith('open-artifacts.')) page.host = '127.0.0.1:4800'
 +  return page.href
++}
++
++/**
++ * The address a frame loads an artifact from: a name behind dsh's own port (spec 0041; gateway.js passes it on), so that
++ * it is there wherever dsh is, through a forwarded port too. Records and the address bar keep the artifact's own address.
++ * @param url - an artifact's address, or any other.
++ * @param page - where dsh itself is open.
++ * @param key - the key in our names, which dsh gives the owner's page.
++ * @returns the address to load; the same one where there is no such name.
++ */
++export function throughDsh(
++  url: string, page: Pick<Location, 'protocol' | 'hostname' | 'port'> = window.location,
++  key: unknown = (globalThis as { __HOOKAH_UI_GATEWAY__?: unknown }).__HOOKAH_UI_GATEWAY__,
++): string {
++  if (typeof key !== 'string' || artifactOf(url) === undefined || page.protocol !== 'http:') return url
++  // Only names of the browser's own computer have names below them.
++  if (!/^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(page.hostname)) return url
++  const { pathname, search, hash } = new URL(url)
++  return `http://open-artifacts.${key}.localhost${page.port && `:${page.port}`}${pathname}${search}${hash}`
 +}
 +
 +/** What the plugin's list says: each artifact's title and where its server has it now. */
@@ -284,7 +321,7 @@ index 0000000..6429ce5
 + * Read a message of the page in a tab.
 + * @param said - what it sent; anything.
 + * @param artifact - the artifact the tab shows.
-+ * @param origin - the page's origin.
++ * @param origin - the origin of the artifact's own address.
 + * @returns what to do; undefined for what does not concern the tab.
 + */
 +export function hear(said: unknown, artifact: string, origin: string): Heard | undefined {
@@ -301,11 +338,12 @@ index 0000000..6429ce5
 + * Speak with the artifact's page in a tab while it is there.
 + * @param viewportId - the element that holds the page's frame.
 + * @param artifact - the artifact the tab shows; undefined for other pages, which are not spoken to.
++ * @param origin - the origin of the artifact's own address, not of the name its frame loads.
 + * @param loading - whether the frame is loading, so that a page loaded anew is waited for again.
 + * @param tab - what the tab can do: load an address, close.
 + * @returns whether the page has kept silent for too long.
 + */
-+export function useArtifactPage(viewportId: string, artifact: string | undefined, loading: boolean, tab: {
++export function useArtifactPage(viewportId: string, artifact: string | undefined, origin: string, loading: boolean, tab: {
 +  readonly load: (url: string) => void
 +  readonly close: () => void
 +}): boolean {
@@ -325,7 +363,7 @@ index 0000000..6429ce5
 +    const listen = (event: MessageEvent): void => {
 +      const page = frame()
 +      if (page === null || event.source !== page.contentWindow || event.origin !== new URL(page.src).origin) return
-+      const heard = hear(event.data, artifact, event.origin)
++      const heard = hear(event.data, artifact, origin)
 +      if (heard?.does === 'close') actions.current.close()
 +      else if (heard?.does === 'load') actions.current.load(heard.url)
 +      else if (heard?.does === 'greet') {
@@ -348,6 +386,6 @@ index 0000000..6429ce5
 +      clearTimeout(patience)
 +      theme.disconnect()
 +    }
-+  }, [artifact, loading, viewportId])
++  }, [artifact, loading, origin, viewportId])
 +  return artifact !== undefined && silent
 +}

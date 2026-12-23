@@ -27,6 +27,8 @@
   "files": [
     "index.js",
     "session-files.js",
+    "gateway.js",
+    "artifacts.css",
     "cordis.patch.yml",
     "icon.svg",
     "locale/",

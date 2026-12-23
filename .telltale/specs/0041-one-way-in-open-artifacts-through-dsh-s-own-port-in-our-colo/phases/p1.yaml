@@ -1,0 +1,174 @@
+# telltale: the log of phase 1 of spec 0041: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 41
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T20:56:56Z"
+  plan: |-
+    Files: gateway.js (new: names, key, passing on, row 1-3, 7), artifacts.css (new, row 4), index.js (wire it, give the key, row 2), package.json files, .forks sidebar-browser view/artifact-page.ts + IframePresentation.ts (row 5), .forks chat apply.ts (row 6), test/gateway.test.mjs (new), artifact-page test, README, CHANGELOG. Unsettled: which bodies carry names (find by trying each kind of artifact); whether the pages do well without WebSockets (row 7, try first).
+- n: 2
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T21:31:13Z"
+  attempt: 1
+  claim: |-
+    eight kinds of artifact fall back to an event stream, but the page around an artifact's own HTML (frame-host/client/shell.js) opens a WebSocket only, and without it does not follow changes
+  evidence: gateway.js:94
+  action: departed
+  proposal: |-
+    ASSUMED: Live updates come as event streams, except for the page of an artifact's own HTML: when /f/<id>/ is passed on, its path /f/<id>/api/frame/events is registered with dsh's registerUpgrade, and its WebSocket is passed on too. After a restart of dsh such a page that is still open is not live until it is loaded again.
+  options:
+  - |-
+    take over the upgrade event of dsh's private server for every path: breaks with a dsh update
+  lean: the announced path
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T21:31:13Z"
+  attempt: 1
+  claim: |-
+    dsh refuses an upgrade whose Host is not plain localhost (api-request-trust.ts), also on a path registered as anonymous
+  evidence: gateway.js:103
+  action: departed
+  proposal: |-
+    ASSUMED: On dsh's webserver/authorize our listener lets in an upgrade only when its path was announced by us, its Host is one of our names with the key, and its Origin is that same host. It decides nothing else: every other request gets dsh's own answer.
+  options:
+  - |-
+    trustedHosts in dsh's settings: it would let these names in everywhere, for good
+  lean: our own rule
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T21:31:13Z"
+  attempt: 1
+  claim: |-
+    a dashboard's text comes in a JSON answer of its editor (/_api/db/list), so rewriting JSON by type changed a person's words and showed the key in them
+  evidence: gateway.js:16
+  action: departed
+  proposal: |-
+    ASSUMED: Names are replaced in the bodies of six answers only: the server's pages /, /a/<id> and /<kind>/<id>/, /api/open-artifacts.(artifact|artifacts|artifacts.boot|embed), /f/<id>/shell.js and /f/<id>/api/frame/session; and in the one script the server puts before a person's HTML (window.__FRAME_PREAMBLE). Bodies are read as bytes, and an answer in which nothing was replaced keeps its headers.
+  options:
+  - |-
+    by content type, less a list of paths: the next editor's data would be changed again
+  lean: a list of what is changed
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T21:31:13Z"
+  attempt: 1
+  claim: |-
+    white artboards vanish on a white canvas, and a document's ground is nearly black in the dark
+  evidence: artifacts.css:6
+  action: departed
+  proposal: |-
+    ASSUMED: In light the canvas is our #f0f0f0, not dsh's white; in dark a document's ground (--doc-ground) is #191919. A dashboard keeps its own ground, which its theme sets.
+  options:
+  - "dsh's white in light"
+  lean: grey
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T21:31:13Z"
+  attempt: 1
+  claim: who has no Open Artifacts needs none of this
+  evidence: index.js:152
+  action: departed
+  proposal: |-
+    ASSUMED: The listeners and the key exist only when node_modules/dsh-open-artifacts is in the profile as dsh starts.
+  options:
+  - "always on: a key file and a listener for nothing"
+  lean: only beside it
+- n: 7
+  at: "2026-12-23T21:31:13Z"
+  note: |-
+    Live, dsh 0.3.0-rc.2 and dsh-open-artifacts 0.35.0 in a home of their own, reached by a TCP tunnel on another port (9381 to 3340) with every other port refused to the browser: all nine kinds, dark and light; our canvas of 40 pages; a rename, a delete, the server refusing and back; a file changed on disk (a page, a dashboard); a message to the agent from the page; a link in the chat; the plugin's library. Nothing was asked for elsewhere. Not tested: Safari, Firefox, a real ssh tunnel, a film with scenes, exports, a real model.
+- n: 8
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T22:01:59Z"
+  attempt: 1
+  claim: |-
+    one key in every name was a full credential, which each artifact's page read in its own address
+  evidence: gateway.js:57
+  action: departed
+  proposal: |-
+    ASSUMED: The kept key is a secret that stays on the server. Each name has its own: the first 32 hex digits of HMAC-SHA256(secret, name), with name open-artifacts, <label>.type or <id>.frame. The owner's page gets that of open-artifacts. Host, Origin and Referer count only with their own name's key. It is no sign-in: a page inside an artifact can learn the name of the page around it.
+  options:
+  - "one key for all, as first built: an artifact could open every other"
+  lean: a key for each name
+- n: 9
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T22:01:59Z"
+  attempt: 1
+  claim: |-
+    tailscale serve and other web proxies hand on whatever Host a stranger sends, and their requests come from this computer
+  evidence: gateway.js:77
+  action: departed
+  proposal: |-
+    ASSUMED: A request under our names is dsh's business, not ours, when it has a header x-forwarded-*, x-real-ip, forwarded, via or tailscale-*, or comes from an address that is not loopback. A tunnel such as ssh -L adds none. dsh's port handed on as plain TCP cannot be told apart; the README warns of it.
+  options:
+  - |-
+    trust the key alone, which an artifact can learn: no sign-in needed over the tailnet
+  lean: refuse them
+- n: 10
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T22:01:59Z"
+  attempt: 1
+  claim: |-
+    titles and requests in those answers are a person's words too, and an artifact's HTML of half a gigabyte ended dsh
+  evidence: gateway.js:24
+  action: departed
+  proposal: |-
+    ASSUMED: In those answers an address is replaced only where it is a whole JSON string, and never under title, text, prompt, name, note, label or description. Of an artifact's HTML only the start is read, to the end of its first script and 1 MB at most; of other answers 16 MB at most, and a larger one passes as it is.
+  options:
+  - every occurrence in the text
+  lean: whole strings only
+- n: 11
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T22:01:59Z"
+  attempt: 1
+  claim: |-
+    a killed artifact server leaves its port file, and anyone may have the port by then
+  evidence: gateway.js:68
+  action: departed
+  proposal: |-
+    ASSUMED: The port in daemon.json counts only while the process it names runs. The file is looked for where that server keeps it: OPEN_ARTIFACTS_HOME or OPEN_ARTIFACT_HOME with ~, else ~/.agents/open-artifact if that is a folder, else ~/.agents/open-artifacts.
+  options:
+  - the port alone
+  lean: with the process
+- n: 12
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T22:01:59Z"
+  attempt: 1
+  claim: "Copy link in an artifact's page gives the name behind dsh's port"
+  evidence: patches/dsh-client-ui-chat.patch:3890
+  action: departed
+  proposal: |-
+    ASSUMED: A link under open-artifacts.<key>.localhost counts as the artifact's own address: in the chat it opens beside it, and its tab keeps http://127.0.0.1:4800/a/<id> with the link's hash. Where dsh's own Browser tab is in force instead of our copy, the setting for links decides.
+  options:
+  - "only the artifact's own address"
+  lean: both
+- n: 13
+  at: "2026-12-23T22:02:00Z"
+  note: |-
+    Left as it is: six or more open pages of one kind at once share the browser's six connections to a name, since updates are streams (row 7); a copied link has the name of the outer page and its key in it, which over a web proxy opens nothing. A live card of an artifact inside a design canvas needs the plain name localhost, so it does not show in a tab of the browser opened from here (in the sidebar it never did). Checked against a running dsh after the rewrite: a proxy header, an artifact's own key, the secret itself and no key each get dsh's 403.
+- n: 14
+  at: "2026-12-23T22:02:00Z"
+  review: |-
+    28 findings in two rounds by one reviewer: 23 fixed, 5 logged as limits (streams per name, copied links carry a name, live cards in a canvas, plain TCP, a page open across a restart)

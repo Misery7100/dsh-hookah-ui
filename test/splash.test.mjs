@@ -44,7 +44,7 @@ test('without a frame, or with one that does not fit, dsh\'s own measures', () =
 
 test('the server half puts it first into dsh\'s page, in the interface\'s colours', () => {
   const on = {}, table = [{ kind: 'script', placement: 'body', text: 'dsh' }]
-  apply({ inject() {}, on: (name, f) => { on[name] = f } })
+  apply({ inject() {}, get() {}, on: (name, f) => { on[name] = f } })
   on['webserver/index-inject'](table)
   assert.deepEqual(table.map(row => row.kind), ['style', 'html', 'script', 'script'], 'before dsh\'s scripts, which hold the page back')
   const [style, html, script] = table, styles = readFileSync('src/client/styles.css', 'utf8')
