@@ -1,6 +1,6 @@
 # Spec 0037 — Notice lines and toasts: compaction, commands, retries, failures, and where short messages stand
 
-- **Status:** 🚧 Built and reviewed 2026-12-23, awaiting the owner's check. P1 was the owner's direct request; P2 is
+- **Status:** ✅ Built and reviewed 2026-12-23, released in 0.4.0. P1 was the owner's direct request; P2 is
   canvas page '0037 · P2 Failures and toasts', approved 2026-12-23 (1A a line with a button, 2A bottom right, 3A like our
   menus).
 - **Scope:** Lines in the transcript that speak about the conversation itself, not about the work: a compaction, a slash

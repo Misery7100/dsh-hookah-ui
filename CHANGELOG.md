@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.4.0] - 2026-12-23
+
+### Added
+
 - Interactive replies: the agent can put charts, tables you sort and filter, comparisons, steps, facts, tabs and notes into a reply. They draw line by line while it writes.
 
 - Choices and forms inside a reply. A press is sent at once and shows like an answered question, and the part keeps your choice marked.
@@ -61,14 +87,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The page starts about as fast as without the plugin. The scripts are a third smaller, and the hookah on the start screen is drawn once everything else is there.
 
-### Deprecated
-
-- ...
-
-### Removed
-
-- ...
-
 ### Fixed
 
 - Chat settings are used and kept: "Performance & usage", "Work details", when details collapse, where links open, and what Enter does while the agent works. Saved values were ignored, and a change was lost with the next start.
@@ -90,10 +108,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Coming back to a session you left in the middle shows the place you were reading. It could land thousands of pixels away, or at the end.
 
 - A session you leave no longer stays in memory.
-
-### Security
-
-- ...
 
 ## [0.3.0] - 2026-12-23
 
@@ -255,7 +269,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.3.0...HEAD
+[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Misery7100/dsh-hookah-ui/releases/tag/v0.1.0

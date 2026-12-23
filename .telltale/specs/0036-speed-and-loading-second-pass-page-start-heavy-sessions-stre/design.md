@@ -1,6 +1,6 @@
 # Spec 0036 — Speed and loading, second pass: page start, heavy sessions, streaming, history, loaders and skeletons
 
-- **Status:** 🚧 Built and reviewed 2026-12-23, awaiting the owner's check. P2 from canvas page '0036 · P2 Loading',
+- **Status:** ✅ Built and reviewed 2026-12-23, released in 0.4.0. P2 from canvas page '0036 · P2 Loading',
   approved 2026-12-23 (1A the window's frame at once, 2A the shape of a conversation, 3A no button, 4A the same shapes
   everywhere).
 - **Scope:** The cost of the plugin on every path a person waits for, measured against dsh 0.3.0-rc.2 without it: page
