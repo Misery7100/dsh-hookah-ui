@@ -1519,3 +1519,13 @@ entries:
     spec 0036 P1, after its review: every rule still stands under html[data-hookah-ui]
   evidence: "`npm test` ℹ pass 107 ℹ fail 0"
   action: decided
+- n: 139
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T13:46:28Z"
+  attempt: 1
+  claim: |-
+    Spec 0037 P1 adds rules for notice lines to styles.css; every rule stays under html[data-hookah-ui].
+  evidence: "`npm test` ℹ pass 111, ℹ fail 0"
+  action: decided

@@ -36,7 +36,22 @@ test('a new message never reads the turn before it', () => {
   assert.equal(runningPhase({ timeline: { turnOrder: [], turns: new Map() }, locations: { getTurn: () => [] }, nodes: new Map() }), 'waiting')
 })
 
-test('a retry and a tool call count from their own time', () => {
-  assert.equal(runningPhase(chat(user(5), { kind: 'model-retry', data: { current: { time: 40 } } })), 'waiting 40')
+// Spec 0037 row 3: a retry and a compaction have a line of their own that says so.
+test('elsewhere while a retry waits or runs, and while a compaction runs', () => {
+  const retry = (retryState, inFlight) => ({ kind: 'model-retry', data: { current: { time: 40, retryState }, inFlight } })
+  const compaction = data => ({ kind: 'compaction', data })
+  assert.equal(runningPhase(chat(user(5), retry('scheduled', false))), 'elsewhere')
+  assert.equal(runningPhase(chat(user(5), retry('started', true))), 'elsewhere')
+  assert.equal(runningPhase(chat(user(5), retry('started', true), step('running', undefined, 41))), 'elsewhere', 'nothing of the answer yet')
+  const thinking = { kind: 'assistant-step', data: { status: 'running', time: 41, blocks: [{ kind: 'reasoning', text: 'Let me see' }] } }
+  assert.equal(runningPhase(chat(user(5), retry('started', true), thinking)), 'waiting 40', 'its thinking is a group of its own that works')
+  assert.equal(runningPhase(chat(user(5), retry('started', true), step('running', 'The', 41))), 'writing')
+  assert.equal(runningPhase(chat(user(5), compaction({ kind: 'compaction-progress', status: 'running' }))), 'elsewhere')
+  assert.equal(runningPhase(chat(user(5), compaction({ kind: 'compaction-progress', status: 'ended' }))), 'waiting')
+  assert.equal(runningPhase(chat(user(5), compaction({ kind: 'compaction', time: 44 }))), 'waiting 44')
+})
+
+test('a settled retry and a tool call count from their own time', () => {
+  assert.equal(runningPhase(chat(user(5), { kind: 'model-retry', data: { current: { time: 40, retryState: 'cancelled' }, inFlight: false } })), 'waiting 40')
   assert.equal(runningPhase(chat(user(5), { kind: 'tool-call', data: { root: { time: 50 } } })), 'waiting 50')
 })

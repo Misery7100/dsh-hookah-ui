@@ -126,7 +126,7 @@ index 7e515bf..e603743 100644
 +  )
  }
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..b6a64c9 100644
+index 2c169ba..0e4e618 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
 @@ -8,6 +8,8 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
@@ -183,7 +183,7 @@ index 2c169ba..b6a64c9 100644
    return [
      ...rows, ...leadingRows, ...openingRows,
 -    ...running || holding ? [<RunningStatus key="running" startTime={runningStartTime} paused={disconnected}
-+    ...running || holding ? [<RunningStatus key="running" phase={phase} paused={disconnected}
++    ...(running || holding) && phase !== 'elsewhere' ? [<RunningStatus key="running" phase={phase} paused={disconnected}
        holding={holding} t={t} />] : [],
      ...pendingRows,
    ]
@@ -698,6 +698,230 @@ index 9927264..b1ace8b 100644
              className={css.toBottom}
              aria-label={t('chat.toBottom')}
              onClick={scroll.returnToBottom}
+diff --git a/src/client/chat/CommandStatusRow.tsx b/src/client/chat/CommandStatusRow.tsx
+index d55f3d6..88d2cce 100644
+--- a/src/client/chat/CommandStatusRow.tsx
++++ b/src/client/chat/CommandStatusRow.tsx
+@@ -1,13 +1,10 @@
+-import { memo, useCallback, useMemo, useState } from 'react'
++import { memo } from 'react'
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+-import { DisclosureRow, IconApiOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { NoticeLine } from './NoticeLine.tsx'
+ import a11yCss from './accessibility.module.css'
+-import css from './CommandStatusRow.module.css'
+ 
+ type CommandRowState = 'running' | 'ok' | 'error'
+ 
+-const COMMAND_ICON = <IconApiOutlineRegular size={14} />
+-
+ interface CommandStatusRowProps {
+   title: string
+   state: CommandRowState
+@@ -17,44 +14,18 @@ interface CommandStatusRowProps {
+ }
+ 
+ /** Render a running or settled status with optional multiline details.
++ * dsh-hookah-ui (spec 0037 row 1): as a notice line.
+  * @param props - localized labels, status, and expandable content.
+  * @returns the status row.
+  */
+ export const CommandStatusRow = memo(function CommandStatusRow({ title, state, summary, body, t }: CommandStatusRowProps) {
+-  const [expanded, setExpanded] = useState(false)
+-  const running = state === 'running'
+-  const open = expanded && body !== null
+-  const toggle = useCallback(() => { setExpanded(value => !value) }, [])
+-  const collapsedContent = useMemo(() => (
+-    <>
+-      <span className={css.separator} data-shimmer-decoration aria-hidden />
+-      <span className={css.summary} data-error={state === 'error' || undefined}>
+-        <TextShimmer>{summary}</TextShimmer>
+-      </span>
+-    </>
+-  ), [state, summary])
+-  const content = useMemo(() => open
+-    ? <pre className={css.body} data-error={state === 'error' || undefined}>{body}</pre>
+-    : undefined, [body, open, state])
+   return (
+-    <div className={css.root} data-variant="others" data-state={state}>
++    <div data-variant="others" data-state={state}>
+       {state === 'running' && <span className={a11yCss.visuallyHidden}>{t('row.running')}</span>}
+       {state === 'error' && <span className={a11yCss.visuallyHidden}>{t('row.failed')}</span>}
+-      <DisclosureRow
+-        leadingClassName={css.leading}
+-        titleClassName={css.title}
+-        icon={COMMAND_ICON}
+-        title={title}
+-        running={running}
+-        open={open}
+-        expandable={body !== null}
+-        expandOnRowClick
+-        keepContentWhenOpen
+-        onToggle={toggle}
+-        collapsedContent={collapsedContent}
+-      >
+-        {content}
+-      </DisclosureRow>
++      <NoticeLine title={title} detail={summary} tone={state === 'error' ? 'error' : undefined} live={state === 'running'} t={t}>
++        {body === null ? null : <pre>{body}</pre>}
++      </NoticeLine>
+     </div>
+   )
+ })
+diff --git a/src/client/chat/CompactionCommandCard.tsx b/src/client/chat/CompactionCommandCard.tsx
+index 284250d..d5c4bd3 100644
+--- a/src/client/chat/CompactionCommandCard.tsx
++++ b/src/client/chat/CompactionCommandCard.tsx
+@@ -3,7 +3,7 @@
+ 
+ import type { ChatViewSlotProps, CommandRowOwnerProps } from '../contract/slots.ts'
+ import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
+-import { GenericCommandCard } from './GenericCommandCard.tsx'
++import { CommandStatusRow } from './CommandStatusRow.tsx'
+ 
+ interface CompactionCommandCardProps extends CommandRowOwnerProps {
+   openCompaction: CompactionRowInjected['openCompaction'] | undefined
+@@ -17,12 +17,15 @@ export function CompactionCommandCard({ node, compaction, openCompaction, t }: C
+       <CompactionItem
+         node={compaction}
+         openCompaction={openCompaction}
+-        title={t('message.compaction.commandTitle')}
+         fallbackSummary={node.outcome?.text ?? null}
+         t={t}
+       />
+     )
+   }
+-  if (node.outcome !== null) return <GenericCommandCard node={node} t={t} />
+-  return <GenericCommandCard node={node} t={t} runningSummary={t('message.compaction.running')} />
++  // dsh-hookah-ui (spec 0037 row 1): said in words, as dsh's own compaction is; no command name before them.
++  const text = node.outcome?.text
++  if (node.outcome === null) return <CommandStatusRow title={t('message.compaction.running')} state="running" summary="" body={null} t={t} />
++  return node.outcome.kind === 'error'
++    ? <CommandStatusRow title={t('message.compaction.failed')} state="error" summary={text ?? ''} body={text?.includes('\n') ? text : null} t={t} />
++    : <CommandStatusRow title={text ?? t('message.compaction')} state="ok" summary="" body={null} t={t} />
+ }
+diff --git a/src/client/chat/CompactionItem.tsx b/src/client/chat/CompactionItem.tsx
+index 742fd74..ab3eeab 100644
+--- a/src/client/chat/CompactionItem.tsx
++++ b/src/client/chat/CompactionItem.tsx
+@@ -1,16 +1,11 @@
+ // The marker stays at the checkpoint position and opens the associated summary.
+ 
+ import { memo, useEffect, useRef, useState } from 'react'
+-import {
+-  IconApiOutlineRegular,
+-  IconChevronRightOutlineRegular,
+-  Tooltip,
+-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type { ChatViewSlotProps } from '../contract/slots.ts'
+ import type { CompactionSummaryNode } from '../contract/snapshot.ts'
+-import a11yCss from './accessibility.module.css'
+-import css from './MessageItem.module.css'
++import { NoticeLine } from './NoticeLine.tsx'
++import { formatExactTokens, formatTokens } from './token-format.ts'
+ 
+ /** Session-bound checkpoint navigation for manual and automatic compaction rows. */
+ export interface CompactionRowInjected {
+@@ -21,8 +16,6 @@ export interface CompactionRowInjected {
+ interface CompactionItemProps {
+   openCompaction: CompactionRowInjected['openCompaction'] | undefined
+   node: CompactionSummaryNode
+-  /** Optional command title for a manual compaction folded into this marker. */
+-  title?: string
+   /** Command settlement text used when structured compaction counts are unavailable. */
+   fallbackSummary?: string | null
+   /** The owning view's locale seat. */
+@@ -37,7 +30,6 @@ interface CompactionItemProps {
+ export const CompactionItem = memo(function CompactionItem({
+   node,
+   openCompaction,
+-  title,
+   fallbackSummary,
+   t,
+ }: CompactionItemProps) {
+@@ -68,38 +60,17 @@ export const CompactionItem = memo(function CompactionItem({
+       if (!controller.signal.aborted) setOpening(false)
+     }
+   }
+-  const summary = node.shadowedItemCount !== null && node.shadowedTokenCount !== null
+-    ? t('message.compaction.completed', {
+-      items: node.shadowedItemCount,
+-      tokens: node.shadowedTokenCount,
++  // dsh-hookah-ui (spec 0037 row 1): a notice line, with the same words for /compact and for dsh's own compaction.
++  const detail = node.shadowedItemCount !== null && node.shadowedTokenCount !== null
++    ? t('message.compaction.counts', {
++      items: formatExactTokens(node.shadowedItemCount, t),
++      tokens: formatTokens(node.shadowedTokenCount, t),
+     })
+-    : fallbackSummary ?? t('message.compaction.landed')
+-  const action = t('message.compaction.open')
++    : fallbackSummary
+   return (
+-    <div className={css.compactionRow}>
+-      <Tooltip label={action} side="top" portal delayMs={200} disabled={!available}>
+-        <button
+-          type="button"
+-          className={css.compactionButton}
+-          disabled={!available || opening}
+-          aria-busy={opening}
+-          data-compaction-seq={node.seq}
+-          onClick={() => { void open() }}
+-        >
+-          <span className={css.compactionLeading} aria-hidden>
+-            <span className={css.compactionContextIcon} data-compaction-icon="context">
+-              <IconApiOutlineRegular />
+-            </span>
+-            <span className={css.compactionOpenIcon} data-compaction-icon="open">
+-              <IconChevronRightOutlineRegular />
+-            </span>
+-          </span>
+-          <span className={css.compactionTitle}>{title ?? t('message.compaction')}</span>
+-          <span className={css.compactionSep} aria-hidden />
+-          <span className={css.compactionSummary}>{summary}</span>
+-          {available && <span className={a11yCss.visuallyHidden}>{action}</span>}
+-        </button>
+-      </Tooltip>
++    <div data-compaction-seq={node.seq}>
++      <NoticeLine title={t('message.compaction')} detail={detail} t={t}
++        open={available ? { label: t('message.compaction.open'), busy: opening, run: () => { void open() } } : undefined} />
+       {failure !== null && <p role="alert">{failure}</p>}
+     </div>
+   )
+diff --git a/src/client/chat/GenericCommandCard.tsx b/src/client/chat/GenericCommandCard.tsx
+index 32c3915..92d15e7 100644
+--- a/src/client/chat/GenericCommandCard.tsx
++++ b/src/client/chat/GenericCommandCard.tsx
+@@ -5,23 +5,21 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
+ /** Card props: the owner payload plus the render site's locale seat (plain prop). */
+ export interface GenericCommandCardProps extends CommandRowOwnerProps {
+   t: ChatViewSlotProps['t']
+-  /** Command-specific running copy; absent uses the generic command label. */
+-  runningSummary?: string | undefined
+ }
+ 
+ /**
+  * Render a command summary and its lazily mounted multiline output.
+- * @param props - command, locale, and optional running label.
++ * @param props - command and locale.
+  * @returns the command disclosure.
+  */
+-export const GenericCommandCard = memo(function GenericCommandCard({ node, t, runningSummary }: GenericCommandCardProps) {
++export const GenericCommandCard = memo(function GenericCommandCard({ node, t }: GenericCommandCardProps) {
+   const text = node.outcome?.text
+   const summary = node.outcome === null
+-    ? runningSummary ?? t('command.running')
++    ? t('command.running')
+     : text ?? (node.outcome.kind === 'error' ? t('command.failed') : t('command.done'))
+-  // The summary already carries the settlement text, so the title is the bare
+-  // command name.
+-  const title = node.name ?? t('command.title')
++  // The summary already carries the settlement text, so the title is the command name,
++  // as it was typed (dsh-hookah-ui, spec 0037 row 1).
++  const title = node.name === null ? t('command.title') : `/${node.name}`
+   const state = node.outcome === null ? 'running' : node.outcome.kind === 'error' ? 'error' : 'ok'
+   const body = text !== undefined && text.includes('\n') ? text : null
+   return <CommandStatusRow title={title} state={state} summary={summary} body={body} t={t} />
 diff --git a/src/client/chat/MessageClamp.tsx b/src/client/chat/MessageClamp.tsx
 new file mode 100644
 index 0000000..4d8b791
@@ -916,27 +1140,143 @@ index 8e749b4..3efb68c 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..29ae30f 100644
+index 9508d98..55fcdd9 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
-@@ -5,7 +5,7 @@ import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepse
+@@ -4,8 +4,7 @@ import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/
+ import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import {
-   DisclosureRow, IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
+-  DisclosureRow, IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
 -  InspectButton, JsonBlock, StateDot,
-+  InspectButton, JsonBlock, StateDot, useMarkdownDelegate,
++  InspectButton, JsonBlock, useMarkdownDelegate,
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type {
    ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,
-@@ -15,6 +15,7 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
+@@ -15,6 +14,9 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
  import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
  import { ContextInjectionRow } from './ContextInjectionRow.tsx'
  import { MessageIconActions } from './MessageIconActions.tsx'
++import { NoticeLine } from './NoticeLine.tsx'
++import { runningPhase } from './running-phase.ts'
 +import { answerCode } from '../answer-text.ts'
  import a11yCss from './accessibility.module.css'
  import css from './MessageItem.module.css'
  
-@@ -246,6 +247,13 @@ function UserStyleBubble({
+@@ -65,26 +67,16 @@ function failureMessage(
+   return code === 'AUTH' ? t('message.failure.auth') : message
+ }
+ 
+-/** The retry glyph: an empty model answer is a warning; other failures read as connection trouble. */
+-function retryIcon(node: ModelRetryNode, failed: boolean): ReactNode {
+-  if (node.failure.code === 'EMPTY_RESPONSE') return <IconWarningOutlineRegular />
+-  return failed ? <IconWifiOffOutlineRegular /> : <IconWifiOutlineRegular />
+-}
+-
+-function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }: {
++function ModelRetryItem({ node, active, failed, live, inspect, t }: {
+   node: ModelRetryNode
+   /** The retry is waiting out its delay; the countdown runs. */
+   active: boolean
+-  /** The retried request is in flight; the row still reads as retrying, without a countdown. */
+-  inFlight: boolean
+   failed: boolean
+-  /** Whether the row sits beside step-group headers and uses their type size. */
+-  grouped: boolean
++  /** dsh-hookah-ui: this line shows that the turn works; false once the retried answer arrives. */
++  live: boolean
+   inspect: (() => void) | undefined
+   t: ChatViewSlotProps['t']
+ }) {
+-  const [open, setOpen] = useState(false)
+-  const toggle = useCallback(() => { setOpen(value => !value) }, [])
+   // Anchor the host-scheduled delay to this browser's first render of the
+   // retry node. Host event time and Date.now() may belong to different clocks.
+   const deadline = useMemo(() => Date.now() + node.delayMs, [node.delayMs, node.seq])
+@@ -118,7 +110,8 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+ 
+   // The row keeps one retrying state from the delay through the in-flight request, so the label and
+   // shimmer do not flip to the settled text for the frames between two attempts.
+-  const retrying = active || inFlight
++  // dsh-hookah-ui (spec 0037 row 3): until the retried answer shows something, not until its step ends.
++  const retrying = active || live
+   const label = retrying
+     ? t('message.retry.active')
+     : node.retryState === 'cancelled'
+@@ -128,32 +121,17 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+         : t('message.retry.scheduled')
+   const seconds = active ? remainingSeconds : scheduledSeconds
+ 
+-  const status = t('message.retry.status', { label, retry: node.retry, maximum, seconds })
+   const title = t('message.retry.title', { label, retry: node.retry, maximum })
+-  const remaining = t('message.retry.countdown', { seconds })
++  const status = active ? t('message.retry.status', { label, retry: node.retry, maximum, seconds }) : title
++  // dsh-hookah-ui (spec 0037 row 1): a notice line; it carries the working animation while nothing else does.
+   return (
+-    <div className={grouped ? css.retryBesideGroups : undefined} data-retry-row data-inspect-scope
+-      data-active={retrying || undefined} data-failed={failed || undefined}>
++    <div data-retry-row data-inspect-scope data-active={retrying || undefined} data-failed={failed || undefined}>
+       <span className={a11yCss.visuallyHidden} role="status" aria-atomic="true">{status}</span>
+-      <DisclosureRow icon={retryIcon(node, failed)} title={title}
+-        rowClassName={css.retryRow} leadingClassName={css.retryLeading} titleClassName={css.retryTitle}
+-        running={retrying} open={open} expandable expandOnRowClick keepContentWhenOpen onToggle={toggle}
+-        collapsedContent={<>
+-          <span className={css.retrySeparator} data-shimmer-decoration aria-hidden />
+-          <span className={css.retryProgress}>{remaining}</span>
+-        </>}>
+-        <div className={css.retryDetails}>
+-          <div>
+-            <span className={css.retryDetailLabel}>{t('message.retry.delay')}</span>
+-            {t('duration.milliseconds', { milliseconds: Math.round(node.delayMs) })}
+-          </div>
+-          <div>
+-            <span className={css.retryDetailLabel}>{t('message.retry.failure')}</span>
+-            {failureMessage(node.failure.message, node.failure.code, t)}
+-          </div>
+-        </div>
++      <NoticeLine title={title} detail={active ? t('message.retry.countdown', { seconds }) : undefined} live={live} t={t}>
++        <div>{t('message.retry.delay')}{t('duration.milliseconds', { milliseconds: Math.round(node.delayMs) })}</div>
++        <div>{t('message.retry.failure')}{failureMessage(node.failure.message, node.failure.code, t)}</div>
+         {inspect !== undefined && <InspectButton label={t('message.retry.inspect')} onClick={inspect} />}
+-      </DisclosureRow>
++      </NoticeLine>
+     </div>
+   )
+ }
+@@ -164,13 +142,10 @@ function TurnErrorItem({ node, t }: {
+   t: ChatViewSlotProps['t']
+ }) {
+   return (
+-    <div className={css.turnErrorRow} role="status">
+-      <StateDot state="error" className={css.turnErrorDot} />
+-      <div className={css.turnErrorCopy}>
+-        <span className={css.turnErrorTitle}>{node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}</span>
+-        <span className={css.turnErrorMessage}>{failureMessage(node.message, node.code, t)}</span>
+-      </div>
+-      {node.code !== undefined && node.code !== 'INTERRUPTED' && <code className={css.turnErrorCode}>{node.code}</code>}
++    <div role="status">
++      <NoticeLine tone="error" t={t} detail={failureMessage(node.message, node.code, t)}
++        title={node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}
++        code={node.code === 'INTERRUPTED' ? undefined : node.code} />
+     </div>
+   )
+ }
+@@ -180,12 +155,8 @@ function TurnMaxTokensItem({ t }: {
+   t: ChatViewSlotProps['t']
+ }) {
+   return (
+-    <div className={css.turnErrorRow} role="status">
+-      <StateDot state="warning" className={css.turnErrorDot} />
+-      <div className={css.turnErrorCopy}>
+-        <span className={css.maxTokensTitle}>{t('message.maxTokens')}</span>
+-        <span className={css.turnErrorMessage}>{t('message.maxTokens.hint')}</span>
+-      </div>
++    <div role="status">
++      <NoticeLine tone="warning" title={t('message.maxTokens')} detail={t('message.maxTokens.hint')} t={t} />
+     </div>
+   )
+ }
+@@ -246,6 +217,13 @@ function UserStyleBubble({
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
@@ -950,6 +1290,237 @@ index 9508d98..29ae30f 100644
    return (
      <div
        className={css.userRow}
+@@ -416,16 +394,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
+ 
+ /** Automatic compaction keyed Chat renderer. */
+ export const CompactionNodeView = memo(function CompactionNodeView({
+-  node, openCompaction, useCompactionPreview, t,
++  node, openCompaction, useCompactionPreview, useSession, t,
+ }: ChatNodeViewProps<'compaction'> & InjectFace<CompactionRowInjected>) {
+   const available = useCompactionPreview(value => value)
++  const running = useSession(snapshot => snapshot.running)
+   const data = node.data
+   if (data.kind === 'compaction-progress') {
+-    const title = t('message.compaction.commandTitle')
+-    if (data.status === 'running') return <CommandStatusRow title={title} state="running" summary={t('message.compaction.running')} body={null} t={t} />
+-    const error = data.status === 'interrupted' ? t('message.taskStopped') : data.error
+-    return <CommandStatusRow title={title} state={error === undefined ? 'ok' : 'error'} summary={error ?? t('command.done')}
+-      body={error?.includes('\n') ? error : null} t={t} />
++    // dsh-hookah-ui (spec 0037 row 1): in words, without the command's name.
++    if (data.status === 'running' && running) return <CommandStatusRow title={t('message.compaction.running')} state="running" summary="" body={null} t={t} />
++    const error = data.status === 'ended' ? data.error : t('message.taskStopped')
++    return <CommandStatusRow title={t(error === undefined ? 'message.compaction' : 'message.compaction.failed')} state={error === undefined ? 'ok' : 'error'}
++      summary={error ?? ''} body={error?.includes('\n') ? error : null} t={t} />
+   }
+   return <CompactionItem node={data} openCompaction={available ? openCompaction : undefined} t={t} />
+ })
+@@ -441,7 +420,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+     <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
+       <span className={css.inheritedHistoryLine} aria-hidden />
+       <span className={css.inheritedHistoryCaption} aria-hidden>
+-        <IconBranchOutlineRegular className={css.inheritedHistoryIcon} />
+         <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
+       </span>
+       <span className={css.inheritedHistoryLine} aria-hidden />
+@@ -450,12 +428,15 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+ })
+ 
+ /** Correlated retry-chain keyed Chat renderer. */
+-export const RetryNodeView = memo(function RetryNodeView({ node, inspectRequest, stepRunsGrouped, t }: ChatNodeViewProps<'model-retry'>) {
++export const RetryNodeView = memo(function RetryNodeView({ node, inspectRequest, useChat, useSession, t }: ChatNodeViewProps<'model-retry'>) {
+   const { current, failed, inFlight } = node.data
++  const active = current.retryState === 'scheduled'
++  const running = useSession(snapshot => snapshot.running)
++  const live = useChat(snapshot => (active || inFlight) && runningPhase(snapshot) === 'elsewhere') && running
+   const inspect = useMemo(() => inspectRequest === undefined
+     ? undefined
+     : () => { inspectRequest(current.turn, current.step) }, [inspectRequest, current.turn, current.step])
+-  return <ModelRetryItem node={current} active={current.retryState === 'scheduled'} inFlight={inFlight} failed={failed} grouped={stepRunsGrouped === true} inspect={inspect} t={t} />
++  return <ModelRetryItem node={current} active={active} failed={failed} live={live} inspect={inspect} t={t} />
+ })
+ 
+ /** Terminal turn-error keyed Chat renderer. */
+diff --git a/src/client/chat/NoticeLine.module.css b/src/client/chat/NoticeLine.module.css
+new file mode 100644
+index 0000000..49b018b
+--- /dev/null
++++ b/src/client/chat/NoticeLine.module.css
+@@ -0,0 +1,110 @@
++/* dsh-hookah-ui (spec 0037 row 1): lines about the conversation itself, in the type of the 'Completed in' line. */
++.root {
++  min-width: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: var(--dsh-content-font-size, 14px);
++  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
++}
++
++.line {
++  display: flex;
++  align-items: flex-start;
++  gap: 8px;
++  max-width: 100%;
++  min-width: 0;
++  margin: 0;
++  padding: 0;
++  border: 0;
++  background: none;
++  color: inherit;
++  font: inherit;
++  text-align: left;
++  transition: color 100ms ease;
++}
++
++button.line {
++  cursor: pointer;
++}
++
++button.line:disabled {
++  cursor: default;
++}
++
++@media (hover: hover) {
++  button.line:hover:not(:disabled) {
++    color: var(--dsw-alias-label-primary);
++  }
++
++  button.line:hover:not(:disabled) .chevron {
++    color: inherit;
++  }
++}
++
++/* The animation's slot (work.js): 10px to the words, as in a running tool group. */
++.sign {
++  flex: none;
++  margin: calc(4px + var(--dsh-content-font-delta, 0px) / 2) 2px 0 0;
++}
++
++.words {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
++/* What opens below shows the rest, so its line stays one. */
++.words[data-cut] {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.words [data-tone="error"] {
++  color: var(--dsw-alias-state-error-primary);
++}
++
++.words [data-tone="warning"] {
++  color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
++}
++
++.words code {
++  color: var(--dsw-alias-label-tertiary);
++  font: var(--dsw-font-markdown-code-block-small);
++}
++
++.chevron {
++  flex: none;
++  width: 12px;
++  height: calc(24px + var(--dsh-content-font-delta, 0px));
++  color: var(--dsw-alias-label-tertiary);
++  transition: transform 100ms ease;
++}
++
++.line[aria-expanded="true"] .chevron {
++  transform: rotate(90deg);
++}
++
++/* The card of an opened notice (spec 0015 row 9). */
++.body {
++  max-height: 260px;
++  margin: 8px 0 0;
++  padding: 8px 16px;
++  overflow: auto;
++  border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
++  border-radius: 14px;
++  font-size: var(--dsh-content-font-size-secondary, 13px);
++  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
++  overflow-wrap: anywhere;
++}
++
++.body pre {
++  margin: 0;
++  font: var(--dsw-font-markdown-code-block-small);
++  white-space: pre-wrap;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .line,
++  .chevron {
++    transition: none;
++  }
++}
+diff --git a/src/client/chat/NoticeLine.tsx b/src/client/chat/NoticeLine.tsx
+new file mode 100644
+index 0000000..df66f7c
+--- /dev/null
++++ b/src/client/chat/NoticeLine.tsx
+@@ -0,0 +1,59 @@
++/**
++ * dsh-hookah-ui (spec 0037 row 1): one line about the conversation itself, a command, a compaction, a retry or a
++ * failure, in the look of the 'Completed in' line: words without an icon, and a chevron when there is more to see.
++ */
++import { useId, useState, type ReactNode } from 'react'
++import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { ChatViewSlotProps } from '../contract/slots.ts'
++import a11yCss from './accessibility.module.css'
++import css from './NoticeLine.module.css'
++
++interface NoticeLineProps {
++  readonly title: string
++  /** What follows the title after a dot. */
++  readonly detail?: string | null | undefined
++  /** The title's colour when the line reports trouble. */
++  readonly tone?: 'error' | 'warning' | undefined
++  /** It works now: the running row's animation before the words, and light over them. */
++  readonly live?: boolean | undefined
++  /** A failure's code, last. */
++  readonly code?: string | undefined
++  /** More, opened below the line. */
++  readonly children?: ReactNode
++  /** Opens more elsewhere; `label` says what. */
++  readonly open?: { readonly label: string; readonly busy: boolean; readonly run: () => void } | undefined
++  readonly t: ChatViewSlotProps['t']
++}
++
++export function NoticeLine({ title, detail, tone, live = false, code, children, open, t }: NoticeLineProps) {
++  const [expanded, setExpanded] = useState(false)
++  const id = useId()
++  const more = children !== undefined && children !== null
++  const dot = t('message.turnProcess.separator')
++  const text = (
++    <>
++      <span data-tone={tone}>{live ? title.replace(/(…|\.{3})$/u, '') : title}</span>
++      {detail ? `${dot}${detail}` : null}
++      {code === undefined ? null : <>{dot}<code>{code}</code></>}
++    </>
++  )
++  const inside = (
++    <>
++      {live && <span data-hui-sign="" className={css.sign} aria-hidden="true" />}
++      <span className={css.words} data-cut={more || undefined}>{live ? <TextShimmer active><span>{text}</span></TextShimmer> : text}</span>
++      {(more || open !== undefined) && <IconChevronRightOutlineRegular size={12} className={css.chevron} />}
++      {open !== undefined && <span className={a11yCss.visuallyHidden}>{open.label}</span>}
++    </>
++  )
++  return (
++    // While it works it stands in for the running row, and says so to work.js as that row does.
++    <div className={css.root} data-hui-notice="" data-chat-running={live ? '' : undefined} data-hui-phase={live ? 'elsewhere' : undefined}>
++      {more
++        ? <button type="button" className={css.line} aria-expanded={expanded} aria-controls={id} onClick={() => { setExpanded(value => !value) }}>{inside}</button>
++        : open !== undefined
++          ? <button type="button" className={css.line} disabled={open.busy} aria-busy={open.busy} onClick={open.run}>{inside}</button>
++          : <div className={css.line}>{inside}</div>}
++      {more && expanded && <div id={id} className={css.body} data-hui-fades="">{children}</div>}
++    </div>
++  )
++}
 diff --git a/src/client/chat/ReasoningRow.module.css b/src/client/chat/ReasoningRow.module.css
 index 0fe5aab..5aab8bd 100644
 --- a/src/client/chat/ReasoningRow.module.css
@@ -1400,31 +1971,57 @@ index 54d84df..935fc0c 100644
        />
      </div>
 diff --git a/src/client/chat/TurnTriggerNodeView.tsx b/src/client/chat/TurnTriggerNodeView.tsx
-index 3a46576..38f2dbc 100644
+index 3a46576..a9fc0d6 100644
 --- a/src/client/chat/TurnTriggerNodeView.tsx
 +++ b/src/client/chat/TurnTriggerNodeView.tsx
-@@ -7,7 +7,8 @@ import {
-   IconTerminalOutlineRegular, type IconProps,
- } from '@deepseek-ai/dsh-client-ui-primitives/client'
+@@ -1,54 +1,56 @@
+ /** Recorded Turn triggers and compact manual-continuation receipts. */
+-import { useId, useState, type ComponentType } from 'react'
+-import {
+-  IconAgentsOutlineRegular, IconClockOutlineRegular, IconBranchOutlineRegular,
+-  IconChevronDownOutlineRegular, IconContextInjectionOutlineRegular, IconCordisPluginOutlineRegular,
+-  IconGoalOutlineRegular, IconGlobeOutlineRegular, IconPaperPlaneOutlineRegular, IconPlayOutlineRegular,
+-  IconTerminalOutlineRegular, type IconProps,
+-} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { useId, useState } from 'react'
++import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { ChatNodeViewProps } from '../contract/slots.ts'
 -import { formatMessageClock } from './message-chrome.ts'
 +import { formatRunDuration } from './message-chrome.ts'
 +import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
  import { NoticeBody } from './ContextBody.tsx'
- import { turnTriggerDetails, type TurnTriggerIcon } from './turn-trigger.ts'
+-import { turnTriggerDetails, type TurnTriggerIcon } from './turn-trigger.ts'
++import { NoticeLine } from './NoticeLine.tsx'
++import { turnTriggerDetails } from './turn-trigger.ts'
  import css from './TurnTriggerNodeView.module.css'
-@@ -27,7 +28,7 @@ const TRIGGER_ICONS: Record<TurnTriggerIcon, ComponentType<IconProps>> = {
- }
  
+-const TRIGGER_ICONS: Record<TurnTriggerIcon, ComponentType<IconProps>> = {
+-  continue: IconPlayOutlineRegular,
+-  request: IconContextInjectionOutlineRegular,
+-  goal: IconGoalOutlineRegular,
+-  agent: IconPaperPlaneOutlineRegular,
+-  team: IconAgentsOutlineRegular,
+-  subagent: IconAgentsOutlineRegular,
+-  github: IconBranchOutlineRegular,
+-  webhook: IconGlobeOutlineRegular,
+-  schedule: IconClockOutlineRegular,
+-  job: IconTerminalOutlineRegular,
+-  plugin: IconCordisPluginOutlineRegular,
+-}
+-
  /** Render recorded trigger attribution above the whole-Turn disclosure. */
 -export function TurnTriggerNodeView({ node, t }: Pick<ChatNodeViewProps<'turn-trigger'>, 'node' | 't'>) {
 +export function TurnTriggerNodeView({ node, t, turnProcess }: Pick<ChatNodeViewProps<'turn-trigger'>, 'node' | 't' | 'turnProcess'>) {
    const [open, setOpen] = useState(false)
    const bodyId = useId()
    const details = turnTriggerDetails(node.data)
-@@ -38,17 +39,40 @@ export function TurnTriggerNodeView({ node, t }: Pick<ChatNodeViewProps<'turn-tr
-       <span>{t(details.title)}</span>
-     </div>
+-  const TriggerIcon = TRIGGER_ICONS[details.icon]
+   if (details.compact) return (
+-    <div className={css.continuation} data-generation-continuation>
+-      <span className={css.icon} aria-hidden><TriggerIcon size={14} /></span>
+-      <span>{t(details.title)}</span>
+-    </div>
++    <div data-generation-continuation><NoticeLine title={t(details.title)} t={t} /></div>
    )
 -  const date = new Date(node.data.time)
 -  const time = formatMessageClock(node.data.time, t)
@@ -2152,10 +2749,10 @@ index 0000000..1d7238c
 +}
 diff --git a/src/client/chat/running-phase.ts b/src/client/chat/running-phase.ts
 new file mode 100644
-index 0000000..5407762
+index 0000000..ad31edc
 --- /dev/null
 +++ b/src/client/chat/running-phase.ts
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,50 @@
 +/** dsh-hookah-ui (spec 0032 row 5): what a running turn waits for while no tool group runs. */
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +import type { ChatSnapshot } from '../contract/snapshot.ts'
@@ -2163,6 +2760,11 @@ index 0000000..5407762
 +
 +/** waiting: for the model's first text; writing: text arrives; finishing: the answer is there, the turn still open. */
 +export type RunningPhase = 'waiting' | 'writing' | 'finishing'
++
++/** dsh-hookah-ui (spec 0037 row 1): a retry or a compaction at work says so on its own line. */
++const atWork = (node: ChatNode): boolean =>
++  (node.kind === 'model-retry' && (node.data.current.retryState === 'scheduled' || node.data.inFlight))
++  || (node.kind === 'compaction' && node.data.kind === 'compaction-progress' && node.data.status === 'running')
 +
 +/** A record's time: its own, a retry's latest attempt's, or a tool call's. */
 +const timeOf = (node: ChatNode): number | undefined => {
@@ -2177,7 +2779,7 @@ index 0000000..5407762
 + * edited files among them; until then a settled answer is the last record.
 + * @param snapshot - the Chat snapshot.
 + * @returns the phase and the epoch ms it began at, joined by a space: one value that stays equal. Without a
-+ * time when no record has one yet.
++ * time when no record has one yet; 'elsewhere' while the last record's own line shows what works.
 + */
 +export function runningPhase(snapshot: ChatSnapshot): string {
 +  const turn = snapshot.timeline.turnOrder.at(-1)
@@ -2188,13 +2790,16 @@ index 0000000..5407762
 +  const at0 = (phase: RunningPhase, time: number | undefined): string => `${phase} ${time ?? ''}`.trim()
 +  const since = (phase: RunningPhase, node: ChatNode): string => at0(phase, timeOf(node))
 +  let begun = false // a later step runs, without text yet
++  let shown = false // and shows something else, such as its thinking
 +  for (let at = keys.length - 1; at >= 0; at--) {
 +    const node = snapshot.nodes.get(keys[at] as string) as ChatNode | undefined
 +    if (node === undefined || node.kind === 'turn-process' || node.kind === 'turn-tail') continue
++    if (atWork(node) && !shown) return 'elsewhere'
 +    if (node.kind !== 'assistant-step') return since('waiting', node)
 +    if (node.data.status !== 'running') return since(begun ? 'waiting' : 'finishing', node)
 +    if (assistantText(node.data.blocks).trim() !== '') return 'writing'
 +    begun = true
++    shown ||= node.data.blocks.some(block => !('text' in block) || block.text.trim() !== '')
 +  }
 +  return at0('waiting', timing.start?.time)
 +}
@@ -2484,10 +3089,10 @@ index 7237943..7cf9254 100644
   * @param summary - ranked work and phase evidence for this range.
 diff --git a/src/client/chat/turn-line.ts b/src/client/chat/turn-line.ts
 new file mode 100644
-index 0000000..78be63a
+index 0000000..3868f0d
 --- /dev/null
 +++ b/src/client/chat/turn-line.ts
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +import { turnTriggerDetails } from './turn-trigger.ts'
 +
@@ -2498,11 +3103,12 @@ index 0000000..78be63a
 + * @param process - the Turn process state the seat hands to its view.
 + * @returns the line, or undefined for a seat without one.
 + */
-+export function turnLineOf(node: ChatNode | undefined, process: { readonly foldable: boolean; readonly hasContent: boolean; readonly open: boolean } | undefined): 'open' | 'closed' | 'notice' | undefined {
++export function turnLineOf(node: ChatNode | undefined, process: { readonly foldable: boolean; readonly hasContent: boolean; readonly open: boolean } | undefined): 'open' | 'closed' | 'notice' | 'receipt' | undefined {
++  // A Continue or Retry receipt is a line at once, and no Turn's: the Turn keeps its own (spec 0037 row 4).
++  if (node?.kind === 'turn-trigger' && turnTriggerDetails(node.data).compact) return 'receipt'
 +  const location = node?.location
 +  if (process === undefined || (location?.kind !== 'turn' && location?.kind !== 'step') || location.turn.status !== 'closed') return undefined
-+  // A Continue or Retry receipt is no line: the Turn keeps its own.
-+  if (node?.kind === 'turn-trigger') return turnTriggerDetails(node.data).compact ? undefined : 'notice'
++  if (node?.kind === 'turn-trigger') return 'notice'
 +  if (node?.kind !== 'turn-process') return undefined
 +  return process.hasContent && (!process.foldable || process.open) ? 'open' : 'closed'
 +}
@@ -2759,6 +3365,53 @@ index ea3c970..0e0e5b3 100644
  }
  
  /** Compatibility projection backing the composer stats pills (StatsPills.tsx) and the legacy top-level snapshot fields. */
+diff --git a/src/client/conversation-nodes/command.ts b/src/client/conversation-nodes/command.ts
+index 17779f3..65bb1af 100644
+--- a/src/client/conversation-nodes/command.ts
++++ b/src/client/conversation-nodes/command.ts
+@@ -197,13 +197,13 @@ export const commandDefinition: ConversationNodeDefinition<CommandState> = {
+     const state = context.state ?? fallbackState(context)
+     if (state === undefined) return null
+     if (state.command.name !== 'compact') {
+-      return chatNode(context, 'command', state.command.seq, state.command)
++      return chatNode(context, 'command', state.command.seq, state.command, { groupTree: 'process' })
+     }
+     const compaction = state.checkpoint === undefined
+       ? null
+       : compactSummary(state.summary, state.checkpoint)
+     const data: ManualCompactionChatData = { command: state.command, compaction }
+-    return chatNode(context, 'manual-compaction', compaction?.seq ?? state.command.seq, data)
++    return chatNode(context, 'manual-compaction', compaction?.seq ?? state.command.seq, data, { groupTree: 'process' })
+   },
+ }
+ 
+diff --git a/src/client/conversation-nodes/compaction.ts b/src/client/conversation-nodes/compaction.ts
+index e0baf26..426c2db 100644
+--- a/src/client/conversation-nodes/compaction.ts
++++ b/src/client/conversation-nodes/compaction.ts
+@@ -39,6 +39,9 @@ function fallbackState(context: ConversationNodeContext<CompactionState>): Compa
+   }
+ }
+ 
++/** dsh-hookah-ui (spec 0037 row 1): a line of its own between groups of steps, as a retry has; not a step in a card. */
++export const LINE = { groupTree: 'process' } as const
++
+ /** Automatic compaction lifecycle and landed checkpoint Definition. */
+ export const compactionDefinition: ConversationNodeDefinition<CompactionState> = {
+   kind: 'compaction',
+@@ -73,10 +76,10 @@ export const compactionDefinition: ConversationNodeDefinition<CompactionState> =
+       const progress: CompactionProgress = ended?.type === 'compaction/end'
+         ? { kind: 'compaction-progress', status: 'ended', ...ended.data.error === undefined ? {} : { error: ended.data.error } }
+         : { kind: 'compaction-progress', status: closed ? 'interrupted' : 'running' }
+-      return chatNode(context, 'compaction', anchor.event.seq, progress)
++      return chatNode(context, 'compaction', anchor.event.seq, progress, LINE)
+     }
+     const marker = compactSummary(state.summary, state.checkpoint)
+-    return chatNode(context, 'compaction', marker.seq, marker)
++    return chatNode(context, 'compaction', marker.seq, marker, LINE)
+   },
+ }
+ 
 diff --git a/src/client/conversation-nodes/turn-process-presentation.ts b/src/client/conversation-nodes/turn-process-presentation.ts
 index 69a740c..969edfd 100644
 --- a/src/client/conversation-nodes/turn-process-presentation.ts
@@ -2835,7 +3488,7 @@ index 69a740c..969edfd 100644
  }
  
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..74a2fbf 100644
+index 4a67799..d4b2ab6 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
 @@ -90,6 +90,13 @@ export const zh = {
@@ -2868,7 +3521,16 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': '轮次导航',
    'chat.turnNavigation.jump': '跳转到第 {turn} 轮',
    'chat.turnNavigation.jumpLoad': '加载并跳转到第 {turn} 轮',
-@@ -215,6 +231,12 @@ export const zh = {
+@@ -165,6 +181,8 @@ export const zh = {
+   'message.inheritedHistory': '以上为继承的历史消息',
+   'message.compaction.running': '正在压缩…',
+   'message.compaction.completed': '已压缩 {items} 条历史记录（约 {tokens} tokens）',
++  'message.compaction.counts': '{items} 条历史，约 {tokens} tokens',
++  'message.compaction.failed': '上下文未压缩',
+   'message.compaction.open': '在侧栏查看压缩摘要',
+   'message.compaction.notFound': '摘要不可用：预览服务不可用，或摘要记录缺失、为空或无效。',
+   'message.compaction.readFailed': '无法读取摘要',
+@@ -215,6 +233,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -2881,7 +3543,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -319,6 +341,13 @@ export const en = {
+@@ -319,6 +343,13 @@ export const en = {
    'stats.dialog.toolTime': 'Tool time',
    'stats.dialog.ttft': 'Avg time to first token (TTFT)',
    'stats.dialog.speed': 'Tokens per second (TPS)',
@@ -2895,7 +3557,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': 'Loading history…',
    'chat.loadError': 'Failed to load history: {message} ({code})',
    'chat.loadOlder': 'Load earlier',
-@@ -329,6 +358,15 @@ export const en = {
+@@ -329,6 +360,15 @@ export const en = {
    'chat.toBottom': 'Back to bottom',
    'chat.deepDiving': 'Deep diving',
    'chat.deepDivingFor': 'Deep diving for {duration} ···',
@@ -2911,7 +3573,7 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Turn navigation',
    'chat.turnNavigation.jump': 'Jump to turn {turn}',
    'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
-@@ -376,8 +414,9 @@ export const en = {
+@@ -376,8 +416,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -2923,7 +3585,16 @@ index 4a67799..74a2fbf 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -444,6 +483,12 @@ export const en = {
+@@ -394,6 +435,8 @@ export const en = {
+   'message.inheritedHistory': 'Inherited history above',
+   'message.compaction.running': 'Compacting context…',
+   'message.compaction.completed': 'Compacted {items} history items (~{tokens} tokens)',
++  'message.compaction.counts': '{items} items, ~{tokens} tokens',
++  'message.compaction.failed': 'Context not compacted',
+   'message.compaction.open': 'View compaction summary in the sidebar',
+   'message.compaction.notFound': 'Summary unavailable: the preview service is unavailable, or the summary record is missing, empty or invalid.',
+   'message.compaction.readFailed': 'Unable to read the summary',
+@@ -444,6 +487,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -2936,7 +3607,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -545,6 +590,13 @@ export const ja = {
+@@ -545,6 +594,13 @@ export const ja = {
    'stats.dialog.toolTime': 'ツール時間',
    'stats.dialog.ttft': '平均初回トークン時間（TTFT）',
    'stats.dialog.speed': '毎秒トークン数（TPS）',
@@ -2950,7 +3621,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': '履歴を読み込み中…',
    'chat.loadError': '履歴の読み込みに失敗しました: {message}（{code}）',
    'chat.loadOlder': '以前を読み込む',
-@@ -555,6 +607,15 @@ export const ja = {
+@@ -555,6 +611,15 @@ export const ja = {
    'chat.toBottom': '最下部へ戻る',
    'chat.deepDiving': '深掘り中',
    'chat.deepDivingFor': '{duration} の間深く分析中 ···',
@@ -2966,7 +3637,16 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'ターン移動',
    'chat.turnNavigation.jump': 'ターン {turn} へ移動',
    'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
-@@ -670,6 +731,12 @@ export const ja = {
+@@ -620,6 +685,8 @@ export const ja = {
+   'message.inheritedHistory': 'ここまでは引き継いだ履歴です',
+   'message.compaction.running': 'コンテキストを圧縮中…',
+   'message.compaction.completed': '履歴 {items} 件を圧縮しました（約 {tokens} トークン）',
++  'message.compaction.counts': '履歴 {items} 件、約 {tokens} トークン',
++  'message.compaction.failed': 'コンテキストを圧縮できませんでした',
+   'message.compaction.open': '圧縮の要約をサイドバーで表示',
+   'message.compaction.notFound': '要約を利用できません。プレビューサービスが利用できないか、要約が存在しない、空、または無効です。',
+   'message.compaction.readFailed': '要約を読み込めません',
+@@ -670,6 +737,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -2979,7 +3659,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -771,6 +838,13 @@ export const es = {
+@@ -771,6 +844,13 @@ export const es = {
    'stats.dialog.toolTime': 'tiempo de herramienta',
    'stats.dialog.ttft': 'Tiempo promedio hasta el primer token (TTFT)',
    'stats.dialog.speed': 'Fichas por segundo (TPS)',
@@ -2993,7 +3673,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': 'Cargando historial…',
    'chat.loadError': 'No se pudo cargar el historial: {message} ({code})',
    'chat.loadOlder': 'Cargar antes',
-@@ -781,6 +855,15 @@ export const es = {
+@@ -781,6 +861,15 @@ export const es = {
    'chat.toBottom': 'Volver al fondo',
    'chat.deepDiving': 'Razonamiento profundo',
    'chat.deepDivingFor': 'Razonando a fondo durante {duration} ···',
@@ -3009,7 +3689,19 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Navegación por turnos',
    'chat.turnNavigation.jump': 'Ir al turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
-@@ -896,6 +979,12 @@ export const es = {
+@@ -844,8 +933,10 @@ export const es = {
+   'message.context.recall.truncated': 'truncado',
+   'message.compaction': 'Contexto compactado',
+   'message.inheritedHistory': 'Historial heredado arriba',
+-  'message.compaction.running': 'Contexto de compactación…',
++  'message.compaction.running': 'Compactando el contexto…',
+   'message.compaction.completed': 'Elementos del historial {items} compactados (~tokens {tokens})',
++  'message.compaction.counts': '{items} elementos, ~{tokens} tokens',
++  'message.compaction.failed': 'Contexto no compactado',
+   'message.compaction.open': 'Ver el resumen de compactación en la barra lateral',
+   'message.compaction.notFound': 'Resumen no disponible: el servicio no está disponible o el registro falta, está vacío o no es válido.',
+   'message.compaction.readFailed': 'No se pudo leer el resumen',
+@@ -896,6 +987,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -3022,7 +3714,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -997,6 +1086,13 @@ export const fr = {
+@@ -997,6 +1094,13 @@ export const fr = {
    'stats.dialog.toolTime': "Temps d'outil",
    'stats.dialog.ttft': "Temps moyen jusqu'au premier jeton (TTFT)",
    'stats.dialog.speed': 'Jetons par seconde (TPS)',
@@ -3036,7 +3728,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': "Chargement de l'historique…",
    'chat.loadError': "Échec du chargement de l'historique : {message} ({code})",
    'chat.loadOlder': 'Charger plus tôt',
-@@ -1007,6 +1103,15 @@ export const fr = {
+@@ -1007,6 +1111,15 @@ export const fr = {
    'chat.toBottom': 'Retour en bas',
    'chat.deepDiving': 'Réflexion approfondie',
    'chat.deepDivingFor': 'Réflexion approfondie depuis {duration} ···',
@@ -3052,7 +3744,19 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Navigation entre les tours',
    'chat.turnNavigation.jump': 'Aller au tour {turn}',
    'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
-@@ -1122,6 +1227,12 @@ export const fr = {
+@@ -1070,8 +1183,10 @@ export const fr = {
+   'message.context.recall.truncated': 'tronqué',
+   'message.compaction': 'Contexte compacté',
+   'message.inheritedHistory': 'Historique hérité ci-dessus',
+-  'message.compaction.running': 'Contexte de compactage…',
++  'message.compaction.running': 'Compactage du contexte…',
+   'message.compaction.completed': "Éléments d'historique {items} compactés (~jetons {tokens})",
++  'message.compaction.counts': '{items} éléments, ~{tokens} jetons',
++  'message.compaction.failed': 'Contexte non compacté',
+   'message.compaction.open': 'Afficher le résumé de compactage dans le panneau latéral',
+   'message.compaction.notFound': 'Résumé indisponible : le service est indisponible ou le résumé est absent, vide ou invalide.',
+   'message.compaction.readFailed': 'Impossible de lire le résumé',
+@@ -1122,6 +1237,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -3065,7 +3769,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1223,6 +1334,13 @@ export const de = {
+@@ -1223,6 +1344,13 @@ export const de = {
    'stats.dialog.toolTime': 'Werkzeugzeit',
    'stats.dialog.ttft': 'Durchschnittliche Zeit bis zum ersten Token (TTFT)',
    'stats.dialog.speed': 'Token pro Sekunde (TPS)',
@@ -3079,7 +3783,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': 'Verlauf wird geladen…',
    'chat.loadError': 'Fehler beim Laden des Verlaufs: {message} ({code})',
    'chat.loadOlder': 'Früher laden',
-@@ -1233,6 +1351,15 @@ export const de = {
+@@ -1233,6 +1361,15 @@ export const de = {
    'chat.toBottom': 'Zurück nach unten',
    'chat.deepDiving': 'Gründliches Nachdenken',
    'chat.deepDivingFor': 'Gründliches Nachdenken seit {duration} ···',
@@ -3095,7 +3799,19 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Rundennavigation',
    'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
    'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
-@@ -1348,6 +1475,12 @@ export const de = {
+@@ -1296,8 +1433,10 @@ export const de = {
+   'message.context.recall.truncated': 'abgeschnitten',
+   'message.compaction': 'Kontext verdichtet',
+   'message.inheritedHistory': 'Übernommener Verlauf oben',
+-  'message.compaction.running': 'Kontext verdichten…',
++  'message.compaction.running': 'Kontext wird verdichtet…',
+   'message.compaction.completed': 'Komprimierte {items}-Verlaufselemente (~{tokens}-Tokens)',
++  'message.compaction.counts': '{items} Einträge, ~{tokens} Token',
++  'message.compaction.failed': 'Kontext nicht verdichtet',
+   'message.compaction.open': 'Zusammenfassung der Komprimierung in der Seitenleiste anzeigen',
+   'message.compaction.notFound': 'Zusammenfassung nicht verfügbar: Der Dienst ist nicht verfügbar oder der Eintrag fehlt, ist leer oder ungültig.',
+   'message.compaction.readFailed': 'Zusammenfassung konnte nicht gelesen werden',
+@@ -1348,6 +1487,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -3108,7 +3824,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1449,6 +1582,13 @@ export const ru = {
+@@ -1449,6 +1594,13 @@ export const ru = {
    'stats.dialog.toolTime': 'Время работы инструмента',
    'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
    'stats.dialog.speed': 'Токенов в секунду (TPS)',
@@ -3122,7 +3838,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': 'Загрузка истории…',
    'chat.loadError': 'Не удалось загрузить историю: {message} ({code})',
    'chat.loadOlder': 'Загрузить раньше',
-@@ -1459,6 +1599,15 @@ export const ru = {
+@@ -1459,6 +1611,15 @@ export const ru = {
    'chat.toBottom': 'Вернуться к низу',
    'chat.deepDiving': 'Глубокое размышление',
    'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
@@ -3138,7 +3854,16 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Навигация по ходам',
    'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
    'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
-@@ -1574,6 +1723,12 @@ export const ru = {
+@@ -1524,6 +1685,8 @@ export const ru = {
+   'message.inheritedHistory': 'Выше — унаследованная история',
+   'message.compaction.running': 'Сжатие контекста…',
+   'message.compaction.completed': 'Сжатые элементы истории {items} (токены ~{tokens})',
++  'message.compaction.counts': 'элементов: {items}, токенов: ~{tokens}',
++  'message.compaction.failed': 'Контекст не сжат',
+   'message.compaction.open': 'Открыть сводку сжатия на боковой панели',
+   'message.compaction.notFound': 'Сводка недоступна: сервис недоступен либо запись отсутствует, пуста или недействительна.',
+   'message.compaction.readFailed': 'Не удалось прочитать сводку',
+@@ -1574,6 +1737,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -3151,7 +3876,7 @@ index 4a67799..74a2fbf 100644
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1675,6 +1830,13 @@ export const pt = {
+@@ -1675,6 +1844,13 @@ export const pt = {
    'stats.dialog.toolTime': 'Tempo da ferramenta',
    'stats.dialog.ttft': 'Tempo médio para o primeiro token (TTFT)',
    'stats.dialog.speed': 'Tokens por segundo (TPS)',
@@ -3165,7 +3890,7 @@ index 4a67799..74a2fbf 100644
    'chat.loadingHistory': 'Carregando histórico…',
    'chat.loadError': 'Falha ao carregar o histórico: {message} ({code})',
    'chat.loadOlder': 'Carregar mais cedo',
-@@ -1685,6 +1847,15 @@ export const pt = {
+@@ -1685,6 +1861,15 @@ export const pt = {
    'chat.toBottom': 'De volta ao fundo',
    'chat.deepDiving': 'Raciocínio profundo',
    'chat.deepDivingFor': 'Raciocínio profundo há {duration} ···',
@@ -3181,7 +3906,19 @@ index 4a67799..74a2fbf 100644
    'chat.turnNavigation.label': 'Navegação entre turnos',
    'chat.turnNavigation.jump': 'Ir para o turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
-@@ -1800,6 +1971,12 @@ export const pt = {
+@@ -1748,8 +1933,10 @@ export const pt = {
+   'message.context.recall.truncated': 'truncado',
+   'message.compaction': 'Contexto compactado',
+   'message.inheritedHistory': 'Histórico herdado acima',
+-  'message.compaction.running': 'Contexto compactado…',
++  'message.compaction.running': 'Compactando o contexto…',
+   'message.compaction.completed': '{items} itens de histórico compactados (~{tokens} tokens)',
++  'message.compaction.counts': '{items} itens, ~{tokens} tokens',
++  'message.compaction.failed': 'Contexto não compactado',
+   'message.compaction.open': 'Ver o resumo da compactação na barra lateral',
+   'message.compaction.notFound': 'Resumo indisponível: o serviço está indisponível ou o registro está ausente, vazio ou inválido.',
+   'message.compaction.readFailed': 'Não foi possível ler o resumo',
+@@ -1800,6 +1987,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',

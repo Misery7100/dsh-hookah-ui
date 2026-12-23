@@ -1,0 +1,61 @@
+# telltale: the graded decision rows of spec 0037. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 37
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A line about the conversation itself (a slash command, a compaction, a repeated model request, a failed or cut-off turn, a Continue or Retry receipt) is one component, chat/NoticeLine.tsx: words in the content size and secondary colour, no icon, the title before ' · ' and the detail after it, a 12px chevron 8px after the words only where there is more, red or amber on the title alone. It wraps, except where the rest opens below.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A compaction says 'Context compacted · N items, ~X tokens' whether /compact or dsh started it, and opens its summary; it says 'Compacting context' while it runs and 'Context not compacted · reason' when it fails. The command's name does not show. A /compact without a checkpoint says dsh's own sentence, such as 'No compactable history yet.'. Every other command shows as typed, '/name · its answer'.
+  history:
+  - at: "2026-12-23T13:58:34Z"
+    field: text
+    was: |-
+      A compaction says 'Context compacted · N items, ~X tokens' whether /compact or dsh started it, and opens its summary; it says 'Compacting context' while it runs and 'Context not compacted · reason' when it fails. The command's name does not show. Every other command shows as typed, '/name · its answer'.
+    why: "Built: /compact can end well without a checkpoint."
+    from: p1#7
+- id: 3
+  grade: ASSUMED
+  text: |-
+    One line at a time says that the turn works: while the last record is a retry that waits or runs, or a compaction that runs, its own line has the working animation and the light over its words, and the running row is not drawn. A retry line is settled as soon as the retried answer shows anything, its thinking included, or the session stops.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/running-phase.ts"
+  history:
+  - at: "2026-12-23T13:58:34Z"
+    field: text
+    was: |-
+      One line at a time says that the turn works: while the last record is a retry that waits or runs, or a compaction that runs, its own line has the working animation and the light over its words, and the running row is not drawn. Once text of the retried answer arrives the retry line is settled.
+    why: "Built: thinking comes before text, and is a running group of its own."
+    from: p1#6
+- id: 4
+  grade: ASSUMED
+  text: |-
+    These lines are trace lines: 24px before and after them (spec 0017 row 4), not inside a group's card. The chevron of 'Completed in' has the other lines' size and distance: 12px, 8px after the words.
+  paths:
+  - src/client/styles.css
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A retry line shows its countdown only while it waits; the delay and the reason stay in what it opens.
+  from: p1#2
+- id: 6
+  grade: ASSUMED
+  text: A line under the moving light is one inline element inside TextShimmer.
+  from: p1#3
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The 'Inherited history above' divider keeps its two hairlines and words, without an icon.
+  from: p1#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A compaction and a command stand between groups of steps (groupTree process), as a retry does, and end the group before them.
+  from: p1#5

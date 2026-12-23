@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Status dots in the sidebar are 6px, a little smaller.
 
+- Lines about the conversation itself, such as a compaction, a slash command, a repeated request or a failed turn, look like "Completed in": grey words in the text's size, without an icon. "Context compacted" says how much and opens the summary; while it runs, the line carries the working animation.
+
 - One amber sign says that something waits for you, and the words beside it say what: "Waiting for your answer", "your review" or "your approval".
 
 - Questions, plan reviews, command approvals and computer-use approvals share one card: what is asked, what you need to know, then the buttons. The amber strips and headers are gone.
@@ -62,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A picture or file attached to a message stands on a row above the text. It used to push the plus button and the text to its right while the draft was one line.
 
 - The cross that removes an attachment is a quiet round button on the corner, not a white disc over the picture.
+
+- The reason a command or a compaction failed is shown whole. It used to be cut off at the end of the line.
 
 - The line about background work stays one line. A job whose command is a script used to spill it over the conversation; the line now shows the agent's own description of the command.
 

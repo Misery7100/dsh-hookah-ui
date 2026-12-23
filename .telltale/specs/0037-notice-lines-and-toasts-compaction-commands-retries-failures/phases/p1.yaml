@@ -1,0 +1,114 @@
+# telltale: the log of phase 1 of spec 0037: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 37
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T13:44:39Z"
+  plan: |-
+    Files: chat copy NoticeLine.tsx and its css (new), CommandStatusRow, GenericCommandCard, CompactionItem, CompactionCommandCard, MessageItem (retry, failure, limit, compaction progress, inherited history's icon), TurnTriggerNodeView (receipt), running-phase, ChatFlow, locale (two texts, eight languages); styles.css (24px, the chevron of 'Completed in', dsh's /team row); test/running-phase and test/notice-line. Rows 1-4 govern. The lines were drafted before the phase was opened, to see every state in a real session. Not settled by the spec: whether a settled retry keeps its delay (no: it says nothing any more), and the inherited-history divider's icon (goes).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T13:46:28Z"
+  attempt: 1
+  claim: |-
+    A settled retry line would keep the delay of its attempt, a number that no longer says anything.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/MessageItem.tsx:131"
+  action: decided
+  proposal: |-
+    ASSUMED: A retry line shows its countdown only while it waits; the delay and the reason stay in what it opens.
+  options:
+  - "keep the delay on every retry line: dsh's look, a number without a use"
+  - countdown only while it waits
+  lean: countdown only while it waits
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T13:46:28Z"
+  attempt: 1
+  claim: |-
+    TextShimmer lays its children out as a flex row, which drops the space at the start of a bare text beside the title.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx:43"
+  action: decided
+  proposal: |-
+    ASSUMED: A line under the moving light is one inline element inside TextShimmer.
+  options:
+  - "one inline element: the text keeps its spaces"
+  - "a separator of its own with a margin, as dsh's rows have"
+  lean: "one inline element: the text keeps its spaces"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T13:46:28Z"
+  attempt: 1
+  claim: |-
+    The divider above a branched session's own messages has an icon too, and no row says what happens to it.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/MessageItem.tsx:422"
+  action: decided
+  proposal: |-
+    ASSUMED: The 'Inherited history above' divider keeps its two hairlines and words, without an icon.
+  options:
+  - "drop the icon: like every other line"
+  - "keep it: dsh's look"
+  lean: "drop the icon: like every other line"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T13:58:24Z"
+  attempt: 1
+  claim: |-
+    dsh makes its own compaction, and a command typed while a turn runs, a step in the running group's card, where a closed card hides it.
+  evidence: ".forks/dsh-client-ui-chat/src/client/conversation-nodes/compaction.ts:43"
+  action: decided
+  proposal: |-
+    ASSUMED: A compaction and a command stand between groups of steps (groupTree process), as a retry does, and end the group before them.
+  options:
+  - "outside, as a retry: seen while it runs"
+  - "a step in the card: dsh's order, hidden while the card is closed"
+  lean: "outside, as a retry: seen while it runs"
+- n: 6
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T13:58:24Z"
+  attempt: 1
+  claim: |-
+    The retried answer can think before it writes; its thinking is a running group of its own, so waiting for text would leave two lines at work.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/running-phase.ts:47"
+  action: departed
+  proposal: |-
+    ASSUMED: A retry line is settled as soon as the retried answer shows anything, its thinking included, or the session stops.
+  options:
+  - "until its text: the row as written, two lines at work"
+  - until it shows anything
+  lean: until it shows anything
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T13:58:24Z"
+  attempt: 1
+  claim: |-
+    A /compact that ends well without a checkpoint has only dsh's sentence, such as 'No compactable history yet.', and dsh's hover hint on the finished line has no place in the row.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/CompactionCommandCard.tsx:30"
+  action: departed
+  proposal: |-
+    ASSUMED: Without a checkpoint /compact says dsh's own sentence as a plain line. The finished line has no hover hint, as no line that opens has one; a screen reader hears what it opens.
+  options:
+  - "dsh's sentence"
+  - "Context compacted: not true there"
+  lean: "dsh's sentence"
+- n: 8
+  at: "2026-12-23T13:58:24Z"
+  note: |-
+    Left in place on purpose: dsh's own styles and texts these lines no longer use (MessageItem.module.css, CommandStatusRow.module.css, TurnTriggerNodeView.module.css, three texts). Deleting them would make the patch larger and every dsh update harder to merge. The compaction inside a turn was not seen live: the scripted model never reached dsh's own threshold; the row's place is covered by a test.
+- n: 9
+  at: "2026-12-23T13:58:24Z"
+  review: |-
+    14 findings: 10 fixed (hidden while a group runs, settled too late, 16px after a footer, words in three languages, card padding by standing outside, fade, receipt's room, spoken countdown, stopped session, tests), 3 logged (p1#5-7), 1 noted (unused styles of dsh stay)

@@ -180,8 +180,8 @@ test('a seat names the turn line its view draws', () => {
   const notice = { source: { kind: 'goal' }, content: [{ type: 'text', text: 'x' }] }
   assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), folded), 'notice')
   assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), undefined), undefined)
-  // A Continue or Retry receipt draws no line, so the turn keeps its own 'Completed in'.
-  assert.equal(turnLineOf(node('turn-trigger', 'closed', { source: { kind: 'retry' }, content: [] }), folded), undefined)
+  // A Continue or Retry receipt is a line without a duration, so the turn keeps its own 'Completed in'.
+  assert.equal(turnLineOf(node('turn-trigger', 'closed', { source: { kind: 'retry' }, content: [] }), folded), 'receipt')
   assert.equal(turnLineOf(node('assistant-step'), folded), undefined)
 })
 
@@ -243,4 +243,20 @@ test('a queued text keeps one line of room whatever draws it', () => {
   const rule = css.slice(css.indexOf('\n.preview {'), css.indexOf('}', css.indexOf('\n.preview {')))
   assert.match(rule, /\n {2}height: 20px;/)
   assert.match(rule, /\n {2}overflow: clip;/)
+})
+
+// Spec 0037 row 1: a compaction and a command are lines of their own between groups of steps, not steps in a card.
+test('a compaction and a command stand outside step groups', async () => {
+  const { compactionDefinition } = await load(`${chat}/conversation-nodes/compaction.ts`)
+  const { commandDefinition } = await load(`${chat}/conversation-nodes/command.ts`)
+  const location = { kind: 'turn', turn: { turn: 1, status: 'open' } }
+  const at = (seq, type, data = {}) => ({ event: { seq, time: seq, type, data }, location })
+  const context = (kind, matches, state) => ({ key: kind, id: kind, kind, start: matches[0], matches, state, location })
+  const running = compactionDefinition.buildViewNode(context('compaction', [at(4, 'compaction/start', { compactionId: 'c' })], {}))
+  assert.equal(running.data.status, 'running')
+  const landed = compactionDefinition.buildViewNode(context('compaction', [at(4, 'compaction/start')], { checkpoint: at(6, 'user/message') }))
+  assert.equal(landed.data.kind, 'compaction')
+  const command = name => commandDefinition.buildViewNode(context('command', [at(5, 'command/run')], { command: { kind: 'command', seq: 5, time: 5, commandId: 'x', name, args: null, outcome: null } }))
+  assert.equal(command('compact').kind, 'manual-compaction')
+  assert.deepEqual([running, landed, command('compact'), command('goal')].map(node => node.groupTree), Array(4).fill('process'))
 })
