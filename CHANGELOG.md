@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.3.0] - 2026-12-23
+
+### Added
+
 - dsh's Plugins page shows the plugin as Hookah Harness, with a description and a hookah icon, instead of the package name and dsh's stock icon.
 
 ### Changed
@@ -59,14 +85,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The working animation is larger beside its text, most of all while the agent thinks, where it no longer fades out between two curls.
 
-### Deprecated
-
-- ...
-
-### Removed
-
-- ...
-
 ### Fixed
 
 - A long session title is cut before the view menu instead of running under it.
@@ -84,10 +102,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The buttons under a reply show while the pointer is on any turn your message set off, not only the last one, and stay on the way from the text to them.
 
 - A click on the first line of an opened thought closes it, as on every other row. Only its chevron did when the text was longer than one line.
-
-### Security
-
-- ...
 
 ## [0.2.0] - 2026-12-22
 
@@ -177,6 +191,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Misery7100/dsh-hookah-ui/releases/tag/v0.1.0

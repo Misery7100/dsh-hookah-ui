@@ -1258,3 +1258,13 @@ entries:
     spec 0029 P5 after its review: the phone rules in src/client/styles.css are under html[data-hookah-ui], no keyframes added
   evidence: "`npm test` ℹ pass 72, ℹ fail 0"
   action: decided
+- n: 112
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T01:30:55Z"
+  attempt: 1
+  claim: |-
+    package.json: version 0.3.0 only; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
