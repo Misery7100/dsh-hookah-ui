@@ -1,0 +1,98 @@
+# telltale: the log of phase 1 of spec 0036: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 36
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T07:47:00Z"
+  plan: |-
+    Built from measurements before the phase was opened; this plan states what is in the tree. chat copy: sleeping-rows.ts (row 1), relative-clock.ts (3), last-rows-first.ts (7), measure-batch.ts (9), ChatView.tsx wires them and marks the jump button (6). conversation copy: scroll-marks.ts and ConversationRoot.module.css (5), ConversationContent.tsx (5, 10). plugin: work.js (2, 6), styles.css (1, 6), pixel-hookah.js and brand.jsx (4). build.mjs (8). Tests: speed.test.mjs, work and turn-work stand-ins. Unsettled: nothing load-bearing; P2 (loaders) waits for the owner's picks.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T08:11:10Z"
+  attempt: 1
+  claim: |-
+    a folded row is hidden by the same property that lets a row sleep, --hui-far is the height of a row's content and not of its box, and rows also come near without a scroll by the reader: when rows fold, the window grows, or the reader goes up from a followed end
+  evidence: src/client/styles.css:1602
+  action: departed
+  proposal: |-
+    ASSUMED: Transcript rows more than 150% of a screen away sleep: data-hui-far with content-visibility: auto, never on a row that is hidden itself, and the measured height less its padding in --hui-far (chat/sleeping-rows.ts). A sleeping row is not measured again. The last 12 rows never sleep, and a change inside a row wakes it (its footer's age does not). Sleeping rows are watched for 1.5 s after the reader scrolls (while the end is followed: only upwards), a row folds or unfolds, or the column, the scrollport or the text size changes.
+  options:
+  - "watch every sleeping row all the time: 86 ms a second with 1,100 rows"
+  - "wake every row on each of these: a full layout each time"
+  lean: watch for 1.5 s
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T08:11:10Z"
+  attempt: 1
+  claim: |-
+    a MutationObserver writes the marks after a View's first layout effects, so dsh's Trajectory view scrolled a pane that was not bounded yet and opened at its top; and the background line's margin still asked the flow with :has()
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/DefaultConversationViews.tsx:14
+  action: departed
+  proposal: |-
+    ASSUMED: No rule asks the scrollport, the body, a View's area or the flow with :has() what is in it. scroll-marks.ts in the conversation copy writes data-hui-marks (moving, overscroll, anchor, overlay) on the scrollport and data-hui-overlay on the body and the View: before the View's own layout effects when the View changes, and from a MutationObserver on the body afterwards. work.js marks a flow that ends with a turn's footer with data-hui-footed.
+  options:
+  - |-
+    keep dsh's :has() for the overlay marks only: two of the six walks per line stay
+  lean: read the marks first
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T08:11:10Z"
+  attempt: 1
+  claim: |-
+    a reader who scrolls, clicks or presses a key before the older rows are drawn was moved to the start of the loaded history, or clicked a turn that had no row yet; a session in an error state never got its older rows; and a reply being written could hold the second render off for seconds
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts:14"
+  action: departed
+  proposal: |-
+    ASSUMED: A session of more than 64 entries, opened at its end, draws its last 32 entries for the first paint and the rest in a transition after it (chat/last-rows-first.ts). A wheel, touch, press or key before that, or one second, draws the rest at once and keeps the distance from the end. A kept reading place, or rows that do not fill one and a half screens, draws all from the start.
+  options:
+  - "draw everything at once: 129 ms to the first rows in place of 94"
+  lean: draw the rest before the act
+- n: 5
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T08:11:10Z"
+  attempt: 1
+  claim: |-
+    the next conversation's body is rendered while the last one is still on the page, so widths kept when a body leaves are those of the one before
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx:34
+  action: departed
+  proposal: |-
+    ASSUMED: A conversation's body starts with the column, viewport and chosen widths of the body on the page, or of the last one that was (ConversationContent.tsx), so its rows are laid out once and a kept reading place is found among rows of their final height. Embedded bodies measure their own.
+  options:
+  - |-
+    a size container on the conversation: dsh reads the same properties in script
+  lean: read the body on the page
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T08:11:10Z"
+  attempt: 1
+  claim: |-
+    with the copies switched off (a dsh they were not built for), dsh's jump button has no data-hui-bottom and looks as dsh draws it, without the plugin's centring, ring and words
+  evidence: src/client/styles.css:828
+  action: departed
+  proposal: |-
+    ASSUMED: workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom], which only the chat copy writes. On a dsh the copies were not built for it is dsh's own, as the sidebar rows are (spec 0022 row 6).
+  options:
+  - "match the stock class too: tried on every button of the transcript"
+  lean: "dsh's own button there"
+- n: 7
+  at: "2026-12-23T08:11:10Z"
+  note: |-
+    Prose against measurement: with a warm cache the page is usable after 559 to 583 ms, dsh alone after 534 to 592 ms over the runs; cold 977 to 1000 against 983 to 1021. Level, not faster; the goal 'no path slower' is met within the spread of the runs. Checked in a browser against dsh alone, on the build after the review: wheel and key while 32 rows are drawn, turn folds, a jump from the end, the Trajectory view's first position, a kept place after another window width, turn jumps, find in page, memory over 25 visits. Not reproduced before the fix: a sleeping row that folds.
+- n: 8
+  at: "2026-12-23T08:11:12Z"
+  review: |-
+    17 findings: 13 fixed (1-6, 7, 8, 9, 10, 11, 12, 14; tests for 15), 3 logged (13, 16, 17: p1#5-8), the fixed ones that change a row logged as p1#2-5

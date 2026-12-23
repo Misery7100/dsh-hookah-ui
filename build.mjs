@@ -2,7 +2,7 @@
 // then builds the package copies (spec 0001 row 8): each dsh client package in
 // FORKS is copied from the installed dsh, patched with patches/<pkg>.patch,
 // rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
-import { build } from 'esbuild'
+import { build, transformSync } from 'esbuild'
 import { compile } from './css.mjs'
 import { execFileSync, execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,6 +31,10 @@ const COPIED = ['package.json', 'LICENSE', 'locale', 'src', 'lib/index.js']
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-hookah-ui', '-c', 'user.email=build@localhost', ...args],
   { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+
+// A third less to send, parse and keep (spec 0036 row 8). The finished bundle, not esbuild's own minify: that would also
+// shorten the CSS modules' class names, whose endings styles.css goes by.
+const minify = (code, loader) => transformSync(code, { loader, minify: true, target: loader === 'js' ? 'es2022' : undefined, legalComments: 'inline' }).code
 
 const fail = message => { console.error(message); process.exit(1) }
 
@@ -83,7 +87,7 @@ const { outputFiles } = await build({
 })
 
 const body = outputFiles[0].text
-const out = `window.__ModuleLoader__.load({
+const out = minify(`window.__ModuleLoader__.load({
   id: 'dsh-hookah-ui',
   factory: require => {
     var module = { exports: {} }, exports = module.exports;
@@ -91,7 +95,7 @@ ${body}
     return module.exports
   },
 })
-`
+`, 'js')
 
 if (!check) writeFileSync('lib/client.js', out)
 else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
@@ -219,11 +223,11 @@ for (const { pkg, stubs } of FORKS) {
   })
   // esbuild heads each module with its path; paths outside the repo name the build machine's dsh install.
   const js = result.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/^[ \t]*\/\/ (?:\.\.\/)+\S*\n/gm, '')
-  const css = result.outputFiles.find(f => f.path.endsWith('.css'))?.text ?? ''
-  const client = `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory:require=>{var module={exports:{}};var exports=module.exports;
+  const css = minify(result.outputFiles.find(f => f.path.endsWith('.css'))?.text ?? '', 'css')
+  const client = minify(`window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory:require=>{var module={exports:{}};var exports=module.exports;
 ${js}
 return module.exports},meta:()=>({stylesheets:{${JSON.stringify(`src/client/${pkg}.css`)}:{text:()=>${JSON.stringify(css)}}}})});
-`
+`, 'js')
   const host = hostHalf(readFileSync(join(work, 'lib/index.js'), 'utf8'), pkg)
   if (check) {
     const same = f => existsSync(join(copy, f)) && readFileSync(join(copy, f), 'utf8') === { 'lib/client.js': client, 'lib/index.js': host.code }[f]

@@ -11,7 +11,7 @@ const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding:
 // relative-clock.ts's hook needs React only when rendered; the formatters are tested here.
 const react = { name: 'react', setup(b) {
   b.onResolve({ filter: /^react$/ }, () => ({ path: 'react', namespace: 'stub' }))
-  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const useEffect = () => {}; export const useLayoutEffect = () => {}; export const useState = v => [v, () => {}]', loader: 'js' }))
+  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const useEffect = () => {}; export const useLayoutEffect = () => {}; export const useState = v => [v, () => {}]; export const useSyncExternalStore = (_, get) => get()', loader: 'js' }))
 } }
 const load = async (entry) => {
   const out = await build({ entryPoints: [entry], bundle: true, format: 'esm', write: false, platform: 'node', nodePaths: [join(dshRoot, 'node_modules')], plugins: [react] })

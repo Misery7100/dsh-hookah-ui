@@ -14,14 +14,13 @@ test('activities fall into the five groups and Wait', () => {
 })
 
 test('each conversation has its own group, and none while something waits in it', () => {
-  // Stand-ins for the few lookups: what a selector finds, by the words in it.
+  // Stand-ins for the few lookups: the transcript's last rows, and the place of a card.
   const chat = ({ activities = [], phase, card }) => {
-    const row = phase && { dataset: { huiPhase: phase } }
-    const place = card && { querySelector: s => s.includes({ plan: 'plan-review', approval: 'approval-key', answer: 'hui-review' }[card] ?? 'none') ? {} : null, closest: () => place }
-    return {
-      querySelectorAll: () => activities.map(processActivity => ({ dataset: { processActivity } })),
-      querySelector: s => s.includes('takeover') ? place ?? null : s.includes('chat-running') ? row ?? null : null,
-    }
+    const element = (dataset, is) => ({ dataset, isConnected: true, matches: s => s.includes(is), querySelectorAll: () => [], querySelector: () => null })
+    const rows = [element({}, 'none'), ...activities.map(processActivity => element({ processActivity }, 'data-process-activity')), ...phase ? [element({ huiPhase: phase }, 'chat-running')] : []]
+    rows.forEach((row, i) => { row.previousElementSibling = rows[i - 1] })
+    const over = { hasAttribute: name => name === 'data-hui-takeover', querySelector: s => s.startsWith(':scope') || s.includes({ plan: 'plan-review', approval: 'approval-key', answer: 'hui-review' }[card] ?? 'none') ? {} : null }
+    return { children: card ? [over] : [], querySelector: s => s.includes('chat.flow') ? { isConnected: true, lastElementChild: rows.at(-1) } : null }
   }
   const group = state => { const it = chat(state); return groupIn(it, waiting(it)) }
   assert.equal(group({ activities: ['read', 'subagents'] }), 'delegate', 'the last one that runs')

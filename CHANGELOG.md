@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The card shows how much of the context window messages, tools and system prompt take, what is free, and has a "Compact now" button. With "Performance & usage" on "Compact" it shows plain rows too, not badges.
 
+- Long sessions stay quick. A reply is written at 57 frames a second with a history of 160 turns loaded, where dsh without the plugin reaches 14; typing, scrolling and opening steps there are three to five times faster than before.
+
+- A session opens in less than half the time, faster than without the plugin: its last messages are drawn first, the older ones right after.
+
+- The page starts about as fast as without the plugin. The scripts are a third smaller, and the hookah on the start screen is drawn once everything else is there.
+
 ### Deprecated
 
 - ...
@@ -62,6 +68,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A command the agent is waiting on no longer counts as background work when a hook rewrote it.
 
 - No stray border above the working animation while a turn finishes.
+
+- Coming back to a session you left in the middle shows the place you were reading. It could land thousands of pixels away, or at the end.
+
+- A session you leave no longer stays in memory.
 
 ### Security
 

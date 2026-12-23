@@ -197,10 +197,10 @@ index ecd6d43..32dc52e 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..64e3e44
+index 0000000..4b4ab1b
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,63 @@
 +/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. No sign before the words
 +   (spec 0034 row 3): their gradient says that something runs. */
 +.line {
@@ -226,8 +226,9 @@ index 0000000..64e3e44
 +  text-align: left;
 +}
 +
-+/* A finished turn ends with its footer's row, which keeps its room while hidden. */
-+[data-slot='conversation.chat.flow']:has(> [data-chat-flow-kind='turn-tail']:last-child [data-clock]) + [data-slot] > .line {
++/* A finished turn ends with its footer's row, which keeps its room while hidden. The plugin's work.js marks the flow:
++   asked with :has(), the browser would search every row (spec 0036 row 5). */
++[data-slot='conversation.chat.flow'][data-hui-footed] + [data-slot] > .line {
 +  margin-top: 8px;
 +}
 +
@@ -565,7 +566,7 @@ index 8f2f736..5f2f14d 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..5d4ffe9 100644
+index 530f999..f2885ac 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,12 +1,14 @@
@@ -584,7 +585,17 @@ index 530f999..5d4ffe9 100644
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { SessionPanelActivityItem } from './activities.ts'
  import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
-@@ -228,6 +230,92 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -75,7 +77,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
+   useEffect(() => {
+     if (!hidden || !inside.current) return
+     inside.current = false
+-    document.getElementById(toggleId)?.focus({ preventScroll: true })
++    // dsh-hookah-ui (spec 0036 row 5): focus styles the page at once; scroll-marks.ts reads the panel's mark first.
++    queueMicrotask(() => { document.getElementById(toggleId)?.focus({ preventScroll: true }) })
+   }, [hidden, toggleId])
+   return useMemo(() => ({
+     onFocus: () => { inside.current = true },
+@@ -228,6 +231,92 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
@@ -677,7 +688,7 @@ index 530f999..5d4ffe9 100644
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
    createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-@@ -235,6 +323,7 @@ export function SessionPanel({
+@@ -235,6 +324,7 @@ export function SessionPanel({
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
    const [probeRef] = useState(() => createProbeRef(sessionId, probe))
@@ -685,7 +696,7 @@ index 530f999..5d4ffe9 100644
    const fits = useProbes(probes => probes.get(probe) === true)
    const presentation = useVisibility(visibility => presentationOf(fits, visibility, sessionId))
    const docks = useVisibility(visibility => visibility.pinned)
-@@ -242,7 +331,9 @@ export function SessionPanel({
+@@ -242,7 +332,9 @@ export function SessionPanel({
    const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
@@ -695,7 +706,7 @@ index 530f999..5d4ffe9 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -276,16 +367,26 @@ export function SessionPanel({
+@@ -276,16 +368,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -724,7 +735,7 @@ index 530f999..5d4ffe9 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +396,10 @@ export function SessionPanel({
+@@ -295,8 +397,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -735,7 +746,7 @@ index 530f999..5d4ffe9 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -370,7 +473,7 @@ export function SessionPanel({
+@@ -370,7 +474,7 @@ export function SessionPanel({
              )
            })}
          </aside>

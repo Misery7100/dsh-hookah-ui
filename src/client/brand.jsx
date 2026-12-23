@@ -42,6 +42,13 @@ export function HookahName({ size = 24 }) {
   )
 }
 
+/** Run `work` once the browser has nothing to do, at the latest in half a second; the returned function calls it off. */
+function whenIdle(work) {
+  if (typeof requestIdleCallback !== 'function') { const timer = setTimeout(work, 200); return () => { clearTimeout(timer) } }
+  const id = requestIdleCallback(work, { timeout: 500 })
+  return () => { cancelIdleCallback(id) }
+}
+
 const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card]'
 
 function isBlankClick(event) {
@@ -58,9 +65,13 @@ function isBlankClick(event) {
 export function PixelHookah({ hero, useTheme, children }) {
   const art = useRef(undefined)
   const palette = useTheme(theme => theme.active)
+  const waiting = useRef(undefined)
   const canvasRef = useCallback(canvas => {
+    waiting.current?.()
     art.current?.dispose()
-    art.current = canvas === null ? undefined : attachPixelHookah(canvas)
+    waiting.current = art.current = undefined
+    // Behind everything else, so after everything else (spec 0036 row 4).
+    if (canvas !== null) waiting.current = whenIdle(() => { art.current = attachPixelHookah(canvas) })
   }, [])
   useEffect(() => { art.current?.redraw() }, [palette])
   const onClick = event => {

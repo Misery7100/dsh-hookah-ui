@@ -2047,18 +2047,19 @@ index 37a761a..5faf27d 100644
      ? String(Math.round(candidate))
      : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..1c1fb72 100644
+index 9ba7c15..9fea279 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
-@@ -1,10 +1,21 @@
+@@ -1,34 +1,105 @@
 -import { useCallback, useEffect, useRef, useState } from 'react'
-+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
++import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
  import clsx from 'clsx'
 +import { createPortal } from 'react-dom'
  import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
  import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
  import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
++import { watchMarks } from './scroll-marks.ts'
  import css from './ConversationRoot.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
 +import { huiFirstUnreadTurn, huiNewItem, type HuiReadingSnapshot } from './huiNew.ts'
@@ -2073,7 +2074,21 @@ index 9ba7c15..1c1fb72 100644
  
  function ConversationSessionView({ renderSlot }: ConversationViewsProps) {
    return renderSlot('conversation.session', {})
-@@ -14,21 +25,68 @@ function NoConversationWidthControls() {
+ }
+ 
++/**
++ * dsh-hookah-ui (spec 0036 row 10): the widths the last conversation was laid out at. They are measured only after the
++ * rows' own effects have run, so a session came up in the narrowest column first: laid out twice, and a kept reading
++ * place was looked up among rows a third too tall. The next body starts with them; what differs is measured as before.
++ */
++const WIDTHS = ['--dsh-conversation-column-width', '--dsh-conversation-viewport-width', '--dsh-chat-user-width']
++const widthsOf = (body: HTMLElement): Record<string, string> =>
++  Object.fromEntries(WIDTHS.map(name => [name, body.style.getPropertyValue(name)]).filter(([, value]) => value !== ''))
++/** The body on the page, which the next one is rendered beside; once it has left, only its widths are kept. */
++let shownBody: HTMLElement | undefined
++let lastWidths: Record<string, string> | undefined
++
+ function NoConversationWidthControls() {
    return null
  }
  
@@ -2143,7 +2158,7 @@ index 9ba7c15..1c1fb72 100644
    const pendingInteraction = useSessionStatus(snapshot =>
      sessionId === undefined ? undefined : snapshot.get(sessionId)?.pendingInteraction)
    const inputState = useInput(s => s)
-@@ -131,6 +189,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -131,6 +202,7 @@ export function ConversationContent(props: ConversationContentProps) {
      ? undefined
      : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
  
@@ -2151,7 +2166,7 @@ index 9ba7c15..1c1fb72 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +249,108 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -190,17 +262,120 @@ export function ConversationContent(props: ConversationContentProps) {
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
@@ -2243,6 +2258,18 @@ index 9ba7c15..1c1fb72 100644
 +      document.removeEventListener('keydown', onKey)
 +    }
 +  }, [wide])
++  // dsh-hookah-ui (spec 0036 row 5)
++  useLayoutEffect(() => body === null ? undefined : watchMarks(body, `.${css.viewArea}`), [body])
++  const embedded = props.variant === 'embedded'
++  const [startWidths] = useState(() => embedded ? undefined : shownBody === undefined ? lastWidths : widthsOf(shownBody))
++  useLayoutEffect(() => {
++    if (body === null || embedded) return
++    shownBody = body
++    return () => {
++      lastWidths = widthsOf(body)
++      if (shownBody === body) shownBody = undefined
++    }
++  }, [body, embedded])
 +  const takeover = wide
 +    ? (
 +      <div ref={takeoverRef} className={css.huiTakeover} data-hui-takeover="">
@@ -2266,7 +2293,7 @@ index 9ba7c15..1c1fb72 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,6 +363,7 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,9 +388,11 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -2274,7 +2301,11 @@ index 9ba7c15..1c1fb72 100644
      <div
        ref={setBody}
        className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
-@@ -227,11 +378,13 @@ export function ConversationContent(props: ConversationContentProps) {
++      style={startWidths}
+       data-conversation-content=""
+       data-conversation-variant={props.variant}
+       data-conversation-session={sessionId}
+@@ -227,11 +404,13 @@ export function ConversationContent(props: ConversationContentProps) {
          children: (
            <div className={css.scrollBody} data-conversation-scroll="">
              {sessionId === undefined ? null : <Views />}
@@ -2289,7 +2320,7 @@ index 9ba7c15..1c1fb72 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..6b667a4 100644
+index 59b93ac..9a23dd1 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,125 @@
@@ -2418,7 +2449,66 @@ index 59b93ac..6b667a4 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -791,3 +910,225 @@
+@@ -400,7 +519,7 @@
+ 
+ /* Views that elect a composer overlay (trajectory etc.) own their full-bleed
+    scrollers; the strips would sit over their content and steal clicks. */
+-.root:has([data-conversation-composer-overlay]) .widthHandle {
++.body[data-hui-overlay] .widthHandle {
+   display: none;
+ }
+ 
+@@ -623,17 +742,19 @@
+    on the Conversation body: the reserve request that the same press sets or
+    clears once, as the motion starts, is what changes the padding this rule
+    then animates. */
+-.scrollBody:has([data-session-panel-moving]) {
++/* dsh-hookah-ui (spec 0036 row 5): scroll-marks.ts writes the marks on the scrollport; dsh asks with :has(), here and
++   in the four rules about overlays. */
++.scrollBody[data-hui-marks~='moving'] {
+   transition: padding-inline-end 160ms cubic-bezier(0.4, 0, 0.2, 1);
+ }
+ 
+ /* A View turns off the scrollport's overscroll or its scroll anchoring by
+    marking one of its own elements inside it. */
+-.scrollBody:has([data-conversation-overscroll='none']) {
++.scrollBody[data-hui-marks~='overscroll'] {
+   overscroll-behavior-y: none;
+ }
+ 
+-.scrollBody:has([data-conversation-scroll-anchor='none']) {
++.scrollBody[data-hui-marks~='anchor'] {
+   overflow-anchor: none;
+ }
+ 
+@@ -696,7 +817,7 @@
+ 
+ /* Views may opt into a composer overlay while ConversationRoot retains
+    ownership of the seat geometry and its active-phase precedence. */
+-.scrollBody:has([data-conversation-composer-overlay]) {
++.scrollBody[data-hui-marks~='overlay'] {
+   position: relative;
+   /* A clipping box nothing scrolls out of, stated as a scroll container on both
+      axes rather than `overflow: hidden`: a single-axis scroller computes the
+@@ -712,14 +833,14 @@
+   scrollbar-gutter: auto;
+ }
+ 
+-.scrollBody:has([data-conversation-composer-overlay]) > :global([data-slot='conversation.session']) > .viewArea,
+-.scrollBody > :where([data-slot-factory-children='conversation.content:views']) > :global([data-slot='conversation.session']):where(:scope, *) > .viewArea:has([data-conversation-composer-overlay]) {
++.scrollBody[data-hui-marks~='overlay'] > :global([data-slot='conversation.session']) > .viewArea,
++.scrollBody > :where([data-slot-factory-children='conversation.content:views']) > :global([data-slot='conversation.session']):where(:scope, *) > .viewArea[data-hui-overlay] {
+   flex: 1 1 0;
+   min-height: 0;
+   overflow: hidden;
+ }
+ 
+-.scrollBody:has([data-conversation-composer-overlay]) > .composerSeat {
++.scrollBody[data-hui-marks~='overlay'] > .composerSeat {
+   position: absolute;
+   /* Chat's seat rides this box's content box, which its own scrolling shortens
+      by the bar's width; the overlay seat is against the padding box, so it
+@@ -791,3 +912,225 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -2857,6 +2947,45 @@ index d294135..c1da5b7 100644
      </>
    )
  }
+diff --git a/src/client/skeleton/DefaultConversationViews.tsx b/src/client/skeleton/DefaultConversationViews.tsx
+index 0561b3f..5054cb4 100644
+--- a/src/client/skeleton/DefaultConversationViews.tsx
++++ b/src/client/skeleton/DefaultConversationViews.tsx
+@@ -1,10 +1,25 @@
+-import { useEffect } from 'react'
++import { useEffect, useLayoutEffect, useRef } from 'react'
+ import type { ConversationSessionSlotProps } from '../contract/slots.ts'
+ import { conversationPhase } from '../contract/snapshot.ts'
+ import { resolveActiveView } from '../view-selection.ts'
+ import { restoredViewRequest } from '../stores.ts'
++import { readMarks } from './scroll-marks.ts'
+ import css from './ConversationRoot.module.css'
+ 
++/**
++ * dsh-hookah-ui (spec 0036 row 5): stands before the View, so its layout effect runs before the View's own, which may
++ * scroll a pane that the overlay mark bounds.
++ * @param props - the View's id; the marks are read again when it changes.
++ */
++function ViewMarks({ view }: { readonly view: string | undefined }) {
++  const place = useRef<HTMLSpanElement>(null)
++  useLayoutEffect(() => {
++    const body = place.current?.closest<HTMLElement>('[data-conversation-content]')
++    if (body != null) readMarks(body, `.${css.viewArea}`)
++  }, [view])
++  return <span ref={place} hidden />
++}
++
+ /**
+  * Renders the active Session view inside the resident scrollport and keeps
+  * the input draft persisted while blank Hero chrome is visible.
+@@ -35,6 +50,7 @@ export function DefaultConversationViews({
+   const viewId = view ?? active?.id
+   return (
+     <div className={css.viewArea}>
++      <ViewMarks view={viewId} />
+       {viewId !== undefined && renderSlot('conversation.view', {
+         inspectCall,
+         inspectRequest,
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
 index b77a34c..52470e8 100644
 --- a/src/client/skeleton/HeroShell.module.css
@@ -4843,6 +4972,84 @@ index 0000000..4c183ae
 +      name: label(entry) ?? packageName(entry.module ?? entry.options.id),
 +      own: entry.module?.startsWith('@deepseek-ai/') === true,
 +    }))
++}
+diff --git a/src/client/skeleton/scroll-marks.ts b/src/client/skeleton/scroll-marks.ts
+new file mode 100644
+index 0000000..6fa286d
+--- /dev/null
++++ b/src/client/skeleton/scroll-marks.ts
+@@ -0,0 +1,72 @@
++/**
++ * dsh-hookah-ui (spec 0036 row 5): what a View, or the session panel beside it, asks of the scrollport by a mark on one
++ * of its own elements. dsh looks for the marks with `.scrollBody:has([mark])`; to answer no the browser walks the whole
++ * transcript, six rules' worth for every line a reply gains. Here the scrollport carries the marks itself.
++ */
++
++const MARKS = {
++  'data-session-panel-moving': 'moving',
++  'data-conversation-overscroll': 'overscroll',
++  'data-conversation-scroll-anchor': 'anchor',
++  'data-conversation-composer-overlay': 'overlay',
++} as const
++const ATTRIBUTES = Object.keys(MARKS) as readonly (keyof typeof MARKS)[]
++const MARKED = ATTRIBUTES.map(name => `[${name}]`).join(', ')
++/** Views mark their frame, never what they scroll, so neither rows nor the composer are searched. */
++const INSIDE = '[data-slot="conversation.chat.flow"], [data-composer-seat], [data-hui-takeover]'
++const OVERLAY = 'data-hui-overlay'
++
++/**
++ * Write what the marks ask for: `data-hui-marks` on the scrollport, `data-hui-overlay` on the body and on the View that
++ * asked for it.
++ * @param body - the band under the header, which holds the scrollport.
++ * @param viewArea - selector of the element around one View.
++ */
++export function readMarks(body: HTMLElement, viewArea: string): void {
++  const scroll = body.querySelector<HTMLElement>('[data-conversation-scroll]')
++  if (scroll === null) return
++  const found = new Set<string>()
++  let over: Element | null = null
++  const walk = document.createTreeWalker(scroll, NodeFilter.SHOW_ELEMENT,
++    node => (node as Element).matches(INSIDE) ? NodeFilter.FILTER_REJECT
++      : (node as Element).matches(MARKED) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
++  for (let node = walk.nextNode() as Element | null; node !== null; node = walk.nextNode() as Element | null) {
++    for (const name of ATTRIBUTES) {
++      const value = node.getAttribute(name)
++      // Two of the marks say 'none', the others only stand there.
++      if (value === null || (value !== 'none' && /scroll/.test(name))) continue
++      found.add(MARKS[name])
++      if (MARKS[name] === 'overlay') over = node.closest(viewArea)
++    }
++  }
++  const marks = [...found].join(' ')
++  if (scroll.dataset.huiMarks !== marks) scroll.dataset.huiMarks = marks
++  body.toggleAttribute(OVERLAY, found.has('overlay'))
++  for (const area of scroll.querySelectorAll(`:scope > ${viewArea}, :scope > * > ${viewArea}, :scope > * > * > ${viewArea}`)) {
++    area.toggleAttribute(OVERLAY, area === over)
++  }
++}
++
++/**
++ * Keep the marks up to date until disposed. A View's first layout effects may already measure or scroll by them, and
++ * this runs after those: DefaultConversationViews reads the marks before them.
++ * @param body - as for {@link readMarks}.
++ * @param viewArea - as for {@link readMarks}.
++ * @returns stops, and takes the marks away.
++ */
++export function watchMarks(body: HTMLElement, viewArea: string): () => void {
++  const observer = new MutationObserver((records) => {
++    if (records.some(({ type, target }) => type === 'attributes' || (target as Element).closest(INSIDE) === null)) readMarks(body, viewArea)
++  })
++  // The body, not the scrollport: a layer around the scrollport that comes or goes mounts a new one.
++  observer.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: [...ATTRIBUTES] })
++  readMarks(body, viewArea)
++  return () => {
++    observer.disconnect()
++    body.removeAttribute(OVERLAY)
++    for (const marked of body.querySelectorAll<HTMLElement>(`[data-conversation-scroll], ${viewArea}`)) {
++      marked.removeAttribute(OVERLAY)
++      delete marked.dataset.huiMarks
++    }
++  }
 +}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644

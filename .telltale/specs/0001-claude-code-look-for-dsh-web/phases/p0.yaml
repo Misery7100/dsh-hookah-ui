@@ -1490,3 +1490,32 @@ entries:
   claim: "Spec 0035 P2 and the settings fix: no new icon, no brand name"
   evidence: "`npm test` ℹ pass 100, ℹ fail 0"
   action: decided
+- n: 136
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T07:47:01Z"
+  attempt: 1
+  claim: |-
+    spec 0036 P1 touched src/client; every rule still stands under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 104, ℹ fail 0"
+  action: decided
+- n: 137
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T07:47:01Z"
+  attempt: 1
+  claim: spec 0036 P1 added no icon, name or typeface
+  evidence: "`npm test` ℹ pass 104, ℹ fail 0"
+  action: decided
+- n: 138
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T08:11:12Z"
+  attempt: 1
+  claim: |-
+    spec 0036 P1, after its review: every rule still stands under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 107 ℹ fail 0"
+  action: decided

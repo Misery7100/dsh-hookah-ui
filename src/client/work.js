@@ -42,6 +42,31 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
 
 // A running group: the chat copy marks it; the stock chat's words shimmer.
 const LIVE_GROUP = 'button[data-process-activity]:is([data-hui-live], :has([data-shimmer]))'
+const RUNNING_ROW = '[data-chat-running]:not([data-holding])'
+
+// Spec 0036 row 2: this runs with every change of the page, and a transcript can hold thousands of rows. What runs is
+// among its last ones, and the parts around it stay the same elements.
+const flows = new WeakMap(), seats = new WeakMap()
+function kept(cache, scroll, selector) {
+  let element = cache.get(scroll)?.deref()
+  if (!element?.isConnected) {
+    element = scroll.querySelector(selector)
+    // Held weakly: the scroll element outlives the sessions shown in it, and would keep the last one's rows.
+    if (element) cache.set(scroll, new WeakRef(element)); else cache.delete(scroll)
+  }
+  return element
+}
+const TAIL = 24
+const FLOW = '[data-slot="conversation.chat.flow"]'
+/** The last match among the transcript's last rows. */
+function last(scroll, selector) {
+  let row = kept(flows, scroll, FLOW)?.lastElementChild
+  for (let i = 0; row && i < TAIL; i++, row = row.previousElementSibling) {
+    if (row.matches(selector)) return row
+    const found = row.querySelectorAll(selector)
+    if (found.length) return found[found.length - 1]
+  }
+}
 
 /**
  * The group one conversation shows now: its last running tool group's, else its running row's: Write while the
@@ -52,34 +77,35 @@ const LIVE_GROUP = 'button[data-process-activity]:is([data-hui-live], :has([data
  */
 export function groupIn(scroll, card) {
   if (card && card !== 'answer') return undefined
-  const live = scroll.querySelectorAll(LIVE_GROUP)
-  if (live.length) {
-    const group = groupOf(live[live.length - 1].dataset.processActivity)
+  const live = last(scroll, LIVE_GROUP)
+  if (live) {
+    const group = groupOf(live.dataset.processActivity)
     return group === 'wait' ? undefined : group
   }
-  const row = scroll.querySelector('[data-chat-running]:not([data-holding])')
+  const row = last(scroll, RUNNING_ROW)
   return !row ? undefined : row.dataset.huiPhase === 'writing' ? 'write' : 'think'
 }
 
 /** The card below a conversation's transcript: question, plan, approval, or answer (a question reopened to look at, or one the agent stopped waiting for). */
 export function waiting(scroll) {
   // In the transcript from 480px up, in the input field's place on a phone (spec 0029 row 9).
-  const place = scroll.querySelector(':scope > [data-hui-takeover] > * > *')?.closest('[data-hui-takeover]')
-    ?? scroll.querySelector('[data-composer-seat] :is([data-question-key], [data-plan-review-key], [data-approval-key])')?.closest('[data-composer-seat]')
+  const over = [...scroll.children].find(child => child.hasAttribute('data-hui-takeover'))
+  const seat = kept(seats, scroll, '[data-composer-seat]')
+  const place = over?.querySelector(':scope > * > *') ? over
+    : seat?.querySelector('[data-question-key], [data-plan-review-key], [data-approval-key]') ? seat : undefined
   return !place ? undefined
     : place.querySelector('[data-plan-review-key]') ? 'plan'
       : place.querySelector('[data-approval-key]') ? 'approval'
         : place.querySelector('[data-hui-review], [data-hui-continued]') ? 'answer' : 'question'
 }
 
-const runningIn = scroll => scroll.querySelector(LIVE_GROUP) ? 'group'
-  : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
+const runningIn = scroll => last(scroll, LIVE_GROUP) ? 'group' : last(scroll, RUNNING_ROW) ? 'turn' : undefined
 
 /**
  * Keep each conversation's state on its own element until disposed, since a subagent's can stand beside the main
  * one, so the stylesheet reads it there instead of searching the transcript with :has() on every restyle (spec
  * 0022 row 3): the working group (data-hui-work, and data-hui-work-was for the one before), data-hui-running
- * (group, turn) and data-hui-card (what waits).
+ * (group, turn) and data-hui-card (what waits). Its flow says with data-hui-footed that it ends with a turn's footer.
  */
 export function watchWork() {
   let frame = 0
@@ -110,6 +136,8 @@ export function watchWork() {
     for (const scroll of conversations()) {
       const card = waiting(scroll)
       mark(scroll, { huiRunning: runningIn(scroll), huiCard: card })
+      const flow = kept(flows, scroll, FLOW), end = flow?.lastElementChild
+      if (flow) mark(flow, { huiFooted: end?.matches('[data-chat-flow-kind="turn-tail"]') && end.querySelector('[data-clock]') ? '' : undefined })
       holderOf(scroll)(groupIn(scroll, card))
     }
   }
@@ -191,6 +219,11 @@ const url = text => `url("data:image/svg+xml,${encodeURIComponent(text)}")`
 const masks = still => Object.keys(ART).map(name => `--hui-mask-${name}: ${url(svg(name, still))};`).join('\n')
 const each = f => Object.keys(ART).filter(name => name !== 'wait').map(f).join('\n')
 
+// Spec 0036 row 6: only what draws the animation gets the group's variables. On the conversation, every element in it
+// would inherit them and be restyled with each change of group.
+const SIGNS = ['[data-step-process-icon]', '[data-hui-sign]', '[data-chat-running]:not([data-hui-phase]) > span:last-child', '[data-hui-bottom]']
+const signs = state => SIGNS.map(sign => `html[data-hookah-ui] ${state} ${sign}`).join(',\n')
+
 /**
  * The masks as custom properties and, per group, which mask and which entry and exit keyframes apply.
  * Each group has its own keyframe names, so a change of group restarts the 0.2 s swap.
@@ -207,11 +240,11 @@ html[data-hookah-ui] {
   --hui-work-mask: var(--hui-mask-think);
   --hui-work-in: hookah-ui-in-think;
 }
-${each(g => `html[data-hookah-ui] [data-hui-work="${g}"] {
+${each(g => `${signs(`[data-hui-work="${g}"]`)} {
   --hui-work-mask: var(--hui-mask-${g});
   --hui-work-in: hookah-ui-in-${g};
 }
-html[data-hookah-ui] [data-hui-work-was="${g}"] {
+${signs(`[data-hui-work-was="${g}"]`)} {
   --hui-was-mask: var(--hui-mask-${g});
   --hui-work-out: hookah-ui-out-${g};
 }

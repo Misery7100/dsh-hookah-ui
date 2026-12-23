@@ -638,26 +638,32 @@ index 9999911..62e6417 100644
    color: var(--dsw-alias-state-error-primary);
    font-size: var(--dsh-content-font-size-secondary, 13px);
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..16b2ce1 100644
+index 9927264..b1ace8b 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
-@@ -20,6 +20,7 @@ import { ChatAside } from './ChatAside.tsx'
+@@ -20,6 +20,9 @@ import { ChatAside } from './ChatAside.tsx'
  import { mergeTurnRailItems } from './turn-rail-items.ts'
  import { useTextInteraction } from './text-interaction.ts'
  import { useChatScroll } from './use-chat-scroll.ts'
 +import { revealFooters } from './footer-reveal.ts'
++import { sleepRows } from './sleeping-rows.ts'
++import { useLastRowsFirst } from './last-rows-first.ts'
  import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
  import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
  import css from './ChatView.module.css'
-@@ -235,6 +236,7 @@ export function ChatView({
+@@ -235,6 +238,11 @@ export function ChatView({
      transcriptView,
    })
    const { listRef } = scroll
 +  useEffect(() => listRef.current === null ? undefined : revealFooters(listRef.current), [listRef])
++  const { columnRef } = scroll
++  const shownEntries = useLastRowsFirst(entries, () => chatScroll.read() === null, listRef)
++  useEffect(() => listRef.current === null || columnRef.current === null ? undefined
++    : sleepRows(listRef.current, columnRef.current), [listRef, columnRef])
    const focusTranscript = useCallback(() => { listRef.current?.focus({ preventScroll: true }) }, [listRef])
    const interactionSurfaceRef = useRef<HTMLDivElement>(null)
    const interactionIds = useInteractionIds(ids => ids)
-@@ -256,7 +258,7 @@ export function ChatView({
+@@ -256,7 +264,7 @@ export function ChatView({
        <ChatAside renderSlot={renderSlot} />
        <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
          data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
@@ -666,7 +672,12 @@ index 9927264..16b2ce1 100644
            <div ref={scroll.columnRef} className={css.column} data-chat-flow=""
              data-chat-motion={deferCompletedTurns && scroll.initialized
                && (running || motionTail || pendingInputs.length > 0) ? '' : undefined}>
-@@ -299,6 +301,8 @@ export function ChatView({
+@@ -295,10 +303,12 @@ export function ChatView({
+               renderCode={renderCode}
+             >
+               {renderSlot('conversation.chat.flow', {
+-                entries, pendingInputs, lastInputTurn, deferCollapse,
++                entries: shownEntries, pendingInputs, lastInputTurn, deferCollapse,
                  cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
                }, { hookContext: flowContext })}
              </MarkdownDelegateProvider>
@@ -675,6 +686,18 @@ index 9927264..16b2ce1 100644
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
+@@ -315,9 +325,10 @@ export function ChatView({
+         </div>
+       </div>
+       {!scroll.followingTail && (
+-        <div className={css.toBottomSlot}>
++        <div className={css.toBottomSlot} data-hui-bottom-slot="">
+           <button
+             type="button"
++            data-hui-bottom=""
+             className={css.toBottom}
+             aria-label={t('chat.toBottom')}
+             onClick={scroll.returnToBottom}
 diff --git a/src/client/chat/MessageClamp.tsx b/src/client/chat/MessageClamp.tsx
 new file mode 100644
 index 0000000..4d8b791
@@ -1886,12 +1909,81 @@ index 0000000..a398f64
 +    }
 +  }, [contentRef, open])
 +}
+diff --git a/src/client/chat/last-rows-first.ts b/src/client/chat/last-rows-first.ts
+new file mode 100644
+index 0000000..e19aed7
+--- /dev/null
++++ b/src/client/chat/last-rows-first.ts
+@@ -0,0 +1,63 @@
++/**
++ * dsh-hookah-ui (spec 0036 row 7): a session opens at its end, so its last rows are drawn first and the rows above them
++ * right after the first paint, in a render the browser may interrupt. Nothing on the screen moves: the transcript is
++ * held at its floor while they come in above. A reader who acts before they are there gets them at once.
++ */
++import { startTransition, useEffect, useLayoutEffect, useState, type RefObject } from 'react'
++import { flushSync } from 'react-dom'
++
++/** Rows of the first paint: a few turns, about three screens of ordinary replies. */
++const FIRST = 32
++/** A reply being written can interrupt the second render again and again; after this long it is drawn regardless. */
++const LATEST_MS = 1000
++/** What can move the transcript or ask for a row that is not drawn yet. */
++const ACTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
++
++/**
++ * The entries to draw now.
++ * @param entries - every entry of the loaded history, in order.
++ * @param atEnd - whether the reader comes to the end; a kept reading position needs every row at once.
++ * @param list - the transcript's scroll element.
++ * @returns the last entries for the first paint, then all.
++ */
++export function useLastRowsFirst<T>(
++  entries: readonly T[], atEnd: () => boolean, list: RefObject<HTMLElement | null>,
++): readonly T[] {
++  const [whole, setWhole] = useState(() => !atEnd())
++  const part = !whole && entries.length > FIRST * 2
++  const loaded = entries.length > 0
++  useLayoutEffect(() => {
++    // Rows too short to fill the screen would show a gap above them: draw the rest before the browser paints.
++    const scroller = list.current?.closest('[data-conversation-scroll]') ?? list.current
++    if (part && scroller != null && scroller.scrollHeight <= scroller.clientHeight * 1.5) setWhole(true)
++  }, [part, list])
++  useEffect(() => {
++    if (whole || !loaded) return
++    const scroller = list.current?.closest('[data-conversation-scroll]') ?? list.current
++    // A short history is whole already; the pages that come later are not held back.
++    if (!part || scroller === null) { setWhole(true); return }
++    // Before the act reaches the page: the same distance from the end, with every row above.
++    const now = (): void => {
++      stop()
++      const below = scroller.scrollHeight - scroller.scrollTop
++      flushSync(() => { setWhole(true) })
++      scroller.scrollTop = scroller.scrollHeight - below
++    }
++    const soon = (): void => {
++      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 1) now()
++      else startTransition(() => { setWhole(true) })
++    }
++    let timer: ReturnType<typeof setTimeout> | undefined
++    const frame = requestAnimationFrame(() => { timer = setTimeout(soon) })
++    const latest = setTimeout(now, LATEST_MS)
++    for (const act of ACTS) window.addEventListener(act, now, { capture: true, passive: false })
++    function stop(): void {
++      cancelAnimationFrame(frame)
++      clearTimeout(timer)
++      clearTimeout(latest)
++      for (const act of ACTS) window.removeEventListener(act, now, { capture: true })
++    }
++    return stop
++  }, [whole, loaded, part, list])
++  return part ? entries.slice(-FIRST) : entries
++}
 diff --git a/src/client/chat/measure-batch.ts b/src/client/chat/measure-batch.ts
 new file mode 100644
-index 0000000..43bde4a
+index 0000000..f876542
 --- /dev/null
 +++ b/src/client/chat/measure-batch.ts
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,62 @@
 +// dsh-hookah-ui (spec 0022 row 1): layout reads of one commit run together, then their writes. A read
 +// after another row's write makes the browser restyle and lay out the page again for every row.
 +import { flushSync } from 'react-dom'
@@ -1929,6 +2021,14 @@ index 0000000..43bde4a
 +
 +const watched = new Map<Element, Measurement>()
 +let sizes: ResizeObserver | undefined
++// Out here on purpose (spec 0036 row 9): written inside measureOnResize, it would keep the first row it was made for,
++// and through it a whole session's page after the session is left.
++const resized = (entries: readonly ResizeObserverEntry[]): void => {
++  for (const { target } of entries) {
++    const queued = watched.get(target)
++    if (queued !== undefined) measureSoon(queued)
++  }
++}
 +
 +/**
 + * Queue a layout read whenever an element's size changes, its first size included. One observer serves every
@@ -1938,12 +2038,7 @@ index 0000000..43bde4a
 + * @returns stops watching.
 + */
 +export function measureOnResize(element: Element, read: Measurement): () => void {
-+  sizes ??= new ResizeObserver((entries) => {
-+    for (const entry of entries) {
-+      const queued = watched.get(entry.target)
-+      if (queued !== undefined) measureSoon(queued)
-+    }
-+  })
++  sizes ??= new ResizeObserver(resized)
 +  watched.set(element, read)
 +  sizes.observe(element)
 +  return () => {
@@ -1972,13 +2067,13 @@ index 0000000..66de6f2
 +export const isBrief = (text: string): boolean => text.length < 400 && text.split('\n').length < 8
 diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
 new file mode 100644
-index 0000000..c417227
+index 0000000..1d7238c
 --- /dev/null
 +++ b/src/client/chat/relative-clock.ts
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,79 @@
 +// dsh-hookah-ui (spec 0015 row 10): the turn footer's time as relative words
 +// with the locale's full date and time on hover.
-+import { useEffect, useState } from 'react'
++import { useSyncExternalStore } from 'react'
 +import { en } from '../locale.ts'
 +
 +const MINUTE = 60_000
@@ -2019,22 +2114,41 @@ index 0000000..c417227
 +  return new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(time)
 +}
 +
++// One clock for every footer (spec 0036 row 3): a timer each would lay the page out for every one of them.
++const TICK_MS = 30_000
++const listeners = new Set<() => void>()
++let ticked = Date.now()
++let timer: ReturnType<typeof setInterval> | undefined
++
++function subscribe(listener: () => void): () => void {
++  listeners.add(listener)
++  timer ??= setInterval(() => {
++    ticked = Date.now()
++    for (const tell of listeners) tell()
++  }, TICK_MS)
++  return () => {
++    listeners.delete(listener)
++    if (listeners.size > 0) return
++    clearInterval(timer)
++    timer = undefined
++  }
++}
++/** The last tick; while no footer listens nothing ticks, so an old one is replaced as it is read. */
++function now(): number {
++  if (timer === undefined && Date.now() - ticked > TICK_MS) ticked = Date.now()
++  return ticked
++}
++const never = (): (() => void) => () => {}
++
 +/**
-+ * Current time that advances when relativeClock's words for `time` would change: each minute under an hour, each hour under a day, then never.
-+ * @param time - event time, Unix epoch ms; undefined keeps the first value.
++ * Current time for relativeClock's words, moved on for all footers together, at most half a minute late.
++ * @param time - event time, Unix epoch ms; undefined, or a day old, needs no clock.
 + * @returns Unix epoch ms.
 + */
 +export function useRelativeNow(time: number | undefined): number {
-+  const [now, setNow] = useState(() => Date.now())
-+  useEffect(() => {
-+    if (time === undefined) return undefined
-+    const age = Math.max(0, now - time)
-+    if (age >= DAY) return undefined
-+    const step = age < HOUR ? MINUTE : HOUR
-+    const timer = setTimeout(() => { setNow(Date.now()) }, step - (age % step) + 50)
-+    return () => { clearTimeout(timer) }
-+  }, [time, now])
-+  return now
++  const live = time !== undefined && Date.now() - time < DAY
++  const at = useSyncExternalStore(live ? subscribe : never, now)
++  return live ? at : Math.max(at, time ?? 0)
 +}
 diff --git a/src/client/chat/running-phase.ts b/src/client/chat/running-phase.ts
 new file mode 100644
@@ -2083,6 +2197,180 @@ index 0000000..5407762
 +    begun = true
 +  }
 +  return at0('waiting', timing.start?.time)
++}
+diff --git a/src/client/chat/sleeping-rows.ts b/src/client/chat/sleeping-rows.ts
+new file mode 100644
+index 0000000..1b06955
+--- /dev/null
++++ b/src/client/chat/sleeping-rows.ts
+@@ -0,0 +1,168 @@
++/**
++ * dsh-hookah-ui (spec 0036 row 1): transcript rows far from the screen sleep. dsh keeps every row it has loaded in the
++ * page, and one new word at the end makes the browser restyle and lay out all of them. A sleeping row keeps its box, at
++ * the height it was measured at, and the browser skips what is in it (`content-visibility`); it still finds, selects and
++ * reads out the text, and wakes a row by itself where a jump lands on one.
++ */
++
++/** Where the stylesheet finds a sleeping row; the height of what is in it goes into `--hui-far`. */
++const FAR = 'data-hui-far'
++const HEIGHT = '--hui-far'
++/** Awake above and below the screen, in screens. */
++const NEAR = '150%'
++/** The last rows stay awake: they are the ones that change. */
++const TAIL = 12
++/** Without a scroll for this long, sleeping rows are no longer compared with the screen. */
++const REST_MS = 1500
++/** After the last change of the column's width or text size, before rows sleep again. */
++const SETTLE_MS = 400
++
++/**
++ * Let far rows of one transcript sleep until disposed.
++ * @param list - the transcript's scroll element, or the element inside the conversation's.
++ * @param column - the column that holds the flow slot.
++ * @returns wakes every row and stops.
++ */
++export function sleepRows(list: HTMLElement, column: HTMLElement): () => void {
++  if (typeof IntersectionObserver === 'undefined' || !CSS.supports('content-visibility', 'auto')) return () => {}
++  const scroller = list.closest<HTMLElement>('[data-conversation-scroll]') ?? list
++  const flowOf = (): Element | null => column.querySelector(':scope > [data-slot="conversation.chat.flow"]')
++  const rows = (): readonly Element[] => flow === null ? [] : [...flow.children]
++  const sleeping = (): NodeListOf<Element> => column.querySelectorAll(`[${FAR}]`)
++  let flow = flowOf()
++  let paused = false
++  let timer: ReturnType<typeof setTimeout> | undefined
++
++  const isTail = (row: Element): boolean => {
++    let next = row.nextElementSibling
++    for (let i = 1; i < TAIL; i++) {
++      if (next === null) return true
++      next = next.nextElementSibling
++    }
++    return next === null
++  }
++  const near = new IntersectionObserver((entries) => {
++    const far: [HTMLElement, number][] = []
++    for (const { target, isIntersecting, boundingClientRect: { height } } of entries) {
++      const row = target as HTMLElement
++      if (isIntersecting) row.removeAttribute(FAR)
++      // A hidden or empty row has nothing to skip; a sleeping one keeps the height it was measured at.
++      else if (!paused && height > 0 && row.isConnected && !row.hasAttribute(FAR) && !isTail(row)) {
++        const { paddingTop, paddingBottom } = getComputedStyle(row)
++        far.push([row, height - (parseFloat(paddingTop) || 0) - (parseFloat(paddingBottom) || 0)])
++      }
++    }
++    // Written after every row was read, so the page is styled once.
++    for (const [row, height] of far) {
++      row.style.setProperty(HEIGHT, `${height}px`)
++      row.setAttribute(FAR, '')
++      if (!looking) near.unobserve(row)
++    }
++  }, { root: scroller, rootMargin: `${NEAR} 0px` })
++
++  // Comparing a thousand rows with every frame costs more than it saves. Sleeping rows are watched only while something
++  // can bring them near: the reader scrolls, rows above the end fold, the window grows. A reply that pushes a followed
++  // transcript on cannot.
++  let looking = true
++  let rest: ReturnType<typeof setTimeout> | undefined
++  const look = (): void => {
++    if (!looking) {
++      looking = true
++      for (const row of sleeping()) near.observe(row)
++    }
++    clearTimeout(rest)
++    rest = setTimeout(() => {
++      looking = false
++      for (const row of sleeping()) near.unobserve(row)
++    }, REST_MS)
++  }
++  let top = scroller.scrollTop
++  const onScroll = (): void => {
++    const before = top
++    top = scroller.scrollTop
++    if (top < before || list.closest('[data-chat-following-tail]') === null) look()
++  }
++  /** Look at a row again; its height is read after the browser has laid it out. */
++  const again = (row: Element): void => { near.unobserve(row); near.observe(row) }
++  const wake = (): void => { for (const row of sleeping()) row.removeAttribute(FAR) }
++
++  const changed = new MutationObserver((records) => {
++    const slot = flowOf()
++    if (slot !== flow) {
++      near.disconnect()
++      flow = slot
++      for (const row of rows()) near.observe(row)
++      return
++    }
++    const seen = new Set<Element>()
++    let folded = false
++    for (const { type, target, attributeName, addedNodes, removedNodes } of records) {
++      if (target === flow) {
++        if (type !== 'childList') continue
++        for (const node of removedNodes) if (node instanceof Element && !node.isConnected) near.unobserve(node)
++        for (const node of addedNodes) {
++          if (!(node instanceof Element)) continue
++          near.observe(node)
++          // It may push another row out of the tail.
++          let left: Element | null = node
++          for (let i = 0; i < TAIL && left !== null; i++) left = left.previousElementSibling
++          if (left !== null && !left.hasAttribute(FAR)) seen.add(left)
++        }
++        continue
++      }
++      const element = target instanceof Element ? target : target.parentElement
++      if (type === 'attributes' && element?.parentElement === flow) {
++        folded ||= attributeName === 'hidden'
++        continue
++      }
++      // Something in a sleeping row changed, so its height may have too: awake, measured, asleep again. A footer's age
++      // moves on in every row at once, and changes no height.
++      const row = element?.closest(`[${FAR}]`)
++      if (row != null && element?.closest('[data-clock]') === null) { row.removeAttribute(FAR); seen.add(row) }
++    }
++    for (const row of seen) if (row.isConnected) again(row)
++    if (folded) look()
++  })
++
++  // Another width or text size gives every row another height. A row that wakes takes its new one before it is seen, and
++  // the browser holds the reader's place meanwhile. Safari does not hold it, so there every row wakes and is measured again.
++  const anchors = CSS.supports('overflow-anchor', 'auto')
++  const measure = (): string => {
++    const { fontSize, lineHeight } = getComputedStyle(column)
++    return `${column.clientWidth} ${scroller.clientHeight} ${fontSize} ${lineHeight}`
++  }
++  let shape = measure()
++  const reshaped = (): void => {
++    const next = measure()
++    if (next === shape) return
++    shape = next
++    if (anchors) { look(); return }
++    paused = true
++    wake()
++    clearTimeout(timer)
++    timer = setTimeout(() => {
++      paused = false
++      for (const row of rows()) again(row)
++    }, SETTLE_MS)
++  }
++  const size = new ResizeObserver(reshaped)
++  size.observe(column)
++  size.observe(scroller)
++  const text = new MutationObserver(reshaped)
++  for (const root of [document.documentElement, document.body]) text.observe(root, { attributes: true, attributeFilter: ['style', 'class'] })
++
++  scroller.addEventListener('scroll', onScroll, { passive: true })
++  look()
++  for (const row of rows()) near.observe(row)
++  changed.observe(column, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'aria-expanded'] })
++  return () => {
++    scroller.removeEventListener('scroll', onScroll)
++    clearTimeout(rest)
++    clearTimeout(timer)
++    near.disconnect()
++    changed.disconnect()
++    size.disconnect()
++    text.disconnect()
++    wake()
++  }
 +}
 diff --git a/src/client/chat/stat-dialog.module.css b/src/client/chat/stat-dialog.module.css
 index b66a519..ce20872 100644

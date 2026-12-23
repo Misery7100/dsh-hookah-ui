@@ -14,7 +14,7 @@ export function attachPixelHookah(canvas) {
   const ctx = canvas.getContext('2d')
   if (ctx === null) return { play() {}, redraw() {}, dispose() {} }
   const COLS = 192, ROWS = 108, ABOVE = 60          // smoke may rise 60 cells above the scene
-  const FPS = 24
+  const FPS = 24, CALM = 12                          // while a puff plays, and at rest: the wisp moves half a cell a frame
   const REST = 0.45
   const PHRASES = ['ctx.plugin(Hookah)', 'await coals.heat()', 'bowl.pack(flavour)', 'hose.draw()', 'water.bubble()', 'smoke.rise()',
     'await session.puff()', '// Into the Unknown', 'const ring = smoke.ring()', 'yield exhale', 'ctx.on("turn/end", inhale)',
@@ -71,7 +71,7 @@ export function attachPixelHookah(canvas) {
   const ringf = new Float32Array(COLS * (ROWS + ABOVE))
   let parts = [], bubbles = []
   let width = 0, height = 0, cell = 0, left = 0, top = 0
-  let raf = 0, last = 0, t0 = performance.now(), puffAt = -Infinity, spawnAcc = 0
+  let raf = 0, timer = 0, last = 0, t0 = performance.now(), puffAt = -Infinity, spawnAcc = 0
   const [bx, by] = g(11, 0.9)                           // bowl top
   const [mx, my] = g(...MOUTH)                          // the mouthpiece points up
   function spawn(x, y, n, o) {
@@ -180,6 +180,7 @@ export function attachPixelHookah(canvas) {
   }
   // Code: lettering cut out by the field, as the whale's code fill does.
   function paintCode(alpha) {
+    if (!lettered) letter()
     const img = matte.createImageData(COLS, ROWS + ABOVE)
     for (let i = 0; i < field.length; i++) img.data[i * 4 + 3] = Math.min(255, field[i] * 300)
     matte.putImageData(img, 0, 0)
@@ -203,13 +204,15 @@ export function attachPixelHookah(canvas) {
     ctx.globalAlpha = 1
   }
   function tick(now) {
-    raf = requestAnimationFrame(tick)
-    if (now - last < 1000 / FPS - 0.5) return
+    // Asking for every frame of the screen would make the browser draw the page each time (spec 0036 row 4).
+    const due = 1000 / (now - puffAt < 6000 ? FPS : CALM)
+    timer = setTimeout(() => { raf = requestAnimationFrame(tick) }, due - 9)
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
     step(dt, now)
     paint(now)
   }
+  function stop() { clearTimeout(timer); cancelAnimationFrame(raf); raf = 0 }
   // Back to rest: no puff, no smoke (Reduce Motion draws only this).
   function rest() { puffAt = -Infinity; fill = 'pixels'; parts = []; bubbles = []; rings = [] }
   function resize() {
@@ -222,14 +225,17 @@ export function attachPixelHookah(canvas) {
     cell = sceneWidth / COLS
     left = (width - sceneWidth) / 2
     top = height * 0.43 - sceneWidth * ROWS / COLS / 2
-    if (cell > 0) letter()
-    if (reduce.matches) { cancelAnimationFrame(raf); raf = 0; rest(); paint(performance.now()) }
+    lettered = false
+    if (reduce.matches) { stop(); rest() }
+    paint(performance.now())                           // a new size empties the canvas
   }
   const keep = new Float32Array(COLS * (ROWS + ABOVE)).map((_, i) => hash(i % COLS, Math.floor(i / COLS) + 0.5))
   const mask = document.createElement('canvas'), layer = document.createElement('canvas'), lettering = document.createElement('canvas')
   mask.width = COLS; mask.height = ROWS + ABOVE
   const matte = mask.getContext('2d'), lay = layer.getContext('2d'), ink = lettering.getContext('2d')
+  let lettered = false                                 // the lettering is drawn for the first code puff, not at the start
   function letter() {
+    lettered = true
     const dpr = Math.min(devicePixelRatio, 2), w = COLS * cell, h = (ROWS + ABOVE) * cell, size = 7
     for (const c of [layer, lettering]) { c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr) }
     ink.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -252,12 +258,12 @@ export function attachPixelHookah(canvas) {
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
-  const onReduce = () => { cancelAnimationFrame(raf); raf = 0; if (reduce.matches) { rest(); paint(performance.now()) } else raf = requestAnimationFrame(tick) }
+  const onReduce = () => { stop(); if (reduce.matches) { rest(); paint(performance.now()) } else raf = requestAnimationFrame(tick) }
   reduce.addEventListener('change', onReduce)
   if (!reduce.matches) raf = requestAnimationFrame(tick)
   return {
-    play() { if (reduce.matches || performance.now() - puffAt < 5500) return; puffAt = performance.now(); fill = nextFill; nextFill = fill === 'pixels' ? 'code' : 'pixels' },
-    redraw() { ctx.fillStyle = getComputedStyle(canvas).color; if (cell > 0) letter(); if (reduce.matches) paint(performance.now()) },
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); reduce.removeEventListener('change', onReduce) },
+    play() { if (reduce.matches || performance.now() - puffAt < 5500) return; puffAt = performance.now(); fill = nextFill; nextFill = fill === 'pixels' ? 'code' : 'pixels'; stop(); raf = requestAnimationFrame(tick) },
+    redraw() { ctx.fillStyle = getComputedStyle(canvas).color; lettered = false; if (reduce.matches) paint(performance.now()) },
+    dispose() { stop(); ro.disconnect(); reduce.removeEventListener('change', onReduce) },
   }
 }

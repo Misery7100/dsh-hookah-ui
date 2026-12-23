@@ -1,0 +1,111 @@
+# telltale: the graded decision rows of spec 0036. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 36
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Transcript rows more than 150% of a screen away sleep: data-hui-far with content-visibility: auto, never on a row that is hidden itself, and the measured height less its padding in --hui-far (chat/sleeping-rows.ts). A sleeping row is not measured again. The last 12 rows never sleep, and a change inside a row wakes it (its footer's age does not). Sleeping rows are watched for 1.5 s after the reader scrolls (while the end is followed: only upwards), a row folds or unfolds, or the column, the scrollport or the text size changes.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/sleeping-rows.ts"
+  history:
+  - at: "2026-12-23T08:11:26Z"
+    field: text
+    was: |-
+      Transcript rows more than 150% of a screen away sleep: data-hui-far with content-visibility: auto and the measured height in --hui-far (chat/sleeping-rows.ts). The last 12 rows never sleep, a change inside a row wakes it (its footer's age does not), and sleeping rows are observed only for 1.5 s after a scroll.
+    why: found by the review of P1, before the commit
+    from: p1#2
+- id: 2
+  grade: ASSUMED
+  text: |-
+    src/client/work.js looks for running work among the last 24 rows of a transcript only, and holds the flow and the composer seat of a conversation by WeakRef.
+  paths:
+  - src/client/work.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    One 30 s timer moves on the age in every footer (chat/relative-clock.ts); no timer per row.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The start screen's art is attached when the browser is idle, at the latest after 500 ms (200 ms after the start where the browser cannot tell), draws its lettering for the first puff that needs it, is drawn at once for a new size, and asks for a frame only when one is due: 24 a second during a puff, 12 at rest.
+  paths:
+  - src/client/pixel-hookah.js
+  - src/client/brand.jsx
+  history:
+  - at: "2026-12-23T08:11:27Z"
+    field: text
+    was: |-
+      The start screen's art is attached when the browser is idle, at the latest after 500 ms, draws its lettering for the first puff that needs it, and asks for a frame only when one is due: 24 a second during a puff, 12 at rest.
+    why: |-
+      review of P1: Safari cannot tell when it is idle, and a new size empties the canvas
+- id: 5
+  grade: ASSUMED
+  text: |-
+    No rule asks the scrollport, the body, a View's area or the flow with :has() what is in it. scroll-marks.ts in the conversation copy writes data-hui-marks (moving, overscroll, anchor, overlay) on the scrollport and data-hui-overlay on the body and the View: before the View's own layout effects when the View changes, and from a MutationObserver on the body afterwards. work.js marks a flow that ends with a turn's footer with data-hui-footed.
+  paths:
+  - ".forks/dsh-client-ui-conversation/src/client/skeleton/scroll-marks.ts"
+  history:
+  - at: "2026-12-23T08:11:26Z"
+    field: text
+    was: |-
+      No rule asks an ancestor of the transcript with :has() what is in it. scroll-marks.ts in the conversation copy writes data-hui-marks (moving, overscroll, anchor, overlay) on the scrollport and data-hui-overlay on the body and the View; the six rules read those.
+    why: found by the review of P1, before the commit
+    from: p1#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom], which only the chat copy writes. On a dsh the copies were not built for it is dsh's own, as the sidebar rows are (spec 0022 row 6).
+  paths:
+  - src/client/work.js
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T08:11:27Z"
+    field: text
+    was: |-
+      workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom].
+    why: found by the review of P1, before the commit
+    from: p1#6
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A session of more than 64 entries, opened at its end, draws its last 32 entries for the first paint and the rest in a transition after it (chat/last-rows-first.ts). A wheel, touch, press or key before that, or one second, draws the rest at once and keeps the distance from the end. A kept reading place, or rows that do not fill one and a half screens, draws all from the start.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts"
+  history:
+  - at: "2026-12-23T08:11:26Z"
+    field: text
+    was: |-
+      A session of more than 64 entries, opened at its end, draws its last 32 entries for the first paint and the rest in a transition after it (chat/last-rows-first.ts). A kept reading place, or rows that do not fill one and a half screens, draws all at once.
+    why: found by the review of P1, before the commit
+    from: p1#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    build.mjs minifies the finished bundles, scripts and styles, and keeps the CSS modules' class names, whose endings styles.css goes by. No part is split off to load later: what is large is needed by the first screen.
+  paths:
+  - build.mjs
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A left session leaves no element behind: the shared ResizeObserver's callback in chat/measure-batch.ts stands at module level, so its scope holds no row.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/measure-batch.ts"
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A conversation's body starts with the column, viewport and chosen widths of the body on the page, or of the last one that was (ConversationContent.tsx), so its rows are laid out once and a kept reading place is found among rows of their final height. Embedded bodies measure their own.
+  paths:
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+  history:
+  - at: "2026-12-23T08:11:27Z"
+    field: text
+    was: |-
+      A conversation's body starts with the column, viewport and chosen widths the last one had (ConversationContent.tsx), so its rows are laid out once and a kept reading place is found among rows of their final height.
+    why: found by the review of P1, before the commit
+    from: p1#5

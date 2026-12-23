@@ -802,17 +802,18 @@ html[data-hookah-ui] [data-chat-running] [data-hui-sign]::after {
   animation: var(--hui-work-out, none) 0.2s ease-in;
 }
 
-/* Spec 0011: dsh's jump-to-latest button (dsh-client-ui-chat ChatView), found
-   by its CSS-module class. Row 1: centred on the transcript column, away from
+/* Spec 0011: dsh's jump-to-latest button (ChatView in the chat copy, which
+   marks it: a rule that ends in a tag is tested on every button of the
+   transcript whenever a turn starts, spec 0036 row 6). Row 1: centred on the transcript column, away from
    send. Row 2: the send button's arrow, turned down, in place of the chevron. */
-html[data-hookah-ui] [class*="_toBottomSlot"] {
+html[data-hookah-ui] [data-hui-bottom-slot] {
   justify-content: center;
   padding-right: 0;
 }
-html[data-hookah-ui] [class*="_toBottomSlot"] > button > svg {
+html[data-hookah-ui] [data-hui-bottom] > svg {
   display: none;
 }
-html[data-hookah-ui] [class*="_toBottomSlot"] > button::before {
+html[data-hookah-ui] [data-hui-bottom]::before {
   content: "";
   width: 16px;
   height: 16px;
@@ -824,15 +825,15 @@ html[data-hookah-ui] [class*="_toBottomSlot"] > button::before {
    (row 4 wins); dsh's holding status (data-holding) is not running. Wide
    screens only, like this whole block, which is where the takeover lives
    (p2#4). Still under reduced motion (p2#6). */
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom] {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent), var(--dsw-elevation-panel);
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover) {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover) {
   display: grid;
   place-items: center;
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::before,
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::before,
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
   content: "";
   grid-area: 1 / 1;
   width: 20px;
@@ -841,7 +842,7 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-
   mask: var(--hui-work-mask) center / 20px 20px no-repeat;
   animation: var(--hui-work-in) 0.2s ease-out;
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
   opacity: 0;
   mask-image: var(--hui-was-mask, none);
   animation: var(--hui-work-out, none) 0.2s ease-in;
@@ -850,7 +851,7 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-
    replaced the 'Needs your input' chip (row 5). On a
    phone the card stands in the field's place, always in view (spec 0029). */
 @media (width >= 480px) {
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-bottom] {
     width: auto;
     gap: 8px;
     padding: 0 14px 0 12px;
@@ -859,10 +860,10 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-
     color: var(--hui-amber);
     background: color-mix(in srgb, var(--hui-amber) 14%, var(--dsw-alias-button-floating-fill));
   }
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button:hover {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-bottom]:hover {
     background: color-mix(in srgb, var(--hui-amber) 20%, var(--dsw-alias-button-floating-fill));
   }
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [class*="_toBottomSlot"] > button::after {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-bottom]::after {
     content: "Needs your input";
   }
 }
@@ -1595,6 +1596,14 @@ html[data-hookah-ui] [data-hui-lines] {
   }
 }
 
+/* Spec 0036 row 1: a transcript row far from the screen (sleeping-rows.ts in
+   the chat copy) keeps its measured height, and the browser skips the rest.
+   A folded row (hidden="until-found") is hidden by the same property. */
+html[data-hookah-ui] [data-hui-far]:not([hidden]) {
+  content-visibility: auto;
+  contain-intrinsic-height: var(--hui-far);
+}
+
 /* Spec 0010 row 10: 48px between the transcript's end and the composer
    (dsh: 16px), on the chat's own scroll element, found by its flow slot. */
 html[data-hookah-ui] [data-hui-chat-scroll] {
@@ -1652,13 +1661,13 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover
   html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
   html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::before,
   html[data-hookah-ui] [data-chat-running] [data-hui-sign]::before,
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::before {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::before {
     animation: none;
   }
   html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
   html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::after,
   html[data-hookah-ui] [data-chat-running] [data-hui-sign]::after,
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [class*="_toBottomSlot"] > button:not(:hover)::after {
+  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
     content: none;
   }
 }
