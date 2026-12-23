@@ -61,3 +61,10 @@
     - id: ui-model-selection-copy
       name: ./forks/dsh-client-ui-model-selection/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-model-selection') } catch { return false } })()"
+# The approval card, one look with the question card (spec 0033 row 7).
+- id: ui-approval
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-approval') } catch { return false } })()"
+- insert:
+    - id: ui-approval-copy
+      name: ./forks/dsh-client-ui-approval/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-approval') } catch { return false } })()"

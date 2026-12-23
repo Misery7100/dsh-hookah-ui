@@ -879,6 +879,10 @@ html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [d
 html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) button[data-process-activity][data-hui-live] [data-step-process-icon]::after {
   content: none;
 }
+/* Nothing works in that group meanwhile, so its rows stand still too. */
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-live] [data-shimmer] > [aria-hidden="true"] {
+  display: none;
+}
 /* The dots already show the turn working, so ui-chat's turn clock row
    ('Deep diving for 9s') hides while a group runs (owner 2026-12-20). */
 html[data-hookah-ui] [data-conversation-scroll][data-hui-running="group"] [data-chat-running] {
@@ -1521,6 +1525,7 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
   html[data-hookah-ui] [data-chat-flow-key] [data-turn-trigger] [class*="_content"],
   html[data-hookah-ui] [data-chat-flow-key] [data-terminal-output],
   html[data-hookah-ui] [data-queue-dock] [data-hui-queue-text="open"],
+  html[data-hookah-ui] [data-hui-fades],
   html[data-hookah-ui] [data-chat-flow-key] [data-variant="others"][data-state] pre,
   html[data-hookah-ui] [data-chat-flow-key] [data-context-injection-body] {
     mask:
@@ -1530,6 +1535,64 @@ html[data-hookah-ui] [data-hui-usage-trigger] {
     mask-composite: add, exclude;
     animation: hookah-ui-scroll-fade linear both;
     animation-timeline: scroll(self);
+  }
+}
+
+/* Spec 0033 row 3: the command an approval asks about, as a code block of its
+   own; a long script scrolls inside, and its length stands beside the card's
+   buttons. The block is the chat copy's, the card's place for it either copy's. */
+html[data-hookah-ui] [data-hui-command] {
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
+}
+html[data-hookah-ui] [data-hui-command] > [data-hui-fades] {
+  box-sizing: border-box;
+  max-height: min(220px, 36vh);
+  padding: 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+html[data-hookah-ui] [data-hui-command] .md-code-block {
+  --dsl-code-block-border-radius: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-hui-command] pre {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  font-family: var(--ds-font-family-code);
+  font-size: 12.5px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+html[data-hookah-ui] [data-hui-command] code {
+  font: inherit;
+  white-space: inherit;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-lines] {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+}
+html[data-hookah-ui] [data-hui-lines] {
+  display: block;
+  margin-top: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 20px;
+}
+/* The buttons take the whole row there, so the length stands under the block. */
+@media (width < 480px) {
+  html[data-hookah-ui] [data-hui-ask] [data-hui-lines] {
+    position: static;
   }
 }
 

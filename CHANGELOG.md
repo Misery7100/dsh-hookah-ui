@@ -23,7 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The line about background work has the sidebar's blinking grey dot instead of a loader.
 
-- One amber sign says that something waits for you: a question, a plan or an approval. An approval used to keep the animation of the command that waited.
+- One amber sign says that something waits for you, and the words beside it say what: "Waiting for your answer", "your review" or "your approval".
+
+- Questions, plan reviews, command approvals and computer-use approvals share one card: what is asked, what you need to know, then the buttons. The amber strips and headers are gone.
+
+- A command approval is as wide as the conversation and shows the command as code, with its line breaks and colours. A tag names the access it asks for, and the agent's reason stands under the title. A script over ten lines scrolls in its block, which says how many lines it has.
+
+- A question card takes the conversation's width once a question or an option needs more than three lines. A question over eight lines scrolls by itself, so the answers stay in view. File names and code in it show as code.
 
 - The hookah has a new hose: an S that passes behind the flask, with the mouthpiece pointing up at the left. The logo, the plugin's icon, the README banners and the start screen share it, and the smoke rings leave from the new mouthpiece.
 

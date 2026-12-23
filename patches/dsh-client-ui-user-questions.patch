@@ -1,8 +1,8 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..4365fb0 100644
+index 67b302e..9c3ccb3 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
-@@ -107,3 +107,72 @@
+@@ -107,3 +107,75 @@
    display: flex;
    align-items: center;
  }
@@ -23,36 +23,39 @@ index 67b302e..4365fb0 100644
 +  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
 +}
 +
-+.strip {
-+  padding: 10px 10px 0 20px;
-+  background: transparent;
-+  color: var(--dsw-alias-label-secondary);
-+  font-size: 13px;
-+  line-height: 18px;
-+}
-+
-+.card .strip > [data-state='warning'] {
-+  color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
-+}
-+
 +.summary {
-+  padding: 2px 20px 10px;
++  padding: 14px 20px 10px;
++}
++
++.titleRow {
++  display: flex;
++  align-items: baseline;
++  gap: 12px;
 +}
 +
 +.title {
-+  font-size: 15px;
++  min-width: 0;
++  font-size: 14px;
++  font-weight: 400;
 +  line-height: 24px;
++}
++
++.previewActions {
++  flex: none;
++  font-size: 13px;
++  line-height: 20px;
++  white-space: nowrap;
 +}
 +
 +.description {
 +  margin-top: 4px;
-+  font-size: 14px;
++  font-size: 13px;
 +  line-height: 20px;
 +}
 +
 +.footer {
 +  align-items: center;
-+  padding: 4px 12px 12px 14px;
++  padding: 4px 12px 12px 20px;
 +}
 +
 +.actions {
@@ -75,11 +78,46 @@ index 67b302e..4365fb0 100644
 +    min-height: 48px;
 +  }
 +}
+diff --git a/src/client/PlanReviewPanel.tsx b/src/client/PlanReviewPanel.tsx
+index b7676ed..3b63725 100644
+--- a/src/client/PlanReviewPanel.tsx
++++ b/src/client/PlanReviewPanel.tsx
+@@ -1,6 +1,6 @@
+ import { useCallback, useMemo, useState } from 'react'
+ import {
+-  Button, extractMarkdownPlainText, IconEditOutlineRegular, StateDot,
++  Button, extractMarkdownPlainText, IconEditOutlineRegular,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PendingQuestion, PlanReview, QuestionComposerProps } from './contract/slots.ts'
+ import css from './PlanReviewPanel.module.css'
+@@ -59,15 +59,14 @@ export function PlanReviewPanel({ pending, review, t, renderSlot }: PlanReviewPa
+   return (
+     <div className={css.frame} data-plan-review-key={pending.key}>
+       <section className={css.card} aria-label={review.question} aria-busy={busy}>
+-        <div className={css.strip}>
+-          <StateDot state={busy ? 'ongoing' : 'warning'} />
+-          {t('plan.header')}
+-          <div className={css.previewActions}>
+-            {renderSlot('conversation.plan-review.actions', { review, requestKey: pending.key })}
+-          </div>
+-        </div>
++        {/* dsh-hookah-ui (spec 0033 row 1): no strip; the line above the card says that a review waits. */}
+         <div className={css.summary}>
+-          <h3 className={css.title}>{summary.title}</h3>
++          <div className={css.titleRow}>
++            <h3 className={css.title}>{summary.title}</h3>
++            <div className={css.previewActions}>
++              {renderSlot('conversation.plan-review.actions', { review, requestKey: pending.key })}
++            </div>
++          </div>
+           {summary.description !== '' && <p className={css.description}>{summary.description}</p>}
+         </div>
+         <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..e948310 100644
+index 4df2d81..ba0fbd7 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,399 @@
+@@ -642,3 +642,467 @@
      transition: none;
    }
  }
@@ -143,11 +181,6 @@ index 4df2d81..e948310 100644
 +
 +/* Spec 0005 row 3, spec 0014 rows 3-4, 6: the question leads, with no close
 +   button beside it; the question and every description show in full. */
-+.questionTitle {
-+  margin: 14px 18px 8px;
-+}
-+
-+.titlePreview,
 +.description {
 +  max-height: none;
 +  margin-bottom: 0;
@@ -158,8 +191,73 @@ index 4df2d81..e948310 100644
 +  display: none;
 +}
 +
-+.questionTitle .title {
++.title {
 +  font-weight: 400;
++}
++
++/* Spec 0033 row 5: up to eight lines of the question, then it scrolls; the answers scroll apart from it. */
++.body {
++  overflow: hidden;
++}
++
++.huiQuestion {
++  flex: 0 1 auto;
++  min-height: calc(1lh + 22px);
++  max-height: calc(8lh + 22px);
++  padding: 14px 20px 8px;
++  font: var(--dsw-font-markdown-base);
++  overflow-y: auto;
++  overscroll-behavior: contain;
++}
++
++.options {
++  flex: 0 1 auto;
++  min-height: 0;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++}
++
++.title :global(p),
++.probeQuestion :global(p) {
++  margin: 0;
++}
++
++.title :global(p) + :global(p),
++.probeQuestion :global(p) + :global(p) {
++  margin-top: 8px;
++}
++
++/* Inline, so a bracket or comma next to a name stays on its line. */
++.huiQuestion .title code {
++  display: inline;
++  box-decoration-break: clone;
++}
++
++.description code {
++  padding: 1px 4px;
++  border-radius: 4px;
++  background: var(--hui-icode, rgb(127 127 127 / 18%));
++  font-family: var(--ds-font-family-code);
++  font-size: 0.92em;
++}
++
++/* Row 4: every text of the set at the narrow card's widths, measured once and never seen. */
++.probe {
++  position: absolute;
++  width: 480px;
++  height: 0;
++  overflow: hidden;
++  visibility: hidden;
++}
++
++.probeQuestion {
++  width: 440px;
++  font: var(--dsw-font-markdown-base);
++}
++
++.probeDescription {
++  display: block;
++  width: 404px;
 +}
 +
 +.card {
@@ -169,6 +267,8 @@ index 4df2d81..e948310 100644
 +
 +.header {
 +  position: absolute;
++  /* Above the question, whose fades make it a layer of its own. */
++  z-index: 1;
 +  top: 12px;
 +  right: 10px;
 +  padding: 0;
@@ -183,8 +283,12 @@ index 4df2d81..e948310 100644
 +  height: 24px;
 +}
 +
++.huiWide {
++  max-width: none;
++}
++
 +.detail {
-+  margin: 0 20px 8px;
++  margin: 8px 0 0;
 +}
 +
 +.options {
@@ -401,8 +505,10 @@ index 4df2d81..e948310 100644
 +    height: 44px;
 +  }
 +
-+  .questionTitle {
-+    margin: 0 16px 10px;
++  .huiQuestion {
++    max-height: calc(8lh + 10px);
++    min-height: calc(1lh + 10px);
++    padding: 0 16px 10px;
 +  }
 +
 +  .title {
@@ -475,31 +581,33 @@ index 4df2d81..e948310 100644
 +    height: 40px;
 +  }
 +
-+  .questionTitle {
-+    margin-right: 50px;
++  .huiQuestion {
++    padding-right: 54px;
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..cd17e68 100644
+index fbdd805..bab366b 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
-@@ -1,6 +1,6 @@
- import {
-   useCallback, useEffect, useId, useMemo, useRef, useState,
+@@ -1,7 +1,4 @@
+-import {
+-  useCallback, useEffect, useId, useMemo, useRef, useState,
 -  type ChangeEvent, type FocusEvent, type KeyboardEvent, type RefObject,
-+  type ChangeEvent, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject,
- } from 'react'
+-} from 'react'
++import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
  import clsx from 'clsx'
  import {
-@@ -15,6 +15,7 @@ import type { QuestionDraftAnswer, QuestionDraftProgress } from './draft-store.t
+   Button, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular,
+@@ -15,6 +12,8 @@ import type { QuestionDraftAnswer, QuestionDraftProgress } from './draft-store.t
  import { PlanReviewPanel } from './PlanReviewPanel.tsx'
  import { answerBlockText } from './question-reply.ts'
  import css from './QuestionComposer.module.css'
 +import { letterOf, useNoEsc } from './hui.tsx'
++import { inlineCode, questionMarkdown } from './names.ts'
  
  /**
   * Displayed feedback: validation feedback is stored as a dictionary KEY and
-@@ -51,31 +52,19 @@ export function parseRecommendedLabel(label: string): { label: string; recommend
+@@ -51,31 +50,19 @@ export function parseRecommendedLabel(label: string): { label: string; recommend
      : { label, recommended: false }
  }
  
@@ -534,7 +642,15 @@ index fbdd805..cd17e68 100644
  }
  
  /**
-@@ -189,7 +178,9 @@ function AnswerField(props: AnswerFieldProps) {
+@@ -176,6 +163,7 @@ function AnswerField(props: AnswerFieldProps) {
+       <textarea
+         autoFocus={props.autoFocus}
+         className={css.fieldInput}
++        data-hui-fades=""
+         value={props.value}
+         disabled={props.disabled}
+         rows={1}
+@@ -189,7 +177,9 @@ function AnswerField(props: AnswerFieldProps) {
  }
  
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
@@ -545,7 +661,7 @@ index fbdd805..cd17e68 100644
    readonly custom: string
    readonly selectedCount: number
    readonly multiSelect: boolean
-@@ -206,7 +197,8 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+@@ -206,7 +196,8 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
          !multiSelect && selectedCount > 0 && css.customRowYielded,
        )}
      >
@@ -555,7 +671,7 @@ index fbdd805..cd17e68 100644
          ? (
            <span
              className={clsx(css.checkbox, custom !== '' && css.checkboxChecked)}
-@@ -217,14 +209,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+@@ -217,14 +208,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
          )
          : (
            <span className={css.number} aria-hidden="true">
@@ -572,7 +688,57 @@ index fbdd805..cd17e68 100644
          onChange={onChange}
          onKeyDown={onKeyDown}
        />
-@@ -353,7 +345,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -264,6 +255,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
+     : <PlanReviewPanel key={question.key} pending={question} review={review} t={props.t} renderSlot={props.renderSlot} />
+ }
+ 
++/** dsh-hookah-ui (spec 0033 row 4): the longest text a narrow card shows, in lines. */
++const NARROW_LINES = 3
++
++/**
++ * Whether one of the questions or descriptions takes more lines than that at the narrow width. Every question of
++ * the set counts, so the card keeps one width from page to page.
++ */
++function useWide(questions: PendingQuestion['questions'], labels: ComponentProps<typeof MarkdownText>['labels']): readonly [boolean, ReactNode] {
++  const probe = useRef<HTMLDivElement>(null)
++  const [wide, setWide] = useState<boolean>()
++  useLayoutEffect(() => {
++    if (probe.current === null) return
++    setWide([...probe.current.children].some((box) => {
++      // Under one more line, so the space between its paragraphs does not count as one.
++      return box.getBoundingClientRect().height >= (NARROW_LINES + 0.95) * parseFloat(getComputedStyle(box).lineHeight)
++    }))
++  }, [questions])
++  return [wide === true, wide === undefined && <div ref={probe} className={css.probe} aria-hidden="true">
++    {questions.flatMap((question, index) => [
++      <div key={index} className={css.probeQuestion}>
++        <MarkdownText text={questionMarkdown(question.question)} labels={labels} />
++      </div>,
++      <div key={`${String(index)}-detail`} className={css.probeQuestion}>
++        {question.detail !== undefined && <MarkdownText text={question.detail} labels={labels} />}
++      </div>,
++      ...(question.options ?? []).map((option, at) => <div key={`${String(index)}-${String(at)}`} className={clsx(css.description, css.probeDescription)}><Description text={option.description ?? ''} /></div>),
++    ])}
++  </div>]
++}
++
++/** A description with the names in it as code. */
++function Description({ text }: { readonly text: string }): ReactNode {
++  return inlineCode(text).map((piece, index) => index % 2 === 0 ? piece : <code key={index}>{piece}</code>)
++}
++
+ type QuestionFlowProps =
+   { pending: PendingQuestion }
+   & Pick<QuestionComposerProps, 't' | 'useStore' | 'useQuestionCard' | 'actions' | 'appendToDraft'>
+@@ -346,6 +372,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+     code: { copyLabel: t('copy'), copiedLabel: t('copied'), toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') } },
+     footnotes: t('markdown.footnotes'),
+   }), [t])
++  const [wide, probe] = useWide(questions, markdownLabels)
+   const initialDrafts = useMemo<QuestionDraftAnswer[]>(() => {
+     // Recorded answers echo the question ids rather than their order.
+     const recorded = new Map((review ?? []).map(answer => [answer.id, answer]))
+@@ -353,7 +380,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
        const answer = recorded.get(item.id)
        const custom = answer?.custom ?? ''
        return {
@@ -581,7 +747,7 @@ index fbdd805..cd17e68 100644
          custom,
          // A recorded answer with no selection and no custom text was skipped.
          skipped: answer !== undefined && answer.selected.length === 0 && custom === '',
-@@ -417,9 +409,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -417,9 +444,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // close the panel and reopen it from the tool call row, and a timer that died
    // with the mount would leave the tool call waiting past its deadline.
    const countdown = card.countdown
@@ -591,7 +757,7 @@ index fbdd805..cd17e68 100644
    // The free-form textarea autofocuses on first presentation; re-expanding a
    // collapsed question must not steal focus from the expand toggle back into
    // the input, so focus is granted once per question index.
-@@ -428,6 +417,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -428,6 +452,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
@@ -599,7 +765,27 @@ index fbdd805..cd17e68 100644
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -531,6 +521,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -436,9 +461,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+   const [expandedCopy, setExpandedCopy] = useState<ExpandedCopy>({ index, copies: NOTHING_EXPANDED })
+   const expanded = expandedCopy.index === index ? expandedCopy.copies : NOTHING_EXPANDED
+ 
+-  const questionToggleLabel = t(expanded.has('question') ? 'text.collapse' : 'text.expand')
+-
+-  const toggleCopy = (copy: 'question' | number): void => {
++  const toggleCopy = (copy: number): void => {
+     const copies = new Set(expanded)
+     if (!copies.delete(copy)) copies.add(copy)
+     setExpandedCopy({ index, copies })
+@@ -447,7 +470,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+   const replaceProgress = useCallback((nextIndex: number, nextDrafts: QuestionDraftAnswer[]): void => {
+     if (nextIndex !== index) {
+       // Another question starts at its top with its long copy collapsed.
+-      if (answerSurface.current !== null) answerSurface.current.scrollTop = 0
++      for (const part of answerSurface.current?.children ?? []) part.scrollTop = 0
+       setExpandedCopy({ index: nextIndex, copies: NOTHING_EXPANDED })
+     }
+     actions.replace(pending.key, {
+@@ -531,6 +554,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -615,7 +801,7 @@ index fbdd805..cd17e68 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -629,66 +628,79 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -629,66 +661,81 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
@@ -675,10 +861,12 @@ index fbdd805..cd17e68 100644
 +    <div ref={frame} className={css.frame} data-question-key={pending.key}>
        <section
 -        className={clsx(css.card, minimized && css.cardMinimized)}
-+        className={css.card}
++        className={clsx(css.card, wide && css.huiWide)}
 +        data-hui-review={review !== undefined || undefined}
++        data-hui-continued={card.state === 'continued' || undefined}
          aria-labelledby={`question-${pending.key}-${String(index)}`}
        >
++        {probe}
          <header className={css.header}>
 -          {(question.header !== undefined || minimized) && (
 -            <div className={css.headingBlock}>
@@ -740,7 +928,48 @@ index fbdd805..cd17e68 100644
              <div
                ref={answerSurface}
                className={css.body}
-@@ -734,7 +746,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -696,31 +743,16 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+               onFocusCapture={focusAnswerSurface}
+               onBlurCapture={blurAnswerSurface}
+             >
+-              <div className={css.questionTitle} data-expanded={expanded.has('question') || undefined}>
+-                <h2
+-                  className={clsx(css.title, css.titlePreview)}
+-                  id={`question-${pending.key}-${String(index)}`}
+-                >
+-                  {question.question}
+-                </h2>
+-                <Tooltip label={questionToggleLabel} side="top" portal>
+-                  <button
+-                    type="button"
+-                    className={clsx(css.iconButton, css.copyToggle, css.questionToggle)}
+-                    aria-label={questionToggleLabel}
+-                    aria-expanded={expanded.has('question')}
+-                    aria-controls={`question-${pending.key}-${String(index)}`}
+-                    aria-describedby={`question-${pending.key}-${String(index)}`}
+-                    onClick={() => { toggleCopy('question') }}
+-                  >
+-                    {expanded.has('question') ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
+-                  </button>
+-                </Tooltip>
++              {/* dsh-hookah-ui (spec 0033 row 5): the question scrolls by itself, so its answers stay in view. */}
++              <div className={css.huiQuestion} data-hui-fades="">
++                <div className={css.title} role="heading" aria-level={2} id={`question-${pending.key}-${String(index)}`}>
++                  <MarkdownText text={questionMarkdown(question.question)} labels={markdownLabels} />
++                </div>
++                {question.detail !== undefined && (
++                  <div className={css.detail}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
++                )}
+               </div>
+-              {question.detail !== undefined && (
+-                <div className={css.detail}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
+-              )}
+-              <div className={css.options} role={question.multiSelect === true ? 'group' : 'radiogroup'}>
++              <div className={css.options} data-hui-fades="" role={question.multiSelect === true ? 'group' : 'radiogroup'}>
+                 {(question.options ?? []).map((option, optionIndex) => {
+                   const selected = draft.selected.includes(option.label)
+                   const display = parseRecommendedLabel(option.label)
+@@ -734,7 +766,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                        className={clsx(
                          css.optionRow,
                          !locked && css.optionRowInteractive,
@@ -749,7 +978,7 @@ index fbdd805..cd17e68 100644
                        )}
                        data-option-row
                        data-expanded={descriptionExpanded || undefined}
-@@ -754,13 +766,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -754,13 +786,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            submitDrafts(drafts)
                          }}
                        >
@@ -765,7 +994,12 @@ index fbdd805..cd17e68 100644
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -774,6 +781,9 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -770,10 +797,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                           </span>
+                           {hasDescription && (
+                             <span id={descriptionId} className={css.description} data-option-description>
+-                              {option.description}
++                              <Description text={option.description as string} />
                              </span>
                            )}
                          </span>
@@ -775,7 +1009,7 @@ index fbdd805..cd17e68 100644
                        </button>
                        {hasDescription && (
                          <Tooltip label={descriptionToggleLabel} side="top" portal>
-@@ -804,7 +814,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -804,7 +834,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
@@ -785,7 +1019,7 @@ index fbdd805..cd17e68 100644
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +843,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -832,7 +863,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -794,7 +1028,7 @@ index fbdd805..cd17e68 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -844,13 +855,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -844,13 +875,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                <div className={css.feedback} role="status">
                  {error === null ? null : 'key' in error ? t(error.key) : error.text}
                </div>
@@ -815,7 +1049,7 @@ index fbdd805..cd17e68 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,12 +874,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -858,12 +894,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}
@@ -974,6 +1208,45 @@ index 0000000..73e3f91
 +
 +/** An option's letter badge: A, B, C... */
 +export const letterOf = (index: number): string => String.fromCharCode(65 + index)
+diff --git a/src/client/names.ts b/src/client/names.ts
+new file mode 100644
+index 0000000..4114dca
+--- /dev/null
++++ b/src/client/names.ts
+@@ -0,0 +1,33 @@
++/** dsh-hookah-ui (spec 0033 row 5): plain question text with its names set as code. */
++
++/** Left as written: Markdown links and images, and web addresses. */
++const LINK = String.raw`!?\[[^\]\n]*\]\([^)\n]*\)|<?\bhttps?:\/\/[^\s)>]+`
++const TYPES = 'bash|c|cc|cfg|conf|cpp|cs|css|csv|env|go|h|html|ini|ipynb|java|js|json|jsonl|jsx|kt|lock|log|md|mjs|php|py|rb|rs|sh|sql|svg|swift|toml|ts|tsx|txt|vue|xml|ya?ml|zsh'
++const NAMES = [
++  String.raw`--[a-z][\w-]*`, // --flags
++  String.raw`(?:~?\/|\.{1,2}\/)?(?:[\w.@-]+\/)*[\w.-]*\.(?:${TYPES})(?::\d+(?:[-,]\d+)*)?`, // files, with a path and lines
++  String.raw`~?\/(?:[\w.@-]+\/)+[\w.@-]*\w`, // absolute and home paths
++  String.raw`(?:\w+\.)*\w+\(\)`, // calls()
++  String.raw`_{0,2}[A-Za-z]\w*_\w*[A-Za-z0-9](?:\/\w+)*`, // names_with_underscores, also a/b
++].join('|')
++const NAME = new RegExp(String.raw`(${LINK})|(?<![\w\`~.-]|\w\/)(?:${NAMES})(?![\w\`]|\.\w)`, 'g')
++
++/**
++ * Put backticks around the names in a text whose writer used none.
++ * @param text - a question or an option's description.
++ * @returns the text as Markdown source.
++ */
++export const withNames = (text: string): string =>
++  text.includes('`') ? text : text.replace(NAME, (found: string, link?: string) => link === undefined ? `\`${found}\`` : found)
++
++/**
++ * A question as Markdown: names as code, and a single line break kept as one. Lines that begin a list, a quote, a
++ * table or a heading are left to Markdown.
++ * @param text - the question.
++ * @returns the Markdown source.
++ */
++export const questionMarkdown = (text: string): string =>
++  withNames(text).replace(/(?<=\S)[ \t]*\n(?=[ \t]*\S)(?![ \t]*(?:[-*+>|#]|\d+[.)])[ \t|])/g, '  \n')
++
++/** A description's pieces: text and code, alternating, starting with text. */
++export const inlineCode = (text: string): readonly string[] => withNames(text).split(/`([^`\n]+)`/)
 diff --git a/src/client/question-reply.ts b/src/client/question-reply.ts
 index 590fd65..0f33425 100644
 --- a/src/client/question-reply.ts

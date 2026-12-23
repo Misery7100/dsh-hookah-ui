@@ -1374,3 +1374,59 @@ entries:
   claim: "spec 0032's drawings are drawn fresh; the hop uses the plugin's own mark"
   evidence: "`npm test` ℹ pass 87, ℹ fail 0"
   action: decided
+- n: 124
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    Spec 0033 P2: cordis.patch.yml gained the guarded approval copy's two entries; package.json untouched
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided
+- n: 125
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    Spec 0033 P2: styles.css gained rules for the command block, the line count, the fades and the waiting rows; all under html[data-hookah-ui]
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided
+- n: 126
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: "Spec 0033 P2: No new icon and no brand name or glyph; key hints are text"
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided
+- n: 127
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: "Spec 0033 P2 after its review: row 2 still holds"
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided
+- n: 128
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: "Spec 0033 P2 after its review: row 3 still holds"
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided
+- n: 129
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: "Spec 0033 P2 after its review: row 6 still holds"
+  evidence: "`npm test` ℹ pass 95, ℹ fail 0"
+  action: decided

@@ -1,0 +1,416 @@
+diff --git a/src/client/ApprovalCard.tsx b/src/client/ApprovalCard.tsx
+index fcd0bc4..3d15536 100644
+--- a/src/client/ApprovalCard.tsx
++++ b/src/client/ApprovalCard.tsx
+@@ -1,6 +1,6 @@
+ /** Shared approval presentation; each caller retains its decision policy and answer channel. */
+ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+-import { Button, Checkbox, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { Button, Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type {} from './contract/slots.ts'
+ import css from './ApprovalPanel.module.css'
+@@ -16,7 +16,7 @@ export function ApprovalCard(props: FactoryComponentPropsOf<'conversation.approv
+ }
+ 
+ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card'>) {
+-  const { requestKey, title, description, subject, warning, allowLabel, canAnswer, onAllow, onReject, remember, t } = props
++  const { requestKey, title, access, where, wide, description, subject, warning, allowLabel, canAnswer, onAllow, onReject, remember, t } = props
+   const detail = props.callId === undefined ? null : props.renderSlot('conversation.approval.detail', { callId: props.callId })
+   const Portal = props.useDocumentPortal()
+   const [answered, setAnswered] = useState(false)
+@@ -62,8 +62,8 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
+       onKeyUpCapture={() => { compositionEnded.current = false }}
+       onCompositionStartCapture={() => { composing.current = true }}
+       onCompositionEndCapture={() => { composing.current = false; compositionEnded.current = true }}>
+-      <div className={[css.card, subject !== undefined && css.withSubject, remember !== undefined && css.withRemember].filter(Boolean).join(' ')}>
+-        <div className={css.strip}><StateDot state={answered ? 'ongoing' : 'warning'} />{t('waiting')}</div>
++      {/* dsh-hookah-ui (spec 0033 rows 1, 3): one card with the question card's; the line above it says who waits. */}
++      <div data-hui-ask="" className={[css.card, wide === true && css.wide, subject !== undefined && css.withSubject, subject?.icon !== undefined && css.withIcon, remember !== undefined && css.withRemember].filter(Boolean).join(' ')}>
+         <div
+           className={css.body}
+           data-approval-scroll=""
+@@ -71,15 +71,17 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
+           role="group"
+           aria-label={t('detail.aria')}
+         >
+-          {subject !== undefined && <div className={css.subject}>
+-            {subject.icon !== undefined && <img src={subject.icon} alt="" width={40} height={40} draggable={false} />}
+-            <strong>{subject.name}</strong>
+-          </div>}
+           <div className={css.heading}>
+-            <div className={css.headline}>{title}</div>
++            {subject?.icon !== undefined && <img src={subject.icon} alt="" width={32} height={32} draggable={false} />}
++            {/* dsh's question says 'this application', so the app's name leads and the question follows in the caller's words. */}
++            <div className={css.headline}>{subject?.name ?? title}</div>
++            {access !== undefined && <span className={css.access}>{access}</span>}
+             {warning !== undefined && <ApprovalWarning warning={warning} Portal={Portal} />}
+           </div>
+-          {description !== undefined && <p className={css.description}>{description}</p>}
++          {subject !== undefined && <p className={css.asked}>{title}</p>}
++          {where !== undefined && <p className={css.description}>{where}</p>}
++          {/* It scrolls by itself, as the command does, so neither pushes the other or the buttons away. */}
++          {description !== undefined && <p className={css.description} data-hui-fades="">{description}</p>}
+           {detail !== null && <div className={css.command}>{detail}</div>}
+         </div>
+         <div className={css.actionRow}>
+@@ -94,10 +96,10 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
+           )}
+           <div className={css.actions}>
+             <Button variant="outline" className={css.reject} disabled={answered} onClick={answerReject}>
+-              {t('reject')}
++              {t('reject')}<kbd className={css.key} aria-hidden="true">esc</kbd>
+             </Button>
+             <Button variant="primary" disabled={answered} onClick={answerAllow}>
+-              {allowLabel ?? t(remember === undefined ? 'allowOnce' : 'allow')}
++              {allowLabel ?? t(remember === undefined ? 'allowOnce' : 'allow')}<kbd className={css.key} aria-hidden="true">↵</kbd>
+             </Button>
+           </div>
+         </div>
+diff --git a/src/client/ApprovalPanel.module.css b/src/client/ApprovalPanel.module.css
+index 80383da..fb6f9fa 100644
+--- a/src/client/ApprovalPanel.module.css
++++ b/src/client/ApprovalPanel.module.css
+@@ -229,3 +229,158 @@
+ .withRemember .actionRow { justify-content: space-between; }
+ .withSubject .actions,
+ .withRemember .actions { flex-wrap: wrap; }
++
++/* dsh-hookah-ui (spec 0033 rows 1, 3): the question card's shell, at the transcript's edge. */
++.root {
++  align-items: flex-start;
++  padding: 0;
++}
++
++.card {
++  position: relative;
++  max-width: 480px;
++  border: 0;
++  border-radius: 14px;
++  background: var(--dsw-specific-input-major);
++  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
++}
++
++.wide {
++  max-width: none;
++}
++
++.body {
++  /* Its parts scroll by themselves; this is for a command the chat copy did not draw. */
++  gap: 0;
++  max-height: min(75vh, 560px);
++  padding: 14px 20px 0;
++  overflow-y: auto;
++  outline: none;
++}
++
++.heading {
++  gap: 4px 10px;
++}
++
++.heading img {
++  flex: none;
++  object-fit: contain;
++}
++
++.headline {
++  min-width: 0;
++  font-size: 14px;
++  font-weight: 400;
++  line-height: 24px;
++  overflow-wrap: anywhere;
++}
++
++.asked {
++  margin: 2px 0 0;
++  color: var(--dsw-alias-label-primary);
++  font-size: 14px;
++  line-height: 22px;
++}
++
++.access {
++  flex: none;
++  padding: 0 7px;
++  border-radius: 6px;
++  background: color-mix(in srgb, var(--hui-amber, var(--dsw-alias-state-warn-primary)) 14%, transparent);
++  color: var(--hui-amber, var(--dsw-alias-state-warn-primary));
++  font-size: 12px;
++  line-height: 20px;
++}
++
++.description {
++  max-height: min(160px, 24vh);
++  margin: 4px 0 0;
++  overflow-y: auto;
++  overflow-wrap: anywhere;
++  overscroll-behavior: contain;
++  white-space: pre-line;
++}
++
++.withIcon .asked,
++.withIcon .description {
++  margin-left: 42px;
++}
++
++/* The command's block comes from the chat copy; without it dsh's bare text stands here. */
++.command {
++  margin-top: 12px;
++  color: var(--dsw-alias-label-primary);
++  white-space: pre-wrap;
++}
++
++.actionRow {
++  padding: 12px 12px 12px 20px;
++}
++
++.actions {
++  gap: 6px;
++}
++
++/* The keys work while the card has the focus, so they show only then. */
++.key {
++  display: none;
++  margin-left: 8px;
++  font: inherit;
++  font-size: 11px;
++  opacity: 0.55;
++}
++
++.root:focus-within .key {
++  display: inline;
++}
++
++/* Enter on Reject rejects, and the checkbox keeps both keys for itself. */
++.root .reject:focus ~ * .key,
++.root .remember:focus-within ~ .actions .key {
++  display: none;
++}
++
++/* Spec 0029 row 9: in the input field's place on a phone. */
++@media (width < 480px) {
++  .root {
++    align-items: stretch;
++    padding: 0 12px 12px;
++  }
++
++  .card {
++    max-width: none;
++    border-radius: 22px;
++  }
++
++  .body {
++    padding: 16px 16px 0;
++  }
++
++  .actionRow,
++  .withRemember .actionRow {
++    flex-direction: column;
++    align-items: stretch;
++    padding: 12px;
++  }
++
++  .actions,
++  .withSubject .actions,
++  .withRemember .actions {
++    display: grid;
++    grid-template-columns: 1fr 1fr;
++    gap: 8px;
++    width: 100%;
++  }
++
++  .remember {
++    flex: none;
++  }
++
++  .actions > button {
++    min-height: 48px;
++  }
++
++  .root:focus-within .key {
++    display: none;
++  }
++}
+diff --git a/src/client/ApprovalPanel.tsx b/src/client/ApprovalPanel.tsx
+index b77a757..2a01990 100644
+--- a/src/client/ApprovalPanel.tsx
++++ b/src/client/ApprovalPanel.tsx
+@@ -1,5 +1,6 @@
+ /** Composer adapter for one pending tool-approval waterfall. */
+ import type { ApprovalComposerProps } from './contract/slots.ts'
++import { askedAccess, runsCommand } from './reason.ts'
+ 
+ /**
+  * Render the shared card using the tool approval's one-shot decision policy.
+@@ -8,10 +9,20 @@ import type { ApprovalComposerProps } from './contract/slots.ts'
+  */
+ export function ApprovalPanel(props: ApprovalComposerProps) {
+   const approval = props.matched
++  const { t } = props
++  const access = askedAccess(approval.reason)
+   const reason = approval.displayReason === undefined ? approval.reason : props.resolveReason(approval.displayReason)
++  const why = access === undefined ? reason : access.why
+   return props.renderFactorySlot('conversation.approval.card', {
+     requestKey: approval.key,
+-    title: reason ?? props.t('escalation', { toolName: approval.toolName }),
++    title: runsCommand(approval.toolName) ? t('ask.command') : t('ask.tool', { toolName: approval.toolName }),
++    ...access === undefined ? {} : {
++      // A mode this copy does not know shows as dsh writes it.
++      access: access.mode === 'danger-full-access' ? t('access.full') : access.mode === 'workspace-write' ? t('access.workspace') : access.mode,
++      ...access.where === undefined ? {} : { where: `${access.where.host} \u00b7 ${access.where.directory}` },
++    },
++    ...why === undefined || why === '' ? {} : { description: why },
++    wide: true,
+     ...(approval.callId === undefined ? {} : { callId: approval.callId }),
+     canAnswer: () => approval.answerable,
+     onAllow: () => approval.answer('allowed-once'),
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index 54b4982..9f1f579 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -205,6 +205,12 @@ export type ApprovalComposerProps =
+ 
+ /** Data and decisions accepted by the shared approval card. */
+ export interface ApprovalCardInput {
++  /** dsh-hookah-ui (spec 0033 row 3): the access asked for, as an amber tag beside the title. */
++  readonly access?: string
++  /** Where the command runs when that is not here. */
++  readonly where?: string
++  /** As wide as the conversation, for a command. */
++  readonly wide?: boolean
+   /** Identity whose change resets the pending submission. */
+   requestKey: string
+   /** Localized question describing the requested operation. */
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index d1cfba0..5e419a9 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -2,6 +2,11 @@
+ 
+ /** Simplified Chinese dictionary and key-set source of truth. */
+ export const zh = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': '运行此命令？',
++  'ask.tool': '允许 {toolName}？',
++  'access.full': '完全访问',
++  'access.workspace': '工作区写入',
+   waiting: '等待审批',
+   'detail.aria': '审批详情',
+   escalation: '工具 {toolName} 请求越权执行',
+@@ -17,6 +22,11 @@ export type ApprovalKey = keyof typeof zh
+ 
+ /** English dictionary, checked against the Chinese key set. */
+ export const en = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'Run this command?',
++  'ask.tool': 'Allow {toolName}?',
++  'access.full': 'Full access',
++  'access.workspace': 'Workspace write',
+   waiting: 'Waiting for approval',
+   'detail.aria': 'Approval details',
+   escalation: 'Tool {toolName} requests privileged execution',
+@@ -29,6 +39,11 @@ export const en = {
+ 
+ /** Japanese copy, checked against the English keys. */
+ export const ja = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'このコマンドを実行しますか？',
++  'ask.tool': '{toolName} を許可しますか？',
++  'access.full': 'フルアクセス',
++  'access.workspace': 'ワークスペース書き込み',
+   'waiting': '承認待ち',
+   'detail.aria': '承認の詳細',
+   'escalation': 'ツール {toolName} が特権実行を要求しています',
+@@ -41,6 +56,11 @@ export const ja = {
+ 
+ /** Spanish dictionary, checked against the English keys. */
+ export const es = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': '¿Ejecutar este comando?',
++  'ask.tool': '¿Permitir {toolName}?',
++  'access.full': 'Acceso completo',
++  'access.workspace': 'Escritura en el espacio de trabajo',
+   waiting: 'Esperando aprobación',
+   'detail.aria': 'Detalles de aprobación',
+   escalation: 'La herramienta {toolName} solicita ejecución privilegiada',
+@@ -53,6 +73,11 @@ export const es = {
+ 
+ /** French dictionary, checked against the English keys. */
+ export const fr = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'Exécuter cette commande ?',
++  'ask.tool': 'Autoriser {toolName} ?',
++  'access.full': 'Accès complet',
++  'access.workspace': 'Écriture dans l’espace de travail',
+   waiting: "En attente d'approbation",
+   'detail.aria': "Détails de l'approbation",
+   escalation: "L'outil {toolName} demande une exécution privilégiée",
+@@ -65,6 +90,11 @@ export const fr = {
+ 
+ /** German dictionary, checked against the English keys. */
+ export const de = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'Diesen Befehl ausführen?',
++  'ask.tool': '{toolName} erlauben?',
++  'access.full': 'Vollzugriff',
++  'access.workspace': 'Schreiben im Arbeitsbereich',
+   waiting: 'Warten auf Genehmigung',
+   'detail.aria': 'Einzelheiten zur Genehmigung',
+   escalation: 'Tool {toolName} fordert privilegierte Ausführung an',
+@@ -77,6 +107,11 @@ export const de = {
+ 
+ /** Russian dictionary, checked against the English keys. */
+ export const ru = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'Выполнить эту команду?',
++  'ask.tool': 'Разрешить {toolName}?',
++  'access.full': 'Полный доступ',
++  'access.workspace': 'Запись в рабочую область',
+   waiting: 'Ожидание одобрения',
+   'detail.aria': 'Детали утверждения',
+   escalation: 'Инструмент {toolName} запрашивает привилегированное выполнение',
+@@ -89,6 +124,11 @@ export const ru = {
+ 
+ /** Portuguese dictionary, checked against the English keys. */
+ export const pt = {
++  // dsh-hookah-ui (spec 0033 row 3)
++  'ask.command': 'Executar este comando?',
++  'ask.tool': 'Permitir {toolName}?',
++  'access.full': 'Acesso total',
++  'access.workspace': 'Escrita no espaço de trabalho',
+   waiting: 'Aguardando aprovação',
+   'detail.aria': 'Detalhes de aprovação',
+   escalation: 'A ferramenta {toolName} solicita execução privilegiada',
+diff --git a/src/client/reason.ts b/src/client/reason.ts
+new file mode 100644
+index 0000000..4b37ffb
+--- /dev/null
++++ b/src/client/reason.ts
+@@ -0,0 +1,28 @@
++/** dsh-hookah-ui (spec 0033 row 3): what an approval's audit reason says, in parts. */
++
++/** The parts; a reason dsh did not write itself has none. */
++export interface AskedAccess {
++  /** Sandbox mode asked for, such as `danger-full-access`. */
++  readonly mode: string
++  /** Host and folder of a command that runs elsewhere. */
++  readonly where?: { readonly host: string; readonly directory: string }
++  /** What the agent wrote about it. */
++  readonly why: string
++}
++
++/**
++ * dsh-sandbox starts the reason of every escalation with the same English words and keeps the agent's text behind
++ * them, whatever the display language; the localized sentence cannot be split.
++ * @param reason - the request's audit reason.
++ * @returns the parts, or undefined for a reason of any other origin.
++ */
++export function askedAccess(reason: string | undefined): AskedAccess | undefined {
++  const match = /^escalate sandbox to ([\w-]+)(?: on ([^\n]+?) in ([^\n]+?))?: ([\s\S]*)$/.exec(reason ?? '')
++  if (match === null) return undefined
++  const [, mode, host, directory, why] = match as unknown as [string, string, string | undefined, string | undefined, string]
++  return { mode, why: why.trim(), ...host === undefined || directory === undefined ? {} : { where: { host, directory } } }
++}
++
++/** Whether a tool runs a shell command the card shows. */
++export const runsCommand = (toolName: string): boolean =>
++  ['bash', 'pwsh', 'exec_command', 'terminal_send'].includes(toolName)

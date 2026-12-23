@@ -19,7 +19,7 @@ test('each conversation has its own group, and none while something waits in it'
     const row = phase && { dataset: { huiPhase: phase } }
     const place = card && { querySelector: s => s.includes({ plan: 'plan-review', approval: 'approval-key', answer: 'hui-review' }[card] ?? 'none') ? {} : null, closest: () => place }
     return {
-      querySelectorAll: () => activities.map(processActivity => ({ closest: () => ({ dataset: { processActivity } }) })),
+      querySelectorAll: () => activities.map(processActivity => ({ dataset: { processActivity } })),
       querySelector: s => s.includes('takeover') ? place ?? null : s.includes('chat-running') ? row ?? null : null,
     }
   }

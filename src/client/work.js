@@ -40,6 +40,9 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
   }
 }
 
+// A running group: the chat copy marks it; the stock chat's words shimmer.
+const LIVE_GROUP = 'button[data-process-activity]:is([data-hui-live], :has([data-shimmer]))'
+
 /**
  * The group one conversation shows now: its last running tool group's, else its running row's: Write while the
  * reply is written, Think otherwise. None while something waits for the user: the group shows the amber sign
@@ -49,16 +52,16 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
  */
 export function groupIn(scroll, card) {
   if (card && card !== 'answer') return undefined
-  const live = scroll.querySelectorAll('button[data-process-activity] [data-shimmer]')
+  const live = scroll.querySelectorAll(LIVE_GROUP)
   if (live.length) {
-    const group = groupOf(live[live.length - 1].closest('[data-process-activity]').dataset.processActivity)
+    const group = groupOf(live[live.length - 1].dataset.processActivity)
     return group === 'wait' ? undefined : group
   }
   const row = scroll.querySelector('[data-chat-running]:not([data-holding])')
   return !row ? undefined : row.dataset.huiPhase === 'writing' ? 'write' : 'think'
 }
 
-/** The card below a conversation's transcript: question, plan, approval, or answer (a question reopened to look at). */
+/** The card below a conversation's transcript: question, plan, approval, or answer (a question reopened to look at, or one the agent stopped waiting for). */
 export function waiting(scroll) {
   // In the transcript from 480px up, in the input field's place on a phone (spec 0029 row 9).
   const place = scroll.querySelector(':scope > [data-hui-takeover] > * > *')?.closest('[data-hui-takeover]')
@@ -66,10 +69,10 @@ export function waiting(scroll) {
   return !place ? undefined
     : place.querySelector('[data-plan-review-key]') ? 'plan'
       : place.querySelector('[data-approval-key]') ? 'approval'
-        : place.querySelector('[data-hui-review]') ? 'answer' : 'question'
+        : place.querySelector('[data-hui-review], [data-hui-continued]') ? 'answer' : 'question'
 }
 
-const runningIn = scroll => scroll.querySelector('button[data-process-activity] [data-shimmer]') ? 'group'
+const runningIn = scroll => scroll.querySelector(LIVE_GROUP) ? 'group'
   : scroll.querySelector('[data-chat-running]:not([data-holding])') ? 'turn' : undefined
 
 /**
@@ -116,7 +119,7 @@ export function watchWork() {
     update()
     frame = requestAnimationFrame(() => { frame = 0; update() })
   })
-  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-shimmer', 'data-holding', 'data-hui-phase', 'data-hui-review'] })
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-hui-live', 'data-hui-continued', 'data-shimmer', 'data-holding', 'data-hui-phase', 'data-hui-review'] })
   update()
   return () => {
     observer.disconnect()

@@ -1,0 +1,197 @@
+# telltale: the log of phase 2 of spec 0033: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 33
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T04:17:02Z"
+  plan: |-
+    Chat copy: ApprovalCommand draws a code block and its line count; ChatFlow reads the session's pending interaction, the live group's header says who waits. User-questions copy: width probe, question region and answers scroll apart, Markdown and names as code (names.ts, pure), plan card without its strip. New approval copy: card, reason.ts (pure) splits dsh's raw reason. work.js: a live group is found by data-hui-live, since a waiting one has no gradient. styles.css: fades, the code block, the line count. Wiring of the copy: build.mjs, cordis.patch.yml, index.js, notices, README, tests. Unsettled: when the key hints show; what counts as a name. Rows: 0033 rows 1-7; 0001 rows 2, 3, 6, 8 (LOCKED 2, 3, 6).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    The canvas shows 'esc' and the return sign on the approval's buttons, but dsh answers those keys only while the card has the focus.
+  evidence: patches/dsh-client-ui-approval.patch:165
+  action: decided
+  proposal: |-
+    ASSUMED: the approval card's 'esc' and return hints show only while the card has the focus, since the keys work only then; never on a phone
+  options:
+  - "always show them: they would promise keys that do nothing"
+  - |-
+    focus the card when it appears: Enter meant for the input field would run a command
+  lean: show them with the focus
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    The row of the tool that waits keeps dsh's running gradient inside the open list, although nothing runs.
+  evidence: src/client/styles.css:883
+  action: decided
+  proposal: |-
+    ASSUMED: while a card waits, the rows of the waiting group have no gradient either
+  options:
+  - "keep it: two things move while one waits"
+  lean: no gradient
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    One scroll area for title, reason and command would hide the line count behind its fade mask and move the title away.
+  evidence: patches/dsh-client-ui-approval.patch:129
+  action: departed
+  proposal: |-
+    ASSUMED: an approval's reason scrolls by itself above 160px (at most 24vh) and the command above 220px (at most 36vh); title and buttons never move; on a phone the line count stands under the block
+  options:
+  - |-
+    the whole body scrolls: the title and the start of the command leave the view
+  lean: each part by itself
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T04:30:23Z"
+  attempt: 1
+  claim: |-
+    dsh writes the audit reason 'escalate sandbox to MODE [on HOST in DIR]: WHY' in English only; the localized sentence cannot be split into access and reason.
+  evidence: patches/dsh-client-ui-approval.patch:388
+  action: decided
+  proposal: |-
+    ASSUMED: the approval card reads access, host, folder and the agent's reason from the audit reason 'escalate sandbox to <mode>[ on <host> in <folder>]: <why>'; any other reason shows whole, without a tag, and a mode it does not know shows as written
+  options:
+  - "show dsh's sentence whole: 'danger-full-access' stays in the text"
+  lean: read the audit reason
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    dsh asks 'Allow agent to control this application via computer use?' and names the app only in the subject, and other callers may use the card with a subject and another question, so the card cannot write 'Let the agent use Firefox?' itself.
+  evidence: patches/dsh-client-ui-approval.patch:45
+  action: departed
+  proposal: |-
+    ASSUMED: with a subject the card leads with its icon and name, and the caller's question follows in the primary colour, word for word
+  options:
+  - |-
+    write the canvas's sentence: it would state another caller's question wrongly
+  lean: "name first, then dsh's question"
+- n: 7
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    The row's 'goes back or aside at the left' reads as if Skip, Reject and Request changes stood at the left edge; the canvas has them left of the primary button.
+  evidence: patches/dsh-client-ui-user-questions.patch:203
+  action: departed
+  proposal: |-
+    ASSUMED: the footer has, at its left edge, where you are (pages, line count, the remember box) and, at its right edge, the buttons, the way out left of the way on; a plan's link to the whole plan stands beside its title
+  options:
+  - "Skip and Reject at the left edge: away from the canvas"
+  lean: as on the canvas
+- n: 8
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    Eight lines of question and many described answers do not fit one card, and a question's detail text belongs to it.
+  evidence: patches/dsh-client-ui-user-questions.patch:206
+  action: departed
+  proposal: |-
+    ASSUMED: the eight lines are lines of the text size set in Settings and hold the question with its detail; when question and answers together do not fit the card, both give up height in proportion, the question never under one line
+  options:
+  - "answers shrink first: they leave the view"
+  - "the question shrinks first: one line of it stays"
+  lean: in proportion
+- n: 9
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: What counts as a name was unsettled in the plan.
+  evidence: patches/dsh-client-ui-user-questions.patch:1222
+  action: departed
+  proposal: |-
+    ASSUMED: names are --flags, files of a known type with their path and line numbers, absolute and home paths, calls(), and words with an underscore between letters; Markdown links and web addresses stay as written, and a text with a backtick is left alone
+  options:
+  - "only what the writer marked: most agents write none"
+  lean: the list
+- n: 10
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: "The row is silent on a question's detail text and on the text size."
+  evidence: patches/dsh-client-ui-user-questions.patch:709
+  action: departed
+  proposal: |-
+    ASSUMED: a detail text counts like a question, on its own, and a line is a line of the text size set in Settings
+  options:
+  - "count question and detail together: a two-line pair goes wide"
+  lean: each on its own
+- n: 11
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    A script's length can be counted by its line breaks or by the lines it takes on screen.
+  evidence: patches/dsh-client-ui-chat.patch:73
+  action: departed
+  proposal: |-
+    ASSUMED: a script's lines are counted by its line breaks, so one long wrapped line can scroll without a count
+  options:
+  - "count lines on screen: the number changes with the window"
+  lean: line breaks
+- n: 12
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    The shared card needs to know a command's access, where it runs and that it is wide.
+  evidence: patches/dsh-client-ui-approval.patch:275
+  action: departed
+  proposal: |-
+    ASSUMED: the copy's conversation.approval.card takes three optional fields more than dsh's, access, where and wide; a caller that leaves them out gets dsh's card in the new look
+  options:
+  - "a second card for commands: two of one look to keep"
+  lean: optional fields
+- n: 13
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T04:47:02Z"
+  attempt: 1
+  claim: |-
+    A question reopened to read its answer, and one the agent stopped waiting for ('Work continued'), stay pending in dsh although nothing waits.
+  evidence: patches/dsh-client-ui-chat.patch:1630
+  action: departed
+  proposal: |-
+    ASSUMED: a reopened answer and a question whose agent works on count as no wait: the group keeps its own words and animation
+  options:
+  - "treat every open card as a wait: the line says something false"
+  lean: no wait
+- n: 14
+  at: "2026-12-23T04:47:02Z"
+  review: |-
+    25 findings: 20 fixed (app name, reopened answers, close button, shrinking, terminal tools, links, names, paragraph count, probe, text size, phone cap, card cap, line count without the copy, closed question, continued question, key hints, free text fade, long tool names, detail count, class selector), 4 logged (p2#6-13), 1 is design.md's status, written after done. The check after the fixes found and fixed a crash of the group header.

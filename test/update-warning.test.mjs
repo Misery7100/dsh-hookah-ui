@@ -9,7 +9,7 @@ import { updateWarning } from '../index.js'
 const forks = (built, { checkout = true } = {}) => {
   const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
   if (checkout) writeFileSync(join(root, 'build.mjs'), '')
-  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection']) {
+  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval']) {
     mkdirSync(join(root, 'forks', pkg), { recursive: true })
     writeFileSync(join(root, 'forks', pkg, 'upstream.json'), JSON.stringify({ version: built }))
   }
@@ -34,7 +34,7 @@ test('copies never built: says so', () => {
 
 test('installed from npm, dsh updated: asks for a matching release', () => {
   const text = updateWarning(forks('0.3.0-rc.2', { checkout: false }), () => '0.3.0-rc.3')
-  assert.equal(text, "dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card, sidebar, turn work and model menu show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.")
+  assert.equal(text, "dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question and approval cards, sidebar, turn work and model menu show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.")
 })
 
 test('installed without copies (from git): points to npm', () => {
