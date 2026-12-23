@@ -332,6 +332,304 @@ index 0000000..fc5a7b1
 +    </button>
 +  ) : <div className={css.line} data-hui-background="">{content}</div>
 +}
+diff --git a/src/client/FilesSections.module.css b/src/client/FilesSections.module.css
+new file mode 100644
+index 0000000..85c55c8
+--- /dev/null
++++ b/src/client/FilesSections.module.css
+@@ -0,0 +1,14 @@
++/* dsh-hookah-ui (spec 0039): the names in Outputs and Sources read at the panel's 14px. */
++.name {
++  font-size: 14px;
++  line-height: 20px;
++}
++
++.more {
++  color: var(--dsw-alias-label-secondary);
++}
++
++/* The chevron is part of the row's button: a press on it is a press on the row. */
++.trailing {
++  pointer-events: none;
++}
+diff --git a/src/client/FilesSections.tsx b/src/client/FilesSections.tsx
+new file mode 100644
+index 0000000..15d7e65
+--- /dev/null
++++ b/src/client/FilesSections.tsx
+@@ -0,0 +1,272 @@
++/**
++ * dsh-hookah-ui (spec 0039): the panel's Outputs, what the agent delivered in this session, and Sources, what it worked
++ * from. The lists come whole from the plugin's `hookahUiFiles` projection (session-files.js), newest last; a section
++ * without rows renders nothing, and the panel hides it.
++ */
++import { useCallback, useRef, useState, type ReactElement, type ReactNode } from 'react'
++import {
++  IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconGlobeOutlineRegular, ImageLightbox, MarqueeText,
++  Tooltip, useHoverMarquee,
++} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
++import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
++import { fileIcon, RowIcon } from './file-icons.tsx'
++import type { FilesSectionProps } from './slots.ts'
++import css from './FilesSections.module.css'
++
++/** One delivered file or artifact, one attached file, one connector, one page: session-files.js. */
++type Output = { readonly path: string; readonly description?: string; readonly seq: number }
++  | { readonly artifact: { readonly id: string; readonly scope: 'workspace' | 'library'; readonly workspaceId?: string }; readonly title: string; readonly seq: number }
++interface Attached { readonly id: string; readonly name?: string; readonly bytes: number; readonly path?: string; readonly image?: object; readonly seq: number }
++interface Server { readonly name: string; readonly calls: number; readonly tools: readonly string[] }
++export interface SessionFiles {
++  readonly outputs: readonly Output[]
++  readonly files: readonly Attached[]
++  readonly servers: readonly Server[]
++  readonly pages: readonly { readonly url: string }[]
++}
++
++/** Rows a list shows before its fold control, and the fewest it holds back: dsh's rule for this panel. */
++const SHOWN = 5
++const MIN_HIDDEN = 2
++
++/** Files dsh does not read as text; its own list (documentpreview's unviewable.ts). It shows one only where a viewer claims it. */
++const NOT_SHOWN = /\.(mp4|mov|avi|mkv|webm|flv|wmv|m4v|mp3|wav|flac|ogg|m4a|aac|wma|opus|zip|gz|tgz|bz2|xz|zst|7z|rar|tar|jar|exe|dll|so|dylib|bin|o|class|pyc|wasm|ttf|otf|woff2?|eot|dmg|iso|img|sqlite|db|docx?|xlsx?|pptx?|od[tsp]|pages|numbers|psd|ai|sketch|tiff?|hei[cf]|avif)$/i
++
++/** Where Artifact Studio opens an artifact. */
++const artifactAddress = ({ id, scope, workspaceId }: { readonly id: string; readonly scope: string; readonly workspaceId?: string }): string =>
++  `dsh-resource://artifact/${scope === 'library' ? 'library' : `workspace/${encodeURIComponent(workspaceId ?? '')}`}/${id}`
++
++const baseName = (path: string): string => path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
++
++/** Forges are written their own way; every other connector as the user named it, with a capital. */
++const serverName = (name: string): string => ({ github: 'GitHub', gitlab: 'GitLab' })[name.toLowerCase()]
++  ?? name.charAt(0).toUpperCase() + name.slice(1).replace(/[_-]+/g, ' ')
++
++/** dsh ends a name it had to change with a digest. */
++const toolName = (tool: string): string => tool.replace(/_[0-9a-f]{12}$/, '').replace(/_/g, ' ')
++
++const sizeOf = (bytes: number): string => bytes < 1000 ? `${bytes} B`
++  : bytes < 999_500 ? `${(bytes / 1000).toFixed(0)} KB` : `${(bytes / 1e6).toFixed(1)} MB`
++
++/** One line of the panel: the name slides to its end while the pointer or the keyboard is on the row. */
++function Row({ icon, name, more, hint, onPress, expanded, trailing, target, menuLabel, useContextMenu, renderFactorySlot }:
++Pick<FilesSectionProps, 'useContextMenu' | 'renderFactorySlot'> & {
++  readonly icon?: ReactNode
++  readonly name: string
++  readonly more?: string | undefined
++  readonly hint?: string
++  readonly onPress?: (() => void) | undefined
++  readonly expanded?: boolean
++  readonly trailing?: ReactNode
++  readonly target?: ContextMenuTarget | undefined
++  readonly menuLabel?: string
++}): ReactNode {
++  const text = useRef<HTMLSpanElement>(null)
++  const [focused, setFocused] = useState(false)
++  const marquee = useHoverMarquee(text, { hold: focused })
++  const { getTriggerProps } = useContextMenu()
++  const inner = (
++    <>
++      <span data-row-part="icon" aria-hidden="true">{icon}</span>
++      <span data-row-part="content">
++        <MarqueeText ref={text} className={css.name} data-hui-slides="">
++          {name}{more !== undefined && <span className={css.more}> {more}</span>}
++        </MarqueeText>
++      </span>
++    </>
++  )
++  // Without a press of its own, the row's button shows its tooltip: a finger and a keyboard have no pointer to rest.
++  const body: ReactElement = (
++      <button
++        {...getTriggerProps(target)}
++        type="button"
++        data-row-part="body"
++        aria-expanded={expanded}
++        onClick={onPress}
++        onFocus={(event) => { setFocused(event.currentTarget.matches(':focus-visible')) }}
++        onBlur={() => { setFocused(false) }}
++      >
++        {inner}
++      </button>
++  )
++  return (
++    <div {...marquee} data-session-panel-row="">
++      <Tooltip label={hint} disabled={hint === undefined} openOnClick={onPress === undefined} side="left" delayMs={500} focusDelayMs={500} portal maxWidth={360}>{body}</Tooltip>
++      {trailing !== undefined && <span data-row-part="trailing" className={css.trailing} aria-hidden="true">{trailing}</span>}
++      {target !== undefined && <span data-row-part="menu">{renderFactorySlot('contextMenu.button', { target, label: menuLabel })}</span>}
++    </div>
++  )
++}
++
++/** A list that shows five rows and holds the rest behind the panel's fold control. */
++function Folding<T>({ items, section, row, t, renderFactorySlot }: Pick<FilesSectionProps, 't' | 'renderFactorySlot'> & {
++  readonly items: readonly T[]
++  readonly section: string
++  readonly row: (item: T) => ReactNode
++}): ReactNode {
++  const [all, setAll] = useState(false)
++  const hidden = items.length - SHOWN
++  const folds = hidden >= MIN_HIDDEN
++  const label = all ? t('files.less') : t('files.more', { n: hidden })
++  return (
++    <>
++      {(folds && !all ? items.slice(0, SHOWN) : items).map(row)}
++      {folds && renderFactorySlot('conversation.session.panel.fold', {
++        expanded: all, label, name: t('activity.fold.name', { label, section }), onToggle: () => { setAll(!all) },
++      })}
++    </>
++  )
++}
++
++/** The presses both sections share. Each closes the panel where it lies over the conversation. */
++function useOpen({ sessionId, openAddress, canShow, dismissOverlay }: FilesSectionProps) {
++  // The conversation goes to a turn and opens links as dsh's setting says; on a phone the panel is not inside it.
++  const inChat = useCallback((what: { seq: number } | { url: string }): void => {
++    document.dispatchEvent(new CustomEvent('hookah-ui:chat', { detail: { sessionId, ...what } }))
++    dismissOverlay()
++  }, [dismissOverlay, sessionId])
++  const file = useCallback((path: string | undefined, seq: number): void => {
++    if (path === undefined || (NOT_SHOWN.test(path) && !canShow(path))) { inChat({ seq }); return }
++    openAddress(sessionFileAddress(sessionId, path))
++    dismissOverlay()
++  }, [canShow, dismissOverlay, inChat, openAddress, sessionId])
++  return { inChat, file }
++}
++
++/** The files and artifacts the agent delivered. */
++export function OutputsSection(props: FilesSectionProps): ReactNode {
++  const { sessionId, useProjection, useTabTypes, opens, openAddress, dismissOverlay, t } = props
++  // Their plugin may come later than the panel, or be switched off: the log still names them.
++  useTabTypes(types => types)
++  const list = ((useProjection('hookahUiFiles') as SessionFiles | undefined)?.outputs ?? [])
++    .filter(output => 'path' in output || opens(artifactAddress(output.artifact)))
++  const open = useOpen(props)
++  if (list.length === 0) return null
++  return (
++    <Folding
++      {...props}
++      items={list.toReversed()}
++      section={t('section.outputs')}
++      row={(output) => {
++        if ('path' in output) {
++          const name = baseName(output.path)
++          return (
++            <Row
++              {...props}
++              key={output.path}
++              icon={<RowIcon name={fileIcon(name)} />}
++              name={name}
++              hint={[output.description, output.path].filter(Boolean).join('\n')}
++              onPress={() => { open.file(output.path, output.seq) }}
++              target={{ kind: 'file', value: { sessionId, path: output.path } }}
++              menuLabel={t('files.actions', { name })}
++            />
++          )
++        }
++        return (
++          <Row
++            {...props}
++            key={output.artifact.id}
++            icon={<RowIcon name="artifact" />}
++            name={output.title}
++            more={t('files.artifact')}
++            hint={output.title}
++            onPress={() => {
++              openAddress(artifactAddress(output.artifact))
++              dismissOverlay()
++            }}
++          />
++        )
++      }}
++    />
++  )
++}
++
++/** The files the user attached, the connectors the agent called and the web pages it read. */
++export function SourcesSection(props: FilesSectionProps): ReactNode {
++  const { sessionId, useProjection, imageUrl, t } = props
++  const list = useProjection('hookahUiFiles') as SessionFiles | undefined
++  const open = useOpen(props)
++  const [pagesOpen, setPagesOpen] = useState(false)
++  const [picture, setPicture] = useState<{ src: string; alt: string } | null>(null)
++  const closePicture = useCallback(() => { setPicture(null) }, [])
++  if (list === undefined || list.files.length + list.servers.length + list.pages.length === 0) return null
++  const section = t('section.sources')
++  const pages = t(list.pages.length === 1 ? 'files.page' : 'files.pages', { n: list.pages.length })
++  return (
++    <>
++      <Folding
++        {...props}
++        items={list.files.toReversed()}
++        section={section}
++        row={({ id, name = t('files.picture'), bytes, path, image, seq }) => (
++          <Row
++            {...props}
++            key={`${id}/${name}`}
++            icon={<RowIcon name={image === undefined ? fileIcon(name) : 'image'} />}
++            name={name}
++            hint={`${name}\n${sizeOf(bytes)}`}
++            onPress={() => {
++              if (image === undefined) { open.file(path, seq); return }
++              imageUrl(sessionId, image).then((src) => { setPicture({ src, alt: name }) }, () => { open.inChat({ seq }) })
++            }}
++            target={path === undefined ? undefined : { kind: 'file', value: { sessionId, path } }}
++            menuLabel={t('files.actions', { name })}
++          />
++        )}
++      />
++      <Folding
++        {...props}
++        items={list.servers.toReversed()}
++        section={section}
++        row={({ name, calls, tools }) => (
++          <Row
++            {...props}
++            key={name}
++            icon={<RowIcon name="plug" />}
++            name={serverName(name)}
++            more={t(calls === 1 ? 'files.call' : 'files.calls', { n: calls })}
++            hint={tools.map(toolName).join('\n')}
++          />
++        )}
++      />
++      {list.pages.length > 0 && (
++        <Row
++          {...props}
++          icon={<IconGlobeOutlineRegular size={16} />}
++          name={pages}
++          expanded={pagesOpen}
++          onPress={() => { setPagesOpen(!pagesOpen) }}
++          trailing={pagesOpen ? <IconChevronDownOutlineRegular size={14} /> : <IconChevronRightOutlineRegular size={14} />}
++        />
++      )}
++      {pagesOpen && (
++        <Folding
++          {...props}
++          items={list.pages.toReversed()}
++          section={pages}
++          row={({ url }) => {
++            const { host, pathname, search } = new URL(url)
++            return (
++              <Row
++                {...props}
++                key={url}
++                name={host.replace(/^www\./, '')}
++                more={pathname === '/' && search === '' ? undefined : `${pathname}${search}`}
++                hint={url}
++                onPress={() => { open.inChat({ url }) }}
++                target={{ kind: 'url', value: { sessionId, url } }}
++                menuLabel={t('files.actions', { name: host })}
++              />
++            )
++          }}
++        />
++      )}
++      {picture !== null && (
++        <ImageLightbox src={picture.src} alt={picture.alt} labels={{ dialog: t('files.picture'), close: t('files.close') }}
++          onClose={closePicture} />
++      )}
++    </>
++  )
++}
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
 index 0e99b68..cc105fb 100644
 --- a/src/client/ProjectRow.module.css
@@ -566,7 +864,7 @@ index 8f2f736..5f2f14d 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..f2885ac 100644
+index 530f999..3dfe99b 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,12 +1,14 @@
@@ -585,6 +883,15 @@ index 530f999..f2885ac 100644
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { SessionPanelActivityItem } from './activities.ts'
  import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
+@@ -38,7 +40,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
+     const composition = observeComposition(document)
+     const inside = (target: Node): boolean => panel.current?.contains(target) === true
+       || document.getElementById(toggleId)?.contains(target) === true
+-      || (target as Partial<Element>).closest?.('[role="menu"]') != null
++      || (target as Partial<Element>).closest?.('[role="menu"], [role="dialog"]') != null // dsh-hookah-ui (spec 0039): a picture from Sources
+     const onPointerDown = (event: PointerEvent): void => {
+       if (!inside(event.target as Node)) close()
+     }
 @@ -75,7 +77,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
    useEffect(() => {
      if (!hidden || !inside.current) return
@@ -941,28 +1248,74 @@ index 0000000..e7835b0
 +
 +/** Whether an item is a shell command, which the agent may have described. */
 +export const isJob = (work: readonly BackgroundWork[]): boolean => work[0]?.id === JOBS
+diff --git a/src/client/file-icons.tsx b/src/client/file-icons.tsx
+new file mode 100644
+index 0000000..1af39f3
+--- /dev/null
++++ b/src/client/file-icons.tsx
+@@ -0,0 +1,38 @@
++/**
++ * dsh-hookah-ui (spec 0039): the row icons of Outputs and Sources that dsh's icon set lacks, drawn by Lucide
++ * (ISC, THIRD_PARTY_NOTICES.md) at the weight of the plugin's other icons.
++ */
++import type { ReactNode } from 'react'
++
++const SHEET = 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5'
++const DRAWINGS = {
++  file: SHEET,
++  text: `${SHEET}M10 9H8M16 13H8M16 17H8`,
++  table: `${SHEET}M8 13h2M14 13h2M8 17h2M14 17h2`,
++  code: `${SHEET}M10 12.5 8 15l2 2.5M14 12.5l2 2.5-2 2.5`,
++  archive: 'M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5M14 2v5a1 1 0 0 0 1 1h5M8 12v-1M8 18v-2M8 7V6M10 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
++  image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
++  plug: 'M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2',
++  artifact: 'M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 14h7a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1M17 14h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1',
++} as const
++
++export type FileIconName = keyof typeof DRAWINGS
++
++const KINDS: readonly (readonly [FileIconName, RegExp])[] = [
++  ['archive', /\.(zip|gz|tgz|bz2|xz|zst|7z|rar|tar|jar)$/i],
++  ['table', /\.(csv|tsv|xlsx?|ods|numbers)$/i],
++  ['image', /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico|tiff?|heic|heif)$/i],
++  ['text', /\.(md|mdx|markdown|txt|pdf|docx?|odt|rtf|pages|log)$/i],
++  ['code', /\.([cm]?[jt]sx?|py|rs|go|java|kt|swift|rb|php|cs|c|h|cc|cpp|hpp|sh|zsh|fish|ps1|sql|html?|s?css|less|vue|svelte|json[c5l]?|ya?ml|toml|xml|ini|patch|diff|ipynb)$/i],
++]
++
++/** The drawing for a file's name. */
++export const fileIcon = (name: string): FileIconName => KINDS.find(([, ends]) => ends.test(name))?.[0] ?? 'file'
++
++export function RowIcon({ name }: { readonly name: FileIconName }): ReactNode {
++  return (
++    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
++      <path d={DRAWINGS[name]} />
++    </svg>
++  )
++}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..95f3b56 100644
+index 64cce3c..963dad9 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -16,6 +16,7 @@ import type {} from '@deepseek-ai/dsh-client-connection/client'
+@@ -16,7 +16,9 @@ import type {} from '@deepseek-ai/dsh-client-connection/client'
  import type {} from '@deepseek-ai/dsh-client-locale/client'
  import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
  import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
 +import { BackgroundLine } from './BackgroundLine.tsx'
  import { EnvironmentSection } from './EnvironmentSection.tsx'
++import { OutputsSection, SourcesSection } from './FilesSections.tsx'
  import { islandSource } from './island.ts'
  import { PanelDetails } from './PanelDetails.tsx'
-@@ -25,7 +26,7 @@ import { SessionPanel } from './SessionPanel.tsx'
+ import { PanelFold } from './PanelFold.tsx'
+@@ -25,7 +27,7 @@ import { SessionPanel } from './SessionPanel.tsx'
  import { SessionPanelToggle } from './SessionPanelToggle.tsx'
  import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
  import type {
 -  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
-+  BackgroundLineInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
++  BackgroundLineInjected, FilesSectionInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
-@@ -104,6 +105,17 @@ export function apply(ctx: ClientContext): void {
+@@ -104,6 +106,17 @@ export function apply(ctx: ClientContext): void {
      }),
    }, SessionPanelToggle))
  
@@ -980,6 +1333,33 @@ index 64cce3c..95f3b56 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
+@@ -134,6 +147,26 @@ export function apply(ctx: ClientContext): void {
+     },
+   }, EnvironmentSection))
+ 
++  // dsh-hookah-ui (spec 0039): under Environment, before the change requests (100).
++  ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) => {
++    const tabs = scope.sidebarRightTabs
++    const files = (): FilesSectionInjected => ({
++      hooks: { tabTypes: { getSnapshot: () => tabs.entries(), subscribe: listener => tabs.subscribe(listener) } },
++      opens: address => tabs.candidates(address).length > 0,
++      openAddress: (address) => { scope.sidebarRight.openResource(address) },
++      canShow: path => (ctx.get('documentPreviews')?.candidates(path).length ?? 0) > 0,
++      imageUrl: (sessionId, image) => ctx.get('uiConversation')?.imageUrl(sessionId, image) ?? Promise.reject(new Error('no conversation')),
++    })
++    scope.slots.inject('conversation.session.panel.section', function* () {
++      yield scope.slots.register({
++        name: 'conversation.session.panel.section', id: 'hui-outputs', order: 40, label: () => t('section.outputs'), locale: NS, inject: files,
++      }, OutputsSection)
++      yield scope.slots.register({
++        name: 'conversation.session.panel.section', id: 'hui-sources', order: 50, label: () => t('section.sources'), locale: NS, inject: files,
++      }, SourcesSection)
++    })
++  })
++
+   ctx.slots.inject('conversation.session.panel.environment.row', () => ctx.slots.register({
+     name: 'conversation.session.panel.environment.row',
+     id: 'project',
 diff --git a/src/client/island.ts b/src/client/island.ts
 index 3087dc5..5e55286 100644
 --- a/src/client/island.ts
@@ -993,11 +1373,195 @@ index 3087dc5..5e55286 100644
    return item.status === 'running' || item.status === 'attention'
  }
  
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index eb68782..d000376 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -10,6 +10,18 @@ export const zh = {
+   'toggle.hide': '隐藏会话面板',
+   'toggle.unavailable': '切换到「对话」视图后可显示会话面板',
+   'section.environment': '环境',
++  'section.outputs': '输出',
++  'section.sources': '来源',
++  'files.actions': '{name} 的操作',
++  'files.artifact': '制品',
++  'files.picture': '图片',
++  'files.close': '关闭',
++  'files.call': '{n} 次调用',
++  'files.calls': '{n} 次调用',
++  'files.page': '{n} 个网页',
++  'files.pages': '{n} 个网页',
++  'files.more': '再显示 {n} 项',
++  'files.less': '收起',
+   'project.label': '工作目录',
+   'project.actions': '工作目录操作',
+   'island.separator': '，',
+@@ -55,6 +67,18 @@ export const en: Record<SessionPanelKey, string> = {
+   'toggle.hide': 'Hide session panel',
+   'toggle.unavailable': 'Switch to the Chat view to show the session panel',
+   'section.environment': 'Environment',
++  'section.outputs': 'Outputs',
++  'section.sources': 'Sources',
++  'files.actions': 'Actions for {name}',
++  'files.artifact': 'artifact',
++  'files.picture': 'Picture',
++  'files.close': 'Close',
++  'files.call': '{n} call',
++  'files.calls': '{n} calls',
++  'files.page': '{n} web page',
++  'files.pages': '{n} web pages',
++  'files.more': 'Show {n} more',
++  'files.less': 'Show less',
+   'project.label': 'Working folder',
+   'project.actions': 'Working folder actions',
+   'island.separator': ', ',
+@@ -97,6 +121,18 @@ export const ja = {
+   'toggle.hide': 'セッションパネルを非表示',
+   'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
+   'section.environment': '環境',
++  'section.outputs': '出力',
++  'section.sources': 'ソース',
++  'files.actions': '{name} の操作',
++  'files.artifact': 'アーティファクト',
++  'files.picture': '画像',
++  'files.close': '閉じる',
++  'files.call': '{n}回の呼び出し',
++  'files.calls': '{n}回の呼び出し',
++  'files.page': '{n}件のウェブページ',
++  'files.pages': '{n}件のウェブページ',
++  'files.more': 'あと{n}件を表示',
++  'files.less': '表示を減らす',
+   'project.label': '作業フォルダー',
+   'project.actions': '作業フォルダーの操作',
+   'island.separator': '、',
+@@ -139,6 +175,18 @@ export const es = {
+   'toggle.hide': 'Ocultar el panel de la sesión',
+   'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
+   'section.environment': 'Entorno',
++  'section.outputs': 'Resultados',
++  'section.sources': 'Fuentes',
++  'files.actions': 'Acciones de {name}',
++  'files.artifact': 'artefacto',
++  'files.picture': 'Imagen',
++  'files.close': 'Cerrar',
++  'files.call': '{n} llamada',
++  'files.calls': '{n} llamadas',
++  'files.page': '{n} página web',
++  'files.pages': '{n} páginas web',
++  'files.more': 'Mostrar {n} más',
++  'files.less': 'Mostrar menos',
+   'project.label': 'Carpeta de trabajo',
+   'project.actions': 'Acciones de la carpeta de trabajo',
+   'island.separator': ', ',
+@@ -181,6 +229,18 @@ export const fr = {
+   'toggle.hide': 'Masquer le panneau de session',
+   'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
+   'section.environment': 'Environnement',
++  'section.outputs': 'Résultats',
++  'section.sources': 'Sources',
++  'files.actions': 'Actions pour {name}',
++  'files.artifact': 'artefact',
++  'files.picture': 'Image',
++  'files.close': 'Fermer',
++  'files.call': '{n} appel',
++  'files.calls': '{n} appels',
++  'files.page': '{n} page web',
++  'files.pages': '{n} pages web',
++  'files.more': 'Afficher {n} de plus',
++  'files.less': 'Afficher moins',
+   'project.label': 'Dossier de travail',
+   'project.actions': 'Actions sur le dossier de travail',
+   'island.separator': ', ',
+@@ -223,6 +283,18 @@ export const de = {
+   'toggle.hide': 'Sitzungsbereich ausblenden',
+   'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
+   'section.environment': 'Umgebung',
++  'section.outputs': 'Ergebnisse',
++  'section.sources': 'Quellen',
++  'files.actions': 'Aktionen für {name}',
++  'files.artifact': 'Artefakt',
++  'files.picture': 'Bild',
++  'files.close': 'Schließen',
++  'files.call': '{n} Aufruf',
++  'files.calls': '{n} Aufrufe',
++  'files.page': '{n} Webseite',
++  'files.pages': '{n} Webseiten',
++  'files.more': '{n} weitere anzeigen',
++  'files.less': 'Weniger anzeigen',
+   'project.label': 'Arbeitsordner',
+   'project.actions': 'Aktionen für den Arbeitsordner',
+   'island.separator': ', ',
+@@ -265,6 +337,18 @@ export const ru = {
+   'toggle.hide': 'Скрыть панель сеанса',
+   'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
+   'section.environment': 'Среда',
++  'section.outputs': 'Результаты',
++  'section.sources': 'Источники',
++  'files.actions': 'Действия с {name}',
++  'files.artifact': 'артефакт',
++  'files.picture': 'Изображение',
++  'files.close': 'Закрыть',
++  'files.call': 'вызовов: {n}',
++  'files.calls': 'вызовов: {n}',
++  'files.page': 'Веб-страниц: {n}',
++  'files.pages': 'Веб-страниц: {n}',
++  'files.more': 'Показать ещё {n}',
++  'files.less': 'Свернуть',
+   'project.label': 'Рабочая папка',
+   'project.actions': 'Действия с рабочей папкой',
+   'island.separator': ', ',
+@@ -307,6 +391,18 @@ export const pt = {
+   'toggle.hide': 'Ocultar painel da sessão',
+   'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
+   'section.environment': 'Ambiente',
++  'section.outputs': 'Resultados',
++  'section.sources': 'Fontes',
++  'files.actions': 'Ações de {name}',
++  'files.artifact': 'artefato',
++  'files.picture': 'Imagem',
++  'files.close': 'Fechar',
++  'files.call': '{n} chamada',
++  'files.calls': '{n} chamadas',
++  'files.page': '{n} página da web',
++  'files.pages': '{n} páginas da web',
++  'files.more': 'Mostrar mais {n}',
++  'files.less': 'Mostrar menos',
+   'project.label': 'Pasta de trabalho',
+   'project.actions': 'Ações da pasta de trabalho',
+   'island.separator': ', ',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..ba96796 100644
+index a822c59..98cbaeb 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -343,6 +343,20 @@ export type SessionPanelToggleProps =
+@@ -336,6 +336,27 @@ export interface ProjectRowInjected {
+   readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
+ }
+ 
++/** dsh-hookah-ui (spec 0039): business face of Outputs and Sources. */
++export interface FilesSectionInjected {
++  /** The right sidebar's tab types, which come and go with their plugins; bound as `useTabTypes`. */
++  readonly hooks: { readonly tabTypes: ObservableSnapshot<readonly unknown[]> }
++  /** Whether a tab type opens an address. */
++  readonly opens: (address: string) => boolean
++  /** Open a `dsh-resource://` address in the right sidebar. */
++  readonly openAddress: (address: string) => void
++  /** Whether a viewer claims a file by its name. */
++  readonly canShow: (path: string) => boolean
++  /** Address of an attached picture; rejects when the Host no longer has it. */
++  readonly imageUrl: (sessionId: SessionId, image: object) => Promise<string>
++}
++
++/** dsh-hookah-ui (spec 0039): full props of Outputs and Sources. */
++export type FilesSectionProps =
++  PropsRuntime<'conversation.session.panel.section'>
++  & PropsRenderFactories
++  & InjectFace<FilesSectionInjected>
++  & PropsLocale<typeof NS>
++
+ /** Full props of the header toggle. */
+ export type SessionPanelToggleProps =
+   PropsRuntime<'conversation.session.header.utilities'>
+@@ -343,6 +364,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  

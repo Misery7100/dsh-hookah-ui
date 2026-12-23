@@ -715,7 +715,7 @@ index 9999911..320906e 100644
  
  /* Floating controls sit outside the clipped transcript. A standalone Chat
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..5cdb77c 100644
+index 9927264..f0792fc 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
 @@ -20,6 +20,9 @@ import { ChatAside } from './ChatAside.tsx'
@@ -728,9 +728,26 @@ index 9927264..5cdb77c 100644
  import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
  import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
  import css from './ChatView.module.css'
-@@ -235,14 +238,22 @@ export function ChatView({
+@@ -234,15 +237,39 @@ export function ChatView({
+     loadedTurns: turnNavigationItems,
      transcriptView,
    })
++  // dsh-hookah-ui (spec 0039): the session panel's Outputs and Sources. A link goes the way a message's links go; a thing
++  // without a viewer leads to its turn, the last one that began before it, loaded or not.
++  const { navigateToTurn } = scroll
++  useEffect(() => {
++    const go = (event: Event): void => {
++      const { sessionId: to, url, seq } = (event as CustomEvent<{ sessionId: string; url?: string; seq?: number }>).detail
++      if (to !== sessionId) return
++      if (url !== undefined) { openExternalLink(url); return }
++      const turn = seq === undefined || !Array.isArray(turnOutline) ? undefined
++        : (turnOutline as readonly { turn: number; seq: number }[]).findLast(entry => entry.seq <= seq)?.turn
++      const item = railItems.find(entry => entry.turn === turn)
++      if (item !== undefined) navigateToTurn(item)
++    }
++    document.addEventListener('hookah-ui:chat', go)
++    return () => { document.removeEventListener('hookah-ui:chat', go) }
++  }, [navigateToTurn, openExternalLink, railItems, sessionId, turnOutline])
    const { listRef } = scroll
 +  useEffect(() => listRef.current === null ? undefined : revealFooters(listRef.current), [listRef])
 +  const { columnRef } = scroll
@@ -752,7 +769,7 @@ index 9927264..5cdb77c 100644
        {scroll.initialized && (
          <TurnNavigator
            items={railItems}
-@@ -256,35 +267,29 @@ export function ChatView({
+@@ -256,35 +283,29 @@ export function ChatView({
        <ChatAside renderSlot={renderSlot} />
        <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
          data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
@@ -802,7 +819,7 @@ index 9927264..5cdb77c 100644
                </div>
              )}
              <MarkdownDelegateProvider
-@@ -295,10 +300,12 @@ export function ChatView({
+@@ -295,10 +316,12 @@ export function ChatView({
                renderCode={renderCode}
              >
                {renderSlot('conversation.chat.flow', {
@@ -816,7 +833,7 @@ index 9927264..5cdb77c 100644
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
-@@ -315,9 +322,10 @@ export function ChatView({
+@@ -315,9 +338,10 @@ export function ChatView({
          </div>
        </div>
        {!scroll.followingTail && (

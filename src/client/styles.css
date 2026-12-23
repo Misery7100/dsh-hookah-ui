@@ -463,6 +463,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"],
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee],
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hookah-ui-status],
+  html[data-hookah-ui] [data-hui-slides]:not([data-marquee]),
   html[data-hookah-ui] [data-composer-dock] [class*="_huiWorkspace"] > span {
     text-overflow: clip;
     animation: hookah-ui-fade-out linear both;

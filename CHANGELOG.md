@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- ...
+- Outputs in the session panel: every file the agent delivered in the session and every artifact it made with Artifact Studio, the newest first, however old the turn. A click opens it on the right.
+
+- Sources in the session panel: the files and pictures you attached, the connectors the agent called, and the web pages it read. A file that cannot be previewed, like a zip, leads to the message it came with.
 
 ### Changed
 

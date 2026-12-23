@@ -27,7 +27,9 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
 - Interactive replies: charts, sortable tables, steps, choices and forms the
   agent draws inside a reply. Settings, General, Interactive replies says when:
   "When useful", "When I ask" or "Off".
-- The session panel as a column beside the transcript that docks and resizes.
+- The session panel as a column beside the transcript that docks and resizes,
+  with every file the agent delivered in the session and everything it worked
+  from.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working

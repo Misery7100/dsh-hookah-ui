@@ -1,0 +1,148 @@
+# telltale: the graded decision rows of spec 0039. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 39
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The session panel has two sections, Outputs and Sources, each hidden while it is empty. They start under Environment (orders 40 and 50) and can be folded and moved like the others.
+  history:
+  - at: "2026-12-23T18:20:35Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: options
+    was:
+    - "1A: two sections, Outputs and Sources, each hidden while empty"
+    - |-
+      1B: one section Files, an arrow says from whom: shorter, but the arrow has to be learnt
+    - |-
+      1C: both always there with a plus, as in the reference: two empty sections in most sessions
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: lean
+    was: "1A"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: text
+    was: How the panel shows them (canvas, choice 1).
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Sources lists the files and pictures the user attached, the connectors (MCP servers) the agent called with their number of calls, and the web pages it read, which stand in one row 'N web pages' that opens in place.
+  history:
+  - at: "2026-12-23T18:20:35Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: options
+    was:
+    - |-
+      2A: attached files, connectors with their number of calls, and web pages in one row that opens in place
+    - "2B: attached files and connectors: web pages stay in their turns"
+    - "2C: attached files only: the shortest"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: lean
+    was: "2A"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: text
+    was: What counts as a source (canvas, choice 2).
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Outputs lists the files the agent delivered with dsh's present tool and the artifacts it made with Artifact Studio in this session. Files it only changed do not count.
+  history:
+  - at: "2026-12-23T18:20:35Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: options
+    was:
+    - |-
+      3A: files delivered with dsh's present tool, and Artifact Studio's artifacts made in the session: depends on a third-party plugin's names
+    - "3B: delivered files only"
+    - |-
+      3C: every changed file too: long in coding sessions, and Environment has them
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: lean
+    was: "3A"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: text
+    was: What counts as an output (canvas, choice 3).
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A name too long for its row fades at its end; while the pointer is on the row, or the row has keyboard focus, it slides to its end and the start fades. With reduced motion it is at its end at once.
+  history:
+  - at: "2026-12-23T18:20:35Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: options
+    was:
+    - "4A: fades at its end; on hover it slides to its end"
+    - |-
+      4B: fades at its start, the end always shows: names no longer start at one place
+    - "4C: dots in the middle: the look the sidebar gave up"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: lean
+    was: "4A"
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+  - at: "2026-12-23T18:20:35Z"
+    field: text
+    was: How a long name is shown (canvas, choice 4).
+    why: "Owner 2026-12-23, on canvas page '0039 · P1 Outputs and sources': all A."
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The names in Outputs and Sources move with dsh's MarqueeText (30px a second); at rest our 24px fade stands in place of its ellipsis. Keyboard focus holds it at its end.
+  from: p2#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Outputs, attached files, connectors and web pages each keep their newest 100; older ones are dropped, also from the number of web pages.
+  from: p2#3
+- id: 7
+  grade: ASSUMED
+  text: |-
+    An attached picture opens in dsh's picture viewer, as a click on it in the message does; it has no file menu.
+  from: p2#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    An artifact counts as an output once artifact_create or artifact_import made it in this session; a later version renames it and moves it up, artifact_delete removes it, a change to one from elsewhere adds nothing. Only version 1 of Artifact Studio's card data is read.
+  from: p2#5
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A connector is what stands between 'mcp__' and the next '__' of its tools' names; dsh's load_tools is not counted. Shown: GitHub and GitLab in their own spelling, any other with a capital and spaces, tools without the digest dsh adds. A press on the row shows its tools.
+  from: p2#7
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A web page counts when its answer is below 400; the address that was asked for is kept, without its fragment, http and https only. The opened list of pages folds at five like the others.
+  from: p2#8
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A fork, or a subagent that got its parent's history, lists what that history holds too: its transcript shows the same turns.
+  from: p2#9
+- id: 12
+  grade: ASSUMED
+  text: |-
+    File and web page rows have dsh's own context menu on a right click and behind the row's ··· button, as the canvas says; pictures, artifacts and connectors have none.
+  from: p2#10

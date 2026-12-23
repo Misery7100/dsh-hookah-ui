@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./lib/copies.cjs')
 
@@ -132,6 +133,8 @@ const z = await (async () => (await import(copies.dshImport('@deepseek-ai/schema
 
 /** The setting 'Interactive replies' in Settings, General; read at every turn. Another value counts as none. */
 export const Config = z?.object({ replies: z.union(['useful', 'asked', 'off']).loose().volatile() })
+// Spec 0039: the projection's schemas have to be the running dsh's own.
+const zod = await (async () => (await import(copies.dshImport('zod'))).z)().catch(() => undefined)
 // Without the schema dsh hands over the value as it was saved.
 const saved = replies => typeof replies?.get === 'function' ? replies.get() : replies
 
@@ -151,6 +154,16 @@ export function apply(ctx, config) {
     text: ({ session }) => session?.header.origin === 'subagent' ? '' : instructions(['asked', 'off'].includes(saved(config?.replies)) ? saved(config.replies) : 'useful'),
     retirement: 'The instructions for hookah-ui code blocks no longer apply: do not write them.',
   }))
+  // What the session panel lists as Outputs and Sources (spec 0039).
+  if (zod !== undefined) {
+    ctx.inject(['sessionProjections', 'attachments'], async (c) => {
+      await c.sessionProjections.register(sessionFiles(zod, (ref) => {
+        // An imported chat names files that were never saved here.
+        const path = c.attachments.fileHostPath(ref)
+        return path !== undefined && existsSync(path) ? path : undefined
+      }))
+    })
+  }
   ctx.inject(['configEditor', 'settings', 'loader'], (c) => {
     const share = shareSettings(c.configEditor, (error) => {
       c.logger?.warn('dsh-hookah-ui: a setting could not be written to its other row: %s', error?.message ?? error)

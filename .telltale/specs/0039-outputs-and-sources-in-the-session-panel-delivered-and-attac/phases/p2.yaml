@@ -1,0 +1,142 @@
+# telltale: the log of phase 2 of spec 0039: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 39
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T18:23:22Z"
+  plan: |-
+    Server: session-files.js (fold, schemas, view with paths), registered in index.js, listed in package.json files (0001 row 2 needs a close-out). Panel copy: FilesSections.tsx, file-icons.tsx, slots.ts types, locales in 8 languages, index.ts registers Outputs 40 and Sources 50. Chat copy: ChatView.tsx listens for hookah-ui:chat (a turn by seq, a link). styles.css: the fade of a name at rest. Tests: test/session-files.test.mjs. THIRD_PARTY_NOTICES, CHANGELOG. Rows 1-4 settle the look; not settled and small: limits per list, which files count as not showable, picture viewer instead of a tab.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T18:34:30Z"
+  attempt: 1
+  claim: |-
+    dsh has this movement already, MarqueeText, as other rows of the same panel use it: 30px a second to the end, start faded, back at once
+  evidence: patches/dsh-client-ui-session-panel.patch:368
+  action: departed
+  proposal: |-
+    ASSUMED: The names in Outputs and Sources move with dsh's MarqueeText (30px a second); at rest our 24px fade stands in place of its ellipsis. Keyboard focus holds it at its end.
+  options:
+  - "an animation of our own, faster than dsh's in the rows beside it"
+  lean: "dsh's"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T18:34:30Z"
+  attempt: 1
+  claim: |-
+    a list that grows with the session is folded for every session and sent whole on each change
+  evidence: session-files.js:9
+  action: decided
+  proposal: |-
+    ASSUMED: Outputs, attached files, connectors and web pages each keep their newest 100; older ones are dropped, also from the number of web pages.
+  options:
+  - |-
+    no limit: a research session of a thousand pages sends them all again with every connector call
+  lean: "100"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T18:34:30Z"
+  attempt: 1
+  claim: |-
+    a picture is saved without a name's ending, so dsh's preview would show it as unreadable under a long digest
+  evidence: patches/dsh-client-ui-session-panel.patch:619
+  action: decided
+  proposal: |-
+    ASSUMED: An attached picture opens in dsh's picture viewer, as a click on it in the message does; it has no file menu.
+  options:
+  - the preview on the right, as files
+  lean: the viewer
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T18:34:30Z"
+  attempt: 1
+  claim: |-
+    an artifact can also be changed or deleted in a session that did not make it
+  evidence: session-files.js:50
+  action: departed
+  proposal: |-
+    ASSUMED: An artifact counts as an output once artifact_create or artifact_import made it in this session; a later version renames it and moves it up, artifact_delete removes it, a change to one from elsewhere adds nothing. Only version 1 of Artifact Studio's card data is read.
+  options:
+  - every artifact the session changed
+  lean: made here
+- n: 6
+  at: "2026-12-23T18:34:30Z"
+  note: |-
+    Live, dsh 0.3.0-rc.2 with the real Artifact Studio 0.18.4, a scripted model and a stand-in connector, in a home of its own: files, a zip and a picture attached; three files delivered; two pages read, one unreachable left out; every click, the file menu, hover, a zip whose turn was not loaded (there in half a second), 390px with touch, light.
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T18:53:58Z"
+  attempt: 1
+  claim: |-
+    a connector's tool names do not say where the server's name ends, dsh changes long names, and its own load_tools call is among them
+  evidence: session-files.js:40
+  action: departed
+  proposal: |-
+    ASSUMED: A connector is what stands between 'mcp__' and the next '__' of its tools' names; dsh's load_tools is not counted. Shown: GitHub and GitLab in their own spelling, any other with a capital and spaces, tools without the digest dsh adds. A press on the row shows its tools.
+  options:
+  - |-
+    the last '__' as the border: right for a server with '__' in its name, wrong for a tool with one
+  lean: the first
+- n: 8
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T18:53:58Z"
+  attempt: 1
+  claim: a page can answer with an error, move elsewhere, or be read twice
+  evidence: session-files.js:52
+  action: departed
+  proposal: |-
+    ASSUMED: A web page counts when its answer is below 400; the address that was asked for is kept, without its fragment, http and https only. The opened list of pages folds at five like the others.
+  options:
+  - the address after redirects
+  lean: the one asked for, as the turn shows it
+- n: 9
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T18:53:59Z"
+  attempt: 1
+  claim: "a fork's log begins with its parent's"
+  evidence: session-files.js:159
+  action: departed
+  proposal: |-
+    ASSUMED: A fork, or a subagent that got its parent's history, lists what that history holds too: its transcript shows the same turns.
+  options:
+  - |-
+    only what came after the fork (dsh gives the length of the inherited part)
+  lean: with the history
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-23T18:53:59Z"
+  attempt: 1
+  claim: the design names no menu for the rows
+  evidence: patches/dsh-client-ui-session-panel.patch:523
+  action: decided
+  proposal: |-
+    ASSUMED: File and web page rows have dsh's own context menu on a right click and behind the row's ··· button, as the canvas says; pictures, artifacts and connectors have none.
+  options:
+  - no menu
+  lean: "dsh's"
+- n: 11
+  at: "2026-12-23T18:53:59Z"
+  note: |-
+    Left as they are from the review: a name up to 8px too long keeps its fade and does not slide (dsh's rule for the movement); if only the chat copy were off, page and zip rows would do nothing, which one dsh version for all copies rules out.
+- n: 12
+  at: "2026-12-23T18:53:59Z"
+  review: |-
+    24 findings: 17 fixed, 6 logged (p2#7-10), 1 of them with a known limit (a server name with two underscores), 1 noted with the 8px case (p2#11)

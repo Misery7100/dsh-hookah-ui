@@ -111,7 +111,7 @@ SOFTWARE.
 
 ## Lucide icons
 
-`lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `src/client/icons.json`.
+`lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `src/client/icons.json`. The copy of dsh's session panel in `forks/` draws eight more.
 
 ```text
 ISC License

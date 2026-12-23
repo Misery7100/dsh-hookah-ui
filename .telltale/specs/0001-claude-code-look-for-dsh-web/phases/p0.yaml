@@ -1589,3 +1589,33 @@ entries:
     release 0.4.0 changes only the version in package.json; the packed plugin runs on dsh 0.3.0-rc.2 through its bundle patch, without a change to dsh
   evidence: "`npm test` pass 122, fail 0"
   action: decided
+- n: 146
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:35:34Z"
+  attempt: 1
+  claim: |-
+    spec 0039 adds session-files.js to the package's files; the plugin still runs through its bundle patch and dsh's own services, with nothing changed in dsh
+  evidence: "`npm test` pass 130,fail 0"
+  action: decided
+- n: 147
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:35:34Z"
+  attempt: 1
+  claim: |-
+    spec 0039 adds one selector, html[data-hookah-ui] [data-hui-slides], to an existing rule; no new keyframes
+  evidence: "`npm test` pass 130,fail 0"
+  action: decided
+- n: 148
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:35:34Z"
+  attempt: 1
+  claim: |-
+    spec 0039's eight new row icons are Lucide drawings, named in THIRD_PARTY_NOTICES.md; a connector gets the plug, no brand's mark
+  evidence: "`npm test` pass 130,fail 0"
+  action: decided
