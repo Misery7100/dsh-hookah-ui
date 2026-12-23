@@ -17,3 +17,17 @@ entries:
   at: "2026-12-21T03:51:43Z"
   note: |-
     Owner 2026-12-21: logo A1; home screen good; working animations B1, B2, B3 and B5 all liked, asked whether the animation can change with the activity, how activity can be grouped and how many kinds there are. Board S13P1Groups drawn: four groups and a live switching demo.
+- n: 4
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T03:21:57Z"
+  attempt: 1
+  claim: |-
+    dsh draws a hairline above the turn's status row when the agent's output stands before it; with the row's text hidden it read as a stray border
+  evidence: src/client/styles.css:768
+  action: departed
+  proposal: "ASSUMED: the running row in the transcript has no hairline above it"
+  options:
+  - "keep it: a border that comes and goes"
+  lean: none

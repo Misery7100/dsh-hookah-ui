@@ -1346,3 +1346,12 @@ entries:
   claim: "the attachment rules (spec 0002 row 14) stand under html[data-hookah-ui]"
   evidence: "`npm test` ℹ pass 85, ℹ fail 0"
   action: decided
+- n: 121
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T03:21:57Z"
+  attempt: 1
+  claim: "the hairline's rule stands under html[data-hookah-ui]"
+  evidence: "`npm test` ℹ pass 86, ℹ fail 0"
+  action: decided

@@ -20,3 +20,36 @@ entries:
   options:
   - words still, loader only
   lean: shimmer
+- n: 2
+  at: "2026-12-23T03:21:57Z"
+  note: |-
+    Owner 2026-12-23, with screenshots: the line showed a job's whole script over the transcript; and it counted a command the agent was waiting on, because a hook had rewritten that command (rtk).
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T03:21:57Z"
+  attempt: 1
+  claim: |-
+    a hook may rewrite a command between the call and its job, so equal text does not find the job of a call the agent waits on
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/background.ts:55"
+  action: departed
+  proposal: |-
+    ASSUMED: a running foreground shell call hides its job: the one with the call's command, else the first unclaimed one that started after the call was dispatched, both on the host's clock
+  options:
+  - "compare texts: a rewritten command counts as background work"
+  lean: the times
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T03:21:57Z"
+  attempt: 1
+  claim: "a job's text is its command, which is often a script of many lines"
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/background.ts:74"
+  action: departed
+  proposal: |-
+    ASSUMED: a single background job is named by the description the agent gave its command, from the call dispatched before the job started and returned after; without one, by its command. Either stands on one line, its line breaks as spaces, and ends in an ellipsis where it does not fit
+  options:
+  - "the first line of the command: 'set -e'"
+  lean: the description

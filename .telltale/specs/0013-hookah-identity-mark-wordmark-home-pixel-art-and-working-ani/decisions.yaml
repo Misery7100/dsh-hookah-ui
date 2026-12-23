@@ -210,7 +210,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px.
+    The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px. dsh's hairline above the running row is hidden.
   paths:
   - "src/client/**"
   history:
@@ -225,6 +225,12 @@ decisions:
     was: |-
       The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media.
     why: Superseded by spec 0025 (owner 2026-12-22)
+  - at: "2026-12-23T03:27:53Z"
+    field: text
+    was: |-
+      The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px.
+    why: "Owner 2026-12-23: a stray border above the animation."
+    from: p0#4
 - id: 9
   grade: ASSUMED
   text: |-

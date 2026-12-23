@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cross that removes an attachment is a quiet round button on the corner, not a white disc over the picture.
 
+- The line about background work stays one line. A job whose command is a script used to spill it over the conversation; the line now shows the agent's own description of the command.
+
+- A command the agent is waiting on no longer counts as background work when a hook rewrote it.
+
+- No stray border above the working animation while a turn finishes.
+
 ### Security
 
 - ...

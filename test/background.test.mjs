@@ -12,7 +12,7 @@ const load = async (options) => {
 }
 // dsh's own reader of tool-call arguments, so the test knows how it hands out strings.
 const { PartialArguments } = await load({ entryPoints: [join(dshRoot, 'node_modules/@deepseek-ai/dsh-util-values/src/partial-json.ts')] })
-const { backgroundWork, backgroundWords, waitedOnCommands } = await load({
+const { backgroundWork, backgroundWords, jobDescription, oneLine, waitedOnCommands } = await load({
   entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/background.ts'],
   // island.ts needs the store package only for an equality check the words never reach.
   plugins: [{ name: 'store', setup(b) {
@@ -22,15 +22,15 @@ const { backgroundWork, backgroundWords, waitedOnCommands } = await load({
 })
 
 const t = (key, params = {}) => ({ 'island.part': '{title} {count}', 'island.separator': ', ' })[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]))
-const item = (text, status = 'running') => ({ id: text, text, status })
+const item = (text, status = 'running', time = 100) => ({ id: text, text, status, time })
 const say = (activities, waitedOn = [], english = true) => {
   const items = new Map(activities.map(([id, , list]) => [id, list]))
   const parts = activities.map(([id, title, list, uncounted]) => {
     const count = list.filter(i => i.status === 'running' || i.status === 'attention').length
     return { id, title, count: uncounted && count > 0 ? undefined : count }
   })
-  const { words, detail } = backgroundWords(backgroundWork(parts, items, waitedOn), english, t)
-  return detail === '' ? words : `${words} · ${detail}`
+  const { words, only } = backgroundWords(backgroundWork(parts, items, waitedOn), english, t)
+  return only === undefined ? words : `${words} · ${oneLine(only.text)}`
 }
 const subagents = (...list) => ['subagents', 'Subagents', list]
 const jobs = (...list) => ['background-jobs', 'Background jobs', list]
@@ -51,15 +51,42 @@ test('other activities and other languages read as dsh names them', () => {
 
 test('a command the agent is waiting on is not background work', () => {
   const args = values => PartialArguments.fromText(JSON.stringify(values))
-  const call = (values, subCalls = [], phase = 'start') => ({ phase, args: args(values), subCalls })
+  const call = (values, subCalls = [], phase = 'start', time = 50) => ({ phase, args: args(values), subCalls, time })
   const waitedOn = waitedOnCommands([
     call({ command: 'npm test' }), call({ command: 'sleep 9', run_in_background: true }), call({ path: 'a.txt' }),
     call({ command: 'half' }, [], 'preparing'),
     call({ code: 'x' }, [call({ command: 'ls' }), { kind: 'tool-result', args: args({ command: 'done' }), subCalls: [] }]),
   ])
-  assert.deepEqual(waitedOn, ['npm test', 'ls'])
+  assert.deepEqual(waitedOn, [{ command: 'npm test', time: 50 }, { command: 'ls', time: 50 }])
   assert.equal(say([jobs(item('npm test'))], waitedOn), '')
-  assert.equal(say([jobs(item('sleep 9'), item('npm test'))], waitedOn), '1 background job running · sleep 9')
-  assert.equal(say([jobs(item('npm test'), item('npm test'))], waitedOn), '1 background job running · npm test', 'one call hides one job')
+  assert.equal(say([jobs(item('sleep 9', 'running', 40), item('npm test'))], waitedOn), '1 background job running · sleep 9')
+  assert.equal(say([jobs(item('npm test', 'running', 40), item('npm test'))], waitedOn.slice(0, 1)), '1 background job running · npm test', 'one call hides one job')
   assert.equal(say([subagents(item('ls'))], waitedOn), '1 subagent working · ls')
+  // A hook rewrote the commands, so only the times tell: a job starts after its call was dispatched.
+  const later = [{ command: 'git status', time: 200 }]
+  assert.equal(say([jobs(item('rtk git status', 'running', 201))], later), '')
+  assert.equal(say([jobs(item('npm run dev', 'running', 90), item('rtk git status', 'running', 201))], later), '1 background job running · npm run dev')
+  assert.equal(say([jobs(item('npm run dev', 'running', 90))], later), '1 background job running · npm run dev', 'the call still waits for approval')
+  assert.equal(say([jobs(item('git status', 'running', 90))], later), '1 background job running · git status', 'an older job with the same command')
+  assert.equal(say([jobs(item('a', 'running', 201), item('git status', 'running', 205))], later), '1 background job running · a', 'the same text first')
+})
+
+test('a job is called what the agent called its command, on one line', () => {
+  const args = values => PartialArguments.fromText(JSON.stringify(values))
+  const result = (callTime, time, values, subCalls = []) => ({ kind: 'tool-result', callTime, time, args: args(values), subCalls })
+  const job = { id: 'j', status: 'running', text: 'set -e\nrtk git commit', time: 100 }
+  const nodes = [
+    result(10, 20, { command: 'ls', description: 'List' }), { kind: 'assistant' },
+    result(99, 101, { command: 'set -e\ngit commit', description: 'Commit the change' }), result(150, 160, { path: 'a' }),
+    result(170, 180, { command: 'git log', description: 'Look back' }),
+  ]
+  assert.equal(jobDescription(nodes, [], job), 'Commit the change')
+  assert.equal(jobDescription(nodes.slice(0, 2), [], job), undefined, 'its call is not loaded')
+  // Two at once: the one with the job's command, else the one dispatched last before it.
+  const both = [result(97, 120, { command: 'b', description: 'B' }), result(98, 110, { command: 'a', description: 'A' })]
+  assert.equal(jobDescription(both, [], { ...job, text: 'b' }), 'B')
+  assert.equal(jobDescription(both, [], { ...job, text: 'rtk a' }), 'A')
+  assert.equal(jobDescription([result(90, 130, { code: 'x' }, both)], [], { ...job, text: 'b' }), 'B', 'called from a program')
+  assert.equal(jobDescription([], [{ phase: 'start', time: 90, args: args({ code: 'x' }), subCalls: both }], { ...job, text: 'b' }), 'B', 'by a program that still runs')
+  assert.equal(oneLine('set -e\n  MAIN=/x\n\ncp a b\n'), 'set -e MAIN=/x cp a b')
 })

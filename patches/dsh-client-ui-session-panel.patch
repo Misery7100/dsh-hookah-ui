@@ -264,15 +264,15 @@ index 0000000..13f5f0a
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..914c9cd
+index 0000000..721038e
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,64 @@
 +/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
-+import { useEffect, useMemo, useState, type ReactNode } from 'react'
++import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
-+import { backgroundWords, backgroundWork, waitedOnCommands } from './background.ts'
++import { backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
 +import { en } from './locales.ts'
 +import type { BackgroundLineProps, SessionIslandPart } from './slots.ts'
 +import { presentationOf } from './visibility.ts'
@@ -298,10 +298,17 @@ index 0000000..914c9cd
 +  const parts = useIsland(entries => entries.get(sessionId)) ?? NO_PARTS
 +  const items = useActivityItems(entries => entries.get(sessionId))
 +  const calls = useChat(snapshot => snapshot.legacy.runningCalls)
-+  const { words, detail } = useMemo(
-+    () => backgroundWords(backgroundWork(parts, items, waitedOnCommands(calls)), t('panel.name') === en['panel.name'], t),
-+    [parts, items, calls, t],
-+  )
++  const { words, only, job } = useMemo(() => {
++    const work = backgroundWork(parts, items, waitedOnCommands(calls))
++    const said = backgroundWords(work, t('panel.name') === en['panel.name'], t)
++    return { ...said, job: isJob(work) ? said.only : undefined }
++  }, [parts, items, calls, t])
++  // A job's text is its command, often a script; the agent's own description says it better.
++  const described = useChat(useCallback(
++    snapshot => job === undefined ? undefined : jobDescription(snapshot.legacy.nodes, snapshot.legacy.runningCalls, job),
++    [job?.id, job?.time, job?.text],
++  ))
++  const detail = only === undefined ? '' : oneLine(described ?? only.text)
 +  const [shown, setShown] = useState({ words: '', detail: '' })
 +  useEffect(() => {
 +    if (words === '') { setShown({ words, detail }); return }
@@ -775,10 +782,10 @@ index fe6f11f..d3d9384 100644
          <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..63348df
+index 0000000..e7835b0
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,145 @@
 +/**
 + * dsh-hookah-ui (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
@@ -792,9 +799,9 @@ index 0000000..63348df
 +/** Id of the activity dsh-client-ui-jobs reports shell commands under. */
 +const JOBS = 'background-jobs'
 +
-+/** One activity's ongoing work; `names` lists its items' texts. */
++/** One activity's ongoing work. */
 +export interface BackgroundWork extends SessionIslandPart {
-+  readonly names: readonly string[]
++  readonly items: readonly SessionPanelActivityItem[]
 +}
 +
 +/** English nouns and verbs of the activities dsh ships; others read as their title and count. */
@@ -803,44 +810,99 @@ index 0000000..63348df
 +  [JOBS]: ['background job running', 'background jobs running'],
 +}
 +
++/** A shell call the agent is waiting on: its command, and when it was dispatched on the host's clock. */
++export interface WaitedOn {
++  readonly command: string
++  readonly time: number
++}
++
 +/**
-+ * The shell commands the agent is waiting on (row 5). dsh lists every shell
++ * The shell calls the agent is waiting on (row 5). dsh lists every shell
 + * command as a background job from its start; the rows it gives the client
 + * don't say which ones those are. A call still being written has no job yet.
 + * @param calls - running tool calls, each owning its child calls.
-+ * @returns their commands, one entry per call.
++ * @returns one entry per call, earliest first.
 + */
-+export function waitedOnCommands(calls: readonly ToolCallBlock[]): string[] {
-+  return calls.flatMap((call) => {
++export function waitedOnCommands(calls: readonly ToolCallBlock[]): WaitedOn[] {
++  return calls.flatMap((call): WaitedOn[] => {
 +    // The argument reader keeps strings (text) apart from other values (value).
-+    const own = !('kind' in call) && call.phase === 'start' && call.args.value('run_in_background') !== true
++    const command = !('kind' in call) && call.phase === 'start' && call.args.value('run_in_background') !== true
 +      ? call.args.text('command') : undefined
-+    return [...own === undefined ? [] : [own], ...waitedOnCommands(call.subCalls)]
-+  })
++    return [...command === undefined ? [] : [{ command, time: call.time }], ...waitedOnCommands(call.subCalls)]
++  }).sort((a, b) => a.time - b.time)
++}
++
++const startOf = (item: SessionPanelActivityItem): number => typeof item.time === 'number' ? item.time : -Infinity
++
++/**
++ * The jobs of calls the agent is waiting on. A call's job starts after the call was dispatched: the one with its
++ * command, else the first. A hook may rewrite the command between the two, so the texts can differ.
++ * ponytail: were two shell calls ever to run at once, one's job could stand for the other's; dsh runs them one by
++ * one, and keeps the call id that would tell them apart on the host.
++ */
++function jobsOf(jobs: readonly SessionPanelActivityItem[], waitedOn: readonly WaitedOn[]): ReadonlySet<SessionPanelActivityItem> {
++  const taken = new Set<SessionPanelActivityItem>()
++  const byStart = [...jobs].sort((a, b) => startOf(a) - startOf(b))
++  const take = (fits: (job: SessionPanelActivityItem, call: WaitedOn) => boolean) => (call: WaitedOn): boolean => {
++    const job = byStart.find(candidate => !taken.has(candidate) && startOf(candidate) >= call.time && fits(candidate, call))
++    if (job !== undefined) taken.add(job)
++    return job === undefined
++  }
++  waitedOn.filter(take((job, call) => job.text === call.command)).forEach(take(() => true))
++  return taken
++}
++
++/**
++ * What the agent called the shell command behind a job. Its call was dispatched before the job started and returned
++ * after: at once for a background call, at the timeout for one moved to the background.
++ * @param nodes - the transcript's records, oldest first.
++ * @param running - calls still running; a program's holds the calls it has finished.
++ * @param job - the job's activity item.
++ * @returns the description, or undefined when the call has none or is not loaded.
++ */
++export function jobDescription(
++  nodes: readonly { readonly kind: string }[], running: readonly ToolCallBlock[], job: SessionPanelActivityItem,
++): string | undefined {
++  const start = startOf(job)
++  let best: { readonly time: number; readonly description: string | undefined } | undefined
++  const calls: ToolCallBlock[] = [...running]
++  for (let at = nodes.length - 1; at >= -1; at--) {
++    for (let call = calls.pop(); call !== undefined; call = calls.pop()) {
++      calls.push(...call.subCalls)
++      if (!('kind' in call) || call.callTime === null || call.callTime > start || call.time < start) continue
++      const command = call.args.text('command')
++      if (command === undefined) continue
++      const description = call.args.text('description')
++      if (command === job.text) return description
++      if (best === undefined || call.callTime > best.time) best = { time: call.callTime, description }
++    }
++    const node = nodes[at] as ToolCallBlock | undefined
++    if (node === undefined || !('kind' in node) || node.kind !== 'tool-result') continue
++    if (node.time < start) break
++    calls.push(node)
++  }
++  return best?.description
 +}
 +
 +/**
 + * The work that runs in the background, in the header button's order.
 + * @param parts - the Session island's parts.
 + * @param items - the Session's activity items by activity id.
-+ * @param waitedOn - commands of running foreground calls; each hides one job with that text.
++ * @param waitedOn - running foreground calls; each hides its job.
 + * @returns the parts with something ongoing, recounted.
 + */
 +export function backgroundWork(
 +  parts: readonly SessionIslandPart[],
 +  items: ReadonlyMap<string, readonly SessionPanelActivityItem[]> | undefined,
-+  waitedOn: readonly string[],
++  waitedOn: readonly WaitedOn[],
 +): BackgroundWork[] {
-+  const waiting = [...waitedOn]
 +  return parts.flatMap((part) => {
 +    if (part.count === 0) return []
-+    const names = (items?.get(part.id) ?? []).filter(isIslandOngoing).map(item => item.text).filter((text) => {
-+      const at = part.id === JOBS ? waiting.indexOf(text) : -1
-+      if (at !== -1) waiting.splice(at, 1)
-+      return at === -1
-+    })
-+    if (part.count === undefined) return [{ ...part, names }]
-+    return names.length === 0 ? [] : [{ ...part, count: names.length, names }]
++    const ongoing = (items?.get(part.id) ?? []).filter(isIslandOngoing)
++    const waited = part.id === JOBS ? jobsOf(ongoing, waitedOn) : undefined
++    const work = ongoing.filter(item => waited?.has(item) !== true)
++    if (part.count === undefined) return [{ ...part, items: work }]
++    return work.length === 0 ? [] : [{ ...part, count: work.length, items: work }]
 +  })
 +}
 +
@@ -849,21 +911,26 @@ index 0000000..63348df
 + * @param work - ongoing work, from {@link backgroundWork}.
 + * @param english - whether the active locale is English.
 + * @param t - session panel translator, for dsh's own title-and-count wording.
-+ * @returns the words, empty when nothing runs, and the item's text when exactly one runs.
++ * @returns the words, empty when nothing runs, and the item when exactly one runs.
 + */
 +export function backgroundWords(
 +  work: readonly BackgroundWork[],
 +  english: boolean,
 +  t: (key: 'island.part' | 'island.separator', params?: Record<string, string | number>) => string,
-+): { words: string; detail: string } {
++): { words: string; only: SessionPanelActivityItem | undefined } {
 +  const words = work.map(({ id, title, count }) => {
 +    if (count === undefined) return title
 +    const phrase = english ? PHRASES[id] : undefined
 +    return phrase === undefined ? t('island.part', { title, count }) : `${count} ${phrase[count === 1 ? 0 : 1]}`
 +  }).join(t('island.separator'))
-+  const only = work.length === 1 && work[0]?.names.length === 1 ? work[0].names[0] : undefined
-+  return { words, detail: only ?? '' }
++  return { words, only: work.length === 1 && work[0]?.items.length === 1 ? work[0].items[0] : undefined }
 +}
++
++/** An item's text on one line: a shell command may be a script of many. */
++export const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
++
++/** Whether an item is a shell command, which the agent may have described. */
++export const isJob = (work: readonly BackgroundWork[]): boolean => work[0]?.id === JOBS
 diff --git a/src/client/index.ts b/src/client/index.ts
 index 64cce3c..95f3b56 100644
 --- a/src/client/index.ts

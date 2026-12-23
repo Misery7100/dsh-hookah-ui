@@ -14,9 +14,16 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    Words (owner 2 A), in English: '1 subagent working' / 'N subagents working', '1 background job running' / 'N background jobs running', any other activity its title and count, or its title alone when it reports no number; joined with ', ' in the header button's order. When exactly one item runs in total, ' · ' and its text follow in --dsw-alias-label-tertiary.
+    Words (owner 2 A), in English: '1 subagent working' / 'N subagents working', '1 background job running' / 'N background jobs running', any other activity its title and count, or its title alone when it reports no number; joined with ', ' in the header button's order. When exactly one item runs in total, ' · ' and its text follow in --dsw-alias-label-tertiary. For a background job that is the description the agent gave its command, from the call dispatched before the job started and returned after it, or the command when the call has none or is not loaded. The text always stands on one line, line breaks as spaces, with an ellipsis where it does not fit.
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  history:
+  - at: "2026-12-23T03:27:53Z"
+    field: text
+    was: |-
+      Words (owner 2 A), in English: '1 subagent working' / 'N subagents working', '1 background job running' / 'N background jobs running', any other activity its title and count, or its title alone when it reports no number; joined with ', ' in the header button's order. When exactly one item runs in total, ' · ' and its text follow in --dsw-alias-label-tertiary.
+    why: "Owner 2026-12-23: a script stood over the conversation."
+    from: p0#4
 - id: 3
   grade: ASSUMED
   text: |-
@@ -46,7 +53,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one ongoing background job whose text is that command is left out. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+    The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
   history:
@@ -56,6 +63,13 @@ decisions:
       The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one ongoing background job whose text is that command is left out.
     why: "Review: calls still being written"
     from: p2#4
+  - at: "2026-12-23T03:27:53Z"
+    field: text
+    was: |-
+      The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one ongoing background job whose text is that command is left out. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+    why: |-
+      Owner 2026-12-23: a hook (rtk) rewrote the command, so a command the agent waited on counted as background work.
+    from: p0#3
 - id: 6
   grade: ASSUMED
   text: |-

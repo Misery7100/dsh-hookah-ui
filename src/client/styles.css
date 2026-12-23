@@ -764,6 +764,10 @@ html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-pro
 html[data-hookah-ui] [data-chat-running] > span:last-child > :is(span, svg, div) {
   display: none;
 }
+/* dsh's hairline above that row, which it draws below the agent's output only. */
+html[data-hookah-ui] [data-chat-running] > [class*="_runningDivider"] {
+  display: none;
+}
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon],
 html[data-hookah-ui] [data-chat-running] > span:last-child {
   display: inline-grid;
