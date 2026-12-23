@@ -1,0 +1,186 @@
+# telltale: the log of phase 1 of spec 0040: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 40
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T19:01:37Z"
+  plan: |-
+    copies.cjs: beside(baseUrl, name). cordis.patch.yml: insert the copy's row (0001 row 2 allows copy rows; close-out). build.mjs FORKS and index.js COPIES gain the package. Browser copy: artifact-page.ts, BrowserBody (no toolbar, restore at once), BrowserTitle (name). Chat copy: linkOpening from the user layer on the web. session-files.js: the Artifact tool, stateVersion 2. Panel copy: rows for pages, openPage. Tests, README, CHANGELOG. Live in the private home that has the plugin, and once without it.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:17:56Z"
+  attempt: 1
+  claim: |-
+    the page has a close button of its own, which leads to the plugin's library inside the tab, and follows the system's light or dark, not dsh's; the plugin documents a greeting that a framing page may answer
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:138
+  action: departed
+  proposal: |-
+    ASSUMED: The tab answers the page's shell_hello with host_hello, protocol 1 of Open Artifacts' docs/spec/embed.md: caps.toolbar (it leaves out its close button) and theme.scheme (dsh's light or dark, sent again when that changes). It listens only to the tab's own frame, at that page's own origin.
+  options:
+  - |-
+    leave the page as it is: a second close button, and a light page in a dark dsh on a light system
+  lean: answer the greeting
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:17:56Z"
+  attempt: 1
+  claim: |-
+    asked to open an artifact through its own route, the plugin also opens a tab itself once the session's agent is live, after its answer, so a press gave two
+  evidence: patches/dsh-client-ui-session-panel.patch:1360
+  action: departed
+  proposal: |-
+    ASSUMED: A press on such a row reads the page's address from the plugin's list (GET api/open-artifacts.artifacts), or takes the one from the log; it does not use the plugin's route for opening. Which tab holds an artifact is read from the tab's title (data-hui-artifact, data-hui-tab), whoever opened it.
+  options:
+  - "its route, then wait for a tab to come: a guess at how long"
+  lean: the list
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T19:17:56Z"
+  attempt: 1
+  claim: the name of an artifact is not in its address
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:99
+  action: departed
+  proposal: |-
+    ASSUMED: A tab's title comes from the plugin's list and from the page's greeting, which it sends again when it is renamed; until one is known it is 'Open Artifacts'.
+  options:
+  - the host name, as for other pages
+  lean: the title
+- n: 5
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T19:17:56Z"
+  attempt: 1
+  claim: "someone may have switched dsh's own row on in their profile"
+  evidence: cordis.patch.yml:76
+  action: departed
+  proposal: |-
+    ASSUMED: dsh's own ui-sidebar-browser row is not touched. Where someone switched it on by hand on the web and has Open Artifacts too, two plugins offer the same tab and dsh keeps the one that came first.
+  options:
+  - |-
+    switch dsh's row off as with the other copies: then it would also have to stay on in the desktop app
+  lean: leave it
+- n: 6
+  at: "2026-12-23T19:17:56Z"
+  note: |-
+    Live, dsh 0.3.0-rc.2 with dsh-open-artifacts 0.35.0 in a home of its own, scripted model: made two artifacts, opened each from Outputs, again, after a reload, from a closed sidebar, and one the agent had opened: one tab each. Our own canvas of 40 pages. dsh dark on a light system, then light. A link in a reply, and an ordinary Browser tab with its address bar. Without the plugin: no Browser tab, links as before.
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: |-
+    a tab the plugin opens itself carries a view ticket (oa_view) that serves once: while it lasts the page does not hear its frame, and after a reload it has no host at all
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:218
+  action: departed
+  proposal: |-
+    ASSUMED: The tab loads an artifact's address without the plugin's oa_view ticket, so the tab is its page's host, also after a reload. The plugin's own answers to such a page (go to a session, start one, show the conversation after a comment) do not arrive.
+  options:
+  - |-
+    keep the ticket: light in a dark dsh, and a close button that leads to the library after a reload
+  lean: without the ticket
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: without a toolbar a page that does not load leaves nothing to press
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:201
+  action: departed
+  proposal: |-
+    ASSUMED: The browser's address bar comes back over an artifact's page that has not greeted within 5 seconds, and over a page of that shape which Open Artifacts' list does not name. It goes again when the page greets. When the list names another port for an artifact, its tab loads that address.
+  options:
+  - an error text and a button of our own
+  lean: the address bar
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: |-
+    the page closes itself after its own Delete, its menu leads to other artifacts, and its exports are downloads, which the tab's frame refuses
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:281
+  action: departed
+  proposal: |-
+    ASSUMED: A page's close message closes its tab; caps.switcher takes 'other artifacts' out of its menu; a page that greets as another artifact takes the tab's address along. The frame of an artifact may also download, write the clipboard and fill the screen; other pages keep dsh's sandbox.
+  options:
+  - "leave these to the page, which then stands in a tab with another's name"
+  lean: answer them
+- n: 10
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: |-
+    the plugin opens a tab itself when an artifact gets its first file, also where one is open
+  evidence: patches/dsh-client-ui-sidebar-browser.patch:148
+  action: departed
+  proposal: |-
+    ASSUMED: An artifact has one tab in a session's sidebar: a tab opened for one that already has a tab selects that one and closes itself.
+  options:
+  - two tabs of the same page
+  lean: one tab
+- n: 11
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: the log cannot know that a page was renamed or deleted by the person
+  evidence: patches/dsh-client-ui-session-panel.patch:507
+  action: departed
+  proposal: |-
+    ASSUMED: Outputs reads the plugin's list when it is shown: names come from there, and an artifact missing from it has no row. While the list does not answer, the log's names and rows stand.
+  options:
+  - "the log alone: a row that leads to a page that is gone"
+  lean: the list
+- n: 12
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: |-
+    a page's address is that of the computer dsh runs on, and dsh's own Browser tab does none of this
+  evidence: patches/dsh-client-ui-session-panel.patch:1400
+  action: departed
+  proposal: |-
+    ASSUMED: These rows show only where our copy of the Browser tab is in force and the dsh page itself is open on this computer (localhost, 127.x or ::1).
+  options:
+  - "show them everywhere: a dead page on a phone or another computer"
+  lean: only there
+- n: 13
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T19:38:32Z"
+  attempt: 1
+  claim: |-
+    a web profile may have dsh's own Browser tab on, without Open Artifacts; its links went to the sidebar
+  evidence: patches/dsh-client-ui-chat.patch:3882
+  action: departed
+  proposal: |-
+    ASSUMED: The rule for links (a new tab unless the sidebar was chosen) holds only while our copy of the Browser tab is in force; with dsh's own tab, or in its desktop app, dsh's rule stands.
+  options:
+  - by the desktop app alone, as first built
+  lean: by the copy
+- n: 14
+  at: "2026-12-23T19:38:32Z"
+  note: |-
+    Live after the review, same setting: a tab the agent opened (dark on a light system, also after a reload); rename and delete in the page; its server refusing, then back; an artifact from the plugin's library; 390px wide; without the plugin. Known and left: a tab opened in a session that was never shown gets its name when it is shown; a server that moves while its tab stands open needs a reload of dsh. Not tested: dsh's desktop app, a real model, exports.
+- n: 15
+  at: "2026-12-23T19:38:32Z"
+  review: |-
+    20 findings: 16 fixed, 3 logged with them (p1#7-13), 1 left (19: any program on this computer can serve such an address; the address bar returns for one the list does not name)

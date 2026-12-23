@@ -30,6 +30,9 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
 - The session panel as a column beside the transcript that docks and resizes,
   with every file the agent delivered in the session and everything it worked
   from.
+- Made for [Open Artifacts](https://www.npmjs.com/package/dsh-open-artifacts):
+  with that plugin installed, its canvases, slides and documents open beside the
+  chat like a part of the app.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working

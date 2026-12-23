@@ -15,6 +15,18 @@ const last = (list, item, same) => [...list.filter(other => !same(other)), item]
 
 const text = value => typeof value === 'string' && value !== '' ? value : undefined
 
+/** Open Artifacts' links to its artifacts, today's and those of its first name, and the addresses of their pages, which its server gives on this computer. */
+const LINK = /open-artifacts?:\/\/artifact\/(art_\w+)/
+const PAGE = /"view_url":\s*"(https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/a\/art_\w+)/
+
+/** What Open Artifacts' tool was asked: only what makes an artifact, changes one or takes one away. */
+function pageAsked({ action = 'publish', url, title }) {
+  if (!['publish', 'import', 'adopt', 'delete'].includes(action)) return undefined
+  // An artifact is named by its link, its page or its bare id; a title with it is for a new one only.
+  const about = /(?:^|\/)(art_\w+)(?:[?#]|$)/.exec(url ?? '')?.[1]
+  return { action, ...(about && { about }), ...(!about && text(title) && { title }) }
+}
+
 /**
  * What a call is about, from its arguments: the page of a web_fetch, without its fragment and only if a browser should
  * open it, or the artifact an artifact_delete names, whose result says it in words only.
@@ -32,8 +44,15 @@ function aboutOf(name, args) {
 
 const ARTIFACT = /^artifact_(create|import|update|patch|sheet_update|delete)$/
 
-/** Whether a call's result says something the list needs. */
-const awaited = name => name === 'web_fetch' || ARTIFACT.test(name)
+/** What to keep of a call until its result; undefined when the lists do not need that. */
+function asked(name, args) {
+  if (name === 'Artifact') {
+    try { return pageAsked(typeof args === 'string' ? JSON.parse(args) : args) } catch { return undefined }
+  }
+  if (name !== 'web_fetch' && !ARTIFACT.test(name)) return undefined
+  const about = aboutOf(name, args)
+  return about === undefined ? {} : { about }
+}
 
 /** A connector's call: dsh names its tools mcp__<server>__<tool>. */
 function called(shown, name) {
@@ -45,8 +64,25 @@ function called(shown, name) {
   return { ...shown, servers: last(shown.servers, now, row => row.name === server) }
 }
 
+/** What Open Artifacts' tool did. Its answer is JSON, but a long one may be cut, so it is searched, not parsed. */
+function paged(shown, { action, about, title }, content, seq) {
+  const said = Array.isArray(content) ? content.map(block => block.type === 'text' ? block.text : '').join('\n') : ''
+  const id = about ?? LINK.exec(said)?.[1]
+  const was = shown.outputs.find(row => row.page?.id === id)
+  if (id === undefined || (was === undefined && (action === 'delete' || (action === 'publish' && about !== undefined)))) return shown
+  const same = row => row.page?.id === id
+  if (action === 'delete') return { ...shown, outputs: shown.outputs.filter(row => !same(row)) }
+  const url = PAGE.exec(said)?.[1] ?? was?.page.url
+  if (url === undefined) return shown
+  const told = /"title":\s*("(?:[^"\\]|\\.)+")/.exec(said)?.[1]
+  const named = title ?? was?.title ?? (told === undefined ? 'Open Artifacts' : JSON.parse(told))
+  return { ...shown, outputs: last(shown.outputs, { page: { id, url }, title: named, seq }, same) }
+}
+
 /** What a call that worked adds. `meta` is what the tool keeps for its own card. */
-function settled(shown, name, about, meta, seq) {
+function settled(shown, call, { meta, content }, seq) {
+  const { name, about } = call
+  if (name === 'Artifact') return paged(shown, call, content, seq)
   if (name === 'web_fetch') {
     // A page that answers "not found" is a result to dsh, not an error.
     if (about === undefined || (meta?.statusCode ?? 200) >= 400 || shown.pages.at(-1)?.url === about) return shown
@@ -93,22 +129,23 @@ export function apply(state, { type, data, seq }) {
       ...shown, outputs: last(shown.outputs, { path, ...(text(description) && { description }), seq }, row => row.path === path),
     }), state.shown))
     case 'tool/call': {
-      if (!awaited(data.name)) return showing(called(state.shown, data.name))
-      const about = aboutOf(data.name, data.arguments)
-      return { ...state, waiting: [...state.waiting, { callId: data.callId, name: data.name, ...(about && { about }) }] }
+      const ask = asked(data.name, data.arguments)
+      if (ask === undefined) return showing(called(state.shown, data.name))
+      return { ...state, waiting: [...state.waiting, { callId: data.callId, name: data.name, ...ask }] }
     }
     case 'tool/result': {
       const call = state.waiting.find(row => row.callId === data.message.toolCallId)
       if (call === undefined) return state
       return {
         waiting: state.waiting.filter(row => row !== call),
-        shown: data.message.isError === true ? state.shown : settled(state.shown, call.name, call.about, data.meta, seq),
+        shown: data.message.isError === true ? state.shown : settled(state.shown, call, { meta: data.meta, content: data.message.content }, seq),
       }
     }
     // A call from inside a program: started and settled in one event.
     case 'tool/ptc-dispatch': {
-      if (!awaited(data.name)) return showing(called(state.shown, data.name))
-      return data.isError ? state : showing(settled(state.shown, data.name, aboutOf(data.name, data.arguments), data.meta, seq))
+      const ask = asked(data.name, data.arguments)
+      if (ask === undefined) return showing(called(state.shown, data.name))
+      return data.isError ? state : showing(settled(state.shown, { name: data.name, ...ask }, data, seq))
     }
     // Calls that never got a result.
     case 'turn/end': return state.waiting.length === 0 ? state : { ...state, waiting: [] }
@@ -129,6 +166,7 @@ export function sessionFiles(z, pathOf) {
     outputs: z.array(z.union([
       z.object({ path: z.string(), description: z.string().optional(), seq }).strict(),
       z.object({ artifact: z.object({ id: z.string(), scope: z.enum(['workspace', 'library']), workspaceId: z.string().optional() }).strict(), title: z.string(), seq }).strict(),
+      z.object({ page: z.object({ id: z.string(), url: z.string() }).strict(), title: z.string(), seq }).strict(),
     ])),
     files: z.array(files),
     servers: z.array(z.object({ name: z.string(), calls: z.number().int(), tools: z.array(z.string()) }).strict()),
@@ -151,10 +189,10 @@ export function sessionFiles(z, pathOf) {
   }
   return {
     key: KEY,
-    stateVersion: 1,
+    stateVersion: 2,
     stateSchema: z.object({
       shown: lists(z.object(file).strict()),
-      waiting: z.array(z.object({ callId: z.string(), name: z.string(), about: z.string().optional() }).strict()),
+      waiting: z.array(z.object({ callId: z.string(), name: z.string(), about: z.string().optional(), title: z.string().optional(), action: z.string().optional() }).strict()),
     }).strict(),
     init: () => EMPTY,
     apply,

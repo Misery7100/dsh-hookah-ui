@@ -5,9 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const { dshPackage, installed, matches, dshImport } = createRequire(import.meta.url)('../lib/copies.cjs')
+const { dshPackage, installed, matches, beside, dshImport } = createRequire(import.meta.url)('../lib/copies.cjs')
 
 // A dsh install: <root>/dsh/lib/bin.js with its packages nested in <root>/dsh/node_modules.
 const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
@@ -29,6 +29,13 @@ test('walks up from the bin to the nested package', () => {
 test('a package dsh does not have: null, not a throw', () => {
   assert.equal(installed('dsh-client-ui-nothing', bin), null)
   assert.equal(installed('dsh-client-ui-workspace', join(root, 'missing.js')), null)
+})
+
+test('beside looks in the profile the patch is read for', () => {
+  const profile = pathToFileURL(join(root, 'dsh/')).href
+  assert.equal(beside(profile, '@deepseek-ai/schemastery'), true)
+  assert.equal(beside(profile, 'dsh-open-artifacts'), false)
+  assert.equal(beside(undefined, 'dsh-open-artifacts'), false)
 })
 
 test('dshImport picks the ESM entry', () => {

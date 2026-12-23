@@ -1,0 +1,88 @@
+# telltale: the graded decision rows of spec 0040. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 40
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    dsh's Browser tab runs on the web as our package copy, ui-sidebar-browser-copy, only while dsh-open-artifacts is installed in the profile; without that plugin, and in dsh's desktop app, nothing changes. (Owner 2026-12-23)
+  paths:
+  - cordis.patch.yml
+  - lib/copies.cjs
+  - patches/dsh-client-ui-sidebar-browser.patch
+- id: 2
+  grade: ASSUMED
+  text: |-
+    On the web, links in replies keep opening in a new browser tab unless the person chose the sidebar in the settings, although the Browser tab is there now.
+  paths:
+  - patches/dsh-client-ui-chat.patch
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Outputs lists what the agent made, imported or took over with Open Artifacts in this session, beside delivered files and Artifact Studio's artifacts; a press shows it in the right sidebar, in the tab it already has if there is one. (Owner 2026-12-23)
+  paths:
+  - session-files.js
+  - patches/dsh-client-ui-session-panel.patch
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A page of Open Artifacts stands in its tab without the browser's address bar, under the artifact's own name, and comes back after a reload without asking; every other page keeps the address bar. (Owner 2026-12-23)
+  paths:
+  - patches/dsh-client-ui-sidebar-browser.patch
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The tab answers the page's shell_hello with host_hello, protocol 1 of Open Artifacts' docs/spec/embed.md: caps.toolbar (it leaves out its close button) and theme.scheme (dsh's light or dark, sent again when that changes). It listens only to the tab's own frame, at that page's own origin.
+  from: p1#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A press on such a row reads the page's address from the plugin's list (GET api/open-artifacts.artifacts), or takes the one from the log; it does not use the plugin's route for opening. Which tab holds an artifact is read from the tab's title (data-hui-artifact, data-hui-tab), whoever opened it.
+  from: p1#3
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A tab's title comes from the plugin's list and from the page's greeting, which it sends again when it is renamed; until one is known it is 'Open Artifacts'.
+  from: p1#4
+- id: 8
+  grade: ASSUMED
+  text: |-
+    dsh's own ui-sidebar-browser row is not touched. Where someone switched it on by hand on the web and has Open Artifacts too, two plugins offer the same tab and dsh keeps the one that came first.
+  from: p1#5
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The tab loads an artifact's address without the plugin's oa_view ticket, so the tab is its page's host, also after a reload. The plugin's own answers to such a page (go to a session, start one, show the conversation after a comment) do not arrive.
+  from: p1#7
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The browser's address bar comes back over an artifact's page that has not greeted within 5 seconds, and over a page of that shape which Open Artifacts' list does not name. It goes again when the page greets. When the list names another port for an artifact, its tab loads that address.
+  from: p1#8
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A page's close message closes its tab; caps.switcher takes 'other artifacts' out of its menu; a page that greets as another artifact takes the tab's address along. The frame of an artifact may also download, write the clipboard and fill the screen; other pages keep dsh's sandbox.
+  from: p1#9
+- id: 12
+  grade: ASSUMED
+  text: |-
+    An artifact has one tab in a session's sidebar: a tab opened for one that already has a tab selects that one and closes itself.
+  from: p1#10
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Outputs reads the plugin's list when it is shown: names come from there, and an artifact missing from it has no row. While the list does not answer, the log's names and rows stand.
+  from: p1#11
+- id: 14
+  grade: ASSUMED
+  text: |-
+    These rows show only where our copy of the Browser tab is in force and the dsh page itself is open on this computer (localhost, 127.x or ::1).
+  from: p1#12
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The rule for links (a new tab unless the sidebar was chosen) holds only while our copy of the Browser tab is in force; with dsh's own tab, or in its desktop app, dsh's rule stands.
+  from: p1#13

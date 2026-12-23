@@ -21,7 +21,9 @@ for (const pkg of readdirSync('forks')) {
     const guard = `('./lib/copies.cjs'); return c.matches('${pkg}')`
     const stockRow = patch.slice(patch.indexOf(`- id: ${row}\n`)).split('\n- ')[0]
     const copyRow = patch.slice(patch.indexOf(`- id: ${row}-copy\n`)).split('\n- ')[0]
-    assert.ok(stockRow.includes(guard) && stockRow.includes('disabled: !!js "('))
+    // dsh's own row for the Browser tab is off on the web and stays so; the copy comes with Open Artifacts (spec 0040 row 1).
+    if (row === 'ui-sidebar-browser') assert.ok(!patch.includes(`- id: ${row}\n`) && copyRow.includes("c.beside(baseUrl, 'dsh-open-artifacts')"))
+    else assert.ok(stockRow.includes(guard) && stockRow.includes('disabled: !!js "('))
     assert.ok(copyRow.includes(`name: ./forks/${pkg}/lib/index.js`) && copyRow.includes(guard) && copyRow.includes('disabled: !!js "!('))
     assert.doesNotMatch(readFileSync(`forks/${pkg}/lib/index.js`, 'utf8'), /\b(?:from|import)\s*\(?\s*["'](?![.\/]|node:)/, 'host half imports no dsh package by name')
     assert.doesNotMatch(readFileSync(`forks/${pkg}/lib/client.js`, 'utf8'), /^\s*\/\/ (?:\.\.\/)+/m, 'no path outside the repo')

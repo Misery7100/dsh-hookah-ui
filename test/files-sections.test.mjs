@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 
 // The components run once, without a browser: hooks give their first value, elements become plain objects.
 const stubs = {
-  react: `export const useState = v => [globalThis.huiAll && v === false ? true : v, x => { globalThis.huiSet = x }], useRef = current => ({ current }), useCallback = f => f, createElement = (type, props) => typeof type === 'function' ? type(props) : { type, props }`,
+  react: `export const useState = v => [globalThis.huiAll && v === false ? true : v, x => { globalThis.huiSet = x }], useRef = current => ({ current }), useCallback = f => f, useEffect = f => { f() }, createElement = (type, props) => typeof type === 'function' ? type(props) : { type, props }`,
   'react/jsx-runtime': `export const Fragment = 'fragment', jsx = (type, props) => typeof type === 'function' ? type(props) : { type, props }, jsxs = jsx`,
   '@deepseek-ai/dsh-client-ui-primitives/client': `module.exports = Object.create(new Proxy({}, { get: (_, name) => typeof name !== 'string' ? undefined : name === 'useHoverMarquee' ? () => ({}) : props => ({ type: name, props }) }))`,
   '@deepseek-ai/dsh-util-workspace-path': `export const sessionFileAddress = (id, path) => 'file:' + id + ':' + path`,
@@ -29,7 +29,7 @@ globalThis.CustomEvent = class { constructor(_, { detail }) { this.detail = deta
 
 const show = (Section, list, over = {}) => {
   const tree = Section({
-    sessionId: 's', t, useProjection: () => ({ outputs: [], files: [], servers: [], pages: [], ...list }), useTabTypes: () => {}, opens: () => true,
+    sessionId: 's', t, useProjection: () => ({ outputs: [], files: [], servers: [], pages: [], ...list }), useTabTypes: () => {}, usePageTitles: () => new Map([['art_1', ''], ['art_2', 'Renamed there']]), readPages: () => {}, opens: () => true, showsPages: () => true, openPage: (_, page) => went.push(`page ${page.id}`),
     openAddress: address => went.push(address), canShow: path => /\.(md|csv|docx)$/.test(path), imageUrl: async () => 'blob:x', dismissOverlay: () => went.push('closed'),
     useContextMenu: () => ({ getTriggerProps: target => ({ 'data-menu': target?.kind }) }),
     renderFactorySlot: (name, props) => name === 'conversation.session.panel.fold' ? { type: 'fold', props: { ...props, children: props.label } } : { type: 'more', props: {} }, ...over,
@@ -60,6 +60,16 @@ test('outputs, the newest first: a file opens on the right, an artifact in its o
   assert.deepEqual(await rows.press('Overview'), ['dsh-resource://artifact/workspace/a%20b/art_1', 'closed'])
   assert.deepEqual(show(OutputsSection, list, { opens: () => false }).says, ['all.zip', 'matches.csv'], 'nobody opens artifacts: no rows for them')
   assert.equal(show(OutputsSection, { outputs: list.outputs.slice(2) }, { opens: () => false }).tree, null)
+})
+
+test('an artifact of Open Artifacts is a row while there is a tab for it', async () => {
+  const page = (id, title) => ({ page: { id, url: `http://127.0.0.1:4800/a/${id}` }, title, seq: 1 })
+  const list = { outputs: [page('art_3', 'Deleted there'), page('art_2', 'As it was made'), page('art_1', 'Coffee landing')] }
+  const rows = show(OutputsSection, list)
+  assert.deepEqual(rows.says, ['Coffee landing artifact', 'Renamed there artifact'])
+  assert.deepEqual(await rows.press('Coffee'), ['page art_1', 'closed'])
+  assert.equal(show(OutputsSection, list, { usePageTitles: () => undefined }).says.length, 3, 'its list says nothing: all that the log has')
+  assert.equal(show(OutputsSection, list, { showsPages: () => false }).tree, null)
 })
 
 test('sources: files, connectors and web pages, each with its own press', async () => {

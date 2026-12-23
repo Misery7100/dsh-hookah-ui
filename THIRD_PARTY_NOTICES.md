@@ -2,10 +2,10 @@
 
 ## dsh (DeepSeek Harness)
 
-`forks/` holds modified copies of eight `@deepseek-ai/dsh` client packages
+`forks/` holds modified copies of nine `@deepseek-ai/dsh` client packages
 (`dsh-client-ui-approval`, `dsh-client-ui-chat`, `dsh-client-ui-conversation`,
 `dsh-client-ui-deliverables`, `dsh-client-ui-model-selection`,
-`dsh-client-ui-session-panel`,
+`dsh-client-ui-session-panel`, `dsh-client-ui-sidebar-browser`,
 `dsh-client-ui-user-questions`, `dsh-client-ui-workspace`), version
 0.3.0-rc.2, each with its own `LICENSE`. In the repository, `patches/` holds
 the changes made to them. Both are covered by dsh's licence:
@@ -111,7 +111,7 @@ SOFTWARE.
 
 ## Lucide icons
 
-`lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `src/client/icons.json`. The copy of dsh's session panel in `forks/` draws eight more.
+`lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `src/client/icons.json`. The copies of dsh's session panel and Browser tab in `forks/` draw eight more.
 
 ```text
 ISC License

@@ -68,3 +68,9 @@
     - id: ui-approval-copy
       name: ./forks/dsh-client-ui-approval/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-approval') } catch { return false } })()"
+# dsh's Browser tab, which the web version leaves off, for the pages of Open Artifacts (spec 0040 row 1): only with that
+# plugin in the profile. dsh's own row stays as it is; in the desktop app it runs, and the copy does not.
+- insert:
+    - id: ui-sidebar-browser-copy
+      name: ./forks/dsh-client-ui-sidebar-browser/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-sidebar-browser') && c.beside(baseUrl, 'dsh-open-artifacts') && ctx.get('profileContext')?.name !== 'desktop' } catch { return false } })()"

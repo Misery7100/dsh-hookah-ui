@@ -1619,3 +1619,13 @@ entries:
     spec 0039's eight new row icons are Lucide drawings, named in THIRD_PARTY_NOTICES.md; a connector gets the plug, no brand's mark
   evidence: "`npm test` pass 130,fail 0"
   action: decided
+- n: 149
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T19:17:57Z"
+  attempt: 1
+  claim: |-
+    spec 0040 adds one row that inserts a ninth package copy, built from dsh's MIT source; nothing else of dsh is changed and no code of dsh-open-artifacts is taken
+  evidence: "`npm test` pass 141, fail 0"
+  action: decided

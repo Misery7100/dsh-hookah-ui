@@ -354,16 +354,16 @@ index 0000000..85c55c8
 +}
 diff --git a/src/client/FilesSections.tsx b/src/client/FilesSections.tsx
 new file mode 100644
-index 0000000..15d7e65
+index 0000000..c713ba3
 --- /dev/null
 +++ b/src/client/FilesSections.tsx
-@@ -0,0 +1,272 @@
+@@ -0,0 +1,281 @@
 +/**
 + * dsh-hookah-ui (spec 0039): the panel's Outputs, what the agent delivered in this session, and Sources, what it worked
 + * from. The lists come whole from the plugin's `hookahUiFiles` projection (session-files.js), newest last; a section
 + * without rows renders nothing, and the panel hides it.
 + */
-+import { useCallback, useRef, useState, type ReactElement, type ReactNode } from 'react'
++import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 +import {
 +  IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconGlobeOutlineRegular, ImageLightbox, MarqueeText,
 +  Tooltip, useHoverMarquee,
@@ -377,6 +377,7 @@ index 0000000..15d7e65
 +/** One delivered file or artifact, one attached file, one connector, one page: session-files.js. */
 +type Output = { readonly path: string; readonly description?: string; readonly seq: number }
 +  | { readonly artifact: { readonly id: string; readonly scope: 'workspace' | 'library'; readonly workspaceId?: string }; readonly title: string; readonly seq: number }
++  | { readonly page: { readonly id: string; readonly url: string }; readonly title: string; readonly seq: number }
 +interface Attached { readonly id: string; readonly name?: string; readonly bytes: number; readonly path?: string; readonly image?: object; readonly seq: number }
 +interface Server { readonly name: string; readonly calls: number; readonly tools: readonly string[] }
 +export interface SessionFiles {
@@ -496,11 +497,16 @@ index 0000000..15d7e65
 +
 +/** The files and artifacts the agent delivered. */
 +export function OutputsSection(props: FilesSectionProps): ReactNode {
-+  const { sessionId, useProjection, useTabTypes, opens, openAddress, dismissOverlay, t } = props
++  const { sessionId, useProjection, useTabTypes, usePageTitles, opens, openAddress, showsPages, readPages, openPage, dismissOverlay, t } = props
 +  // Their plugin may come later than the panel, or be switched off: the log still names them.
 +  useTabTypes(types => types)
-+  const list = ((useProjection('hookahUiFiles') as SessionFiles | undefined)?.outputs ?? [])
-+    .filter(output => 'path' in output || opens(artifactAddress(output.artifact)))
++  const titles = usePageTitles(names => names)
++  const outputs = (useProjection('hookahUiFiles') as SessionFiles | undefined)?.outputs ?? []
++  const pages = outputs.map(output => 'page' in output ? output.page.id : '').join(' ').trim()
++  useEffect(() => { if (pages !== '') readPages() }, [pages, readPages])
++  // One that was deleted in its page is missing from its plugin's list; the log cannot know.
++  const list = outputs.filter(output => 'path' in output
++    || ('page' in output ? showsPages() && titles?.has(output.page.id) !== false : opens(artifactAddress(output.artifact))))
 +  const open = useOpen(props)
 +  if (list.length === 0) return null
 +  return (
@@ -524,16 +530,19 @@ index 0000000..15d7e65
 +            />
 +          )
 +        }
++        const title = ('page' in output && titles?.get(output.page.id)) || output.title
 +        return (
 +          <Row
 +            {...props}
-+            key={output.artifact.id}
++            key={'page' in output ? output.page.id : output.artifact.id}
 +            icon={<RowIcon name="artifact" />}
-+            name={output.title}
++            name={title}
 +            more={t('files.artifact')}
-+            hint={output.title}
++            hint={title}
 +            onPress={() => {
-+              openAddress(artifactAddress(output.artifact))
++              // An artifact of Open Artifacts is a page of its own server (spec 0040).
++              if ('page' in output) openPage(sessionId, output.page)
++              else openAddress(artifactAddress(output.artifact))
 +              dismissOverlay()
 +            }}
 +          />
@@ -1293,9 +1302,18 @@ index 0000000..1af39f3
 +  )
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..963dad9 100644
+index 64cce3c..8f45ed6 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
+@@ -8,7 +8,7 @@
+  * working folder row.
+  */
+ import type { Context as ClientContext } from '@deepseek-ai/cordis'
+-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+ import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+ import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
 @@ -16,7 +16,9 @@ import type {} from '@deepseek-ai/dsh-client-connection/client'
  import type {} from '@deepseek-ai/dsh-client-locale/client'
  import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -1306,16 +1324,18 @@ index 64cce3c..963dad9 100644
  import { islandSource } from './island.ts'
  import { PanelDetails } from './PanelDetails.tsx'
  import { PanelFold } from './PanelFold.tsx'
-@@ -25,7 +27,7 @@ import { SessionPanel } from './SessionPanel.tsx'
+@@ -24,8 +26,9 @@ import { ProjectRow } from './ProjectRow.tsx'
+ import { SessionPanel } from './SessionPanel.tsx'
  import { SessionPanelToggle } from './SessionPanelToggle.tsx'
  import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
++import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
  import type {
 -  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
 +  BackgroundLineInjected, FilesSectionInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
-@@ -104,6 +106,17 @@ export function apply(ctx: ClientContext): void {
+@@ -104,6 +107,17 @@ export function apply(ctx: ClientContext): void {
      }),
    }, SessionPanelToggle))
  
@@ -1333,17 +1353,53 @@ index 64cce3c..963dad9 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -134,6 +147,26 @@ export function apply(ctx: ClientContext): void {
+@@ -134,6 +148,62 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
 +  // dsh-hookah-ui (spec 0039): under Environment, before the change requests (100).
 +  ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) => {
 +    const tabs = scope.sidebarRightTabs
++    const sidebar = scope.sidebarRight
++    // An artifact of Open Artifacts (spec 0040 row 3). Its tab's title says which one it holds, whoever opened it.
++    const asking = new Set<string>()
++    // Its names as they are now: the log has them as they were given, and a page can be renamed.
++    const pageTitles = createSnapshotStore<ReadonlyMap<string, string> | undefined>(undefined)
++    const readPages = async (): Promise<readonly { id?: unknown; title?: unknown; viewUrl?: unknown }[] | undefined> => {
++      const said: { artifacts?: unknown } | undefined = await fetch(new URL('api/open-artifacts.artifacts', document.baseURI))
++        .then(answer => answer.ok ? answer.json() : undefined).catch(() => undefined)
++      const list = Array.isArray(said?.artifacts) ? said.artifacts as { id?: unknown; title?: unknown }[] : undefined
++      pageTitles.set(list && new Map(list.flatMap(({ id, title }) => typeof id === 'string' ? [[id, typeof title === 'string' ? title : ''] as const] : [])))
++      return list
++    }
++    // Its pages are on the computer dsh runs on: elsewhere this address is another machine's.
++    const here = /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(window.location.hostname)
++    const showPage = async (sessionId: SessionId, { id, url }: { readonly id: string; readonly url: string }): Promise<void> => {
++      if (!sidebar.isExpanded() && sidebar.tabsIn(sessionId).some(tab => tab.kind === 'browser')) {
++        sidebar.toggleExpanded()
++        // Two frames: the strip is drawn again.
++        await new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(drawn)))
++      }
++      // dsh keeps the strips of other Sessions in the page, and each counts its tabs from one.
++      const tab = document.querySelector<HTMLElement>(`[data-hui-artifact="${CSS.escape(id)}"][data-hui-session="${CSS.escape(sessionId)}"]`)?.dataset.huiTab
++      if (tab !== undefined && sidebar.tabsIn(sessionId).some(open => open.id === tab)) { sidebar.focus(tab as TabId); return }
++      // Its plugin's list has the port its server has now; the log only the one it had then. Not its route for opening one:
++      // that also has the plugin open a tab itself, at some later moment, when the Session's agent is live.
++      const now = (await readPages())?.find(artifact => artifact.id === id)?.viewUrl
++      sidebar.openTabIn(sessionId, 'browser', { params: { url: typeof now === 'string' ? now : url }, revealIfOpened: false })
++    }
++    const openPage: FilesSectionInjected['openPage'] = (sessionId, page) => {
++      if (asking.has(page.id)) return
++      asking.add(page.id)
++      void showPage(sessionId, page).finally(() => { asking.delete(page.id) })
++    }
 +    const files = (): FilesSectionInjected => ({
-+      hooks: { tabTypes: { getSnapshot: () => tabs.entries(), subscribe: listener => tabs.subscribe(listener) } },
++      hooks: { tabTypes: { getSnapshot: () => tabs.entries(), subscribe: listener => tabs.subscribe(listener) }, pageTitles },
 +      opens: address => tabs.candidates(address).length > 0,
-+      openAddress: (address) => { scope.sidebarRight.openResource(address) },
++      openAddress: (address) => { sidebar.openResource(address) },
++      showsPages: () => here && (tabs.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true,
++      readPages: () => { void readPages() },
++      openPage,
 +      canShow: path => (ctx.get('documentPreviews')?.candidates(path).length ?? 0) > 0,
 +      imageUrl: (sessionId, image) => ctx.get('uiConversation')?.imageUrl(sessionId, image) ?? Promise.reject(new Error('no conversation')),
 +    })
@@ -1530,21 +1586,31 @@ index eb68782..d000376 100644
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..98cbaeb 100644
+index a822c59..b88b3f6 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -336,6 +336,27 @@ export interface ProjectRowInjected {
+@@ -336,6 +336,37 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
 +/** dsh-hookah-ui (spec 0039): business face of Outputs and Sources. */
 +export interface FilesSectionInjected {
 +  /** The right sidebar's tab types, which come and go with their plugins; bound as `useTabTypes`. */
-+  readonly hooks: { readonly tabTypes: ObservableSnapshot<readonly unknown[]> }
++  readonly hooks: {
++    readonly tabTypes: ObservableSnapshot<readonly unknown[]>
++    /** Names of Open Artifacts' artifacts, by id, as its list has them now; undefined while it says nothing. Bound as `usePageTitles`. */
++    readonly pageTitles: ObservableSnapshot<ReadonlyMap<string, string> | undefined>
++  }
 +  /** Whether a tab type opens an address. */
 +  readonly opens: (address: string) => boolean
 +  /** Open a `dsh-resource://` address in the right sidebar. */
 +  readonly openAddress: (address: string) => void
++  /** Whether pages of Open Artifacts have a place here: our Browser tab, on the computer they are on. */
++  readonly showsPages: () => boolean
++  /** Read those names anew. */
++  readonly readPages: () => void
++  /** Show an artifact of Open Artifacts, in the tab it already has or in a new one. */
++  readonly openPage: (sessionId: SessionId, page: { readonly id: string; readonly url: string }) => void
 +  /** Whether a viewer claims a file by its name. */
 +  readonly canShow: (path: string) => boolean
 +  /** Address of an attached picture; rejects when the Host no longer has it. */
@@ -1561,7 +1627,7 @@ index a822c59..98cbaeb 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +364,20 @@ export type SessionPanelToggleProps =
+@@ -343,6 +374,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  

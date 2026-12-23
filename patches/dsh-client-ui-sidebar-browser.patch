@@ -1,0 +1,353 @@
+diff --git a/src/client/definition.tsx b/src/client/definition.tsx
+index 309855e..c75a61d 100644
+--- a/src/client/definition.tsx
++++ b/src/client/definition.tsx
+@@ -11,11 +11,16 @@ export const BROWSER_KIND = 'browser'
+ /** Browser implementation identity and keyed Slot dispatch key. */
+ export const BROWSER_ID = '@deepseek-ai/dsh-client-ui-sidebar-browser'
+ 
+-/** Build the Browser type with locale-live copy. */
+-export function browserDefinition(t: TranslateNS<'sidebarBrowser'>): SidebarRightTabDefinition {
++/**
++ * Build the Browser type with locale-live copy.
++ * dsh-hookah-ui (spec 0040): `huiArtifacts` tells the plugin's other copies that this tab is the one with the pages of
++ * Open Artifacts, not dsh's own.
++ */
++export function browserDefinition(t: TranslateNS<'sidebarBrowser'>): SidebarRightTabDefinition & { readonly huiArtifacts: true } {
+   return {
+     id: BROWSER_ID,
+     kind: BROWSER_KIND,
++    huiArtifacts: true,
+     multiple: true,
+     priority: 'builtin',
+     title: () => t('type.label'),
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 2921921..c1a509b 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -7,7 +7,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+ import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
+ import { BrowserBody, type BrowserBodyProps } from './view/BrowserBody.tsx'
+-import { BrowserTitle } from './view/BrowserTitle.tsx'
++import { BrowserTitle, type BrowserTitleProps } from './view/BrowserTitle.tsx'
+ import { createBrowserControllers } from './browser/BrowserController.ts'
+ import type { BrowserInjected } from './browser/BrowserController.ts'
+ import { createIframePage } from './pages.ts'
+@@ -99,7 +99,8 @@ export function apply(ctx: Context): void {
+     installFrames(scope, sessionId => options => createElectronPage(options, desktop,
+       signal => browserWorkspace(scope.workspaces.list, sessionId, signal)))
+   })
++  const titleInjected: Pick<BrowserTitleProps, 'focusTab'> = { focusTab: (tabId) => { ctx.sidebarRight.focus(tabId) } }
+   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+-    name: 'sidebar.right.pane.tab.title', key: BROWSER_ID, store,
++    name: 'sidebar.right.pane.tab.title', key: BROWSER_ID, store, inject: () => titleInjected,
+   }, BrowserTitle)), 'ui-sidebar-browser.title')
+ }
+diff --git a/src/client/view/BrowserBody.tsx b/src/client/view/BrowserBody.tsx
+index 5a00176..5dda72a 100644
+--- a/src/client/view/BrowserBody.tsx
++++ b/src/client/view/BrowserBody.tsx
+@@ -16,6 +16,7 @@ import type { BrowserInjected } from '../browser/BrowserController.ts'
+ import { emptyBrowserFrame } from '../browser/BrowserFrame.ts'
+ import { currentBrowserTarget } from '../browser/BrowserPersistence.ts'
+ import type { BrowserStore } from '../browser/store.ts'
++import { artifactOf, useArtifact, useArtifactPage, withoutTicket } from './artifact-page.ts'
+ import css from './Browser.module.css'
+ 
+ const EMPTY_FRAME = emptyBrowserFrame()
+@@ -50,7 +51,7 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+   useEffect(() => tab.actions.bindCommands({ refresh: () => { reload(tab.id) } }), [tab.actions, tab.id, reload])
+   const saved = useStore(state => state.byTab[tab.id])
+   const initial = useRef(saved)
+-  const initialUrl = useRef(tab.navigation.params?.url)
++  const initialUrl = useRef(withoutTicket(tab.navigation.params?.url))
+   const viewportId = useId()
+   const [mountEpoch, setMountEpoch] = useState(0)
+   const state = useBrowserState(tab.id)
+@@ -77,10 +78,21 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+   const submit = (event: SyntheticEvent): void => { event.preventDefault(); loadUrl(tab.id, draft) }
+ 
+   const restoreTab = useCallback((): void => { restore(tab.id) }, [restore, tab.id])
++  // dsh-hookah-ui (spec 0040 row 4): an artifact has its own title bar, and comes back without being asked for. A page
++  // that keeps silent, or that the plugin does not know, is an ordinary one: with its address, and a way to load it anew.
++  const artifact = artifactOf(target?.url ?? initialUrl.current)
++  const { title, now, foreign } = useArtifact(artifact)
++  const silent = useArtifactPage(viewportId, artifact, frame.loading, { load: (url) => { loadUrl(tab.id, url) }, close: () => { tab.actions.close() } })
++  const plain = artifact === undefined || silent || foreign
++  // The plugin's server has another port than when the tab was opened.
++  const moved = now !== undefined && target !== undefined && artifactOf(now) === artifact && new URL(now).origin !== new URL(target.url).origin ? now : undefined
++  useEffect(() => { if (moved !== undefined && mountEpoch > 0) loadUrl(tab.id, moved) }, [loadUrl, moved, mountEpoch, tab.id])
++  const returns = artifact !== undefined && restoreTarget !== undefined && mountEpoch > 0
++  useEffect(() => { if (returns) restoreTab() }, [returns, restoreTab])
+ 
+   return (
+     <div className={css.root}>
+-      <form className={css.toolbar} onSubmit={submit}>
++      {plain && <form className={css.toolbar} onSubmit={submit}>
+         <button type="button" className={css.tool} aria-label={t('back')} title={t('back')} disabled={!frame.canGoBack} onClick={() => { goBack(tab.id) }}><IconChevronLeftOutlineRegular /></button>
+         <button type="button" className={css.tool} aria-label={t('forward')} title={t('forward')} disabled={!frame.canGoForward} onClick={() => { goForward(tab.id) }}><IconChevronRightOutlineRegular /></button>
+         <Tooltip label={t('reload')} shortcutKeys={tab.refreshShortcut?.keys} side="bottom" delayMs={500}>
+@@ -109,15 +121,15 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
+           aria-pressed={!sandboxed}
+           onClick={() => { setSandbox(tab.id, !sandboxed) }}
+         ><SandboxPolicyIcon sandboxed={sandboxed} /></button>}
+-      </form>
++      </form>}
+       {sandboxed === false && <div className={css.sandboxWarning} role="status">{t('sandbox.warning')}</div>}
+       {error !== undefined && <div className={css.failure} role="status">{error.code !== undefined && error.description !== undefined
+         ? t('load.failed.detail', { code: String(error.code), description: error.description })
+         : t('load.failed')}</div>}
+       {failure !== undefined && <div className={css.failure} role="alert">{t(`error.${failure}`)}</div>}
+       <div className={css.content} aria-busy={frame.loading}>
+-        <div id={viewportId} className={css.viewport} aria-label={t('type.label')} />
+-        {restoreTarget !== undefined && <section className={css.restore} aria-label={t('restore.previous')}>
++        <div id={viewportId} className={css.viewport} aria-label={artifact === undefined ? t('type.label') : title ?? 'Open Artifacts'} />
++        {restoreTarget !== undefined && artifact === undefined && <section className={css.restore} aria-label={t('restore.previous')}>
+           <p className={css.restoreLabel}>{t('restore.previous')}</p>
+           <p className={css.restoreTitle}>{restoreTarget.title}</p>
+           <p className={css.restoreUrl}>{restoreTarget.url}</p>
+diff --git a/src/client/view/BrowserTitle.tsx b/src/client/view/BrowserTitle.tsx
+index 45847b0..10b7466 100644
+--- a/src/client/view/BrowserTitle.tsx
++++ b/src/client/view/BrowserTitle.tsx
+@@ -1,17 +1,45 @@
+ /** Live Browser tab title from the Browser store. */
+-import type { ReactNode } from 'react'
++import { useEffect, useRef, type ReactNode } from 'react'
+ import { IconGlobeOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
++import type { TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+ import { currentBrowserTarget } from '../browser/BrowserPersistence.ts'
+ import type { BrowserStore } from '../browser/store.ts'
++import { artifactOf, useArtifact } from './artifact-page.ts'
+ import css from './Browser.module.css'
+ 
+ /** Browser title props assembled by the Sidebar title seat. */
+-export type BrowserTitleProps = PropsRuntime<'sidebar.right.pane.tab.title'> & PropsStore<BrowserStore>
++export type BrowserTitleProps = PropsRuntime<'sidebar.right.pane.tab.title'> & PropsStore<BrowserStore> & {
++  /** dsh-hookah-ui (spec 0040 row 3): select another tab of the strip. */
++  readonly focusTab: (tabId: TabId) => void
++}
+ 
+ /** Browser icon and current host name. */
+-export function BrowserTitle({ useTabInfo, useStore }: BrowserTitleProps): ReactNode {
++export function BrowserTitle({ sessionId, useTabInfo, useStore, focusTab }: BrowserTitleProps): ReactNode {
+   const { tab } = useTabInfo()
+   const entry = useStore(state => currentBrowserTarget(state.byTab[tab.id]))
++  // dsh-hookah-ui (spec 0040 row 4): an artifact by its name and its drawing in the session panel's Outputs (Lucide).
++  // A tab that was never shown has no address of its own yet, only the one it was opened with.
++  const artifact = artifactOf(entry?.url ?? tab.navigation.params?.url)
++  const { title } = useArtifact(artifact)
++  // The plugin opens a tab of its own when an artifact gets its first file, or when the agent shows it, without a look at
++  // the tabs there are. An artifact keeps the tab it had; the new one, which was opened just now, goes.
++  const icon = useRef<SVGSVGElement>(null)
++  const opened = artifactOf(tab.navigation.params?.url)
++  useEffect(() => {
++    if (artifact === undefined || icon.current === null) return
++    const had = document.querySelector<SVGSVGElement>(`[data-hui-artifact="${artifact}"][data-hui-session="${CSS.escape(sessionId)}"][data-hui-holds]`)
++    if (had === null || had === icon.current || opened !== artifact) { icon.current.dataset.huiHolds = ''; return }
++    focusTab(had.dataset.huiTab as TabId)
++    tab.actions.close()
++  }, [artifact, focusTab, opened, sessionId, tab.actions, tab.id])
++  if (artifact !== undefined) return (
++    <>
++      <svg ref={icon} data-hui-artifact={artifact} data-hui-tab={tab.id} data-hui-session={sessionId} className={css.titleIcon} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
++        <path d="M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 14h7a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1M17 14h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1" />
++      </svg>
++      {title ?? 'Open Artifacts'}
++    </>
++  )
+   return <><IconGlobeOutlineRegular className={css.titleIcon} />{entry?.title ?? tab.title}</>
+ }
+diff --git a/src/client/view/IframePresentation.ts b/src/client/view/IframePresentation.ts
+index fc064f5..c01099d 100644
+--- a/src/client/view/IframePresentation.ts
++++ b/src/client/view/IframePresentation.ts
+@@ -1,6 +1,7 @@
+ /** Iframe DOM and revision-tagged load observations. */
+ import type { BrowserTarget } from '../browser/url.ts'
+ import type { BrowserPresentation } from './BrowserPresentation.ts'
++import { artifactOf } from './artifact-page.ts'
+ import css from './Browser.module.css'
+ 
+ /** Fixed iframe policy; top navigation and downloads are not granted directly. */
+@@ -75,6 +76,12 @@ export class IframePresentation implements BrowserPresentation {
+     element.referrerPolicy = 'no-referrer'
+     element.dataset.sidebarBrowserFrame = 'iframe'
+     if (current.sandboxed) element.setAttribute('sandbox', WEB_BROWSER_SANDBOX)
++    // dsh-hookah-ui (spec 0040 row 4): an artifact is exported, copied from and presented; its plugin is installed here.
++    if (artifactOf(current.target.url) !== undefined) {
++      element.title = 'Open Artifacts'
++      element.allow = 'clipboard-write; fullscreen'
++      if (current.sandboxed) element.setAttribute('sandbox', `${WEB_BROWSER_SANDBOX} allow-downloads`)
++    }
+     element.addEventListener('load', () => {
+       if (this.element === element) this.events.loaded(current.revision)
+     })
+diff --git a/src/client/view/artifact-page.ts b/src/client/view/artifact-page.ts
+new file mode 100644
+index 0000000..6429ce5
+--- /dev/null
++++ b/src/client/view/artifact-page.ts
+@@ -0,0 +1,160 @@
++/**
++ * dsh-hookah-ui (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
++ * sidebar they are part of the app, not pages someone browses to.
++ */
++import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
++
++/** How long a page may take to greet before the tab is an ordinary one again, with its address and a way to load it anew. */
++const PATIENCE_MS = 5000
++
++/**
++ * The artifact a page shows.
++ * @param url - the page's address.
++ * @returns the artifact's id; undefined for every other page.
++ */
++export function artifactOf(url: string | undefined): string | undefined {
++  return /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/a\/(art_\w+)\/?(?:[?#]|$)/.exec(url ?? '')?.[1]
++}
++
++/**
++ * An artifact's address without its view ticket. The plugin adds one where it opens a tab itself; it serves once, so a
++ * page that comes back with it has no host, and while it lasts the page does not hear the tab it stands in.
++ * @param url - any address, or none.
++ * @returns the address to load.
++ */
++export function withoutTicket(url: string | undefined): string | undefined {
++  if (url === undefined || artifactOf(url) === undefined) return url
++  const page = new URL(url)
++  page.searchParams.delete('oa_view')
++  return page.href
++}
++
++/** What the plugin's list says: each artifact's title and where its server has it now. */
++interface Listed { readonly title: string; readonly url: string | undefined }
++let list: ReadonlyMap<string, Listed> = new Map()
++/** Whether the plugin has answered at all: without that, nothing is known to be missing. */
++let answered = false
++const readers = new Set<() => void>()
++const publish = (next: ReadonlyMap<string, Listed>): void => {
++  list = next
++  for (const reader of [...readers]) reader()
++}
++const subscribe = (reader: () => void): (() => void) => {
++  readers.add(reader)
++  return () => { readers.delete(reader) }
++}
++const readList = (): void => {
++  fetch(new URL('api/open-artifacts.artifacts', document.baseURI))
++    .then(answer => answer.ok ? answer.json() : undefined)
++    .then((said?: { artifacts?: readonly { id?: unknown; title?: unknown; viewUrl?: unknown }[] }) => {
++      if (!Array.isArray(said?.artifacts)) return
++      answered = true
++      publish(new Map(said.artifacts.flatMap(({ id, title, viewUrl }) => typeof id === 'string'
++        ? [[id, { title: typeof title === 'string' ? title : '', url: typeof viewUrl === 'string' ? viewUrl : undefined }] as const] : [])))
++    })
++    .catch(() => { /* its names stay the plugin's, and its pages where the log has them */ })
++}
++
++/**
++ * What is known of an artifact. The list is read anew for each tab that is shown.
++ * @param id - the artifact's id; undefined asks nothing.
++ * @returns its title and present address, and whether the plugin answered without naming it.
++ */
++export function useArtifact(id: string | undefined): { readonly title: string | undefined; readonly now: string | undefined; readonly foreign: boolean } {
++  const entry = useSyncExternalStore(subscribe, () => id === undefined ? undefined : list.get(id))
++  const [read, setRead] = useState<string>()
++  useEffect(() => {
++    if (id === undefined) return
++    readList()
++    // A list from before this artifact was made does not count against it.
++    const settled = setTimeout(() => { setRead(id) }, 1500)
++    return () => { clearTimeout(settled) }
++  }, [id])
++  return { title: entry?.title || undefined, now: entry?.url, foreign: id !== undefined && read === id && answered && entry === undefined }
++}
++
++/**
++ * What the plugin's pages expect of the page that frames them (its docs/spec/embed.md, protocol 1): an answer to their
++ * greeting. With `toolbar` they leave out their close button, since the tab has one; with `switcher` their menu does not
++ * lead to other artifacts, which have tabs of their own; the scheme is dsh's, not the system's.
++ * @param dark - whether dsh is dark.
++ * @returns the message.
++ */
++export const hostHello = (dark: boolean): object => ({
++  openArtifacts: 'host_hello', protocol: 1, caps: { toolbar: true, switcher: true }, theme: { scheme: dark ? 'dark' : 'light' },
++})
++
++/** What a tab does about a message of its page. */
++export type Heard = { readonly does: 'greet'; readonly title: string | undefined } | { readonly does: 'load'; readonly url: string } | { readonly does: 'close' }
++
++/**
++ * Read a message of the page in a tab.
++ * @param said - what it sent; anything.
++ * @param artifact - the artifact the tab shows.
++ * @param origin - the page's origin.
++ * @returns what to do; undefined for what does not concern the tab.
++ */
++export function hear(said: unknown, artifact: string, origin: string): Heard | undefined {
++  const { openArtifacts, id, title } = (typeof said === 'object' && said !== null ? said : {}) as Record<string, unknown>
++  // Its own Delete, where a page without a host would go to the library.
++  if (openArtifacts === 'close') return { does: 'close' }
++  if (openArtifacts !== 'shell_hello') return undefined
++  // A link in one artifact led to another: the tab goes along, with its address and its name.
++  if (typeof id === 'string' && /^art_\w+$/.test(id) && id !== artifact) return { does: 'load', url: `${origin}/a/${id}` }
++  return { does: 'greet', title: typeof title === 'string' && title !== '' ? title : undefined }
++}
++
++/**
++ * Speak with the artifact's page in a tab while it is there.
++ * @param viewportId - the element that holds the page's frame.
++ * @param artifact - the artifact the tab shows; undefined for other pages, which are not spoken to.
++ * @param loading - whether the frame is loading, so that a page loaded anew is waited for again.
++ * @param tab - what the tab can do: load an address, close.
++ * @returns whether the page has kept silent for too long.
++ */
++export function useArtifactPage(viewportId: string, artifact: string | undefined, loading: boolean, tab: {
++  readonly load: (url: string) => void
++  readonly close: () => void
++}): boolean {
++  const [silent, setSilent] = useState(false)
++  const greeted = useRef<MessageEventSource | null>(null)
++  const actions = useRef(tab)
++  actions.current = tab
++  useEffect(() => {
++    if (artifact === undefined) return
++    const { body } = document
++    const frame = (): HTMLIFrameElement | null => document.getElementById(viewportId)?.querySelector('iframe') ?? null
++    const answer = (): void => {
++      const page = frame()
++      if (page === null || page.contentWindow !== greeted.current) return
++      page.contentWindow?.postMessage(hostHello(body.hasAttribute('data-ds-dark-theme')), new URL(page.src).origin)
++    }
++    const listen = (event: MessageEvent): void => {
++      const page = frame()
++      if (page === null || event.source !== page.contentWindow || event.origin !== new URL(page.src).origin) return
++      const heard = hear(event.data, artifact, event.origin)
++      if (heard?.does === 'close') actions.current.close()
++      else if (heard?.does === 'load') actions.current.load(heard.url)
++      else if (heard?.does === 'greet') {
++        greeted.current = event.source
++        setSilent(false)
++        const { title } = heard
++        if (title !== undefined) {
++          page.title = title
++          if (list.get(artifact)?.title !== title) publish(new Map(list).set(artifact, { url: undefined, ...list.get(artifact), title }))
++        }
++        answer()
++      }
++    }
++    window.addEventListener('message', listen)
++    const patience = setTimeout(() => { if (greeted.current === null || greeted.current !== frame()?.contentWindow) setSilent(true) }, PATIENCE_MS)
++    const theme = new MutationObserver(answer)
++    theme.observe(body, { attributeFilter: ['data-ds-dark-theme'] })
++    return () => {
++      window.removeEventListener('message', listen)
++      clearTimeout(patience)
++      theme.disconnect()
++    }
++  }, [artifact, loading, viewportId])
++  return artifact !== undefined && silent
++}

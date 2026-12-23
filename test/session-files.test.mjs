@@ -68,6 +68,33 @@ test('a new version renames an artifact of this session, a deleted one goes, one
   assert.deepEqual(shown(state).outputs.map(row => [row.artifact.id, row.title]), [['l', 'Shared'], ['x', 'One, moved up']])
 })
 
+// What the tool of dsh-open-artifacts 0.35.0 answers.
+const oa = (id, over) => JSON.stringify({ url: `open-artifacts://artifact/art_${id}`, root: `/w/artifacts/${id}`, view_url: `http://127.0.0.1:4800/a/art_${id}`, type_url: 'open-artifacts://type/design', open: 'after_first_write', ...over }, null, 2)
+const says = (callId, text, isError) => event('tool/result', { message: { toolCallId: callId, isError, content: [{ type: 'text', text }] } })
+
+test('Open Artifacts: what the session made, by name, until it is deleted', () => {
+  const link = id => `open-artifacts://artifact/art_${id}`
+  const step = (id, args, text, isError) => [call(id, 'Artifact', args), says(id, text, isError)]
+  const pages = events => shown(fold(events)).outputs.map(row => [row.page.id, row.title, row.page.url])
+  const made = [
+    ...step('1', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Coffee landing' }, oa('a')),
+    // Without an action it publishes; a long answer may be cut anywhere after its start.
+    ...step('2', { type_url: 'open-artifacts://type/docs', title: 'Hiring plan' }, `${oa('b').slice(0, 260)}\n… cut`),
+    ...step('3', { action: 'quickstart', intent: 'design' }, '{"type": "design"}'), ...step('4', { action: 'open', url: link('z') }, oa('z')), ...step('5', { action: 'list' }, oa('z')),
+    ...step('6', { action: 'publish', type_url: 'x', title: 'Refused' }, 'Error: no such type', true),
+    ...['open-artifacts://artifact/art_z', 'open-artifact://artifact/art_z', 'art_z', 'http://127.0.0.1:4800/a/art_z'].flatMap((url, i) => step(`7${i}`, { action: 'publish', url, files: {} }, oa('z'))),
+  ]
+  assert.deepEqual(pages(made), [['art_a', 'Coffee landing', 'http://127.0.0.1:4800/a/art_a'], ['art_b', 'Hiring plan', 'http://127.0.0.1:4800/a/art_b']], 'not one from elsewhere')
+  const later = [...made, ...step('8', { action: 'publish', url: link('a'), files: { 'x.html': '' }, title: 'Coffee, second round' }, '{"url": "' + link('a') + '"}'),
+    ...step('9', { action: 'import', source: 'https://x.example/a/1/copy' }, oa('c', { title: 'The "big" deck' })), ...step('10', { action: 'adopt', url: link('d') }, oa('d')), ...step('11', { action: 'delete', url: link('b') }, `{"deleted": "${link('b')}"}`)]
+  assert.deepEqual(pages(later).map(([id, title]) => [id, title]), [['art_a', 'Coffee landing'], ['art_c', 'The "big" deck'], ['art_d', 'Open Artifacts']])
+  assert.deepEqual(pages(step('1', { title: 'Far' }, oa('e', { view_url: 'https://elsewhere.example/a/art_e' }))), [], 'only a page of this computer')
+  const state = fold([...later, call('w', 'Artifact', { title: 'Waiting' })])
+  const json = value => JSON.parse(JSON.stringify(value))
+  assert.deepEqual(unit.stateSchema.parse(json(state)), json(state))
+  assert.deepEqual(unit.wire.viewSchema.parse(json(shown(state))), json(shown(state)))
+})
+
 test('a call from inside a program counts too', () => {
   const nested = (name, args, over) => event('tool/ptc-dispatch', { name, arguments: args, isError: false, content: [], ...over })
   const state = fold([nested('mcp__github__get_file', {}), nested('web_fetch', { url: 'https://a.example/' }), nested('web_fetch', { url: 'https://b.example/' }, { isError: true })])

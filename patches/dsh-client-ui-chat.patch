@@ -48,10 +48,41 @@ index 0000000..b8558e0
 +  }).join(', ')
 +}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index be6b076..a783862 100644
+index be6b076..2edbe0e 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
-@@ -265,6 +265,7 @@ export function apply(ctx: Context): void {
+@@ -46,6 +46,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
+ import { createChatStore } from './stores.ts'
+ import { TranscriptViewPolicy } from './transcript-view.ts'
+ import { derivePresentationPolicy } from './presentation-policy.ts'
++import { linksGo } from './links-go.ts'
+ import { CHAT_SETTINGS_NAMESPACE, DEFAULT_LINK_OPENING, DEFAULT_TRANSCRIPT_VIEW_MODE, type ChatSettings } from '../chat-settings.ts'
+ import { LinkOpeningRow, type LinkOpeningRowInjected } from './settings/LinkOpeningRow.tsx'
+ import { PerformanceUsageRow, type PerformanceUsageRowInjected } from './settings/PerformanceUsageRow.tsx'
+@@ -161,13 +162,18 @@ export function apply(ctx: Context): void {
+   const chatStore = createChatStore()
+   const chatScrollPositions = new Map<SessionId, ChatScrollPosition>()
+   const chatSettings = ctx.configForms.get<ChatSettings>(CHAT_SETTINGS_NAMESPACE)
+-  const linkOpening = createSnapshotStore(chatSettings.getSnapshot().value?.linkOpening ?? DEFAULT_LINK_OPENING)
+-  ctx.effect(() => chatSettings.subscribe(() => {
+-    const accepted = chatSettings.getSnapshot().value?.linkOpening
++  // dsh-hookah-ui (spec 0040 row 2): links-go.ts.
++  const destination = () => linksGo(chatSettings.getSnapshot(), (ctx.get('sidebarRightTabs')?.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true)
++  const linkOpening = createSnapshotStore(destination() ?? DEFAULT_LINK_OPENING)
++  const followLinks = (): void => {
++    const accepted = destination()
+     if (accepted !== undefined) linkOpening.set(accepted)
+-  }))
++  }
++  ctx.effect(() => chatSettings.subscribe(followLinks))
+   ctx.inject(['sidebarRightTabs'], (scope) => {
+     const tabs = scope.sidebarRightTabs
++    scope.effect(() => tabs.subscribe(followLinks))
++    followLinks()
+     const browserAvailable: ObservableSnapshot<boolean> = {
+       getSnapshot: () => tabs.get('browser') !== undefined,
+       subscribe: listener => tabs.subscribe(listener),
+@@ -265,6 +271,7 @@ export function apply(ctx: Context): void {
          'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
          'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
          'conversation.chat.aside': { kind: 'single', scope: 'session' },
@@ -59,7 +90,7 @@ index be6b076..a783862 100644
        },
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
-@@ -368,6 +369,6 @@ export function apply(ctx: Context): void {
+@@ -368,6 +375,6 @@ export function apply(ctx: Context): void {
    })
  
    ctx.slots.inject('conversation.approval.detail', () =>
@@ -3831,6 +3862,27 @@ index 69a740c..969edfd 100644
    }
  }
  
+diff --git a/src/client/links-go.ts b/src/client/links-go.ts
+new file mode 100644
+index 0000000..53178d2
+--- /dev/null
++++ b/src/client/links-go.ts
+@@ -0,0 +1,15 @@
++/** dsh-hookah-ui (spec 0040 row 2): where links of a reply open. */
++import type { LinkOpening } from '../chat-settings.ts'
++
++/**
++ * The destination in force. On the web dsh has no Browser tab, so links open in a new tab of the browser. With Open
++ * Artifacts our copy of that tab is there for its pages; it is a frame, which many sites refuse, so links go there only
++ * when that was chosen. Where dsh's own tab is in force, dsh's rule is too.
++ * @param settings - the chat's settings: what holds, and what the person set.
++ * @param ours - whether the Browser tab in force is our copy.
++ * @returns the destination; undefined until the settings are read.
++ */
++export function linksGo(settings: { readonly value: { readonly linkOpening?: LinkOpening } | undefined; readonly user: unknown }, ours: boolean): LinkOpening | undefined {
++  const chosen = (settings.user as { linkOpening?: unknown } | null | undefined)?.linkOpening !== undefined
++  return ours && !chosen ? 'new-tab' : settings.value?.linkOpening
++}
 diff --git a/src/client/locale.ts b/src/client/locale.ts
 index 4a67799..6d32930 100644
 --- a/src/client/locale.ts

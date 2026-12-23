@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sources in the session panel: the files and pictures you attached, the connectors the agent called, and the web pages it read. A file that cannot be previewed, like a zip, leads to the message it came with.
 
+- With the plugin [Open Artifacts](https://www.npmjs.com/package/dsh-open-artifacts) installed, its canvases, slides and documents open in the right sidebar beside the chat, under their own names and without a browser's address bar. Outputs lists those of the session, and they follow dsh's light or dark look.
+
 ### Changed
 
 - ...
