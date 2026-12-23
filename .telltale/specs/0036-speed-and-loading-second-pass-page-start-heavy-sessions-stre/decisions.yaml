@@ -109,3 +109,70 @@ decisions:
       A conversation's body starts with the column, viewport and chosen widths the last one had (ConversationContent.tsx), so its rows are laid out once and a kept reading place is found among rows of their final height.
     why: found by the review of P1, before the commit
     from: p1#5
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.
+  paths:
+  - "src/splash/**"
+  history:
+  - at: "2026-12-23T14:32:18Z"
+    field: text
+    was: |-
+      The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours, where they stood when the page was last left (localStorage dsh-hookah-ui.frame), moved to the window's size; without a record dsh's own measures. index.js puts it first into webserver/index-inject. It lifts in 160 ms once the input field stands there, at most 700 ms after the interface came, and at once when dsh reports a failure; 'Loading plugins…' shows after 5 s.
+    why: |-
+      Built: the saved place is only sure in a window of the same size and sidebar.
+    from: p2#5
+- id: 12
+  grade: ASSUMED
+  text: |-
+    While a session's history is read, the shape of a conversation stands where its end will be (owner 2A, 2026-12-23): a message at the right, a line, four lines of text, a line, two lines of text, 48px above the input field.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure; dsh's 'Load earlier' button, after 400 ms, only where the loaded messages do not fill the screen and scrolling cannot ask for more. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
+  history:
+  - at: "2026-12-23T14:32:18Z"
+    field: text
+    was: |-
+      Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 20px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure; dsh's 'Load earlier' button, after 400 ms, only where the loaded messages do not fill the screen and scrolling cannot ask for more. At the start of a session nothing.
+    why: |-
+      Built: folded turns can leave a page shorter than the screen, and dsh gives up a page that comes while a button is held.
+    from: p2#4
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The file list, a file's changes and the balances of the account page show the same grey shapes instead of words (owner 4A, 2026-12-23): five rows with a square and a bar, one in a folder that opens; five numbered lines; one bar of 72px. The line under the name on the account page and the rest of dsh's loading texts keep their words.
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T14:32:18Z"
+    field: text
+    was: |-
+      The file list, a file's changes and the balances of the account page show the same grey shapes instead of words (owner 4A, 2026-12-23): five rows with a square and a bar, one in a folder that opens; five numbered lines; one bar of 72px. The rest of dsh's loading texts stay.
+    why: "Built: only the balances can be told apart by CSS."
+    from: p2#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A shape is one element: --dsw-alias-bg-skeleton (black 7%, white 5.6%; dsh's own shapes take it too) through an SVG mask, its words kept for screen readers. It comes after 200 ms and pulses to 45% in 1.8 s; under Reduce Motion it stands still.
+  paths:
+  - src/client/styles.css
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The frame stands first in the page and takes its colours with light-dark() from the color-scheme dsh's head style sets; a browser without light-dark() shows dsh's own start screen through it.
+  from: p2#3
+- id: 17
+  grade: ASSUMED
+  text: |-
+    The first frame may cost up to 30 ms of the page start, which stays within 10% of dsh without the plugin.
+  from: p2#7
+declined:
+- from: p2#6
+  at: "2026-12-23T14:32:18Z"
+  why: Row 13 says it.

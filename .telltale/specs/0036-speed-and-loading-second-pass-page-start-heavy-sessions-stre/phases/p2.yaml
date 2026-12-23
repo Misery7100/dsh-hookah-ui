@@ -1,0 +1,118 @@
+# telltale: the log of phase 2 of spec 0036: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 36
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T14:14:40Z"
+  plan: |-
+    Files: new splash.mjs, src/splash/{place,page}.js, src/splash/page.css, src/client/frame.js, lib/splash.json (built), test/splash.test.mjs; build.mjs, index.js, package.json (files), src/client/index.jsx, styles.css; chat copy ChatView.tsx, ChatView.module.css, locale (two texts, eight languages); deliverables copy ReviewTab.tsx, FileDiff.tsx; tests css and replies. Rows 11-15 govern; package.json is under spec 0001 row 2, styles.css and src/client under its row 3. Drafted and tried in a copy of the repo with a held server. Not settled by the spec: which of the account page's words can be told apart by CSS (balances only), and one more :has() for them.
+- n: 2
+  decision: 14
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    On the account page the word 'Loading…' beside the name has the same element as an address or 'unavailable', so CSS cannot tell it apart; only the balances can, through the link that shows one is signed in.
+  evidence: src/client/styles.css:1754
+  action: departed
+  proposal: |-
+    ASSUMED: On the account page the balances take the shape; the line under the name keeps dsh's word while it loads.
+  options:
+  - balances only, with one more :has() rule inside the settings dialog
+  - a copy of the account package for one word
+  - leave the page as dsh has it
+  lean: balances only, with one more :has() rule inside the settings dialog
+- n: 3
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    dsh's page has scripts that hold the parser, and the body mark for dark comes from one of them; a frame that waits for it would come late or in the wrong colour.
+  evidence: src/splash/page.css:11
+  action: departed
+  proposal: |-
+    ASSUMED: The frame stands first in the page and takes its colours with light-dark() from the color-scheme dsh's head style sets; a browser without light-dark() shows dsh's own start screen through it.
+  options:
+  - "light-dark() and dsh's color-scheme"
+  - "wait for dsh's theme script: later"
+  - "its own reading of the theme: a second truth"
+  lean: "light-dark() and dsh's color-scheme"
+- n: 4
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Folded turns can leave a page of messages shorter than the screen, where nothing can be scrolled and dsh's own paging never starts.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx:286"
+  action: departed
+  proposal: |-
+    ASSUMED: The idle block above the first message has dsh's 'Load earlier' button; it is only on the screen when the messages do not fill it.
+  options:
+  - the button in the idle block
+  - "load pages until the screen is full: can read a whole long session"
+  - "nothing: older messages could not be reached"
+  lean: the button in the idle block
+- n: 5
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:32:18Z"
+  attempt: 1
+  claim: |-
+    dsh starts with the sidebar open at the width it keeps itself, or as a rail below 1024px, whatever the window had before; so the saved frame is only sure for a window of the same size, and waiting 700 ms for a field that will stand elsewhere hides a finished page.
+  evidence: src/splash/page.js:6
+  action: departed
+  proposal: |-
+    ASSUMED: The sidebar follows dsh's own record (dsh.layout.widths). The frame waits for the field, at most 700 ms, only when window and sidebar are the same as before; otherwise the field stands by the column's rule and the frame lifts 250 ms after the interface came. It also goes at once when the interface fails to draw, after 20 s when nothing comes, and is not used in dsh's desktop app, whose page is added to later.
+  options:
+  - wait only for a place that is sure
+  - "wait 700 ms always: hides a finished page"
+  - no frame for a window of another size
+  lean: wait only for a place that is sure
+- n: 6
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T14:32:18Z"
+  attempt: 1
+  claim: |-
+    dsh gives a page up that arrives while a button is held or something moves, and then waits for a press; without its button the page would never come in.
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts:136"
+  action: departed
+  proposal: |-
+    ASSUMED: A page that arrived while a button was held goes in at the next pause, with the reader's place kept, and the shape stands until then.
+  options:
+  - it goes in at the next pause
+  - "dsh's way: a button until it is pressed"
+  lean: it goes in at the next pause
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-23T14:32:18Z"
+  attempt: 1
+  claim: |-
+    The first frame costs about 30 ms until the input field can be used (582 to 614 ms, warm, without a GPU), and shows the window after 24 ms instead of a blank page until 48 ms.
+  evidence: src/splash/page.js:41
+  action: decided
+  proposal: |-
+    ASSUMED: The first frame may cost up to 30 ms of the page start, which stays within 10% of dsh without the plugin.
+  options:
+  - "keep it: the window stands there 20 times sooner than the interface"
+  - "leave it out: 30 ms sooner, with dsh's screen in the middle"
+  lean: "keep it: the window stands there 20 times sooner than the interface"
+- n: 8
+  at: "2026-12-23T14:32:18Z"
+  note: |-
+    Not changed after the review: the badge letters' two colours are typed in, since dsh's token for them is not one of ours; the block above the first message has 24px under it, 20 of its own and dsh's 4; the frame is written each time the page is hidden, and the tab hidden last counts. High contrast shows the words instead of the shapes. dsh's desktop app was not at hand.
+- n: 9
+  at: "2026-12-23T14:32:18Z"
+  review: |-
+    15 findings: 11 fixed (page given up while a button is held, shape over messages that are there, sidebar and field in another window size, no sure place, no end, focus, phone and low-window room, high contrast, desktop app), 2 logged (p2#5-6), 2 noted

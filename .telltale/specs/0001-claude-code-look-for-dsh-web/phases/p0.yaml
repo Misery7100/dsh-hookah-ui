@@ -1539,3 +1539,33 @@ entries:
     Spec 0037 P2 restyles dsh's toasts in styles.css; every rule stays under html[data-hookah-ui] and the new keyframes start with hookah-ui-.
   evidence: "`npm test` ℹ pass 115, ℹ fail 0"
   action: decided
+- n: 141
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Spec 0036 P2 adds lib/splash.json to the package's files; name, bundle patch, client declaration and engines are unchanged, and the page is added to through dsh's own index hook.
+  evidence: "`npm test` ℹ pass 119, ℹ fail 0"
+  action: decided
+- n: 142
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    Spec 0036 P2 adds loading shapes to styles.css under html[data-hookah-ui] with keyframes named hookah-ui-; the first frame's own rules live in src/splash under #hookah-ui-splash, since the page has no plugin attribute yet.
+  evidence: "`npm test` ℹ pass 119, ℹ fail 0"
+  action: decided
+- n: 143
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T14:17:24Z"
+  attempt: 1
+  claim: |-
+    The first frame draws the plugin's own mark and lettering from src/client/brand-art.js.
+  evidence: splash.mjs:5
+  action: decided

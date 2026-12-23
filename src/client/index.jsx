@@ -8,6 +8,7 @@ import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 import { watchSheets } from './sheets.js'
+import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { SettingsRow } from './replies/SettingsRow.jsx'
 
@@ -52,6 +53,7 @@ export function apply(ctx) {
   ctx.inject(['theme'], installIcons)
   ctx.effect(() => watchWork(), 'hookah-ui working group')
   ctx.effect(() => watchSheets(), 'hookah-ui sheets')
+  ctx.effect(() => rememberFrame(), 'hookah-ui first frame')
   ctx.effect(() => brandTab(icon), 'hookah-ui browser tab')
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))

@@ -4,6 +4,7 @@
 // rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
 import { build, transformSync } from 'esbuild'
 import { compile } from './css.mjs'
+import { splashRows } from './splash.mjs'
 import { execFileSync, execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -99,6 +100,11 @@ ${body}
 
 if (!check) writeFileSync('lib/client.js', out)
 else if (readFileSync('lib/client.js', 'utf8') !== out) stale.push('lib/client.js')
+
+// The page's first frame, which the server half puts into dsh's page (spec 0036 row 11).
+const splash = `${JSON.stringify(splashRows())}\n`
+if (!check) writeFileSync('lib/splash.json', splash)
+else if (!existsSync('lib/splash.json') || readFileSync('lib/splash.json', 'utf8') !== splash) stale.push('lib/splash.json')
 
 
 // A copy's host half imports dsh packages (schemastery). An installed copy has

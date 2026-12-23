@@ -31,6 +31,7 @@
     "locale/",
     "lib/client.js",
     "lib/copies.cjs",
+    "lib/splash.json",
     "forks/",
     "THIRD_PARTY_NOTICES.md"
   ],

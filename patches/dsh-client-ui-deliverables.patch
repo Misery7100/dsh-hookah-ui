@@ -32,3 +32,29 @@ index 39b08bb..b90f225 100644
        {rows.map((file, index) => (
          <li key={file.display}>
            <HoverCard variant="preview" widthAnchorRef={cardRef} openDelayMs={500}
+diff --git a/src/client/FileDiff.tsx b/src/client/FileDiff.tsx
+index fc9e4dd..81d49fc 100644
+--- a/src/client/FileDiff.tsx
++++ b/src/client/FileDiff.tsx
+@@ -144,7 +144,7 @@ export function FileDiff({ state, split, wrap, retry, t }: {
+   wrap: boolean
+   retry: () => void
+ } & PropsLocale<typeof NS>): ReactNode {
+-  if (state === undefined || state === 'loading') return <p className={css.status} role="status">{t('diff.loading')}</p>
++  if (state === undefined || state === 'loading') return <p className={css.status} role="status" data-hui-ghosts="diff">{t('diff.loading')}</p>
+   if (state === 'missing') return <p className={css.status}>{t('diff.missing')}</p>
+   if (state === 'error') {
+     return <div className={css.status}><span>{t('diff.error')}</span><Button size="sm" onClick={retry}>{t('presented.retry')}</Button></div>
+diff --git a/src/client/ReviewTab.tsx b/src/client/ReviewTab.tsx
+index 313095b..d115cd6 100644
+--- a/src/client/ReviewTab.tsx
++++ b/src/client/ReviewTab.tsx
+@@ -162,7 +162,7 @@ export function ReviewTab({
+           })}
+         </span>
+       </div>
+-      {summaryState === 'loading' && <p className={diffCss.status} role="status">{t('diff.loading')}</p>}
++      {summaryState === 'loading' && <p className={diffCss.status} role="status" data-hui-ghosts="diff">{t('diff.loading')}</p>}
+       {summaryState === 'missing' && <p className={diffCss.status}>{t('diff.missing')}</p>}
+       {file !== undefined && <FileDiff state={diffState} split={split} wrap={wrap} t={t}
+         retry={retryDiff} />}

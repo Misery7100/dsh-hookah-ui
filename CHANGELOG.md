@@ -51,6 +51,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A session opens in less than half the time, faster than without the plugin: its last messages are drawn first, the older ones right after.
 
+- The page starts with the window itself: sidebar, logo and input field stand where you left them, and the rest fades in. dsh's start screen in the middle shows only when something fails.
+
+- While a session opens, the shape of a conversation stands where its messages will be. Older messages show the same grey lines above the first one instead of a button, and your place does not move.
+
+- The file list, a file's changes and your balance load with the same grey shapes. They come after a fifth of a second, so what is quick does not flicker.
+
 - The page starts about as fast as without the plugin. The scripts are a third smaller, and the hookah on the start screen is drawn once everything else is there.
 
 ### Deprecated
@@ -68,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A picture or file attached to a message stands on a row above the text. It used to push the plus button and the text to its right while the draft was one line.
 
 - The cross that removes an attachment is a quiet round button on the corner, not a white disc over the picture.
+
+- Older messages that arrive while you hold the scrollbar go in when you let go. dsh kept them back until "Load earlier" was pressed.
 
 - The reason a command or a compaction failed is shown whole. It used to be cut off at the end of the line.
 

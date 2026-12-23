@@ -1,0 +1,61 @@
+/* Colours: light-dark(name) becomes the token's light and dark value in src/client/styles.css (splash.mjs). dsh's head
+   style sets color-scheme from the saved theme before anything is drawn. A browser without light-dark() shows dsh's own
+   start screen through this one. */
+#hookah-ui-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: light-dark(--dsw-alias-bg-base);
+  color: light-dark(--dsw-alias-label-primary);
+}
+#hookah-ui-splash[data-placed] {
+  visibility: visible;
+}
+#hookah-ui-splash[data-lifted] {
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+}
+#hookah-ui-splash > * {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+}
+#hookah-ui-splash > [data-part="side"] {
+  inset: 0 auto 0 0;
+  background: light-dark(--dsw-specific-sidebar-fill);
+}
+#hookah-ui-splash > [data-part="mark"] {
+  display: flex;
+  gap: 5px;
+}
+#hookah-ui-splash > [data-part="mark"] > svg {
+  flex: none;
+  display: block;
+}
+#hookah-ui-splash [data-letters] {
+  fill: light-dark(#ffffff, #363636);
+}
+#hookah-ui-splash > [data-part="input"] {
+  background: light-dark(--dsw-specific-input-major);
+  box-shadow: inset 0 0 0 1px light-dark(--hui-ring);
+  corner-shape: superellipse(1.5);
+}
+/* Only when it takes long: dsh's own words. */
+#hookah-ui-splash > [data-part="words"] {
+  color: light-dark(--dsw-alias-label-tertiary);
+  font: 12px / 18px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+  opacity: 0;
+  animation: hookah-ui-splash-words 0.3s 5s forwards;
+}
+@keyframes hookah-ui-splash-words {
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hookah-ui-splash[data-lifted] {
+    transition: none;
+  }
+}

@@ -135,9 +135,14 @@ export const Config = z?.object({ replies: z.union(['useful', 'asked', 'off']).l
 // Without the schema dsh hands over the value as it was saved.
 const saved = replies => typeof replies?.get === 'function' ? replies.get() : replies
 
+// Spec 0036 row 11: the page's first frame. An install without it starts as dsh does.
+const splash = (() => { try { return JSON.parse(readFileSync(new URL('./lib/splash.json', import.meta.url), 'utf8')) } catch { return [] } })()
+
 export function apply(ctx, config) {
   const warning = updateWarning(new URL('./forks/', import.meta.url))
   if (warning) console.warn(warning)
+  // First in the table: dsh's own scripts there hold the page back until they have run.
+  ctx.on('webserver/index-inject', (table) => { table.unshift(...splash) })
   ctx.inject(['systemPrompt'], c => c.systemPrompt.section({
     name: 'hookah-ui:interactive-replies',
     order: c.systemPrompt.getSectionOrder('DELIVERABLE_FILE_REFERENCES') + 1,
