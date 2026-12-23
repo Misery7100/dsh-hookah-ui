@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    An exchange opens at a turn holding a node dsh marks groupTree 'exchange' (the owner's message, or a steering message claimed for Step 1, which opened the turn) and runs through every following turn in timeline.turnOrder up to the next such turn; later steering and notices never split one. When the loaded window starts mid-exchange, the exchange starts at the first loaded turn.
+    An exchange opens at a turn holding a node dsh marks groupTree 'exchange' (the owner's message, or a steering message claimed for Step 1, which opened the turn) and runs through every following turn in timeline.turnOrder up to the next such turn; later steering and notices never split one. When the loaded window starts mid-exchange, the exchange starts at the first loaded turn. A press in an interactive reply goes on with the exchange (spec 0031 row 16).
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/exchange.ts"
   history:
@@ -17,6 +17,11 @@ decisions:
       An exchange is a turn opened by the owner's message (a 'user' node in the turn) and every following turn in timeline.turnOrder up to the next turn holding a 'user' node; steering messages stay inside their turn and never split an exchange. When the loaded window starts mid-exchange, the exchange starts at the first loaded turn.
     why: "Review: dsh marks exchange openers itself, idle steers included"
     from: p2#4
+  - at: "2026-12-23T02:41:52Z"
+    field: text
+    was: |-
+      An exchange opens at a turn holding a node dsh marks groupTree 'exchange' (the owner's message, or a steering message claimed for Step 1, which opened the turn) and runs through every following turn in timeline.turnOrder up to the next such turn; later steering and notices never split one. When the loaded window starts mid-exchange, the exchange starts at the first loaded turn.
+    why: "Owner 2026-12-23: 3A, shown like an answered question (spec 0031)."
 - id: 2
   grade: ASSUMED
   text: |-

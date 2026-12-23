@@ -24,6 +24,9 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   heading or code block, with Markdown shown as you type it and its chips on a
   row underneath.
 - Your own messages rendered as Markdown; a question card in the conversation.
+- Interactive replies: charts, sortable tables, steps, choices and forms the
+  agent draws inside a reply. Settings, General, Interactive replies says when:
+  "When useful", "When I ask" or "Off".
 - The session panel as a column beside the transcript that docks and resizes.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
@@ -55,8 +58,8 @@ question card, sidebar and turn work (notice lines, step-group titles, footer
 times, the list of edited files) and a phone's model menu come from patched
 copies of dsh's own client packages (MIT), which switch on only for the dsh
 version a release was built for, currently 0.3.0-rc.2. On another version those
-parts show stock dsh, the rest of the theme still applies, and dsh prints at
-startup:
+parts show stock dsh, an answer you press in an interactive reply shows as its
+plain text, the rest of the theme still applies, and dsh prints at startup:
 
 ```text
 dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question card, sidebar, turn work and model menu show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.

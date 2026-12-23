@@ -1,3 +1,38 @@
+diff --git a/src/client/answer-text.ts b/src/client/answer-text.ts
+new file mode 100644
+index 0000000..b8558e0
+--- /dev/null
++++ b/src/client/answer-text.ts
+@@ -0,0 +1,29 @@
++/**
++ * dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is sent as a message that holds nothing but a
++ * hookah-ui block of the kind answer, one 'question | answer' row each.
++ */
++
++import type { ChatNode } from './contract/chat-nodes.ts'
++
++/** The block's code when the message is such an answer, else undefined. */
++export function answerCode(text: string): string | undefined {
++  return /^```hookah-ui\n(answer[^\n]*\n[\s\S]*?)\n```\s*$/.exec(text)?.[1]
++}
++
++/** Whether a node is such a message. */
++export function isAnswer(node: ChatNode): boolean {
++  if (node.kind !== 'user' && node.kind !== 'steering') return false
++  const content = (node.data.content ?? []) as readonly { type?: string; text?: string }[]
++  return content.length === 1 && answerCode(content[0]?.text ?? '') !== undefined
++}
++
++/** The same message in one line of plain text: 'Which port? 3181'. Previews may have cut it or joined its lines. */
++export function answerPreview(text: string): string {
++  const code = /^```hookah-ui\s+answer(?: #[\d.]+)?\s+([\s\S]*?)\s*`{0,3}\s*$/.exec(text)?.[1]
++  if (code === undefined) return text
++  return code.split('\n').map((line) => {
++    const [question = '', ...answers] = line.split(' | ').map(cell => cell.replace(/\\\|/g, '|'))
++    const answer = answers.join(', ')
++    return question === '—' ? answer : answers.length === 0 ? question : `${question}${/[?:!.]$/.test(question) ? '' : ':'} ${answer}`
++  }).join(', ')
++}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
 index be6b076..b177e17 100644
 --- a/src/client/apply.ts
@@ -145,10 +180,10 @@ index ba9f481..7196195 100644
          <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
            usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..0a72f36 100644
+index 748f73b..73dde4e 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
-@@ -4,13 +4,14 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+@@ -4,13 +4,15 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
  import type { ConversationLocationDataStore, ConversationTurnDataMap } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type { ChatNodeHookContext, ChatNodeOwnerProps, ChatFlowSlotProps, UsePresentation } from '../contract/slots.ts'
  import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
@@ -161,10 +196,11 @@ index 748f73b..0a72f36 100644
  import { hiddenOrCollapsing } from './flow-motion.ts'
 -import { stepRunsGrouped } from './step-process.ts'
 +import { turnLineOf } from './turn-line.ts'
++import { isAnswer } from '../answer-text.ts'
  import css from './ChatView.module.css'
  
  interface ChatNodeSeatProps extends ChatNodeOwnerProps {
-@@ -86,6 +87,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -86,6 +88,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
    const processMember = routedNode !== undefined
      && processWindowReady
      && !replyRow
@@ -174,7 +210,7 @@ index 748f73b..0a72f36 100644
      && !isAtOrOutside(routedNode, 'turn')
      && routedNode.anchorSeq >= processSpec.processStartSeq
      && (liveProcess || processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq
-@@ -96,7 +100,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -96,7 +101,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      && groupPart !== 'reasoning'
      && routedNode.kind === 'assistant-step'
      && routedNode.data.step === processSpec.answerStep
@@ -184,7 +220,7 @@ index 748f73b..0a72f36 100644
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
    const turnProcess = useMemo(() => processSpec === undefined
-@@ -104,18 +109,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -104,18 +110,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      : {
        spec: processSpec,
        foldable,
@@ -216,7 +252,7 @@ index 748f73b..0a72f36 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +148,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +149,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        disclosureReset.set(disclosureReset.getSnapshot() + 1)
      }
    }, [processMember, processHidden, wrapperRef, disclosureReset])
@@ -228,7 +264,7 @@ index 748f73b..0a72f36 100644
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -148,10 +159,11 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,16 +160,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        forkAt,
        loadImage,
        turnProcess,
@@ -242,7 +278,21 @@ index 748f73b..0a72f36 100644
    ])
    if (routedNode === undefined || owner === null) return null
    // Runtime dispatch owns the correlation: every Node's discriminant is the
-@@ -172,6 +184,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+   // keyed-slot entry passed alongside that same Node. TypeScript does not
+   // distribute an object containing a union into a union of objects itself.
+   const routedOwner = { ...owner, node: routedNode } as RoutedChatNodeOwner
++  const pressed = isAnswer(routedNode as ChatNode)
+   const flowKey = groupPart === undefined || groupPart === 'response' ? routedNode.key : JSON.stringify([routedNode.key, groupPart])
+   return (
+     <div
+@@ -168,10 +182,15 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+       data-chat-paging-anchor={routedNode.kind !== 'turn-process' || undefined}
+       data-chat-node-key={routedNode.key}
+       data-chat-group-part={groupPart}
+-      data-chat-flow-kind={routedNode.kind}
++      // dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is spaced as an answered question is.
++      data-chat-flow-kind={pressed ? 'question-reply' : routedNode.kind}
++      data-hui-own={pressed ? '' : undefined}
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
@@ -554,6 +604,41 @@ index 8e749b4..3efb68c 100644
 +  outline-offset: 2px;
 +  border-radius: 4px;
 +}
+diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
+index 9508d98..29ae30f 100644
+--- a/src/client/chat/MessageItem.tsx
++++ b/src/client/chat/MessageItem.tsx
+@@ -5,7 +5,7 @@ import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepse
+ import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/client'
+ import {
+   DisclosureRow, IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
+-  InspectButton, JsonBlock, StateDot,
++  InspectButton, JsonBlock, StateDot, useMarkdownDelegate,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type {
+   ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,
+@@ -15,6 +15,7 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
+ import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
+ import { ContextInjectionRow } from './ContextInjectionRow.tsx'
+ import { MessageIconActions } from './MessageIconActions.tsx'
++import { answerCode } from '../answer-text.ts'
+ import a11yCss from './accessibility.module.css'
+ import css from './MessageItem.module.css'
+ 
+@@ -246,6 +247,13 @@ function UserStyleBubble({
+     ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
+     ...(skillNames === undefined ? {} : { skillNames }),
+   }), [inputFacts, referenceLabels, skillNames])
++  // dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply shows as an answered question does,
++  // on the agent's side without actions, drawn by the layer of its code block.
++  const { renderCode } = useMarkdownDelegate()
++  const answer = prepared.attachments.length === 0 && parts.rest.length === 0 ? answerCode(prepared.text) : undefined
++  if (answer !== undefined && renderCode !== undefined) {
++    return <div data-hui-answer="">{renderCode({ lang: 'hookah-ui', code: answer, streaming: false, meta: undefined })}</div>
++  }
+   return (
+     <div
+       className={css.userRow}
 diff --git a/src/client/chat/ReasoningRow.module.css b/src/client/chat/ReasoningRow.module.css
 index 0fe5aab..5aab8bd 100644
 --- a/src/client/chat/ReasoningRow.module.css
@@ -1166,18 +1251,20 @@ index ee5638e..86744bd 100644
          <div className={css.referenceSummary}>
 diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
 new file mode 100644
-index 0000000..b457303
+index 0000000..c90ce9f
 --- /dev/null
 +++ b/src/client/chat/exchange.ts
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,121 @@
 +/**
 + * dsh-hookah-ui (spec 0018): one footer per exchange. An exchange is a Turn opened by the owner's
 + * message and every following Turn up to the next one the owner opens; only its last Turn with a
-+ * reply shows a footer, which copies and counts the whole exchange.
++ * reply shows a footer, which copies and counts the whole exchange. A press in an interactive reply
++ * goes on with the exchange, as an answered question does (spec 0031 row 5).
 + */
 +import type { ChatNode, TurnTailChatData, TurnTokenUsage, TurnTokenUsageRoute } from '../contract/chat-nodes.ts'
 +import type { ChatSnapshot } from '../contract/snapshot.ts'
 +import { assistantText } from './turn-assistant.ts'
++import { isAnswer } from '../answer-text.ts'
 +
 +/** One Turn of an exchange: its tail, and the notice that woke it when one did. */
 +export interface ExchangeTurn {
@@ -1206,7 +1293,7 @@ index 0000000..b457303
 +    let trigger: ExchangeTurn['trigger']
 +    for (const key of snapshot.locations.getTurn(turn)) {
 +      const node = snapshot.nodes.get(key) as ChatNode | undefined
-+      if (node?.groupTree === 'exchange') opens = true
++      if (node?.groupTree === 'exchange' && !isAnswer(node)) opens = true
 +      if (node?.kind === 'turn-tail') tail = node.data
 +      else if (node?.kind === 'turn-trigger' && trigger === undefined) trigger = node.data
 +    }
@@ -1711,6 +1798,36 @@ index 0000000..78be63a
 +  if (node?.kind !== 'turn-process') return undefined
 +  return process.hasContent && (!process.foldable || process.open) ? 'open' : 'closed'
 +}
+diff --git a/src/client/chat/turn-rail-items.ts b/src/client/chat/turn-rail-items.ts
+index b1ab1e3..7553dcc 100644
+--- a/src/client/chat/turn-rail-items.ts
++++ b/src/client/chat/turn-rail-items.ts
+@@ -9,6 +9,7 @@
+ import type {} from '@deepseek-ai/dsh-session-turn-outline/client'
+ import { SessionSeq } from '@deepseek-ai/dsh-session/types'
+ import type { TurnNavigationItem } from '../contract/snapshot.ts'
++import { answerPreview } from '../answer-text.ts'
+ 
+ /** One rail mark: a loaded Turn scrolls to its row; an unloaded one pages history through its seq first. */
+ export interface TurnRailItem {
+@@ -40,7 +41,7 @@ function outlineEntry(value: unknown): { turn: number; seq: SessionSeq; prompt:
+   return {
+     turn: entry.turn,
+     seq: SessionSeq(entry.seq),
+-    prompt: typeof entry.prompt === 'string' ? entry.prompt : '',
++    prompt: typeof entry.prompt === 'string' ? answerPreview(entry.prompt) : '',
+     response: typeof entry.response === 'string' ? entry.response : '',
+   }
+ }
+@@ -79,7 +80,7 @@ export function mergeTurnRailItems(
+     const preview = byTurn.get(item.turn)
+     byTurn.set(item.turn, {
+       turn: item.turn,
+-      prompt: item.prompt !== '' ? item.prompt : preview?.prompt ?? '',
++      prompt: item.prompt !== '' ? answerPreview(item.prompt) : preview?.prompt ?? '',
+       response: item.response !== '' ? item.response : preview?.response ?? '',
+       anchor: { kind: 'loaded', key: item.anchorKey },
+     })
 diff --git a/src/client/chat/use-chat-reading.ts b/src/client/chat/use-chat-reading.ts
 index 9b4512c..e1a2a49 100644
 --- a/src/client/chat/use-chat-reading.ts

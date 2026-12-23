@@ -1,0 +1,82 @@
+# telltale: the log of phase 4 of spec 0031: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 31
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-23T02:42:19Z"
+  plan: |-
+    index.js: Config with replies = useful | asked | off (default useful, live), one systemPrompt section whose text follows the value and is empty for subagents; schemastery comes from the running dsh through lib/copies.cjs, as in the copies. index.jsx registers a settings row in settings.general.group.display.item while the host serves our entry (configForms, id hookah-ui). Text at most 600 tokens. README and CHANGELOG. Tests: the text names every kind the parser knows and its examples draw; its size; which sessions get it. Unsettled: the exact words; when to use the question tool instead of a choice. Rows: 0031 rows 6, 7; 0001 rows 2, 3, 6 (LOCKED).
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:53:17Z"
+  attempt: 1
+  claim: |-
+    row 6 does not say what 'useful' means, nor when the agent should use dsh's own question tool
+  evidence: index.js:45
+  action: departed
+  proposal: |-
+    ASSUMED: 'When useful' names the cases: figures to compare, a trend, a table of four rows or more, progress, a choice offered; otherwise plain text. The agent also answers in a sentence or two of prose. A choice or form stands last in the reply; when the agent cannot go on without the answer it uses dsh's question tool
+  options:
+  - "leave it to the agent: seen to answer with a bare table"
+  lean: name the cases
+- n: 3
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T02:53:17Z"
+  attempt: 1
+  claim: |-
+    the setting needs a schema from dsh, and index.js is also read where no dsh runs
+  evidence: index.js:90
+  action: departed
+  proposal: |-
+    ASSUMED: the setting is the field replies (useful, asked or off) of the plugin's own entry hookah-ui in the profile, read at every turn, so a change holds from the next message on without a restart; its schema library comes from the running dsh through lib/copies.cjs, and without it 'useful' holds
+  options:
+  - "schemastery as a dependency: a second copy that dsh would not recognise"
+  lean: "the running dsh's"
+- n: 4
+  at: "2026-12-23T02:53:17Z"
+  note: |-
+    Run live in the test session with the default model, without naming the format. When useful: a comparison gave a table and a note, a count per file a table, a trend one sentence, a chart, facts and a note, a requested form a form; a plain question stayed prose; a plan that needed answers first used the question tool. When I ask: a comparison stayed prose. Off: a requested chart came as a code block of characters. Each change held from the next message on.
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T03:02:58Z"
+  attempt: 1
+  claim: |-
+    Owner, 2026-12-23, after asking for a chart of days per month: 'Vertical barchart isn't presented btw'; the agent had drawn one from characters
+  evidence: src/client/replies/charts.jsx:16
+  action: departed
+  proposal: |-
+    ASSUMED: the kind columns draws upright bars over the same rows, axis, hover and colours as line, up to four series side by side; bars lie. Both stand on zero, whatever the values. A single series carries its values on top where all of them fit
+  options:
+  - "one kind bars that turns by itself: the agent could not choose"
+  lean: columns
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T03:02:58Z"
+  attempt: 1
+  claim: |-
+    the review showed that an option called Table, or 'steps:' in a tab's YAML, started a new part
+  evidence: src/client/replies/parse.js:25
+  action: departed
+  proposal: |-
+    ASSUMED: a kind alone on its line starts a part without an empty line before it only below numbers, line, columns, bars, table, compare, facts and form, whose rows all have a bar; in a tab a line that ends in a colon or is indented starts none
+  options:
+  - "never without an empty line: a forgotten one costs the next part"
+  lean: where rows have a bar
+- n: 7
+  at: "2026-12-23T03:02:58Z"
+  note: |-
+    Owner's note on the setting's row: its button had the browser's border and font. It now equals the row above it in every compared property, idle and hovered.
+- n: 8
+  at: "2026-12-23T03:02:58Z"
+  review: |-
+    17 findings: 13 fixed, 1 logged (p4#6), 3 left: when the setting goes Off dsh says itself that the text no longer applies; old sessions keep the text after the plugin is removed, which is dsh's; switching between the two texts adds one to a running session

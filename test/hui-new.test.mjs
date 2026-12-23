@@ -17,10 +17,13 @@ test('a session is unread past its read turn, and only while a later turn comple
 })
 
 test('the divider goes above the first unread item, after the reader\'s own message', () => {
-  const item = (turn, kind) => ({ turn, kind, getAttribute: n => (n === 'data-chat-turn' ? String(turn) : kind) })
+  const item = (turn, kind) => ({ turn, kind, getAttribute: n => ({ 'data-chat-turn': String(turn), 'data-chat-flow-kind': kind })[n] ?? null })
   const items = [item(4, 'assistant-step'), item(5, 'turn-trigger'), item(5, 'assistant-step'), item(6, 'user'), item(6, 'assistant-step')]
   assert.equal(huiNewItem(items, 5), items[1])
   assert.equal(huiNewItem(items, 6), items[4])
   assert.equal(huiNewItem(items, 7), undefined)
+  // An answer pressed in an interactive reply is the reader's own too (spec 0031 row 5).
+  const pressed = { getAttribute: name => ({ 'data-chat-turn': '5', 'data-chat-flow-kind': 'question-reply', 'data-hui-own': '' })[name] ?? null }
+  assert.equal(huiNewItem([pressed, items[1]], 5), items[1])
   assert.equal(huiNewItem([item(6, 'user')], 6), undefined)
 })

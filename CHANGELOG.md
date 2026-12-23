@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- ...
+- Interactive replies: the agent can put charts, tables you sort and filter, comparisons, steps, facts, tabs and notes into a reply. They draw line by line while it writes.
+
+- Choices and forms inside a reply. A press is sent at once and shows like an answered question, and the part keeps your choice marked.
+
+- A setting for them in Settings, General, Chat experience: "Interactive replies" is "When useful" by default, or "When I ask", or "Off". Unless it is off, it adds about 600 tokens to the instructions of a session you talk to.
 
 ### Changed
 

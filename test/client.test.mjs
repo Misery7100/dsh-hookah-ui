@@ -41,6 +41,8 @@ test('bundle registers, scopes, and cleans up', () => {
 
   assert.equal(entry.id, 'dsh-hookah-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
+  Object.assign(shared.react, { memo: component => component, createContext: () => ({}) })
+  shared['@deepseek-ai/dsh-client-ui-primitives/client'] = {}
   const mod = entry.factory(id => {
     if (id in shared) return shared[id]
     throw new Error(`unexpected require ${id}`)
@@ -51,7 +53,7 @@ test('bundle registers, scopes, and cleans up', () => {
   const cells = []
   const slots = { inject: (key, fn) => fn(), register: (options, component) => cells.push([options.name, typeof component, options.priority ?? '']) }
   const theme = { getTheme: () => ({ active: { icons: { 'dsw-icon-like-outline-regular': '<svg viewBox="0 0 16 16"></svg>' } } }) }
-  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.equal(JSON.stringify(deps), '["theme"]'); fn({ ...ctx, theme }) } }
+  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.match(JSON.stringify(deps), /^\["(theme|sessions|configForms)"\]$/); fn({ ...ctx, theme, configForms: { get: () => ({}), whileServed: (ids, register) => { assert.equal(ids[0], 'hookah-ui'); register(); return () => {} } } }) } }
   mod.apply(ctx)
   assert.equal(copyRegular.attr('viewBox'), '0 0 24 24')
   assert.equal(copyRegular.attr('stroke-width'), '1.75')
@@ -68,7 +70,8 @@ test('bundle registers, scopes, and cleans up', () => {
   watchers.find(w => w.target === sprite).fn()
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
-  assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function',
+  assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
+    'settings.general.group.display.item function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
   // The browser tab: dsh writes its product name behind every session title.

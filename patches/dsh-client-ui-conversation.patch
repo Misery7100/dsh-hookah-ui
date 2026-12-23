@@ -1018,6 +1018,28 @@ index a99edf3..c364ddd 100644
      }, PASTE_TAG)
    }
  
+diff --git a/src/client/input/facade.ts b/src/client/input/facade.ts
+index 6d1af8d..46f37ea 100644
+--- a/src/client/input/facade.ts
++++ b/src/client/input/facade.ts
+@@ -8,6 +8,7 @@
+  * Package-private; the hub alone constructs it and wires the scoped event
+  * listeners onto it.
+  */
++import { isAnswerText } from '../queue/answer-text.ts'
+ import type { Context } from '@deepseek-ai/cordis'
+ import type { InboxState } from '@deepseek-ai/dsh-agent/types'
+ import type { SessionEventLikeEntry, SessionEventSource, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
+@@ -154,7 +155,8 @@ function loadedPrompts(entries: readonly SessionEventLikeEntry[]): readonly Load
+     const entry = entries[index]
+     if (entry?.type !== 'event' || entry.event.type !== 'user/message' || entry.event.data.source.kind !== 'user') continue
+     const text = entry.event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
+-    if (text.trim() === '') continue
++    // dsh-hookah-ui (spec 0031 row 5): an answer pressed in a reply was never typed.
++    if (text.trim() === '' || isAnswerText(text)) continue
+     const last = prompts.at(-1)
+     if (last?.text === text) last.oldest = entry.event.seq
+     else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
 index 7781523..d9ea149 100644
 --- a/src/client/locales.ts
@@ -1559,7 +1581,7 @@ index 1783694..333a486 100644
 +  border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
 diff --git a/src/client/queue/QueueDock.tsx b/src/client/queue/QueueDock.tsx
-index 6b65b25..1477f22 100644
+index 6b65b25..f9644c2 100644
 --- a/src/client/queue/QueueDock.tsx
 +++ b/src/client/queue/QueueDock.tsx
 @@ -5,7 +5,7 @@ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-att
@@ -1571,15 +1593,16 @@ index 6b65b25..1477f22 100644
    FileTypeIcon, fileSizeText, IconEditOutlineRegular, InlineEditor, IconQueueOutlineRegular, IconSendOutlineRegular,
    IconTrashOutlineRegular, Tooltip,
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
-@@ -14,6 +14,7 @@ import type { QueueAction } from '@deepseek-ai/dsh-api-session-controller/types'
+@@ -14,6 +14,8 @@ import type { QueueAction } from '@deepseek-ai/dsh-api-session-controller/types'
  import type { MessageId } from '@deepseek-ai/dsh-llm/types'
  import type { UserTextFacts } from '../index.ts'
  import { NS } from '../locales.ts'
++import { answerPreview, isAnswerText } from './answer-text.ts'
 +import { QueueText } from './QueueText.tsx'
  import css from './QueueDock.module.css'
  
  const EMPTY_QUEUE = [] as const
-@@ -21,6 +22,9 @@ const QUEUE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {
+@@ -21,10 +23,15 @@ const QUEUE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {
    collapseWhitespace: true,
    trimWhitespace: true,
  }
@@ -1589,7 +1612,14 @@ index 6b65b25..1477f22 100644
  
  function textOf(content: InboxState['next-turn'][number]['content']): string | null {
    if (!content.every(block => block.type === 'text')) return null
-@@ -104,8 +108,8 @@ export type QueueDockProps = PropsRuntime<'conversation.input.dock'> & QueueDock
+-  return extractTextContent(content)
++  const text = extractTextContent(content)
++  // dsh-hookah-ui (spec 0031 row 5): an answer is pressed, not typed; it can be removed and pressed again.
++  return isAnswerText(text) ? null : text
+ }
+ 
+ /** Queue operations injected by the session-scoped registration. */
+@@ -104,8 +111,8 @@ export type QueueDockProps = PropsRuntime<'conversation.input.dock'> & QueueDock
    & PropsRenderFactories
  
  /**
@@ -1600,7 +1630,7 @@ index 6b65b25..1477f22 100644
   * show sending status and disabled actions until their Host queue rows arrive.
   */
  export function QueueDock({
-@@ -133,7 +137,7 @@ export function QueueDock({
+@@ -133,7 +140,7 @@ export function QueueDock({
    const queueMutable = useSession(s => s.subagent === null || s.subagent.address.mode === 'continuable')
    const [editing, setEditing] = useState<{ id: MessageId; text: string; original: string } | null>(null)
    const [busy, setBusy] = useState<MessageId | null>(null)
@@ -1609,7 +1639,7 @@ index 6b65b25..1477f22 100644
    const listId = useId()
    const cancelEdit = useCallback((): void => { setEditing(null) }, [])
    const changeEdit = useCallback((text: string): void => {
-@@ -141,7 +145,7 @@ export function QueueDock({
+@@ -141,7 +148,7 @@ export function QueueDock({
    }, [])
  
    useEffect(() => {
@@ -1618,7 +1648,7 @@ index 6b65b25..1477f22 100644
      // A save in flight decides its own edit.
      if (editing === null || busy === editing.id || (queueMutable && queue.some(row => row.id === editing.id))) return
      // The row left the queue unsaved: the agent took it, it was steered, or another
-@@ -150,7 +154,7 @@ export function QueueDock({
+@@ -150,7 +157,7 @@ export function QueueDock({
        notify('error', t('queue.editFailed'))
      }
      setEditing(null)
@@ -1627,7 +1657,7 @@ index 6b65b25..1477f22 100644
  
    const applyAction = useCallback(async (
      itemId: MessageId,
-@@ -185,33 +189,16 @@ export function QueueDock({
+@@ -185,33 +192,16 @@ export function QueueDock({
    if (rowCount === 0) return null
  
    const interactionActive = queueMutable && (editing !== null || busy !== null)
@@ -1635,7 +1665,7 @@ index 6b65b25..1477f22 100644
 -  const listVisible = rowCount === 1 || expanded
 +  const shown = all ? rowCount : SHOWN_ROWS
 +  const userText = (text: string) => (whole: boolean) => renderFactorySlot('conversation.user.text', {
-+    text, facts: whole ? WHOLE_TEXT_FACTS : QUEUE_TEXT_FACTS, interactive: false, ellipsis: false,
++    text: answerPreview(text), facts: whole ? WHOLE_TEXT_FACTS : QUEUE_TEXT_FACTS, interactive: false, ellipsis: false,
 +  })
  
    return (
@@ -1667,7 +1697,7 @@ index 6b65b25..1477f22 100644
              const attachments = queueAttachments(row.content)
              const text = textOf(row.content)
              // Disabled buttons fire no hover events, so these hints stay native titles.
-@@ -219,8 +206,7 @@ export function QueueDock({
+@@ -219,8 +209,7 @@ export function QueueDock({
              const steerHint = running ? undefined : t('queue.steer.unavailable')
              return (
                <li key={row.id} className={css.row}>
@@ -1677,7 +1707,7 @@ index 6b65b25..1477f22 100644
                  {editing?.id === row.id
                    ? (
                      <InlineEditor
-@@ -253,11 +239,7 @@ export function QueueDock({
+@@ -253,11 +242,7 @@ export function QueueDock({
                              ))}
                          </span>
                        )}
@@ -1690,7 +1720,7 @@ index 6b65b25..1477f22 100644
                      </>
                    )}
                  {queueMutable && <div className={css.actions}>
-@@ -345,10 +327,10 @@ export function QueueDock({
+@@ -345,10 +330,10 @@ export function QueueDock({
                </li>
              )
            })}
@@ -1703,7 +1733,7 @@ index 6b65b25..1477f22 100644
                  {submission.attachments.length > 0 && (
                    <span className={css.attachments}>
                      {submission.attachments.map((attachment, index) => attachment.type === 'image'
-@@ -369,11 +351,7 @@ export function QueueDock({
+@@ -369,11 +354,7 @@ export function QueueDock({
                        ))}
                    </span>
                  )}
@@ -1716,7 +1746,7 @@ index 6b65b25..1477f22 100644
                  <span className={css.status} role="status">{t('queue.sending')}</span>
                  {queueMutable && <div className={css.actions}>
                    <button
-@@ -408,6 +386,21 @@ export function QueueDock({
+@@ -408,6 +389,21 @@ export function QueueDock({
              )
            })}
          </ul>
@@ -1793,6 +1823,28 @@ index 0000000..e947cf7
 +      <div ref={line} className={css.previewLine}>{render(open)}</div>
 +    </div>
 +  )
++}
+diff --git a/src/client/queue/answer-text.ts b/src/client/queue/answer-text.ts
+new file mode 100644
+index 0000000..eb16179
+--- /dev/null
++++ b/src/client/queue/answer-text.ts
+@@ -0,0 +1,16 @@
++// dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is a message that holds nothing but a hookah-ui
++// block of the kind answer. The chat copy has the same two in its own answer-text.ts.
++
++/** Whether a message is such an answer. */
++export const isAnswerText = (text: string): boolean => /^```hookah-ui\nanswer[^\n]*\n[\s\S]*?\n```\s*$/.test(text)
++
++/** The same message in one line of plain text: 'Which port? 3181'. Previews may have cut it or joined its lines. */
++export function answerPreview(text: string): string {
++  const code = /^```hookah-ui\s+answer(?: #[\d.]+)?\s+([\s\S]*?)\s*`{0,3}\s*$/.exec(text)?.[1]
++  if (code === undefined) return text
++  return code.split('\n').map((line) => {
++    const [question = '', ...answers] = line.split(' | ').map(cell => cell.replace(/\\\|/g, '|'))
++    const answer = answers.join(', ')
++    return question === '—' ? answer : answers.length === 0 ? question : `${question}${/[?:!.]$/.test(question) ? '' : ':'} ${answer}`
++  }).join(', ')
 +}
 diff --git a/src/client/skeleton/ContextMeter.tsx b/src/client/skeleton/ContextMeter.tsx
 index 37a761a..5faf27d 100644
@@ -4299,10 +4351,10 @@ index 0000000..3192de7
 +export const HuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
 diff --git a/src/client/skeleton/huiNew.ts b/src/client/skeleton/huiNew.ts
 new file mode 100644
-index 0000000..209a53d
+index 0000000..e69328d
 --- /dev/null
 +++ b/src/client/skeleton/huiNew.ts
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,35 @@
 +/**
 + * dsh-hookah-ui (spec 0010 row 12): where the 'New' divider goes. Pure, so
 + * test/hui-new.test.mjs runs it without a browser.
@@ -4335,7 +4387,8 @@ index 0000000..209a53d
 +export function huiNewItem<E extends { getAttribute(name: string): string | null }>(items: readonly E[], turn: number): E | undefined {
 +  const i = items.findIndex(item => Number(item.getAttribute('data-chat-turn')) >= turn)
 +  if (i < 0) return undefined
-+  return items[i].getAttribute('data-chat-flow-kind') === 'user' ? items[i + 1] : items[i]
++  const own = items[i].getAttribute('data-chat-flow-kind') === 'user' || items[i].getAttribute('data-hui-own') !== null
++  return own ? items[i + 1] : items[i]
 +}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644

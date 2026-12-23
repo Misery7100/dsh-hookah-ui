@@ -1268,3 +1268,72 @@ entries:
     package.json: version 0.3.0 only; name, dsh.bundle.patch, dsh.client and engines.dsh are unchanged
   evidence: "`npm test` ℹ pass 72, ℹ fail 0"
   action: decided
+- n: 113
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:03:07Z"
+  attempt: 1
+  claim: |-
+    spec 0030's hose and mouthpiece are drawn fresh by hose.py from our own centre line; nothing is taken from elsewhere
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
+- n: 114
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:03:07Z"
+  attempt: 1
+  claim: |-
+    spec 0030 changed brand-art.js, brand.jsx, pixel-hookah.js and work.js; no CSS rule was added
+  evidence: "`npm test` ℹ pass 72, ℹ fail 0"
+  action: decided
+- n: 115
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:15:14Z"
+  attempt: 1
+  claim: |-
+    spec 0031's reply.css: every rule stands under html[data-hookah-ui]; css.test.mjs now reads that file too
+  evidence: "`npm test` ℹ pass 79, ℹ fail 0"
+  action: decided
+- n: 116
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:15:14Z"
+  attempt: 1
+  claim: |-
+    spec 0031's parts use dsh's own icons (Lucide drawings in our theme); nothing from the reference or from dsh-genui is copied
+  evidence: "`npm test` ℹ pass 79, ℹ fail 0"
+  action: decided
+- n: 117
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:32:20Z"
+  attempt: 1
+  claim: |-
+    spec 0031 P3 changes the chat and conversation copies only; no dsh service is replaced, answers go through conversation.sendSession
+  evidence: "`npm test` ℹ pass 84, ℹ fail 0"
+  action: decided
+- n: 118
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:32:20Z"
+  attempt: 1
+  claim: "spec 0031 P3's rules in reply.css stand under html[data-hookah-ui]"
+  evidence: "`npm test` ℹ pass 84, ℹ fail 0"
+  action: decided
+- n: 119
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T02:53:17Z"
+  attempt: 1
+  claim: |-
+    spec 0031 P4 adds a prompt section, a config field and a settings row through dsh's own services; cordis.patch.yml and package.json are unchanged
+  evidence: "`npm test` ℹ pass 85, ℹ fail 0"
+  action: decided

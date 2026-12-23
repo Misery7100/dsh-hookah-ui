@@ -1,0 +1,145 @@
+# telltale: the graded decision rows of spec 0031. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 31
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    An interactive reply is a code block with the language hookah-ui in the agent's reply. The plugin draws it in dsh's slot conversation.chat.markdown.fence, keyed by that language, as one card with a 1px outline, 14px corners and no fill; its parts are parted by hairlines. (Owner 2026-12-23: 1A, 2B)
+  paths:
+  - "src/client/replies/**"
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The format is ours: plain lines, not JSON. Parts are separated by an empty line; a part's first line is its kind and an optional title; every other line is a row whose cells are split by ' | ' ('\|' is a bar inside a cell). Cells may hold `code`, **bold** and [links](https://...), nothing else, and never HTML. The kinds are numbers, line, columns, bars, table, compare, steps, facts, tabs, note, choice, choices, form and answer. It must read as text where nothing draws it.
+  paths:
+  - "src/client/replies/**"
+  - src/client/styles.css
+  history:
+  - at: "2026-12-23T03:02:58Z"
+    field: text
+    was: |-
+      The format is ours: plain lines, not JSON. Parts are separated by an empty line; a part's first line is its kind and an optional title; every other line is a row whose cells are split by ' | ' ('\|' is a bar inside a cell). Cells may hold `code`, **bold** and [links](https://...), nothing else, and never HTML. The kinds are numbers, line, bars, table, compare, steps, facts, tabs, note, choice, choices, form and answer. It must read as text where nothing draws it.
+    why: "Owner 2026-12-23: upright bars were missing."
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A row that cannot be read is skipped and the rest is drawn; an unknown kind, or a part without one readable row, shows its own lines as text inside the card. While the reply is written, each finished line is drawn at once and the unfinished last line waits; a part with no row yet shows a grey shape.
+  paths:
+  - "src/client/replies/**"
+  - src/client/styles.css
+- id: 4
+  grade: ASSUMED
+  text: |-
+    What the browser can do alone needs no request and no library: a click on a table heading sorts (largest first, smallest first, as written), a table of 10 rows or more has a filter, charts show their values on hover and on a tap, tabs switch. Charts are SVG drawn by the plugin: one value axis, up to four series, the first in blue, a second in dashed grey.
+  paths:
+  - "src/client/replies/**"
+  - src/client/styles.css
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A press that needs the agent is sent at once as a message: a choice when it is tapped, several choices and a form by their button. The message is a hookah-ui block of the kind answer, one 'question | answer' row each; the chat shows it like an answered question, not as a bubble, and the part it answers keeps the choice marked and takes no more presses. (Owner 2026-12-23: 3A)
+  paths:
+  - "src/client/replies/**"
+  - src/client/styles.css
+  - patches/dsh-client-ui-chat.patch
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The agent learns the format from one system prompt section of at most 600 tokens, in English, sent only to sessions the user talks to (not to subagents). Settings, General, Chat experience has a row 'Interactive replies' with three values: 'When useful' (the default: the agent decides), 'When I ask' and 'Off' (no section; blocks already written are still drawn). (Owner 2026-12-23: 4, all three)
+  paths:
+  - index.js
+  - "src/host/**"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The section forbids forms that ask for passwords, keys or tokens, and tells the agent not to repeat in prose what a block shows.
+  paths:
+  - index.js
+  - "src/host/**"
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A column whose every filled cell reads as a number (1,234.5; 99.9%; $3.4M; 6m 12s; 2 GB; 5 files) is right-aligned and sorts largest first, then smallest; a column of dates sorts latest first; a column of words A to Z; a third click restores the order as written; empty cells stay last.
+  paths:
+  - "src/client/replies/**"
+  from: p2#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A third series is orange (#d75a07, light #c05008), a fourth teal (#15b898, light #0ba694), checked for colour vision against the blue; more are left out. Names stand at the lines' ends when those lie at least 16px apart, otherwise in a legend above. The scale starts at zero unless every value lies above half of the largest.
+  paths:
+  - "src/client/replies/**"
+  from: p2#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    a cell or a note's title may open with (ok), (warn), (bad), (run) or (off), drawn as a coloured dot or icon; a change in numbers ends with good or bad for its colour; a step opens with [x] done, [~] running, [!] failed or [ ] next; a tab opens with a line '== name' and shows its lines as copyable monospace text
+  from: p2#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    with two series or more the first row names them, whatever it holds; with one it does when its value is no number. An axis is labelled in the unit of its largest value (15 ms, $4M, 2 GB; times like 6m 12s in s, m or h) and never shows one label twice
+  from: p2#7
+- id: 12
+  grade: ASSUMED
+  text: |-
+    a block that has not grown for 600 ms counts as finished while the reply goes on, so its last line shows and its parts can be pressed
+  from: p2#5
+- id: 13
+  grade: ASSUMED
+  text: |-
+    a bar splits only with a space or the line's end on both sides and never inside `code`; a kind alone on its line starts a part without an empty line before it; a tab keeps its empty lines until a line that begins with a kind; links may be http or https and open the way dsh's own links do
+  from: p2#6
+- id: 14
+  grade: ASSUMED
+  text: |-
+    a form's row is 'label | type | …': pick with its options, one marked *; number (or slider) with least, most, first and step, in any unit; switch with on or off; text with a hint; date with a day; 'send | Start' names the button (Send without it). A row of another type is no field, so there is no password field. Up to four short options are segments, more a menu
+  from: p3#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    an answer of one row stands under its question as in spec 0014 row 9; one of several rows shows name and value on one line each. The card is at most 480px wide and has 16px of room around it, as an answered question
+  from: p3#4
+- id: 16
+  grade: ASSUMED
+  text: |-
+    a press goes on with the exchange, as an answered question does: one footer under the last reply. In the queue and the turn rail an answer reads as plain text ('Which port? 3181')
+  from: p3#5
+- id: 17
+  grade: ASSUMED
+  text: |-
+    an answer names the part it answers by turn, step and place ('answer #150.2.1'), taken from the chat's own keys; the part looks for it in the chat below itself and in the queue, so it stays marked after a reload and opens again when the answer is taken out of the queue. It can be pressed once its reply's text is finished. An answer that could not be sent opens the part again and says so; one passed over can still be pressed later
+  from: p3#7
+- id: 18
+  grade: ASSUMED
+  text: |-
+    arrow up in the input field passes over answers; a queued answer cannot be edited, only removed; the New line stands below an answer as below the owner's own message; Enter in a form's field does not send the form
+  from: p3#8
+- id: 19
+  grade: ASSUMED
+  text: |-
+    'When useful' names the cases: figures to compare, a trend, a table of four rows or more, progress, a choice offered; otherwise plain text. The agent also answers in a sentence or two of prose. A choice or form stands last in the reply; when the agent cannot go on without the answer it uses dsh's question tool
+  from: p4#2
+- id: 20
+  grade: ASSUMED
+  text: |-
+    the setting is the field replies (useful, asked or off) of the plugin's own entry hookah-ui in the profile, read at every turn, so a change holds from the next message on without a restart; its schema library comes from the running dsh through lib/copies.cjs, and without it 'useful' holds
+  from: p4#3
+- id: 21
+  grade: ASSUMED
+  text: |-
+    the kind columns draws upright bars over the same rows, axis, hover and colours as line, up to four series side by side; bars lie. Both stand on zero, whatever the values. A single series carries its values on top where all of them fit
+  from: p4#5
+- id: 22
+  grade: ASSUMED
+  text: |-
+    a kind alone on its line starts a part without an empty line before it only below numbers, line, columns, bars, table, compare, facts and form, whose rows all have a bar; in a tab a line that ends in a colon or is indented starts none
+  from: p4#6
+declined:
+- from: p3#3
+  at: "2026-12-23T02:41:43Z"
+  why: "Superseded by p3#7: parts are told apart by turn, step and place."

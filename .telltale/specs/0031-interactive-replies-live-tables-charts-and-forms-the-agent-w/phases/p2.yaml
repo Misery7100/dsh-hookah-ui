@@ -1,0 +1,107 @@
+# telltale: the log of phase 2 of spec 0031: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 31
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-23T02:07:43Z"
+  plan: |-
+    Files (new): src/client/replies/parse.js (the format, pure), Reply.jsx (the card and its parts), charts.jsx (line and bars), reply.css; index.jsx registers one layer in conversation.chat.markdown.fence; build.mjs unchanged; tests: test/replies.test.mjs for the parser and the numbers, css.test.mjs also reads reply.css. 1) parse(code, streaming) gives parts with kind, title and rows. 2) Each part is a small component; choice, choices, form and answer show their lines as text until P3. 3) Colours from the plugin's tokens; a third and fourth series take amber and violet, checked for colour vision. Unsettled: how numbers in cells are read for sorting and scales; when a chart starts at zero. Rows: 0031 rows 1-4; 0001 row 3 (LOCKED: scoped styles), row 6 (LOCKED: icons).
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:15:14Z"
+  attempt: 1
+  claim: |-
+    row 4 says how numbers sort and nothing about words, empty cells or marks
+  evidence: src/client/replies/Reply.jsx:39
+  action: departed
+  proposal: |-
+    ASSUMED: a column whose every filled cell reads as a number (1,234.5; 99.9%; $3.4M; 6m 12s; 0.4 ms) is right-aligned and sorts largest first, then smallest; a column of words sorts A to Z, then Z to A; a third click restores the order as written; empty cells stay last
+  options:
+  - "words largest first like numbers: Z to A at the first click"
+  lean: A to Z
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:15:14Z"
+  attempt: 1
+  claim: row 4 names two series colours and allows four
+  evidence: src/client/replies/reply.css:3
+  action: departed
+  proposal: |-
+    ASSUMED: a third series is orange (#d75a07, light #c05008) and a fourth teal (#15b898, light #0ba694), checked for colour vision against the blue; more are left out. Names stand at the lines' ends when those lie at least 16px apart, otherwise in a legend above. The scale starts at zero unless every value lies above half of the largest
+  options:
+  - |-
+    amber and violet: amber means a warning elsewhere, violet is too close to the blue in dark
+  lean: orange and teal
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:15:14Z"
+  attempt: 1
+  claim: |-
+    row 2 names the kinds but not how a state, a welcome change, a step or a tab is written
+  evidence: src/client/replies/parse.js:66
+  action: departed
+  proposal: |-
+    ASSUMED: a cell or a note's title may open with (ok), (warn), (bad), (run) or (off), drawn as a coloured dot or icon; a change in numbers ends with good or bad for its colour; a step opens with [x] done, [~] running, [!] failed or [ ] next; a tab opens with a line '== name' and shows its lines as copyable monospace text
+  options:
+  - |-
+    guess the colour of a change from its sign: fewer failures would show red
+  lean: say it
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-23T02:24:31Z"
+  attempt: 1
+  claim: |-
+    dsh's streaming flag lasts until the whole reply ends and its slot does not say when a block is closed, so a finished block's last line would wait for the end of the reply
+  evidence: src/client/replies/Reply.jsx:84
+  action: departed
+  proposal: |-
+    ASSUMED: a block that has not grown for 600 ms counts as finished while the reply goes on, so its last line shows and its parts can be pressed
+  options:
+  - |-
+    wait for the end of the reply: a one-line note stays a grey shape until then
+  - "a change in dsh's own Markdown renderer: another package copy"
+  lean: "600 ms"
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:24:31Z"
+  attempt: 1
+  claim: |-
+    sloppy blocks showed where row 2 is silent: bars without spaces, a forgotten empty line, empty lines in a tab
+  evidence: src/client/replies/parse.js:44
+  action: departed
+  proposal: |-
+    ASSUMED: a bar splits only with a space or the line's end on both sides and never inside `code`; a kind alone on its line starts a part without an empty line before it; a tab keeps its empty lines until a line that begins with a kind; links may be http or https and open the way dsh's own links do
+  options:
+  - "every bar splits: 'npm ci || npm i' is copied broken"
+  lean: spaces
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-23T02:24:31Z"
+  attempt: 1
+  claim: |-
+    row 4 does not say how an axis is labelled or when the first row names the series
+  evidence: src/client/replies/parse.js:194
+  action: departed
+  proposal: |-
+    ASSUMED: with two series or more the first row names them, whatever it holds; with one it does when its value is no number. An axis is labelled in the unit of its largest value (15 ms, $4M, 2 GB; times like 6m 12s in s, m or h) and never shows one label twice
+  options:
+  - "guess from the names: years would be read as data"
+  lean: the rule
+- n: 8
+  at: "2026-12-23T02:24:31Z"
+  review: |-
+    25 findings: 22 fixed, 2 logged (p2#7-9: the 600 ms, bars and tabs, naming and axes), 1 left for P4 (changelog and README, when the feature can be reached)

@@ -1,0 +1,227 @@
+/* Spec 0031: interactive replies. One card with an outline (row 1), its parts parted by hairlines. */
+html[data-hookah-ui] [data-hui-reply] {
+  --hui-series-2: #c05008;
+  --hui-series-3: #0ba694;
+  container-type: inline-size;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-reply] { --hui-series-2: #d75a07; --hui-series-3: #15b898 }
+html[data-hookah-ui] [data-hui-reply] > section { padding: 16px 18px }
+html[data-hookah-ui] [data-hui-reply] > section + section { border-top: 1px solid var(--hui-line-card) }
+html[data-hookah-ui] [data-hui-reply] h4 { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 400 }
+html[data-hookah-ui] [data-hui-reply] strong { font-weight: 500 }
+html[data-hookah-ui] [data-hui-reply] p { margin: 0 }
+html[data-hookah-ui] [data-hui-reply] i { visibility: hidden; font-style: normal }
+html[data-hookah-ui] [data-hui-reply] pre { margin: 0; font: 12px/18px var(--dsh-font-family-code, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere }
+html[data-hookah-ui] .hui-r-text { color: var(--dsw-alias-label-secondary) }
+
+/* Colours that say how something is, always beside words. */
+html[data-hookah-ui] [data-hui-reply] [data-tone="ok"] { --hui-tone: var(--dsw-alias-state-success-primary) }
+html[data-hookah-ui] [data-hui-reply] [data-tone="warn"] { --hui-tone: var(--hui-amber) }
+html[data-hookah-ui] [data-hui-reply] [data-tone="bad"] { --hui-tone: var(--hui-red) }
+html[data-hookah-ui] [data-hui-reply] [data-tone="run"] { --hui-tone: var(--dsw-alias-brand-primary) }
+html[data-hookah-ui] .hui-r-tone { display: inline-flex; align-items: baseline; gap: 8px }
+html[data-hookah-ui] .hui-r-tone::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; corner-shape: round; background: var(--hui-tone, var(--dsw-alias-label-tertiary)); transform: translateY(-1px) }
+
+/* numbers */
+html[data-hookah-ui] .hui-r-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 16px 28px }
+html[data-hookah-ui] .hui-r-numbers > div { min-width: 0 }
+html[data-hookah-ui] .hui-r-numbers > div > span { display: block; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-numbers > div > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin-top: 4px; font-size: 12px }
+html[data-hookah-ui] .hui-r-numbers > div > div > span:first-child { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+html[data-hookah-ui] .hui-r-numbers > div > div > span + span { color: var(--hui-tone, var(--dsw-alias-label-secondary)); white-space: nowrap }
+
+/* Series: blue, dashed grey to compare with, then two more. */
+html[data-hookah-ui] [data-hui-reply] [data-series="0"] { --hui-series: var(--hui-blue) }
+html[data-hookah-ui] [data-hui-reply] [data-series="1"] { --hui-series: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] [data-hui-reply] [data-series="2"] { --hui-series: var(--hui-series-2) }
+html[data-hookah-ui] [data-hui-reply] [data-series="3"] { --hui-series: var(--hui-series-3) }
+html[data-hookah-ui] .hui-r-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 10px; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-legend > span { display: inline-flex; align-items: center; gap: 6px }
+html[data-hookah-ui] .hui-r-legend > span::before { content: ''; width: 10px; height: 2px; border-radius: 1px; background: var(--hui-series) }
+
+html[data-hookah-ui] .hui-r-legend[data-dashed] > span[data-series="1"]::before { background: linear-gradient(90deg, var(--hui-series) 4px, transparent 4px 6px, var(--hui-series) 6px) }
+
+/* line */
+html[data-hookah-ui] .hui-r-line { display: grid; grid-template: "scale plot ends" 118px "none below nil" 16px / auto minmax(0, 1fr) auto; row-gap: 10px; padding-top: 8px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-scale { grid-area: scale; position: relative; padding-right: 10px; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .hui-r-ends { grid-area: ends; position: relative; padding-left: 10px; font-size: 12px; color: var(--dsw-alias-label-secondary); white-space: nowrap }
+html[data-hookah-ui] .hui-r-ends > i { display: block; max-width: 110px; overflow: hidden }
+html[data-hookah-ui] .hui-r-ends > span { left: 10px; right: 0; overflow: hidden; text-overflow: ellipsis }
+html[data-hookah-ui] .hui-r-scale > span { position: absolute; transform: translateY(-50%) }
+html[data-hookah-ui] .hui-r-ends > span { position: absolute; transform: translateY(-50%) }
+html[data-hookah-ui] .hui-r-ends > span:first-child { color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-plot { grid-area: plot; position: relative; outline: none; touch-action: pan-y }
+html[data-hookah-ui] .hui-r-plot:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+html[data-hookah-ui] .hui-r-plot path { fill: none; stroke: var(--hui-series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+html[data-hookah-ui] .hui-r-plot path[data-series="1"] { stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: butt }
+html[data-hookah-ui] .hui-r-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--hui-line-card) }
+html[data-hookah-ui] .hui-r-at { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-dot { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; corner-shape: round; background: var(--hui-series); box-shadow: 0 0 0 2px var(--dsw-alias-bg-base) }
+html[data-hookah-ui] .hui-r-value { position: absolute; z-index: 1; top: 0; display: grid; gap: 2px; box-sizing: border-box; max-width: 200px; padding: 8px 10px; border-radius: 10px; background: var(--dsw-menu-surface-fill); box-shadow: 0 0 0 1px var(--hui-menu-line); font-size: 12px; white-space: nowrap; pointer-events: none; transform: translateX(10px) }
+html[data-hookah-ui] .hui-r-value[data-side="left"] { transform: translateX(calc(-100% - 10px)) }
+html[data-hookah-ui] .hui-r-value > span { display: flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-value > span > span { overflow: hidden; text-overflow: ellipsis }
+html[data-hookah-ui] .hui-r-value > [data-series]::before { content: ''; flex: none; width: 10px; height: 2px; border-radius: 1px; background: var(--hui-series) }
+html[data-hookah-ui] .hui-r-value b { margin-left: auto; padding-left: 10px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-value > span:not([data-series]) > b { margin-left: 0; padding-left: 0 }
+html[data-hookah-ui] .hui-r-below { grid-area: below; position: relative }
+/* columns: upright bars, side by side for several series; the value on top of a single one. */
+html[data-hookah-ui] .hui-r-line[data-topped] { padding-top: 18px }
+html[data-hookah-ui] .hui-r-columns { position: absolute; inset: 0; display: flex }
+html[data-hookah-ui] .hui-r-columns > div { position: relative; flex: 1; display: flex; justify-content: center; gap: 2px; min-width: 0; transition: opacity .12s }
+html[data-hookah-ui] .hui-r-columns > div[data-off] { opacity: .45 }
+html[data-hookah-ui] .hui-r-columns > div > span { position: relative; flex: none; border-radius: 4px 4px 0 0; background: var(--hui-series) }
+html[data-hookah-ui] .hui-r-columns > div > span[data-below] { border-radius: 0 0 4px 4px }
+html[data-hookah-ui] .hui-r-columns > div > b { position: absolute; left: 50%; transform: translate(-50%, calc(-100% - 2px)); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-below > span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+html[data-hookah-ui] .hui-r-below > span[data-edge="start"] { transform: none }
+html[data-hookah-ui] .hui-r-below > span[data-edge="end"] { transform: translateX(-100%) }
+@container (width < 400px) {
+  html[data-hookah-ui] .hui-r-below > span:not([data-few]) { display: none }
+  html[data-hookah-ui] .hui-r-columns b:not([data-few]) { display: none }
+}
+
+/* bars: label, track and value in one grid, so that every track is as long as the next. */
+html[data-hookah-ui] .hui-r-bars { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr) auto; column-gap: 12px; align-items: center; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .hui-r-bars > div { display: contents }
+html[data-hookah-ui] .hui-r-bars > div > div { display: contents }
+html[data-hookah-ui] .hui-r-bars > div > span { overflow: hidden; padding: 4px 0; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-bars > div > div > span + span { font-size: 12px; line-height: 16px }
+html[data-hookah-ui] .hui-r-bars [data-series] { display: block; height: 8px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--hui-series) }
+
+/* table and compare */
+html[data-hookah-ui] .hui-r-table { overflow-x: auto; scrollbar-width: thin }
+html[data-hookah-ui] .hui-r-table table { display: table; width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 13px; line-height: 20px }
+html[data-hookah-ui] .hui-r-table tr { border: 0; background: none }
+html[data-hookah-ui] .hui-r-table th { padding: 0 24px 8px 0; border: 0; background: none; font-size: 12px; line-height: 16px; font-weight: 400; text-align: left; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-table td { min-width: 0; max-width: none; padding: 7px 24px 7px 0; border: 0; border-top: 1px solid var(--hui-line-card); text-align: left; vertical-align: top; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-table td:first-child { color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-table [data-numeric] { padding-right: 36px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+@container (width < 400px) { html[data-hookah-ui] .hui-r-table [data-numeric] { padding-right: 20px } }
+html[data-hookah-ui] .hui-r-table th:last-child { padding-right: 0 }
+html[data-hookah-ui] .hui-r-table td:last-child { padding-right: 0 }
+html[data-hookah-ui] .hui-r-table tr:last-child > td { padding-bottom: 0 }
+html[data-hookah-ui] .hui-r-table button { all: unset; display: inline-flex; align-items: center; gap: 4px; vertical-align: top; cursor: pointer }
+html[data-hookah-ui] .hui-r-table [data-numeric] button { flex-direction: row-reverse }
+html[data-hookah-ui] .hui-r-table button:hover { color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-table button:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-table button > svg { opacity: 0 }
+html[data-hookah-ui] .hui-r-table button:hover > svg { opacity: .5 }
+html[data-hookah-ui] .hui-r-table [aria-sort] { color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-table [aria-sort] button > svg { opacity: 1 }
+html[data-hookah-ui] .hui-r-table [aria-sort="ascending"] button > svg { transform: rotate(180deg) }
+html[data-hookah-ui] .hui-r-filter { box-sizing: border-box; width: 100%; height: 32px; margin: 0 0 12px; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: var(--hui-seg); color: inherit; font: inherit }
+html[data-hookah-ui] .hui-r-filter:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-filter::placeholder { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-none { padding-top: 7px; color: var(--dsw-alias-label-secondary) }
+
+/* steps */
+html[data-hookah-ui] .hui-r-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none }
+html[data-hookah-ui] .hui-r-steps > li { display: flex; gap: 12px; margin: 0; padding: 0 }
+html[data-hookah-ui] .hui-r-steps > li::marker { content: none }
+html[data-hookah-ui] .hui-r-steps > li > span { flex: none; display: flex; align-items: center; justify-content: center; width: 15px; height: 20px; color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-steps > li[data-state="done"] > span { color: var(--dsw-alias-state-success-primary) }
+html[data-hookah-ui] .hui-r-steps > li[data-state="run"] > span { color: var(--dsw-alias-brand-primary) }
+html[data-hookah-ui] .hui-r-steps > li[data-state="bad"] > span { color: var(--hui-red) }
+html[data-hookah-ui] .hui-r-steps > li[data-state="next"] > span::before { content: ''; box-sizing: border-box; width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; corner-shape: round }
+html[data-hookah-ui] .hui-r-steps > li[data-state="next"] > div { color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-steps > li > div { min-width: 0 }
+html[data-hookah-ui] .hui-r-steps > li > div > div + div { font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary) }
+
+/* facts */
+html[data-hookah-ui] .hui-r-facts { margin: -4px 0 }
+html[data-hookah-ui] .hui-r-facts > div { display: flex; justify-content: space-between; gap: 24px; padding: 4px 0 }
+html[data-hookah-ui] .hui-r-facts dt { flex: none; max-width: 50%; margin: 0; font-weight: 400; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-facts dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere }
+
+/* tabs */
+html[data-hookah-ui] .hui-r-tabs { margin-bottom: 12px; overflow-x: auto; scrollbar-width: none }
+html[data-hookah-ui] .hui-r-tabs > [role="tablist"] { width: max-content }
+html[data-hookah-ui] .hui-r-panel { position: relative; padding: 10px 36px 10px 12px; border-radius: 10px; background: var(--hui-seg); color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-panel > button { all: unset; position: absolute; top: 5px; right: 6px; display: flex; padding: 7px; border-radius: 7px; cursor: pointer; color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-panel > button:hover { color: var(--dsw-alias-label-primary); background: var(--hui-seg) }
+html[data-hookah-ui] .hui-r-panel > button:focus-visible { box-shadow: 0 0 0 2px var(--hui-ring) }
+
+/* choice and choices: rows like the question card's. */
+html[data-hookah-ui] .hui-r-choice > [role="group"] { display: grid; gap: 2px; margin: 0 -10px }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button:hover { background: var(--hui-seg) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] { background: var(--hui-seg) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span:first-child { flex: none; width: 24px; border-radius: 6px; background: var(--hui-seg); font-size: 12px; line-height: 24px; text-align: center; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span + span { flex: 1; min-width: 0 }
+html[data-hookah-ui] .hui-r-choice small { display: block; font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button > svg { flex: none; visibility: hidden; color: var(--hui-blue) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > svg { visibility: visible }
+html[data-hookah-ui] .hui-r-choice[data-locked] > [role="group"] > button { cursor: default }
+html[data-hookah-ui] .hui-r-choice[data-locked] > [role="group"] > button[aria-pressed="false"] { background: none; opacity: .5 }
+
+/* form */
+html[data-hookah-ui] .hui-r-form { margin: -6px 0 0 }
+html[data-hookah-ui] .hui-r-form > div:not(.hui-r-send) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 44px }
+html[data-hookah-ui] .hui-r-form .hui-r-tabs { max-width: 100%; margin: 0 }
+html[data-hookah-ui] .hui-r-form input:not([type="range"]) { box-sizing: border-box; width: 220px; height: 32px; margin: 0; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: var(--hui-seg); color: inherit; font: inherit }
+html[data-hookah-ui] .hui-r-form input[type="date"] { width: auto }
+html[data-hookah-ui] .hui-r-form select { max-width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 9px; outline: none; background: var(--hui-seg); color: inherit; font: inherit }
+html[data-hookah-ui] .hui-r-form option { background: var(--dsw-menu-surface-fill) }
+html[data-hookah-ui] .hui-r-form input:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-form select:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-form input::placeholder { color: var(--dsw-alias-label-tertiary) }
+html[data-hookah-ui] .hui-r-range { display: flex; align-items: center; gap: 12px }
+html[data-hookah-ui] .hui-r-range output { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .hui-r-form input[type="range"] { appearance: none; width: 160px; height: 24px; margin: 0; background: linear-gradient(90deg, #2a7bdc var(--at), color-mix(in srgb, currentColor 20%, transparent) var(--at)) center / 100% 4px no-repeat; cursor: pointer }
+html[data-hookah-ui] .hui-r-form input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; corner-shape: round; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
+html[data-hookah-ui] .hui-r-form input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
+html[data-hookah-ui] .hui-r-form[data-locked] > div:not(.hui-r-send) { opacity: .6 }
+html[data-hookah-ui] .hui-r-send { display: flex; justify-content: flex-end; padding-top: 10px }
+html[data-hookah-ui] .hui-r-send > button { all: unset; box-sizing: border-box; height: 32px; padding: 0 14px; border-radius: 9px; background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-bg-base); line-height: 32px; cursor: pointer }
+html[data-hookah-ui] .hui-r-send > button:disabled { opacity: .4; cursor: default }
+html[data-hookah-ui] .hui-r-send > button:focus-visible { box-shadow: 0 0 0 2px var(--hui-ring) }
+html[data-hookah-ui] .hui-r-failed { padding-top: 10px; color: var(--hui-red) }
+html[data-hookah-ui] .hui-r-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+html[data-hookah-ui] [data-hui-ask] { position: relative; outline: none }
+/* A field under 16px makes a phone's browser zoom in on it. */
+@media (width < 480px) {
+  html[data-hookah-ui] .hui-r-form > div:not(.hui-r-send) { padding: 6px 0 }
+  html[data-hookah-ui] .hui-r-form input:not([type="range"]) { font-size: 16px }
+  html[data-hookah-ui] .hui-r-form input[type="text"] { width: 100% }
+  html[data-hookah-ui] .hui-r-range { flex: 1 0 180px }
+  html[data-hookah-ui] .hui-r-form input[type="range"] { flex: 1; width: auto; min-width: 0 }
+  html[data-hookah-ui] .hui-r-form select { font-size: 16px }
+  html[data-hookah-ui] .hui-r-filter { font-size: 16px }
+  html[data-hookah-ui] .hui-r-choice > [role="group"] > button { min-height: 48px }
+  html[data-hookah-ui] .hui-r-send > button { height: 40px; padding: 0 18px; line-height: 40px }
+}
+
+/* answer: the answered question's card (spec 0014 row 9). */
+html[data-hookah-ui] [data-hui-reply="answer"] { max-width: 480px; font-size: 14px; line-height: 22px }
+html[data-hookah-ui] [data-hui-reply="answer"] > section { padding: 14px 18px }
+html[data-hookah-ui] .hui-r-answer { margin: 0 }
+html[data-hookah-ui] .hui-r-answer dt { margin: 0; font-weight: 400; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-answer dt + dd { margin-top: 8px }
+html[data-hookah-ui] .hui-r-answer dd { margin: 0; overflow-wrap: anywhere }
+html[data-hookah-ui] [data-hui-reply] dd[data-none] { color: var(--dsw-alias-label-secondary) }
+
+/* note */
+html[data-hookah-ui] .hui-r-note { display: flex; gap: 10px }
+html[data-hookah-ui] .hui-r-note > svg { flex: none; margin-top: 2px; color: var(--hui-tone, var(--dsw-alias-label-secondary)) }
+html[data-hookah-ui] .hui-r-note p + p { color: var(--dsw-alias-label-secondary) }
+
+/* A part of which nothing can be drawn yet. */
+html[data-hookah-ui] .hui-r-shape { display: grid; gap: 12px }
+html[data-hookah-ui] .hui-r-shape > span { height: 10px; width: 130px; border-radius: 5px; background: var(--hui-seg) }
+html[data-hookah-ui] .hui-r-shape > span + span { height: 64px; width: 100%; border-radius: 10px }
+
+/* The setting's row (row 6), as dsh's own beside it. */
+html[data-hookah-ui] .hui-r-setting { display: flex; align-items: center; gap: 8px; border-bottom: .5px solid var(--dsw-alias-border-l2) }
+html[data-hookah-ui] .hui-r-setting > div:first-child { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-right: 48px; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-setting > div:first-child > div:first-child { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-setting button { display: inline-flex; align-items: center; gap: 12px; border: 0; color: inherit; font: inherit; font-size: 14px; line-height: 22px; cursor: pointer }
+html[data-hookah-ui] .hui-r-setting [role="alert"] { color: var(--hui-red) }
+@media (width < 768px) { html[data-hookah-ui] .hui-r-setting > div:first-child { padding-right: 16px } }

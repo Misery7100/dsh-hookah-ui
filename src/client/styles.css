@@ -1148,7 +1148,7 @@ html[data-hookah-ui] [data-turn-process] [class*="durationNumber"] {
 /* Code blocks: hairline, 10 px radius; fills come from the tokens above.
    P10: also in the owner's own message bubbles (md-code-block is dsh's global
    class on the code block card). */
-html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div,
+html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div:not([data-hui-reply]),
 html[data-hookah-ui] [data-message-bubble] .md-code-block {
   --dsl-code-block-border-radius: 10px;
   border: 1px solid var(--dsw-alias-border-l1);
@@ -2178,26 +2178,26 @@ html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelEntry"]:not([
 html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelGrip"] {
   left: 3px;
 }
-html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"]) [role='tablist'] {
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] {
   --segmented-tabs-inset: 2px;
   padding: 2px;
   border-radius: 9px;
   background: var(--hui-seg);
 }
-html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"]) [role='tablist'] > span[aria-hidden] {
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] > span[aria-hidden] {
   border: 0;
   border-radius: 7px;
   background: var(--hui-seg-on);
 }
 /* dsh's second segmented control writes its 4px inset into the indicator. */
-html[data-hookah-ui] [data-slot='settings.section'] [role='tablist'] > span[class*="_indicator"] {
+html[data-hookah-ui] :is([data-slot='settings.section'], .hui-r-tabs) [role='tablist'] > span[class*="_indicator"] {
   top: 2px;
   left: 2px;
   width: calc((100% - 4px - 2px * (var(--dsh-segment-count) - 1)) / var(--dsh-segment-count));
   height: calc(100% - 4px);
   box-shadow: none;
 }
-html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"]) [role='tablist'] > button {
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] > button {
   height: 26px;
   min-height: 0;
   font-size: 13px;

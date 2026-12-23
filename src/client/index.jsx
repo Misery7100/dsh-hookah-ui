@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import css from './styles.css'
+import replyCss from './replies/reply.css'
 import icon from '../../icon.svg'
 import { statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
@@ -7,6 +8,8 @@ import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 import { watchSheets } from './sheets.js'
+import { Reply } from './replies/Reply.jsx'
+import { SettingsRow } from './replies/SettingsRow.jsx'
 
 export const inject = ['slots']
 
@@ -38,7 +41,7 @@ export function apply(ctx) {
     const root = document.documentElement
     const style = document.createElement('style')
     style.dataset.plugin = 'hookah-ui'
-    style.textContent = css + workCss
+    style.textContent = css + replyCss + workCss
     root.dataset.hookahUi = ''
     document.head.appendChild(style)
     return () => {
@@ -53,6 +56,22 @@ export function apply(ctx) {
 
   const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
   cell('sidebar.session.row.trailing', { id: 'hookah-ui-status', order: -1 }, StatusLine)
+  // Spec 0031 row 1: a code block in the language hookah-ui is an interactive reply.
+  ctx.inject(['sessions'], c => {
+    // The composer's own way: the message shows at once and the view follows it.
+    const send = async (sessionId, text) => {
+      const { kind } = await c.sessions.scope(sessionId).get('conversation').sendSession(c.sessions.binding(sessionId).session, text, [], 'queue')
+      if (kind === 'error') throw new Error('not sent')
+    }
+    c.slots.inject('conversation.chat.markdown.fence', () => c.slots.register(
+      { name: 'conversation.chat.markdown.fence', key: 'hookah-ui', id: 'hookah-ui-reply' }, props => <Reply {...props} send={send} />))
+  })
+  // The host half's own entry (cordis.patch.yml) holds the setting; the row shows while the host serves it.
+  ctx.inject(['configForms'], c => {
+    const form = c.configForms.get('hookah-ui'), name = 'settings.general.group.display.item'
+    c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
+      { name, id: 'hookah-ui-replies', order: 13.5, inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
+  })
   // Spec 0013 row 1: the hookah shadows dsh-client-ui-brand-official's whale (priority 0) in every
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
   cell('sidebar.brand.mark', { priority: -1 }, HookahMark)

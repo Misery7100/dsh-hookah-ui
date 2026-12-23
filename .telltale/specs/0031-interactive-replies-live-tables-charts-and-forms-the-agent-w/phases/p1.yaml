@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0031: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 31
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-23T02:06:30Z"
+  note: |-
+    Owner 2026-12-23, on canvas page '0031 · P1 Interactive replies': 1A, 2B ('let's build our own, optimized and better, dsh-genui will be removed'), 3A, and for 4 all three settings: When useful, When I ask, Off.

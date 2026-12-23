@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { bucket, compile, file, preludes, specificity, split } from '../css.mjs'
 
-const selectors = preludes(compile(readFileSync('src/client/styles.css', 'utf8'))).flatMap(([text]) => split(text, ','))
+const own = ['src/client/styles.css', 'src/client/replies/reply.css']
+const selectors = own.flatMap(file => preludes(compile(readFileSync(file, 'utf8')))).flatMap(([text]) => split(text, ','))
 
 test('the browser can file every rule under a class, attribute or tag', () => {
   // One it cannot file is tested on every element of the page, on every restyle.
