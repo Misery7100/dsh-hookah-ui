@@ -1,0 +1,114 @@
+# telltale: the log of phase 4 of spec 0041: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 41
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-24T03:49:10Z"
+  plan: |-
+    Files: gateway.js (artifactNames, seal/open, named() beside far(), shared answer rules; rows 31-33), index.js (config, the global gets host; row 31), .forks sidebar-browser artifact-page.ts, chat links-go.ts, session-panel index.ts (the origin under the domain; row 31), README, CHANGELOG, tests. Nothing unsettled: a page open before the setting was made has to be loaded anew.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-24T03:57:44Z"
+  attempt: 1
+  claim: |-
+    the script of Open Artifacts' own page sends cookies to an editor only when both have one host name and differ in port; under names of their own it sends none, and the editor answers 401
+  evidence: gateway.js:33
+  action: decided
+  proposal: |-
+    ASSUMED: Under artifactNames that condition in /_open-artifacts/shell/assets/index-*.js becomes 'another host', on the way through. If the text is not there, the page passes as it is and the log says that artifacts may stay empty.
+  options:
+  - |-
+    let requests with an editor's token of 128 bits through without a sign-in, and remember whose token it is: holds with every version of that plugin, but a token would do for a sign-in
+  lean: change the script
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-24T04:22:32Z"
+  attempt: 1
+  claim: |-
+    the preflight that phase 2 let through without a sign-in reached the artifact server, which takes OPTIONS for a request that may change things: whoever reached the port could have sent it any call
+  evidence: gateway.js:290
+  action: decided
+  proposal: |-
+    ASSUMED: Nothing without a sign-in is passed on to the artifact server under names or ports. A preflight whose Origin is the server's own page is answered here: 204, that origin, credentials, GET, POST and HEAD, content-type.
+  options:
+  - "pass on OPTIONS without its body: the server would still act on the path"
+  lean: answer it here
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-24T04:22:32Z"
+  attempt: 1
+  claim: |-
+    under names and ports an artifact's page is of dsh's site: its script and picture tags carried dsh's cookie, and dsh refuses only what says cross-site
+  evidence: gateway.js:466
+  action: decided
+  proposal: |-
+    ASSUMED: While names or ports are set, a request to dsh that says Sec-Fetch-Site: same-site is told to dsh as cross-site, which it refuses, and dsh's answers carry Cross-Origin-Resource-Policy: same-origin. So a link from an artifact to dsh is refused, as from any other site.
+  options:
+  - "only the header on answers: old browsers ignore it"
+  lean: both
+- n: 5
+  decision: 32
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-24T04:22:32Z"
+  attempt: 1
+  claim: |-
+    one cookie by pattern holds one host, so dsh open under two names below the domain, or any page of dsh under a mistyped one, took the artifacts from the other; and its 30 days were the browser's word only
+  evidence: gateway.js:330
+  action: departed
+  proposal: |-
+    ASSUMED: Instead of row 32: dsh's answer to a GET that accepts text/html, for its owner, sets hookah-ui-<8 hex by pattern>-<8 hex by dsh's host> for the domain after the star: HttpOnly, Secure, SameSite=Strict, 30 days, AES-256-GCM over dsh's host, the time and the one dsh-auth- or dsh-remote- cookie that lets this browser in (50 are tried). It is made anew when it is a day old or dsh knows the browser by another cookie, and counts for 30 days. Any of several counts; each request asks dsh anew. The same page for anyone else takes away the cookie of that host only.
+  options:
+  - |-
+    one cookie with several hosts in it: grows, and two tabs overwrite each other
+  lean: one for each host
+- n: 6
+  decision: 31
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-24T04:22:32Z"
+  attempt: 1
+  claim: |-
+    a label has 63 characters, both settings can be there at once, and a copied link has to be known
+  evidence: gateway.js:74
+  action: departed
+  proposal: |-
+    ASSUMED: Beside row 31: text before the star may have 49 characters; a longer name has no address there and stays the server's own. With artifactPorts set too, names hold where dsh is open under the domain and ports under every other host name; a port there stands for nothing. Without ports, artifacts open from outside only under the domain. __HOOKAH_UI_GATEWAY__ also has host, the name of the server's own page, and a link under it counts as an artifact wherever dsh is open. Capitals and outer spaces in the setting are fine; text after the star and an IP are refused.
+  options:
+  - ports win where both are set
+  lean: names win below the domain
+- n: 7
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-24T04:22:32Z"
+  attempt: 1
+  claim: |-
+    names of a domain are taken without a key in them, with the headers of a web proxy, and for WebSockets, by the sealed cookie
+  evidence: gateway.js:338
+  action: departed
+  proposal: |-
+    ASSUMED: Rows 1, 9 and 14 speak of names below localhost. Under artifactNames and artifactPorts the sign-in stands for the key, also for a WebSocket, a proxy's headers are expected and dropped, and dsh's own answers may get a cookie and two headers from us.
+  options:
+  - amend the three rows
+  lean: one row beside them
+- n: 8
+  at: "2026-12-24T04:22:32Z"
+  note: |-
+    Live, in a private home behind Caddy with the domain's real certificate: all nine kinds in dark, a file and a table changed on disk, a message to the agent, the library, a link in the chat, a phone's width, a page after a lost sign-in (401 and the cookie gone). An artifact's page that tried to read the list and dsh, to rename, to frame the library, to keep a window and to run a local .js file through dsh got nothing. Not done under names: light, a comment, a restart, Safari, a phone.
+- n: 9
+  at: "2026-12-24T04:22:32Z"
+  review: |-
+    30 findings by two reviewers: 14 fixed, 11 logged (p4#3-7), 5 kept as limits and told in the README
+- n: 10
+  at: "2026-12-24T04:24:26Z"
+  note: |-
+    After the second look: row text of p4#5 without '50 are tried'. dsh is asked once with all cookies, and which one it is only where one is good. And p4#4 holds only where dsh is asked under another name than localhost, where artifacts are of dsh's site.

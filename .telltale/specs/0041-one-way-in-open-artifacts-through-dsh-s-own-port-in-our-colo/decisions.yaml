@@ -172,6 +172,60 @@ decisions:
   text: |-
     What goes wrong while an answer of the artifact server is read or changed ends that answer only.
   from: p2#12
+- id: 31
+  grade: ASSUMED
+  text: |-
+    The config artifactNames holds one pattern, '*.dsh.example.com' or 'dev-*.dsh.example.com': one star in the first label, at least two labels after it, not below localhost. The star stands for open-artifacts, type-<label> or art-<id>; any other name below the domain is dsh's. The port in addresses is the one of the request.
+  paths:
+  - gateway.js
+- id: 32
+  grade: ASSUMED
+  text: |-
+    Sign-in under these names: dsh's page, given to someone dsh knows, sets hookah-ui-<8 hex digits by pattern> for the domain after the star: HttpOnly, Secure, SameSite=Strict, 30 days, AES-256-GCM over dsh's host and the one dsh cookie that lets this browser in. Every request opens it and asks dsh anew; dsh's page given to someone unknown takes it away.
+  paths:
+  - gateway.js
+- id: 33
+  grade: ASSUMED
+  text: |-
+    HTML under these names may be framed by itself, by dsh, and, but for the library's own pages, by https://*.<domain>; a live card (open_artifacts_embed or _card) also by https://*.<domain>. A service worker is allowed there, as below localhost: a name is never given to another.
+  paths:
+  - gateway.js
+- id: 34
+  grade: ASSUMED
+  text: |-
+    Under artifactNames the condition in /_open-artifacts/shell/assets/index-*.js by which that page sends cookies to an editor becomes 'another host of the domain', on the way through, kept by a browser for a day at most. If the text is not there, the page passes as it is and the log says once that artifacts may stay empty.
+  paths:
+  - gateway.js
+  from: p4#2
+- id: 35
+  grade: ASSUMED
+  text: |-
+    Nothing without a sign-in is passed on to the artifact server under names or ports. A preflight whose Origin is the server's own page is answered here: 204, that origin, credentials, GET, POST and HEAD, content-type.
+  from: p4#3
+- id: 36
+  grade: ASSUMED
+  text: |-
+    While names or ports are set and dsh is asked under another name than localhost, a request that says Sec-Fetch-Site: same-site is told to dsh as cross-site, which it refuses, and dsh's answers carry Cross-Origin-Resource-Policy: same-origin. So a link from an artifact to dsh is refused there, as from any other site.
+  paths:
+  - gateway.js
+  from: p4#4
+- id: 37
+  grade: ASSUMED
+  text: |-
+    Instead of row 32: dsh's answer to a GET that accepts text/html, for its owner, sets hookah-ui-<8 hex by pattern>-<8 hex by dsh's host> for the domain after the star: HttpOnly, Secure, SameSite=Strict, 30 days, AES-256-GCM over dsh's host, the time and the one dsh-auth- or dsh-remote- cookie that lets this browser in. It is made anew when it is a day old or dsh knows the browser by another cookie, and counts for 30 days. Any of several counts; each request asks dsh anew. The same page for anyone else takes away the cookie of that host only.
+  paths:
+  - gateway.js
+  from: p4#5
+- id: 38
+  grade: ASSUMED
+  text: |-
+    Beside row 31: text before the star may have 49 characters; a longer name has no address there and stays the server's own. With artifactPorts set too, names hold where dsh is open under the domain and ports under every other host name; a port there stands for nothing. Without ports, artifacts open from outside only under the domain. __HOOKAH_UI_GATEWAY__ also has host, the name of the server's own page, and a link under it counts as an artifact wherever dsh is open. Capitals and outer spaces in the setting are fine; text after the star and an IP are refused.
+  from: p4#6
+- id: 39
+  grade: ASSUMED
+  text: |-
+    Rows 1, 9 and 14 speak of names below localhost. Under artifactNames and artifactPorts the sign-in stands for the key, also for a WebSocket, a proxy's headers are expected and dropped, and dsh's own answers may get a cookie and two headers from us.
+  from: p4#7
 declined:
 - from: p2#2
   at: "2026-12-23T23:34:09Z"

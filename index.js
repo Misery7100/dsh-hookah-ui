@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { artifactPorts, gateway, gatewayKey, nameKey, portList } from './gateway.js'
+import { artifactNames, artifactPorts, gateway, gatewayKey, nameKey, portList } from './gateway.js'
 import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./lib/copies.cjs')
@@ -135,7 +135,8 @@ const z = await (async () => (await import(copies.dshImport('@deepseek-ai/schema
 /** The setting 'Interactive replies' in Settings, General; read at every turn. Another value counts as none. */
 export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
-  /** The ports artifacts have when dsh is open under a web address, '8443-8462' (spec 0041); set in cordis.patch.yml. */
+  /** Where artifacts are when dsh is open under a web address (spec 0041), set in cordis.patch.yml: names, '*.dsh.example.com', or ports, '8443-8462'. */
+  artifactNames: z.any(),
   artifactPorts: z.any(),
 })
 // Spec 0039: the projection's schemas have to be the running dsh's own.
@@ -156,6 +157,7 @@ export function apply(ctx, config) {
   if (profile !== undefined && existsSync(join(profile.dir, 'node_modules/dsh-open-artifacts'))) {
     const key = gatewayKey(profile.home)
     const live = (path, handler) => ctx.inject(['webServer'], c => c.effect(() => c.webServer.registerUpgrade({ path, handler, auth: 'anonymous' })))
+    const names = artifactNames(config?.artifactNames, text => console.warn(text))
     const range = artifactPorts(config?.artifactPorts, text => console.warn(text))
     const ports = range && { ...range, ...portList(range, join(profile.home, 'hookah-ui', `artifact-ports-${range.first}.json`)) }
     // dsh's own check, as it stands before its pages: a sign-out there ends it here.
@@ -164,12 +166,12 @@ export function apply(ctx, config) {
       const admission = web && ctx.bail(web, 'webserver/authorize', { headers, method: 'GET', url: new URL('http://dsh.invalid/'), transport: 'http', socket }, 'required')
       return admission?.kind === 'allow' && admission.peer?.principal?.kind === 'owner'
     }
-    const { request, authorize } = gateway({ key, live, ports, signedIn })
+    const { request, authorize } = gateway({ key, live, names, ports, signedIn })
     ctx.on('webserver/request', request, { prepend: true })
     ctx.on('webserver/authorize', authorize, { prepend: true })
     // The way in is the owner's: nobody else's page is told its name.
     ctx.on('webserver/index-inject', (table, peer) => {
-      if (peer?.principal?.kind === 'owner') table.unshift({ kind: 'global', name: '__HOOKAH_UI_GATEWAY__', value: { name: nameKey(key, 'open-artifacts'), port: range?.first } })
+      if (peer?.principal?.kind === 'owner') table.unshift({ kind: 'global', name: '__HOOKAH_UI_GATEWAY__', value: { name: nameKey(key, 'open-artifacts'), port: range?.first, host: names?.hostOf('open-artifacts') } })
     })
   }
   ctx.inject(['systemPrompt'], c => c.systemPrompt.section({

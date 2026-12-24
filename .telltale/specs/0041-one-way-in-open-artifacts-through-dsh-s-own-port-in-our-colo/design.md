@@ -1,6 +1,6 @@
 # Spec 0041 — One way in: Open Artifacts through dsh's own port, in our colours
 
-- **Status:** ✅ P1 and P2 built and pushed 2026-12-24, not yet released. 5.6 is the plan; what was built is in the rows that replace 18 to 22. P3 (other plugins) when the owner names one
+- **Status:** ✅ P1, P2 and P4 built 2026-12-24, not yet released. 5.6 and 5.7 are the plans; what was built is in the rows that replace 18 to 22 and 32. P3 (other plugins) when the owner names one
 - **Scope:** The pages of `dsh-open-artifacts` come to the browser through dsh's own port, so a forwarded dsh needs no
   second port, and take Hookah Harness's colours on the way. A new server module (`gateway.js`, wired in `index.js`), its
   stylesheet (`artifacts.css`), the Browser tab's copy (the address a page is loaded from) and the chat copy (links to
@@ -110,6 +110,29 @@ an editor's `/<kind>/<token>/`, whose token of 128 bits is told only in answers 
 An artifact's page shares its site, and with ports its host, with dsh. So while addresses are set dsh's own pages carry
 `X-Frame-Options: SAMEORIGIN`; dsh's cookie is `HttpOnly`, and it refuses requests of another `Origin`.
 
+### 5.7 Names of a domain (phase 4)
+
+The owner, 2026-12-24, asked why the tunnel needs one port and Tailscale twenty, and for "more consistent approach rather
+than opening specific ports". A tunnel has names without end below `localhost`; a Tailscale computer has one name, and
+its own names below that are announced but not there yet. A domain of the owner's has them today: `dsh.example.com` for
+dsh and `*.dsh.example.com` for artifacts, both leading to the computer's Tailscale address, one port, one certificate.
+
+- **Setting.** `artifactNames: '*.dsh.example.com'`. The star stands for `open-artifacts`, `type-<label>` or `art-<id>`:
+  one label, since a wildcard certificate covers one. Text may stand before the star (`dev-*.dsh.example.com`), so that
+  two dsh share a domain and a certificate. The port is the one the browser uses for dsh.
+- **Sign-in.** dsh's cookie belongs to its own host name and does not reach the names below it. When dsh gives its page
+  to someone it knows, we add a cookie for the domain above the star: `HttpOnly`, `Secure`, `SameSite=Strict`, holding
+  dsh's host and the one cookie dsh knows this browser by, sealed with a key that stays here (AES-256-GCM). At every
+  request for an artifact it is opened and dsh is asked about it, so a sign-out in dsh ends it. dsh's page given to
+  someone it does not know takes the cookie away.
+- **The rest is 5.6 as built**: who may show a page, dsh's `X-Frame-Options`, a preflight without a cookie, no cookie of
+  dsh's or ours handed to the artifact server. A name is never given to another, so nothing is cleared and none run out.
+- **Beside the ports**, until the owner has tried it; then the ports can go before they are ever released.
+
+Turned down: a ticket handed from dsh to each name (a redirect for every page, and none for what a page asks of another
+name before showing it); a key in the name instead of a sign-in (names are told to DNS servers, and an artifact reads its
+own); dsh's cookie copied as it is (every server below the domain would get it).
+
 ## 6. Tests
 
 - Unit, against a small server that plays the artifact server: names, keys, headers both ways, a stream, an upload, an
@@ -139,3 +162,4 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 - **P1 — Through dsh's port.** 5.1 to 5.5 for `localhost`; rows 1 to 7.
 - **P2 — Tailscale.** The same under an HTTPS name, on a phone too. Waits for P1.
 - **P3 — Other plugins.** When the owner names one.
+- **P4 — Names of a domain.** 5.7. Beside the ports of P2.

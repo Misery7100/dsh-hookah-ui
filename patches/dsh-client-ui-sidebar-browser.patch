@@ -213,10 +213,10 @@ index fc064f5..9e3dced 100644
      })
 diff --git a/src/client/view/artifact-page.ts b/src/client/view/artifact-page.ts
 new file mode 100644
-index 0000000..7ede34b
+index 0000000..c614aa8
 --- /dev/null
 +++ b/src/client/view/artifact-page.ts
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,219 @@
 +/**
 + * dsh-hookah-ui (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
 + * sidebar they are part of the app, not pages someone browses to.
@@ -230,25 +230,36 @@ index 0000000..7ede34b
 +interface Ways {
 +  /** The key in the names below localhost. */
 +  readonly name: string
-+  /** For a dsh under a web address: the port of its host that the server's own pages have. */
++  /** For a dsh under a domain with names for artifacts: the host the server's own pages have there. */
++  readonly host?: string | undefined
++  /** For a dsh under any other web address: the port of its host that they have. */
 +  readonly port?: number | undefined
 +}
++type Place = Pick<Location, 'hostname' | 'port'>
 +const waysOf = (): Ways | undefined => (globalThis as { __HOOKAH_UI_GATEWAY__?: Ways }).__HOOKAH_UI_GATEWAY__
 +/** Only names of the browser's own computer have names below them. */
 +const isNear = (hostname: string): boolean => /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(hostname)
++
++/** Where the server's pages are for a dsh under a web address; undefined where there is no way to them. */
++const outsideOrigin = (ways: Ways | undefined, { hostname, port }: Place): string | undefined => {
++  const { host, port: first } = ways ?? {}
++  if (host !== undefined && `.${hostname}`.endsWith(host.slice(host.indexOf('.')))) return `https://${host}${port && `:${port}`}`
++  return first === undefined ? undefined : `https://${hostname}:${String(first)}`
++}
 +
 +/**
 + * The artifact a page shows.
 + * @param url - the page's address: its own, or one behind dsh's port, which a link copied from the page has.
 + * @param ways - what dsh told this page.
-+ * @param host - the host dsh is open under.
++ * @param place - where dsh is open.
 + * @returns the artifact's id; undefined for every other page.
 + */
-+export function artifactOf(url: string | undefined, ways: Ways | undefined = waysOf(), host: string = window.location.hostname): string | undefined {
++export function artifactOf(url: string | undefined, ways: Ways | undefined = waysOf(), place: Place = window.location): string | undefined {
 +  const [, origin, id] = /^(https?:\/\/[^/]+)\/a\/(art_\w+)\/?(?:[?#]|$)/.exec(url ?? '') ?? []
 +  if (origin === undefined) return undefined
 +  const known = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?$/.test(origin)
-+  return known || (ways?.port !== undefined && origin === `https://${host}:${String(ways.port)}`) ? id : undefined
++  // A name is the artifacts' own, wherever dsh is open now; a port is theirs on dsh's host only.
++  return known || origin === outsideOrigin(ways, place) || (ways?.host !== undefined && new URL(origin).hostname === ways.host) ? id : undefined
 +}
 +
 +/**
@@ -257,11 +268,11 @@ index 0000000..7ede34b
 + * in. And without the name or address behind dsh's port that a copied link has; its place in the artifact, the hash, stays.
 + * @param url - any address, or none.
 + * @param ways - what dsh told this page.
-+ * @param host - the host dsh is open under.
++ * @param place - where dsh is open.
 + * @returns the address to keep; the port is the usual one until the plugin says where its server is.
 + */
-+export function ownAddress(url: string | undefined, ways: Ways | undefined = waysOf(), host: string = window.location.hostname): string | undefined {
-+  if (url === undefined || artifactOf(url, ways, host) === undefined) return url
++export function ownAddress(url: string | undefined, ways: Ways | undefined = waysOf(), place: Place = window.location): string | undefined {
++  if (url === undefined || artifactOf(url, ways, place) === undefined) return url
 +  const page = new URL(url)
 +  page.searchParams.delete('oa_view')
 +  if (isNear(page.hostname) && !page.hostname.startsWith('open-artifacts.')) return page.href
@@ -277,9 +288,12 @@ index 0000000..7ede34b
 + * @returns the address to load; the same one where there is no way through dsh.
 + */
 +export function throughDsh(url: string, page: Pick<Location, 'protocol' | 'hostname' | 'port'> = window.location, ways: Ways | undefined = waysOf()): string {
-+  if (ways === undefined || artifactOf(url, ways, page.hostname) === undefined) return url
++  if (ways === undefined || artifactOf(url, ways, page) === undefined) return url
 +  const { pathname, search, hash } = new URL(url), rest = `${pathname}${search}${hash}`
-+  if (!isNear(page.hostname)) return ways.port === undefined ? url : `https://${page.hostname}:${String(ways.port)}${rest}`
++  if (!isNear(page.hostname)) {
++    const origin = outsideOrigin(ways, page)
++    return origin === undefined ? url : `${origin}${rest}`
++  }
 +  return page.protocol === 'http:' ? `http://open-artifacts.${ways.name}.localhost${page.port && `:${page.port}`}${rest}` : url
 +}
 +

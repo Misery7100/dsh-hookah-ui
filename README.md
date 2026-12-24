@@ -61,20 +61,70 @@ such as dsh-dream-skin: install one per profile.
 
 ## Artifacts from another device
 
-If you open dsh under a web address, for example with `tailscale serve`, Open
-Artifacts needs a range of ports there. A browser keeps pages apart by address,
-and neither dsh nor another artifact may share one with an artifact. So each
-kind of artifact and each web page an agent made gets a port of its own, and all
-of them lead to dsh's port (3080 here):
+An artifact is a page with code an agent wrote. Browsers keep pages apart by
+address, so neither dsh nor another artifact may share one with it. On this
+computer and through a tunnel that takes care of itself. If you open dsh under a
+web address, for example over Tailscale, artifacts need addresses of their own
+there, in one of two ways. Both go into
+`~/.dsh/profiles/<profile>/cordis.patch.yml`; restart dsh afterwards. If the file
+has a `hookah-ui` entry already, add the line to its `config`.
+
+### Names, if you have a domain
+
+One port for everything, set up once. You need `dsh.example.com` for dsh itself
+and `*.dsh.example.com` for artifacts, both leading to your computer, a
+certificate for both, and a web server that hands every request on to dsh's port
+(3080 here):
+
+```yaml
+- id: hookah-ui
+  config:
+    artifactNames: "*.dsh.example.com"
+```
+
+With Tailscale, point both DNS records at your computer's Tailscale address, so
+that only your own devices reach it. [Caddy](https://caddyserver.com) with the
+plugin of your DNS provider gets the certificate without being reachable from the
+internet:
+
+```text
+https://dsh.example.com:9443, https://*.dsh.example.com:9443 {
+	bind 127.0.0.1
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+	reverse_proxy 127.0.0.1:3080
+}
+```
+
+```sh
+tailscale serve --bg --tcp=9443 tcp://127.0.0.1:9443
+dsh --profile web --trusted-host dsh.example.com
+```
+
+- Use a domain that holds nothing else you sign in to. To a browser, all of it is
+  one site with the artifacts.
+- Another web server has to let in only these names and send `X-Forwarded-For`,
+  as Caddy does. By that the plugin tells it from a browser on this computer.
+- Open dsh as `https://dsh.example.com:9443`. After you changed the setting, load
+  a page that was open already once more.
+- Two dsh can share the domain: give the second one `dev.dsh.example.com` and
+  `artifactNames: "dev-*.dsh.example.com"`, and have the web server tell them
+  apart by the start of the name.
+- If a device does not find the name, its router or DNS filter may block public
+  names that lead to private addresses. Let that device ask another DNS server
+  for the domain, in Tailscale under DNS, Nameservers, Restrict to domain.
+
+### Ports, if you have not
+
+Each kind of artifact and each web page an agent made gets a port of its own on
+the host name dsh has, and all of them lead to dsh's port:
 
 ```sh
 for port in $(seq 8443 8462); do
   tailscale serve --bg --https=$port http://127.0.0.1:3080
 done
 ```
-
-Then tell the plugin in `~/.dsh/profiles/<profile>/cordis.patch.yml` and restart
-dsh. If the file has a `hookah-ui` entry already, add the line to its `config`:
 
 ```yaml
 - id: hookah-ui
@@ -84,16 +134,21 @@ dsh. If the file has a `hookah-ui` entry already, add the line to its `config`:
 
 - Open dsh over https, under the same host name as these ports. dsh's own port
   has to lie outside the range, and two dsh on one host name need two ranges.
-- Your sign-in to dsh counts there too, and ends when you sign out of dsh. A
-  page that is open at that moment shows changes until you close it.
 - The nine kinds and the page around them take ten ports. The other ten are for
   web pages; one that nobody opened for a day makes room.
-- Keep the ports inside your own network, as you keep dsh. Do not hand dsh's
-  port on as plain TCP to people you do not trust: the artifacts would not ask
-  them to sign in.
-- A web page made by an agent can set cookies for the host name, though it cannot
-  read yours. If dsh answers 431 or asks you to sign in again and again after you
-  opened one, delete the cookies of that name.
+
+### Either way
+
+- With both set, names hold where dsh is open under the domain, and ports under
+  every other host name.
+- Your sign-in to dsh counts there too, and ends when you sign out of dsh. A
+  page that is open at that moment shows changes until you close it.
+- Keep it inside your own network, as you keep dsh. Do not hand dsh's port on as
+  plain TCP to people you do not trust: the artifacts would not ask them to sign
+  in.
+- A web page made by an agent can set cookies for your domain or host name,
+  though it cannot read yours. If dsh answers 431 or asks you to sign in again
+  and again after you opened one, delete the cookies of that name.
 
 ## Compatibility
 

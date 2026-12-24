@@ -1302,7 +1302,7 @@ index 0000000..1af39f3
 +  )
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..e39d0fa 100644
+index 64cce3c..a5c1542 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,7 +8,7 @@
@@ -1353,7 +1353,7 @@ index 64cce3c..e39d0fa 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -134,6 +148,63 @@ export function apply(ctx: ClientContext): void {
+@@ -134,6 +148,64 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -1372,9 +1372,10 @@ index 64cce3c..e39d0fa 100644
 +      pageTitles.set(list && new Map(list.flatMap(({ id, title }) => typeof id === 'string' ? [[id, typeof title === 'string' ? title : ''] as const] : [])))
 +      return list
 +    }
-+    // Its pages are on the computer dsh runs on: there, through a tunnel, or where dsh was given ports for them.
++    const ways = (globalThis as { __HOOKAH_UI_GATEWAY__?: { host?: string; port?: number } }).__HOOKAH_UI_GATEWAY__
++    // Its pages are on the computer dsh runs on: there, through a tunnel, or where dsh was given names or ports for them.
 +    const here = /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(window.location.hostname)
-+      || (globalThis as { __HOOKAH_UI_GATEWAY__?: { port?: unknown } }).__HOOKAH_UI_GATEWAY__?.port !== undefined
++      || (ways?.host !== undefined && `.${window.location.hostname}`.endsWith(ways.host.slice(ways.host.indexOf('.')))) || ways?.port !== undefined
 +    const showPage = async (sessionId: SessionId, { id, url }: { readonly id: string; readonly url: string }): Promise<void> => {
 +      if (!sidebar.isExpanded() && sidebar.tabsIn(sessionId).some(tab => tab.kind === 'browser')) {
 +        sidebar.toggleExpanded()

@@ -2,9 +2,10 @@
  * Host face of spec 0041: dsh's own port as the one way in to the pages of the plugin dsh-open-artifacts, whose server
  * listens on another port of this computer. A browser reaches them under names below `localhost`, on the port it has for
  * dsh, so a forwarded dsh needs no second one, and an artifact never shares dsh's origin. A dsh that is open under a web
- * address has no names below it; there each name has a port of its own that leads to dsh's (`artifactPorts`).
+ * address has them below a domain of its owner's (`artifactNames`), or, where there are no names to be had, a port of its
+ * own for each that leads to dsh's (`artifactPorts`).
  */
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { homedir } from 'node:os'
@@ -13,6 +14,7 @@ import { dirname, join } from 'node:path'
 /** What our names stand for: the server's pages, `<label>.type` for its editors, `<id>.frame` for what an artifact is made of. */
 const PART = '(open-artifacts|[a-z0-9-]+\\.type|art_[0-9a-z]+\\.frame)'
 const NAME = new RegExp(`^${PART}\\.([0-9a-f]{32})\\.localhost(:\\d{1,5})?$`)
+const WHOLE = new RegExp(`^${PART}$`)
 /** The answers of the server that name its addresses; all others pass byte for byte. */
 const NAMING = /^\/api\/open-artifacts\.(?:artifact|artifacts|artifacts\.boot|embed)$|^\/f\/[^/]+\/api\/frame\/session$/
 /** Its library and an artifact's page; an editor's page, `/<kind>/<id>/`. */
@@ -27,6 +29,8 @@ const ADDRESS = /(?:"(\w+)"\s*:\s*)?(?<!\\)"((?:https?|wss?):\/\/[^"\\\s]*)"/g
 const WRITTEN = /^(?:title|text|prompt|name|note|label|description|request|startRequest)$/
 /** Fields only the server fills, with the address of a page that is about to be loaded. */
 const OWN = /^(?:page|pageUrl|contentOrigin|shellOrigin)$/
+/** The script of the server's page sends a cookie along to an editor on another port of its host, but not under another name of the domain. */
+const SAME_HOST = /new URL\((\w+)\)\.hostname===location\.hostname&&new URL\(\1\)\.port!==location\.port/
 const COLOURS = `<style>${readFileSync(new URL('./artifacts.css', import.meta.url), 'utf8')}</style>`
 const LIMIT = 16 * 1024 * 1024
 const DAY = 24 * 60 * 60 * 1000
@@ -63,6 +67,56 @@ export function gatewayKey(home) {
 export const nameKey = (key, name) => createHmac('sha256', key).update(name).digest('hex').slice(0, 32)
 
 /**
+ * The names for a dsh that is open under a domain of its owner's.
+ * @param {unknown} given - the plugin's config `artifactNames`, such as '*.dsh.example.com' or 'dev-*.dsh.example.com'.
+ * @param {(text: string) => void} warn - told when it is of no use.
+ */
+export function artifactNames(given, warn = () => {}) {
+  if (given === undefined || given === null || given === '') return undefined
+  const [, before, domain] = /^\s*([a-z0-9-]*)\*\.((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*)\s*$/.exec(String(given).toLowerCase()) ?? []
+  // One label holds 63 characters, and the longest name that is always asked for has to fit.
+  if (domain === undefined || domain.endsWith('.localhost') || `${before}open-artifacts`.length > 63) {
+    warn(`dsh-hookah-ui: artifactNames is one name with a star in front of a domain, for example *.dsh.example.com, not ${JSON.stringify(given)}. Artifacts stay closed under that domain.`)
+    return undefined
+  }
+  return {
+    pattern: `${before}*.${domain}`,
+    domain,
+    /** Whether a host is the domain or below it, as dsh's own has to be. */
+    holds: host => `.${host}`.endsWith(`.${domain}`),
+    /** The host for one of the server's names, in one label, as a wildcard certificate has it; undefined when that gets too long. */
+    hostOf(name) {
+      const label = before + name.replace(/^(.+)\.type$/, 'type-$1').replace(/^art_(.+)\.frame$/, 'art-$1')
+      return label.length > 63 ? undefined : `${label}.${domain}`
+    },
+    /** The server's name a host stands for; undefined for every other host below the domain. */
+    nameOf(host) {
+      const label = host.startsWith(before) && host.endsWith(`.${domain}`) ? host.slice(before.length, -domain.length - 1) : ''
+      const name = label.startsWith('type-') ? `${label.slice(5)}.type` : label.replace(/^art-(.+)$/, 'art_$1.frame')
+      return !label.includes('.') && WHOLE.test(name) ? name : undefined
+    },
+  }
+}
+
+/** Something only this gateway can read again: AES-256-GCM, with a key made from the secret. */
+const sealer = (key) => {
+  const own = createHmac('sha256', key).update('sign-in').digest(), kind = 'aes-256-gcm', tag = { authTagLength: 16 }
+  return {
+    seal(it) {
+      const iv = randomBytes(12), to = createCipheriv(kind, own, iv, tag)
+      return Buffer.concat([iv, to.update(JSON.stringify(it)), to.final(), to.getAuthTag()]).toString('base64url')
+    },
+    /** What was sealed; undefined for anything else. */
+    unseal(text) {
+      try {
+        const all = Buffer.from(text, 'base64url'), from = createDecipheriv(kind, own, all.subarray(0, 12), tag).setAuthTag(all.subarray(-16))
+        return JSON.parse(Buffer.concat([from.update(all.subarray(12, -16)), from.final()]).toString())
+      } catch { return undefined }
+    },
+  }
+}
+
+/**
  * The ports for a dsh that is open under a web address.
  * @param {unknown} given - the plugin's config `artifactPorts`, such as '8443-8462'.
  * @param {(text: string) => void} warn - told when it is of no use.
@@ -94,7 +148,7 @@ export function portList({ first, last }, file, now = Date.now) {
     let whole = true
     for (const [name, { port, used, again }] of Object.entries(JSON.parse(readFileSync(file, 'utf8')))) {
       const taken = [...list.values()].some(it => it.port === port)
-      if (new RegExp(`^${PART}$`).test(name) && name !== 'open-artifacts' && port > first && port <= last && Number.isInteger(port) && Number.isFinite(used) && !taken) list.set(name, { port, used: Math.min(used, now()), again: again === true })
+      if (WHOLE.test(name) && name !== 'open-artifacts' && port > first && port <= last && Number.isInteger(port) && Number.isFinite(used) && !taken) list.set(name, { port, used: Math.min(used, now()), again: again === true })
       else whole = false
     }
     if (whole) lost = false
@@ -194,13 +248,13 @@ const reword = (res, change) => {
 }
 /**
  * Passes requests under our names on to the artifact server.
- * @param {{ key: string, port?: () => number | undefined, live?: (path: string, handler: Function) => void, ports?: ReturnType<typeof portList> & { first: number, last: number }, signedIn?: (headers: object, socket: object) => boolean }} options -
+ * @param {{ key: string, port?: () => number | undefined, live?: (path: string, handler: Function) => void, names?: ReturnType<typeof artifactNames>, ports?: ReturnType<typeof portList> & { first: number, last: number }, signedIn?: (headers: object, socket: object) => boolean }} options -
  *   the secret; where the server is; how a WebSocket is asked for, since dsh closes those of a path it was not told of; and
- *   for a dsh under a web address the ports, and dsh's own word on whether a request with these headers is its owner's.
+ *   for a dsh under a web address the names or ports, and dsh's own word on whether a request with these headers is its owner's.
  * @returns {{ request: (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => Promise<void>) => Promise<void>, authorize: (request: object) => { kind: 'allow' } | undefined }}
  *   listeners of dsh's `webserver/request` and `webserver/authorize`.
  */
-export function gateway({ key, port = artifactsPort, live = () => {}, ports, signedIn = () => false }) {
+export function gateway({ key, port = artifactsPort, live = () => {}, names, ports, signedIn = () => false }) {
   const itsName = name => name === 'open-artifacts' ? '127.0.0.1' : `${name}.localhost`
 
   /** The server's addresses in a text, each turned into the origin that stands for it. */
@@ -221,57 +275,123 @@ export function gateway({ key, port = artifactsPort, live = () => {}, ports, sig
     }
   }
 
-  /**
-   * The origin that stands for a name under a web address, where it has a port. Where the server says that its page is
-   * about to be loaded it gets one, and when none is free the server's own page, which then says so.
-   */
-  const farOrigin = (hostname, field) => (name) => {
-    const its = name.startsWith('*') ? '*' : OWN.test(field) ? ports.portOf(name) ?? ports.first : ports.has(name)
-    return its === undefined ? undefined : `https://${hostname}:${its}`
-  }
   const isNear = hostname => /^127\.|(?:^|\.)localhost$/.test(hostname)
-  /** Under a web address: the name is told by the port. A browser sends dsh's cookie to every port of its host, so dsh is asked. */
-  const far = (req) => {
-    const [, hostname, its] = /^([\w.-]+):(\d{1,5})$/.exec((req.headers.host ?? '').toLowerCase()) ?? []
-    if (ports === undefined || !(its >= ports.first && its <= ports.last) || isNear(hostname)) return undefined
-    const name = ports.nameOf(Number(its)), at = `:${port()}`, self = `https://${hostname}:${its}`
-    // dsh's page says under which address it is open. A script of an artifact can say so too; what counts is only where
-    // dsh knows the sign-in, and every such address does.
-    const told = [...(req.headers.cookie ?? '').matchAll(new RegExp(`(?:^|;\\s*)hookah-ui-dsh-${ports.first}=([\\w.:-]*)`, 'g'))].map(([, host]) => host)
-    const dsh = [...new Set(told)].filter(host => host.replace(/:\d+$/, '') === hostname && signedIn({ host, cookie: req.headers.cookie, 'user-agent': req.headers['user-agent'] }, req.socket))
-    // A preflight comes without a cookie. It asks for nothing, and only the server's own page has one to make.
-    const preflight = req.method === 'OPTIONS' && req.headers.upgrade === undefined && req.headers.origin === `https://${hostname}:${ports.first}`
-    if (dsh.length === 0 && !preflight) return { status: 401 }
-    // One worker would stand between a port and everything that is ever shown on it.
-    if (req.headers['service-worker'] !== undefined) return { status: 403 }
-    ports.touch(Number(its))
-    if (name === undefined) return { status: 404 }
-    // What no port was free for is asked here, where the server does not know it.
-    if (name === 'open-artifacts' && /^\/(?:_f\/|(?!a\/|api\/)[a-z0-9-]+\/[^/]+\/)/.test(pathOf(req.url))) return { status: 503 }
+  /** The host a request names, and its port with the colon, '' when it names none. */
+  const askedOf = (req) => {
+    const [, hostname, at = ''] = /^([\w.-]+)(:\d{1,5})?$/.exec((req.headers.host ?? '').toLowerCase()) ?? []
+    return { hostname, at }
+  }
+  /** Whether dsh knows a browser by this cookie, on the host dsh is open under. */
+  const knows = (req, host, cookie) => signedIn({ host, cookie, 'user-agent': req.headers['user-agent'] }, req.socket)
+  /**
+   * A preflight comes without a cookie, and only the server's own page has one to make, to an editor. It is answered here:
+   * to the server OPTIONS is a request that may change things.
+   */
+  const preflight = (req, library) => req.method === 'OPTIONS' && library !== undefined && req.headers.origin === library
+    ? { status: 204, headers: { 'Access-Control-Allow-Origin': library, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET, POST, HEAD' } }
+    : undefined
+
+  /**
+   * A request from outside, once dsh knows who asks.
+   * @param {object} it - `name` it is for, `self` its origin, `library` that of the server's own page, `dsh` those dsh is
+   *   open under, `others` those of all artifacts and editors, `originOf` and `nameOf` between names and origins; `clear`
+   *   for a browser that may hold something of another name, `apart` where each name is a host of its own.
+   */
+  const outside = (req, { name, self, library, dsh, others, originOf, nameOf, clear, apart }) => {
+    const at = `:${port()}`
     // Who may show them: dsh, the server's page its editors, and those what they are made of. An artifact that another one
     // holds as a live card is asked for as such, and may be shown there, as on this computer.
     const first = name === 'open-artifacts', card = /[?&]open_artifacts_(?:embed|card)=/.test(req.url)
-    const around = [...dsh.map(host => `https://${host}`), ...first ? [] : [`https://${hostname}:${ports.first}`], ...first && !card ? [] : ports.all().map(other => `https://${hostname}:${other}`)]
+    const around = [...dsh, ...first ? [] : [library], ...first && !card ? [] : others]
     return {
-      name, host: `${itsName(name)}${at}`, self, far: true,
-      ours: (text, field) => turn(text, at, farOrigin(hostname, field)),
+      name, host: `${itsName(name)}${at}`, self, library, apart,
+      ours: (text, field) => turn(text, at, other => originOf(other, field)),
       theirs: (text) => {
-        const [, from, rest] = new RegExp(`^https://${hostname.replaceAll('.', '\\.')}:(\\d+)(/.*)?$`).exec(text) ?? []
-        const other = from >= ports.first && from <= ports.last ? ports.nameOf(Number(from)) : undefined
-        return other === undefined ? text : `http://${itsName(other)}${at}${rest ?? ''}`
+        const [, origin, rest = ''] = /^(https:\/\/[^/]+)(\/.*)?$/.exec(text) ?? [], other = origin && nameOf(origin)
+        return other === undefined ? text : `http://${itsName(other)}${at}${rest}`
       },
       // These are of one site, and dsh with them: nobody else may show the server's pages, or keep hold of a window of theirs.
-      guard: { 'content-security-policy': `frame-ancestors 'self' ${around.join(' ')}`, 'cross-origin-opener-policy': 'same-origin-allow-popups', ...ports.again(Number(its)) && { 'clear-site-data': '"storage"' } },
+      guard: { 'content-security-policy': `frame-ancestors 'self' ${around.join(' ')}`, 'cross-origin-opener-policy': 'same-origin-allow-popups', ...clear && { 'clear-site-data': '"storage"' } },
     }
+  }
+
+  // ---- names below a domain
+  const { seal, unseal } = sealer(key)
+  /** The cookies that stand for dsh's own there, which stay with dsh's host: one for each dsh and each host it is open under. */
+  const mark = names && `hookah-ui-${nameKey(key, names.pattern).slice(0, 8)}-`
+  const LASTS = 30 * DAY
+  const cookiesOf = req => (req.headers.cookie ?? '').split(';').map(it => it.trim())
+  const signs = req => cookiesOf(req).filter(it => it.startsWith(mark)).map(it => unseal(it.slice(it.indexOf('=') + 1))).filter(it => it !== undefined && Date.now() - it.at < LASTS)
+  const namedOrigin = at => name => name.startsWith('*') ? `https://*.${names.domain}${at}` : names.hostOf(name) && `https://${names.hostOf(name)}${at}`
+  /**
+   * dsh's page goes to someone: whom dsh knows gets the cookie for the names, whom it does not know loses it. It holds
+   * what dsh knows the browser by, so dsh is asked about every request, and a sign-out there counts here.
+   */
+  const introduce = (req, res) => {
+    const { hostname, at } = askedOf(req), host = `${hostname}${at}`, had = cookiesOf(req), own = `${mark}${nameKey(key, host).slice(0, 8)}=`
+    if (signs(req).some(it => it.host === host && Date.now() - it.at < DAY && had.includes(it.cookie) && knows(req, host, it.cookie))) return
+    // Two of dsh's plugins sign people in, and it keeps cookies of other hosts and ports. Which one it is, is asked only
+    // where one of them is good: anyone may send a thousand.
+    const cookie = knows(req, host, req.headers.cookie) ? had.filter(it => /^dsh-(?:auth|remote)-/.test(it)).find(it => knows(req, host, it)) : undefined
+    if (cookie === undefined && !had.some(it => it.startsWith(own))) return
+    res.appendHeader('Set-Cookie', `${own}${cookie === undefined ? '' : seal({ host, cookie, at: Date.now() })}; Domain=${names.domain}; Path=/; Max-Age=${cookie === undefined ? 0 : LASTS / 1000}; HttpOnly; Secure; SameSite=Strict`)
+  }
+  const named = (req) => {
+    const { hostname, at } = askedOf(req), name = hostname && names?.nameOf(hostname)
+    if (name === undefined) return undefined
+    const originOf = namedOrigin(at), library = originOf('open-artifacts'), asks = preflight(req, library)
+    if (asks !== undefined) return asks
+    // dsh is open on the port its artifacts are asked on.
+    const dsh = [...new Set(signs(req).filter(({ host, cookie }) => knows(req, host, cookie)).map(({ host }) => `https://${host.replace(/:\d+$/, '')}${at}`))]
+    if (dsh.length === 0) return { status: 401 }
+    return outside(req, {
+      name, self: `https://${hostname}${at}`, library, dsh, others: [originOf('*')], originOf, apart: true,
+      nameOf: origin => origin.endsWith(at) ? names.nameOf(origin.slice(8, origin.length - at.length)) : undefined,
+    })
+  }
+
+  // ---- ports of a host that has no names below it
+  /**
+   * Where the server says that a page is about to be loaded its name gets a port, and when none is free the server's own
+   * page, which then says so.
+   */
+  const portOrigin = hostname => (name, field) => {
+    const its = name.startsWith('*') ? '*' : OWN.test(field) ? ports.portOf(name) ?? ports.first : ports.has(name)
+    return its === undefined ? undefined : `https://${hostname}:${its}`
+  }
+  /** The name is told by the port. A browser sends dsh's cookie to every port of its host, so dsh is asked. */
+  const ported = (req) => {
+    const { hostname, at } = askedOf(req), its = Number(at.slice(1))
+    if (ports === undefined || hostname === undefined || !(its >= ports.first && its <= ports.last) || isNear(hostname) || names?.holds(hostname)) return undefined
+    const name = ports.nameOf(its), library = `https://${hostname}:${ports.first}`, asks = preflight(req, library)
+    if (asks !== undefined) return asks
+    // dsh's page says under which address it is open. A script of an artifact can say so too; what counts is only where
+    // dsh knows the sign-in, and every such address does.
+    const told = [...(req.headers.cookie ?? '').matchAll(new RegExp(`(?:^|;\\s*)hookah-ui-dsh-${ports.first}=([\\w.:-]*)`, 'g'))].map(([, host]) => host)
+    const dsh = [...new Set(told)].filter(host => host.replace(/:\d+$/, '') === hostname && knows(req, host, req.headers.cookie)).map(host => `https://${host}`)
+    if (dsh.length === 0) return { status: 401 }
+    // One worker would stand between a port and everything that is ever shown on it.
+    if (req.headers['service-worker'] !== undefined) return { status: 403 }
+    ports.touch(its)
+    if (name === undefined) return { status: 404 }
+    // What no port was free for is asked here, where the server does not know it.
+    if (name === 'open-artifacts' && /^\/(?:_f\/|(?!a\/|api\/)[a-z0-9-]+\/[^/]+\/)/.test(pathOf(req.url))) return { status: 503 }
+    return outside(req, {
+      name, self: `https://${hostname}:${its}`, library, dsh, others: ports.all().map(other => `https://${hostname}:${other}`), originOf: portOrigin(hostname), clear: ports.again(its),
+      nameOf: (origin) => {
+        const from = origin.startsWith(`https://${hostname}:`) ? Number(origin.slice(hostname.length + 9)) : NaN
+        return from >= ports.first && from <= ports.last ? ports.nameOf(from) : undefined
+      },
+    })
   }
 
   /** What a request asks the artifact server, or how it is answered here (`status`); undefined when it is dsh's. */
   const through = (req) => {
-    const it = near(req) ?? far(req)
+    const it = near(req) ?? named(req) ?? ported(req)
     if (it === undefined || it.status !== undefined) return it
     const headers = { ...req.headers, host: it.host }
     // Its own names are no neighbours of each other, and it goes by that.
-    if (it.far && headers['sec-fetch-site'] === 'same-site') headers['sec-fetch-site'] = 'cross-site'
+    if (it.library !== undefined && headers['sec-fetch-site'] === 'same-site') headers['sec-fetch-site'] = 'cross-site'
     // dsh's sign-in is not the artifact server's business; its text comes unpacked, to be read here.
     for (const header of ['cookie', 'authorization', 'accept-encoding', 'connection']) delete headers[header]
     for (const header of Object.keys(headers)) if (/^(?:x-forwarded-|tailscale-)/.test(header)) delete headers[header]
@@ -309,19 +429,28 @@ export function gateway({ key, port = artifactsPort, live = () => {}, ports, sig
 
   // dsh lets a WebSocket in by the name localhost alone, against sites that pose as this computer. Ours has the key, which
   // no such site knows, and has to come from the page itself. Whatever else is asked stays dsh's to decide.
-  const authorize = ({ transport, headers, url }) => {
-    const it = transport === 'upgrade' && announced.has(url.pathname) ? through({ headers, url: url.pathname }) : undefined
+  const authorize = ({ transport, headers, url, socket }) => {
+    const it = transport === 'upgrade' && announced.has(url.pathname) ? through({ headers, url: url.pathname, socket }) : undefined
     return it?.options !== undefined && headers.origin === it.self ? { kind: 'allow' } : undefined
   }
 
+  /** Whether it was said that the server's script is not known. */
+  let strange = false
   /** How an answer is changed: a list of what is, so that everything a person or an agent made passes as it is. */
-  const change = ({ name, host, ours }, path, type) => {
+  const change = ({ name, host, ours, apart }, path, type) => {
     const named = text => readdress(text, ours)
     const html = type.startsWith('text/html')
     if (name.endsWith('.frame')) return html ? text => text.replace(PREAMBLE, named) : undefined
     if (NAMING.test(path)) return named
     const outer = ours(`http://127.0.0.1${/:\d+$/.exec(host)?.[0] ?? ''}`)
     if (/^\/f\/[^/]+\/shell\.js$/.test(path)) return text => text.replace(LOCAL_ORIGIN, () => String.raw`/^(?:http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}|${outer.replace(/[/.]/g, '\\$&')})$/`)
+    if (apart && /^\/_open-artifacts\/shell\/assets\/index-[^/]+\.js$/.test(path)) {
+      return (text) => {
+        if (!SAME_HOST.test(text) && !strange) console.warn('dsh-hookah-ui: this version of dsh-open-artifacts asks its editors in a way that is not known here, so artifacts may stay empty under artifactNames.')
+        strange = !SAME_HOST.test(text)
+        return text.replace(SAME_HOST, `new URL($1).hostname.endsWith(".${names.domain}")&&new URL($1).host!==location.host`)
+      }
+    }
     // An editor opened by itself, in a tab of the browser, names its inner page in its HTML.
     // Its dark colours for documents are in a layer, its light ones in none: where dsh is dark and the system light, light won.
     if (/\/editors\/docs\/assets\/[^/]+\.css$/.test(path)) return text => text.replace(':root{--doc-ground:', ':root:not([data-theme=dark]){--doc-ground:')
@@ -332,15 +461,25 @@ export function gateway({ key, port = artifactsPort, live = () => {}, ports, sig
     const it = through(req)
     if (it === undefined) {
       // An artifact's page is of dsh's site there, and would be shown a signed-in dsh to put its own things over.
-      if (ports !== undefined) {
+      if (names !== undefined || ports !== undefined) {
         res.setHeader('X-Frame-Options', 'SAMEORIGIN')
-        // The plugin's own library and cards open an artifact in a new window from another device, by the address told here.
-        const [, hostname] = /^([\w.-]+)(?::\d+)?$/.exec((req.headers.host ?? '').toLowerCase()) ?? []
-        if (hostname !== undefined && !isNear(hostname) && pathOf(req.url) === '/api/open-artifacts.artifacts.open') {
-          reword(res, text => readdress(text, address => turn(address, `:${port()}`, farOrigin(hostname))))
+        const { hostname, at } = askedOf(req), below = hostname !== undefined && names?.holds(hostname) === true
+        // From outside a page of an artifact is of dsh's site, so its requests carry dsh's cookie. dsh refuses another site.
+        if (hostname !== undefined && !isNear(hostname)) {
+          res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+          if (req.headers['sec-fetch-site'] === 'same-site') req.headers['sec-fetch-site'] = 'cross-site'
         }
+        if (below && req.method === 'GET' && /\btext\/html\b/.test(req.headers.accept ?? '')) introduce(req, res)
+        // The plugin's own library and cards open an artifact in a new window from another device, by the address told here.
+        const originOf = below ? namedOrigin(at) : ports !== undefined && hostname !== undefined && !isNear(hostname) ? portOrigin(hostname) : undefined
+        if (originOf !== undefined && pathOf(req.url) === '/api/open-artifacts.artifacts.open') reword(res, text => readdress(text, address => turn(address, `:${port()}`, originOf)))
       }
       return next()
+    }
+    if (it.status === 204) {
+      req.resume()
+      res.writeHead(204, it.headers).end()
+      return Promise.resolve()
     }
     if (it.status !== undefined) {
       res.writeHead(it.status, { 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8' })
@@ -363,9 +502,9 @@ export function gateway({ key, port = artifactsPort, live = () => {}, ports, sig
       const up = request({ ...it.options, port: to }, safely((answer) => {
         const given = Object.fromEntries(Object.entries(answer.headers).filter(([header]) => !/^(connection|keep-alive|transfer-encoding)$/.test(header))
           .map(([header, value]) => [header, Array.isArray(value) ? value.map(text => it.ours(text)) : it.ours(value)]))
-        // An editor is asked across origins there, with the cookie, as the server's own page does between ports of one host.
-        if (it.far && given['access-control-allow-origin'] === `https://${it.self.slice(8).replace(/:\d+$/, '')}:${ports.first}`) given['access-control-allow-credentials'] = 'true'
-        if (it.far && /^text\/html/.test(given['content-type'] ?? '')) {
+        // An editor is asked across origins there, with the cookie, as the server's own page does.
+        if (it.library !== undefined && given['access-control-allow-origin'] === it.library) given['access-control-allow-credentials'] = 'true'
+        if (it.guard !== undefined && /^text\/html/.test(given['content-type'] ?? '')) {
           Object.assign(given, it.guard, { 'content-security-policy': [given['content-security-policy'], it.guard['content-security-policy']].flat().filter(Boolean).join(', ') })
         }
         const [path] = req.url.split('?')
@@ -385,7 +524,11 @@ export function gateway({ key, port = artifactsPort, live = () => {}, ports, sig
           answer.off('data', take).off('end', all)
           const sent = Buffer.concat(parts).toString('latin1'), text = whole || start ? changed(sent) : sent
           parts = []
-          if (text !== sent) for (const header of ['content-length', 'etag', 'last-modified']) delete given[header]
+          if (text !== sent) {
+            for (const header of ['content-length', 'etag', 'last-modified']) delete given[header]
+            // The server's files never change under their names. What is changed here may, with this plugin.
+            if (/\bimmutable\b/.test(given['cache-control'] ?? '')) given['cache-control'] = 'private, max-age=86400'
+          }
           res.writeHead(answer.statusCode, given)
           if (whole) { res.end(text, 'latin1'); return }
           res.write(text, 'latin1')
