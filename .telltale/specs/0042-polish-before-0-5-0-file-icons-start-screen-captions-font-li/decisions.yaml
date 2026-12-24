@@ -370,3 +370,42 @@ decisions:
     was: |-
       In the open sidebar, on a desktop and on a phone, New Session is the first row of what scrolls and scrolls away with the rows below it; every row stands where it stood. dsh has it above its scrolling part, so an eleventh package copy, dsh-client-ui-sidebar, moves it. The collapsed rail keeps dsh's order. The header with the brand and the account row stay in place. (Owner 2026-12-25: 'let's get rid of that and let it scroll as other buttons')
     why: "Review of the row; WebKit 2.54 has no scroll-state queries"
+- id: 37
+  grade: ASSUMED
+  text: |-
+    The row at the sidebar's foot says which dsh this is: the computer's name (up to the first dot) in primary and the profile in secondary, with a monitor as its picture, a long name ending in an ellipsis and the profile's before the computer's, when dsh has no name for the account, while it loads, and signed out. A name, phone or mail DeepSeek does tell stays first, the computer and the profile in secondary after it. The page is told both names only for an owner who is signed in. dsh draws the row and its menu (Settings, Feedback, Sign out); its package holds the sign-in and is not copied, the words are CSS content set by here.jsx. (Owner 2026-12-25: 27A)
+  paths:
+  - src/client/here.jsx
+  - src/client/styles.css
+  - index.js
+  history:
+  - at: "2026-12-24T23:22:17Z"
+    field: text
+    was: |-
+      The row at the sidebar's foot says which dsh this is: the computer's name (up to the first dot) in primary and the profile in secondary, with a monitor as its picture, when dsh has no name for the account, while it loads, and signed out. A name, phone or mail DeepSeek does tell stays first, the computer and the profile in secondary after it. The page is told both names only for an owner who is signed in. dsh draws the row and its menu (Settings, Feedback, Sign out); its package holds the sign-in and is not copied, the words are CSS content set by here.jsx. (Owner 2026-12-25: 27A)
+    why: Review of rows 37 to 39
+- id: 38
+  grade: ASSUMED
+  text: |-
+    dsh's connection badge stands in the row's place, in the row's look: 'Disconnected' with a still amber dot and 'Try now', 'Reconnecting' with a pulsing one, 'Connected' for dsh's two seconds in secondary with a green check. No box, no tint: the row's own words are hidden meanwhile (here.jsx marks the row). A press on it tries again, while 'Connected' lets the press through to the row; the row's arrow stays and opens the menu. The words are dsh's own, 'Try now' ours in dsh's eight languages. (Owner 2026-12-25: 25A)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-24T23:22:17Z"
+    field: text
+    was: |-
+      dsh's connection badge stands in the row's place, in the row's look: 'Disconnected' with a still amber dot and 'Try now', 'Reconnecting' with a pulsing one, 'Connected' for dsh's two seconds in secondary with a green check. No box, no tint. A press on it tries again; the row's arrow stays and opens the menu. The words are dsh's own, 'Try now' ours in dsh's eight languages. (Owner 2026-12-25: 25A)
+    why: Review of rows 37 to 39
+- id: 39
+  grade: ASSUMED
+  text: |-
+    Without an open sidebar (below 768px, and beside the rail) a line above the input field says the same after 2 seconds without a connection, with 'Try now' at its end; it goes as soon as the connection is back. A question or approval card does not hide it, since dsh takes those down while the connection is gone. The words are read out from a region that is always there. In a session only, not on a start screen without one. (Owner 2026-12-25: 26A)
+  paths:
+  - src/client/here.jsx
+  - src/client/styles.css
+  history:
+  - at: "2026-12-24T23:22:17Z"
+    field: text
+    was: |-
+      Without an open sidebar (below 768px, and beside the rail) a line above the input field says the same after 2 seconds without a connection, with 'Try now' at its end; it goes as soon as the connection is back. In a session only, not on a start screen without one. (Owner 2026-12-25: 26A)
+    why: Review of rows 37 to 39

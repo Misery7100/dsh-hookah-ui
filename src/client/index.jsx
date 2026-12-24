@@ -11,6 +11,7 @@ import { watchSheets } from './sheets.js'
 import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { SettingsRow } from './replies/SettingsRow.jsx'
+import { Here, NS, Offline, texts } from './here.jsx'
 
 export const inject = ['slots']
 
@@ -73,6 +74,14 @@ export function apply(ctx) {
     const form = c.configForms.get('hookah-ui'), name = 'settings.general.group.display.item'
     c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
       { name, id: 'hookah-ui-replies', order: 13.5, inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
+  })
+  // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
+  ctx.inject(['locale', 'connection'], c => {
+    c.effect(() => c.locale.register(NS, texts), 'hookah-ui words')
+    const say = c.locale.bind('settings'), account = c.locale.bind('settings.account'), signedIn = () => account('signedIn')
+    const own = (name, component) => c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-here', order: -1, locale: NS }, component))
+    own('sidebar.footer.action', props => <Here {...props} signedIn={signedIn} />)
+    own('conversation.input.dock', props => <Offline {...props} connection={c.connection} say={say} />)
   })
   // Spec 0013 row 1: the hookah shadows dsh-client-ui-brand-official's whale (priority 0) in every
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.

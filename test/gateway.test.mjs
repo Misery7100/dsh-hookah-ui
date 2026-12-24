@@ -155,7 +155,7 @@ test('the key goes into the owner\'s page, and only beside the plugin it is for'
   const start = (config) => {
     const on = []
     apply({ inject: (deps, run) => { if (deps[0] === 'webServer') run({ effect: f => f(), webServer: web }) }, on: (name, listener, options) => on.push({ name, listener, options }), get: name => name === 'profileContext' ? { home, dir } : name === 'webServer' ? web : undefined, bail: (...given) => { asked.push(given); return admission } }, config)
-    return { hears: on.some(({ name }) => name === 'webserver/request'), on: name => on.find(row => row.name === name), given: (peer) => { const table = []; for (const { name, listener } of on) if (name === 'webserver/index-inject') listener(table, peer); return table.find(row => row.kind === 'global')?.value } }
+    return { hears: on.some(({ name }) => name === 'webserver/request'), on: name => on.find(row => row.name === name), given: (peer) => { const table = []; for (const { name, listener } of on) if (name === 'webserver/index-inject') listener(table, peer); return table.find(row => row.name === '__HOOKAH_UI_GATEWAY__')?.value } }
   }
   assert.deepEqual([start().hears, start().given({ principal: { kind: 'owner' } })], [false, undefined])
   mkdirSync(join(dir, 'node_modules/dsh-open-artifacts'), { recursive: true })

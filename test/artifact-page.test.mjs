@@ -53,7 +53,7 @@ test('a frame loads an artifact through the port dsh is open on, where names bel
   const key = 'k'.repeat(32), url = 'http://127.0.0.1:4800/a/art_1?x=1#page=2', at = (hostname, port = '3181', protocol = 'http:', ways = { name: key }) => throughDsh(url, { protocol, hostname, port }, ways)
   for (const host of ['127.0.0.1', 'localhost', '[::1]', 'dsh.localhost']) assert.equal(at(host), `http://open-artifacts.${key}.localhost:3181/a/art_1?x=1#page=2`, host)
   assert.equal(at('localhost', ''), `http://open-artifacts.${key}.localhost/a/art_1?x=1#page=2`)
-  for (const [host, port, protocol] of [['home-pc.example.ts.net', '', 'https:'], ['192.168.0.19'], ['localhost', '', 'https:'], ['127.0.0.1.evil.example']]) assert.equal(at(host, port, protocol), url, host)
+  for (const [host, port, protocol] of [['my-pc.example.ts.net', '', 'https:'], ['192.168.0.19'], ['localhost', '', 'https:'], ['127.0.0.1.evil.example']]) assert.equal(at(host, port, protocol), url, host)
   assert.equal(throughDsh(url, { protocol: 'http:', hostname: 'localhost', port: '1' }, undefined), url, 'no key: a dsh without the gateway')
   assert.equal(throughDsh('https://example.com/a/art_1', { protocol: 'http:', hostname: 'localhost', port: '1' }, { name: key }), 'https://example.com/a/art_1')
 })

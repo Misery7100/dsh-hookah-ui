@@ -1816,3 +1816,25 @@ entries:
   evidence: |-
     `npm test` "bundle registers, scopes, and cleans up", "New Session is the first row of what scrolls in the open sidebar", pass 192, fail 0
   action: decided
+- n: 168
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:11:28Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 rows 37 to 39: the row's words, the badge's place and the line are styled under the plugin's own attribute; the words set on dsh's row and the mark go when the part unmounts
+  evidence: |-
+    `npm test` "bundle registers, scopes, and cleans up", "the row takes the computer's name where dsh has none for the account", pass 197, fail 0
+  action: decided
+- n: 169
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:22:26Z"
+  attempt: 1
+  claim: |-
+    In place of the claim on rows 37 to 39 before this one, whose tests did not touch the clean-up: the words and marks set on dsh's row go when the part unmounts or the row changes
+  evidence: |-
+    `node --test test/here.test.mjs` "the words stand on dsh's row while the sidebar is there", pass 6, fail 0
+  action: decided

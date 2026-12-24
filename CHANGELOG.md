@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A session that has others folded under it shows when the change request of one of them needs you: red for failed checks, amber for a conflict or requested changes.
 
+- When the connection to dsh is gone, a line above the input field says so on a phone and beside the folded sidebar, with a button to try again. dsh said nothing there.
+
 ### Changed
 
 - Files have one set of quiet line icons instead of coloured ones: on the files the agent hands over and those you attach, in the lists of files and in the file viewer.
@@ -54,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Change requests in the session panel are quieter: no lines between them, the sidebar's icons, the facts as plain lines of text, and Merge as a small main button.
 
 - "Show more" and "Show less" look the same everywhere: words only, in quiet grey.
+
+- The row at the foot of the sidebar says which dsh this is: the computer's name and the profile. It said "Signed in to DeepSeek" when DeepSeek did not tell your name; a name it does tell comes first.
+
+- "Disconnected", "Reconnecting" and "Connected" stand in that row for as long as they last, without a coloured box beside it that cut the name.
 
 - New Session scrolls away with the other rows of the sidebar. It used to stay in place, with the rows below sliding under it. In Safari a swipe on the session list now moves those rows away first, as in other browsers.
 

@@ -639,7 +639,7 @@ html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] > spa
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup] {
   position: relative;
   height: 36px;
-  font-size: 13px;
+  font-size: var(--hui-size-open);
 }
 /* The bar's room around the button is the button's too. */
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]::before {
@@ -651,7 +651,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-
   background-color: var(--hui-hover);
 }
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] {
-  padding: 0 10px 0 8px;
+  padding: 0 10px;
 }
 /* Signed out, dsh shows a 14px "More" icon in place of the avatar. */
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"][data-signed-out="true"] {
@@ -675,6 +675,169 @@ html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-
   margin-left: auto;
   background: var(--dsw-alias-label-tertiary);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* Spec 0042 row 37: the row says which dsh this is, the computer and in grey the profile. dsh has the account's name
+   there; when DeepSeek does not tell it, a sentence that says nothing, which gives way. here.jsx sets the words. */
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2) {
+  display: flex;
+  align-items: baseline;
+  font-size: 0;
+  line-height: 0;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::before {
+  content: var(--hui-here);
+  font-size: var(--hui-size-open);
+  line-height: 20px;
+}
+/* A long name ends in an ellipsis, the profile's before the computer's. */
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::before,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  flex-shrink: 1000;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  content: var(--hui-profile, "");
+  margin-left: 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--hui-size-note);
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="named"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  content: var(--hui-here) " " var(--hui-profile, "");
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:first-child > svg,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > svg:first-child {
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='14' x='2' y='3' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:first-child > svg > use,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > svg:first-child > use {
+  display: none;
+}
+
+/* Row 38: while the connection is gone the row says so instead: dsh's badge stands in the place of its words
+   (here.jsx marks the row), in its look, up to the arrow, which still opens the menu. A press on it tries again. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-gone] [data-slot="settings.launcher"] button > span,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-gone] [data-slot="settings.launcher"] button > svg {
+  visibility: hidden;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% - 28px);
+  height: 100%;
+  z-index: 1;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding: 0 0 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: var(--hui-size-open);
+  font-weight: 400;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) > span:first-child {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hui-selected);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][role="status"] {
+  color: var(--dsw-alias-label-secondary);
+  /* Nothing to press: the row under it is. */
+  pointer-events: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][role="status"] > span:first-child {
+  color: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child > svg,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child > [data-state] {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child::before,
+html[data-hookah-ui] [data-hui-offline]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hui-amber);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase="connecting"] > span:first-child::before,
+html[data-hookah-ui] [data-hui-offline="connecting"]::before {
+  animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase="disconnected"]::after {
+  content: var(--hui-again);
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--hui-size-note);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase]:hover::after {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Row 39: the same above the input field, where no open sidebar says it: on a phone, and beside the rail. */
+html[data-hookah-ui] [data-hui-offline] {
+  display: none;
+  align-items: center;
+  align-self: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--dsh-composer-side-clearance), var(--dsh-composer-card-max-width));
+  height: 28px;
+  padding-inline: 16px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+html[data-hookah-ui] :is([data-sidebar-drawer], [data-sidebar-collapsed]) [data-hui-offline] {
+  display: flex;
+}
+html[data-hookah-ui] [data-hui-said] {
+  display: none;
+}
+html[data-hookah-ui] :is([data-sidebar-drawer], [data-sidebar-collapsed]) [data-hui-said] {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-hookah-ui] [data-hui-offline] > button {
+  position: relative;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html[data-hookah-ui] [data-hui-offline] > button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -16px;
+}
+html[data-hookah-ui] [data-hui-offline] > button:hover {
+  color: var(--dsw-alias-label-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] [data-hui-offline]::before,
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child::before {
+    animation: none;
+  }
 }
 
 /* The open page is filled like the open session (spec 0023 row 2), in the rail
@@ -3444,7 +3607,6 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   }
   html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup] {
     height: 44px;
-    font-size: var(--hui-size-open);
   }
   html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-pane] {
     box-sizing: border-box;

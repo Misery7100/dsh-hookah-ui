@@ -5,6 +5,7 @@
 // (spec 0004 row 6).
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { hostname } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artifactNames, gateway, gatewayKey, nameKey } from './gateway.js'
@@ -165,12 +166,15 @@ const splash = (() => { try { return JSON.parse(readFileSync(new URL('./lib/spla
 export function apply(ctx, config) {
   const warning = updateWarning(new URL('./forks/', import.meta.url))
   if (warning) console.warn(warning)
-  // First in the table: dsh's own scripts there hold the page back until they have run.
-  ctx.on('webserver/index-inject', (table) => { table.unshift(...splash) })
+  const profile = ctx.get('profileContext')
+  // First in the table: dsh's own scripts there hold the page back until they have run. Then which dsh this is, for the
+  // sidebar's foot (spec 0042 row 37), only for who is signed in: a computer's name is nobody else's.
+  ctx.on('webserver/index-inject', (table, peer) => {
+    table.unshift(...splash, ...peer?.principal?.kind === 'owner' ? [{ kind: 'global', name: '__HOOKAH_UI_HERE__', value: { host: hostname().split('.')[0], profile: profile?.name } }] : [])
+  })
   // Routes come after what listens to every request, so an artifact's page keeps its own files of these names.
   for (const route of homeScreen(new URL('./home/', import.meta.url))) ctx.inject(['webServer'], c => c.effect(() => c.webServer.register(route)))
   // The pages of Open Artifacts through dsh's own port (spec 0041), where that plugin is installed.
-  const profile = ctx.get('profileContext')
   if (profile !== undefined && existsSync(join(profile.dir, 'node_modules/dsh-open-artifacts'))) {
     const key = gatewayKey(profile.home)
     const live = (path, handler) => ctx.inject(['webServer'], c => c.effect(() => c.webServer.registerUpgrade({ path, handler, auth: 'anonymous' })))
