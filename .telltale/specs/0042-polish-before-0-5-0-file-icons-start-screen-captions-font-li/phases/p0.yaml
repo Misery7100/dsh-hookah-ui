@@ -64,3 +64,10 @@ entries:
   at: "2026-12-24T20:35:31Z"
   note: |-
     Second look at rows 23 to 28 by the same reviewer: 7 smaller points, all fixed. Tried live: a job that ended behind another tab (0 changes drawn in 4 s while hidden, at its last line when shown), a page dragged out of the sidebar that stays where it floats when another job is pressed. dsh keeps a Session in memory while its job page is open.
+- n: 16
+  at: "2026-12-24T20:53:43Z"
+  note: |-
+    Owner 2026-12-25, five screenshots from an iPhone and the Mac: the home screen still gets dsh's whale; the input field does not fit the round corners and the top is blurred; the model could stand at the left where no workspace shows; the sizes of 'Workspaces', workspace names and 'Show more' are out of balance. Found: dsh's manifest and apple-touch-icon are untouched; iOS 26 hides its top blur only under a fixed or sticky element with a background, at least 90% as wide as the page and over 10px thick (WebKit main, LocalFrameView::fixedContainerEdges, WKWebView _shouldHideTopScrollPocket); the field ends 4px above the glass. On the canvas as sections 21 to 24 (leans 21A, 22A, 23A, 24A). Two screenshots of my test dsh, committed by mistake in 57a9fd0, are taken out.
+- n: 17
+  at: "2026-12-24T20:54:02Z"
+  note: The note before this one is of 2026-12-24, not 25.
