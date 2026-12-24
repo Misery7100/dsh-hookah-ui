@@ -81,6 +81,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On a phone, opening the sidebar or the on-screen keyboard no longer makes Safari restyle the whole chat, which held both up in a long one.
 
+- A menu on a phone slides in without a grey block over the page. What you press lights up or dims for that moment only, and iOS lays no grey box over it. The account row stands in the middle of its bar.
+
+- The start screen's field shows its whole hint on most phones. On narrower ones it ends in "…" and no longer in half a letter.
+
 - When the open session is archived, in this window or elsewhere, the window goes to a new session in the same workspace. It used to forget the workspace.
 
 - The start screen without a workspace has no dashed frame any more, which did not fit the input field.

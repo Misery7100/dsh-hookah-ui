@@ -87,3 +87,11 @@ entries:
   at: "2026-12-24T22:12:11Z"
   note: |-
     Row 34 as it ships, the same page grown to 8300 elements in WebKitGTK 2.54, median of 5 until the first frame: drawer opens 45ms and closes 51 (145 and 147 before), the keyboard comes 9 and goes 22 (500 and 503), every other common tap 20 to 35. Reviewed by a fresh reader: 7 findings, all fixed (the status bar kept a sheet's dimmed colour, --hui-panel-width on html, the keyboard's next-field arrow, reduced motion, a low keyboard bar, tests, the changelog's words). An element of its own, 12px at the top, is now what iOS finds first.
+- n: 22
+  at: "2026-12-24T22:27:18Z"
+  note: |-
+    Owner 2026-12-25, a recording from the iPhone (iOS 27, power saving): asks whether the slow movement is fine there and names glitches. Seen in it: the title bar is sharp, so row 30 holds on a device; the page's own movements show a new picture every second frame, 30 a second, while iOS's keyboard runs at 60, so power saving is the limit; a grey block over the page while a menu slides in (the keyframes had one shadow, the sheet two, and the ring turned into the dim); 'Signed in to DeepSeek' lit after its menu closed (31 rules of ours with :hover for touch screens too, none in dsh); that row 4px under its line and 26 above the glass; the start screen's hint cut in a letter; keyboard shortcuts in the files pane. 'Select model' in the session is dsh's word for a model the profile does not know.
+- n: 23
+  at: "2026-12-24T22:35:57Z"
+  note: |-
+    Row 35 reviewed by a fresh reader: 6 findings, all fixed (a draft of two lines at 8px from the edge, a flash while scrolling, iOS's tap box, seen in the recording cut at the top, shortcuts for an iPad with a keyboard, a wrongly cut rule now stops the build, tests).

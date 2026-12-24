@@ -554,10 +554,10 @@ index 4a7051e..0a55727 100644
  
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
-index 0000000..59fdb86
+index 0000000..0b6eaaf
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.module.css
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,90 @@
 +/* dsh-hookah-ui (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
 +.child {
 +  position: relative;
@@ -591,9 +591,14 @@ index 0000000..59fdb86
 +  cursor: pointer;
 +}
 +/* Owner 2026-12-20: hover brightens the words, no fill. */
-+.toggle:hover,
 +.toggle:focus-visible {
 +  color: var(--dsw-alias-label-primary);
++}
++
++@media (hover: hover) {
++  .toggle:hover {
++    color: var(--dsw-alias-label-primary);
++  }
 +}
 +.toggle:focus-visible {
 +  outline: 1px solid currentColor;

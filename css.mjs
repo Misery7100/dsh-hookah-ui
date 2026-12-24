@@ -94,7 +94,7 @@ export function file(selector) {
   })
 }
 
-/** The selectors of a stylesheet, as [selector list text, start, end], comments already gone. */
+/** The selectors of a stylesheet, as [selector list text, start, end, the at-rules around it], comments already gone. */
 export function preludes(css) {
   const found = []
   let start = 0, quote = '', at = []
@@ -104,7 +104,7 @@ export function preludes(css) {
     else if (c === '"' || c === "'") quote = c
     else if (c === '{') {
       const text = css.slice(start, i).trim()
-      if (!text.startsWith('@') && !at.at(-1)?.startsWith('@keyframes')) found.push([text, start, i])
+      if (!text.startsWith('@') && !at.at(-1)?.startsWith('@keyframes')) found.push([text, start, i, at.filter(outer => outer.startsWith('@'))])
       at.push(text)
       start = i + 1
     } else if (c === '}') { at.pop(); start = i + 1 }
@@ -113,13 +113,32 @@ export function preludes(css) {
   return found
 }
 
+/**
+ * What answers a pointer, for a finger too (spec 0042 row 35). Where nothing hovers, iOS leaves :hover on what was tapped
+ * until the next tap somewhere else. So a rule with :hover that is not already in a (hover: hover) block counts there
+ * only, and where nothing hovers it answers the press itself, as :active.
+ */
+export function touchable(css) {
+  let out = '', from = 0
+  for (const [text, start, end, outer] of preludes(css)) {
+    if (!text.includes(':hover') || outer.some(rule => rule.includes('hover:'))) continue
+    const stop = css.indexOf('}', end) + 1, body = css.slice(end, stop)
+    out += `${css.slice(from, start)}\n@media (hover: hover) { ${text} ${body} }\n@media (hover: none) { ${text.replaceAll(':hover', ':active')} ${body} }`
+    from = stop
+  }
+  return out + css.slice(from)
+}
+
 /** The stylesheet with every rule filed where it can be, and minified. */
 export function compile(source) {
-  const css = transformSync(source, { loader: 'css', legalComments: 'none' }).code
+  const css = touchable(transformSync(source, { loader: 'css', legalComments: 'none' }).code)
   let out = '', from = 0
   for (const [text, start, end] of preludes(css)) {
     out += css.slice(from, start) + '\n' + split(text, ',').flatMap(file).join(',\n') + ' '
     from = end
   }
-  return transformSync(out + css.slice(from), { loader: 'css', minify: true, legalComments: 'none' }).code
+  const { code, warnings } = transformSync(out + css.slice(from), { loader: 'css', minify: true, legalComments: 'none' })
+  // A rule cut in the wrong place, such as one with a brace in a string, would take the rules after it along.
+  if (warnings.length) throw new Error(`css.mjs: ${warnings.map(({ text, location }) => `${text} (${location?.lineText?.trim().slice(0, 120)})`).join('; ')}`)
+  return code
 }

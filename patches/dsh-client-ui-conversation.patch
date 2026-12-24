@@ -3522,7 +3522,7 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..437255e 100644
+index fc64245..a5f5ba4 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3567,7 +3567,7 @@ index fc64245..437255e 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,706 @@
+@@ -461,3 +441,719 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4151,14 +4151,27 @@ index fc64245..437255e 100644
 +    min-width: 0;
 +  }
 +
++  /* The text starts 16px after the plus, which leaves the start screen's words
++     their room from 390px on. Narrower, they end in an ellipsis, which Safari
++     draws only in a block, not in dsh's box of two lines. */
 +  .huiCard .input {
 +    min-height: 36px;
-+    padding-block: 6px;
++    padding: 6px 4px 6px 0;
 +  }
 +
 +  .huiCard .placeholder {
-+    top: 6px;
++    display: block;
++    inset: 6px 0 auto 0;
 +    white-space: nowrap;
++  }
++
++  /* On lines of its own it is in line with the plus below. */
++  .huiCard[data-hui-multiline] .input {
++    padding-left: 8px;
++  }
++
++  .huiCard[data-hui-multiline] .placeholder {
++    left: 8px;
 +  }
 +
 +  .huiCard .add,

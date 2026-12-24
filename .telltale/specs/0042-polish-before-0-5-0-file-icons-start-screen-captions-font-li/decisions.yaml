@@ -341,3 +341,19 @@ decisions:
   - patches/dsh-client-ui-layout.patch
   - src/client/sheets.js
   - src/client/styles.css
+- id: 35
+  grade: ASSUMED
+  text: |-
+    On a touch screen: a :hover rule of ours counts only where something hovers, and css.mjs makes the same rule for :active where nothing does, so a press lights up and nothing stays lit; the copies' own rules stand in (hover: hover). iOS's grey tap box is off (-webkit-tap-highlight-color transparent): a pressed menu row takes --hui-hover, any other button or link dims to 0.6, 60ms after the press, so a scroll leaves no flash. A sheet's keyframes name the same shadows as the sheet, in the same order. The account row is 44px high at the size of what one opens, 8px under its line (13 with dsh's own room), with --hui-foot or 8px below. The hint in the input field starts 16px after the plus and ends in an ellipsis when it does not fit. Shortcuts in the right pane do not show unless a keyboard moves the focus, as dsh has it in menus. (Owner 2026-12-25: 'other visual bugs / glitches')
+  paths:
+  - src/client/styles.css
+  - css.mjs
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-session-panel.patch
+  - patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-24T22:34:58Z"
+    field: text
+    was: |-
+      On a touch screen: a :hover rule of ours counts only where something hovers, and css.mjs makes the same rule for :active where nothing does, so a press lights up and nothing stays lit; the copies' own rules stand in (hover: hover). A sheet's keyframes name the same shadows as the sheet, in the same order. The account row is 44px high at the size of what one opens, 8px under its line (13 with dsh's own room), with --hui-foot or 8px below. The hint in the input field starts 16px after the plus and ends in an ellipsis when it does not fit. Shortcuts in menus and in the right pane do not show. (Owner 2026-12-25: 'other visual bugs / glitches')
+    why: "Review of the row; iOS's tap box is seen in the owner's recording"

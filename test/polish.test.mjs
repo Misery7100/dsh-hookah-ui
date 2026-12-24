@@ -61,7 +61,7 @@ test('the stylesheet names dsh\'s main button, its boxes and its corner shape', 
   const css = readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8')
   const file = path => readFileSync(join(dshRoot, 'node_modules/@deepseek-ai', path), 'utf8')
   const built = file('dsh-client-ui-primitives/lib/client.js')
-  for (const [name, end = ''] of [['button'], ['primary', ' '], ['checkbox']]) { assert.ok(css.includes(`[class*="_${name}${end}"]`), name); assert.match(built, new RegExp(`_${name}\\b`), name) }
+  for (const [name, end = ''] of [['button'], ['primary', ' '], ['checkbox'], ['keys']]) { assert.ok(css.includes(`[class*="_${name}${end}"]`), name); assert.match(built, new RegExp(`_${name}\\b`), name) }
   assert.match(file('dsh-client-ui-primitives/src/client/Checkbox.tsx'), /<label className=\{clsx\(css\.checkbox/)
   assert.match(file('dsh-client-ui-settings-models/src/client/ModelsSection.module.css'), /^\.primaryButton \{/m)
   assert.match(css, /--dsw-corner-shape: round;/)

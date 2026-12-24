@@ -2,7 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { bucket, compile, file, preludes, specificity, split } from '../css.mjs'
+import { transformSync } from 'esbuild'
+import { bucket, compile, file, preludes, specificity, split, touchable } from '../css.mjs'
 
 const own = ['src/client/styles.css', 'src/client/replies/reply.css']
 const selectors = own.flatMap(file => preludes(compile(readFileSync(file, 'utf8')))).flatMap(([text]) => split(text, ','))
@@ -82,4 +83,42 @@ test('one layout for every width: only named parts wait for a wider window', () 
   const count = (text, width) => text.match(new RegExp(`\\(min-width: ${width}px\\)`, 'g'))?.length ?? 0
   assert.deepEqual([count(own, 768), count(added, 768)], [1, 1])
   assert.deepEqual([count(own, 480), count(added, 480)], [1, 4])
+})
+
+// Spec 0042 row 35: iOS leaves :hover on what was tapped until the next tap somewhere else.
+test('nothing stays lit after a tap', () => {
+  const two = touchable('a:hover, b { color: red } @media (hover: hover) { c:hover { color: blue } }')
+  assert.match(two, /@media \(hover: hover\) \{ a:hover, b +\{ color: red \} \}\s*@media \(hover: none\) \{ a:active, b +\{ color: red \} \}/)
+  assert.equal(two.match(/@media/g).length, 3, 'a rule that already asks is left as it is')
+  const copies = readdirSync('.forks').filter(pkg => pkg.startsWith('dsh-')).flatMap(pkg => readdirSync(`.forks/${pkg}/src/client`, { recursive: true })
+    .filter(file => file.endsWith('.css')).map(file => `.forks/${pkg}/src/client/${file}`))
+  assert.ok(copies.length > 20)
+  const plain = file => transformSync(readFileSync(file, 'utf8'), { loader: 'css', legalComments: 'none' }).code
+  const styles = [...own.map(file => [file, compile(readFileSync(file, 'utf8'))]), ...copies.map(file => [file, plain(file)])]
+  // The same look with and without the pointer: nothing to see.
+  const same = /huiHeroMeta/
+  for (const [file, css] of styles) for (const [text, , , outer] of preludes(css))
+    if (text.includes(':hover') && !same.test(text)) assert.ok(outer.some(rule => /hover: ?hover/.test(rule)), `${file}: ${text}`)
+})
+
+test('a sheet that opens turns each of its shadows into the same one', () => {
+  const css = readFileSync('src/client/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const kinds = list => split(list, ',').map(shadow => shadow.replace(/ \S+$/, ''))
+  const [, still] = /box-shadow: (0 -1px 0 0 var\(--hui-ring\), 0 0 0 100vmax var\([^;]+);/.exec(css)
+  const moving = [...css.matchAll(/@keyframes hookah-ui-sheet(?:-out)? \{[^}]*box-shadow: ([^}]+?) \}/g)]
+  assert.equal(moving.length, 2)
+  for (const [, list] of moving) assert.deepEqual(kinds(list), kinds(still))
+})
+
+test('a rule cut in the wrong place stops the build', () => {
+  assert.throws(() => compile('a:hover::before { content: "}" } b { color: red }'), /css\.mjs/)
+})
+
+test('a phone keeps its account row, its hint and its presses', () => {
+  const css = readFileSync('src/client/styles.css', 'utf8'), touch = css.slice(css.lastIndexOf('@media (hover: none)'))
+  assert.match(touch, /-webkit-tap-highlight-color: transparent/)
+  assert.match(touch, /:is\(button, a\):active:not\(:disabled\) \{\s*opacity: 0\.6/)
+  assert.match(css, /> div > div:last-child \{\s*padding-block: 8px var\(--hui-foot, 8px\)/)
+  const field = readFileSync('.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css', 'utf8')
+  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 6px 0 auto 0;/, 'Safari draws the ellipsis in a block only')
 })

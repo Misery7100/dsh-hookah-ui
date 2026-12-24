@@ -3284,8 +3284,10 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
    them), the session card and the session panel, from the bottom edge. The
    lists the input field suggests stay above it. !important: dsh places each
    menu by its own anchor, some of them inline. sheets.js closes them. ---- */
-@keyframes hookah-ui-sheet { from { translate: 0 100%; box-shadow: 0 0 0 100vmax transparent } }
-@keyframes hookah-ui-sheet-out { to { translate: 0 100%; box-shadow: 0 0 0 100vmax transparent } }
+/* The same two shadows as the sheet's own, in their order: they turn into each other one by one, and the ring would
+   grow over the whole screen (spec 0042 row 35). */
+@keyframes hookah-ui-sheet { from { translate: 0 100%; box-shadow: 0 -1px 0 0 var(--hui-ring), 0 0 0 100vmax transparent } }
+@keyframes hookah-ui-sheet-out { to { translate: 0 100%; box-shadow: 0 -1px 0 0 var(--hui-ring), 0 0 0 100vmax transparent } }
 
 @media (width < 480px) {
   html[data-hookah-ui] :is([data-menu-material]:not([data-composer-overlay] *), [data-hui-sheet]) {
@@ -3416,8 +3418,13 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] {
     font-size: var(--hui-size-second);
   }
+  /* The account: as high as the rows above it, in the middle between its line and the home indicator (13px). */
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] > div > div:last-child {
-    padding-bottom: var(--hui-foot, 0px);
+    padding-block: 8px var(--hui-foot, 8px);
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup] {
+    height: 44px;
+    font-size: var(--hui-size-open);
   }
   html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-pane] {
     box-sizing: border-box;
@@ -3677,5 +3684,34 @@ html[data-hookah-ui] [data-message-bubble] {
 @media (hover: hover) {
   html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button:hover {
     background-image: linear-gradient(var(--hui-hover) 0 0);
+  }
+}
+
+/* Spec 0042 row 35: iOS lays a grey box of its own over what is tapped, cut off where the page has something above it.
+   Instead a row lights up and any other control dims, like the rules css.mjs makes for :active; a moment after the
+   press, so a finger that only scrolls leaves no flash. */
+@media (hover: none) {
+  html[data-hookah-ui] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-hookah-ui] :is(button, a):active:not(:disabled) {
+    opacity: 0.6;
+  }
+  html[data-hookah-ui] :is([role^="menuitem"], [role="option"]):active:not(:disabled) {
+    background-color: var(--hui-hover);
+    opacity: 1;
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:active:not(:disabled),
+  html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]:active:not(:disabled) {
+    opacity: 1;
+  }
+  html[data-hookah-ui] :is(button, a):active,
+  html[data-hookah-ui] :is([role^="menuitem"], [role="option"], [data-hui-row="session"]):active,
+  html[data-hookah-ui] [data-slot="sidebar"] nav > :is(div, span):active {
+    transition: opacity 0s 60ms, background-color 0s 60ms;
+  }
+  /* Shortcuts are for a keyboard; dsh hides them so in its menus. */
+  html[data-hookah-ui]:not([data-input-modality="keyboard"]) [data-sidebar-right-panel] [class*="_keys"] {
+    display: none;
   }
 }

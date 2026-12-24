@@ -439,10 +439,10 @@ index ecd6d43..32dc52e 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..4b4ab1b
+index 0000000..9067a61
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,65 @@
 +/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. No sign before the words
 +   (spec 0034 row 3): their gradient says that something runs. */
 +.line {
@@ -478,8 +478,10 @@ index 0000000..4b4ab1b
 +  cursor: pointer;
 +}
 +
-+button.line:hover {
-+  color: var(--dsw-alias-label-primary);
++@media (hover: hover) {
++  button.line:hover {
++    color: var(--dsw-alias-label-primary);
++  }
 +}
 +
 +.line > svg {
