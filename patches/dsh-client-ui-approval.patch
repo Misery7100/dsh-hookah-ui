@@ -68,10 +68,10 @@ index fcd0bc4..3d15536 100644
            </div>
          </div>
 diff --git a/src/client/ApprovalPanel.module.css b/src/client/ApprovalPanel.module.css
-index 80383da..25cb357 100644
+index 80383da..6d09f3e 100644
 --- a/src/client/ApprovalPanel.module.css
 +++ b/src/client/ApprovalPanel.module.css
-@@ -229,3 +229,173 @@
+@@ -229,3 +229,174 @@
  .withRemember .actionRow { justify-content: space-between; }
  .withSubject .actions,
  .withRemember .actions { flex-wrap: wrap; }
@@ -204,12 +204,13 @@ index 80383da..25cb357 100644
 +@media (width < 480px) {
 +  .root {
 +    align-items: stretch;
-+    padding: 0 12px 12px;
++    /* Where the field stands (spec 0042 row 31). */
++    padding: 0 var(--dsh-composer-side-clearance) 4px;
 +  }
 +
 +  .card {
 +    max-width: none;
-+    border-radius: 22px;
++    border-radius: 24px;
 +  }
 +
 +  .body {

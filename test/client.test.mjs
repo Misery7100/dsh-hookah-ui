@@ -29,10 +29,14 @@ test('bundle registers, scopes, and cleans up', () => {
   const sprite = { children: ['copy-outline-regular', 'copy-outline-medium', 'like-outline-regular', 'like-fill-regular', 'tree-corner-regular'].map(g => symbol(`dsw-icon-${g}`)) }
   const [copyRegular, copyMedium, likeRegular, likeFill, treeCorner] = sprite.children
   const tabTitle = {}, tabIcon = { href: './favicon.svg', getAttribute() { return this.href }, setAttribute(name, value) { this[name] = value } }
+  // What iOS reads when the page goes to the home screen (spec 0042 row 29).
+  const homeTags = new Map([['meta[name="apple-mobile-web-app-title"]', new Map([['content', 'DSH']])], ['link[rel="apple-touch-icon"]', new Map([['href', './apple-touch-icon.png']])]])
+  const homeTag = map => map && { getAttribute: name => map.get(name) ?? null, setAttribute: (name, value) => { map.set(name, value) } }
+  const home = () => [...homeTags.values()].flatMap(map => [...map.values()])
   const listening = new Set()
-  const document = { documentElement: { dataset: {} }, head, body: {}, createElement: () => ({ dataset: {} }), title: 'DeepSeek Harness',
+  const document = { documentElement: { dataset: {}, toggleAttribute() {}, removeAttribute() {} }, head, body: {}, createElement: () => ({ dataset: {} }), title: 'DeepSeek Harness',
     addEventListener: (name, run) => { listening.add(run) }, removeEventListener: (name, run) => { listening.delete(run) },
-    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : s === 'title' ? tabTitle : null, querySelectorAll: s => s === 'link[rel="icon"]' ? [tabIcon] : [] }
+    querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : s === 'title' ? tabTitle : homeTag(homeTags.get(s)) ?? null, querySelectorAll: s => s === 'link[rel="icon"]' ? [tabIcon] : [] }
   const watchers = []
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
   const window = { __ModuleLoader__: { load: e => { entry = e } } }
@@ -79,6 +83,7 @@ test('bundle registers, scopes, and cleans up', () => {
   document.title = 'DeepSeek Harness notes — DeepSeek Harness'
   watchers.find(w => w.target === tabTitle).fn()
   assert.equal(document.title, 'DeepSeek Harness notes — Hookah Harness')
+  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?hookah'])
   assert.match(tabIcon.href, /^data:image\/svg\+xml.*prefers-color-scheme/)
   assert.equal(document.documentElement.dataset.hookahUi, '')
   assert.equal(head.children.length, 1)
@@ -100,6 +105,7 @@ test('bundle registers, scopes, and cleans up', () => {
   disposers.forEach(dispose => dispose())
   assert.equal(document.title, 'DeepSeek Harness notes — DeepSeek Harness')
   assert.equal(tabIcon.href, './favicon.svg')
+  assert.deepEqual(home(), ['DSH', './apple-touch-icon.png'])
   assert.equal(head.children.length, 0)
   for (const s of sprite.children) {
     assert.equal(s.innerHTML, '<path d="dsh"></path>')

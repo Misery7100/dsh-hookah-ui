@@ -290,9 +290,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    The browser tab says 'Hookah Harness' where dsh writes 'DeepSeek Harness' at the end of its title (after the session's name), and shows icon.svg in place of dsh's two favicons. Both go back when the plugin stops. dsh's web app manifest and touch icon stay.
+    The browser tab says 'Hookah Harness' where dsh writes 'DeepSeek Harness' at the end of its title (after the session's name), and shows icon.svg in place of dsh's two favicons. Both go back when the plugin stops. The web app manifest and the touch icon are the plugin's too (spec 0042 row 29).
   paths:
   - src/client/tab.js
+  history:
+  - at: "2026-12-24T21:11:09Z"
+    field: text
+    was: |-
+      The browser tab says 'Hookah Harness' where dsh writes 'DeepSeek Harness' at the end of its title (after the session's name), and shows icon.svg in place of dsh's two favicons. Both go back when the plugin stops. dsh's web app manifest and touch icon stay.
+    why: "Owner 2026-12-24: the home screen still got dsh's icon; spec 0042 row 29"
 declined:
 - from: p2#2
   at: "2026-12-21T04:21:32Z"

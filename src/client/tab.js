@@ -2,6 +2,8 @@
 // '<session> — DeepSeek Harness' with every session, so the end is replaced each time.
 
 const DSH = 'DeepSeek Harness', OURS = 'Hookah Harness'
+// Under an icon on a phone's home screen (spec 0042 row 29); iOS would cut the whole name.
+const SHORT = 'Hookah'
 
 /** `title` with the product name at its end changed from one to the other. */
 export const renamed = (title, from = DSH, to = OURS) => title.endsWith(from) ? title.slice(0, -from.length) + to : title
@@ -18,9 +20,19 @@ export function brandTab(icon) {
   // dsh links one icon per colour scheme; ours follows the scheme by itself.
   const links = [...document.querySelectorAll('link[rel="icon"]')].map(link => [link, link.getAttribute('href')])
   for (const [link] of links) link.setAttribute('href', icon)
+  // iOS reads these two when the page is added to the home screen. The icon is the server half's; its address is new,
+  // so Safari does not take dsh's from its cache.
+  const home = [['meta[name="apple-mobile-web-app-title"]', 'content', () => SHORT], ['link[rel="apple-touch-icon"]', 'href', was => `${was}?hookah`]]
+    .flatMap(([selector, name, to]) => {
+      const tag = document.querySelector(selector), was = tag?.getAttribute(name)
+      if (!was) return []
+      tag.setAttribute(name, to(was))
+      return [() => { tag.setAttribute(name, was) }]
+    })
   return () => {
     observer.disconnect()
     apply(OURS, DSH)
     for (const [link, href] of links) link.setAttribute('href', href)
+    for (const undo of home) undo()
   }
 }

@@ -1740,3 +1740,24 @@ entries:
     after the review's fixes: the job page's tab type, slots and stores go with the scope of the session panel copy; styles stay under html[data-hookah-ui] or in the copies
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 181, fail 0"
   action: decided
+- n: 161
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:11:09Z"
+  attempt: 1
+  claim: |-
+    the phone's edges, the model's place, the text sizes and the home screen's icon touch only what is under the plugin's own attribute; the two values set in dsh's page head go back when it stops
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 183, fail 0"
+  action: decided
+- n: 162
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:11:45Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 rows 29 to 33: package.json gains only home/ (four icons and the web app manifest) in files; name, dsh.bundle.patch, dsh.client, engines and cordis.patch.yml are as they were. dsh's own icon and manifest files are not changed: the plugin answers their addresses through dsh's webserver/request event, and dsh answers again when it is off. No test compares package.json with the row; the command does
+  evidence: |-
+    `node -e "compare package.json with git show HEAD:package.json"` name dsh-hookah-ui, dsh same true, engines same true >=0.3.0-rc.2 <0.4.0, dependencies same true, files added home/, changed keys files; `git diff --quiet HEAD -- cordis.patch.yml` exit 0
+  action: decided

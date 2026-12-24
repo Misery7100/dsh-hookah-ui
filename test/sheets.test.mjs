@@ -1,10 +1,11 @@
 // Spec 0029 row 6: what closes a phone's sheet.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { watchSheets } from '../src/client/sheets.js'
+import { onGlass, watchSheets } from '../src/client/sheets.js'
 
 test('a tap beside a sheet and a drag down from its grip close it, and nothing else does', () => {
   const saved = { matchMedia: globalThis.matchMedia, PointerEvent: globalThis.PointerEvent, setTimeout: globalThis.setTimeout, visualViewport: globalThis.visualViewport }
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
   const phone = { matches: true }, later = []
   const view = { on: {}, addEventListener(name, run) { this.on[name] = run }, removeEventListener(name) { delete this.on[name] } }
   Object.assign(globalThis, { matchMedia: () => phone, PointerEvent: class {}, setTimeout: (run, _, ...args) => { later.push(() => run(...args)) }, visualViewport: view, innerHeight: 760 })
@@ -14,7 +15,11 @@ test('a tap beside a sheet and a drag down from its grip close it, and nothing e
     return self
   }
   const meta = { content: 'width=device-width, initial-scale=1', getAttribute() { return this.content }, setAttribute(_, value) { this.content = value } }
-  const pressed = [], on = {}, sheets = [], root = layer('html')
+  const pressed = [], on = {}, sheets = [], root = layer('html'), marks = new Set()
+  root.toggleAttribute = (name, set) => { marks[set ? 'add' : 'delete'](name) }
+  root.removeAttribute = name => { marks.delete(name) }
+  Object.defineProperty(globalThis, 'navigator', { value: { standalone: true }, configurable: true })
+  globalThis.screen = { width: 402, height: 874 }
   const doc = { body: layer('page'), documentElement: root, querySelectorAll: () => sheets, querySelector: () => meta, addEventListener: (name, run) => { on[name] = run }, removeEventListener: name => { delete on[name] } }
   const stop = watchSheets(doc)
   try {
@@ -59,14 +64,33 @@ test('a tap beside a sheet and a drag down from its grip close it, and nothing e
 
     Object.assign(view, { scale: 1, height: 460, offsetTop: 0 }); view.on.resize()
     assert.equal(root.style['--hui-keyboard'], '300px')
+    assert.deepEqual([...marks], ['data-hui-glass', 'data-hui-keyboard'])
+    view.offsetTop = 300; view.on.resize()
+    assert.deepEqual([...marks], ['data-hui-glass', 'data-hui-keyboard'], 'still open once iOS has moved the page up')
     Object.assign(view, { scale: 2, height: 230 }); view.on.resize()
     assert.equal(root.style['--hui-keyboard'], '0px', 'zooming in is no keyboard')
+    assert.deepEqual([...marks], ['data-hui-glass'])
+    view.scale = 1; view.on.resize()
 
     phone.matches = false
     assert.equal(click(menu, 200), '', 'wider windows keep dsh\'s menus')
     assert.deepEqual(drag(menu, 410, 500), [undefined, '', undefined])
     stop()
-    assert.deepEqual([...Object.keys(on), ...Object.keys(view.on)], [])
+    assert.deepEqual([...Object.keys(on), ...Object.keys(view.on), ...marks], [])
     assert.equal(meta.content, 'width=device-width, initial-scale=1')
-  } finally { Object.assign(globalThis, saved) }
+  } finally {
+    Object.assign(globalThis, saved)
+    Object.defineProperty(globalThis, 'navigator', nav)
+    delete globalThis.screen
+  }
+})
+
+test('only an app from the home screen of an iPhone without a home button goes down to the glass', () => {
+  const tall = { width: 402, height: 874 }, app = { standalone: true }
+  assert.equal(onGlass(app, tall), true)
+  assert.equal(onGlass(app, { width: 874, height: 402 }), true)
+  assert.equal(onGlass(app, { width: 375, height: 667 }), false, 'iPhone SE')
+  assert.equal(onGlass(app, { width: 820, height: 1180 }), false, 'iPad')
+  assert.equal(onGlass({ standalone: false }, tall), false, 'a Safari tab')
+  assert.equal(onGlass({}, tall), false, 'Android')
 })

@@ -15,6 +15,11 @@ html[data-hookah-ui] {
   /* Spec 0042 row 20: corners are circles. dsh's superellipse(1.5) makes the same radius look a third smaller. */
   --dsw-corner-shape: round;
   --dsh-font-family-text-default: 'Hookah Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* Spec 0042 row 33, the lists of the sidebar and the session panel: what you open, a word about it, the second line
+     under a name. */
+  --hui-size-open: 14px;
+  --hui-size-note: 13px;
+  --hui-size-second: 12px;
   /* No bare monospace tail: Windows CJK would fall back to SimSun (p1#17). */
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
   /* GitHub's Octicons for the states of a change request (spec 0027 row 2). */
@@ -320,8 +325,8 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspac
   margin-top: 16px;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > span:first-child {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--hui-size-note);
+  line-height: 18px;
   font-weight: 500;
   color: var(--dsw-alias-label-secondary);
   margin-left: 1px; /* 20px, where workspace and session names start (spec 0023) */
@@ -374,7 +379,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspa
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"],
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"] span {
-  font-size: 13px;
+  font-size: var(--hui-size-note);
   line-height: 18px;
   font-weight: 400;
   color: inherit;
@@ -700,13 +705,46 @@ html[data-hookah-ui] [data-sidebar-drawer]:not([data-sidebar-collapsed]) [class*
   box-shadow: 1px 0 0 var(--hui-ring);
 }
 
-/* Spec 0029 rows 4 and 5: a phone's text keeps 16px to the edges, its field 12px,
+/* Spec 0042 row 30: fixed, so iOS 26 leaves the drawer's top sharp too (see .header in ConversationRoot.module.css);
+   the bar of the pane with files and terminals, and the settings, for the same reason. */
+@media (width < 768px) {
+  html[data-hookah-ui] [data-sidebar-drawer] [class*="_sidebarCol"] {
+    position: fixed;
+  }
+  html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-strip],
+  html[data-hookah-ui] [data-shortcut-modal='settings'] {
+    position: sticky;
+    top: 0;
+  }
+  html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-strip] {
+    /* Its tooltips lie over what the pane shows. */
+    z-index: 1;
+    background: var(--dsw-alias-bg-base);
+  }
+}
+
+/* Spec 0029 rows 4 and 5, 0042 row 31: a phone's text and field keep 16px to the edges,
    and the drawer's opener is a 44px button in the 48px title bar. */
 @media (width < 480px) {
+  html[data-hookah-ui] {
+    --hui-size-open: 15px;
+    --hui-size-note: 14px;
+    --hui-size-second: 13px;
+  }
+  /* sheets.js: the page ends at the glass. The field stands 22px above it, with the 4px of its own; the account bar,
+     a sheet's last row and a terminal's too. Over the keyboard there is no glass. */
+  html[data-hookah-ui][data-hui-glass]:not([data-hui-keyboard]) {
+    --hui-below: 18px;
+    --hui-foot: 22px;
+  }
+  /* A chat in the pane stands on the pane's own foot. */
+  html[data-hookah-ui][data-hui-glass]:not([data-hui-keyboard]) [data-sidebar-right-panel] {
+    --hui-below: 0px;
+  }
   html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main"] {
     --dsh-chat-content-width-resolved: calc(var(--dsh-conversation-column-width) - 32px);
     --dsh-composer-card-max-width: 100%;
-    --dsh-composer-side-clearance: 12px;
+    --dsh-composer-side-clearance: 16px;
   }
   html[data-hookah-ui] [data-hui-chat-scroll] {
     padding-inline: 16px;
@@ -2992,12 +3030,12 @@ html[data-hookah-ui] .lc-br-cat { background: var(--dsw-alias-bg-layer-1); borde
 html[data-hookah-ui] .lc-pulse-task-filter { --lc-task-hue: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] :is(.lc-agents-links, .lc-pulse-arrows, .lc-pulse-lane-tracks, .lc-comms-avatar, .lc-pulse-event-dot) { filter: saturate(.7) }
 
-/* Spec 0042 row 28: what shows the rest of something and folds it again is words, 'Show 4 more' and 'Show less': as large
-   as what they continue, in the second text grey, from its left edge, without an arrow or a fill; the pointer changes
+/* Spec 0042 row 28: what shows the rest of something and folds it again is words, 'Show 4 more' and 'Show less': a step
+   smaller than what they continue (row 33), in the second text grey, from its left edge, without an arrow or a fill; the pointer changes
    their ink. The panel's line, the queue's, a long message's and the file cards' are in the package copies. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] button[class*="_sessionOverflowButton"] {
   padding-inline: calc(12px + var(--dsh-workspace-indent, 0px)) 12px;
-  font-size: 14px;
+  font-size: var(--hui-size-note);
 }
 html[data-hookah-ui] [data-slot="sidebar"] button[class*="_sessionOverflowButton"],
 html[data-hookah-ui] :is([data-terminal], [data-search], [data-diff], [data-read]) button[class*="_expand"],
@@ -3032,7 +3070,7 @@ html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [cla
 }
 html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [class*="_actions"] [class*="_count"] {
   color: var(--dsw-alias-label-secondary);
-  font-size: 14px;
+  font-size: var(--hui-size-note);
   line-height: 20px;
 }
 
@@ -3054,7 +3092,10 @@ html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [data-row-part
   min-height: 32px;
 }
 html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] [data-row-part="content"] {
-  font-size: 14px;
+  font-size: var(--hui-size-open);
+}
+html[data-hookah-ui] [data-session-panel] [class*="_envNote"] {
+  font-size: var(--hui-size-note);
 }
 html[data-hookah-ui] [data-forge-change] [data-forge-check="failure"],
 html[data-hookah-ui] [data-forge-change] [data-forge-check="pending"] {
@@ -3097,7 +3138,7 @@ html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-gl
 }
 html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [class*="_status"] {
   color: var(--dsw-alias-label-secondary);
-  font-size: 13px;
+  font-size: var(--hui-size-note);
 }
 /* The icon says it; assistive technology reads it in words beside. */
 html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [class*="_status"] > [data-forge-check] {
@@ -3107,7 +3148,7 @@ html[data-hookah-ui] [data-forge-change] > [class*="_rows"] {
   /* The Tab key goes as the eye does, where the browser can. */
   reading-flow: grid-order;
   padding: 0 6px 6px 22px;
-  font-size: 13px;
+  font-size: var(--hui-size-note);
 }
 html[data-hookah-ui] [data-forge-change] [class*="_rows"] [class*="_row"]:is(button, div) {
   grid-template-columns: minmax(0, 1fr) auto 12px;
@@ -3254,9 +3295,11 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
     height: auto;
     max-height: min(75dvh, calc(100dvh - var(--hui-keyboard, 0px) - 56px)) !important;
     margin: 0;
-    padding: 0 var(--hui-sheet-side, 8px) calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--hui-sheet-side, 8px) max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--hui-foot, 0px));
     border-radius: 20px 20px 0 0;
-    background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
+    /* An image, not a colour: iOS 26 would paint the status bar in the colour (spec 0042 row 30), and so takes what is
+       on the screen there, the dimmed page. */
+    background: linear-gradient(var(--dsw-menu-surface-fill, var(--dsw-specific-menu)) 0 0);
     /* The ring, and the dim: a shadow lies around the sheet, never over it. */
     box-shadow: 0 -1px 0 0 var(--hui-ring), 0 0 0 100vmax var(--dsw-alias-bg-mask-1);
     animation: hookah-ui-sheet 200ms ease-out;
@@ -3354,11 +3397,18 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
     padding-block: 9px;
   }
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"] {
-    font-size: 15px;
+    font-size: var(--hui-size-open);
     line-height: 22px;
   }
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] {
-    font-size: 13px;
+    font-size: var(--hui-size-second);
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] > div > div:last-child {
+    padding-bottom: var(--hui-foot, 0px);
+  }
+  html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-pane] {
+    box-sizing: border-box;
+    padding-bottom: var(--hui-foot, 0px);
   }
 
   /* Work details: the kind above what it did, the chevron at its line's end. */

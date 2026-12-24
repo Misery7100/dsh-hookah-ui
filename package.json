@@ -31,6 +31,7 @@
     "artifacts.css",
     "cordis.patch.yml",
     "icon.svg",
+    "home/",
     "locale/",
     "lib/client.js",
     "lib/copies.cjs",

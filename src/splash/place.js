@@ -23,10 +23,10 @@ export function place(saved, widths, w, h) {
   // dsh starts with the sidebar open at the width it was dragged to, below 1024px as a rail, whatever it was before.
   const drawn = Number.isFinite(widths?.sidebar) && widths.sidebar > 0 ? Math.min(420, Math.max(264, Math.round(widths.sidebar))) : 280
   const side = phone ? 0 : w < 1024 ? 56 : drawn
-  const parts = { side, ...!phone && { mark: known && numbers(saved.mark) ? saved.mark : [16, 10] }, name: side > 56, round: known ? saved.round : phone ? 22 : 14 }
+  const parts = { side, ...!phone && { mark: known && numbers(saved.mark) ? saved.mark : [16, 10] }, name: side > 56, round: known ? saved.round : phone ? 24 : 14 }
   if (known && saved.w === w && saved.h === h && Math.abs(saved.side - side) < 2) return { sure: true, ...parts, input: saved.input }
   const [x, y, wide, high] = known ? saved.input : [0, h / 2, 0, phone ? 48 : 44]
-  if (phone) return { sure: false, ...parts, input: [12, known ? h - (saved.h - y) : h - 92, w - 24, high] }
+  if (phone) return { sure: false, ...parts, input: [16, known ? h - (saved.h - y) : h - 88, w - 32, high] }
   // What a docked session panel took at the right, while the transcript keeps its 480px beside it.
   const panel = known ? Math.max(0, saved.w + saved.side - 2 * x - wide) : 0
   const right = w - side - panel < 528 ? 0 : panel

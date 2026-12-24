@@ -53,7 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Change requests in the session panel are quieter: no lines between them, the sidebar's icons, the facts as plain lines of text, and Merge as a small main button.
 
-- "Show more" and "Show less" look the same everywhere: words only, as large as the text they belong to. The times in the session panel are a little larger too.
+- "Show more" and "Show less" look the same everywhere: words only, in quiet grey.
+
+- The lists of the sidebar and the session panel have three text sizes: names, a step smaller for headings, workspaces, times and "Show more", and the smallest for second lines. On a phone each is a little larger.
+
+- On a phone the input field has fully round ends and stands as far from the sides as the text. The model is at the left of the row below it, the context at the right.
 
 - The line "Inherited history above" in a forked session is a grey wave, like the one that marks what is new.
 
@@ -68,6 +72,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ...
 
 ### Fixed
+
+- dsh on a phone's home screen has Hookah Harness's icon and name. It used to be dsh's own; remove the old icon and add it again.
+
+- On an iPhone with round corners, the input field, the account bar and menus end above the line at the bottom of the screen, clear of the corners. This is for dsh opened from the home screen.
+
+- iOS 26 should no longer blur the title bar and the top of the sidebar on an iPhone.
 
 - When the open session is archived, in this window or elsewhere, the window goes to a new session in the same workspace. It used to forget the workspace.
 

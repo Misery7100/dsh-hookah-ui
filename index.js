@@ -85,6 +85,22 @@ export function shareSettings(editor, failed = () => {}) {
   }
 }
 
+/**
+ * What dsh's page is as an app: its icons, and the manifest that names it (spec 0042 row 29). dsh keeps them outside the
+ * page, so the browser half cannot reach them; a route of the same name comes before dsh's own file. Like that file they
+ * are for anyone, since a phone asks for them without the sign-in; dsh still checks the host and the site that ask.
+ * @param {URL} dir - the folder that holds them.
+ * @returns {{ kind: 'exact', path: string, auth: 'anonymous', resource: () => Response }[]} routes for dsh's web server; for a file that is not there none, so dsh's own stays.
+ */
+export function homeScreen(dir) {
+  return ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'manifest.webmanifest'].flatMap((name) => {
+    let body
+    try { body = readFileSync(new URL(name, dir)) } catch { return [] }
+    const headers = { 'content-type': name.endsWith('.png') ? 'image/png' : 'application/manifest+json', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }
+    return [{ kind: 'exact', path: `/${name}`, auth: 'anonymous', resource: () => new Response(body, { headers }) }]
+  })
+}
+
 const WHEN = {
   useful: 'Use one where it says more than prose: figures to compare, a trend, a table of four rows or more, progress. Otherwise reply as usual.',
   asked: 'Use one only when the user asks for a chart, a table, a form or another interactive view. Otherwise reply as usual.',
@@ -151,6 +167,8 @@ export function apply(ctx, config) {
   if (warning) console.warn(warning)
   // First in the table: dsh's own scripts there hold the page back until they have run.
   ctx.on('webserver/index-inject', (table) => { table.unshift(...splash) })
+  // Routes come after what listens to every request, so an artifact's page keeps its own files of these names.
+  for (const route of homeScreen(new URL('./home/', import.meta.url))) ctx.inject(['webServer'], c => c.effect(() => c.webServer.register(route)))
   // The pages of Open Artifacts through dsh's own port (spec 0041), where that plugin is installed.
   const profile = ctx.get('profileContext')
   if (profile !== undefined && existsSync(join(profile.dir, 'node_modules/dsh-open-artifacts'))) {

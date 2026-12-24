@@ -258,7 +258,7 @@ decisions:
 - id: 28
   grade: ASSUMED
   text: |-
-    What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, action cards and the plugin market; sub-calls have the words in a row with their list's '…'. A control's name for assistive technology starts with the words it shows. Times in the session panel are 13px like its captions. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
+    What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', in the sidebar and the session panel at the 13px of row 33, elsewhere as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, action cards and the plugin market; sub-calls have the words in a row with their list's '…'. A control's name for assistive technology starts with the words it shows. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
   paths:
   - src/client/styles.css
   - patches/dsh-client-ui-session-panel.patch
@@ -272,3 +272,53 @@ decisions:
     was: |-
       What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, sub-calls, action cards and the plugin market. Times in the session panel are 13px like its captions. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
     why: Review of rows 23 to 28
+  - at: "2026-12-24T21:11:08Z"
+    field: text
+    was: |-
+      What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, action cards and the plugin market; sub-calls have the words in a row with their list's '…'. A control's name for assistive technology starts with the words it shows. Times in the session panel are 13px like its captions. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
+    why: "Owner 2026-12-24: 24A, row 33"
+- id: 29
+  grade: ASSUMED
+  text: |-
+    dsh as an app on a home screen has the plugin's icon and name: the server half answers dsh's own addresses /apple-touch-icon.png, /icon-192.png, /icon-512.png, /icon-maskable-512.png and /manifest.webmanifest with the files in home/, without a sign-in as dsh does (dark tile #1f1f1f, mark #efefef, bowl rim #e08a6b; name 'Hookah Harness', short name 'Hookah'); the browser half sets apple-mobile-web-app-title to 'Hookah' and adds ?hookah to the touch icon's address, past Safari's cache. An icon already on a home screen stays until it is added again. (Owner 2026-12-24: 21A)
+  paths:
+  - index.js
+  - "home/**"
+  - src/client/tab.js
+- id: 30
+  grade: ASSUMED
+  text: |-
+    Below 768px whatever lies at the page's top edge is a sticky or fixed element with a fill of its own, over 10px high (the title bar, the start screen's bar, the drawer, the bar of the files and terminal pane, settings), so iOS 26 does not blur what lies there. It paints the status bar in that element's colour; the drawer is narrower and settings fill the page, so over them the status bar keeps the title bar's colour, a shade off. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); not yet seen on an iPhone. (Owner 2026-12-24: point 2 of the phone)
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-24T21:20:38Z"
+    field: text
+    was: |-
+      Below 768px whatever lies at the page's top edge is a sticky or fixed element with a fill of its own, at least 90% as wide as the page and over 10px high (the title bar, the start screen's bar, the drawer, the bar of the files and terminal pane, settings), so iOS 26 paints the status bar in its colour and does not blur what lies under it. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); not yet seen on an iPhone. (Owner 2026-12-24: point 2 of the phone)
+    why: |-
+      Review of rows 29 to 33: WebKit counts the drawer as a sidebar and settings as a page-sized element
+- id: 31
+  grade: ASSUMED
+  text: |-
+    A phone's input field, and a question, plan or approval card in its place, stands 16px from the sides with 24px corners, at rest a 48px line with half-round ends. Under it are 12px; in an app from the home screen of an iPhone without a home button (navigator.standalone, screen taller than 2:1; iOS reports no safe area to dsh's page) 22px, as under the account bar, a sheet's last row and the files and terminal pane. With the row under the field the room is 8px less; over the on-screen keyboard it is as on other phones, 4px. (Owner 2026-12-24: 22A)
+  paths:
+  - src/client/styles.css
+  - src/client/sheets.js
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-user-questions.patch
+  - patches/dsh-client-ui-approval.patch
+- id: 32
+  grade: ASSUMED
+  text: |-
+    In the row under a phone's input field the model stands at the left, its name under the plus, after the permission icon when there is one; the context bar, or the start screen's options button, at the right end. (Owner 2026-12-24: 23A)
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+- id: 33
+  grade: ASSUMED
+  text: |-
+    The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open and a section's title; 13px for a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-session-panel.patch

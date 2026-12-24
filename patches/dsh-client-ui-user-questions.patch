@@ -1,8 +1,8 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..6e8a737 100644
+index 67b302e..05d9062 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
-@@ -107,3 +107,95 @@
+@@ -107,3 +107,96 @@
    display: flex;
    align-items: center;
  }
@@ -80,12 +80,13 @@ index 67b302e..6e8a737 100644
 +@media (width < 480px) {
 +  .frame {
 +    align-items: stretch;
-+    padding: 0 12px 12px;
++    /* Where the field stands (spec 0042 row 31). */
++    padding: 0 var(--dsh-composer-side-clearance) 4px;
 +  }
 +
 +  .card {
 +    max-width: none;
-+    border-radius: 22px;
++    border-radius: 24px;
 +  }
 +
 +  .footer {
@@ -134,10 +135,10 @@ index b7676ed..3b63725 100644
          </div>
          <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..44133ac 100644
+index 4df2d81..011aa03 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,547 @@
+@@ -642,3 +642,548 @@
      transition: none;
    }
  }
@@ -555,13 +556,14 @@ index 4df2d81..44133ac 100644
 +@media (width < 480px) {
 +  .frame {
 +    align-items: stretch;
-+    padding: 0 12px 12px;
++    /* Where the field stands (spec 0042 row 31). */
++    padding: 0 var(--dsh-composer-side-clearance) 4px;
 +  }
 +
 +  .card {
 +    max-width: none;
 +    max-height: 70dvh;
-+    border-radius: 22px;
++    border-radius: 24px;
 +  }
 +
 +  .header {

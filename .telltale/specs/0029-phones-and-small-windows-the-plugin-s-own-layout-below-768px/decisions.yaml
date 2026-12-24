@@ -56,7 +56,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Phone input field: at rest one line of 48px with attach and send, 16px text, 22px corners, nothing under it; its placeholder is the first clause of dsh's. While the field or one of the row's controls has the focus, or a menu is open, a 36px row stands under it, above the keyboard, with the permission as an icon, the model's whole name and the context bar; the focus dsh gives the card after a send does not count, and a field blocked until a model is chosen keeps the row. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
+    Phone input field: at rest one line of 48px with attach and send, 16px text, 24px corners, nothing under it; its placeholder is the first clause of dsh's. While the field or one of the row's controls has the focus, or a menu is open, a 36px row stands under it, above the keyboard, with the permission as an icon and the model's whole name at the left and the context bar at the right; the focus dsh gives the card after a send does not count, and a field blocked until a model is chosen keeps the row. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
   paths:
   - "src/client/**"
   - "patches/**"
@@ -67,6 +67,11 @@ decisions:
       Phone input field: at rest one line of 48px with attach and send, 16px text, 22px corners, nothing under it. While the field has the focus a 36px row with permission, model and context bar stands under it, above the keyboard; it leaves with the focus unless a menu it opened is open. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
     why: "The names do not fit together in 366px; see also p3#7."
     from: p3#5
+  - at: "2026-12-24T21:11:08Z"
+    field: text
+    was: |-
+      Phone input field: at rest one line of 48px with attach and send, 16px text, 22px corners, nothing under it; its placeholder is the first clause of dsh's. While the field or one of the row's controls has the focus, or a menu is open, a 36px row stands under it, above the keyboard, with the permission as an icon, the model's whole name and the context bar; the focus dsh gives the card after a send does not count, and a field blocked until a model is chosen keeps the row. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
+    why: "Owner 2026-12-24: 22A and 23A, spec 0042 rows 31 and 32"
 - id: 6
   grade: ASSUMED
   text: |-
@@ -99,7 +104,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Phone session list: a drawer of 324px (at most the width less 48px) with a 1px edge and the desktop's two-line rows at touch size (title 15px, state 13px, request icon, dot), nav rows of 44px and the account at the foot; search, view options and new workspace stay in the Sessions header, always visible. (Owner 2026-12-23: 5A)
+    Phone session list: a drawer of 324px (at most the width less 48px) with a 1px edge and the desktop's two-line rows at touch size (title 15px, state 13px, request icon, dot), nav rows of 44px and the account at the foot, above the home indicator (spec 0042 row 31); search, view options and new workspace stay in the Sessions header, always visible. (Owner 2026-12-23: 5A)
   paths:
   - "src/client/**"
   - "patches/**"
@@ -111,6 +116,11 @@ decisions:
     why: |-
       dsh opens the search field in the Sessions header, where its button stands.
     from: p5#2
+  - at: "2026-12-24T21:11:08Z"
+    field: text
+    was: |-
+      Phone session list: a drawer of 324px (at most the width less 48px) with a 1px edge and the desktop's two-line rows at touch size (title 15px, state 13px, request icon, dot), nav rows of 44px and the account at the foot; search, view options and new workspace stay in the Sessions header, always visible. (Owner 2026-12-23: 5A)
+    why: "Owner 2026-12-24: 24A, spec 0042 row 33"
 - id: 9
   grade: ASSUMED
   text: |-

@@ -11,6 +11,10 @@ function sheetOf(target) {
   return sheet && !sheet.closest('[data-composer-overlay]') ? sheet : null
 }
 
+/** Whether the page runs as an app on an iPhone whose screen has no home button beside it: these are all taller than 2:1. */
+export const onGlass = (nav = globalThis.navigator, size = globalThis.screen) => nav?.standalone === true
+  && Math.max(size.width, size.height) > 2 * Math.min(size.width, size.height)
+
 export function watchSheets(doc = document) {
   const phone = () => matchMedia('(width < 480px)').matches
   const top = sheet => sheet.getBoundingClientRect().top
@@ -60,11 +64,17 @@ export function watchSheets(doc = document) {
   const content = meta?.getAttribute('content')
   if (content && !content.includes('interactive-widget')) meta.setAttribute('content', `${content}, interactive-widget=resizes-content`)
   // Elsewhere (iOS) it lies over the page; a sheet stands on it.
+  const root = doc.documentElement
   const view = globalThis.visualViewport
   const keyboard = () => {
     const height = view.scale === 1 ? Math.round(innerHeight - view.height - view.offsetTop) : 0
-    doc.documentElement.style.setProperty('--hui-keyboard', `${Math.max(0, height)}px`)
+    root.style.setProperty('--hui-keyboard', `${Math.max(0, height)}px`)
+    // Open, also once the page has moved up by its height.
+    root.toggleAttribute('data-hui-keyboard', view.scale === 1 && innerHeight - view.height > 100)
   }
+  // Spec 0042 row 31: opened from the home screen of an iPhone without a home button, the page goes down to the glass,
+  // into the round corners and under the home indicator. iOS tells a page like dsh's nothing of it: its safe area is 0.
+  root.toggleAttribute('data-hui-glass', onGlass())
   const on = [['click', click, true], ['touchstart', start, { passive: true }], ['touchmove', move, { passive: true }],
     ['touchend', end, { passive: false }], ['touchcancel', end, { passive: true }]]
   for (const args of on) doc.addEventListener(...args)
@@ -72,7 +82,8 @@ export function watchSheets(doc = document) {
   return () => {
     for (const args of on) doc.removeEventListener(...args)
     view?.removeEventListener('resize', keyboard)
-    if (view) doc.documentElement.style.removeProperty('--hui-keyboard')
+    if (view) root.style.removeProperty('--hui-keyboard')
+    for (const name of ['data-hui-keyboard', 'data-hui-glass']) root.removeAttribute(name)
     if (content) meta.setAttribute('content', content)
   }
 }

@@ -35,7 +35,7 @@ test('without a frame, or with one that does not fit, dsh\'s own measures', () =
   }
   near(place(null, 'x', 900, 700).input, [125, 350, 700, 44])
   const phone = place(saved, null, 390, 844)
-  assert.deepEqual(phone, { sure: false, side: 0, name: false, round: 22, input: [12, 752, 366, 48] }, 'a wide window\'s frame says nothing about a phone')
+  assert.deepEqual(phone, { sure: false, side: 0, name: false, round: 24, input: [16, 756, 358, 48] }, 'a wide window\'s frame says nothing about a phone')
   for (const [w, h] of [[768, 400], [1024, 600], [320, 480], [3840, 2160]]) for (const from of [null, saved, session]) {
     const { side, input: [x, , wide] } = place(from, null, w, h)
     assert.ok(x >= side && x + wide <= w && wide > 0, `${w}x${h}: ${x} ${wide}`)

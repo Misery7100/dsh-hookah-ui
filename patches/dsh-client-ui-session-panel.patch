@@ -1,5 +1,5 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..608fda6 100644
+index 0d74952..09045e8 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
 @@ -250,43 +250,43 @@ button.rowBody:focus-visible {
@@ -52,13 +52,13 @@ index 0d74952..608fda6 100644
 -  outline-offset: 2px;
 -  color: var(--dsw-alias-label-primary);
 +.text {
-+  font-size: 14px;
++  font-size: var(--hui-size-open, 14px);
 +}
 +
 +.time {
 +  color: var(--dsw-alias-label-secondary);
 +  /* Spec 0042 row 28: as large as the captions of Outputs. */
-+  font-size: 13px;
++  font-size: var(--hui-size-note, 13px);
  }
  
  @media (hover: hover) {
@@ -578,13 +578,13 @@ index 0000000..dc4bd5b
 +}
 diff --git a/src/client/FilesSections.module.css b/src/client/FilesSections.module.css
 new file mode 100644
-index 0000000..2cbff63
+index 0000000..8ac0163
 --- /dev/null
 +++ b/src/client/FilesSections.module.css
 @@ -0,0 +1,23 @@
 +/* dsh-hookah-ui (spec 0039): the names in Outputs and Sources read at the panel's 14px. */
 +.name {
-+  font-size: 14px;
++  font-size: var(--hui-size-open, 14px);
 +  line-height: 20px;
 +}
 +
@@ -597,7 +597,7 @@ index 0000000..2cbff63
 +  flex: none;
 +  margin-inline-start: 4px;
 +  color: var(--dsw-alias-label-secondary);
-+  font-size: 13px;
++  font-size: var(--hui-size-note, 13px);
 +  line-height: 20px;
 +}
 +
@@ -1286,10 +1286,10 @@ index 0000000..3e569dd
 +  )
 +}
 diff --git a/src/client/PanelDetails.module.css b/src/client/PanelDetails.module.css
-index 406e7a2..8542e47 100644
+index 406e7a2..1bce037 100644
 --- a/src/client/PanelDetails.module.css
 +++ b/src/client/PanelDetails.module.css
-@@ -5,7 +5,7 @@
+@@ -5,13 +5,13 @@
  .details {
    display: flex;
    flex-direction: column;
@@ -1298,13 +1298,20 @@ index 406e7a2..8542e47 100644
    min-width: 0;
  }
  
+ .title {
+   color: var(--dsw-alias-label-primary);
+-  font-size: 14px;
++  font-size: var(--hui-size-open, 14px);
+   line-height: 20px;
+   overflow-wrap: anywhere;
+ }
 @@ -21,8 +21,8 @@
    display: -webkit-box;
    overflow: hidden;
    color: var(--dsw-alias-label-secondary);
 -  font-size: 12px;
 -  line-height: 16px;
-+  font-size: 13px;
++  font-size: var(--hui-size-note, 13px);
 +  line-height: 18px;
    overflow-wrap: anywhere;
    -webkit-box-orient: vertical;
@@ -1317,7 +1324,7 @@ index 406e7a2..8542e47 100644
 -  font-size: 12px;
 -  line-height: 20px;
 +  color: var(--dsw-alias-label-secondary);
-+  font-size: 13px;
++  font-size: var(--hui-size-note, 13px);
 +  line-height: 18px;
  }
  
@@ -1392,7 +1399,7 @@ index daeba27..ca67a42 100644
        </button>
      </div>
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..f2fda52 100644
+index 0e99b68..94844dc 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
 @@ -39,3 +39,21 @@
@@ -1402,7 +1409,7 @@ index 0e99b68..f2fda52 100644
 +
 +/* dsh-hookah-ui (spec 0001 P5): the folder row reads at the panel's 14px. */
 +.folder {
-+  font-size: 14px;
++  font-size: var(--hui-size-open, 14px);
 +  line-height: 20px;
 +}
 +
@@ -1411,14 +1418,14 @@ index 0e99b68..f2fda52 100644
 +  padding-inline-start: 12px;
 +  text-align: end;
 +  color: var(--dsw-alias-label-secondary);
-+  font-size: 13px;
++  font-size: var(--hui-size-note, 13px);
 +}
 +
 +.parent::before {
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..9a70553 100644
+index 8f2f736..5b9a542 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -1463,7 +1470,25 @@ index 8f2f736..9a70553 100644
  }
  
  .panel {
-@@ -667,27 +681,198 @@
+@@ -480,6 +494,8 @@
+   border-radius: var(--dsw-radius-sm);
+   color: var(--dsw-alias-label-primary);
+   font: var(--dsw-font-xs-13);
++  /* dsh-hookah-ui (spec 0042 row 33): every row's name, also in rows of other packages. */
++  font-size: var(--hui-size-open, 14px);
+ }
+ 
+ .panel :where([data-session-panel-row] > [data-row-part='body']),
+@@ -571,7 +587,7 @@
+   min-width: 0;
+   overflow: hidden;
+   color: var(--dsw-alias-label-tertiary);
+-  font-size: 12px;
++  font-size: var(--hui-size-second, 12px);
+   line-height: 17px;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+@@ -667,27 +683,198 @@
  
  /* A list's fold control (data-session-panel-row='fold'): the last row of a
     list or of one of its groups, which shows the rows held back or folds them
@@ -1471,7 +1496,7 @@ index 8f2f736..9a70553 100644
 -   section titles, with a 14px chevron in the icon column and the text where
 -   the row names start. These rules follow the row rules they adjust, since
 -   every rule for a part has the same specificity. */
-+   again. dsh-hookah-ui (spec 0042 row 28): words as large as the rows, in
++   again. dsh-hookah-ui (spec 0042 rows 28, 33): words a step smaller than the rows, in
 +   the second text grey, from the rows' left edge; the pointer changes their
 +   ink only. These rules follow the row rules they adjust, since every rule
 +   for a part has the same specificity. */
@@ -1479,7 +1504,7 @@ index 8f2f736..9a70553 100644
 -  color: var(--dsw-alias-label-tertiary);
 -  font: var(--dsw-font-xxs-12);
 +  color: var(--dsw-alias-label-secondary);
-+  font-size: 14px;
++  font-size: var(--hui-size-note, 13px);
 +  line-height: 20px;
    font-variant-numeric: tabular-nums;
  }
@@ -1564,7 +1589,7 @@ index 8f2f736..9a70553 100644
 +
 +.title {
 +  color: var(--dsw-alias-label-primary);
-+  font-size: 14px;
++  font-size: var(--hui-size-open, 14px);
 +  line-height: 20px;
 +  font-weight: 500;
 +}
@@ -1574,7 +1599,7 @@ index 8f2f736..9a70553 100644
 +  padding: 0;
 +  background: transparent;
 +  color: var(--dsw-alias-label-secondary);
-+  font-size: 14px;
++  font-size: var(--hui-size-note, 13px);
 +  font-weight: 400;
 +  line-height: 20px;
 +}

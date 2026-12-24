@@ -36,3 +36,24 @@ test('the mark is one path: every shape turns the same way, so no overlap cuts a
   const top = Math.min(...[...TIP.matchAll(/-?[\d.]+ (-?[\d.]+)(?=[LAZ]|$)/g)].map(m => +m[1]))
   assert.ok(MOUTH[1] < top && MOUTH[1] > top - 1, 'the puff starts just above the mouthpiece')
 })
+
+// Spec 0042 row 29: what a phone or a desktop browser puts on its home screen.
+test('the page as an app has the plugin\'s icon and name, whoever asks', async () => {
+  const { homeScreen } = await import('../index.js')
+  const routes = homeScreen(new URL('../home/', import.meta.url))
+  // As a page asks: by the path alone, whatever comes after it.
+  const ask = async (path) => {
+    const { kind, auth, resource } = routes.find(route => route.path === path), got = resource()
+    assert.deepEqual([kind, auth], ['exact', 'anonymous'])
+    return { type: got.headers.get('content-type'), body: Buffer.from(await got.arrayBuffer()) }
+  }
+  assert.ok(manifest.files.includes('home/'))
+  const app = JSON.parse((await ask('/manifest.webmanifest')).body)
+  assert.deepEqual([app.name, app.short_name], ['Hookah Harness', 'Hookah'])
+  const size = png => [png.readUInt32BE(16), png.readUInt32BE(20)].join('x')
+  for (const { src, sizes } of [...app.icons, { src: 'apple-touch-icon.png', sizes: '180x180' }]) {
+    const { type, body } = await ask(`/${src}`)
+    assert.deepEqual([type, size(body)], ['image/png', sizes])
+  }
+  assert.deepEqual(homeScreen(new URL('../nowhere/', import.meta.url)), [], 'without the files dsh keeps its own')
+})

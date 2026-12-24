@@ -71,3 +71,11 @@ entries:
 - n: 17
   at: "2026-12-24T20:54:02Z"
   note: The note before this one is of 2026-12-24, not 25.
+- n: 18
+  at: "2026-12-24T20:57:33Z"
+  note: |-
+    Owner 2026-12-24, on sections 21 to 24 of the canvas: 21A, 22A, 23A, 24A.
+- n: 19
+  at: "2026-12-24T21:22:31Z"
+  note: |-
+    Rows 29 to 33 built and reviewed by a fresh reader: 10 findings, all fixed (tooltips under the chat, the icons before dsh's host check, a missing home/ folder, sizes of change requests and environment rows, twice the room in the pane, long model names, the drawer's status bar colour in row 30, a sheet's last row, the first frame, tests). Tried in Chromium with an iPhone's size and navigator.standalone; the blur and the home screen icon wait for the owner's iPhone.

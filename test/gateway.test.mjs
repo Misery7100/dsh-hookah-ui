@@ -150,7 +150,7 @@ test('the secret is made once, kept to this user, and mended when it is damaged'
 test('the key goes into the owner\'s page, and only beside the plugin it is for', async () => {
   const home = mkdtempSync(join(tmpdir(), 'hookah-')), dir = join(home, 'profiles', 'web')
   const upgrades = []
-  const asked = [], web = { registerUpgrade: route => upgrades.push(route) }
+  const asked = [], web = { registerUpgrade: route => upgrades.push(route), register() {} }
   let admission
   const start = (config) => {
     const on = []
