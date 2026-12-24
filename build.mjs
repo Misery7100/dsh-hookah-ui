@@ -10,6 +10,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { dirname, join, resolve } from 'node:path'
 
 const check = process.argv.includes('--check')
+/** The fonts a stylesheet names, put into it: it is there before the first text is drawn, and so are they. */
+const withFonts = (css, dir) => css.replace(/url\("?(\.\/fonts\/[\w-]+\.woff2)"?\)/g, (_, file) => `url(data:font/woff2;base64,${readFileSync(join(dir, file), 'base64')})`)
 const stale = []
 
 // Package copies. `stubs` are imports of inlined third-party code that the
@@ -72,7 +74,7 @@ const lucide = {
 
 const css = {
   name: 'css',
-  setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: compile(readFileSync(path, 'utf8')), loader: 'text' })) },
+  setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: withFonts(compile(readFileSync(path, 'utf8')), dirname(path)), loader: 'text' })) },
 }
 
 const { outputFiles } = await build({

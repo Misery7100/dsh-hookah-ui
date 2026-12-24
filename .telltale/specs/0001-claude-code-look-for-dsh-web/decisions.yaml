@@ -354,7 +354,7 @@ decisions:
 - id: 18
   grade: ASSUMED
   text: |-
-    DeepSeek-blue aliases: link, state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
+    DeepSeek-blue aliases: link is --hui-blue (spec 0042 row 6); state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
   paths:
   - src/client/styles.css
   from: p1#19
@@ -371,6 +371,12 @@ decisions:
       DeepSeek-blue aliases outside the P1 canvas (link, state-business-primary, toast-action, label-deep-diving, label-deep-diving-shimmer, chart-messages, trajectory-accent, bg-document-selection) stay stock until the phase whose screen shows them gives them a value, scoped to that screen. P3, on [data-conversation-content] only: link and state-business-primary take the accent (--dsw-alias-brand-primary), label-deep-diving takes label-secondary and -shimmer label-primary. P6 for toasts, focus rings and overlays.
     why: P6 gives the blue its values app-wide (p6#3, review fix p6#16).
     from: p6#3
+  - at: "2026-12-24T05:49:11Z"
+    field: text
+    was: |-
+      DeepSeek-blue aliases: link, state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
+    why: |-
+      Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
 - id: 19
   grade: ASSUMED
   text: |-
@@ -509,7 +515,7 @@ decisions:
 - id: 29
   grade: ASSUMED
   text: |-
-    On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The code-block language label and the turn-tail actions stay stock.
+    On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The turn-tail actions stay stock; a code block's language is not shown (spec 0042 row 7).
   paths:
   - src/client/styles.css
   from: p3#13
@@ -521,13 +527,31 @@ decisions:
     why: |-
       Owner 2026-12-22: bubble up to 4/5 of the chat column, slightly larger padding, after the reference
     from: p0#74
+  - at: "2026-12-24T05:49:11Z"
+    field: text
+    was: |-
+      On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The code-block language label and the turn-tail actions stay stock.
+    why: |-
+      Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
 - id: 30
   grade: ASSUMED
   text: |-
-    Code blocks and command output fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius.
+    Command output, and code in a turn's trace and in the file viewer, fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius. Code in replies, messages and other texts has no fill (spec 0042 rows 7 and 13).
   paths:
   - src/client/styles.css
   from: p3#14
+  history:
+  - at: "2026-12-24T05:49:12Z"
+    field: text
+    was: |-
+      Code blocks and command output fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius.
+    why: |-
+      Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
+  - at: "2026-12-24T05:49:33Z"
+    field: text
+    was: |-
+      Command output, and code in a turn's trace and in the file viewer, fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius. Code in replies, messages and other texts has no fill (spec 0042 rows 7 and 11).
+    why: the row is 13, not 11
 - id: 31
   grade: ASSUMED
   text: |-

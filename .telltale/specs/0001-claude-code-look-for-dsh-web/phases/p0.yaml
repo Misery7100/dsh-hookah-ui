@@ -1639,3 +1639,14 @@ entries:
     spec 0041 adds gateway.js and artifacts.css to the files of the package; name, entry, engines and dependencies are as they were, and no code of dsh-open-artifacts is taken
   evidence: "`npm test` pass 156, fail 0"
   action: decided
+- n: 151
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:34:43Z"
+  attempt: 1
+  claim: |-
+    spec 0042 adds and changes rules in styles.css, all under html[data-hookah-ui], and --shiki-* values in the scoped token blocks; the one --hui-* role newly read in a copy's CSS has a stock fallback
+  evidence: |-
+    `node --test test/css.test.mjs test/client.test.mjs` "bundle registers, scopes, and cleans up", pass 7, fail 0
+  action: decided

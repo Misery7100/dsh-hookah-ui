@@ -7,9 +7,16 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    At rest the row under the docked input field holds the folder, the model and the context bar (owner 2026-12-23: 1A). The access choice stands in it only while it is something else than workspace write, in --hui-amber for full access; plan mode only while it is on. The start screen's row keeps the access choice.
+    At rest the row under the docked input field holds the folder, the model and the context bar (owner 2026-12-23: 1A). The access choice stands in it only while it is something else than workspace write, in --hui-amber for full access; plan mode only while it is on. The start screen's row follows spec 0042 rows 4 and 14.
   paths:
   - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-24T05:49:12Z"
+    field: text
+    was: |-
+      At rest the row under the docked input field holds the folder, the model and the context bar (owner 2026-12-23: 1A). The access choice stands in it only while it is something else than workspace write, in --hui-amber for full access; plan mode only while it is on. The start screen's row keeps the access choice.
+    why: |-
+      Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
 - id: 2
   grade: ASSUMED
   text: |-

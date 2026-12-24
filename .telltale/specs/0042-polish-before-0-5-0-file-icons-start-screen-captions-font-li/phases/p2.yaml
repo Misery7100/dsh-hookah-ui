@@ -1,0 +1,111 @@
+# telltale: the log of phase 2 of spec 0042: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 42
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-24T05:19:58Z"
+  plan: |-
+    Files: src/client/styles.css (rows 1, 3, 6, 7, 8), .forks workspace navigation.ts (row 2), .forks conversation InputBar.tsx/.module.css, SessionMeter.tsx, EmptyHero.tsx, HeroShell.module.css (rows 3, 4), .forks session-panel index.ts, FilesSections.tsx/.module.css, locales.ts, slots.ts (row 5), css.mjs if masks need building, tests, CHANGELOG. Not settled by the spec: where a language logo is known by its viewBox (which containers); whether the New line's row in 0010 is amended (after the phase).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-24T05:34:13Z"
+  attempt: 1
+  claim: |-
+    dsh's language logos have no class; among its svgs they alone have a 20x20 box, aria-hidden and xmlns, and no fill
+  evidence: src/client/styles.css:3134
+  action: decided
+  proposal: |-
+    ASSUMED: A language logo is known by viewBox 0 0 20 20, aria-hidden, xmlns and no fill attribute, wherever it stands. An archive is known by the title with the file's name beside the glyph, since dsh has no kind for it.
+  options:
+  - "name each place that shows files: misses the next one"
+  lean: by the attributes
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-24T05:34:13Z"
+  attempt: 1
+  claim: the picked page shows code at 12.5px over 20px, dsh draws it at 11px
+  evidence: src/client/styles.css:3221
+  action: decided
+  proposal: |-
+    ASSUMED: Code blocks with dsh's card toolbar are 12.5px over 20px, larger or smaller with dsh's code size setting; those in a turn's trace keep 12px.
+  options:
+  - "leave dsh's 11px"
+  lean: "12.5px, as on the canvas"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-24T05:34:13Z"
+  attempt: 1
+  claim: |-
+    the folder's path under Environment is a caption too, and the start page of the right sidebar has coloured pictures
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/ProjectRow.module.css:1"
+  action: decided
+  proposal: |-
+    ASSUMED: The folder's path stands at the right of its row, 13px, and may be cut, unlike the other captions. The pictures on the right sidebar's start page are grey.
+  options:
+  - leave both
+  lean: one look
+- n: 5
+  at: "2026-12-24T05:34:13Z"
+  note: |-
+    Choice 3 of the canvas was not named in the owner's answer. 3A is built, since the remark on the workspace's icon in both rows asks for one row.
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-24T05:44:48Z"
+  attempt: 1
+  claim: |-
+    owner 2026-12-24, second round of choice 4 (Latin and Cyrillic): '4A', TikTok Sans
+  evidence: src/client/styles.css:4
+  action: decided
+  proposal: |-
+    ASSUMED: The text's font is TikTok Sans (SIL OFL 1.1), its Latin and Cyrillic parts, variable from 300 to 900, inside the plugin's stylesheet as data (about 90 KB). It stands first in --dsh-font-family-text-default, so a font chosen in dsh's settings wins and other scripts come from the system's fonts. The code's font stays the system's. (Owner 2026-12-24: 4A)
+  options:
+  - "Google Sans, Inter, the system's font"
+  lean: TikTok Sans
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-24T05:44:48Z"
+  attempt: 1
+  claim: |-
+    dsh draws code with the same card in a turn's trace and in the file viewer; there the thin line stands inside another card, or over an empty strip
+  evidence: src/client/styles.css:3243
+  action: departed
+  proposal: |-
+    ASSUMED: Beside row 7: the thin line, the size of 12.5px and the floating button are for code in replies, in messages and in other texts, not for a turn's trace (spec 0015 row 7) and the file viewer; the inks hold everywhere. In a diff the rows end 48px before the edge, clear of the button. A card another plugin draws for a language keeps its line.
+  options:
+  - everywhere
+  lean: texts only
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-24T05:44:49Z"
+  attempt: 1
+  claim: |-
+    the start screen has three more cases: a deleted workspace, dsh's slot conversation.hero.options, and file cards in the field
+  evidence: ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:807"
+  action: departed
+  proposal: |-
+    ASSUMED: Beside row 4: without a workspace the session card's button is not there, since a press anywhere opens the list; what comes through conversation.hero.options (where tools run) stays at the left, a choice for the start. Files in the field and in messages have their icon at 18px on a tile of 34px and 36px.
+  options:
+  - "the slot's entries in the card too"
+  lean: at the left
+- n: 9
+  at: "2026-12-24T05:44:49Z"
+  note: |-
+    Not unit-tested: which controls the start screen's row holds (InputBar has no test here); looked at live, wide and on a phone. A subagent's archived session whose workspace does not list it goes to the empty start screen.
+- n: 10
+  at: "2026-12-24T05:44:49Z"
+  review: |-
+    27 findings: 13 fixed, 9 logged (p2#6-9), 5 older rows to amend after the phase (0001 rows 18, 29, 30, 0010 row 11, 0024 rows 1 and 9, 0035 row 1)

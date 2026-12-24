@@ -123,7 +123,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    On screens 768px and wider (styles.css's wide-screen block), the unread divider is drawn by the plugin's CSS on the row marked [data-hui-new]: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
+    On screens 768px and wider (styles.css's wide-screen block), the unread divider is drawn by the plugin's CSS on the row marked [data-hui-new]: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in the accent (--dsw-alias-brand-primary, spec 0042 row 6) at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in the accent, 13px/18px, weight 400.
   history:
   - at: "2026-12-20T22:12:27Z"
     field: grade
@@ -158,6 +158,12 @@ decisions:
       The unread divider is drawn by the plugin's CSS on the row marked [data-hui-new], at every width: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
     why: The divider sits in the wide-screen block
     from: p0#4
+  - at: "2026-12-24T05:49:12Z"
+    field: text
+    was: |-
+      On screens 768px and wider (styles.css's wide-screen block), the unread divider is drawn by the plugin's CSS on the row marked [data-hui-new]: the row gets position: relative and padding-top: 58px (20px, the 18px divider row, 20px), on top of dsh's flow gap; ::before is the wave in --hui-blue at 70% opacity (a 12x6px quadratic path, stroke 1.3px, as a mask repeated across the column) with a 52px gap centred for ::after, the word 'New' in --hui-blue, 13px/18px, weight 400.
+    why: |-
+      Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
 - id: 12
   grade: ASSUMED
   text: |-

@@ -3009,6 +3009,37 @@ index 0561b3f..5054cb4 100644
        {viewId !== undefined && renderSlot('conversation.view', {
          inspectCall,
          inspectRequest,
+diff --git a/src/client/skeleton/EmptyHero.tsx b/src/client/skeleton/EmptyHero.tsx
+index 87ea127..cf19990 100644
+--- a/src/client/skeleton/EmptyHero.tsx
++++ b/src/client/skeleton/EmptyHero.tsx
+@@ -4,7 +4,7 @@
+ import { useState } from 'react'
+ import type { ReactNode, Ref } from 'react'
+ import {
+-  FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
++  FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+ import type { ConversationContentProps } from '../contract/slots.ts'
+@@ -47,14 +47,14 @@ export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }
+       ref={buttonRef}
+       type="button"
+       className={css.workspace}
++      data-hui-empty={label === undefined ? '' : undefined}
+       aria-label={t('hero.chooseWorkspace')}
+       aria-haspopup="menu"
+       aria-expanded={menuOpen}
+       onClick={onClick}
+     >
+-      {label === undefined
+-        ? <IconFolderCloseRegular className={css.folder} size={16} />
+-        : <IconFolderOpenRegular className={css.folder} size={16} />}
++      {/* dsh-hookah-ui (spec 0042 row 4): the icon the row has in a session. */}
++      <IconFolderCloseRegular className={css.folder} size={14} />
+       <span className={css.workspaceLabel}>{label ?? t('hero.chooseWorkspace')}</span>
+       <IconChevronDownOutlineRegular className={css.chevron} size={12} />
+     </button>
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
 index b77a34c..52470e8 100644
 --- a/src/client/skeleton/HeroShell.module.css
@@ -3053,10 +3084,52 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..da15504 100644
+index fc64245..925d087 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -461,3 +461,663 @@
+@@ -91,26 +91,12 @@
+   }
+ }
+ 
+-/* No-workspace trigger state: an inset 1px dashed outline marks the card as a
+-   workspace picker rather than a live composer. Keeping the complete stroke
+-   inside the rounded box prevents clipped corner pixels from reading heavier. */
++/* No-workspace trigger state: a workspace picker rather than a live composer.
++   dsh-hookah-ui (spec 0042 row 3): without dsh's dashed outline. */
+ .cardWorkspaceTrigger {
+-  --dsw-elevation-stroke-color: transparent;
+   cursor: pointer;
+ }
+ 
+-.cardWorkspaceTrigger::after {
+-  content: '';
+-  position: absolute;
+-  inset: 0;
+-  box-sizing: border-box;
+-  border: 1px dashed currentColor;
+-  border-radius: var(--dsw-radius-panel);
+-  color: var(--dsw-alias-border-l4);
+-  transition: color 100ms ease;
+-  pointer-events: none;
+-}
+-
+ /* Disabled toolbar controls neither receive nor swallow clicks in the trigger
+    state: pointer events fall through to the card's own click handler, making
+    the whole card one pick target. */
+@@ -118,12 +104,6 @@
+   pointer-events: none;
+ }
+ 
+-@media (hover: hover) {
+-  .cardWorkspaceTrigger:hover::after {
+-    color: var(--dsw-alias-state-business-primary);
+-  }
+-}
+-
+ .accessory {
+   display: flex;
+   align-items: center;
+@@ -461,3 +441,669 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3561,6 +3634,12 @@ index fc64245..da15504 100644
 +  color: var(--dsw-alias-label-secondary);
 +}
 +
++/* Spec 0042 row 3: with no workspace yet this is what to press next. */
++.huiHeroMeta button[data-hui-empty],
++.huiHeroMeta button[data-hui-empty]:hover {
++  color: var(--dsw-alias-label-primary);
++}
++
 +/* The agent preset colours its icon itself; icons follow the chip. */
 +.huiHeroMeta button svg {
 +  color: inherit;
@@ -3721,7 +3800,7 @@ index fc64245..da15504 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..8fcb3ea 100644
+index 9ccf870..c85a47e 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -3945,16 +4024,16 @@ index 9ccf870..8fcb3ea 100644
 +      onChange={onPickFiles}
 +    />
 +  )
-+  // dsh-hookah-ui (spec 0035 rows 1, 2): docked, the access you always work with and what plugins add are in the session card.
-+  const docked = restyled && !heroMeta
++  // dsh-hookah-ui (specs 0035 rows 1, 2, 0042 row 4): the access you always work with and what plugins add are in the
++  // session card, in a session and on the start screen.
 +  const plugins = usePluginEntries(entries => entries)
 +  const access = useProjection('permissions', selection => selection?.currentValue)
-+  const everyday = docked && access === EVERYDAY_ACCESS
-+  const entriesIn = (slot: 'conversation.input.left' | 'conversation.input.right') => docked
++  const everyday = restyled && access === EVERYDAY_ACCESS
++  const entriesIn = (slot: 'conversation.input.left' | 'conversation.input.right') => restyled
 +    ? plugins.filter(entry => entry.own && entry.slot === slot).map(entry => <Fragment key={entry.id}>{renderSlot(slot, {}, { only: entry.id })}</Fragment>)
 +    : renderSlot(slot, {})
 +  const modeSeats = (
-+    <div className={css.modes} data-hui-access={docked ? access : undefined}>
++    <div className={css.modes} data-hui-access={restyled ? access : undefined}>
 +      {sessionId === undefined || everyday ? null : renderSlot('conversation.input.permission', { locked })}
 +      {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
 +    </div>
@@ -4020,14 +4099,14 @@ index 9ccf870..8fcb3ea 100644
 +  )
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
 +    // dsh-hookah-ui (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`.
-+    ? docked
++    ? restyled
 +      ? plugins.filter(entry => entry.own && entry.slot === 'conversation.composer.dock').map(entry => (
 +        <Fragment key={entry.id}>{renderSlot('conversation.composer.dock', { huiCard: true }, { only: entry.id })}</Fragment>
 +      ))
 +      : renderSlot('conversation.composer.dock', {})
 +    : null
 +  // Mounted only while the card is open.
-+  const cardEntries = !docked || sessionId === undefined ? [] : [
++  const cardEntries = !restyled || sessionId === undefined ? [] : [
 +    { key: 'access', name: t('hui.access'), node: renderSlot('conversation.input.permission', { locked }) },
 +    ...input === undefined ? [] : plugins.filter(entry => !entry.own).map(entry => ({
 +      key: `${entry.slot}:${entry.id}`, name: entry.name, node: renderSlot(entry.slot, {}, { only: entry.id }),
@@ -4176,7 +4255,7 @@ index 9ccf870..8fcb3ea 100644
 +                {rightSeat}
 +                {modelSeat}
 +              </div>
-+              {heroMeta || activity ? null : (
++              {sessionId === undefined || workspaceTrigger || activity ? null : (
 +                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal} entries={cardEntries}
 +                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
 +              )}
@@ -4374,10 +4453,10 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..5c6ec23
+index 0000000..b1f1f81
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,298 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -4595,6 +4674,11 @@ index 0000000..5c6ec23
 +   control has the row's size and colours. */
 +.entries {
 +  margin: 12px -8px -6px;
++}
++
++/* Spec 0042 row 4: before a session has begun the card has nothing else. */
++.nothing + .dock:empty + .entries {
++  margin-top: -6px;
 +}
 +
 +.entry {

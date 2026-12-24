@@ -1283,10 +1283,28 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/MessageItem.module.css b/src/client/chat/MessageItem.module.css
-index 8e749b4..3efb68c 100644
+index 8e749b4..0aeaae3 100644
 --- a/src/client/chat/MessageItem.module.css
 +++ b/src/client/chat/MessageItem.module.css
-@@ -348,3 +348,40 @@
+@@ -317,10 +317,15 @@
+   box-sizing: border-box;
+ }
+ 
++/* dsh-hookah-ui (spec 0042 row 1): a line icon on a quiet tile, as on the files the agent hands over. */
+ .fileIcon {
++  display: grid;
+   flex: none;
+-  width: 28px;
+-  height: 28px;
++  place-items: center;
++  width: 36px;
++  height: 36px;
++  border-radius: 8px;
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
+ }
+ 
+ .fileContent {
+@@ -348,3 +353,40 @@
    font-size: 12px;
    line-height: 15px;
  }
@@ -2436,7 +2454,7 @@ index 56146e6..b1240b5 100644
          document.body,
        )}
 diff --git a/src/client/chat/UserContent.tsx b/src/client/chat/UserContent.tsx
-index ee5638e..86744bd 100644
+index ee5638e..37a3908 100644
 --- a/src/client/chat/UserContent.tsx
 +++ b/src/client/chat/UserContent.tsx
 @@ -2,6 +2,8 @@
@@ -2461,6 +2479,15 @@ index ee5638e..86744bd 100644
    return (
      <div className={css.userStack}>
        {attachments.length > 0 && (
+@@ -32,7 +40,7 @@ FactoryComponentPropsOf<'conversation.chat.user.content'>) {
+             )
+             : (
+               <span key={`file:${index}`} className={css.fileCard} title={attachment.file.name}>
+-                <FileTypeIcon path={attachment.file.name} className={css.fileIcon} />
++                <span className={css.fileIcon}><FileTypeIcon path={attachment.file.name} size={18} /></span>
+                 <span className={css.fileContent}>
+                   <span className={css.fileName}>{attachment.file.name}</span>
+                   <span className={css.fileMeta}>
 @@ -45,10 +53,7 @@ FactoryComponentPropsOf<'conversation.chat.user.content'>) {
          </div>
        )}

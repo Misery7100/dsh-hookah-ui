@@ -334,10 +334,10 @@ index 0000000..fc5a7b1
 +}
 diff --git a/src/client/FilesSections.module.css b/src/client/FilesSections.module.css
 new file mode 100644
-index 0000000..85c55c8
+index 0000000..2cbff63
 --- /dev/null
 +++ b/src/client/FilesSections.module.css
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,23 @@
 +/* dsh-hookah-ui (spec 0039): the names in Outputs and Sources read at the panel's 14px. */
 +.name {
 +  font-size: 14px;
@@ -348,16 +348,25 @@ index 0000000..85c55c8
 +  color: var(--dsw-alias-label-secondary);
 +}
 +
++/* Spec 0042 row 5: always whole; the name gives way before it. */
++.caption {
++  flex: none;
++  margin-inline-start: 4px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 20px;
++}
++
 +/* The chevron is part of the row's button: a press on it is a press on the row. */
 +.trailing {
 +  pointer-events: none;
 +}
 diff --git a/src/client/FilesSections.tsx b/src/client/FilesSections.tsx
 new file mode 100644
-index 0000000..c713ba3
+index 0000000..e7befc6
 --- /dev/null
 +++ b/src/client/FilesSections.tsx
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,293 @@
 +/**
 + * dsh-hookah-ui (spec 0039): the panel's Outputs, what the agent delivered in this session, and Sources, what it worked
 + * from. The lists come whole from the plugin's `hookahUiFiles` projection (session-files.js), newest last; a section
@@ -410,12 +419,22 @@ index 0000000..c713ba3
 +const sizeOf = (bytes: number): string => bytes < 1000 ? `${bytes} B`
 +  : bytes < 999_500 ? `${(bytes / 1000).toFixed(0)} KB` : `${(bytes / 1e6).toFixed(1)} MB`
 +
++/** The kinds of artifact dsh-open-artifacts has; a kind of somebody else's is just an artifact (spec 0042 row 5). */
++const KINDS = ['design', 'docs', 'slides', 'sheets', 'data', 'whiteboard', 'motion', 'design-system', 'page'] as const
++export const kindLabel = (kind: string | undefined): 'files.artifact' | `files.kind.${typeof KINDS[number]}` => {
++  const known = KINDS.find(one => one === kind)
++  return known === undefined ? 'files.artifact' : `files.kind.${known}`
++}
++
 +/** One line of the panel: the name slides to its end while the pointer or the keyboard is on the row. */
-+function Row({ icon, name, more, hint, onPress, expanded, trailing, target, menuLabel, useContextMenu, renderFactorySlot }:
++function Row({ icon, name, more, caption, hint, onPress, expanded, trailing, target, menuLabel, useContextMenu, renderFactorySlot }:
 +Pick<FilesSectionProps, 'useContextMenu' | 'renderFactorySlot'> & {
 +  readonly icon?: ReactNode
 +  readonly name: string
++  /** What goes on after the name in the same breath: the path after a host. */
 +  readonly more?: string | undefined
++  /** What the row is or counts, at its right edge. */
++  readonly caption?: string | undefined
 +  readonly hint?: string
 +  readonly onPress?: (() => void) | undefined
 +  readonly expanded?: boolean
@@ -435,6 +454,7 @@ index 0000000..c713ba3
 +          {name}{more !== undefined && <span className={css.more}> {more}</span>}
 +        </MarqueeText>
 +      </span>
++      {caption !== undefined && <>{' '}<span className={css.caption}>{caption}</span></>}
 +    </>
 +  )
 +  // Without a press of its own, the row's button shows its tooltip: a finger and a keyboard have no pointer to rest.
@@ -497,16 +517,16 @@ index 0000000..c713ba3
 +
 +/** The files and artifacts the agent delivered. */
 +export function OutputsSection(props: FilesSectionProps): ReactNode {
-+  const { sessionId, useProjection, useTabTypes, usePageTitles, opens, openAddress, showsPages, readPages, openPage, dismissOverlay, t } = props
++  const { sessionId, useProjection, useTabTypes, useListedPages, opens, openAddress, showsPages, readPages, openPage, dismissOverlay, t } = props
 +  // Their plugin may come later than the panel, or be switched off: the log still names them.
 +  useTabTypes(types => types)
-+  const titles = usePageTitles(names => names)
++  const listed = useListedPages(pages => pages)
 +  const outputs = (useProjection('hookahUiFiles') as SessionFiles | undefined)?.outputs ?? []
 +  const pages = outputs.map(output => 'page' in output ? output.page.id : '').join(' ').trim()
 +  useEffect(() => { if (pages !== '') readPages() }, [pages, readPages])
 +  // One that was deleted in its page is missing from its plugin's list; the log cannot know.
 +  const list = outputs.filter(output => 'path' in output
-+    || ('page' in output ? showsPages() && titles?.has(output.page.id) !== false : opens(artifactAddress(output.artifact))))
++    || ('page' in output ? showsPages() && listed?.has(output.page.id) !== false : opens(artifactAddress(output.artifact))))
 +  const open = useOpen(props)
 +  if (list.length === 0) return null
 +  return (
@@ -530,14 +550,15 @@ index 0000000..c713ba3
 +            />
 +          )
 +        }
-+        const title = ('page' in output && titles?.get(output.page.id)) || output.title
++        const page = 'page' in output ? listed?.get(output.page.id) : undefined
++        const title = page?.title || output.title
 +        return (
 +          <Row
 +            {...props}
 +            key={'page' in output ? output.page.id : output.artifact.id}
 +            icon={<RowIcon name="artifact" />}
 +            name={title}
-+            more={t('files.artifact')}
++            caption={t(kindLabel(page?.kind))}
 +            hint={title}
 +            onPress={() => {
 +              // An artifact of Open Artifacts is a page of its own server (spec 0040).
@@ -595,7 +616,7 @@ index 0000000..c713ba3
 +            key={name}
 +            icon={<RowIcon name="plug" />}
 +            name={serverName(name)}
-+            more={t(calls === 1 ? 'files.call' : 'files.calls', { n: calls })}
++            caption={t(calls === 1 ? 'files.call' : 'files.calls', { n: calls })}
 +            hint={tools.map(toolName).join('\n')}
 +          />
 +        )}
@@ -640,10 +661,10 @@ index 0000000..c713ba3
 +  )
 +}
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..cc105fb 100644
+index 0e99b68..f2fda52 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
-@@ -39,3 +39,13 @@
+@@ -39,3 +39,21 @@
    padding: 0 4px;
    content: '·' / '';
  }
@@ -654,8 +675,16 @@ index 0e99b68..cc105fb 100644
 +  line-height: 20px;
 +}
 +
++/* Spec 0042 row 5: a caption at the row's right edge. */
 +.parent {
++  padding-inline-start: 12px;
++  text-align: end;
 +  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++}
++
++.parent::before {
++  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
 index 8f2f736..5f2f14d 100644
@@ -1302,7 +1331,7 @@ index 0000000..1af39f3
 +  )
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..b396c7b 100644
+index 64cce3c..24f0af6 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,7 +8,7 @@
@@ -1331,7 +1360,7 @@ index 64cce3c..b396c7b 100644
 +import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
  import type {
 -  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
-+  BackgroundLineInjected, FilesSectionInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
++  BackgroundLineInjected, FilesSectionInjected, ListedPage, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
@@ -1353,7 +1382,7 @@ index 64cce3c..b396c7b 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -134,6 +148,64 @@ export function apply(ctx: ClientContext): void {
+@@ -134,6 +148,65 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -1364,12 +1393,13 @@ index 64cce3c..b396c7b 100644
 +    // An artifact of Open Artifacts (spec 0040 row 3). Its tab's title says which one it holds, whoever opened it.
 +    const asking = new Set<string>()
 +    // Its names as they are now: the log has them as they were given, and a page can be renamed.
-+    const pageTitles = createSnapshotStore<ReadonlyMap<string, string> | undefined>(undefined)
++    const listedPages = createSnapshotStore<ReadonlyMap<string, ListedPage> | undefined>(undefined)
 +    const readPages = async (): Promise<readonly { id?: unknown; title?: unknown; viewUrl?: unknown }[] | undefined> => {
 +      const said: { artifacts?: unknown } | undefined = await fetch(new URL('api/open-artifacts.artifacts', document.baseURI))
 +        .then(answer => answer.ok ? answer.json() : undefined).catch(() => undefined)
-+      const list = Array.isArray(said?.artifacts) ? said.artifacts as { id?: unknown; title?: unknown }[] : undefined
-+      pageTitles.set(list && new Map(list.flatMap(({ id, title }) => typeof id === 'string' ? [[id, typeof title === 'string' ? title : ''] as const] : [])))
++      const list = Array.isArray(said?.artifacts) ? said.artifacts as { id?: unknown; title?: unknown; type?: unknown }[] : undefined
++const text = (value: unknown): string => typeof value === 'string' ? value : ''
++      listedPages.set(list && new Map(list.flatMap(({ id, title, type }) => typeof id === 'string' ? [[id, { title: text(title), kind: text(type) }] as const] : [])))
 +      return list
 +    }
 +    const ways = (globalThis as { __HOOKAH_UI_GATEWAY__?: { host?: string } }).__HOOKAH_UI_GATEWAY__
@@ -1396,7 +1426,7 @@ index 64cce3c..b396c7b 100644
 +      void showPage(sessionId, page).finally(() => { asking.delete(page.id) })
 +    }
 +    const files = (): FilesSectionInjected => ({
-+      hooks: { tabTypes: { getSnapshot: () => tabs.entries(), subscribe: listener => tabs.subscribe(listener) }, pageTitles },
++      hooks: { tabTypes: { getSnapshot: () => tabs.entries(), subscribe: listener => tabs.subscribe(listener) }, listedPages },
 +      opens: address => tabs.candidates(address).length > 0,
 +      openAddress: (address) => { sidebar.openResource(address) },
 +      showsPages: () => here && (tabs.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true,
@@ -1432,10 +1462,10 @@ index 3087dc5..5e55286 100644
  }
  
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..d000376 100644
+index eb68782..4f8ce47 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -10,6 +10,18 @@ export const zh = {
+@@ -10,6 +10,27 @@ export const zh = {
    'toggle.hide': '隐藏会话面板',
    'toggle.unavailable': '切换到「对话」视图后可显示会话面板',
    'section.environment': '环境',
@@ -1443,6 +1473,15 @@ index eb68782..d000376 100644
 +  'section.sources': '来源',
 +  'files.actions': '{name} 的操作',
 +  'files.artifact': '制品',
++  'files.kind.design': '设计',
++  'files.kind.docs': '文档',
++  'files.kind.slides': '幻灯片',
++  'files.kind.sheets': '表格',
++  'files.kind.data': '数据',
++  'files.kind.whiteboard': '白板',
++  'files.kind.motion': '动画',
++  'files.kind.design-system': '设计系统',
++  'files.kind.page': '网页',
 +  'files.picture': '图片',
 +  'files.close': '关闭',
 +  'files.call': '{n} 次调用',
@@ -1454,14 +1493,23 @@ index eb68782..d000376 100644
    'project.label': '工作目录',
    'project.actions': '工作目录操作',
    'island.separator': '，',
-@@ -55,6 +67,18 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -55,6 +76,27 @@ export const en: Record<SessionPanelKey, string> = {
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
 +  'section.outputs': 'Outputs',
 +  'section.sources': 'Sources',
 +  'files.actions': 'Actions for {name}',
-+  'files.artifact': 'artifact',
++  'files.artifact': 'Artifact',
++  'files.kind.design': 'Design',
++  'files.kind.docs': 'Document',
++  'files.kind.slides': 'Slides',
++  'files.kind.sheets': 'Sheet',
++  'files.kind.data': 'Data',
++  'files.kind.whiteboard': 'Whiteboard',
++  'files.kind.motion': 'Motion',
++  'files.kind.design-system': 'Design system',
++  'files.kind.page': 'Page',
 +  'files.picture': 'Picture',
 +  'files.close': 'Close',
 +  'files.call': '{n} call',
@@ -1473,7 +1521,7 @@ index eb68782..d000376 100644
    'project.label': 'Working folder',
    'project.actions': 'Working folder actions',
    'island.separator': ', ',
-@@ -97,6 +121,18 @@ export const ja = {
+@@ -97,6 +139,27 @@ export const ja = {
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -1481,6 +1529,15 @@ index eb68782..d000376 100644
 +  'section.sources': 'ソース',
 +  'files.actions': '{name} の操作',
 +  'files.artifact': 'アーティファクト',
++  'files.kind.design': 'デザイン',
++  'files.kind.docs': 'ドキュメント',
++  'files.kind.slides': 'スライド',
++  'files.kind.sheets': 'シート',
++  'files.kind.data': 'データ',
++  'files.kind.whiteboard': 'ホワイトボード',
++  'files.kind.motion': 'モーション',
++  'files.kind.design-system': 'デザインシステム',
++  'files.kind.page': 'ページ',
 +  'files.picture': '画像',
 +  'files.close': '閉じる',
 +  'files.call': '{n}回の呼び出し',
@@ -1492,14 +1549,23 @@ index eb68782..d000376 100644
    'project.label': '作業フォルダー',
    'project.actions': '作業フォルダーの操作',
    'island.separator': '、',
-@@ -139,6 +175,18 @@ export const es = {
+@@ -139,6 +202,27 @@ export const es = {
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
 +  'section.outputs': 'Resultados',
 +  'section.sources': 'Fuentes',
 +  'files.actions': 'Acciones de {name}',
-+  'files.artifact': 'artefacto',
++  'files.artifact': 'Artefacto',
++  'files.kind.design': 'Diseño',
++  'files.kind.docs': 'Documento',
++  'files.kind.slides': 'Diapositivas',
++  'files.kind.sheets': 'Hoja',
++  'files.kind.data': 'Datos',
++  'files.kind.whiteboard': 'Pizarra',
++  'files.kind.motion': 'Animación',
++  'files.kind.design-system': 'Sistema de diseño',
++  'files.kind.page': 'Página',
 +  'files.picture': 'Imagen',
 +  'files.close': 'Cerrar',
 +  'files.call': '{n} llamada',
@@ -1511,14 +1577,23 @@ index eb68782..d000376 100644
    'project.label': 'Carpeta de trabajo',
    'project.actions': 'Acciones de la carpeta de trabajo',
    'island.separator': ', ',
-@@ -181,6 +229,18 @@ export const fr = {
+@@ -181,6 +265,27 @@ export const fr = {
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
 +  'section.outputs': 'Résultats',
 +  'section.sources': 'Sources',
 +  'files.actions': 'Actions pour {name}',
-+  'files.artifact': 'artefact',
++  'files.artifact': 'Artefact',
++  'files.kind.design': 'Design',
++  'files.kind.docs': 'Document',
++  'files.kind.slides': 'Diapositives',
++  'files.kind.sheets': 'Feuille',
++  'files.kind.data': 'Données',
++  'files.kind.whiteboard': 'Tableau blanc',
++  'files.kind.motion': 'Animation',
++  'files.kind.design-system': 'Design system',
++  'files.kind.page': 'Page',
 +  'files.picture': 'Image',
 +  'files.close': 'Fermer',
 +  'files.call': '{n} appel',
@@ -1530,7 +1605,7 @@ index eb68782..d000376 100644
    'project.label': 'Dossier de travail',
    'project.actions': 'Actions sur le dossier de travail',
    'island.separator': ', ',
-@@ -223,6 +283,18 @@ export const de = {
+@@ -223,6 +328,27 @@ export const de = {
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -1538,6 +1613,15 @@ index eb68782..d000376 100644
 +  'section.sources': 'Quellen',
 +  'files.actions': 'Aktionen für {name}',
 +  'files.artifact': 'Artefakt',
++  'files.kind.design': 'Design',
++  'files.kind.docs': 'Dokument',
++  'files.kind.slides': 'Folien',
++  'files.kind.sheets': 'Tabelle',
++  'files.kind.data': 'Daten',
++  'files.kind.whiteboard': 'Whiteboard',
++  'files.kind.motion': 'Animation',
++  'files.kind.design-system': 'Designsystem',
++  'files.kind.page': 'Seite',
 +  'files.picture': 'Bild',
 +  'files.close': 'Schließen',
 +  'files.call': '{n} Aufruf',
@@ -1549,14 +1633,23 @@ index eb68782..d000376 100644
    'project.label': 'Arbeitsordner',
    'project.actions': 'Aktionen für den Arbeitsordner',
    'island.separator': ', ',
-@@ -265,6 +337,18 @@ export const ru = {
+@@ -265,6 +391,27 @@ export const ru = {
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
 +  'section.outputs': 'Результаты',
 +  'section.sources': 'Источники',
 +  'files.actions': 'Действия с {name}',
-+  'files.artifact': 'артефакт',
++  'files.artifact': 'Артефакт',
++  'files.kind.design': 'Дизайн',
++  'files.kind.docs': 'Документ',
++  'files.kind.slides': 'Слайды',
++  'files.kind.sheets': 'Таблица',
++  'files.kind.data': 'Данные',
++  'files.kind.whiteboard': 'Доска',
++  'files.kind.motion': 'Анимация',
++  'files.kind.design-system': 'Дизайн-система',
++  'files.kind.page': 'Страница',
 +  'files.picture': 'Изображение',
 +  'files.close': 'Закрыть',
 +  'files.call': 'вызовов: {n}',
@@ -1568,14 +1661,23 @@ index eb68782..d000376 100644
    'project.label': 'Рабочая папка',
    'project.actions': 'Действия с рабочей папкой',
    'island.separator': ', ',
-@@ -307,6 +391,18 @@ export const pt = {
+@@ -307,6 +454,27 @@ export const pt = {
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
 +  'section.outputs': 'Resultados',
 +  'section.sources': 'Fontes',
 +  'files.actions': 'Ações de {name}',
-+  'files.artifact': 'artefato',
++  'files.artifact': 'Artefato',
++  'files.kind.design': 'Design',
++  'files.kind.docs': 'Documento',
++  'files.kind.slides': 'Slides',
++  'files.kind.sheets': 'Planilha',
++  'files.kind.data': 'Dados',
++  'files.kind.whiteboard': 'Quadro branco',
++  'files.kind.motion': 'Animação',
++  'files.kind.design-system': 'Sistema de design',
++  'files.kind.page': 'Página',
 +  'files.picture': 'Imagem',
 +  'files.close': 'Fechar',
 +  'files.call': '{n} chamada',
@@ -1588,20 +1690,23 @@ index eb68782..d000376 100644
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..b88b3f6 100644
+index a822c59..0118ef7 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -336,6 +336,37 @@ export interface ProjectRowInjected {
+@@ -336,6 +336,40 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
++/** What the list of Open Artifacts says of one: its name, and its kind such as 'design'; '' where it says nothing. */
++export interface ListedPage { readonly title: string; readonly kind: string }
++
 +/** dsh-hookah-ui (spec 0039): business face of Outputs and Sources. */
 +export interface FilesSectionInjected {
 +  /** The right sidebar's tab types, which come and go with their plugins; bound as `useTabTypes`. */
 +  readonly hooks: {
 +    readonly tabTypes: ObservableSnapshot<readonly unknown[]>
-+    /** Names of Open Artifacts' artifacts, by id, as its list has them now; undefined while it says nothing. Bound as `usePageTitles`. */
-+    readonly pageTitles: ObservableSnapshot<ReadonlyMap<string, string> | undefined>
++    /** Open Artifacts' artifacts, by id, as its list has them now; undefined while it says nothing. Bound as `useListedPages`. */
++    readonly listedPages: ObservableSnapshot<ReadonlyMap<string, ListedPage> | undefined>
 +  }
 +  /** Whether a tab type opens an address. */
 +  readonly opens: (address: string) => boolean
@@ -1609,7 +1714,7 @@ index a822c59..b88b3f6 100644
 +  readonly openAddress: (address: string) => void
 +  /** Whether pages of Open Artifacts have a place here: our Browser tab, on the computer they are on. */
 +  readonly showsPages: () => boolean
-+  /** Read those names anew. */
++  /** Read that list anew. */
 +  readonly readPages: () => void
 +  /** Show an artifact of Open Artifacts, in the tab it already has or in a new one. */
 +  readonly openPage: (sessionId: SessionId, page: { readonly id: string; readonly url: string }) => void
@@ -1629,7 +1734,7 @@ index a822c59..b88b3f6 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +374,20 @@ export type SessionPanelToggleProps =
+@@ -343,6 +377,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  

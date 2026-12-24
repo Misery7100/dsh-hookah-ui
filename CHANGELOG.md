@@ -21,7 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- ...
+- Files have one set of quiet line icons instead of coloured ones: on the files the agent hands over and those you attach, in the lists of files and in the file viewer.
+
+- Code blocks in replies and messages are a thin line around the text, in four calm colours, a little larger, and without a title row or the button for wrapping. While you scroll a long one, only its copy button stays at the top.
+
+- The text is set in [TikTok Sans](https://github.com/tiktok/TikTokSans), Latin and Cyrillic, which comes with the plugin, so dsh looks the same on every computer. A font chosen in dsh's settings still wins.
+
+- Links are blue and underlined. The "New" line above what you have not read takes the accent colour instead.
+
+- The row under the start screen's input field is the one of a session: the access level and what plugins add are behind the button at its end.
+
+- Artifacts in the session panel say what they are, such as Design, Slides or Document, at the end of the row, where a long name no longer pushes it out.
 
 ### Deprecated
 
@@ -33,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- ...
+- When the open session is archived, in this window or elsewhere, the window goes to a new session in the same workspace. It used to forget the workspace.
+
+- The start screen without a workspace has no dashed frame any more, which did not fit the input field.
 
 ### Security
 

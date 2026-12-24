@@ -437,6 +437,81 @@ index f47ef97..084ec94 100644
    'toast.pinFailed': 'Não foi possível fixar. Tente novamente mais tarde.',
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
+diff --git a/src/client/navigation.ts b/src/client/navigation.ts
+index 4a7051e..0a55727 100644
+--- a/src/client/navigation.ts
++++ b/src/client/navigation.ts
+@@ -417,7 +417,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+ 
+   async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
+     await this.workspaces.archiveSession(sessionId, options)
+-    if (this.mainReference?.sessionId === sessionId) this.clearMain()
++    if (this.mainReference?.sessionId === sessionId) this.leaveArchived(sessionId)
+   }
+ 
+   async unarchiveSession(sessionId: SessionId): Promise<void> {
+@@ -427,7 +427,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+   async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
+     const archived = await this.workspaces.archiveAllSessions(workspaceId)
+     const current = this.mainReference?.sessionId
+-    if (current !== undefined && archived.includes(current)) this.clearMain()
++    if (current !== undefined && archived.includes(current)) this.leaveArchived(current)
+     return archived
+   }
+ 
+@@ -486,7 +486,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+       }
+       initial = 'connecting'
+       void this.restoreSelection(workspace, sessions).then(
+-        () => { initial = 'done' },
++        // The saved Session may have been archived while the window was closed.
++        () => { initial = 'done'; reconcile() },
+         (reason: unknown) => {
+           if (this.lifetime.signal.aborted) return
+           initial = 'waiting'
+@@ -546,12 +547,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+     }
+   }
+ 
+-  /** @returns true when an archived current selection was cleared. */
++  /** The archived Session whose place its Workspace's blank Session is about to take. */
++  private leaving: SessionId | undefined
++
++  /**
++   * dsh-hookah-ui (spec 0042 row 2): the open Session was archived, here or elsewhere. Its Workspace stays: the window
++   * goes to that one's blank Session. Without the Workspace, or when none can be made, to the start screen without one.
++   * On the way to a blank Session an open panel such as the settings stays open.
++   */
++  private leaveArchived(sessionId: SessionId): void {
++    if (this.leaving === sessionId) return
++    const workspaceId = this.workspaces.list.getSnapshot().items.find(item => item.sessionIds.includes(sessionId))?.workspaceId
++    if (workspaceId === undefined) {
++      this.clearMain()
++      return
++    }
++    this.leaving = sessionId
++    // It may have been brought back, or another one opened, before the new one is there.
++    const isOpen = (): boolean => this.mainReference?.sessionId === sessionId && !this.lifetime.signal.aborted
++      && this.workspaces.list.getSnapshot().archivedSessionIds.includes(sessionId)
++    void this.connectBlank(workspaceId, {})
++      .then((next) => { if (isOpen()) this.replaceMain(next, this.lifetime.signal, 'preserve') })
++      .catch((reason: unknown) => { console.warn('blank Session after archiving failed:', reason) })
++      .finally(() => {
++        this.leaving = undefined
++        if (isOpen()) this.clearMain()
++      })
++  }
++
++  /** @returns true when the current selection is archived and is being left. */
+   private clearArchivedCurrent(): boolean {
+     const current = this.mainReference?.sessionId
+     if (current === undefined
+       || !this.workspaces.list.getSnapshot().archivedSessionIds.includes(current)) return false
+-    this.clearMain()
++    this.leaveArchived(current)
+     return true
+   }
+ 
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
 index 0000000..66fc9c1

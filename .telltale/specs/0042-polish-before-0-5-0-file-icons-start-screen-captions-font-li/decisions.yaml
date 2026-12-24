@@ -1,0 +1,76 @@
+# telltale: the graded decision rows of spec 0042. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 42
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Every file glyph of dsh is one of nine Lucide line drawings in the secondary label's colour, by the plugin's stylesheet: sheet, text (also PDF and Word), code, archive, image, slides, video, folder, the rest. (Owner 2026-12-24: 1A)
+  paths:
+  - src/client/styles.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    When the open session is archived, here or elsewhere, and its workspace is still there, the window opens that workspace's blank session. If the workspace was deleted, or no session can be made, dsh's empty start screen. (Owner 2026-12-24: 'A if workspace is not deleted, B if deleted')
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The empty start screen has no dashed frame. A press anywhere in its field opens the workspace list, and 'Choose workspace' is in the primary label's colour. (Owner 2026-12-24: 2B)
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The row under the start screen's field: workspace and agent preset at the left, model and the session card's button at the right. The card holds the access level and what plugins add; an access level other than workspace-write stays in the row. The workspace's icon is IconFolderCloseRegular at 14px here and in a session.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A caption in Outputs and Sources stands at the row's right edge, 13px in the secondary colour, and is never cut; the name fades before it. An artifact of dsh-open-artifacts is captioned by its kind, every other artifact 'Artifact'. (Owner 2026-12-24: 5A)
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Links are --hui-blue, in replies with a 1px underline at 45%. The 'New' line and its word are in the accent; unread dots stay blue. (Owner 2026-12-24: 6A; replaces the colour in spec 0010 row 11)
+  paths:
+  - src/client/styles.css
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Code blocks in the conversation: no fill, no title row, a 1px line in --hui-rail, 10px corners. Inks by --shiki-*: calls blue, strings green, keywords violet, numbers amber, comments tertiary, the rest primary. No wrap button. (Owner 2026-12-24: 7A)
+  paths:
+  - src/client/styles.css
+- id: 8
+  grade: ASSUMED
+  text: |-
+    While a code block scrolls only its copy button stays, 10px below the top of the scrolled area, and it leaves with the end of its block. (Owner 2026-12-24: 8A)
+  paths:
+  - src/client/styles.css
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A language logo is known by viewBox 0 0 20 20, aria-hidden, xmlns and no fill attribute, wherever it stands. An archive is known by the title with the file's name beside the glyph, since dsh has no kind for it.
+  from: p2#2
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Code blocks with dsh's card toolbar are 12.5px over 20px, larger or smaller with dsh's code size setting; those in a turn's trace keep 12px.
+  from: p2#3
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The folder's path stands at the right of its row, 13px, and may be cut, unlike the other captions. The pictures on the right sidebar's start page are grey.
+  from: p2#4
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The text's font is TikTok Sans (SIL OFL 1.1), its Latin and Cyrillic parts, variable from 300 to 900, inside the plugin's stylesheet as data (about 90 KB). It stands first in --dsh-font-family-text-default, so a font chosen in dsh's settings wins and other scripts come from the system's fonts. The code's font stays the system's. (Owner 2026-12-24: 4A)
+  from: p2#6
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Beside row 7: the thin line, the size of 12.5px and the floating button are for code in replies, in messages and in other texts, not for a turn's trace (spec 0015 row 7) and the file viewer; the inks hold everywhere. In a diff the rows end 48px before the edge, clear of the button. A card another plugin draws for a language keeps its line.
+  from: p2#7
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Beside row 4: without a workspace the session card's button is not there, since a press anywhere opens the list; what comes through conversation.hero.options (where tools run) stays at the left, a choice for the start. Files in the field and in messages have their icon at 18px on a tile of 34px and 36px.
+  from: p2#8

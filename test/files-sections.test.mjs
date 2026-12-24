@@ -29,7 +29,7 @@ globalThis.CustomEvent = class { constructor(_, { detail }) { this.detail = deta
 
 const show = (Section, list, over = {}) => {
   const tree = Section({
-    sessionId: 's', t, useProjection: () => ({ outputs: [], files: [], servers: [], pages: [], ...list }), useTabTypes: () => {}, usePageTitles: () => new Map([['art_1', ''], ['art_2', 'Renamed there']]), readPages: () => {}, opens: () => true, showsPages: () => true, openPage: (_, page) => went.push(`page ${page.id}`),
+    sessionId: 's', t, useProjection: () => ({ outputs: [], files: [], servers: [], pages: [], ...list }), useTabTypes: () => {}, useListedPages: () => new Map([['art_1', { title: '', kind: 'design' }], ['art_2', { title: 'Renamed there', kind: 'somebody/else' }]]), readPages: () => {}, opens: () => true, showsPages: () => true, openPage: (_, page) => went.push(`page ${page.id}`),
     openAddress: address => went.push(address), canShow: path => /\.(md|csv|docx)$/.test(path), imageUrl: async () => 'blob:x', dismissOverlay: () => went.push('closed'),
     useContextMenu: () => ({ getTriggerProps: target => ({ 'data-menu': target?.kind }) }),
     renderFactorySlot: (name, props) => name === 'conversation.session.panel.fold' ? { type: 'fold', props: { ...props, children: props.label } } : { type: 'more', props: {} }, ...over,
@@ -53,7 +53,7 @@ test('nothing to list, no section', () => {
 test('outputs, the newest first: a file opens on the right, an artifact in its own tab', async () => {
   const list = { outputs: [{ path: '/w/out/matches.csv', description: '231 rows', seq: 3 }, { path: '/w/all.zip', seq: 4 }, { artifact: { id: 'art_1', scope: 'workspace', workspaceId: 'a b' }, title: 'Overview', seq: 5 }] }
   const rows = show(OutputsSection, list)
-  assert.deepEqual(rows.says, ['Overview artifact', 'all.zip', 'matches.csv'])
+  assert.deepEqual(rows.says, ['Overview Artifact', 'all.zip', 'matches.csv'], 'Artifact Studio does not say which kind')
   assert.equal(rows.hint('matches').label, '231 rows\n/w/out/matches.csv')
   assert.deepEqual(await rows.press('matches'), ['file:s:/w/out/matches.csv', 'closed'])
   assert.deepEqual(await rows.press('all.zip'), ['turn at 4', 'closed'], 'no viewer: to its message')
@@ -66,9 +66,9 @@ test('an artifact of Open Artifacts is a row while there is a tab for it', async
   const page = (id, title) => ({ page: { id, url: `http://127.0.0.1:4800/a/${id}` }, title, seq: 1 })
   const list = { outputs: [page('art_3', 'Deleted there'), page('art_2', 'As it was made'), page('art_1', 'Coffee landing')] }
   const rows = show(OutputsSection, list)
-  assert.deepEqual(rows.says, ['Coffee landing artifact', 'Renamed there artifact'])
+  assert.deepEqual(rows.says, ['Coffee landing Design', 'Renamed there Artifact'], 'its kind, where it is one of its own')
   assert.deepEqual(await rows.press('Coffee'), ['page art_1', 'closed'])
-  assert.equal(show(OutputsSection, list, { usePageTitles: () => undefined }).says.length, 3, 'its list says nothing: all that the log has')
+  assert.equal(show(OutputsSection, list, { useListedPages: () => undefined }).says.length, 3, 'its list says nothing: all that the log has')
   assert.equal(show(OutputsSection, list, { showsPages: () => false }).tree, null)
 })
 

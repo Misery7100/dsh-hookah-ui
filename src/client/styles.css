@@ -1,9 +1,24 @@
 /* dsh-hookah-ui token layer (spec 0001, P1). Every rule is scoped under
    html[data-hookah-ui] (row 3), so removing the attribute restores stock dsh. */
 
+/* Spec 0042 row 9: the text's font, Latin and Cyrillic, whole from 300 to 900 (SIL OFL 1.1, THIRD_PARTY_NOTICES.md).
+   Other scripts come from the system's fonts behind it. build.mjs puts the files in. */
+@font-face {
+  font-family: "TikTok Sans";
+  font-weight: 300 900;
+  src: url("./fonts/tiktok-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "TikTok Sans";
+  font-weight: 300 900;
+  src: url("./fonts/tiktok-sans-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 /* Fonts: the -default stacks, so a font chosen in Settings still wins (p1#4). */
 html[data-hookah-ui] {
-  --dsh-font-family-text-default: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --dsh-font-family-text-default: 'TikTok Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* No bare monospace tail: Windows CJK would fall back to SimSun (p1#17). */
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
   /* GitHub's Octicons for the states of a change request (spec 0027 row 2). */
@@ -79,12 +94,22 @@ html[data-hookah-ui] body {
   --hui-selected-meta: #555555;
   --hui-amber: #a16207;
   --hui-red: var(--dsw-alias-state-error-primary);
-  /* Spec 0005 row 5: unread dots and the Recommended tag. */
+  /* Spec 0005 row 5: unread dots and the Recommended tag; spec 0042 row 6: links. */
   --hui-blue: #2563eb;
   --hui-blue-tint: rgba(37, 99, 235, 0.10);
   --hui-rail: rgb(0 0 0 / 9%);
+  /* Spec 0042 row 7: the inks of code, also in diffs and the file viewer. */
+  --shiki-token-function: var(--hui-blue);
+  --shiki-token-string: #3b7a1e;
+  --shiki-token-string-expression: #3b7a1e;
+  --shiki-token-keyword: #6d4bc3;
+  --shiki-token-constant: #955a00;
+  --shiki-token-comment: var(--dsw-alias-label-tertiary);
+  --shiki-token-parameter: var(--dsw-alias-label-primary);
+  --shiki-token-punctuation: var(--dsw-alias-label-primary);
+  --shiki-token-link: var(--hui-blue);
   /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
-  --dsw-alias-link: var(--dsw-alias-brand-primary);
+  --dsw-alias-link: var(--hui-blue);
   --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
   --dsw-alias-toast-action: var(--dsw-alias-brand-primary);
   --dsw-menu-surface-fill: #ffffff;
@@ -109,10 +134,11 @@ html[data-hookah-ui] body {
   --hui-mark: var(--dsw-alias-label-tertiary);
   --dsw-alias-markdown-code-block: #f7f7f7;
   --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
+  /* Lines of a code fence in the input field (spec 0001 row 73). */
+  --hui-fence: #e6e6e6;
   /* Translucent: the same code background on the page, in messages and in the composer. */
   --hui-icode: rgb(0 0 0 / 6%);
   --dsw-alias-markdown-inline-code: var(--hui-icode);
-  --hui-fence: #e6e6e6;
   --hui-qline: var(--hui-rail);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-base));
 }
@@ -150,6 +176,10 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --hui-amber: #d99f38;
   --hui-blue: #78a9ee;
   --hui-blue-tint: rgba(120, 169, 238, 0.14);
+  --shiki-token-string: #a3d17c;
+  --shiki-token-string-expression: #a3d17c;
+  --shiki-token-keyword: #b9a5f0;
+  --shiki-token-constant: #dfb26a;
   --dsw-menu-surface-fill: #252525;
   --dsw-alias-menu-group-header-fill: #252525;
   --dsw-alias-tooltip-bg: #000000;
@@ -157,8 +187,8 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --dsw-alias-toast-bg: #252525;
   --hui-dialog: #1f1f1f;
   --dsw-alias-markdown-code-block: #1f1f1f;
-  --hui-icode: rgb(255 255 255 / 7.5%);
   --hui-fence: #1f1f1f;
+  --hui-icode: rgb(255 255 255 / 7.5%);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, var(--dsw-alias-bg-base));
 }
 
@@ -1157,16 +1187,6 @@ html[data-hookah-ui] [data-turn-process] [class*="durationNumber"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Code blocks: hairline, 10 px radius; fills come from the tokens above.
-   P10: also in the owner's own message bubbles (md-code-block is dsh's global
-   class on the code block card). */
-html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div:not([data-hui-reply]),
-html[data-hookah-ui] [data-message-bubble] .md-code-block {
-  --dsl-code-block-border-radius: 10px;
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: 10px;
-}
-
 /* User message: at most 4/5 of the column (spec 0001 row 29). */
 html[data-hookah-ui] [class*="_userStack"] {
   max-width: 80%;
@@ -1642,7 +1662,7 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-card] [data-hui-chat-sc
 }
 
 /* Spec 0010 row 11: the 'New' divider above the first unread transcript item,
-   which the conversation copy marks (row 12): a blue wave with the word in a
+   which the conversation copy marks (row 12): a wave in the accent (spec 0042 row 6) with the word in a
    gap at its middle, 20px of space on each side. */
 html[data-hookah-ui] [data-hui-new] {
   position: relative;
@@ -1655,7 +1675,7 @@ html[data-hookah-ui] [data-hui-new]::before {
   left: 0;
   right: 0;
   height: 18px;
-  background: var(--hui-blue);
+  background: var(--dsw-alias-brand-primary);
   opacity: 0.7;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") left center / 12px 6px repeat-x,
     linear-gradient(to right, #000 calc(50% - 26px), transparent calc(50% - 26px), transparent calc(50% + 26px), #000 calc(50% + 26px));
@@ -1668,7 +1688,7 @@ html[data-hookah-ui] [data-hui-new]::after {
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  color: var(--hui-blue);
+  color: var(--dsw-alias-brand-primary);
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
@@ -3121,5 +3141,155 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   html[data-hookah-ui] [data-slot='settings.general.group'] > [data-slot-item] > [data-slot] > [data-slot-item] > div,
   html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_group"] [class*="_row"]:not([class*="_rowText"]) {
     min-height: 60px;
+  }
+}
+
+/* ---- Spec 0042 row 1: dsh's coloured file glyphs (ui-primitives FileTypeIcon,
+   drawn by a dozen packages) as one set of Lucide lines. The svg is a box in
+   its own colour behind a mask; its shapes are not drawn. Logos of languages
+   (CodeFileIcon) have no class: they alone have this box and no fill. ---- */
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"],
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3C/svg%3E");
+  background: currentColor;
+  mask: var(--hui-file) center / 90% no-repeat;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"] > g,
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"] > path,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > defs,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > ellipse,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > g,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > path,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > rect,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > svg,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > text {
+  display: none;
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_excel"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M8 13h2'/%3E%3Cpath d='M14 13h2'/%3E%3Cpath d='M8 17h2'/%3E%3Cpath d='M14 17h2'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_markdown"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_pdf"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_word"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_ppt"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h20'/%3E%3Cpath d='M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3'/%3E%3Cpath d='m7 21 5-5 5 5'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_image"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_video"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M7 3v18'/%3E%3Cpath d='M3 7.5h4'/%3E%3Cpath d='M3 12h18'/%3E%3Cpath d='M3 16.5h4'/%3E%3Cpath d='M17 3v18'/%3E%3Cpath d='M17 7.5h4'/%3E%3Cpath d='M17 16.5h4'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_folder"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_code"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_html"],
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 12.5 8 15l2 2.5'/%3E%3Cpath d='m14 12.5 2 2.5-2 2.5'/%3E%3C/svg%3E");
+}
+/* dsh knows no archives; the name of the file is a title beside the glyph. */
+html[data-hookah-ui] :is([title$=".zip" i], [title$=".gz" i], [title$=".tgz" i], [title$=".bz2" i], [title$=".xz" i], [title$=".zst" i], [title$=".7z" i], [title$=".rar" i], [title$=".tar" i], [title$=".jar" i]) svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"],
+html[data-hookah-ui] :is([data-files-path$=".zip" i], [data-files-path$=".gz" i], [data-files-path$=".tgz" i], [data-files-path$=".bz2" i], [data-files-path$=".xz" i], [data-files-path$=".zst" i], [data-files-path$=".7z" i], [data-files-path$=".rar" i], [data-files-path$=".tar" i], [data-files-path$=".jar" i]) svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"],
+html[data-hookah-ui] [data-presented-file] > :is([title$=".zip" i], [title$=".gz" i], [title$=".tgz" i], [title$=".bz2" i], [title$=".xz" i], [title$=".zst" i], [title$=".7z" i], [title$=".rar" i], [title$=".tar" i], [title$=".jar" i]) ~ span svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M8 12v-1'/%3E%3Cpath d='M8 18v-2'/%3E%3Cpath d='M8 7V6'/%3E%3Ccircle cx='8' cy='20' r='2'/%3E%3C/svg%3E");
+}
+/* The pictures on the right sidebar's start page have their colours inside. */
+html[data-hookah-ui] [data-sidebar-right-guide-entry] [class*="_entryIcon"] {
+  filter: grayscale(1);
+}
+/* On a file in the input field: the quiet tile the other file cards have. */
+html[data-hookah-ui] [data-composer-card] [data-slot='conversation.input.attachments'] span[class*="_icon"] {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--hui-icode);
+}
+html[data-hookah-ui] [data-composer-card] [data-slot='conversation.input.attachments'] span[class*="_icon"] > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Spec 0042 row 6: links in replies and other texts. The icon before one
+   belongs to it, so the space is behind the word before, not in the link. ---- */
+html[data-hookah-ui] [class*="_markdown"] a,
+html[data-hookah-ui] [class*="_markdown"] [class*="_fileLink"] {
+  font-weight: inherit;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+}
+html[data-hookah-ui] [class*="_markdown"] a:hover,
+html[data-hookah-ui] [class*="_markdown"] [class*="_fileLink"]:hover {
+  text-decoration-color: currentColor;
+}
+html[data-hookah-ui] [class*="_markdown"] [class*="_linkIcon"] {
+  margin-inline: 0 0.35em;
+}
+
+/* ---- Spec 0042 rows 7 and 8: a code block is a thin line and its text. The
+   copy button floats over its corner, sticky inside the block; the toolbar's
+   other parts (language, wrapping) are not shown. Code in a turn's trace and in
+   the file viewer keeps the look of its card. ---- */
+/* What another plugin draws for a language of its own. */
+html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div:not([data-hui-reply], .md-code-block) {
+  border: 1px solid var(--hui-rail);
+  border-radius: 10px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) {
+  --dsl-code-block-border-radius: 10px;
+  --dsl-code-block-background: transparent;
+  --dsl-code-block-content-font: calc(12.5px + var(--dsh-code-font-delta, 0px)) / calc(20px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--hui-rail);
+  border-radius: 10px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > div,
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > pre {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"] {
+  top: 3px;
+  z-index: 2;
+  align-self: start;
+  justify-self: end;
+  background: none;
+  pointer-events: none;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] {
+  padding: 7px 7px 7px 0;
+  background: none;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] > [class*="_heading"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button[aria-pressed] {
+  display: none;
+}
+/* Its ground keeps a long line from running through it. */
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--hui-code-ground, var(--dsw-alias-bg-base));
+  pointer-events: auto;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *):not([class*="_diffFence"]) pre {
+  padding: 12px 48px 12px 18px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *)[class*="_diffFence"] [class*="_diffLine"] {
+  padding-inline-end: 48px;
+}
+html[data-hookah-ui] [data-message-bubble] {
+  --hui-code-ground: var(--dsw-specific-bubble);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button:hover {
+    background: var(--hui-hover);
   }
 }
