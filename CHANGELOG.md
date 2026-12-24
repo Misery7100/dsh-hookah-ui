@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - "Show more" and "Show less" look the same everywhere: words only, in quiet grey.
 
+- New Session scrolls away with the other rows of the sidebar. It used to stay in place, with the rows below sliding under it. In Safari a swipe on the session list now moves those rows away first, as in other browsers.
+
 - The lists of the sidebar and the session panel have three text sizes: names, a step smaller for headings, workspaces, times and "Show more", and the smallest for second lines. On a phone each is a little larger.
 
 - On a phone the input field has fully round ends and stands as far from the sides as the text. The model is at the left of the row below it, the context at the right.

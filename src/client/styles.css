@@ -222,7 +222,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
 
 /* New session: a plain nav row like Plugins, Automation tasks and More
    (spec 0002 row 5: no Search row). */
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-window-drag] + div {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [class*="_newSessionRow"] {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
@@ -290,7 +290,8 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span):h
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
   margin-top: -4px;
 }
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] > nav {
+/* New Session stands above it, but for who may not start one. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] > nav:first-child {
   margin-top: -8px;
 }
 /* The session list fills the sidebar below the nav instead of hugging its
@@ -300,7 +301,26 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollpo
    (owner 2026-12-20). Past one viewport the section is still capped at 100cqh
    and the nav scrolls away first, as stock. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
-  grid-template-rows: 8px max-content 2px minmax(max-content, 1fr);
+  grid-template-rows: max-content max-content 2px minmax(max-content, 1fr);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport]::before {
+  min-height: 8px;
+}
+/* While the rows above can still scroll away, the session list does not scroll by itself: a finger on it moves them
+   first. dsh asks a scroll-state query for that, which Safari does not know; there the same comes from how far the upper
+   part has scrolled. Where nothing overflows its timeline is off, and so is this (spec 0042 row 36). */
+@supports (animation-timeline: scroll()) and (not (container-type: scroll-state)) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
+    scroll-timeline: --hui-side block;
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-browser] [class*="_listArea"] {
+    animation: hookah-ui-list-waits linear both;
+    animation-timeline: --hui-side;
+  }
+}
+@keyframes hookah-ui-list-waits {
+  0%, 98% { overflow-y: hidden }
+  99%, 100% { overflow-y: auto }
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-browser] {
   flex-grow: 1;
@@ -3399,7 +3419,7 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
     width: min(324px, calc(100vw - 48px)) !important;
   }
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child,
-  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-window-drag] + div button[class*="_newSession"] {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] button[class*="_newSession"] {
     height: 44px;
     font-size: 15px;
   }

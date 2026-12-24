@@ -1,0 +1,119 @@
+diff --git a/src/client/SidebarRoot.module.css b/src/client/SidebarRoot.module.css
+index 77c69c5..ef99307 100644
+--- a/src/client/SidebarRoot.module.css
++++ b/src/client/SidebarRoot.module.css
+@@ -599,7 +599,7 @@
+   min-height: 0;
+   display: grid;
+   grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
+-  grid-template-rows: 8px max-content 2px max-content;
++  grid-template-rows: max-content max-content 2px max-content;
+   align-content: start;
+   margin-left: -4px;
+   margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
+@@ -627,7 +627,20 @@
+   pointer-events: none;
+ }
+ 
+-.scrollArea::before { grid-row: 1; }
++/* dsh-hookah-ui (spec 0042 row 36): in the place of the first gap, which it
++   outgrows. The gap keeps its 8px for who may not start a session. */
++.root:not(.collapsed) .scrollArea > .newSessionRow {
++  grid-column: 2;
++  grid-row: 1;
++  margin-bottom: 14px;
++}
++
++/* Inside its box, like the rows below: the scrolling part starts at its edge. */
++.root:not(.collapsed) .newSession:focus-visible {
++  outline-offset: -2px;
++}
++
++.scrollArea::before { grid-row: 1; min-height: 8px; }
+ .scrollArea::after { grid-row: 3; }
+ 
+ .scrollFade {
+diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
+index d1a99e1..dd97759 100644
+--- a/src/client/SidebarRoot.tsx
++++ b/src/client/SidebarRoot.tsx
+@@ -283,6 +283,36 @@ export function SidebarRoot({
+     </Tooltip>
+   )
+ 
++  // The label fades before the hover/focus shortcut, including on translucent backgrounds.
++  // dsh-hookah-ui (spec 0042 row 36): the first row of what scrolls; dsh has it above, where it stays.
++  const newSession = canStartSession && (
++    <div className={css.newSessionRow}>
++      {renderSlot('sidebar.session.action', { wide }, {
++        children: (
++          <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500} side={captionTooltipSide} disabled={wide}>
++            <button
++              type="button"
++              className={css.newSession}
++              aria-label={t('session.new.label')}
++              aria-keyshortcuts={newShortcut?.aria}
++              onClick={openNewSession}
++            >
++              <span className={css.newSessionLabelMask}><span className={css.newSessionContent}>
++                {wide
++                  ? <IconNewChatOutlineMedium size={14} />
++                  : <IconNewChatOutlineRegular size={windowsTitlebar ? 16 : 18} />}
++                {wide && <span className={clsx(css.newSessionLabel, css.wide)}>{t('session.new')}</span>}
++              </span></span>
++              {wide && newShortcut !== undefined && newShortcut.keys.length > 0 && <span className={css.newSessionShortcut} aria-hidden="true">
++                <ShortcutKeys keys={newShortcut.keys} />
++              </span>}
++            </button>
++          </Tooltip>
++        ),
++      })}
++    </div>
++  )
++
+   return (
+     <div
+       ref={column}
+@@ -356,41 +386,13 @@ export function SidebarRoot({
+         {!darwinDesktop && toggle}
+       </div>
+ 
+-      {/* The label fades before the hover/focus shortcut, including on translucent backgrounds. */}
+-      {canStartSession && (
+-        <div className={css.newSessionRow}>
+-          {renderSlot('sidebar.session.action', { wide }, {
+-            children: (
+-              <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500} side={captionTooltipSide} disabled={wide}>
+-                <button
+-                  type="button"
+-                  className={css.newSession}
+-                  aria-label={t('session.new.label')}
+-                  aria-keyshortcuts={newShortcut?.aria}
+-                  onClick={openNewSession}
+-                >
+-                  <span className={css.newSessionLabelMask}><span className={css.newSessionContent}>
+-                    {wide
+-                      ? <IconNewChatOutlineMedium size={14} />
+-                      : <IconNewChatOutlineRegular size={windowsTitlebar ? 16 : 18} />}
+-                    {wide && <span className={clsx(css.newSessionLabel, css.wide)}>{t('session.new')}</span>}
+-                  </span></span>
+-                  {wide && newShortcut !== undefined && newShortcut.keys.length > 0 && <span className={css.newSessionShortcut} aria-hidden="true">
+-                    <ShortcutKeys keys={newShortcut.keys} />
+-                  </span>}
+-                </button>
+-              </Tooltip>
+-            ),
+-          })}
+-        </div>
+-      )}
+-
+       <div className={css.scrollRegion}>
+         <div
+           ref={scrollHandoff.bindViewportRef}
+           className={css.scrollArea}
+           data-sidebar-scrollport={wide ? '' : undefined}
+         >
++          {newSession}
+           {panels.length > 0 && (
+             <nav className={css.panelList} aria-label={t('panels.label')}>
+               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (

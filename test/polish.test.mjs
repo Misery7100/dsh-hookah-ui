@@ -81,8 +81,9 @@ test('under the pointer everything of ours takes the same step', () => {
   const known = /^(?:none|transparent)$|^var\(--(?:hui-hover|dsw-alias-interactive-bg-(?:hover|active))\b|^linear-gradient\(var\(--hui-hover\b|--hui-amber|--dsw-alias-(?:button-info-hover|button-primary-hover|interactive-bg-hover-danger|state-warn-primary)\b/
   // A reply's table shows a faint arrow on a column that is not sorted, and its chosen answer keeps its fill.
   assert.deepEqual([...fills(css), ...fills(own('src/client/replies/reply.css')).filter(value => value !== 'opacity .5' && value !== 'var(--hui-seg)')].filter(value => !known.test(value)), [])
-  // The package copies too; there a floating button, a card and a mention have dsh's names for it, which our tokens set.
-  const copy = /^var\(--(?:dsw-alias-(?:button-floating-hover|turn-trigger-bg-hover|state-business-tertiary|interactive-bg-hover-solid)|changes-hover|deliverable-hover)\b/
+  // The package copies too; there a floating button, a card and a mention have dsh's names for it, which our tokens set,
+  // and the sidebar of dsh's Mac app has the glass of its window.
+  const copy = /^var\(--(?:dsw-alias-(?:button-floating-hover|turn-trigger-bg-hover|state-business-tertiary|interactive-bg-hover-solid)|dsw-specific-sidebar-glass-(?:collapsed-)?hover|changes-hover|deliverable-hover)\b/
   for (const path of readdirSync('.forks', { recursive: true }).filter(name => /\/src\/.*\.css$/.test(name))) assert.deepEqual(fills(readFileSync(`.forks/${path}`, 'utf8')).filter(value => !known.test(value) && !copy.test(value)), [], path)
 })
 
@@ -137,4 +138,15 @@ test('no tap on a phone restyles the whole page', () => {
 test('the strip at the top of a phone is what iOS looks for', () => {
   const [, strip] = /\.topEdge \{([^}]*)\}/.exec(readFileSync(new URL('../patches/dsh-client-ui-layout.patch', import.meta.url), 'utf8').replace(/^\+/gm, ''))
   for (const line of ['position: fixed;', 'z-index: 21;', 'height: 12px;', 'pointer-events: none;']) assert.ok(strip.includes(line), line)
+})
+
+// Row 36: dsh has New Session above what scrolls, so the other rows went under it.
+test('New Session is the first row of what scrolls in the open sidebar', () => {
+  const built = readFileSync(new URL('../forks/dsh-client-ui-sidebar/lib/client.js', import.meta.url), 'utf8')
+  assert.match(built, /"data-sidebar-scrollport":\w+\?"":void 0,children:\[\w+,/, 'open and as a rail')
+  assert.equal(built.match(/newSessionRow,children/g)?.length, 1)
+  const css = readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /\[data-window-drag\] \+ div/, 'below the header stands the scrolling part now')
+  for (const sheet of [css, readFileSync(new URL('../.forks/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css', import.meta.url), 'utf8')]) assert.match(sheet, /grid-template-rows: max-content max-content 2px/, 'its track is as high as the row')
+  assert.match(css, /not \(container-type: scroll-state\)[\s\S]{0,600}hookah-ui-list-waits/, 'Safari moves the upper rows first too')
 })

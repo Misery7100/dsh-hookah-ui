@@ -357,3 +357,16 @@ decisions:
     was: |-
       On a touch screen: a :hover rule of ours counts only where something hovers, and css.mjs makes the same rule for :active where nothing does, so a press lights up and nothing stays lit; the copies' own rules stand in (hover: hover). A sheet's keyframes name the same shadows as the sheet, in the same order. The account row is 44px high at the size of what one opens, 8px under its line (13 with dsh's own room), with --hui-foot or 8px below. The hint in the input field starts 16px after the plus and ends in an ellipsis when it does not fit. Shortcuts in menus and in the right pane do not show. (Owner 2026-12-25: 'other visual bugs / glitches')
     why: "Review of the row; iOS's tap box is seen in the owner's recording"
+- id: 36
+  grade: ASSUMED
+  text: |-
+    In the open sidebar, on a desktop and on a phone, New Session is the first row of what scrolls and scrolls away with the rows below it; every row stands where it stood. dsh has it above its scrolling part, so an eleventh package copy, dsh-client-ui-sidebar, moves it. The collapsed rail looks as before. The session list does not scroll by itself while those rows can still go: dsh's scroll-state query, and in Safari, which has none, a scroll timeline of the upper part. The header with the brand and the account row stay in place. (Owner 2026-12-25: 'let's get rid of that and let it scroll as other buttons')
+  paths:
+  - patches/dsh-client-ui-sidebar.patch
+  - src/client/styles.css
+  history:
+  - at: "2026-12-24T22:53:37Z"
+    field: text
+    was: |-
+      In the open sidebar, on a desktop and on a phone, New Session is the first row of what scrolls and scrolls away with the rows below it; every row stands where it stood. dsh has it above its scrolling part, so an eleventh package copy, dsh-client-ui-sidebar, moves it. The collapsed rail keeps dsh's order. The header with the brand and the account row stay in place. (Owner 2026-12-25: 'let's get rid of that and let it scroll as other buttons')
+    why: "Review of the row; WebKit 2.54 has no scroll-state queries"

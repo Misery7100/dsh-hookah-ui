@@ -1794,3 +1794,25 @@ entries:
   evidence: |-
     `npm test` "bundle registers, scopes, and cleans up", "nothing stays lit after a tap", pass 188, fail 0
   action: decided
+- n: 166
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T22:45:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 row 36: cordis.patch.yml swaps in an eleventh package copy, dsh-client-ui-sidebar, by the way of row 8; its patch moves one row and changes no contract, and dsh's own row runs again when the versions differ. package.json is as committed
+  evidence: |-
+    `npm test` "matches needs the version and every host import in dsh", "copies built for the running dsh: no warning", pass 192, fail 0
+  action: decided
+- n: 167
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T22:45:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 row 36: the sidebar's rules in styles.css stay under the plugin's own attribute; the moved row is in the package copy only
+  evidence: |-
+    `npm test` "bundle registers, scopes, and cleans up", "New Session is the first row of what scrolls in the open sidebar", pass 192, fail 0
+  action: decided

@@ -27,6 +27,7 @@ const FORKS = [
   { pkg: 'dsh-client-ui-approval', stubs: [] },
   { pkg: 'dsh-client-ui-sidebar-browser', stubs: [] },
   { pkg: 'dsh-client-ui-layout', stubs: [] },
+  { pkg: 'dsh-client-ui-sidebar', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.
 const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
@@ -226,8 +227,12 @@ for (const { pkg, stubs } of FORKS) {
     target: 'es2022',
     jsx: 'automatic',
     external: SHARED,
-    // As dsh's own build has it; tab.js puts our name there.
-    define: { 'process.env.DSH_CLIENT_TITLE': '"DeepSeek Harness"' },
+    // As dsh's own build has them, but for the commit. tab.js puts our name in the title; the version stands in a brand
+    // that brand.jsx draws over.
+    define: {
+      'process.env.DSH_CLIENT_TITLE': '"DeepSeek Harness"', 'process.env.DSH_CLIENT_VERSION': JSON.stringify(version),
+      'process.env.DSH_CLIENT_COMMIT_HASH': 'undefined', 'process.env.DSH_CLIENT_GIT_DIRTY': 'undefined',
+    },
     nodePaths: [vendor, join(dshRoot, 'node_modules')],
     // ui-chat's ChatView.module.css masks with a 21 KB PNG; the copy inlines it.
     loader: { '.module.css': 'local-css', '.png': 'dataurl' },

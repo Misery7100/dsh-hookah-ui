@@ -9,7 +9,7 @@ import { updateWarning } from '../index.js'
 const forks = (built, { checkout = true } = {}) => {
   const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
   if (checkout) writeFileSync(join(root, 'build.mjs'), '')
-  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser', 'dsh-client-ui-layout']) {
+  for (const pkg of ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser', 'dsh-client-ui-layout', 'dsh-client-ui-sidebar']) {
     mkdirSync(join(root, 'forks', pkg), { recursive: true })
     writeFileSync(join(root, 'forks', pkg, 'upstream.json'), JSON.stringify({ version: built }))
   }
