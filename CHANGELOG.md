@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The row under the start screen's input field is the one of a session: the access level and what plugins add are behind the button at its end.
 
+- Corners are true circles, in the input field, cards, messages, menus, rows and buttons. dsh draws them a little squarer, which made them look tighter than they are.
+
+- A question with several answers has check boxes, and the card says how many are chosen. It used to look like a question with one answer.
+
+- The cards that wait for you are lower, with smaller buttons, except on touch screens. A main button that does nothing yet is a quiet grey everywhere, and chosen check boxes are blue like the switches.
+
 - Subagents and background jobs that have ended are one line in the session panel, such as "7 finished", below the ones that run. Failed ones are counted in red, and a click shows them all.
 
 - Background jobs in the session panel are called what the agent called them, instead of the start of their command. The command is in the card that comes up when you point at one.

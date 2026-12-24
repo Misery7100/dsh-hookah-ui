@@ -41,7 +41,7 @@
 #hookah-ui-splash > [data-part="input"] {
   background: light-dark(--dsw-specific-input-major);
   box-shadow: inset 0 0 0 1px light-dark(--hui-ring);
-  corner-shape: superellipse(1.5);
+  corner-shape: round;
 }
 /* Only when it takes long: dsh's own words. */
 #hookah-ui-splash > [data-part="words"] {

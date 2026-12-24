@@ -68,10 +68,10 @@ index fcd0bc4..3d15536 100644
            </div>
          </div>
 diff --git a/src/client/ApprovalPanel.module.css b/src/client/ApprovalPanel.module.css
-index 80383da..fb6f9fa 100644
+index 80383da..25cb357 100644
 --- a/src/client/ApprovalPanel.module.css
 +++ b/src/client/ApprovalPanel.module.css
-@@ -229,3 +229,158 @@
+@@ -229,3 +229,173 @@
  .withRemember .actionRow { justify-content: space-between; }
  .withSubject .actions,
  .withRemember .actions { flex-wrap: wrap; }
@@ -99,7 +99,7 @@ index 80383da..fb6f9fa 100644
 +  /* Its parts scroll by themselves; this is for a command the chat copy did not draw. */
 +  gap: 0;
 +  max-height: min(75vh, 560px);
-+  padding: 14px 20px 0;
++  padding: 10px 16px 0;
 +  overflow-y: auto;
 +  outline: none;
 +}
@@ -160,11 +160,25 @@ index 80383da..fb6f9fa 100644
 +}
 +
 +.actionRow {
-+  padding: 12px 12px 12px 20px;
++  padding: 10px 7px 7px 16px;
 +}
 +
 +.actions {
 +  gap: 6px;
++}
++
++/* Spec 0042 row 19: as in the question card. */
++.actions > button {
++  height: 28px;
++  padding: 0 10px;
++  border-radius: 8px;
++}
++
++@media (width >= 480px) and (hover: none) {
++  .actions > button {
++    height: 40px;
++    padding: 0 14px;
++  }
 +}
 +
 +/* The keys work while the card has the focus, so they show only then. */
@@ -224,6 +238,7 @@ index 80383da..fb6f9fa 100644
 +
 +  .actions > button {
 +    min-height: 48px;
++    border-radius: 12px;
 +  }
 +
 +  .root:focus-within .key {

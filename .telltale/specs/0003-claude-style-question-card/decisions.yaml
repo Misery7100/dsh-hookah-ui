@@ -60,7 +60,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place. Wide screens: superseded where spec 0014 rows 3-7, 12 and 13 differ (question 14px weight 400, no close button, all text in full, a chosen option's letter stays plain with a blue check at the right, several choices keep letters, a reopened card's chosen badge keeps its letter).
+    Options: the measures of spec 0042 rows 18 and 19. A letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint with 6px corners where one can be chosen, a box where several can. Recommended is a 12px/500 blue tag with 5px corners. Description on its own line, 13px label-secondary, always in full (spec 0014 row 4).
   paths:
   - patches/dsh-client-ui-user-questions.patch
   history:
@@ -76,6 +76,11 @@ decisions:
       Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place.
     why: Spec 0014 P3
     from: p0#3
+  - at: "2026-12-24T13:44:27Z"
+    field: text
+    was: |-
+      Wide-screen options: rows of 8px 12px padding, 10px radius, 12px gap; a 24px badge of 6px radius with the option's letter (A, B, C...) in 12px/500 label-secondary on a 6% label-primary tint, inverted (label-primary fill, page-colour letter) when selected; label 15px/24; description on its own line 13px/18 label-secondary; Recommended as a 12px/500 accent tag on a 16% accent tint with 5px radius; hover, keyboard focus and the selected row fill with color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent). Multi-select rows keep dsh's checkbox in the badge's place. Wide screens: superseded where spec 0014 rows 3-7, 12 and 13 differ (question 14px weight 400, no close button, all text in full, a chosen option's letter stays plain with a blue check at the right, several choices keep letters, a reopened card's chosen badge keeps its letter).
+    why: "Owner 2026-12-24, canvas page 0042: 11A, 12A"
 - id: 6
   grade: ASSUMED
   text: |-

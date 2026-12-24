@@ -1,8 +1,8 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..9c3ccb3 100644
+index 67b302e..6e8a737 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
-@@ -107,3 +107,75 @@
+@@ -107,3 +107,95 @@
    display: flex;
    align-items: center;
  }
@@ -24,7 +24,7 @@ index 67b302e..9c3ccb3 100644
 +}
 +
 +.summary {
-+  padding: 14px 20px 10px;
++  padding: 10px 16px;
 +}
 +
 +.titleRow {
@@ -55,11 +55,25 @@ index 67b302e..9c3ccb3 100644
 +
 +.footer {
 +  align-items: center;
-+  padding: 4px 12px 12px 20px;
++  padding: 0 7px 7px 16px;
 +}
 +
 +.actions {
 +  gap: 6px;
++}
++
++/* Spec 0042 row 19: as in the question card. */
++.actions > button {
++  height: 28px;
++  padding: 0 10px;
++  border-radius: 8px;
++}
++
++@media (width >= 480px) and (hover: none) {
++  .actions > button {
++    height: 40px;
++    padding: 0 14px;
++  }
 +}
 +
 +/* Spec 0029 row 9: in the input field's place on a phone. */
@@ -74,8 +88,14 @@ index 67b302e..9c3ccb3 100644
 +    border-radius: 22px;
 +  }
 +
++  .footer {
++    padding: 0 12px 12px 16px;
++  }
++
 +  .actions > button {
 +    min-height: 48px;
++    padding-inline: 18px;
++    border-radius: 12px;
 +  }
 +}
 diff --git a/src/client/PlanReviewPanel.tsx b/src/client/PlanReviewPanel.tsx
@@ -114,10 +134,10 @@ index b7676ed..3b63725 100644
          </div>
          <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..ba0fbd7 100644
+index 4df2d81..3ff1efa 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,467 @@
+@@ -642,3 +642,547 @@
      transition: none;
    }
  }
@@ -202,9 +222,10 @@ index 4df2d81..ba0fbd7 100644
 +
 +.huiQuestion {
 +  flex: 0 1 auto;
-+  min-height: calc(1lh + 22px);
-+  max-height: calc(8lh + 22px);
-+  padding: 14px 20px 8px;
++  /* Spec 0042 row 19: the reference's measures, here and below. */
++  min-height: calc(1lh + 20px);
++  max-height: calc(8lh + 20px);
++  padding: 10px 16px;
 +  font: var(--dsw-font-markdown-base);
 +  overflow-y: auto;
 +  overscroll-behavior: contain;
@@ -251,13 +272,13 @@ index 4df2d81..ba0fbd7 100644
 +}
 +
 +.probeQuestion {
-+  width: 440px;
++  width: 448px;
 +  font: var(--dsw-font-markdown-base);
 +}
 +
 +.probeDescription {
 +  display: block;
-+  width: 404px;
++  width: 406px;
 +}
 +
 +.card {
@@ -269,8 +290,8 @@ index 4df2d81..ba0fbd7 100644
 +  position: absolute;
 +  /* Above the question, whose fades make it a layer of its own. */
 +  z-index: 1;
-+  top: 12px;
-+  right: 10px;
++  top: 10px;
++  right: 8px;
 +  padding: 0;
 +}
 +
@@ -294,33 +315,51 @@ index 4df2d81..ba0fbd7 100644
 +.options {
 +  gap: 2px;
 +  margin: 0;
-+  padding: 0 8px 6px;
++  padding: 0 6px;
 +}
 +
 +.optionRow,
 +.customRow {
 +  border: 0;
-+  border-radius: 10px;
++  border-radius: 12px;
 +}
 +
 +.option,
 +.customRow {
-+  gap: 12px;
-+  padding: 8px 12px;
++  gap: 14px;
++  padding: 5px 12px;
++}
++
++.option {
++  align-items: center;
++}
++
++/* One line: a label alone, and the free text, which can grow. */
++.option[data-hui-plain],
++.customRow {
++  padding-block: 9px;
++}
++
++.customRow .checkbox {
++  margin-top: -1px;
 +}
 +
 +.optionSelected,
-+.optionRow:has(.option:focus-visible),
 +.customRow:focus-within:not(.customRowYielded),
 +.customRowActive {
 +  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
 +}
 +
++.optionRow:has(.option:focus-visible) {
++  background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
++}
++
 +.number {
-+  flex: 0 0 24px;
-+  width: 24px;
-+  height: 24px;
-+  margin-top: 0;
++  align-self: flex-start;
++  flex: 0 0 22px;
++  width: 22px;
++  height: 22px;
++  margin: 0 2px 0 0;
 +  border-radius: 6px;
 +  background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
 +  color: var(--dsw-alias-label-secondary);
@@ -334,11 +373,37 @@ index 4df2d81..ba0fbd7 100644
 +  color: var(--dsw-alias-bg-base);
 +}
 +
++/* Spec 0042 row 18: an 18px box, in the blue of the switches when chosen. */
 +.checkbox {
 +  flex: 0 0 24px;
 +  width: 24px;
 +  height: 24px;
 +  margin-top: 0;
++}
++
++.checkbox::before {
++  box-sizing: border-box;
++  width: 18px;
++  height: 18px;
++  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent);
++  border-radius: 5px;
++}
++
++.checkboxChecked {
++  color: #ffffff;
++}
++
++.checkboxChecked::before {
++  border-color: #2a7bdc;
++  background: #2a7bdc;
++}
++
++.huiCount {
++  flex: none;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
++  font-variant-numeric: tabular-nums;
 +}
 +
 +.optionCopy {
@@ -355,7 +420,7 @@ index 4df2d81..ba0fbd7 100644
 +
 +.optionLabel {
 +  font-size: 14px;
-+  line-height: 24px;
++  line-height: 21px;
 +  font-weight: 400;
 +}
 +
@@ -388,7 +453,11 @@ index 4df2d81..ba0fbd7 100644
 +
 +.field > * {
 +  font-size: 14px;
-+  line-height: 24px;
++  line-height: 21px;
++}
++
++.fieldMirror {
++  max-height: 6lh;
 +}
 +
 +.fieldInput::placeholder {
@@ -400,7 +469,7 @@ index 4df2d81..ba0fbd7 100644
 +}
 +
 +.customBlock {
-+  margin: 0 12px;
++  margin: 0 10px;
 +  border: 0;
 +  border-radius: 10px;
 +  background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
@@ -422,7 +491,10 @@ index 4df2d81..ba0fbd7 100644
 +.footer {
 +  align-items: center;
 +  margin-top: 0;
-+  padding: 4px 12px 12px 14px;
++  padding: 7px 7px 7px 10px;
++  /* The countdown's words and its button take a second line when they need it. */
++  flex-wrap: wrap;
++  row-gap: 6px;
 +}
 +
 +.pager {
@@ -442,6 +514,13 @@ index 4df2d81..ba0fbd7 100644
 +
 +.footerActions {
 +  gap: 6px;
++  margin-left: auto;
++}
++
++.footerActions > button {
++  height: 28px;
++  padding: 0 10px;
++  border-radius: 8px;
 +}
 +
 +/* Spec 0014 row 7: Skip in the text colour, as in the reference. */
@@ -455,9 +534,13 @@ index 4df2d81..ba0fbd7 100644
 +}
 +
 +@media (hover: hover) {
++  .customRow[data-locked]:hover {
++    background: transparent;
++  }
++
 +  .optionRowInteractive:hover,
-+  .customRow:hover {
-+    background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
++  .customRow:not([data-locked]):hover {
++    background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
 +  }
 +
 +  .iconButton:hover:not(:disabled) {
@@ -527,6 +610,7 @@ index 4df2d81..ba0fbd7 100644
 +  }
 +
 +  .option,
++  .option[data-hui-plain],
 +  .customRow {
 +    min-height: 48px;
 +    padding-block: 12px;
@@ -552,6 +636,7 @@ index 4df2d81..ba0fbd7 100644
 +  /* What the countdown says and its button have a line of their own. */
 +  .footerActions {
 +    display: grid;
++    margin-left: 0;
 +    grid-template-columns: 1fr auto;
 +    justify-items: start;
 +    gap: 8px 12px;
@@ -565,6 +650,16 @@ index 4df2d81..ba0fbd7 100644
 +  .footerActions > button {
 +    min-height: 44px;
 +    padding-inline: 18px;
++    border-radius: 12px;
++  }
++
++  .customBlock {
++    margin: 0 4px;
++  }
++
++  .huiCount {
++    align-self: flex-start;
++    padding: 6px 16px 0;
 +  }
 +
 +}
@@ -572,7 +667,7 @@ index 4df2d81..ba0fbd7 100644
 +/* A tablet's close button, beside the question. */
 +@media (width >= 480px) and (hover: none) {
 +  .header {
-+    top: 6px;
++    top: 2px;
 +    right: 6px;
 +  }
 +
@@ -581,12 +676,17 @@ index 4df2d81..ba0fbd7 100644
 +    height: 40px;
 +  }
 +
++  .footerActions > button {
++    height: 40px;
++    padding: 0 14px;
++  }
++
 +  .huiQuestion {
 +    padding-right: 54px;
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..bab366b 100644
+index fbdd805..8512efa 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,7 +1,4 @@
@@ -650,28 +750,42 @@ index fbdd805..bab366b 100644
          value={props.value}
          disabled={props.disabled}
          rows={1}
-@@ -189,7 +177,9 @@ function AnswerField(props: AnswerFieldProps) {
+@@ -189,42 +177,44 @@ function AnswerField(props: AnswerFieldProps) {
  }
  
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
 -function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, t }: {
-+function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, t, letter }: {
-+  /** dsh-hookah-ui: the row's letter (or a review check); the row reads 'Something else'. */
++function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, letter }: {
++  /** dsh-hookah-ui: the row's letter; with several answers the row has a box (spec 0042 row 18). */
 +  readonly letter?: ReactNode
    readonly custom: string
    readonly selectedCount: number
    readonly multiSelect: boolean
-@@ -206,7 +196,8 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+   readonly locked: boolean
+   readonly onChange: (event: ChangeEvent<HTMLTextAreaElement>) => void
+   readonly onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void
+-  readonly t: QuestionFlowProps['t']
+ }) {
+   return (
+     <div
+       className={clsx(
+         css.customRow,
+-        custom !== '' && css.customRowActive,
++        custom !== '' && !multiSelect && css.customRowActive,
          !multiSelect && selectedCount > 0 && css.customRowYielded,
        )}
++      data-locked={locked || undefined}
      >
--      {multiSelect
-+      {/* Spec 0014 row 5: with a letter given the row keeps its letter here too. */}
-+      {multiSelect && letter === undefined
+       {multiSelect
          ? (
            <span
-             className={clsx(css.checkbox, custom !== '' && css.checkboxChecked)}
-@@ -217,14 +208,14 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
+-            className={clsx(css.checkbox, custom !== '' && css.checkboxChecked)}
++            className={clsx(css.checkbox, custom.trim() !== '' && css.checkboxChecked)}
+             aria-hidden="true"
+           >
+-            {custom !== '' && <IconCheckOutlineRegular size={12} />}
++            {custom.trim() !== '' && <IconCheckOutlineRegular size={14} />}
+           </span>
          )
          : (
            <span className={css.number} aria-hidden="true">
@@ -684,11 +798,11 @@ index fbdd805..bab366b 100644
          value={custom}
          disabled={locked}
 -        placeholder={t('custom.placeholder')}
-+        placeholder={letter === undefined ? t('custom.placeholder') : 'Something else'}
++        placeholder="Something else"
          onChange={onChange}
          onKeyDown={onKeyDown}
        />
-@@ -264,6 +255,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
+@@ -264,6 +254,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
      : <PlanReviewPanel key={question.key} pending={question} review={review} t={props.t} renderSlot={props.renderSlot} />
  }
  
@@ -730,7 +844,7 @@ index fbdd805..bab366b 100644
  type QuestionFlowProps =
    { pending: PendingQuestion }
    & Pick<QuestionComposerProps, 't' | 'useStore' | 'useQuestionCard' | 'actions' | 'appendToDraft'>
-@@ -346,6 +372,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -346,6 +371,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      code: { copyLabel: t('copy'), copiedLabel: t('copied'), toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') } },
      footnotes: t('markdown.footnotes'),
    }), [t])
@@ -738,7 +852,7 @@ index fbdd805..bab366b 100644
    const initialDrafts = useMemo<QuestionDraftAnswer[]>(() => {
      // Recorded answers echo the question ids rather than their order.
      const recorded = new Map((review ?? []).map(answer => [answer.id, answer]))
-@@ -353,7 +380,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -353,7 +379,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
        const answer = recorded.get(item.id)
        const custom = answer?.custom ?? ''
        return {
@@ -747,7 +861,7 @@ index fbdd805..bab366b 100644
          custom,
          // A recorded answer with no selection and no custom text was skipped.
          skipped: answer !== undefined && answer.selected.length === 0 && custom === '',
-@@ -417,9 +444,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -417,9 +443,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // close the panel and reopen it from the tool call row, and a timer that died
    // with the mount would leave the tool call waiting past its deadline.
    const countdown = card.countdown
@@ -757,7 +871,7 @@ index fbdd805..bab366b 100644
    // The free-form textarea autofocuses on first presentation; re-expanding a
    // collapsed question must not steal focus from the expand toggle back into
    // the input, so focus is granted once per question index.
-@@ -428,6 +452,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -428,6 +451,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
@@ -765,7 +879,7 @@ index fbdd805..bab366b 100644
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -436,9 +461,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -436,9 +460,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    const [expandedCopy, setExpandedCopy] = useState<ExpandedCopy>({ index, copies: NOTHING_EXPANDED })
    const expanded = expandedCopy.index === index ? expandedCopy.copies : NOTHING_EXPANDED
  
@@ -776,7 +890,7 @@ index fbdd805..bab366b 100644
      const copies = new Set(expanded)
      if (!copies.delete(copy)) copies.add(copy)
      setExpandedCopy({ index, copies })
-@@ -447,7 +470,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -447,7 +469,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    const replaceProgress = useCallback((nextIndex: number, nextDrafts: QuestionDraftAnswer[]): void => {
      if (nextIndex !== index) {
        // Another question starts at its top with its long copy collapsed.
@@ -785,7 +899,7 @@ index fbdd805..bab366b 100644
        setExpandedCopy({ index: nextIndex, copies: NOTHING_EXPANDED })
      }
      actions.replace(pending.key, {
-@@ -531,6 +554,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -531,6 +553,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -801,7 +915,7 @@ index fbdd805..bab366b 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -629,66 +661,81 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -629,66 +660,81 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
@@ -928,7 +1042,7 @@ index fbdd805..bab366b 100644
              <div
                ref={answerSurface}
                className={css.body}
-@@ -696,31 +743,16 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -696,31 +742,16 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                onFocusCapture={focusAnswerSurface}
                onBlurCapture={blurAnswerSurface}
              >
@@ -969,32 +1083,32 @@ index fbdd805..bab366b 100644
                  {(question.options ?? []).map((option, optionIndex) => {
                    const selected = draft.selected.includes(option.label)
                    const display = parseRecommendedLabel(option.label)
-@@ -734,7 +766,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
-                       className={clsx(
-                         css.optionRow,
-                         !locked && css.optionRowInteractive,
--                        selected && question.multiSelect !== true && css.optionSelected,
-+                        selected && css.optionSelected,
-                       )}
-                       data-option-row
-                       data-expanded={descriptionExpanded || undefined}
-@@ -754,13 +786,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -742,6 +773,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                       <button
+                         type="button"
+                         className={css.option}
++                        data-hui-plain={hasDescription ? undefined : ''}
+                         role={question.multiSelect === true ? 'checkbox' : 'radio'}
+                         aria-checked={selected}
+                         aria-label={display.label}
+@@ -754,13 +786,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            submitDrafts(drafts)
                          }}
                        >
--                        {question.multiSelect === true
--                          ? (
--                            <span className={clsx(css.checkbox, selected && css.checkboxChecked)} aria-hidden="true">
++                        {/* Spec 0042 row 18: boxes where several can be chosen. Spec 0014 row 5: where one can, a letter, and a check at the right. */}
+                         {question.multiSelect === true
+                           ? (
+                             <span className={clsx(css.checkbox, selected && css.checkboxChecked)} aria-hidden="true">
 -                              {selected && <IconCheckOutlineRegular size={12} />}
--                            </span>
--                          )
++                              {selected && <IconCheckOutlineRegular size={14} />}
+                             </span>
+                           )
 -                          : <span className={css.number}>{optionIndex + 1}</span>}
-+                        {/* Spec 0014 row 5: every option keeps its letter; a check at the right marks the choice. */}
-+                        <span className={css.number}>{letterOf(optionIndex)}</span>
++                          : <span className={css.number}>{letterOf(optionIndex)}</span>}
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -770,10 +797,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -770,10 +803,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            </span>
                            {hasDescription && (
                              <span id={descriptionId} className={css.description} data-option-description>
@@ -1003,23 +1117,23 @@ index fbdd805..bab366b 100644
                              </span>
                            )}
                          </span>
-+                        {selected && (
++                        {selected && question.multiSelect !== true && (
 +                          <span className={css.huiCheck} aria-hidden="true"><IconCheckOutlineRegular size={18} /></span>
 +                        )}
                        </button>
                        {hasDescription && (
                          <Tooltip label={descriptionToggleLabel} side="top" portal>
-@@ -804,7 +834,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -804,7 +840,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
 -                    onKeyDown={continueFromCustom} t={t} />
-+                    onKeyDown={continueFromCustom} t={t}
++                    onKeyDown={continueFromCustom}
 +                    letter={letterOf(question.options?.length ?? 0)} />
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +863,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -832,7 +869,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -1028,7 +1142,13 @@ index fbdd805..bab366b 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -844,13 +875,18 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -841,16 +878,24 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+                   <IconChevronRightOutlineRegular />
+                 </button>
+               </div>
++              {question.multiSelect === true && hasOptions && review === undefined && (
++                <span className={css.huiCount}>{`${String(draft.selected.length + (draft.custom.trim() === '' ? 0 : 1))} selected`}</span>
++              )}
                <div className={css.feedback} role="status">
                  {error === null ? null : 'key' in error ? t(error.key) : error.text}
                </div>
@@ -1049,7 +1169,7 @@ index fbdd805..bab366b 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,12 +894,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -858,12 +903,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}

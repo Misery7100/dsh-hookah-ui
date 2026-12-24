@@ -1690,3 +1690,13 @@ entries:
     one selector joins the stylesheet's fade rule, scoped under html[data-hookah-ui]; the rest is the session panel's copy
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 172, fail 0"
   action: decided
+- n: 156
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T13:44:27Z"
+  attempt: 1
+  claim: |-
+    one custom property and two rules under html[data-hookah-ui]; without the attribute dsh's corners, boxes and buttons are stock
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 173, fail 0"
+  action: decided

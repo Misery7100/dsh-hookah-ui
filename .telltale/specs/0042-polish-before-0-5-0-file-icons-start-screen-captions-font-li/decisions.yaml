@@ -113,3 +113,34 @@ decisions:
     In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover has that name as title above the command. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
+- id: 18
+  grade: ASSUMED
+  text: |-
+    A question with several answers has an 18px box with 5px corners in place of the letter, on every row and on 'Something else': a 1px line in 24% of label-primary, and when chosen #2a7bdc (the switches' blue) with a white check. Boxes stand in the middle of their row; a chosen row has no fill and no check at the right. The card's footer says 'N selected' after the pager (typed text counts, blanks do not), in English like the rest of the card (spec 0003 row 11); on a phone it has a line above the buttons. A question with one answer keeps its letters. The part 'choices' of an interactive reply (spec 0031) has the same boxes, without the count, and dsh's own check boxes the same blue. (Owner: 11A)
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-24T13:53:07Z"
+    field: text
+    was: |-
+      A question with several answers has an 18px box with 5px corners in place of the letter, on every row and on 'Something else': a 1px line in 24% of label-primary, and when chosen #2a7bdc (the switches' blue) with a white check. Boxes stand in the middle of their row; a chosen row has no fill and no check at the right. The footer says 'N selected' after the pager (typed text counts), in English like the rest of the card (spec 0003 row 11); on a phone it has a line above the buttons. A question with one answer keeps its letters. dsh's own check boxes have the same blue. (Owner: 11A)
+    why: "Review: a reply can take several answers too"
+- id: 19
+  grade: ASSUMED
+  text: |-
+    The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has 10% of label-primary. The footer takes a second line when a countdown's words need it. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. A disabled main button (dsh's Button, the main buttons of the settings and those of interactive replies) has 7% of label-primary under tertiary text instead of dsh's 40% opacity; one that shows a spinner while it signs in keeps its fill. (Owner: 12A)
+  paths:
+  - patches/dsh-client-ui-user-questions.patch
+  - patches/dsh-client-ui-approval.patch
+  history:
+  - at: "2026-12-24T13:53:07Z"
+    field: text
+    was: |-
+      The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has 10% of label-primary. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. Everywhere in dsh a disabled main button has 7% of label-primary under tertiary text instead of dsh's 40% opacity. (Owner: 12A)
+    why: "Review: footer too wide with a countdown; the sign-in button"
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Every corner is an arc of a circle: --dsw-corner-shape is round under html[data-hookah-ui], where dsh has superellipse(1.5). The radii stay. Browsers without corner-shape always drew circles. (Owner: 13A)
+  paths:
+  - src/client/styles.css

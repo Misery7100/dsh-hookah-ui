@@ -57,10 +57,16 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    A chosen option (owner 1A, 2026-12-21) keeps the row fill and shows an 18px check in --hui-blue at the row's right, vertically centred; its letter badge stays a plain label. The same mark shows on every chosen row of a several-choice question and on the chosen row of a reopened, answered card.
+    A chosen option of a question with one answer (owner 1A, 2026-12-21) keeps the row fill and shows an 18px check in --hui-blue at the row's right, vertically centred; its letter badge stays a plain label. The same mark shows on the chosen row of a reopened, answered card. With several answers there are boxes instead (spec 0042 row 18).
   paths:
   - |-
     .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+  history:
+  - at: "2026-12-24T13:44:27Z"
+    field: text
+    was: |-
+      A chosen option (owner 1A, 2026-12-21) keeps the row fill and shows an 18px check in --hui-blue at the row's right, vertically centred; its letter badge stays a plain label. The same mark shows on every chosen row of a several-choice question and on the chosen row of a reopened, answered card.
+    why: "Owner 2026-12-24, canvas page 0042: 11A"
 - id: 6
   grade: ASSUMED
   text: |-
@@ -135,8 +141,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    On wide screens option labels and the 'Something else' field are 14px/24px; several-choice questions keep the letter badges (the 'Something else' row too) in place of checkboxes, and every chosen row gets the row fill and the right-hand check.
+    On wide screens option labels and the 'Something else' field are 14px, with lines of 21px (spec 0042 row 19).
   from: p3#4
+  history:
+  - at: "2026-12-24T13:44:27Z"
+    field: text
+    was: |-
+      On wide screens option labels and the 'Something else' field are 14px/24px; several-choice questions keep the letter badges (the 'Something else' row too) in place of checkboxes, and every chosen row gets the row fill and the right-hand check.
+    why: |-
+      Owner 2026-12-24, canvas page 0042: 11A, 12A; several-choice questions have boxes again
 - id: 13
   grade: ASSUMED
   text: |-

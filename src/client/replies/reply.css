@@ -155,6 +155,12 @@ html[data-hookah-ui] .hui-r-choice > [role="group"] > button:hover { background:
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-ring) }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] { background: var(--hui-seg) }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span:first-child { flex: none; width: 24px; border-radius: 6px; background: var(--hui-seg); font-size: 12px; line-height: 24px; text-align: center; color: var(--dsw-alias-label-secondary) }
+/* Several can be chosen: boxes, as in the question card (spec 0042 row 18). */
+html[data-hookah-ui] .hui-r-choice[data-several] > [role="group"] > button:not(:hover) { background: none }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span.hui-r-box { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin: 0 3px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent); border-radius: 5px; background: none; color: #ffffff }
+html[data-hookah-ui] .hui-r-choice .hui-r-box > svg { visibility: hidden }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > span.hui-r-box { border-color: #2a7bdc; background: #2a7bdc }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > .hui-r-box > svg { visibility: visible }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span + span { flex: 1; min-width: 0 }
 html[data-hookah-ui] .hui-r-choice small { display: block; font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button > svg { flex: none; visibility: hidden; color: var(--hui-blue) }
@@ -181,7 +187,7 @@ html[data-hookah-ui] .hui-r-form input[type="range"]::-moz-range-thumb { width: 
 html[data-hookah-ui] .hui-r-form[data-locked] > div:not(.hui-r-send) { opacity: .6 }
 html[data-hookah-ui] .hui-r-send { display: flex; justify-content: flex-end; padding-top: 10px }
 html[data-hookah-ui] .hui-r-send > button { all: unset; box-sizing: border-box; height: 32px; padding: 0 14px; border-radius: 9px; background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-bg-base); line-height: 32px; cursor: pointer }
-html[data-hookah-ui] .hui-r-send > button:disabled { opacity: .4; cursor: default }
+html[data-hookah-ui] .hui-r-send > button:disabled { background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); color: var(--dsw-alias-label-tertiary); cursor: default }
 html[data-hookah-ui] .hui-r-send > button:focus-visible { box-shadow: 0 0 0 2px var(--hui-ring) }
 html[data-hookah-ui] .hui-r-failed { padding-top: 10px; color: var(--hui-red) }
 html[data-hookah-ui] .hui-r-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }

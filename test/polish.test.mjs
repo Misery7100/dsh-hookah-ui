@@ -56,6 +56,18 @@ test('the stylesheet names what dsh draws its files and code with', () => {
   for (const text of ['0 0 28 28', '0 0 20 20', 'data-code-block-banner', 'data-code-block-content', 'data-code-wrap', 'aria-pressed']) assert.ok(dsh.includes(text), text)
 })
 
+// Rows 18 to 20.
+test('the stylesheet names dsh\'s main button, its boxes and its corner shape', () => {
+  const css = readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8')
+  const file = path => readFileSync(join(dshRoot, 'node_modules/@deepseek-ai', path), 'utf8')
+  const built = file('dsh-client-ui-primitives/lib/client.js')
+  for (const [name, end = ''] of [['button'], ['primary', ' '], ['checkbox']]) { assert.ok(css.includes(`[class*="_${name}${end}"]`), name); assert.match(built, new RegExp(`_${name}\\b`), name) }
+  assert.match(file('dsh-client-ui-primitives/src/client/Checkbox.tsx'), /<label className=\{clsx\(css\.checkbox/)
+  assert.match(file('dsh-client-ui-settings-models/src/client/ModelsSection.module.css'), /^\.primaryButton \{/m)
+  assert.match(css, /--dsw-corner-shape: round;/)
+  assert.match(file('dsh-client-ui-theme/src/styles/corner-shape.css'), /:root \{\s*--dsw-corner-shape: [^}]+\}\s*\*,\s*\*::before,\s*\*::after \{\s*corner-shape: var\(--dsw-corner-shape\);/)
+})
+
 test('the font is in the built stylesheet, before the system\'s', () => {
   const built = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.equal(built.match(/url\(\\?"?data:font\/woff2;base64,d09GMg/g)?.length, 1); assert.doesNotMatch(built, /\/fonts\/[\w-]+\.woff2/)

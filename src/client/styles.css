@@ -12,6 +12,8 @@
 
 /* Fonts: the -default stacks, so a font chosen in Settings still wins (p1#4). */
 html[data-hookah-ui] {
+  /* Spec 0042 row 20: corners are circles. dsh's superellipse(1.5) makes the same radius look a third smaller. */
+  --dsw-corner-shape: round;
   --dsh-font-family-text-default: 'Hookah Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* No bare monospace tail: Windows CJK would fall back to SimSun (p1#17). */
   --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
@@ -1619,8 +1621,11 @@ html[data-hookah-ui] [data-hui-command] code {
 }
 html[data-hookah-ui] [data-hui-ask] [data-hui-lines] {
   position: absolute;
-  bottom: 18px;
-  left: 20px;
+  bottom: 11px;
+  left: 16px;
+}
+@media (width >= 480px) and (hover: none) {
+  html[data-hookah-ui] [data-hui-ask] [data-hui-lines] { bottom: 17px }
 }
 html[data-hookah-ui] [data-hui-lines] {
   display: block;
@@ -2635,6 +2640,20 @@ html[data-hookah-ui] [role='switch'] {
 }
 html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'] {
   --dsw-alias-switch-thumb: #d8d8d8;
+}
+
+/* Spec 0042 row 18: a chosen box is as blue as a switch that is on. */
+html[data-hookah-ui] label[class*="_checkbox"] {
+  --dsw-alias-button-primary-fill: #2a7bdc;
+  --dsw-alias-label-primary-foreground: #ffffff;
+}
+
+/* Row 19: a main button that does nothing yet is a quiet grey, not a paler white. */
+html[data-hookah-ui] button[class*="_button"][class*="_primary "]:disabled,
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_primaryButton"]:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+  color: var(--dsw-alias-label-tertiary);
 }
 
 /* P8 (owner): the sidebar's edge in a line grey (dsh draws it in

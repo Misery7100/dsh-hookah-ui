@@ -49,11 +49,11 @@ export function Choice({ part }) {
     if (several) setPicked(picked.includes(i) ? picked.filter(p => p !== i) : [...picked, i].sort((a, b) => a - b))
     else give([[part.title, bare(options[i][0])]])
   }
-  return <div {...attributes} className="hui-r-choice">
+  return <div {...attributes} className="hui-r-choice" data-several={several ? '' : undefined}>
     <div role="group" aria-label={plain(part.title) || 'Choices'}>{options.map(([name, ...about], i) => <button key={i} type="button" aria-pressed={on(i)} aria-disabled={locked || undefined} onClick={() => press(i)}>
-      <span aria-hidden="true">{letter(i)}</span>
+      <span aria-hidden="true" className={several ? 'hui-r-box' : undefined}>{several ? <IconCheckOutlineRegular size={14} /> : letter(i)}</span>
       <span><Cell>{name}</Cell>{about.some(Boolean) && <small><Text>{about.filter(Boolean).join(' · ')}</Text></small>}</span>
-      <IconCheckOutlineRegular size={16} aria-hidden="true" />
+      {!several && <IconCheckOutlineRegular size={16} aria-hidden="true" />}
     </button>)}</div>
     {several && !answer && <div className="hui-r-send"><button type="button" disabled={locked || picked.length === 0} onClick={() => give([[part.title, ...picked.map(i => bare(options[i][0]))]])}>Send</button></div>}
     {says}
