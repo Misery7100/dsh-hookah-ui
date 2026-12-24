@@ -77,15 +77,28 @@ html[data-hookah-ui] body {
   --dsw-alias-label-tertiary: #737373;
   --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
   --dsw-alias-brand-primary: #c4633f;
-  --dsw-alias-button-primary-fill: var(--dsw-alias-label-primary);
-  --dsw-alias-button-info-fill: #c4633f;
+  --dsw-alias-button-primary-fill: #2b2b2b;
+  --dsw-alias-button-primary-hover: #000000;
+  --dsw-alias-button-info-fill: #c6613f;
   --dsw-alias-button-info-hover: #b05634;
   --dsw-alias-file-diff-added-marker: #2b7d36;
   --dsw-alias-file-diff-deleted-marker: var(--dsw-alias-state-error-primary);
   --dsw-alias-state-success-primary: #2b7d36;
   --dsw-alias-state-error-primary: #c0392b;
   /* Plugin-own roles (P2 canvas). */
-  --hui-hover: #ededed;
+  /* Spec 0042 row 21: under the pointer everything takes one step to the ink
+     of its theme, over whatever fill it has. The see-through colour is for what
+     has no fill; dsh's other two are for floating buttons, which text runs
+     under. A control that is open or pressed takes two steps. */
+  --hui-step: #000000 6%;
+  --hui-hover: rgb(0 0 0 / 6%);
+  --dsw-alias-interactive-bg-hover: var(--hui-hover);
+  --dsw-alias-interactive-bg-active: rgb(0 0 0 / 12%);
+  --dsw-alias-interactive-bg-hover-solid: color-mix(in srgb, var(--hui-step), var(--dsw-alias-bg-base));
+  --dsw-alias-button-floating-hover: color-mix(in srgb, var(--hui-step), var(--dsw-alias-button-floating-fill));
+  --dsw-alias-card-fill-hover: color-mix(in srgb, var(--hui-step), var(--dsw-alias-card-fill));
+  /* dsh names this one without defining it, for the pointer and what is open. */
+  --dsw-alias-bg-layer-4: var(--hui-hover);
   --hui-selected: #e4e4e4;
   --hui-selected-meta: #555555;
   --hui-amber: #a16207;
@@ -161,12 +174,15 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --dsw-alias-label-secondary: #9c9c9c;
   --dsw-alias-label-tertiary: #8e8e8e;
   --dsw-alias-brand-primary: #d17b5f;
-  --dsw-alias-button-info-fill: #d17b5f;
-  --dsw-alias-button-info-hover: #bf6c51;
+  --dsw-alias-button-primary-fill: #e6e6e6;
+  --dsw-alias-button-primary-hover: #ffffff;
+  --dsw-alias-button-info-hover: #d97757;
   --dsw-alias-file-diff-added-marker: #6ab472;
   --dsw-alias-state-success-primary: #6ab472;
   --dsw-alias-state-error-primary: #ee6560;
-  --hui-hover: #2a2a2a;
+  --hui-step: #ffffff 8%;
+  --hui-hover: rgb(255 255 255 / 8%);
+  --dsw-alias-interactive-bg-active: rgb(255 255 255 / 16%);
   --hui-selected: #404040;
   --hui-selected-meta: #adadad;
   --hui-amber: #d99f38;
@@ -291,7 +307,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) >
   gap: 10px;
   border-radius: 8px;
 }
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:not([aria-expanded="true"]):hover {
   background: transparent;
 }
 
@@ -2020,7 +2036,7 @@ html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
 }
 @media (hover: hover) {
   html[data-hookah-ui] body > [role='alert'] > span:last-child > button:hover {
-    background: var(--hui-selected);
+    background-image: linear-gradient(var(--hui-hover) 0 0);
     opacity: 1;
   }
 }
@@ -2642,14 +2658,80 @@ html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'] {
   --dsw-alias-switch-thumb: #d8d8d8;
 }
 
+/* Spec 0042 rows 21 and 22: the pointer on what dsh gives another colour, or
+   none. A fill of its own stays and takes the step over it. */
+html[data-hookah-ui] [data-composer-dock] button[aria-haspopup][aria-expanded='true'] {
+  background: var(--hui-hover);
+}
+/* The one accent mark that takes the send button's colour in dsh. */
+html[data-hookah-ui] [class*="_rowIconSelected"] {
+  color: var(--dsw-alias-brand-primary);
+}
+html[data-hookah-ui] [data-textpreview-state] {
+  --dsw-alias-bg-layer-3: color-mix(in srgb, var(--hui-step), var(--dsw-alias-bg-layer-2));
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [role='switch'][aria-checked='true']:hover:not(:disabled) {
+    --dsw-alias-brand-primary: #1f68bf;
+  }
+  html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'][aria-checked='true']:hover:not(:disabled) {
+    --dsw-alias-brand-primary: #4a90e4;
+  }
+  html[data-hookah-ui] [role='switch'][aria-checked='false']:hover:not(:disabled) {
+    background-image: linear-gradient(var(--hui-hover) 0 0);
+  }
+  html[data-hookah-ui] button:is([class*="_arrowLeft"], [class*="_arrowRight"]) {
+    --dsw-alias-interactive-bg-hover-solid: color-mix(in srgb, var(--hui-step), var(--dsw-specific-input-major));
+  }
+  html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] [class*="_iconButton"]:hover,
+  html[data-hookah-ui] button[class*="_wizardClose"]:hover {
+    background: var(--hui-hover);
+  }
+  /* dsh puts the bare step in place of these fills. */
+  html[data-hookah-ui] button:is([class*="_entry"], [class*="_historyLoadButton"]):hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1);
+  }
+  html[data-hookah-ui] button[class*="_pill"][class*="_interactive"]:not([class*="_active"]):hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-2);
+  }
+  html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_select"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-3);
+  }
+  html[data-hookah-ui] button[class*="_workspaceButton"]:hover {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-button-elevated-fill);
+  }
+  html[data-hookah-ui] button[class*="_gap"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--forge-fill, transparent);
+  }
+  /* Open, and pointed at. */
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-menu]:not([aria-selected="true"]):hover,
+  html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"] nav button[aria-haspopup][aria-expanded="true"]:hover,
+  html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup][aria-expanded="true"]:hover,
+  html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_helpButton"][aria-expanded="true"]:hover,
+  html[data-hookah-ui] :is([data-composer-dock], [data-slot='settings.section']) button[aria-haspopup][aria-expanded='true']:hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
 /* Spec 0042 row 18: a chosen box is as blue as a switch that is on. */
 html[data-hookah-ui] label[class*="_checkbox"] {
   --dsw-alias-button-primary-fill: #2a7bdc;
   --dsw-alias-label-primary-foreground: #ffffff;
 }
 
+/* The Save of a plugin's settings is a main button dsh draws by itself. */
+html[data-hookah-ui] button[class$="_save"] {
+  background: var(--dsw-alias-button-primary-fill);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] button[class$="_save"]:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+  }
+}
+
 /* Row 19: a main button that does nothing yet is a quiet grey, not a paler white. */
 html[data-hookah-ui] button[class*="_button"][class*="_primary "]:disabled,
+html[data-hookah-ui] button[class$="_save"]:disabled,
 html[data-hookah-ui] [data-slot='settings.section'] [class*="_primaryButton"]:disabled {
   opacity: 1;
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
@@ -2794,7 +2876,7 @@ html[data-hookah-ui] .lc-ov-session {
   min-height: 0; border-radius: 12px; border-color: transparent; padding: 14px 16px; gap: 10px;
   background: var(--dsw-alias-bg-layer-1); box-shadow: none;
 }
-html[data-hookah-ui] .lc-ov-session:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: transparent }
+html[data-hookah-ui] .lc-ov-session:hover { background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1); border-color: transparent }
 html[data-hookah-ui] .lc-ov-session.lc-ov-session-current { border-color: color-mix(in srgb, var(--color-blue-500) 65%, transparent) }
 html[data-hookah-ui] .lc-ov-session-head { align-items: baseline; gap: 12px }
 html[data-hookah-ui] .lc-ov-session-title { font-size: 14px; line-height: 20px; font-weight: 500 }
@@ -2875,10 +2957,10 @@ html[data-hookah-ui] .lc-col-graph .lc-agent-card {
    the pinned (selected) card, the linked hover highlight. */
 html[data-hookah-ui] .lc-col-graph .lc-agent-card.lc-agent-self { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-border-l2)); border-top-color: var(--hui-agent-edge) }
 html[data-hookah-ui] .lc-col-graph .lc-agent-card:is(.lc-agent-pinned, .lc-member-pinned) { background: var(--lc-fleet-tile-selected); border-color: var(--lc-fleet-selected-border); border-top-color: var(--hui-agent-edge) }
-html[data-hookah-ui] .lc-col-graph :is(.lc-agent-card:focus-visible, .lc-agent-card.lc-agent-hover) { background: var(--dsw-alias-interactive-bg-hover) }
-html[data-hookah-ui] .lc-col-graph .lc-agent-card:hover { transform: none; background: var(--dsw-alias-interactive-bg-hover) }
+html[data-hookah-ui] .lc-col-graph :is(.lc-agent-card:focus-visible, .lc-agent-card.lc-agent-hover) { background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1) }
+html[data-hookah-ui] .lc-col-graph .lc-agent-card:hover { transform: none; background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1) }
 html[data-hookah-ui] .lc-pulse-work-item { background: var(--dsw-alias-bg-layer-1); border: 1px solid transparent; border-radius: 10px; transform: none; box-shadow: none }
-html[data-hookah-ui] .lc-pulse-work-item:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: transparent; transform: none; box-shadow: none }
+html[data-hookah-ui] .lc-pulse-work-item:hover { background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1); border-color: transparent; transform: none; box-shadow: none }
 html[data-hookah-ui] .lc-pulse-work-item.lc-pulse-work-focused { border-color: var(--dsw-alias-border-l4); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent) }
 /* Context Browser rows (rows 16, 17): untinted soft tiles. */
 html[data-hookah-ui] .lc-br-cat-row { --lc-cat-tint: linear-gradient(transparent, transparent) }
@@ -3304,6 +3386,6 @@ html[data-hookah-ui] [data-message-bubble] {
 }
 @media (hover: hover) {
   html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button:hover {
-    background: var(--hui-hover);
+    background-image: linear-gradient(var(--hui-hover) 0 0);
   }
 }

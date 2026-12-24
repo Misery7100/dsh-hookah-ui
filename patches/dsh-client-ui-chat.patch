@@ -524,7 +524,7 @@ index 748f73b..73dde4e 100644
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
 diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
-index 9999911..320906e 100644
+index 9999911..7d86cfc 100644
 --- a/src/client/chat/ChatView.module.css
 +++ b/src/client/chat/ChatView.module.css
 @@ -99,10 +99,10 @@
@@ -633,7 +633,7 @@ index 9999911..320906e 100644
  }
  
  .runningText {
-@@ -320,80 +294,67 @@
+@@ -320,80 +294,73 @@
    font-variant-numeric: tabular-nums;
  }
  
@@ -731,6 +731,12 @@ index 9999911..320906e 100644
  
 -.older button > span {
 -  grid-area: 1 / 1;
++@media (hover: hover) {
++  .older button:hover:not(:disabled) {
++    background: var(--dsw-alias-interactive-bg-active);
++  }
++}
++
 +/* dsh-hookah-ui (spec 0036 row 12): from the header to the input field, its shape at the end; a low window cuts its
 +   top. The room is a variable of its own, only while a session opens: .root keeps the live lengths from its rows. */
 +.frame[data-opening] {
@@ -1602,7 +1608,7 @@ index 9508d98..74e273c 100644
  /** Explicit unknown-surface keyed Chat renderer. */
 diff --git a/src/client/chat/NoticeLine.module.css b/src/client/chat/NoticeLine.module.css
 new file mode 100644
-index 0000000..6cabf16
+index 0000000..38530cd
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.module.css
 @@ -0,0 +1,142 @@
@@ -1712,7 +1718,7 @@ index 0000000..6cabf16
 +
 +@media (hover: hover) {
 +  .action:hover:not(:disabled) {
-+    background: var(--hui-selected, var(--dsw-alias-interactive-bg-hover));
++    background: var(--dsw-alias-interactive-bg-active);
 +  }
 +}
 +

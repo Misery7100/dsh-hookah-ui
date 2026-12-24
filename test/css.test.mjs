@@ -45,7 +45,7 @@ test('every kind of surface, line and text has the value measured from the refer
   const light = block('html[data-hookah-ui] body'), dark = { ...light, ...block('html[data-hookah-ui] body[data-ds-dark-theme]') }
   const roles = {
     '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#f7f7f7', '#1f1f1f'], '--dsw-specific-bubble': ['#f0f0f0', '#252525'],
-    '--hui-hover': ['#ededed', '#2a2a2a'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
+    '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
     '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
     '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#dedede', '#3d3d3d'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],

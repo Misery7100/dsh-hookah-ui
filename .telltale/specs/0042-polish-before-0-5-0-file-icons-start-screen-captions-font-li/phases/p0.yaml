@@ -32,3 +32,15 @@ entries:
   at: "2026-12-24T13:53:07Z"
   note: |-
     Review of rows 18 to 20: 8 findings, all fixed. Not seen live: the plan review, computer use, and a real countdown (its words were put into the footer by hand).
+- n: 8
+  at: "2026-12-24T14:08:16Z"
+  note: |-
+    Owner 2026-12-24, with four screenshots: under the pointer the reference gets lighter, ours is 'not consistent and here and there we have lighter and darker'. Measured on 99 controls in both themes: dark 5 darker, 62 lighter in nine strengths, 6 main buttons without a change; light 10 against the rest. Causes: --hui-hover is a fixed colour for the page (#2a2a2a on the #303030 field is darker), the send button's hover is opacity .88, dsh's main button moves by 1. The reference's send button is #c6613f at rest and #d97757 under the pointer. On the canvas as sections 14 and 15 (leans 14A, 15A).
+- n: 9
+  at: "2026-12-24T18:58:04Z"
+  note: |-
+    Rows 21 and 22 built and measured again on the same 99 controls in both themes (hover.mjs), then on the code block's copy button, the button to the end, the model button while open and the Models form (hover2.mjs): every neutral control takes the same step within 2 of 255; send, main buttons and switches have row 22's colours; nothing disabled reacts. Not measured: a toast's button, the arrows of the attachment row, the file preview's reload button, the page buttons of a schedule.
+- n: 10
+  at: "2026-12-24T19:14:33Z"
+  note: |-
+    Review of rows 21 and 22: 12 findings, all fixed. Delete buttons had lost their red, a rule for the Subagent settings' rows hit form labels instead, seven filled controls of dsh got darker or did not react, and the session card's access row was filled twice. Measured again live: the Plugins page's selects and Save, the provider editor, the session card, a row of the session panel with its menu open. By the source only: category pills, the import's folder button, a diff's gaps, the attachment arrows, a toast's button, the folder picker, the collapsed sidebar. The guard now also reads dsh's own stylesheets.

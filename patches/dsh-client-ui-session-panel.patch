@@ -869,7 +869,7 @@ index 0e99b68..f2fda52 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..5f2f14d 100644
+index 8f2f736..3d36a27 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -914,7 +914,7 @@ index 8f2f736..5f2f14d 100644
  }
  
  .panel {
-@@ -691,3 +705,168 @@
+@@ -691,3 +705,174 @@
      color: var(--dsw-alias-label-secondary);
    }
  }
@@ -1029,6 +1029,12 @@ index 8f2f736..5f2f14d 100644
 +}
 +.panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])) {
 +  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
++/* Spec 0042 row 21: open, and pointed at. */
++@media (hover: hover) {
++  .panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true']):hover) {
++    background: var(--dsw-alias-interactive-bg-active);
++  }
 +}
 +
 +/* dsh-hookah-ui (spec 0002 row 12): the resize handle, on the docked

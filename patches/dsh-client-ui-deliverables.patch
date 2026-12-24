@@ -45,6 +45,19 @@ index fc9e4dd..81d49fc 100644
    if (state === 'missing') return <p className={css.status}>{t('diff.missing')}</p>
    if (state === 'error') {
      return <div className={css.status}><span>{t('diff.error')}</span><Button size="sm" onClick={retry}>{t('presented.retry')}</Button></div>
+diff --git a/src/client/ReviewTab.module.css b/src/client/ReviewTab.module.css
+index 3787688..c2005ed 100644
+--- a/src/client/ReviewTab.module.css
++++ b/src/client/ReviewTab.module.css
+@@ -7,6 +7,8 @@
+ 
+ @media (hover: hover) {
+   .selectorButton:hover { background: var(--dsw-alias-interactive-bg-hover); }
++  /* dsh-hookah-ui (spec 0042 row 21): open, and pointed at. */
++  .selectorButton[aria-expanded='true']:hover { background: var(--dsw-alias-interactive-bg-active); }
+ }
+ .selectorButton svg { display: block; flex: none; }
+ .item { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-width: 0; }
 diff --git a/src/client/ReviewTab.tsx b/src/client/ReviewTab.tsx
 index 313095b..d115cd6 100644
 --- a/src/client/ReviewTab.tsx

@@ -1700,3 +1700,23 @@ entries:
     one custom property and two rules under html[data-hookah-ui]; without the attribute dsh's corners, boxes and buttons are stock
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 173, fail 0"
   action: decided
+- n: 157
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T18:58:03Z"
+  attempt: 1
+  claim: |-
+    touched the token blocks and rules of styles.css, reply.css and three package copies; every rule stays under html[data-hookah-ui] and goes with the plugin
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 174, fail 0"
+  action: decided
+- n: 158
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T19:14:33Z"
+  attempt: 1
+  claim: |-
+    after the review's fixes: every rule stays under html[data-hookah-ui] or in the package copies and goes with the plugin
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 175, fail 0"
+  action: decided

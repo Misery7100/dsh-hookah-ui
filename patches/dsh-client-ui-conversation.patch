@@ -2343,10 +2343,10 @@ index ef0f2ad..1e974c9 100644
    return (
      <div className={css.root} data-phase={phase}>
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..9a23dd1 100644
+index 59b93ac..219231a 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,125 @@
+@@ -284,6 +284,129 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
@@ -2463,6 +2463,10 @@ index 59b93ac..9a23dd1 100644
 +}
 +
 +@media (hover: hover) {
++  .viewsDropdown[aria-expanded='true']:hover {
++    background: var(--dsw-alias-interactive-bg-active);
++  }
++
 +  .titleRow > .tabs .tab:hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +    color: var(--dsw-alias-label-primary);
@@ -2472,7 +2476,7 @@ index 59b93ac..9a23dd1 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -400,7 +519,7 @@
+@@ -400,7 +523,7 @@
  
  /* Views that elect a composer overlay (trajectory etc.) own their full-bleed
     scrollers; the strips would sit over their content and steal clicks. */
@@ -2481,7 +2485,7 @@ index 59b93ac..9a23dd1 100644
    display: none;
  }
  
-@@ -623,17 +742,19 @@
+@@ -623,17 +746,19 @@
     on the Conversation body: the reserve request that the same press sets or
     clears once, as the motion starts, is what changes the padding this rule
     then animates. */
@@ -2504,7 +2508,7 @@ index 59b93ac..9a23dd1 100644
    overflow-anchor: none;
  }
  
-@@ -696,7 +817,7 @@
+@@ -696,7 +821,7 @@
  
  /* Views may opt into a composer overlay while ConversationRoot retains
     ownership of the seat geometry and its active-phase precedence. */
@@ -2513,7 +2517,7 @@ index 59b93ac..9a23dd1 100644
    position: relative;
    /* A clipping box nothing scrolls out of, stated as a scroll container on both
       axes rather than `overflow: hidden`: a single-axis scroller computes the
-@@ -712,14 +833,14 @@
+@@ -712,14 +837,14 @@
    scrollbar-gutter: auto;
  }
  
@@ -2531,7 +2535,7 @@ index 59b93ac..9a23dd1 100644
    position: absolute;
    /* Chat's seat rides this box's content box, which its own scrolling shortens
       by the bar's width; the overlay seat is against the padding box, so it
-@@ -791,3 +912,225 @@
+@@ -791,3 +916,225 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -3084,7 +3088,7 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..925d087 100644
+index fc64245..4ee3a06 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3129,7 +3133,7 @@ index fc64245..925d087 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,669 @@
+@@ -461,3 +441,667 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3137,7 +3141,7 @@ index fc64245..925d087 100644
 +/* dsh-hookah-ui (spec 0001 P4).
 +   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
-+   transparent + and a primary-ink send square.
++   transparent + and an orange send square.
 +   .huiCard: the docked composer is also one line (+, the draft, send/stop)
 +   with the meta row at the card's foot; ::before paints the card behind the
 +   line only, so the meta row reads as sitting under the card while staying
@@ -3167,9 +3171,9 @@ index fc64245..925d087 100644
 +  height: 18px;
 +}
 +
-+/* P8: the accent square with white ink, dimmed while there is nothing to send. */
++/* P8: the accent square with white ink; spec 0042 row 22: deeper than the accent of dark. */
 +.huiSkin .primary {
-+  background: var(--dsw-alias-brand-primary);
++  background: var(--dsw-alias-button-info-fill);
 +  color: var(--dsw-alias-label-on-color);
 +}
 +
@@ -3575,13 +3579,11 @@ index fc64245..925d087 100644
 +  }
 +
 +  .huiSkin .primary:hover:not(:disabled) {
-+    background: var(--dsw-alias-brand-primary);
-+    opacity: 0.88;
++    background: var(--dsw-alias-button-info-hover);
 +  }
 +
 +  .huiSkin .primary[data-hui-stop]:hover:not(:disabled) {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
-+    opacity: 1;
 +  }
 +}
 +
@@ -4453,10 +4455,10 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..b1f1f81
+index 0000000..bc762fb
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,307 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -4480,6 +4482,10 @@ index 0000000..b1f1f81
 +@media (hover: hover) {
 +  .trigger:hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++
++  .trigger[aria-expanded='true']:hover {
++    background: var(--dsw-alias-interactive-bg-active);
 +  }
 +}
 +
@@ -4655,7 +4661,7 @@ index 0000000..b1f1f81
 +
 +@media (hover: hover) {
 +  .compact > button:hover:not(:disabled) {
-+    background: var(--hui-selected, var(--dsw-alias-interactive-bg-hover));
++    background-image: linear-gradient(var(--hui-hover, var(--dsw-alias-interactive-bg-hover)) 0 0);
 +  }
 +}
 +
@@ -4705,6 +4711,11 @@ index 0000000..b1f1f81
 +@media (hover: hover) {
 +  .entry:has(:is(button, a[href], [role='button'], input):not(:disabled)):hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++
++  /* The row has the fill, not also dsh's access choice in it. */
++  .value :global([data-slot='conversation.input.permission']) button:hover:not(:disabled) {
++    background: transparent;
 +  }
 +}
 +

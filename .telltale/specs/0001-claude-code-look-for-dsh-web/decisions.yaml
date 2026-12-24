@@ -269,7 +269,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-brand-primary with --dsw-alias-label-on-color ink (45 % opacity when disabled, 0.88 on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+    In P1 --dsw-alias-button-info-fill takes an orange (since spec 0042 row 22 #c6613f in both themes) so no DeepSeek blue remains. At every width (spec 0029 row 1) every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-button-info-fill with --dsw-alias-label-on-color ink (disabled: spec 0010 row 7; under the pointer: spec 0042 row 22), drawn by the ui-conversation copy.
   paths:
   - src/client/styles.css
   from: p1#5
@@ -287,6 +287,17 @@ decisions:
       In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-label-primary with --dsw-alias-bg-base ink (dimmed 14 % fill and tertiary ink when disabled, 0.88 opacity on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
     why: Owner asked for the accent send (p8#3).
     from: p8#3
+  - at: "2026-12-24T18:57:30Z"
+    field: text
+    was: |-
+      In P1 --dsw-alias-button-info-fill takes the accent (#d17b5f dark, #c4633f light) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-brand-primary with --dsw-alias-label-on-color ink (45 % opacity when disabled, 0.88 on hover), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+    why: "Spec 0042 rows 21 and 22 (owner 2026-12-24: 14A, 15A)"
+  - at: "2026-12-24T19:14:33Z"
+    field: text
+    was: |-
+      In P1 --dsw-alias-button-info-fill takes an orange (since spec 0042 row 22 #c6613f in both themes) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-button-info-fill with --dsw-alias-label-on-color ink (disabled: spec 0010 row 7; under the pointer: spec 0042 row 22), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
+    why: |-
+      Review of spec 0042 rows 21 and 22: the round button below 768 px is gone since spec 0029
 - id: 15
   grade: ASSUMED
   text: |-
@@ -422,7 +433,7 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
+    The plugin defines its own roles on body per theme: --cui-hover (since spec 0042 row 21 8% white dark / 6% black light) (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover has the same value (spec 0042 row 21). The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
   - "src/client/**"
   from: p2#14
@@ -457,6 +468,11 @@ decisions:
       The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-24T18:57:30Z"
+    field: text
+    was: |-
+      The plugin defines its own roles on body per theme: --cui-hover #2a2a2a dark / #ededed light (sidebar row and nav hover, header tab hover and selected tab, every session panel hover fill: activity rows, project rows, the fold row, a row whose menu is open), --cui-selected #404040 / #e6e6e6 (selected row, footer avatar fill, resting turn-outline dashes), --cui-selected-meta #b0b0b0 / #4f4f4f (selected row line 2), --cui-amber #d99f38 / #a16207 (#d99f38 is Claude Code's Waiting colour; the needs-you dot and status line, the P4 meter, the session panel's attention glyph, the 'Needs your input' chip, the waiting dot on process rows); copies read each with its stock alias as the fallback; --dsw-alias-interactive-bg-hover keeps its stock value elsewhere. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
+    why: "Spec 0042 rows 21 and 22 (owner 2026-12-24: 14A, 15A)"
 - id: 24
   grade: ASSUMED
   text: |-

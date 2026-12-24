@@ -134,7 +134,7 @@ index b7676ed..3b63725 100644
          </div>
          <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..3ff1efa 100644
+index 4df2d81..44133ac 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
 @@ -642,3 +642,547 @@
@@ -540,11 +540,11 @@ index 4df2d81..3ff1efa 100644
 +
 +  .optionRowInteractive:hover,
 +  .customRow:not([data-locked]):hover {
-+    background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
++    background: var(--dsw-alias-interactive-bg-hover);
 +  }
 +
 +  .iconButton:hover:not(:disabled) {
-+    background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
++    background: var(--dsw-alias-interactive-bg-hover);
 +    color: var(--dsw-alias-label-primary);
 +  }
 +}

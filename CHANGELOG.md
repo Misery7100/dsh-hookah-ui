@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cards that wait for you are lower, with smaller buttons, except on touch screens. A main button that does nothing yet is a quiet grey everywhere, and chosen check boxes are blue like the switches.
 
+- Under the pointer everything takes the same step: lighter in the dark theme, darker in the light one. Some buttons used to go the other way, others did not react at all. Disabled ones stay still.
+
+- The send button is a deeper orange that lights up under the pointer in the dark theme and darkens in the light one. Main buttons and switches follow the same rule.
+
 - The agent asks for decisions with dsh's question card, not with a choice inside an interactive reply. Only the card marks the session as waiting for you. Choices in earlier replies still work.
 
 - Subagents and background jobs that have ended are one line in the session panel, such as "7 finished", below the ones that run. Failed ones are counted in red, and a click shows them all.

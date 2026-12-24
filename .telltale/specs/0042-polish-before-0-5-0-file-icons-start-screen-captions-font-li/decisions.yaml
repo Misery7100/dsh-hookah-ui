@@ -128,7 +128,7 @@ decisions:
 - id: 19
   grade: ASSUMED
   text: |-
-    The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has 10% of label-primary. The footer takes a second line when a countdown's words need it. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. A disabled main button (dsh's Button, the main buttons of the settings and those of interactive replies) has 7% of label-primary under tertiary text instead of dsh's 40% opacity; one that shows a spinner while it signs in keeps its fill. (Owner: 12A)
+    The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has row 21's step. The footer takes a second line when a countdown's words need it. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. A disabled main button (dsh's Button, the main buttons of the settings and those of interactive replies) has 7% of label-primary under tertiary text instead of dsh's 40% opacity; one that shows a spinner while it signs in keeps its fill. (Owner: 12A)
   paths:
   - patches/dsh-client-ui-user-questions.patch
   - patches/dsh-client-ui-approval.patch
@@ -138,9 +138,43 @@ decisions:
     was: |-
       The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has 10% of label-primary. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. Everywhere in dsh a disabled main button has 7% of label-primary under tertiary text instead of dsh's 40% opacity. (Owner: 12A)
     why: "Review: footer too wide with a countdown; the sign-in button"
+  - at: "2026-12-24T18:57:30Z"
+    field: text
+    was: |-
+      The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has 10% of label-primary. The footer takes a second line when a countdown's words need it. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. A disabled main button (dsh's Button, the main buttons of the settings and those of interactive replies) has 7% of label-primary under tertiary text instead of dsh's 40% opacity; one that shows a spinner while it signs in keeps its fill. (Owner: 12A)
+    why: "Row 21: the pointer's step is one for all"
 - id: 20
   grade: ASSUMED
   text: |-
     Every corner is an arc of a circle: --dsw-corner-shape is round under html[data-hookah-ui], where dsh has superellipse(1.5). The radii stay. Browsers without corner-shape always drew circles. (Owner: 13A)
   paths:
   - src/client/styles.css
+- id: 21
+  grade: ASSUMED
+  text: |-
+    Under the pointer every neutral control takes one step to the ink of its theme, over whatever fill it has: 8% white in dark, 6% black in light (--hui-hover; dsh's --dsw-alias-interactive-bg-hover is the same, and its undefined --dsw-alias-bg-layer-4). A floating button or a card stays solid: the step is mixed into its own fill (--hui-step). Where dsh puts the bare step in place of a fill (the right sidebar's tiles, category pills, the selects on a plugin's page, the import's folder button, a diff's gaps, the trajectory's history button, dsh-context's tiles) the fill stays under it. A control whose menu is open has one step at rest and two, 16% and 12%, under the pointer (--dsw-alias-interactive-bg-active); so has a pressed one, and a button that has the step as its resting fill. What is already open or chosen (the open session, page, tab, segment, a reply's one chosen answer) and what is disabled does not react; a ticked box does, since it can be unticked. Text buttons change their ink only. Reject and Delete keep their red. dsh's experimental timeline, stats, liveshare and inspector keep their own. (Owner 2026-12-24: 14A)
+  paths:
+  - src/client/styles.css
+  - artifacts.css
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-user-questions.patch
+  - patches/dsh-client-ui-chat.patch
+  history:
+  - at: "2026-12-24T19:14:33Z"
+    field: text
+    was: |-
+      Under the pointer every neutral control takes one step to the ink of its theme, over whatever fill it has: 8% white in dark, 6% black in light (--hui-hover; dsh's --dsw-alias-interactive-bg-hover is the same). A floating button or a card stays solid: the step is mixed into its own fill (--hui-step). A control whose menu is open has one step at rest and two, 16% and 12%, under the pointer (--dsw-alias-interactive-bg-active); so has a pressed one, and a button that has the step as its resting fill. What is already open or chosen (the open session, page, tab, segment) and what is disabled does not react. Text buttons change their ink only. Reject keeps its red. (Owner 2026-12-24: 14A)
+    why: "Review of rows 21 and 22: which controls, and what a chosen answer does"
+- id: 22
+  grade: ASSUMED
+  text: |-
+    Buttons with a colour follow row 21's direction, lighter in dark and darker in light: the send button is #c6613f in both themes and #d97757 / #b05634 under the pointer (--dsw-alias-button-info-fill, -hover), no longer the accent, which stays #d17b5f / #c4633f elsewhere, also on the chosen folder's icon that dsh draws in the send button's colour; the main button is #e6e6e6 to #ffffff in dark and #2b2b2b to #000000 in light, no longer label-primary, and Save on a plugin's page is one (dsh draws it by itself, without a hover); a switch that is on goes from #2a7bdc to #4a90e4 / #1f68bf, one that is off takes row 21's step. The reference's light theme was not seen, its direction is ours. (Owner 2026-12-24: 15A)
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-24T19:14:33Z"
+    field: text
+    was: |-
+      Buttons with a colour follow row 21's direction, lighter in dark and darker in light: the send button is #c6613f in both themes and #d97757 / #b05634 under the pointer (--dsw-alias-button-info-fill, -hover), no longer the accent, which stays #d17b5f / #c4633f elsewhere; the main button is #e6e6e6 to #ffffff in dark and #2b2b2b to #000000 in light, no longer label-primary; a switch that is on goes from #2a7bdc to #4a90e4 / #1f68bf, one that is off takes row 21's step. The reference's light theme was not seen, its direction is ours. (Owner 2026-12-24: 15A)
+    why: "Review of rows 21 and 22: Save, and the folder mark"

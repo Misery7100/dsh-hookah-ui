@@ -1,7 +1,7 @@
 // Spec 0042: where the window goes when its session is archived (row 2), and that the stylesheet still finds what dsh draws (rows 1, 7, 8).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { build } from 'esbuild'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -66,6 +66,42 @@ test('the stylesheet names dsh\'s main button, its boxes and its corner shape', 
   assert.match(file('dsh-client-ui-settings-models/src/client/ModelsSection.module.css'), /^\.primaryButton \{/m)
   assert.match(css, /--dsw-corner-shape: round;/)
   assert.match(file('dsh-client-ui-theme/src/styles/corner-shape.css'), /:root \{\s*--dsw-corner-shape: [^}]+\}\s*\*,\s*\*::before,\s*\*::after \{\s*corner-shape: var\(--dsw-corner-shape\);/)
+})
+
+// Rows 21 and 22. A fill of another strength under the pointer is what made some controls darker and others lighter.
+const bare = css => css.replace(/\/\*[\s\S]*?\*\//g, '')
+const fills = text => [...bare(text).matchAll(/([^{};]*:hover[^{}]*)\{([^{}]*)\}/g)]
+  // Not the arrows and marks drawn as pseudo-elements, nor dsh-context's chosen chips.
+  .filter(([, selector]) => !/::(?:before|after)\s*$|\.lc-gran-on/.test(selector)).flatMap(([, , body]) => [...body.matchAll(/(?:^|[;\s])(?:background(?:-color|-image)?:\s*([^;]+)|opacity:\s*(0?\.\d+))/g)].map(([, fill, faint]) => fill?.trim() ?? `opacity ${faint}`))
+const own = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+test('under the pointer everything of ours takes the same step', () => {
+  const css = own('src/client/styles.css')
+  assert.deepEqual([...css.matchAll(/--hui-step: #(\w\w)\w+ (\d+)%;\s*--hui-hover: rgb\((\d+) \3 \3 \/ (\d+)%\);/g)].map(([, ink, step, tone, hover]) => [parseInt(ink, 16) === +tone, step === hover]), [[true, true], [true, true]])
+  const known = /^(?:none|transparent)$|^var\(--(?:hui-hover|dsw-alias-interactive-bg-(?:hover|active))\b|^linear-gradient\(var\(--hui-hover\b|--hui-amber|--dsw-alias-(?:button-info-hover|button-primary-hover|interactive-bg-hover-danger|state-warn-primary)\b/
+  // A reply's table shows a faint arrow on a column that is not sorted, and its chosen answer keeps its fill.
+  assert.deepEqual([...fills(css), ...fills(own('src/client/replies/reply.css')).filter(value => value !== 'opacity .5' && value !== 'var(--hui-seg)')].filter(value => !known.test(value)), [])
+  // The package copies too; there a floating button, a card and a mention have dsh's names for it, which our tokens set.
+  const copy = /^var\(--(?:dsw-alias-(?:button-floating-hover|turn-trigger-bg-hover|state-business-tertiary|interactive-bg-hover-solid)|changes-hover|deliverable-hover)\b/
+  for (const path of readdirSync('.forks', { recursive: true }).filter(name => /\/src\/.*\.css$/.test(name))) assert.deepEqual(fills(readFileSync(`.forks/${path}`, 'utf8')).filter(value => !known.test(value) && !copy.test(value)), [], path)
+})
+
+test('a control of dsh with a fill of its own keeps it under the pointer', () => {
+  // dsh puts the bare step in place of the fill. Those our stylesheet leaves see-through at rest are right as they are.
+  const clear = { 'agent-preset': ['card'], 'permission-presets': ['selector'], 'settings-general': ['selector'], locale: ['selector'], theme: ['themeCube'], shortcuts: ['button'], 'chat-import': ['rowAction'], subagent: ['clickarea'], forge: ['viewed'], 'office-frame-forwarding': ['headerCorner'] }
+  const css = own('src/client/styles.css'), root = join(dshRoot, 'node_modules/@deepseek-ai'), found = []
+  for (const name of readdirSync(root).filter(name => !/timeline|stats|liveshare|inspector/.test(name) && existsSync(join(root, name, 'src')))) {
+    for (const path of readdirSync(join(root, name, 'src'), { recursive: true }).filter(path => path.endsWith('.module.css'))) {
+      const text = bare(readFileSync(join(root, name, 'src', path), 'utf8')), rest = new Set([...text.matchAll(/^\.([\w-]+) \{([^{}]*)\}/gm)].filter(([, , body]) => /(?:^|[;\s])background(?:-color)?:(?!\s*(?:none|transparent)\s*;)/.test(body)).map(([, one]) => one))
+      for (const [, one] of text.matchAll(/\.([\w-]+):hover[^{},]*\{[^{}]*background(?:-color)?: var\(--dsw-alias-interactive-bg-hover\);/g)) if (rest.has(one)) found.push([name.replace(/^dsh-(?:experimental-)?(?:client-ui-|client-|deepseek-)?/, ''), one])
+    }
+  }
+  assert.ok(found.length > 8, String(found.length))
+  // The settings' own selects are `_select`, which `_selector` also has.
+  assert.deepEqual(found.filter(([name, one]) => !clear[name]?.includes(one) && !css.includes(`[class*="_${one.replace(/or$/, '')}"]`) && !existsSync(`.forks/dsh-client-ui-${name}`)).map(String), [])
+  // What else is found by name.
+  for (const [name, path] of [['iconButton', 'agent-preset/src/client/AgentPresetSection'], ['helpButton', 'primitives/src/client/settings-form/fields'], ['wizardClose', 'plugin-manager/src/client/PluginManagerPage'], ['pill', 'primitives/src/client/Pill'], ['save', 'primitives/src/client/settings-form/SettingsForm'], ['interactive', 'primitives/src/client/Pill'], ['workspaceButton'], ['rowIconSelected', 'directory-picker-browse/src/client/DirectoryBrowser'], ['arrowLeft', 'attachment/src/AttachmentRail'], ['arrowRight', 'attachment/src/AttachmentRail']]) { assert.ok(css.includes(`_${name}"]`), name); assert.match(readFileSync(join(root, path ? `dsh-client-ui-${path}.module.css` : 'dsh-deepseek-chat-import/src/client/ImportSessions.module.css'), 'utf8'), new RegExp(`^\\.${name} \\{`, 'm'), name) }
+  assert.match(readFileSync(join(root, 'dsh-client-ui-sidebar-documentpreview/src/client/TextPreview.tsx'), 'utf8'), /data-textpreview-state="text"/)
 })
 
 test('the font is in the built stylesheet, before the system\'s', () => {
