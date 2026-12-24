@@ -1720,3 +1720,23 @@ entries:
     after the review's fixes: every rule stays under html[data-hookah-ui] or in the package copies and goes with the plugin
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 175, fail 0"
   action: decided
+- n: 159
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:14:26Z"
+  attempt: 1
+  claim: |-
+    the job page is a tab type and two slots of the session panel copy, registered in effects of its scope; styles stay under html[data-hookah-ui] or in the copies
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 180, fail 0"
+  action: decided
+- n: 160
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:35:32Z"
+  attempt: 1
+  claim: |-
+    after the review's fixes: the job page's tab type, slots and stores go with the scope of the session panel copy; styles stay under html[data-hookah-ui] or in the copies
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 181, fail 0"
+  action: decided

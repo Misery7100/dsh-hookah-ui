@@ -47,7 +47,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The stylesheet may hold 17 :has() selectors, none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and four for a change request's checks, anchored on [data-forge-row-change] and [data-forge-session-hover-change].
+    The stylesheet may hold 21 :has() selectors (since spec 0042 rows 26 and 27: three more for a request's checks in the session panel and under a folded parent), none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and four for a change request's checks, anchored on [data-forge-row-change] and [data-forge-session-hover-change].
   paths:
   - src/client/styles.css
   - test/css.test.mjs
@@ -59,6 +59,11 @@ decisions:
       The stylesheet may hold 15 :has() selectors, none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and two for a change request icon's checks, anchored on [data-forge-row-change].
     why: Built and reviewed (p3#2).
     from: p3#2
+  - at: "2026-12-24T20:14:19Z"
+    field: text
+    was: |-
+      The stylesheet may hold 17 :has() selectors, none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and four for a change request's checks, anchored on [data-forge-row-change] and [data-forge-session-hover-change].
+    why: Spec 0042 rows 26 and 27
 - id: 5
   grade: ASSUMED
   text: |-

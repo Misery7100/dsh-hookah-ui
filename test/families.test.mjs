@@ -171,6 +171,18 @@ test('a row knows a change request dsh\'s forge plugin shows for its session', a
   assert.deepEqual([session([{ url: 'u', dismissed: true }]), session([]), session(undefined), { id: 's' }].map(hasRequest), [false, false, false, false])
 })
 
+test('a folded parent has the requests of its nested sessions, an unfolded one has not (spec 0042 row 26)', async () => {
+  const { deriveGroups } = await treeModule()
+  const session = (id, parentId, requests) => ({ id, parentId, blank: false, title: id, updatedAt: 0, retainedBy: {}, projectionValues: { forgeChangeRequests: requests } })
+  const all = [session('p'), session('a', 'p', [{ url: 'u' }]), session('b', 'p'), session('c', 'p', [{ url: 'v' }]), session('gone', 'p', [{ url: 'w' }]), session('q'), session('d', 'q')]
+  const list = { projectionsBySession: {}, ids: all.map(s => s.id), byId: Object.fromEntries(all.map(s => [s.id, s])) }
+  const rows = huiFolded => deriveGroups(list, [{ workspaceId: 'w', path: '/w', title: 'w', createdAt: 0, sessionIds: list.ids }], { pinnedSessionIds: [], archivedSessionIds: ['gone'], archivedFilter: 'show' }, new Map(), { expandedGroups: ['w'], ungroupedOrder: [], huiFolded })[0].sessions
+  const family = (folded, id) => rows(folded).find(row => row.id === id).huiFamily
+  assert.deepEqual(family(['p', 'q'], 'p').requests, ['a', 'c'], 'not the archived one')
+  assert.equal('requests' in family(['p', 'q'], 'q'), false)
+  assert.equal('requests' in family([], 'p'), false, 'their own rows show them')
+})
+
 test('a blank session has no row, even while it is open', async () => {
   const { deriveFlat, sessionMemberIds } = await treeModule()
   const session = (id, blank) => ({ id, blank, title: id, updatedAt: 0, retainedBy: blank ? { mainView: 1 } : {} })

@@ -85,6 +85,10 @@ html[data-hookah-ui] body {
   --dsw-alias-file-diff-deleted-marker: var(--dsw-alias-state-error-primary);
   --dsw-alias-state-success-primary: #2b7d36;
   --dsw-alias-state-error-primary: #c0392b;
+  /* Lucide chevron-down, for an arrow dsh draws as a filled triangle. */
+  --hui-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* The wave of the 'New' line and of 'Inherited history above' (spec 0042 row 23). */
+  --hui-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
   /* Plugin-own roles (P2 canvas). */
   /* Spec 0042 row 21: under the pointer everything takes one step to the ink
      of its theme, over whatever fill it has. The see-through colour is for what
@@ -473,7 +477,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   display: flex;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-worktree],
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change] {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change]:not([data-hui-rolled] *) {
   display: none;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-change] {
@@ -507,6 +511,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hookah-ui-status],
   html[data-hookah-ui] [data-hui-slides]:not([data-marquee]),
   html[data-hookah-ui] [data-activity-text],
+  html[data-hookah-ui] [data-forge-change] [data-row-part="content"],
   html[data-hookah-ui] [data-composer-dock] [class*="_huiWorkspace"] > span {
     text-overflow: clip;
     animation: hookah-ui-fade-out linear both;
@@ -1693,7 +1698,7 @@ html[data-hookah-ui] [data-hui-new]::before {
   height: 18px;
   background: var(--dsw-alias-brand-primary);
   opacity: 0.7;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") left center / 12px 6px repeat-x,
+  mask: var(--hui-wave) left center / 12px 6px repeat-x,
     linear-gradient(to right, #000 calc(50% - 26px), transparent calc(50% - 26px), transparent calc(50% + 26px), #000 calc(50% + 26px));
   mask-composite: intersect;
   pointer-events: none;
@@ -1857,6 +1862,25 @@ html[data-hookah-ui] :is([data-forge-row-change], [data-forge-session-hover-chan
   /* A ring fills its box; the others have air around them. */
   --hui-request-size: 13px;
   --hui-request-ink: var(--hui-red);
+}
+/* Spec 0042 row 26: a folded parent shows a nested session's request while it needs somebody: failed checks in red,
+   a conflict or requested changes in amber. dsh calls all of these blocked. */
+html[data-hookah-ui] [data-hui-rolled] :is([data-forge-row-worktree], [data-forge-row-change]) {
+  display: none;
+}
+html[data-hookah-ui] [data-hui-rolled] [data-forge-row-change="blocked"] {
+  display: inline-flex;
+  order: 1;
+  width: 13px;
+  height: 14px;
+}
+html[data-hookah-ui] [data-hui-rolled] [data-forge-row-change]:has([data-checks="failure"]) {
+  order: 0;
+}
+html[data-hookah-ui] [data-hui-rolled] [data-forge-row-change] > svg {
+  width: 12px;
+  height: 14px;
+  mask-size: 12px;
 }
 /* Row 6: the sections dsh's forge and schedule plugins add to the session card
    take the form of its own lines. */
@@ -2968,15 +2992,215 @@ html[data-hookah-ui] .lc-br-cat { background: var(--dsw-alias-bg-layer-1); borde
 html[data-hookah-ui] .lc-pulse-task-filter { --lc-task-hue: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] :is(.lc-agents-links, .lc-pulse-arrows, .lc-pulse-lane-tracks, .lc-comms-avatar, .lc-pulse-event-dot) { filter: saturate(.7) }
 
-/* Change requests (row 12), dsh's experimental forge card: flat on the
-   session panel, colour only on status icons and diff counts. Matched by its
-   stable data attribute, then its CSS-module class suffixes. */
-html[data-hookah-ui] [data-forge-change] { background: transparent; --forge-card-surface: var(--dsw-alias-bg-layer-1) }
-html[data-hookah-ui] [data-forge-change] + [data-forge-change] { border-top: 1px solid var(--dsw-alias-border-l1); border-radius: 0 }
-html[data-hookah-ui] [data-forge-change] [class*="_tinted"][data-tone="open"] { color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui] [data-forge-change] [class*="_rowValue"]:is([data-tone="error"], [data-tone="success"]) { color: var(--dsw-alias-label-primary) }
+/* Spec 0042 row 28: what shows the rest of something and folds it again is words, 'Show 4 more' and 'Show less': as large
+   as what they continue, in the second text grey, from its left edge, without an arrow or a fill; the pointer changes
+   their ink. The panel's line, the queue's, a long message's and the file cards' are in the package copies. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] button[class*="_sessionOverflowButton"] {
+  padding-inline: calc(12px + var(--dsh-workspace-indent, 0px)) 12px;
+  font-size: 14px;
+}
+html[data-hookah-ui] [data-slot="sidebar"] button[class*="_sessionOverflowButton"],
+html[data-hookah-ui] :is([data-terminal], [data-search], [data-diff], [data-read]) button[class*="_expand"],
+html[data-hookah-ui] button[class*="_button"][class*="_toggle"][aria-controls][aria-expanded],
+html[data-hookah-ui] button[class*="_button"][class*="_more"][class*="_outline"] {
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] button[class*="_button"][class*="_toggle"][aria-controls][aria-expanded],
+html[data-hookah-ui] button[class*="_button"][class*="_more"][class*="_outline"] {
+  align-self: flex-start;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-slot="sidebar"] button[class*="_sessionOverflowButton"]:hover,
+  html[data-hookah-ui] :is([data-terminal], [data-search], [data-diff], [data-read]) button[class*="_expand"]:hover,
+  html[data-hookah-ui] button[class*="_button"][class*="_toggle"][aria-controls][aria-expanded]:hover,
+  html[data-hookah-ui] button[class*="_button"][class*="_more"][class*="_outline"]:hover:not(:disabled) {
+    background: none;
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [class*="_actions"] {
+  justify-content: flex-start;
+  margin-left: 2px;
+}
+html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [class*="_actions"] [class*="_count"] {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Change requests, dsh's experimental forge card (spec 0042 row 27): rows like the panel's others, the sidebar's icon
+   with the state in its colour, and the facts as quiet lines of text. Matched by its stable data attribute, then its
+   CSS-module class names. */
+html[data-hookah-ui] [data-forge-change] {
+  --hui-request-ink: var(--dsw-alias-state-success-primary);
+  --forge-card-surface: var(--dsw-alias-bg-layer-1);
+  background: transparent;
+  container-type: inline-size;
+}
+html[data-hookah-ui] [data-forge-panel] ul[class*="_list"] {
+  gap: 0;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_changeHead"],
+html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [data-row-part="body"] {
+  height: 32px;
+  min-height: 32px;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] [data-row-part="content"] {
+  font-size: 14px;
+}
+html[data-hookah-ui] [data-forge-change] [data-forge-check="failure"],
+html[data-hookah-ui] [data-forge-change] [data-forge-check="pending"] {
+  color: inherit;
+}
+html[data-hookah-ui] [data-forge-change]:has([data-forge-check="pending"]) {
+  --hui-request-ink: var(--dsw-alias-label-secondary);
+}
+/* Failed checks come before every other state, as in the sidebar. */
+html[data-hookah-ui] [data-forge-change]:has([data-forge-check="failure"]) {
+  --hui-failed: var(--hui-pr-failed);
+  --hui-failed-ink: var(--hui-red);
+  --hui-request-size: 13px;
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > svg {
+  width: 14px;
+  height: 14px;
+  stroke: none;
+  color: var(--hui-failed-ink, var(--hui-request-ink));
+  background: currentColor;
+  mask: var(--hui-failed, var(--hui-request, var(--hui-pr))) center / var(--hui-request-size, 14px) no-repeat;
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="blocked"] {
+  --hui-request-ink: var(--hui-amber);
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="unknown"],
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="draft"] {
+  --hui-request-ink: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="draft"] {
+  --hui-request: var(--hui-pr-draft);
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="closed"] {
+  --hui-request: var(--hui-pr-closed);
+  --hui-request-ink: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="merged"] {
+  --hui-request: var(--hui-pr-merged);
+  --hui-request-ink: var(--dsw-alias-state-done-primary);
+}
+html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [class*="_status"] {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+/* The icon says it; assistive technology reads it in words beside. */
+html[data-hookah-ui] [data-forge-change] [class*="_changeHead"] > [class*="_status"] > [data-forge-check] {
+  display: none;
+}
+html[data-hookah-ui] [data-forge-change] > [class*="_rows"] {
+  /* The Tab key goes as the eye does, where the browser can. */
+  reading-flow: grid-order;
+  padding: 0 6px 6px 22px;
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rows"] [class*="_row"]:is(button, div) {
+  grid-template-columns: minmax(0, 1fr) auto 12px;
+  min-height: 25px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rowIcon"] {
+  display: none;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rowValue"] {
+  grid-column: 1;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rowValue"]:is([data-tone="success"], [data-tone="merged"]) {
+  color: inherit;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rowTrailing"] {
+  grid-column: 2;
+}
+html[data-hookah-ui] [data-forge-change] [class*="_rowChevron"] {
+  grid-column: 3;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-forge-change] button:not(:hover, :focus-visible, [aria-expanded="true"]) > [class*="_rowChevron"] {
+    opacity: 0;
+  }
+}
+/* The changed lines, the fourth fact of an open request, are the last one, their unread threads beside them: Merge
+   stands at the end of that line. It has a line of its own in a narrow panel and where its word is long, German and
+   Russian, and so have the buttons for an automatic merge. */
+html[data-hookah-ui] [data-forge-change] [class*="_rows"] > [class*="_row"]:is(button, div):nth-child(4) {
+  order: 1;
+  grid-template-columns: auto auto 1fr;
+}
+html[data-hookah-ui] [data-forge-change] > [class*="_footer"] {
+  justify-content: flex-end;
+  padding: 0 6px 6px;
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-forge-change] > [class*="_footer"] button {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+@container (min-width: 250px) {
+  html[data-hookah-ui]:not(:lang(de), :lang(ru)) [data-forge-change] > [class*="_footer"] button[class*="_mergeAction"] {
+    margin-top: -34px;
+  }
+}
+html[data-hookah-ui] [data-forge-change] [class*="_primaryAction"] {
+  height: 26px;
+  padding: 0 7px 0 11px;
+  border-radius: 8px;
+  gap: 5px;
+}
 html[data-hookah-ui] [data-forge-change] :is([class$="_action"], [class*="_issue"]:not([data-state="closed"])) { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-forge-change] [class$="_action"] { text-decoration: underline; text-decoration-color: var(--dsw-alias-border-l2); text-underline-offset: 3px }
+/* Merge, here and beside a request's changes: a main button (spec 0042 row 22), quiet while the host would refuse it. */
+html[data-hookah-ui] button[class*="_primaryAction"][class*="_mergeAction"] {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+html[data-hookah-ui] button[class*="_primaryAction"][class*="_mergeAction"][class*="_unavailable"][aria-disabled="true"] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+  color: var(--dsw-alias-label-tertiary);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] button[class*="_primaryAction"][class*="_mergeAction"]:hover:not(:disabled, [class*="_unavailable"]) {
+    background: var(--dsw-alias-button-primary-hover);
+  }
+}
+html[data-hookah-ui] [class*="_primaryAction"] > svg[class*="_mergeCaret"] {
+  width: 12px;
+  height: 12px;
+  transform: none;
+  background: currentColor;
+  mask: var(--hui-chevron) center / 12px no-repeat;
+}
+html[data-hookah-ui] [class*="_primaryAction"] > svg[class*="_mergeCaretOpen"] {
+  transform: rotate(180deg);
+}
+@media (pointer: coarse) {
+  html[data-hookah-ui] [data-forge-change] [class*="_rows"] [class*="_row"]:is(button, div) {
+    min-height: 40px;
+  }
+  html[data-hookah-ui]:not(:lang(de), :lang(ru)) [data-forge-change] > [class*="_footer"] button[class*="_mergeAction"] {
+    margin-top: 0;
+  }
+  html[data-hookah-ui] [data-forge-change] [class*="_primaryAction"] {
+    height: 40px;
+    padding: 0 12px 0 16px;
+  }
+}
 
 /* ---- Spec 0013: hookah identity ---- */
 /* Row 4: no 'Preview' badge beside the home headline (ui-conversation's

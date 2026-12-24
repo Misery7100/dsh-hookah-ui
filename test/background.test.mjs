@@ -122,3 +122,48 @@ test('a job is called what the agent called its command, on one line', () => {
   assert.equal(jobDescription([], [{ phase: 'start', time: 90, args: args({ code: 'x' }), subCalls: both }], { ...job, text: 'b' }), 'B', 'by a program that still runs')
   assert.equal(oneLine('set -e\n  MAIN=/x\n\ncp a b\n'), 'set -e MAIN=/x cp a b')
 })
+
+// ---- Spec 0042 rows 24 and 25: a job's page and card.
+const { commandLines, jobReason } = await load({ entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/job.ts'] })
+
+test('a long command is read one command per line, and nothing in quotes or brackets is split', () => {
+  const long = 'x'.repeat(60)
+  assert.equal(commandLines('a && b | c; d'), 'a && b | c; d', 'a short one stays')
+  assert.equal(commandLines(`cd /tmp && ls ${long} | head -n 2; echo done || true`), `cd /tmp &&\nls ${long} |\n  head -n 2;\necho done ||\ntrue`)
+  assert.equal(commandLines(`[[ -f a || -f b ]] && ls ${long}`), `[[ -f a || -f b ]] &&\nls ${long}`)
+  for (const patterns of ['a|b', 'start|stop|restart', '"a b"|"c"']) assert.equal(commandLines(`case $x in ${patterns}) echo ${long};; esac`), `case $x in ${patterns}) echo ${long};; esac`, 'the patterns of a case are no pipe')
+  assert.equal(commandLines(`dir "C:\\a\\" ; ls ${long}`, 'pwsh'), `dir "C:\\a\\" ; ls ${long}`, 'another shell stays')
+  for (const kept of [`echo "a && b; c | d" ${long}`, `echo 'it; is' \\; ${long}`, `echo $(ls | wc -l; true) ${long}`, `make > out 2>&1 ${long}`, `a |& b ${long}`, `echo x >| y ${long}`]) assert.equal(commandLines(kept), kept)
+  assert.equal(commandLines(`case x in a) b;; esac ${long};`), `case x in a) b;; esac ${long};`, 'no empty line at the end')
+  const script = `cat <<'E'\na && b | c\nE\n${long}`
+  assert.equal(commandLines(script), script)
+  const messy = `a "b && 'c ${long} && d; e | f`
+  assert.equal(commandLines(messy).replace(/\n +|\n/g, ' ').replace(/\s+/g, ' '), messy, 'whatever it is, no letter is lost')
+})
+
+test('a job says why it ended unless it did what it should', () => {
+  assert.equal(jobReason({ status: 'completed', exitCode: 0, detail: 'exit code: 0' }), undefined)
+  assert.equal(jobReason({ status: 'completed', detail: 'done' }), undefined)
+  assert.equal(jobReason({ status: 'completed', exitCode: 3, detail: 'exit code: 3' }), 'exit code: 3')
+  assert.equal(jobReason({ status: 'killed', detail: 'signal: SIGTERM' }), 'signal: SIGTERM')
+  assert.equal(jobReason({ status: 'running', progress: '3/10' }), '3/10')
+  assert.equal(jobReason(undefined), undefined)
+})
+
+test('the panel\'s words are there in every language, with the same places to fill', async () => {
+  const words = await load({ entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/locales.ts'] }), places = text => [...text.matchAll(/\{\w+\}/g)].map(String).sort()
+  for (const language of ['zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+    assert.deepEqual(Object.keys(words[language]).sort(), Object.keys(words.en).sort(), language)
+    for (const [key, text] of Object.entries(words.en)) assert.deepEqual(places(words[language][key]), places(text), `${language} ${key}`)
+  }
+})
+
+test('what a show more or less control is called starts with what it reads', async () => {
+  const at = name => load({ entryPoints: [`.forks/dsh-client-ui-${name}/src/client/locales.ts`] }), talk = await at('conversation'), files = await at('deliverables')
+  for (const language of ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+    const of = words => words[language] ?? Object.values(words).find(value => value?.[language])?.[language]
+    const [a, b] = [of(talk), of(files)]
+    for (const kind of ['terminal', 'diff', 'read', 'search']) { assert.ok(a[`${kind}.collapseAria`].startsWith(a.collapse), `${language} ${kind}`); assert.ok(a[`${kind}.expandAria`].startsWith(a[`${kind}.expandRest`]), `${language} ${kind}`) }
+    assert.ok(b['presented.collapseAria'].startsWith(b['presented.collapse']), language); assert.ok(b['presented.expandAria'].startsWith(b['presented.all']), language)
+  }
+})

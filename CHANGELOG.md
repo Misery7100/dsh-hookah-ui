@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - They can be opened from a phone or another computer as well, when dsh has a web address, for example over Tailscale. That takes names below a domain of yours, set up once; the README says how.
 
+- A background job opens as a page beside the chat, with its command in colour and the output as it comes. In the narrow panel most lines broke in two.
+
+- A session that has others folded under it shows when the change request of one of them needs you: red for failed checks, amber for a conflict or requested changes.
+
 ### Changed
 
 - Files have one set of quiet line icons instead of coloured ones: on the files the agent hands over and those you attach, in the lists of files and in the file viewer.
@@ -43,9 +47,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The agent asks for decisions with dsh's question card, not with a choice inside an interactive reply. Only the card marks the session as waiting for you. Choices in earlier replies still work.
 
-- Subagents and background jobs that have ended are one line in the session panel, such as "7 finished", below the ones that run. Failed ones are counted in red, and a click shows them all.
+- Subagents and background jobs that have ended are one line in the session panel, such as "Show 7 finished", below the ones that run. Failed ones are counted in red.
 
-- Background jobs in the session panel are called what the agent called them, instead of the start of their command. The command is in the card that comes up when you point at one.
+- Background jobs in the session panel are called what the agent called them, instead of the start of their command. The card that comes up when you point at one says how and why it ended.
+
+- Change requests in the session panel are quieter: no lines between them, the sidebar's icons, the facts as plain lines of text, and Merge as a small main button.
+
+- "Show more" and "Show less" look the same everywhere: words only, as large as the text they belong to. The times in the session panel are a little larger too.
+
+- The line "Inherited history above" in a forked session is a grey wave, like the one that marks what is new.
 
 - Artifacts in the session panel say what they are, such as Design, Slides or Document, at the end of the row, where a long name no longer pushes it out.
 

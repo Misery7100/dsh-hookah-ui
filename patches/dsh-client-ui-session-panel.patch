@@ -1,8 +1,8 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..683b189 100644
+index 0d74952..608fda6 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
-@@ -250,43 +250,41 @@ button.rowBody:focus-visible {
+@@ -250,43 +250,43 @@ button.rowBody:focus-visible {
     distinct from full-width activity item rows: its 16px chevron slot sits at
     the 6px row start (center at 14px) and its 8px gap puts the label at 30px,
     aligned with the icons and item names above it. */
@@ -57,6 +57,8 @@ index 0d74952..683b189 100644
 +
 +.time {
 +  color: var(--dsw-alias-label-secondary);
++  /* Spec 0042 row 28: as large as the captions of Outputs. */
++  font-size: 13px;
  }
  
  @media (hover: hover) {
@@ -74,10 +76,10 @@ index 0d74952..683b189 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..8631c0d 100644
+index c8149dc..b9927ed 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
-@@ -11,26 +11,22 @@
+@@ -11,26 +11,23 @@
   * overrides, hover-card bodies, expanded drawers, and row-end controls through
   * keyed slots.
   */
@@ -85,13 +87,14 @@ index c8149dc..8631c0d 100644
 +import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
  import {
 -  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular,
-+  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular,
++  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular,
    IconRightUpOutlineRegular, IconStopFillRegular, relativeTime, Tooltip,
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
  import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from './activities.ts'
  import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
++import { JOBS } from './background.ts'
 +import { FOLD_LIMIT, foldItems, MIN_FOLD_HIDDEN } from './fold.ts'
  import type { NS, SessionPanelKey } from './locales.ts'
  import { PanelDetails, type PanelDetailsRenderProps } from './PanelDetails.tsx'
@@ -108,7 +111,16 @@ index c8149dc..8631c0d 100644
  /** How long an armed stop waits on non-hover/touch screens before disarming. */
  const STOP_ARM_TOUCH_MS = 4_000
  
-@@ -104,16 +100,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
+@@ -57,7 +54,7 @@ const ACTIVE_TIER: Record<SessionPanelActivityItemStatus, number> = {
+   inactive: 3,
+ }
+ 
+-const STATUS_LABEL_KEY: Record<SessionPanelActivityItemStatus, SessionPanelKey> = {
++export const STATUS_LABEL_KEY: Record<SessionPanelActivityItemStatus, SessionPanelKey> = {
+   running: 'activity.status.running',
+   attention: 'activity.status.attention',
+   waiting: 'activity.status.waiting',
+@@ -104,16 +101,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
   * Partition activity items into active (`attention`, `running`, `waiting`) and
   * settled (`done`, `failed`, `canceled`, `inactive`) groups in standard order.
   * @param items - activity items reported by one activity.
@@ -128,7 +140,7 @@ index c8149dc..8631c0d 100644
      else settled.push(item)
    }
    ongoing.sort(compareActive)
-@@ -148,7 +145,7 @@ export function selectAutoCollapsedSections(
+@@ -148,7 +146,7 @@ export function selectAutoCollapsedSections(
    for (let index = 0; index < sections.length; index += 1) {
      const section = sections[index] as { readonly id: string; readonly items: readonly SessionPanelActivityItem[] }
      visible += section.items.length
@@ -137,7 +149,49 @@ index c8149dc..8631c0d 100644
      const defaultShown = Math.min(ongoing.length, FOLD_LIMIT)
      const hiddenCount = section.items.length - defaultShown
      if (hiddenCount < MIN_FOLD_HIDDEN) continue
-@@ -542,12 +539,13 @@ export function ActivitySection({
+@@ -271,13 +269,14 @@ function buildHoverDetails(
+   if (details?.usage?.tokens !== undefined) {
+     facts.push({ kind: 'tokens', label: formatActivityTokens(details.usage.tokens, t) })
+   }
+-  if (!isActiveStatus(item.status) && details?.usage?.durationMs !== undefined) {
+-    facts.push({ kind: 'duration', label: formatActivityDuration(details.usage.durationMs, t) })
+-  }
++  // dsh-hookah-ui (spec 0042 row 25): how it ended and after how long are one phrase, where an activity has no words of its own.
++  const ran = isActiveStatus(item.status) || details?.usage?.durationMs === undefined ? undefined : formatActivityDuration(details.usage.durationMs, t)
++  const phrase = ran !== undefined && details?.statusText === undefined
++  if (ran !== undefined && !phrase) facts.push({ kind: 'duration', label: ran })
+   return {
+     title: details?.title === null ? undefined : (details?.title ?? item.text),
+     status: {
+-      label: statusLabel,
++      label: phrase ? t('activity.after', { status: statusLabel, duration: ran }) : statusLabel,
+       time: rowTime === statusLabel ? undefined : rowTime,
+     },
+     statusIcon,
+@@ -393,10 +392,11 @@ function ActivityItemRow({
+   }
+ 
+   // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
++  // dsh-hookah-ui (spec 0042 row 24): a job opens on the right with a subagent's arrow.
+   const gotoArrow = isGoto
+     ? (
+       <span className={css.gotoIcon} aria-hidden="true" data-activity-action="goto">
+-        <IconRightUpOutlineRegular size={14} />
++        {activityId === JOBS ? <IconChevronRightOutlineRegular size={14} /> : <IconRightUpOutlineRegular size={14} />}
+       </span>
+     )
+     : undefined
+@@ -460,7 +460,8 @@ function ActivityItemRow({
+   )
+ 
+   const hoverDetails = buildHoverDetails(item, statusNode, statusLabel, rowTime, t)
+-  const hoverBody = renderSlot(
++  // Spec 0042 row 25: a job's command can be of any length; its page has it, where there is one.
++  const hoverBody = activityId === JOBS && isGoto ? undefined : renderSlot(
+     'conversation.session.panel.activity.item.details',
+     { itemId: item.id },
+     { entryKey: activityId },
+@@ -542,12 +543,13 @@ export function ActivitySection({
      else setLocalExpanded(next)
    }, [activityId, isExpanded, onExpandedChange])
  
@@ -156,7 +210,7 @@ index c8149dc..8631c0d 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +651,7 @@ export function ActivitySection({
+@@ -653,7 +655,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -165,7 +219,7 @@ index c8149dc..8631c0d 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +666,37 @@ export function ActivitySection({
+@@ -668,33 +670,45 @@ export function ActivitySection({
      )
    }
  
@@ -173,13 +227,21 @@ index c8149dc..8631c0d 100644
 +  const counts = ([
 +    ['activity.fold.others', folded.others], ['activity.fold.finished', folded.finished], ['activity.fold.failed', folded.failed],
 +  ] as const).filter(([, n]) => n > 0).map(([key, n]) => ({ key, words: t(key, { n }) }))
-+  const foldLabel = isExpanded ? t('files.less') : counts.map(({ words }) => words).join(t('island.separator'))
-+  const foldWords = isExpanded ? foldLabel : counts.map(({ key, words }, at) => (
-+    <Fragment key={key}>
-+      {at > 0 && t('island.separator')}
-+      {key === 'activity.fold.failed' ? <span className={css.foldFailed}>{words}</span> : words}
-+    </Fragment>
-+  ))
++  // Spec 0042 row 28: 'Show 3 finished, 1 failed', the failures in red.
++  const foldLabel = isExpanded ? t('files.less') : t('activity.fold.show', { what: counts.map(({ words }) => words).join(t('island.separator')) })
++  const [before, after] = t('activity.fold.show', { what: '\n' }).split('\n')
++  const foldWords = isExpanded ? foldLabel : (
++    <>
++      {before}
++      {counts.map(({ key, words }, at) => (
++        <Fragment key={key}>
++          {at > 0 && t('island.separator')}
++          {key === 'activity.fold.failed' ? <span className={css.foldFailed}>{words}</span> : words}
++        </Fragment>
++      ))}
++      {after}
++    </>
++  )
  
    return (
      <div data-session-panel-activities={activityId}>
@@ -842,6 +904,493 @@ index 0000000..e7befc6
 +    </>
 +  )
 +}
+diff --git a/src/client/JobPage.module.css b/src/client/JobPage.module.css
+new file mode 100644
+index 0000000..d4e5b23
+--- /dev/null
++++ b/src/client/JobPage.module.css
+@@ -0,0 +1,184 @@
++/* dsh-hookah-ui (spec 0042 row 24): name, state and command stay; the output scrolls below them. */
++/* The tab's close button lies over the end of its title. */
++.tab {
++  padding-inline-end: 20px;
++}
++
++.page {
++  display: flex;
++  flex-direction: column;
++  box-sizing: border-box;
++  height: 100%;
++  min-height: 0;
++  padding: 16px 20px 0;
++  color: var(--dsw-alias-label-primary);
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.head {
++  display: flex;
++  flex: none;
++  align-items: flex-start;
++  gap: 12px;
++}
++
++.name {
++  flex: 1;
++  min-width: 0;
++  margin: 0;
++  font-size: 14px;
++  font-weight: 400;
++  line-height: 20px;
++  overflow-wrap: anywhere;
++}
++
++.state {
++  display: flex;
++  flex: none;
++  gap: 12px;
++  justify-content: space-between;
++  margin-top: 12px;
++  color: var(--dsw-alias-label-secondary);
++  font-variant-numeric: tabular-nums;
++}
++
++.state[data-status='failed'] > :first-child {
++  color: var(--hui-red, var(--dsw-alias-state-error-primary));
++}
++
++.reason {
++  flex: none;
++  margin: 2px 0 0;
++  color: var(--dsw-alias-label-secondary);
++  overflow-wrap: anywhere;
++}
++
++.command {
++  position: relative;
++  flex: none;
++  margin-top: 12px;
++  padding: 0 32px 14px 0;
++  border-bottom: 1px solid var(--dsw-alias-border-l1);
++}
++
++/* The approval card's command block, without its box; .page outweighs the plugin's stylesheet. */
++.page .command > [data-hui-command] {
++  border-radius: 0;
++  background: none;
++  box-shadow: none;
++}
++
++.page .command > [data-hui-command] > [data-hui-fades] {
++  padding: 0;
++}
++
++.copy,
++.stop {
++  display: inline-flex;
++  flex: none;
++  align-items: center;
++  justify-content: center;
++  min-width: 24px;
++  height: 24px;
++  margin: -2px -5px -2px 0;
++  padding: 0 5px;
++  border: 0;
++  border-radius: 6px;
++  background: transparent;
++  color: var(--dsw-alias-label-secondary);
++  font: inherit;
++  cursor: pointer;
++}
++
++.copy {
++  position: absolute;
++  top: 0;
++  right: 0;
++}
++
++.stop:disabled {
++  color: var(--dsw-alias-label-tertiary);
++  cursor: default;
++}
++
++.stop:is([data-state='armed'], [data-state='failed']) {
++  color: var(--hui-red, var(--dsw-alias-state-error-primary));
++}
++
++.copy:focus-visible,
++.stop:focus-visible,
++.output:focus-visible {
++  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
++  outline-offset: -2px;
++}
++
++@media (hover: hover) {
++  .copy:hover,
++  .stop:hover:not(:disabled) {
++    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++  }
++
++  .copy:hover,
++  .stop[data-state='idle']:hover {
++    color: var(--dsw-alias-label-primary);
++  }
++}
++
++/* A finger needs more. */
++@media (pointer: coarse) {
++  .copy,
++  .stop {
++    min-width: 40px;
++    height: 40px;
++    margin: -10px -13px -10px 0;
++  }
++}
++
++.output {
++  flex: 1;
++  min-height: 80px;
++  margin: 0 -20px;
++  padding: 14px 20px 20px;
++  overflow: auto;
++  overscroll-behavior: contain;
++}
++
++.output :global([data-terminal]) {
++  --dsl-terminal-gutter: 0px;
++  --dsl-terminal-font: 12.5px / 20px var(--ds-font-family-code);
++  --dsl-terminal-line-height: 20px;
++  --dsl-terminal-line-whitespace: pre-wrap;
++
++  margin: 0;
++  overflow: visible;
++  border: 0;
++  border-radius: 0;
++  background: none;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.output :global([data-terminal-banner]) {
++  display: none;
++}
++
++.output :global([data-terminal-output]) {
++  padding: 0;
++  overflow: visible;
++}
++
++.note,
++.gone {
++  margin: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.note + :global([data-terminal]) {
++  margin-top: 8px;
++}
++
++.gone {
++  padding: 16px 20px;
++}
+diff --git a/src/client/JobPage.tsx b/src/client/JobPage.tsx
+new file mode 100644
+index 0000000..3e569dd
+--- /dev/null
++++ b/src/client/JobPage.tsx
+@@ -0,0 +1,185 @@
++/**
++ * dsh-hookah-ui (spec 0042 row 24): one background job as a page beside the chat: its name, how it goes, the command,
++ * and the output as it comes.
++ */
++import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import type { JobsSnapshot, JobView } from '@deepseek-ai/dsh-api-job-controller/client'
++import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import {
++  CodeBlock, IconCheckOutlineRegular, IconCopyOutlineRegular, IconStopFillRegular, IconTerminalOutlineRegular, TerminalBlock, Tooltip,
++  useClipboardCopy, type TerminalBlockLabels,
++} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
++import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
++import type { TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
++import type { SessionPanelActivityItem } from './activities.ts'
++import { formatActivityDuration, formatActivityRelativeTime, STATUS_LABEL_KEY } from './ActivitySection.tsx'
++import { JOBS } from './background.ts'
++import { commandLines, jobReason } from './job.ts'
++import type { NS } from './locales.ts'
++import type { SessionPanelActivityItemsBySession } from './slots.ts'
++import { useNamedJobs } from './use-background-items.ts'
++import css from './JobPage.module.css'
++
++declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
++  interface SidebarRightTabParamsMap {
++    /** Which job the page shows is the Session's, not the tab's. */
++    'hui-job': Record<string, never>
++  }
++}
++
++export interface JobPageInjected {
++  readonly hooks: {
++    readonly jobs: ObservableSnapshot<JobsSnapshot>
++    readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
++    /** The job each Session's page shows. */
++    readonly shown: ObservableSnapshot<Readonly<Record<string, string>>>
++  }
++  /** Keep the Session's list of jobs live. */
++  readonly watch: (sessionId: SessionId) => () => void
++  /** Say which tab of the Session floats with the page, until the returned release. */
++  readonly floats: (sessionId: SessionId, tabId: TabId) => () => void
++  /** Follow one job's output. */
++  readonly observe: (sessionId: SessionId, id: JobView['id']) => () => void
++}
++
++/** The panel's output needs none of dsh's words: the page has its own. */
++const LABELS: TerminalBlockLabels = {
++  commandLine: () => '', signal: () => '', exitCode: () => '', noExitCode: '', running: '', failed: '', done: '',
++  copy: '', copied: '', noOutput: '', collapseAria: '', collapse: '', expandAria: () => '', expand: () => '',
++}
++
++/** How near its end the output is read along. */
++const NEAR = 24
++/** How long an asked or a failed stop says so, as in the panel. */
++const STOP_MS = 4000
++
++export function JobPageTitle({ t }: PropsRuntime<'sidebar.right.pane.tab.title'> & PropsLocale<typeof NS>): ReactNode {
++  return <><IconTerminalOutlineRegular size={16} /><span className={css.tab}>{t('job.title')}</span></>
++}
++
++/** Two presses, as in the panel: the first asks. */
++function Stop({ onStop, name, t }: { onStop: NonNullable<SessionPanelActivityItem['onStop']>, name: string } & PropsLocale<typeof NS>): ReactNode {
++  const [state, setState] = useState<'idle' | 'armed' | 'stopping' | 'failed'>('idle')
++  // A finger leaves no focus to lose in every browser, so the question also ends by itself.
++  useEffect(() => {
++    if (state !== 'armed' && state !== 'failed') return
++    const timer = setTimeout(() => { setState('idle') }, STOP_MS)
++    return () => { clearTimeout(timer) }
++  }, [state])
++  const press = (): void => {
++    if (state !== 'armed') { setState('armed'); return }
++    setState('stopping')
++    void (async () => await onStop())().then(done => { setState(done === false ? 'failed' : 'idle') }, () => { setState('failed') })
++  }
++  const disarm = (): void => { setState(now => now === 'armed' ? 'idle' : now) }
++  const label = t(state === 'armed' ? 'activity.stop.confirm' : state === 'failed' ? 'activity.stop.failed' : 'activity.stop')
++  return (
++    <Tooltip label={label} side="bottom" align="end" delayMs={500} portal>
++      <button type="button" className={css.stop} data-state={state} disabled={state === 'stopping'}
++        aria-label={state === 'idle' ? t('activity.stop.aria', { label: name }) : label}
++        onClick={press} onBlur={disarm} onPointerLeave={(event) => { if (event.pointerType !== 'touch') disarm() }}>
++        {state === 'armed' || state === 'failed' ? t(state === 'armed' ? 'activity.stop' : 'activity.stop.failed') : <IconStopFillRegular size={12} />}
++      </button>
++    </Tooltip>
++  )
++}
++
++export type JobPageProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<typeof NS> & InjectFace<JobPageInjected>
++
++export function JobPage({ sessionId, useTabInfo, useJobs, useActivityItems, useShown, useChat, watch, floats, observe, t }: JobPageProps): ReactNode {
++  const { tab, panel } = useTabInfo()
++  const jobId = useShown(shown => shown[sessionId])
++  useEffect(() => watch(sessionId), [sessionId, watch])
++  useEffect(() => panel.isFloating ? floats(sessionId, tab.id) : undefined, [floats, panel.isFloating, sessionId, tab.id])
++
++  const job = useJobs(state => state.rows[sessionId]?.find(({ id }) => id === jobId))
++  // Behind another tab the page keeps the text it had, instead of being drawn again with every line; the rest comes with it.
++  const held = useRef<{ id?: string, text?: string }>({})
++  const seen = useJobs((state) => {
++    if (jobId === undefined) return undefined
++    return !tab.visible && held.current.id === jobId ? held.current.text : state.observed[jobId]?.text
++  })
++  held.current = { id: jobId, text: seen }
++  const text = seen ?? ''
++  const cut = useJobs(state => jobId !== undefined && state.observed[jobId]?.gapBefore === true)
++  const error = useJobs(state => jobId === undefined ? undefined : state.observed[jobId]?.error)
++  const items = useActivityItems(bySession => bySession.get(sessionId)?.get(JOBS))
++  const item = useNamedJobs(useMemo(() => {
++    const one = items?.filter(({ id }) => id === jobId)
++    return one === undefined ? undefined : new Map([[JOBS, one]])
++  }, [items, jobId]), useChat)?.get(JOBS)?.[0]
++
++  const id = job?.id
++  // Also while another tab is in front, where dsh keeps the page: with its last reader the output would go, and the place in it.
++  useEffect(() => id === undefined ? undefined : observe(sessionId, id), [id, observe, sessionId])
++
++  const live = item?.status === 'running'
++  const [now, setNow] = useState(Date.now)
++  useEffect(() => {
++    if (!tab.visible) return
++    setNow(Date.now())
++    const timer = setInterval(() => { setNow(Date.now()) }, live ? 1000 : 30_000)
++    return () => { clearInterval(timer) }
++  }, [live, tab.visible])
++
++  // While it runs, the output is read along, unless the reader went back in it.
++  const output = useRef<HTMLDivElement>(null)
++  const along = useRef(true)
++  const ran = useRef(false)
++  useLayoutEffect(() => { along.current = true; ran.current = false }, [id])
++  const reason = jobReason(job)
++  // Its last words come with or after its end, and the reason takes a line of the room.
++  useLayoutEffect(() => {
++    ran.current ||= live
++    const box = output.current
++    if (box !== null && ran.current && along.current) box.scrollTop = box.scrollHeight
++  }, [live, reason, tab.visible, text])
++
++  const { copied, onCopy } = useClipboardCopy(job?.label ?? '')
++  if (job === undefined || item === undefined) return <div className={css.gone}>{job === undefined && t('job.gone')}</div>
++
++  const time = formatActivityDuration((job.finishedAt ?? now) - job.startedAt, t)
++  const status = t(job.status === 'stopping' ? 'activity.stop.stopping' : STATUS_LABEL_KEY[item.status])
++  // A job of another kind, such as what the agent typed into a terminal, has a label of its own making.
++  const shell = job.kind === 'bash' || job.kind === 'pwsh'
++  // Escapes alone, such as a reset, are no output: they would leave an empty box.
++  const empty = text.replace(/\x1b\[[\d;]*[A-Za-z]/g, '').trim() === ''
++  // The first word on a job's output is that there is none yet; the list says how much there was when the job last changed.
++  const waiting = error === undefined && (seen === undefined || (seen === '' && job.output.total > 0))
++  return (
++    <div className={css.page} data-hui-job={job.id}>
++      <div className={css.head}>
++        <h2 className={css.name}>{item.text === job.label ? t('job.title') : item.text}</h2>
++        {item.onStop !== undefined && <Stop key={job.id} onStop={item.onStop} name={item.text} t={t} />}
++      </div>
++      <div className={css.state} data-status={item.status}>
++        <span>{live ? status : t('activity.after', { status, duration: time })}</span>
++        <span>{live ? time : formatActivityRelativeTime(job.finishedAt ?? job.startedAt, now, t)}</span>
++      </div>
++      {reason !== undefined && <p className={css.reason}>{reason}</p>}
++      <div className={css.command}>
++        <div data-hui-command="">
++          <div data-hui-fades="">
++            <CodeBlock code={commandLines(job.label, job.kind)} lang={job.kind === 'pwsh' ? 'powershell' : shell ? 'bash' : 'text'} showHeader={false} copyLabel="" copiedLabel="" />
++          </div>
++        </div>
++        {shell && (
++          <Tooltip label={t(copied ? 'job.copied' : 'job.copy')} side="bottom" align="end" delayMs={500} portal>
++            <button type="button" className={css.copy} aria-label={t('job.copy')} onClick={onCopy}>
++              {copied ? <IconCheckOutlineRegular size={14} /> : <IconCopyOutlineRegular size={14} />}
++            </button>
++          </Tooltip>
++        )}
++      </div>
++      <div ref={output} className={css.output} tabIndex={0} role="log" aria-label={t('job.output')} aria-live="off"
++        onScroll={({ currentTarget: box }) => { along.current = box.scrollHeight - box.scrollTop - box.clientHeight < NEAR }}>
++        {cut && <p className={css.note}>{t('job.cut')}</p>}
++        {empty
++          ? !waiting && <p className={css.note}>{error ?? t(live ? 'job.noOutputYet' : 'job.noOutput')}</p>
++          : <TerminalBlock command="" output={text} maxLines={Infinity} runStateDot={false} labels={LABELS} />}
++        {!empty && error !== undefined && <p className={css.note}>{error}</p>}
++      </div>
++    </div>
++  )
++}
+diff --git a/src/client/PanelDetails.module.css b/src/client/PanelDetails.module.css
+index 406e7a2..8542e47 100644
+--- a/src/client/PanelDetails.module.css
++++ b/src/client/PanelDetails.module.css
+@@ -5,7 +5,7 @@
+ .details {
+   display: flex;
+   flex-direction: column;
+-  gap: 8px;
++  gap: 5px;
+   min-width: 0;
+ }
+ 
+@@ -21,8 +21,8 @@
+   display: -webkit-box;
+   overflow: hidden;
+   color: var(--dsw-alias-label-secondary);
+-  font-size: 12px;
+-  line-height: 16px;
++  font-size: 13px;
++  line-height: 18px;
+   overflow-wrap: anywhere;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 6;
+@@ -43,13 +43,13 @@
+ .facts {
+   display: flex;
+   align-items: center;
+-  color: var(--dsw-alias-label-tertiary);
+-  font-size: 12px;
+-  line-height: 20px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
+ }
+ 
+ .status {
+-  flex-wrap: wrap;
++  align-items: flex-start;
+   gap: 6px;
+ }
+ 
+@@ -59,11 +59,7 @@
+   align-items: center;
+   justify-content: center;
+   width: 14px;
+-  height: 14px;
+-}
+-
+-.statusSep {
+-  opacity: 0.6;
++  height: 18px;
+ }
+ 
+ .statusTime {
+diff --git a/src/client/PanelDetails.tsx b/src/client/PanelDetails.tsx
+index 72f807f..34a32b3 100644
+--- a/src/client/PanelDetails.tsx
++++ b/src/client/PanelDetails.tsx
+@@ -39,13 +39,8 @@ export function PanelDetails({
+       {status !== undefined && (
+         <div className={css.status} data-panel-details-status="">
+           {leadingIcon !== undefined && <span className={css.statusIcon} aria-hidden="true">{leadingIcon}</span>}
+-          <span>{status.label}</span>
+-          {status.time !== undefined && status.time !== '' && (
+-            <>
+-              <span className={css.statusSep} aria-hidden="true">·</span>
+-              <span className={css.statusTime}>{status.time}</span>
+-            </>
+-          )}
++          {/* dsh-hookah-ui (spec 0042 row 25): one text beside the icon, which a long one does not push below it. */}
++          <span className={css.statusTime}>{status.label}{status.time !== undefined && status.time !== '' && ` · ${status.time}`}</span>
+         </div>
+       )}
+       {lines.map((line, index) => <div key={index} className={css.line}>{line}</div>)}
+diff --git a/src/client/PanelFold.tsx b/src/client/PanelFold.tsx
+index daeba27..ca67a42 100644
+--- a/src/client/PanelFold.tsx
++++ b/src/client/PanelFold.tsx
+@@ -5,14 +5,12 @@
+  * every section fold through one control.
+  */
+ import type { ReactNode } from 'react'
+-import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PanelFoldProps } from './slots.ts'
+ import css from './SessionPanel.module.css'
+ 
+ /**
+- * Render the fold control as a panel row whose body is the button: a chevron
+- * in the icon column, down while rows are held back and up once they all
+- * show, and the label where the row names start.
++ * Render the fold control as a panel row whose body is the button.
++ * dsh-hookah-ui (spec 0042 row 28): words only, from the rows' left edge.
+  * @param props - whether the list shows every row, the copy for that state, and the toggle.
+  * @returns the row.
+  */
+@@ -20,9 +18,6 @@ export function PanelFold({ expanded, label, name, onToggle }: PanelFoldProps):
+   return (
+     <div className={css.fold} data-session-panel-row="fold">
+       <button type="button" data-row-part="body" aria-expanded={expanded} aria-label={name} onClick={onToggle}>
+-        <span data-row-part="icon" aria-hidden="true">
+-          {expanded ? <IconChevronUpOutlineRegular size={14} /> : <IconChevronDownOutlineRegular size={14} />}
+-        </span>
+         <span data-row-part="content">{label}</span>
+       </button>
+     </div>
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
 index 0e99b68..f2fda52 100644
 --- a/src/client/ProjectRow.module.css
@@ -869,7 +1418,7 @@ index 0e99b68..f2fda52 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..3d36a27 100644
+index 8f2f736..9a70553 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -914,10 +1463,45 @@ index 8f2f736..3d36a27 100644
  }
  
  .panel {
-@@ -691,3 +705,174 @@
-     color: var(--dsw-alias-label-secondary);
-   }
+@@ -667,27 +681,198 @@
+ 
+ /* A list's fold control (data-session-panel-row='fold'): the last row of a
+    list or of one of its groups, which shows the rows held back or folds them
+-   again. It is quieter than a data row: the type of the counts beside the
+-   section titles, with a 14px chevron in the icon column and the text where
+-   the row names start. These rules follow the row rules they adjust, since
+-   every rule for a part has the same specificity. */
++   again. dsh-hookah-ui (spec 0042 row 28): words as large as the rows, in
++   the second text grey, from the rows' left edge; the pointer changes their
++   ink only. These rules follow the row rules they adjust, since every rule
++   for a part has the same specificity. */
+ .fold {
+-  color: var(--dsw-alias-label-tertiary);
+-  font: var(--dsw-font-xxs-12);
++  color: var(--dsw-alias-label-secondary);
++  font-size: 14px;
++  line-height: 20px;
+   font-variant-numeric: tabular-nums;
  }
+ 
+-.fold :where([data-row-part='icon']) svg {
+-  width: 14px;
+-  height: 14px;
++.fold:where(:has(> button:focus-visible)) {
++  color: var(--dsw-alias-label-primary);
+ }
+ 
+-.fold:where(:has(> button:focus-visible)) {
++@media (hover: hover) {
++  .fold:where(:hover) {
++    color: var(--dsw-alias-label-primary);
++  }
++}
++
++.panel .fold,
++.fold:where(:has(> button[data-row-part='body'])) {
++  background: none;
++}
 +
 +/* dsh-hookah-ui (spec 0001 P5). The docked
 +   panel is a full-height 300px column under the header with a hairline on
@@ -1011,10 +1595,12 @@ index 8f2f736..3d36a27 100644
 +}
 +
 +.panel :where([data-session-panel-row] [data-row-part='icon']) {
-+  color: var(--dsw-alias-label-secondary);
-+}
-+
-+@media (hover: hover) {
+   color: var(--dsw-alias-label-secondary);
+ }
+ 
+ @media (hover: hover) {
+-  .fold:where(:hover) {
+-    color: var(--dsw-alias-label-secondary);
 +  .head:hover:has(> .grip) > .actions {
 +    visibility: visible;
 +  }
@@ -1022,8 +1608,7 @@ index 8f2f736..3d36a27 100644
 +  .panel :where([data-session-panel-row]:hover:is(
 +    :has(> button[data-row-part='body']),
 +    :has(> [data-row-part='menu']:not(:empty)):not(:has(> [data-row-part='menu'] > [data-slot-factory]:only-child:empty))
-+  )),
-+  .fold:where(:hover) {
++  )) {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
 +}
@@ -1087,10 +1672,10 @@ index 8f2f736..3d36a27 100644
 +  .panel :where([data-session-panel-row] > [data-row-part='menu']) button {
 +    min-width: 44px;
 +    min-height: 44px;
-+  }
-+}
+   }
+ }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..c270718 100644
+index 530f999..809f947 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,18 +1,21 @@
@@ -1113,7 +1698,7 @@ index 530f999..c270718 100644
  import { panelElementId, toggleElementId } from './element-ids.ts'
  import { ENVIRONMENT_SECTION_ID } from './sections.ts'
  import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
-+import { useBackgroundItems, useNamedJobs } from './use-background-items.ts'
++import { useBackgroundItems, useJobPages, useNamedJobs } from './use-background-items.ts'
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanel.module.css'
  
@@ -1229,7 +1814,7 @@ index 530f999..c270718 100644
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
 -  createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-+  createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, useChat, useSession, t,
++  createProbeRef, closeOverlay, moveSection, useJobPage, jobs, renderSlot, useContextMenu, useMediaQuery, useChat, useSession, t,
  }: SessionPanelProps): ReactNode {
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
@@ -1240,7 +1825,7 @@ index 530f999..c270718 100644
    const docks = useVisibility(visibility => visibility.pinned)
    const sections = useSections(entries => entries)
 -  const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
-+  const itemsByActivity = useNamedJobs(useBackgroundItems(useActivityItems(bySession => bySession.get(sessionId)), useChat, useSession), useChat)
++  const itemsByActivity = useJobPages(useNamedJobs(useBackgroundItems(useActivityItems(bySession => bySession.get(sessionId)), useChat, useSession), useChat), sessionId, useJobPage(page => page), jobs)
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
 +  const phone = useMediaQuery('(width < 480px)')
@@ -1628,10 +2213,10 @@ index 0000000..f95c775
 +  return { folds: true, shown: all.filter(item => !hidden.has(item)), others, failed, finished: held.length - others - failed }
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..0f7979e 100644
+index 64cce3c..a8348ae 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -8,7 +8,7 @@
+@@ -8,24 +8,30 @@
   * working folder row.
   */
  import type { Context as ClientContext } from '@deepseek-ai/cordis'
@@ -1639,8 +2224,9 @@ index 64cce3c..0f7979e 100644
 +import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
  import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
++import type {} from '@deepseek-ai/dsh-api-job-controller/client'
  import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-@@ -16,7 +16,9 @@ import type {} from '@deepseek-ai/dsh-client-connection/client'
+ import type {} from '@deepseek-ai/dsh-client-connection/client'
  import type {} from '@deepseek-ai/dsh-client-locale/client'
  import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
  import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
@@ -1648,20 +2234,63 @@ index 64cce3c..0f7979e 100644
  import { EnvironmentSection } from './EnvironmentSection.tsx'
 +import { OutputsSection, SourcesSection } from './FilesSections.tsx'
  import { islandSource } from './island.ts'
++import { JOB_TAB, jobReason } from './job.ts'
++import { JobPage, JobPageTitle, type JobPageInjected } from './JobPage.tsx'
  import { PanelDetails } from './PanelDetails.tsx'
  import { PanelFold } from './PanelFold.tsx'
-@@ -24,8 +26,9 @@ import { ProjectRow } from './ProjectRow.tsx'
+ import { ProjectRow } from './ProjectRow.tsx'
  import { SessionPanel } from './SessionPanel.tsx'
  import { SessionPanelToggle } from './SessionPanelToggle.tsx'
  import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
 +import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
  import type {
 -  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
-+  BackgroundLineInjected, FilesSectionInjected, ListedPage, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
++  BackgroundLineInjected, FilesSectionInjected, ListedPage, ProjectRowInjected, SessionPanelInjected, SessionPanelJobPage, SessionPanelToggleInjected,
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
-@@ -98,12 +101,23 @@ export function apply(ctx: ClientContext): void {
+@@ -85,6 +91,40 @@ export function apply(ctx: ClientContext): void {
+     subscribe: listener => ctx.on('connection/reset', listener),
+   }
+ 
++  // dsh-hookah-ui (spec 0042 row 24): a background job as a page on the right, where dsh has jobs and a right sidebar.
++  const jobPage = createSnapshotStore<SessionPanelJobPage | undefined>(undefined)
++  const jobs: SessionPanelInjected['jobs'] = {
++    reason: (sessionId, jobId) => jobReason(ctx.get('jobs')?.state.getSnapshot().rows[sessionId]?.find(({ id }) => id === jobId)),
++  }
++  ctx.inject(['sidebarRight', 'sidebarRightTabs', 'jobs'], (scope) => {
++    // The job each Session's page shows; dsh keeps such a page until the browser loads dsh again.
++    const shown = createSnapshotStore<Readonly<Record<string, string>>>({})
++    const floating = new Map<SessionId, TabId>()
++    const id = 'dsh-hookah-ui/job'
++    scope.effect(() => scope.sidebarRightTabs.register({ id, kind: JOB_TAB, title: () => t('job.title') }), 'ui-session-panel: job tab')
++    scope.effect(() => {
++      jobPage.set({ open: (sessionId, jobId) => {
++        shown.set({ ...shown.getSnapshot(), [sessionId]: jobId })
++        // With a key a Session has one, whichever pane it stands in. dsh would fetch it back from where it floats.
++        const floats = floating.get(sessionId)
++        if (floats === undefined) scope.sidebarRight.openContent(JOB_TAB, {}, { key: 'job' })
++        else scope.sidebarRight.focus(floats)
++      } })
++      return () => { jobPage.set(undefined) }
++    }, 'ui-session-panel: job page')
++    const page = (): JobPageInjected => ({
++      hooks: { jobs: scope.jobs.state, activityItems: activities.items, shown },
++      watch: sessionId => activities.hold(sessionId),
++      floats: (sessionId, tabId) => {
++        floating.set(sessionId, tabId)
++        return () => { floating.delete(sessionId) }
++      },
++      observe: (sessionId, job) => scope.jobs.observe(sessionId, job),
++    })
++    scope.slots.inject('sidebar.right.pane.tab', () => scope.slots.register({ name: 'sidebar.right.pane.tab', key: id, locale: NS, inject: page }, JobPage))
++    scope.slots.inject('sidebar.right.pane.tab.title', () => scope.slots.register({ name: 'sidebar.right.pane.tab.title', key: id, locale: NS }, JobPageTitle))
++  })
++
+   ctx.slots.registerFactory({ name: 'conversation.session.panel.fold', scope: 'root' }, PanelFold)
+   ctx.slots.registerFactory({ name: 'conversation.session.panel.details', scope: 'root' }, PanelDetails)
+ 
+@@ -98,12 +138,23 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
      },
      inject: (): SessionPanelToggleInjected => ({
@@ -1686,7 +2315,18 @@ index 64cce3c..0f7979e 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -134,6 +148,65 @@ export function apply(ctx: ClientContext): void {
+@@ -116,8 +167,9 @@ export function apply(ctx: ClientContext): void {
+       'conversation.session.panel.activity.item.actions': { kind: 'keyed', scope: 'session', inline: true },
+     },
+     inject: (): SessionPanelInjected => ({
+-      hooks: { visibility: state.visibility, sections, probes: state.probes, activityItems: activities.items },
++      hooks: { visibility: state.visibility, sections, probes: state.probes, activityItems: activities.items, jobPage },
+       watchActivityItems: sessionId => activities.hold(sessionId),
++      jobs,
+       createProbeRef: (sessionId, probe) => state.createProbeRef(sessionId, probe),
+       closeOverlay: (sessionId) => { state.closeOverlay(sessionId) },
+       moveSection: (id, target, placement) => { sections.move(id, target, placement) },
+@@ -134,6 +186,65 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -1765,8 +2405,61 @@ index 3087dc5..5e55286 100644
    return item.status === 'running' || item.status === 'attention'
  }
  
+diff --git a/src/client/job.ts b/src/client/job.ts
+new file mode 100644
+index 0000000..7be9256
+--- /dev/null
++++ b/src/client/job.ts
+@@ -0,0 +1,47 @@
++/** dsh-hookah-ui (spec 0042 row 24): a background job's page in the right sidebar; what needs no browser, for test/background.test.mjs. */
++
++/** Tab kind of the page. */
++export const JOB_TAB = 'hui-job'
++
++/** A command longer than this is set one command per line. */
++const LONG = 60
++
++/**
++ * A one-line command with each of its commands on a line of its own. Only for reading: the button copies the original.
++ * ponytail: knows bash's quotes and brackets, not all of the shell. Where it is wrong, a line breaks in an odd place.
++ * @param command - the command as the agent wrote it.
++ * @param kind - the job's kind; only bash is split, other shells quote in other ways.
++ * @returns the text to show; a script of several lines stays as it is.
++ */
++export function commandLines(command: string, kind = 'bash'): string {
++  const text = command.trim()
++  if (kind !== 'bash' || text.length <= LONG || text.includes('\n')) return text
++  let out = '', quote = '', depth = 0
++  for (let at = 0; at < text.length; at++) {
++    const char = text[at] as string
++    out += char
++    if (char === '\\' && quote !== "'") { out += text[++at] ?? ''; continue }
++    if (quote !== '') { if (char === quote) quote = ''; continue }
++    if (char === '"' || char === "'" || char === '`') { quote = char; continue }
++    if (/[({[]/.test(char)) depth++
++    else if (/[)}\]]/.test(char) && depth > 0) depth--
++    if (depth > 0) continue
++    // A pipe with an unmatched bracket after it parts the patterns of a case.
++    const sign = /^(?:&&|\|\||;;|;|\|(?!&|[^();&]*\)))/.exec(text.slice(at))?.[0]
++    if (sign === undefined || sign === ';;' || text[at - 1] === '>') { if (sign === ';;') out += text[++at]; continue }
++    out += sign.slice(1)
++    at += sign.length - 1
++    while (text[at + 1] === ' ') at++
++    if (at + 1 < text.length) out += sign === '|' ? '\n  ' : '\n'
++  }
++  return out
++}
++
++/**
++ * Why a job ended, or how far it is; nothing for one that did what it should.
++ * @param job - the job as the host lists it.
++ * @returns dsh's words, such as 'exit code: 3'.
++ */
++export function jobReason(job: { readonly status: string, readonly exitCode?: number, readonly detail?: string, readonly progress?: string } | undefined): string | undefined {
++  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
++}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..fc27db5 100644
+index eb68782..26f43d3 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -10,6 +10,27 @@ export const zh = {
@@ -1797,7 +2490,7 @@ index eb68782..fc27db5 100644
    'project.label': '工作目录',
    'project.actions': '工作目录操作',
    'island.separator': '，',
-@@ -24,6 +45,10 @@ export const zh = {
+@@ -24,6 +45,20 @@ export const zh = {
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
@@ -1805,10 +2498,20 @@ index eb68782..fc27db5 100644
 +  'activity.fold.others': '还有 {n} 项',
 +  'activity.fold.finished': '{n} 项已结束',
 +  'activity.fold.failed': '{n} 项失败',
++  'activity.after': '{status}，用时 {duration}',
++  'activity.fold.show': '显示{what}',
++  'job.title': '后台任务',
++  'job.copy': '复制命令',
++  'job.copied': '已复制',
++  'job.output': '输出',
++  'job.noOutput': '没有输出',
++  'job.noOutputYet': '暂无输出',
++  'job.cut': '较早的输出已不再保留',
++  'job.gone': '该任务已不在列表中。dsh 重启后不再保留任务。',
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '停止 {label}',
-@@ -55,6 +80,27 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -55,6 +90,27 @@ export const en: Record<SessionPanelKey, string> = {
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
@@ -1836,7 +2539,12 @@ index eb68782..fc27db5 100644
    'project.label': 'Working folder',
    'project.actions': 'Working folder actions',
    'island.separator': ', ',
-@@ -69,6 +115,10 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -65,10 +121,24 @@ export const en: Record<SessionPanelKey, string> = {
+   'activity.status.waiting': 'Waiting',
+   'activity.status.done': 'Done',
+   'activity.status.failed': 'Failed',
+-  'activity.status.canceled': 'Canceled',
++  'activity.status.canceled': 'Stopped',
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Expand',
    'activity.fold.less': 'Collapse',
@@ -1844,10 +2552,20 @@ index eb68782..fc27db5 100644
 +  'activity.fold.others': '{n} more',
 +  'activity.fold.finished': '{n} finished',
 +  'activity.fold.failed': '{n} failed',
++  'activity.after': '{status} after {duration}',
++  'activity.fold.show': 'Show {what}',
++  'job.title': 'Background job',
++  'job.copy': 'Copy command',
++  'job.copied': 'Copied',
++  'job.output': 'Output',
++  'job.noOutput': 'No output',
++  'job.noOutputYet': 'No output yet',
++  'job.cut': 'Earlier output is no longer kept',
++  'job.gone': 'This job is no longer listed. dsh forgets its jobs when it restarts.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stop',
    'activity.stop.aria': 'Stop {label}',
-@@ -97,6 +147,27 @@ export const ja = {
+@@ -97,6 +167,27 @@ export const ja = {
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -1871,22 +2589,32 @@ index eb68782..fc27db5 100644
 +  'files.page': '{n}件のウェブページ',
 +  'files.pages': '{n}件のウェブページ',
 +  'files.more': 'あと{n}件を表示',
-+  'files.less': '表示を減らす',
++  'files.less': '折りたたむ',
    'project.label': '作業フォルダー',
    'project.actions': '作業フォルダーの操作',
    'island.separator': '、',
-@@ -111,6 +182,10 @@ export const ja = {
+@@ -111,6 +202,20 @@ export const ja = {
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'ほか{n}件',
-+  'activity.fold.finished': '{n}件終了',
-+  'activity.fold.failed': '{n}件失敗',
++  'activity.fold.finished': '終了{n}件',
++  'activity.fold.failed': '失敗{n}件',
++  'activity.after': '{status}（{duration}）',
++  'activity.fold.show': '{what}を表示',
++  'job.title': 'バックグラウンドジョブ',
++  'job.copy': 'コマンドをコピー',
++  'job.copied': 'コピーしました',
++  'job.output': '出力',
++  'job.noOutput': '出力なし',
++  'job.noOutputYet': 'まだ出力はありません',
++  'job.cut': '以前の出力は保持されていません',
++  'job.gone': 'このジョブは一覧にありません。dshを再起動するとジョブは消えます。',
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '{label}を停止',
-@@ -139,6 +214,27 @@ export const es = {
+@@ -139,6 +244,27 @@ export const es = {
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
@@ -1914,18 +2642,28 @@ index eb68782..fc27db5 100644
    'project.label': 'Carpeta de trabajo',
    'project.actions': 'Acciones de la carpeta de trabajo',
    'island.separator': ', ',
-@@ -153,6 +249,10 @@ export const es = {
+@@ -153,6 +279,20 @@ export const es = {
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} más',
-+  'activity.fold.finished': 'terminados: {n}',
-+  'activity.fold.failed': 'con error: {n}',
++  'activity.fold.finished': '{n} terminados',
++  'activity.fold.failed': '{n} con error',
++  'activity.after': '{status} tras {duration}',
++  'activity.fold.show': 'Mostrar {what}',
++  'job.title': 'Tarea en segundo plano',
++  'job.copy': 'Copiar comando',
++  'job.copied': 'Copiado',
++  'job.output': 'Salida',
++  'job.noOutput': 'Sin salida',
++  'job.noOutputYet': 'Aún no hay salida',
++  'job.cut': 'La salida anterior ya no se conserva',
++  'job.gone': 'Esta tarea ya no está en la lista. dsh olvida sus tareas al reiniciarse.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Detener',
    'activity.stop.aria': 'Detener {label}',
-@@ -181,6 +281,27 @@ export const fr = {
+@@ -181,6 +321,27 @@ export const fr = {
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
@@ -1953,18 +2691,28 @@ index eb68782..fc27db5 100644
    'project.label': 'Dossier de travail',
    'project.actions': 'Actions sur le dossier de travail',
    'island.separator': ', ',
-@@ -195,6 +316,10 @@ export const fr = {
+@@ -195,6 +356,20 @@ export const fr = {
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} de plus',
-+  'activity.fold.finished': 'terminés : {n}',
-+  'activity.fold.failed': 'en échec : {n}',
++  'activity.fold.finished': '{n} terminés',
++  'activity.fold.failed': '{n} en échec',
++  'activity.after': '{status} après {duration}',
++  'activity.fold.show': 'Afficher {what}',
++  'job.title': 'Tâche en arrière-plan',
++  'job.copy': 'Copier la commande',
++  'job.copied': 'Copié',
++  'job.output': 'Sortie',
++  'job.noOutput': 'Aucune sortie',
++  'job.noOutputYet': 'Aucune sortie pour l’instant',
++  'job.cut': 'La sortie précédente n’est plus conservée',
++  'job.gone': 'Cette tâche n’est plus dans la liste. dsh oublie ses tâches au redémarrage.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Arrêter',
    'activity.stop.aria': 'Arrêter {label}',
-@@ -223,6 +348,27 @@ export const de = {
+@@ -223,6 +398,27 @@ export const de = {
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -1992,7 +2740,7 @@ index eb68782..fc27db5 100644
    'project.label': 'Arbeitsordner',
    'project.actions': 'Aktionen für den Arbeitsordner',
    'island.separator': ', ',
-@@ -237,6 +383,10 @@ export const de = {
+@@ -237,6 +433,20 @@ export const de = {
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
@@ -2000,10 +2748,20 @@ index eb68782..fc27db5 100644
 +  'activity.fold.others': '{n} weitere',
 +  'activity.fold.finished': '{n} beendet',
 +  'activity.fold.failed': '{n} fehlgeschlagen',
++  'activity.after': '{status} nach {duration}',
++  'activity.fold.show': 'Anzeigen: {what}',
++  'job.title': 'Hintergrundjob',
++  'job.copy': 'Befehl kopieren',
++  'job.copied': 'Kopiert',
++  'job.output': 'Ausgabe',
++  'job.noOutput': 'Keine Ausgabe',
++  'job.noOutputYet': 'Noch keine Ausgabe',
++  'job.cut': 'Frühere Ausgabe wird nicht mehr aufbewahrt',
++  'job.gone': 'Dieser Job ist nicht mehr gelistet. dsh vergisst seine Jobs beim Neustart.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stoppen',
    'activity.stop.aria': '{label} stoppen',
-@@ -265,6 +415,27 @@ export const ru = {
+@@ -265,6 +475,27 @@ export const ru = {
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
@@ -2031,18 +2789,28 @@ index eb68782..fc27db5 100644
    'project.label': 'Рабочая папка',
    'project.actions': 'Действия с рабочей папкой',
    'island.separator': ', ',
-@@ -279,6 +450,10 @@ export const ru = {
+@@ -279,6 +510,20 @@ export const ru = {
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'ещё {n}',
-+  'activity.fold.finished': 'завершено: {n}',
-+  'activity.fold.failed': 'с ошибкой: {n}',
++  'activity.fold.finished': 'завершённые ({n})',
++  'activity.fold.failed': 'с ошибкой ({n})',
++  'activity.after': '{status}, заняло {duration}',
++  'activity.fold.show': 'Показать: {what}',
++  'job.title': 'Фоновая задача',
++  'job.copy': 'Копировать команду',
++  'job.copied': 'Скопировано',
++  'job.output': 'Вывод',
++  'job.noOutput': 'Нет вывода',
++  'job.noOutputYet': 'Пока нет вывода',
++  'job.cut': 'Более ранний вывод не сохранился',
++  'job.gone': 'Этой задачи больше нет в списке. После перезапуска dsh забывает свои задачи.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Остановить',
    'activity.stop.aria': 'Остановить {label}',
-@@ -307,6 +482,27 @@ export const pt = {
+@@ -307,6 +552,27 @@ export const pt = {
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
@@ -2070,19 +2838,29 @@ index eb68782..fc27db5 100644
    'project.label': 'Pasta de trabalho',
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
-@@ -321,6 +517,10 @@ export const pt = {
+@@ -321,6 +587,20 @@ export const pt = {
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'mais {n}',
-+  'activity.fold.finished': 'concluídos: {n}',
-+  'activity.fold.failed': 'com falha: {n}',
++  'activity.fold.finished': '{n} concluídos',
++  'activity.fold.failed': '{n} com falha',
++  'activity.after': '{status} após {duration}',
++  'activity.fold.show': 'Mostrar {what}',
++  'job.title': 'Tarefa em segundo plano',
++  'job.copy': 'Copiar comando',
++  'job.copied': 'Copiado',
++  'job.output': 'Saída',
++  'job.noOutput': 'Sem saída',
++  'job.noOutputYet': 'Ainda sem saída',
++  'job.cut': 'A saída anterior não é mais mantida',
++  'job.gone': 'Esta tarefa não está mais na lista. O dsh esquece suas tarefas ao reiniciar.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Parar',
    'activity.stop.aria': 'Parar {label}',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..eefd44e 100644
+index a822c59..8960417 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
 @@ -1,4 +1,5 @@
@@ -2109,7 +2887,37 @@ index a822c59..eefd44e 100644
    }
    /**
     * Hold the Session's activities live while its toggle is mounted. Holds are
-@@ -336,6 +339,40 @@ export interface ProjectRowInjected {
+@@ -285,6 +288,11 @@ export interface SessionPanelToggleInjected {
+   readonly toggle: (sessionId: SessionId) => void
+ }
+ 
++/** dsh-hookah-ui (spec 0042 row 24): opens one background job beside the chat. */
++export interface SessionPanelJobPage {
++  readonly open: (sessionId: SessionId, jobId: string) => void
++}
++
+ /** Business face of the panel. */
+ export interface SessionPanelInjected {
+   /**
+@@ -297,6 +305,8 @@ export interface SessionPanelInjected {
+     readonly sections: ObservableSnapshot<readonly SessionPanelSection[]>
+     readonly probes: ObservableSnapshot<SessionPanelProbes>
+     readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
++    /** dsh-hookah-ui (spec 0042 row 24): what opens a job's page; undefined while dsh has no right sidebar. */
++    readonly jobPage: ObservableSnapshot<SessionPanelJobPage | undefined>
+   }
+   /**
+    * Hold the Session's activity items live while the panel is mounted.
+@@ -304,6 +314,8 @@ export interface SessionPanelInjected {
+    * @returns the release for this hold.
+    */
+   readonly watchActivityItems: (sessionId: SessionId) => () => void
++  /** dsh-hookah-ui (spec 0042 row 25): why a background job ended, or how far it is. */
++  readonly jobs: { readonly reason: (sessionId: SessionId, jobId: string) => string | undefined }
+   /**
+    * Create the ref of one mounted panel's dock probe, the element whose
+    * stylesheet width says whether the Chat View has room for the docked
+@@ -336,6 +348,40 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
@@ -2150,7 +2958,7 @@ index a822c59..eefd44e 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +380,20 @@ export type SessionPanelToggleProps =
+@@ -343,6 +389,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  
@@ -2173,10 +2981,10 @@ index a822c59..eefd44e 100644
    PropsRuntime<'conversation.chat.aside'>
 diff --git a/src/client/use-background-items.ts b/src/client/use-background-items.ts
 new file mode 100644
-index 0000000..f64b03b
+index 0000000..75c71f6
 --- /dev/null
 +++ b/src/client/use-background-items.ts
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,133 @@
 +/**
 + * dsh-hookah-ui (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
 + * shell command as a background job while it runs and drops the ones the agent waited for, so a short command would
@@ -2186,7 +2994,8 @@ index 0000000..f64b03b
 +import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 +import type { SessionPanelActivityItem } from './activities.ts'
 +import { jobDescription, JOBS, notWaitedOn, oneLine, waitedOnCommands, type WaitedOn } from './background.ts'
-+import type { BackgroundLineProps } from './slots.ts'
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
++import type { BackgroundLineProps, SessionPanelInjected, SessionPanelJobPage } from './slots.ts'
 +
 +/** How long a job must stand without a call that waits for it: the two reach the browser apart. */
 +const SETTLE_MS = 500
@@ -2287,6 +3096,27 @@ index 0000000..f64b03b
 +      return name === undefined || name === '' ? job : { ...job, text: name, details: { ...job.details, title: name } }
 +    }))
 +  }, [items, jobs, found])
++}
++
++/**
++ * Let a press open a job's page on the right (spec 0042 row 24), and its card say why it ended (row 25).
++ * @param items - the Session's activity items by activity id.
++ * @param sessionId - the Session.
++ * @param page - what opens a page; without it, dsh has no right sidebar and a job opens in the panel.
++ * @param known - what the host says about a job.
++ * @returns the items.
++ */
++export function useJobPages(items: Items | undefined, sessionId: SessionId, page: SessionPanelJobPage | undefined, known: SessionPanelInjected['jobs']): Items | undefined {
++  const jobs = items?.get(JOBS)
++  return useMemo(() => items === undefined || jobs === undefined ? items : new Map(items).set(JOBS, jobs.map((job) => {
++    const reason = known.reason(sessionId, job.id)
++    return {
++      ...job,
++      // dsh puts the reason in the place of the state's name.
++      details: { ...job.details, statusText: undefined, description: reason === undefined ? undefined : [reason] },
++      ...page === undefined ? {} : { action: { kind: 'goto' as const, onClick: () => { page.open(sessionId, job.id) } } },
++    }
++  })), [items, jobs, known, page, sessionId])
 +}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
 index 2e4b036..b762dce 100644

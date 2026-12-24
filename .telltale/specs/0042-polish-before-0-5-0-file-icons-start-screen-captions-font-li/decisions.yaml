@@ -96,7 +96,7 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more' first. (Owner 2026-12-24: 9A)
+    In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: 'Show 7 finished', 'Show 6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line names 'N more' first. (Owner 2026-12-24: 9A)
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
   - ".forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
@@ -107,12 +107,23 @@ decisions:
       In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red (canceled and inactive items count as finished). The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row whose output is open stays when its job ends, if there was output. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more running' first. (Owner 2026-12-24: 9A)
     why: |-
       Review: words for rows that wait, apps that pause, the focus, the line beside an open row
+  - at: "2026-12-24T20:14:19Z"
+    field: text
+    was: |-
+      In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more' first. (Owner 2026-12-24: 9A)
+    why: "Row 28: the words of the line"
 - id: 17
   grade: ASSUMED
   text: |-
-    In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover has that name as title above the command. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
+    In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover and its page have that name as title. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
+  history:
+  - at: "2026-12-24T20:14:19Z"
+    field: text
+    was: |-
+      In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover has that name as title above the command. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
+    why: "Row 25: no command on the card"
 - id: 18
   grade: ASSUMED
   text: |-
@@ -178,3 +189,86 @@ decisions:
     was: |-
       Buttons with a colour follow row 21's direction, lighter in dark and darker in light: the send button is #c6613f in both themes and #d97757 / #b05634 under the pointer (--dsw-alias-button-info-fill, -hover), no longer the accent, which stays #d17b5f / #c4633f elsewhere; the main button is #e6e6e6 to #ffffff in dark and #2b2b2b to #000000 in light, no longer label-primary; a switch that is on goes from #2a7bdc to #4a90e4 / #1f68bf, one that is off takes row 21's step. The reference's light theme was not seen, its direction is ours. (Owner 2026-12-24: 15A)
     why: "Review of rows 21 and 22: Save, and the folder mark"
+- id: 23
+  grade: ASSUMED
+  text: |-
+    'Inherited history above' stands between two waves like the 'New' line's (--hui-wave, 12 x 6px), in --dsw-alias-label-tertiary at half strength, the words in the same grey. (Owner 2026-12-24: 16A)
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-chat.patch
+- id: 24
+  grade: ASSUMED
+  text: |-
+    A background job's row opens a page in the right sidebar with a subagent's arrow, also when the job left no output (tab kind hui-job, 'Background job': one in a Session whatever pane it stands in, which shows the job opened last and goes when the browser loads dsh again). The page has the job's name, a stop button of two presses that forgets the first after 4 s, its state and time, why it ended ('exit code: 3'; nothing when it did what it should), the command in shell colours, and the output below in label-secondary, 12.5px and wrapped. A one-line bash command over 60 characters is set one command per line, broken after &&, ||, ; and | outside quotes and brackets; Copy takes the original. What another kind of job calls itself, such as text typed into a terminal, stands as it is, without Copy. While a job runs and through its end the output is read along until the reader scrolls back; the place in it stays while another tab is in front, where the page keeps the text it had and is not drawn again. While the page is open dsh keeps its Session in memory. dsh forgets its jobs when it restarts, and the page then says so. Without a right sidebar a job opens in the panel as before. (Owner 2026-12-24: 17A)
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-24T20:29:59Z"
+    field: text
+    was: |-
+      A background job's row opens a page in the right sidebar with a subagent's arrow, also when the job left no output (tab kind hui-job, one tab in a Session, 'Background job'; sessionStorage keeps which job over a reload). The page has the job's name, a stop button of two presses, its state and time, why it ended ('exit code: 3'; nothing when it did what it should), the command in shell colours, and the output below in label-secondary, 12.5px and wrapped. A one-line command over 60 characters is set one command per line, broken after &&, ||, ; and | outside quotes and brackets; Copy takes the original. While a job runs its output is read along until the reader scrolls back. dsh forgets its jobs when it restarts, and the page then says so. Without a right sidebar a job opens in the panel as before. (Owner 2026-12-24: 17A)
+    why: Review of rows 23 to 28
+  - at: "2026-12-24T20:33:27Z"
+    field: text
+    was: |-
+      A background job's row opens a page in the right sidebar with a subagent's arrow, also when the job left no output (tab kind hui-job, 'Background job': one in a Session whatever pane it stands in, which shows the job opened last and goes when the browser loads dsh again). The page has the job's name, a stop button of two presses that forgets the first after 4 s, its state and time, why it ended ('exit code: 3'; nothing when it did what it should), the command in shell colours, and the output below in label-secondary, 12.5px and wrapped. A one-line bash command over 60 characters is set one command per line, broken after &&, ||, ; and | outside quotes and brackets; Copy takes the original. What another kind of job calls itself, such as text typed into a terminal, stands as it is, without Copy. While a job runs and through its end the output is read along until the reader scrolls back; the place in it stays while another tab is in front. dsh forgets its jobs when it restarts, and the page then says so. Without a right sidebar a job opens in the panel as before. (Owner 2026-12-24: 17A)
+    why: Second look at rows 23 to 28
+- id: 25
+  grade: ASSUMED
+  text: |-
+    The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command where the job has a page (row 24): that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary.
+  paths:
+  - patches/dsh-client-ui-session-panel.patch
+  history:
+  - at: "2026-12-24T20:29:59Z"
+    field: text
+    was: |-
+      The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command: that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary.
+    why: Review of rows 23 to 28
+- id: 26
+  grade: ASSUMED
+  text: |-
+    A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. (Owner 2026-12-24: 18A)
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-24T20:29:59Z"
+    field: text
+    was: |-
+      A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. (Owner 2026-12-24: 18A)
+    why: Review of rows 23 to 28
+- id: 27
+  grade: ASSUMED
+  text: |-
+    Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+  paths:
+  - src/client/styles.css
+  history:
+  - at: "2026-12-24T20:29:59Z"
+    field: text
+    was: |-
+      Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the last line, quiet grey while the host would refuse it. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    why: Review of rows 23 to 28
+  - at: "2026-12-24T20:33:27Z"
+    field: text
+    was: |-
+      Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; the longer buttons for an automatic merge have a line of their own. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    why: Second look at rows 23 to 28
+- id: 28
+  grade: ASSUMED
+  text: |-
+    What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, action cards and the plugin market; sub-calls have the words in a row with their list's '…'. A control's name for assistive technology starts with the words it shows. Times in the session panel are 13px like its captions. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
+  paths:
+  - src/client/styles.css
+  - patches/dsh-client-ui-session-panel.patch
+  - patches/dsh-client-ui-conversation.patch
+  - patches/dsh-client-ui-chat.patch
+  - patches/dsh-client-ui-deliverables.patch
+  - patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-24T20:29:59Z"
+    field: text
+    was: |-
+      What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, sub-calls, action cards and the plugin market. Times in the session panel are 13px like its captions. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
+    why: Review of rows 23 to 28

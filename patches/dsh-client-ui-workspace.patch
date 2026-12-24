@@ -13,10 +13,10 @@ index 7cba1a7..73b343b 100644
    requestSearch: () => void
 diff --git a/src/client/families.ts b/src/client/families.ts
 new file mode 100644
-index 0000000..4ca6586
+index 0000000..31ac0db
 --- /dev/null
 +++ b/src/client/families.ts
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,112 @@
 +/**
 + * dsh-hookah-ui (spec 0006): child sessions nested one level under the
 + * session they were forked or rewound from, when that session is listed in
@@ -34,6 +34,8 @@ index 0000000..4ca6586
 +  /** One of the nested sessions is the open session (spec 0010 row 3). */
 +  holdsCurrent?: true
 +  roll?: FamilyRoll
++  /** Folded sessions with a change request (spec 0042 row 26); the stylesheet shows the one that needs somebody. */
++  requests?: readonly SessionId[]
 +}
 +
 +/**
@@ -168,7 +170,7 @@ index dabb0b8..4850ee1 100644
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index f47ef97..084ec94 100644
+index f47ef97..423ed40 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -71,7 +71,7 @@ export const zh = {
@@ -266,6 +268,15 @@ index f47ef97..084ec94 100644
    'toast.pinFailed': 'ピン留めに失敗しました。後でもう一度お試しください。',
    'toast.unpinFailed': 'ピン留めの解除に失敗しました。後でもう一度お試しください。',
    'toast.createFailed': '新しいセッションの作成に失敗しました: {message}',
+@@ -462,7 +462,7 @@ export const es = {
+   'viewOptions.hideArchived': 'Ocultar archivado',
+   'viewOptions.showArchived': 'Todas las conversaciones (mostrar archivadas)',
+   'viewOptions.onlyArchived': 'Sólo archivado',
+-  'sessions.expand': 'Mostrar {n} más sesiones',
++  'sessions.expand': 'Mostrar {n} sesiones más',
+   'sessions.collapse': 'Mostrar menos',
+   'empty.none': 'Aún no hay sesiones',
+   'empty.noneArchived': 'Aún no hay sesiones archivadas',
 @@ -497,7 +497,7 @@ export const es = {
    'menu.archiveAllSessions': 'Archivar todas las sesiones',
    'toast.workspaceSessionsArchived.one': 'Se archivó {n} sesión',
@@ -299,6 +310,15 @@ index f47ef97..084ec94 100644
    'toast.pinFailed': 'No se pudo fijar. Inténtalo de nuevo más tarde.',
    'toast.unpinFailed': 'No se pudo desfijar. Inténtalo de nuevo más tarde.',
    'toast.createFailed': 'Nueva sesión falló: {message}',
+@@ -603,7 +603,7 @@ export const fr = {
+   'viewOptions.hideArchived': 'Masquer les archives',
+   'viewOptions.showArchived': 'Toutes les conversations (afficher les archives)',
+   'viewOptions.onlyArchived': 'Archivé uniquement',
+-  'sessions.expand': 'Afficher {n} plus de sessions',
++  'sessions.expand': 'Afficher {n} sessions de plus',
+   'sessions.collapse': 'Afficher moins',
+   'empty.none': "Aucune séance pour l'instant",
+   'empty.noneArchived': "Aucune session archivée pour l'instant",
 @@ -638,7 +638,7 @@ export const fr = {
    'menu.archiveAllSessions': 'Archiver toutes les sessions',
    'toast.workspaceSessionsArchived.one': '{n} session archivée',
@@ -332,6 +352,15 @@ index f47ef97..084ec94 100644
    'toast.pinFailed': 'L’épinglage a échoué. Réessayez plus tard.',
    'toast.unpinFailed': 'Impossible de désépingler. Réessayez plus tard.',
    'toast.createFailed': 'Échec de la nouvelle session : {message}',
+@@ -744,7 +744,7 @@ export const de = {
+   'viewOptions.hideArchived': 'Archiviert ausblenden',
+   'viewOptions.showArchived': 'Alle Gespräche (archiviert anzeigen)',
+   'viewOptions.onlyArchived': 'Nur archiviert',
+-  'sessions.expand': 'Weitere Sitzungen anzeigen {n}',
++  'sessions.expand': '{n} weitere Sitzungen anzeigen',
+   'sessions.collapse': 'Weniger anzeigen',
+   'empty.none': 'Noch keine Sitzungen',
+   'empty.noneArchived': 'Noch keine archivierten Sitzungen',
 @@ -779,7 +779,7 @@ export const de = {
    'menu.archiveAllSessions': 'Alle Sitzungen archivieren',
    'toast.workspaceSessionsArchived.one': '{n} Sitzung archiviert',
@@ -371,6 +400,17 @@ index f47ef97..084ec94 100644
    'sessions.count.one': '{n}-Sitzung',
    'sessions.count.other': '{n}-Sitzungen',
    'actions.workspace.aria': 'Arbeitsbereichsaktionen für {name}',
+@@ -885,8 +885,8 @@ export const ru = {
+   'viewOptions.hideArchived': 'Скрыть в архиве',
+   'viewOptions.showArchived': 'Все разговоры (показать в архиве)',
+   'viewOptions.onlyArchived': 'Только в архиве',
+-  'sessions.expand': 'Показать больше сеансов {n}',
+-  'sessions.collapse': 'Показать меньше',
++  'sessions.expand': 'Показать ещё {n}',
++  'sessions.collapse': 'Свернуть',
+   'empty.none': 'Сеансов пока нет',
+   'empty.noneArchived': 'Архивированных сессий пока нет',
+   'empty.viewOthers': 'Посмотреть другие сессии',
 @@ -920,7 +920,7 @@ export const ru = {
    'menu.archiveAllSessions': 'Архивировать все сеансы',
    'toast.workspaceSessionsArchived.one': 'Заархивировано сеансов: {n}',
@@ -514,10 +554,10 @@ index 4a7051e..0a55727 100644
  
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
-index 0000000..66fc9c1
+index 0000000..59fdb86
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.module.css
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,85 @@
 +/* dsh-hookah-ui (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
 +.child {
 +  position: relative;
@@ -559,15 +599,28 @@ index 0000000..66fc9c1
 +  outline: 1px solid currentColor;
 +  outline-offset: 1px;
 +}
-+.toggle svg {
++.toggle > svg {
 +  fill: none;
 +  stroke: currentColor;
 +  stroke-width: 1.6;
 +  stroke-linecap: round;
 +  stroke-linejoin: round;
 +}
-+.toggle[aria-expanded='false'] svg {
++.toggle[aria-expanded='false'] > svg {
 +  transform: rotate(-90deg);
++}
++/* One icon at most: what fails first, then what waits for somebody. The rest, and a second one, wraps out of sight. */
++.requests {
++  display: flex;
++  flex-wrap: wrap;
++  max-width: 13px;
++  height: 14px;
++  /* With the toggle's own padding, 6px to its dot. */
++  margin-inline-end: -4px;
++  overflow: hidden;
++}
++.requests > span {
++  display: contents;
 +}
 +.roll {
 +  width: 6px;
@@ -592,32 +645,38 @@ index 0000000..66fc9c1
 +}
 diff --git a/src/client/rows/FamilyToggle.tsx b/src/client/rows/FamilyToggle.tsx
 new file mode 100644
-index 0000000..ec5cf89
+index 0000000..6196890
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.tsx
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,30 @@
 +// dsh-hookah-ui (spec 0006): the 'N sessions' toggle at the end of a parent row's
 +// second line (row 3), with the folded family's most urgent state (row 6). English only.
++import type { ReactNode } from 'react'
 +import type { Family } from '../families.ts'
 +import css from './FamilyToggle.module.css'
 +
 +export { css as familyCss }
 +
-+export function FamilyToggle({ family, onToggle }: { family: Family, onToggle: () => void }) {
++/** @param props.request - draws the change request icon of one nested session (spec 0042 row 26). */
++export function FamilyToggle({ family, onToggle, request }: { family: Family, onToggle: () => void, request: (id: NonNullable<Family['requests']>[number]) => ReactNode }) {
 +  const noun = family.count === 1 ? 'session' : 'sessions'
 +  return (
-+    <button
-+      type="button"
-+      className={css.toggle}
-+      data-hui-family=""
-+      aria-expanded={family.open}
-+      aria-label={`${family.open ? 'Hide' : 'Show'} ${family.count} nested ${noun}`}
-+      onClick={(e) => { e.stopPropagation(); onToggle() }}
-+    >
-+      {!family.open && family.roll !== undefined && <span className={css.roll} data-hui-roll={family.roll} />}
-+      {family.count} {noun}
-+      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-+    </button>
++    <>
++      {/* Beside the button, whose name would take the place of the icon's. */}
++      {family.requests !== undefined && <span className={css.requests} data-hui-part="request" data-hui-rolled="">{family.requests.map(id => <span key={id}>{request(id)}</span>)}</span>}
++      <button
++        type="button"
++        className={css.toggle}
++        data-hui-family=""
++        aria-expanded={family.open}
++        aria-label={`${family.open ? 'Hide' : 'Show'} ${family.count} nested ${noun}`}
++        onClick={(e) => { e.stopPropagation(); onToggle() }}
++      >
++        {!family.open && family.roll !== undefined && <span className={css.roll} data-hui-roll={family.roll} />}
++        {family.count} {noun}
++        <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
++      </button>
++    </>
 +  )
 +}
 diff --git a/src/client/rows/Rows.module.css b/src/client/rows/Rows.module.css
@@ -699,7 +758,7 @@ index 337de85..dccd830 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..4e414dd 100644
+index a040d1b..ade14ff 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -9,11 +9,11 @@
@@ -898,7 +957,7 @@ index a040d1b..4e414dd 100644
          {!row.archived && !row.blank && (showStatus
            ? <SessionStatusDots statuses={statuses} />
            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
-@@ -651,30 +667,50 @@ export function SessionNodeItem({
+@@ -651,30 +667,51 @@ export function SessionNodeItem({
        <MarqueeText
          ref={titleRef}
          className={css.title}
@@ -932,6 +991,7 @@ index a040d1b..4e414dd 100644
 +          {row.huiFamily !== undefined && onToggleFamily !== undefined && (
 +            <FamilyToggle
 +              family={row.huiFamily}
++              request={id => renderSlot('sidebar.session.row.trailing', { sessionId: id }, { only: 'forge-panel.row' })}
 +              onToggle={() => {
 +                // Spec 0010 row 3: from an open nested session, go to the parent and fold.
 +                if (row.huiFamily?.holdsCurrent === true) {
@@ -952,7 +1012,7 @@ index a040d1b..4e414dd 100644
            {renderFactorySlot('contextMenu.button', {
              target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
              label: t('actions.session.aria', { name: title }),
-@@ -686,6 +722,8 @@ export function SessionNodeItem({
+@@ -686,6 +723,8 @@ export function SessionNodeItem({
            </span>
          </span>
        )}
@@ -961,7 +1021,7 @@ index a040d1b..4e414dd 100644
      </div>
    )
    return (
-@@ -693,7 +731,7 @@ export function SessionNodeItem({
+@@ -693,7 +732,7 @@ export function SessionNodeItem({
        anchor={ownRow}
        content={<SessionHoverContent
          node={node}
@@ -1224,7 +1284,7 @@ index 0000000..6bbc133
 +  }
 +}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..1fca574 100644
+index 6c97fc4..ce37064 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -1289,7 +1349,7 @@ index 6c97fc4..1fca574 100644
  }
  
  /**
-@@ -429,9 +440,46 @@ function sessionNode(
+@@ -429,9 +440,47 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -1329,14 +1389,15 @@ index 6c97fc4..1fca574 100644
 +    const open = folded?.includes(member.id) !== true || holdsCurrent
 +    const roll = familyRoll(kids)
 +    const family = { count: kids.length, open, ...(holdsCurrent ? { holdsCurrent: true as const } : {}), ...(roll === undefined ? {} : { roll }) }
-+    return [{ ...node, huiFamily: family }, ...(open ? kids : [])]
++    const requests = open ? [] : kids.filter(kid => kid.huiRequest === true && !kid.archived).map(kid => kid.id)
++    return [{ ...node, huiFamily: requests.length === 0 ? family : { ...family, requests } }, ...(open ? kids : [])]
 +  })
 +}
 +
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +523,7 @@ export function deriveGroups(
+@@ -475,8 +524,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded

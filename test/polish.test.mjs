@@ -104,6 +104,19 @@ test('a control of dsh with a fill of its own keeps it under the pointer', () =>
   assert.match(readFileSync(join(root, 'dsh-client-ui-sidebar-documentpreview/src/client/TextPreview.tsx'), 'utf8'), /data-textpreview-state="text"/)
 })
 
+test('the change requests of the session panel are found by dsh\'s names (rows 26 and 27)', () => {
+  const css = own('src/client/styles.css'), forge = join(dshRoot, 'node_modules/@deepseek-ai/dsh-experimental-client-ui-forge/src/client'), read = name => readFileSync(join(forge, name), 'utf8')
+  const styles = read('Forge.module.css'), used = new Set([...css.slice(css.indexOf('[data-session-panel-section="change-requests"]'), css.indexOf('/* ---- Spec 0013')).matchAll(/\[class\*="_(\w+)"\]/g)].map(([, name]) => name))
+  assert.ok(used.size > 12, String(used.size))
+  for (const name of used) if (name !== 'actions' && name !== 'issue') assert.match(styles, new RegExp(`\\.${name}\\b`), name)
+  assert.match(read('ChangeRequestOverview.module.css'), /\.issue\b/)
+  const source = ['ChangeRequestCard.tsx', 'ChangeRequestsSection.tsx', 'glyphs.tsx', 'SessionRowForge.tsx', 'mount.ts'].map(read).join('\n')
+  for (const text of ['data-forge-change=', 'data-forge-panel=', 'data-forge-glyph=', 'data-forge-check=', 'data-forge-row-change=', 'data-forge-row-worktree=', 'data-row-part="icon"', "'change-requests'"]) assert.ok(source.includes(text), text)
+  // The facts of an open request stand in this order, the changed lines fourth, and the button after them: Merge lies on that line.
+  assert.match(read('ChangeRequestCard.tsx'), /<ChecksRow [^]*?\/>\s*<ReviewRow [^]*?\/>\s*<MergeStateRow [^]*?\/>\s*\{changes\}\s*<IssuesRow /)
+  assert.match(read('ChangeRequestCard.tsx'), /<Details [^]*?<ChangeRequestPrimary /)
+})
+
 test('the font is in the built stylesheet, before the system\'s', () => {
   const built = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.equal(built.match(/url\(\\?"?data:font\/woff2;base64,d09GMg/g)?.length, 1); assert.doesNotMatch(built, /\/fonts\/[\w-]+\.woff2/)

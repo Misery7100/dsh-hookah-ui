@@ -102,9 +102,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    Change-requests card: li[data-forge-change] has a transparent background and --forge-card-surface var(--dsw-alias-bg-layer-1) (the avatar ring); consecutive cards get a 1px border-l2 hairline between them; the open lifecycle glyph ([class*="_tinted"][data-tone="open"]) is label-secondary; row values with data-tone error or success are label-primary (their row icon keeps the state colour); the Update branch action ([class$="_action"]) and open issue links ([class*="_issue"]:not([data-state="closed"])) are label-secondary, the action with a border-l2 underline; checks marks and diff counts keep dsh's colours
+    Superseded by spec 0042 row 27. Was: Change-requests card: li[data-forge-change] has a transparent background and --forge-card-surface var(--dsw-alias-bg-layer-1) (the avatar ring); consecutive cards get a 1px border-l2 hairline between them; the open lifecycle glyph ([class*="_tinted"][data-tone="open"]) is label-secondary; row values with data-tone error or success are label-primary (their row icon keeps the state colour); the Update branch action ([class$="_action"]) and open issue links ([class*="_issue"]:not([data-state="closed"])) are label-secondary, the action with a border-l2 underline; checks marks and diff counts keep dsh's colours
   paths:
   - src/client/styles.css
+  history:
+  - at: "2026-12-24T20:14:19Z"
+    field: text
+    was: |-
+      Change-requests card: li[data-forge-change] has a transparent background and --forge-card-surface var(--dsw-alias-bg-layer-1) (the avatar ring); consecutive cards get a 1px border-l2 hairline between them; the open lifecycle glyph ([class*="_tinted"][data-tone="open"]) is label-secondary; row values with data-tone error or success are label-primary (their row icon keeps the state colour); the Update branch action ([class$="_action"]) and open issue links ([class*="_issue"]:not([data-state="closed"])) are label-secondary, the action with a border-l2 underline; checks marks and diff counts keep dsh's colours
+    why: "Superseded by spec 0042 row 27 (owner 2026-12-24: 19A)"
 - id: 13
   grade: ASSUMED
   text: |-

@@ -32,6 +32,48 @@ index 39b08bb..b90f225 100644
        {rows.map((file, index) => (
          <li key={file.display}>
            <HoverCard variant="preview" widthAnchorRef={cardRef} openDelayMs={500}
+diff --git a/src/client/Deliverables.module.css b/src/client/Deliverables.module.css
+index b89bfa2..205e4eb 100644
+--- a/src/client/Deliverables.module.css
++++ b/src/client/Deliverables.module.css
+@@ -24,10 +24,10 @@
+ 
+   .file:hover .description:not([role='status']) .previewHint { display: inline; }
+ }
+-.toggle { align-self: center; display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 1px 11px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; font: inherit; font-size: 12px; line-height: 18px; }
++/* dsh-hookah-ui (spec 0042 row 28): words from the cards' left edge, as large as the text. */
++.toggle { align-self: flex-start; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; line-height: 20px; }
+ @media (hover: hover) {
+-  .toggle:hover { background: var(--dsw-alias-interactive-bg-hover); }
++  .toggle:hover { color: var(--dsw-alias-label-primary); }
+ }
+-.toggle svg { flex: none; width: 14px; height: 14px; }
+ @container (max-width: 620px) { .presented { grid-template-columns: minmax(0, 1fr); } }
+ .actions { display: inline-flex; flex: none; pointer-events: auto; }
+diff --git a/src/client/Deliverables.tsx b/src/client/Deliverables.tsx
+index 220f017..d0fe848 100644
+--- a/src/client/Deliverables.tsx
++++ b/src/client/Deliverables.tsx
+@@ -2,7 +2,7 @@
+ import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+ import { useCallback, useEffect, useState } from 'react'
+ import type { TurnTailOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client'
+-import { Button, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, SessionStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type { PresentedOpenController } from './present-open.ts'
+@@ -146,8 +146,8 @@ export function Deliverables({
+         aria-expanded={expanded}
+         aria-label={t(expanded ? 'presented.collapseAria' : 'presented.expandAria', { count: matched.presented.length })}
+         onClick={() => { setExpanded(value => !value) }}>
+-        <span>{t(expanded ? 'presented.collapse' : 'presented.all', { count: matched.presented.length })}</span>
+-        {expanded ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
++        {/* dsh-hookah-ui (spec 0042 row 28): words only. */}
++        {t(expanded ? 'presented.collapse' : 'presented.all', { count: matched.presented.length })}
+       </button>}
+     </div>}
+   </>
 diff --git a/src/client/FileDiff.tsx b/src/client/FileDiff.tsx
 index fc9e4dd..81d49fc 100644
 --- a/src/client/FileDiff.tsx
@@ -71,3 +113,124 @@ index 313095b..d115cd6 100644
        {summaryState === 'missing' && <p className={diffCss.status}>{t('diff.missing')}</p>}
        {file !== undefined && <FileDiff state={diffState} split={split} wrap={wrap} t={t}
          retry={retryDiff} />}
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index 8c6e8cc..2e66042 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -16,10 +16,10 @@ export const zh = {
+   'presented.preview': '在侧边栏预览',
+   'presented.previewButton': '在侧边栏打开 {name}',
+   'presented.previewCard': '在侧边栏预览 {name}',
+-  'presented.all': '全部 {count} 个文件',
+-  'presented.expandAria': '展开全部 {count} 个交付文件',
++  'presented.all': '显示全部 {count} 个文件',
++  'presented.expandAria': '显示全部 {count} 个文件 (交付的文件)',
+   'presented.collapse': '收起',
+-  'presented.collapseAria': '收起交付文件列表',
++  'presented.collapseAria': '收起 (交付的文件)',
+   'presented.opening': '正在打开…',
+   'presented.error': '打开失败，点击重试',
+   'presented.file': '文件',
+@@ -77,10 +77,10 @@ export const en: Record<DeliverablesKey, string> = {
+   'presented.preview': 'Preview in sidebar',
+   'presented.previewButton': 'Open {name} in sidebar',
+   'presented.previewCard': 'Preview {name} in sidebar',
+-  'presented.all': 'All {count} files',
+-  'presented.expandAria': 'Show all {count} delivered files',
+-  'presented.collapse': 'Collapse',
+-  'presented.collapseAria': 'Collapse delivered files',
++  'presented.all': 'Show all {count} files',
++  'presented.expandAria': 'Show all {count} files (delivered files)',
++  'presented.collapse': 'Show less',
++  'presented.collapseAria': 'Show less (delivered files)',
+   'presented.opening': 'Opening…',
+   'presented.error': 'Could not open. Click to retry.',
+   'presented.file': 'File',
+@@ -141,10 +141,10 @@ export const ja = {
+   'presented.preview': 'サイドバーでプレビュー',
+   'presented.previewButton': '{name}をサイドバーで開く',
+   'presented.previewCard': '{name}をサイドバーでプレビュー',
+-  'presented.all': '全{count}ファイル',
+-  'presented.expandAria': '配信された全{count}ファイルを表示',
++  'presented.all': '全{count}ファイルを表示',
++  'presented.expandAria': '全{count}ファイルを表示 (納品されたファイル)',
+   'presented.collapse': '折りたたむ',
+-  'presented.collapseAria': '配信されたファイルを折りたたむ',
++  'presented.collapseAria': '折りたたむ (納品されたファイル)',
+   'presented.opening': '開いています…',
+   'presented.error': '開けませんでした。クリックして再試行してください。',
+   'presented.file': 'ファイル',
+@@ -202,10 +202,10 @@ export const es = {
+   'presented.preview': 'Vista previa en la barra lateral',
+   'presented.previewButton': 'Abra {name} en la barra lateral',
+   'presented.previewCard': 'Vista previa de {name} en la barra lateral',
+-  'presented.all': 'Todos los archivos {count}',
+-  'presented.expandAria': 'Mostrar todos los archivos entregados {count}',
+-  'presented.collapse': 'Contraer',
+-  'presented.collapseAria': 'Contraer archivos entregados',
++  'presented.all': 'Mostrar los {count} archivos',
++  'presented.expandAria': 'Mostrar los {count} archivos (archivos entregados)',
++  'presented.collapse': 'Mostrar menos',
++  'presented.collapseAria': 'Mostrar menos (archivos entregados)',
+   'presented.opening': 'Abriendo…',
+   'presented.error': 'No se pudo abrir. Haga clic para volver a intentarlo.',
+   'presented.file': 'Archivo',
+@@ -263,10 +263,10 @@ export const fr = {
+   'presented.preview': 'Aperçu dans la barre latérale',
+   'presented.previewButton': 'Ouvrir {name} dans la barre latérale',
+   'presented.previewCard': 'Aperçu de {name} dans la barre latérale',
+-  'presented.all': 'Tous les fichiers {count}',
+-  'presented.expandAria': 'Afficher tous les fichiers livrés {count}',
+-  'presented.collapse': 'Réduire',
+-  'presented.collapseAria': 'Réduire les fichiers livrés',
++  'presented.all': 'Afficher les {count} fichiers',
++  'presented.expandAria': 'Afficher les {count} fichiers (fichiers livrés)',
++  'presented.collapse': 'Afficher moins',
++  'presented.collapseAria': 'Afficher moins (fichiers livrés)',
+   'presented.opening': 'Ouverture…',
+   'presented.error': "Impossible d'ouvrir. Cliquez pour réessayer.",
+   'presented.file': 'Fichier',
+@@ -324,10 +324,10 @@ export const de = {
+   'presented.preview': 'Vorschau in der Seitenleiste',
+   'presented.previewButton': 'Öffnen Sie {name} in der Seitenleiste',
+   'presented.previewCard': 'Vorschau von {name} in der Seitenleiste',
+-  'presented.all': 'Alle {count}-Dateien',
+-  'presented.expandAria': 'Alle von {count} gelieferten Dateien anzeigen',
+-  'presented.collapse': 'Einklappen',
+-  'presented.collapseAria': 'Gelieferte Dateien ausblenden',
++  'presented.all': 'Alle {count} Dateien anzeigen',
++  'presented.expandAria': 'Alle {count} Dateien anzeigen (gelieferte Dateien)',
++  'presented.collapse': 'Weniger anzeigen',
++  'presented.collapseAria': 'Weniger anzeigen (gelieferte Dateien)',
+   'presented.opening': 'Eröffnung…',
+   'presented.error': 'Konnte nicht geöffnet werden. Klicken Sie, um es erneut zu versuchen.',
+   'presented.file': 'Datei',
+@@ -385,10 +385,10 @@ export const ru = {
+   'presented.preview': 'Предварительный просмотр в боковой панели',
+   'presented.previewButton': 'Откройте {name} на боковой панели.',
+   'presented.previewCard': 'Предварительный просмотр {name} на боковой панели',
+-  'presented.all': 'Все файлы {count}',
+-  'presented.expandAria': 'Показать все доставленные файлы {count}',
++  'presented.all': 'Показать все файлы ({count})',
++  'presented.expandAria': 'Показать все файлы ({count}) (переданные файлы)',
+   'presented.collapse': 'Свернуть',
+-  'presented.collapseAria': 'Свернуть доставленные файлы',
++  'presented.collapseAria': 'Свернуть (переданные файлы)',
+   'presented.opening': 'Открытие…',
+   'presented.error': 'Не удалось открыть. Нажмите, чтобы повторить попытку.',
+   'presented.file': 'Файл',
+@@ -446,10 +446,10 @@ export const pt = {
+   'presented.preview': 'Pré-visualização na barra lateral',
+   'presented.previewButton': 'Abra {name} na barra lateral',
+   'presented.previewCard': 'Visualizar {name} na barra lateral',
+-  'presented.all': 'Todos os {count} arquivos',
+-  'presented.expandAria': 'Mostrar todos os {count} arquivos entregues',
+-  'presented.collapse': 'Recolher',
+-  'presented.collapseAria': 'Recolher arquivos entregues',
++  'presented.all': 'Mostrar todos os {count} arquivos',
++  'presented.expandAria': 'Mostrar todos os {count} arquivos (arquivos entregues)',
++  'presented.collapse': 'Mostrar menos',
++  'presented.collapseAria': 'Mostrar menos (arquivos entregues)',
+   'presented.opening': 'Abrindo…',
+   'presented.error': 'Não foi possível abrir. Clique para tentar novamente.',
+   'presented.file': 'Arquivo',

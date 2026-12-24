@@ -16,10 +16,11 @@ test(':has() stays rare and never looks at classes', () => {
   // ':has([class*=…])' restyles the page whenever any class anywhere changes: 43ms per mouse move in 0.2.0.
   const has = selectors.filter(selector => selector.includes(':has('))
   assert.deepEqual(has.filter(selector => /:has\([^)]*(\.|\[class)/.test(selector)), [])
-  // Two of the 17 look inside an open dialog only (spec 0026 row 7), four inside a change request in a session row or its
+  // Two of the 21 look inside an open dialog only (spec 0026 row 7), four inside a change request in a session row or its
   // hover card, whose checks dsh writes on a child (spec 0027 rows 2 and 6), and one on the account page, whose words
-  // for a balance that loads have no mark (spec 0036 row 14).
-  assert.ok(has.length <= 18, `${has.length} selectors use :has(); put the state on an attribute instead`)
+  // for a balance that loads have no mark (spec 0036 row 14). Three more ask the same about a request in the session
+  // panel and under a folded parent (spec 0042 rows 26 and 27).
+  assert.ok(has.length <= 21, `${has.length} selectors use :has(); put the state on an attribute instead`)
 })
 
 test('a list at the end of a selector becomes one rule per option, with the list\'s specificity', () => {

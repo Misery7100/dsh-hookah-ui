@@ -44,3 +44,23 @@ entries:
   at: "2026-12-24T19:14:33Z"
   note: |-
     Review of rows 21 and 22: 12 findings, all fixed. Delete buttons had lost their red, a rule for the Subagent settings' rows hit form labels instead, seven filled controls of dsh got darker or did not react, and the session card's access row was filled twice. Measured again live: the Plugins page's selects and Save, the provider editor, the session card, a row of the session panel with its menu open. By the source only: category pills, the import's folder button, a diff's gaps, the attachment arrows, a toast's button, the folder picker, the collapsed sidebar. The guard now also reads dsh's own stylesheets.
+- n: 11
+  at: "2026-12-24T19:45:30Z"
+  note: |-
+    Owner 2026-12-24, evening, five points with eleven screenshots: 'Inherited history above' as the wave of 'New' in subtle colours; whether the command of a background job belongs on the hover card and in the opened row, and formatted (the reference opens a page on the right); the change request's icon of a nested session on its folded parent; no lines between change requests, a lighter panel for them and one icon set; one 'show more / show less' in every section of the session panel, at the reference's size. On the canvas as sections 16 to 20 (leans 16A, 17A, 18A, 19A, 20A). Measured in the screenshots: the reference's line is 14px like its rows, ours 13px; our times are 12px.
+- n: 12
+  at: "2026-12-24T19:50:26Z"
+  note: |-
+    Owner 2026-12-24, on sections 16 to 20 of the canvas: 16A, 17A 'but maybe without command on hover? it can be super-long and break the card layout', 18A, 19A, 20A 'make sure it's coherent throughout the UI'.
+- n: 13
+  at: "2026-12-24T20:14:19Z"
+  note: |-
+    Rows 23 to 28 built. Seen live in the private test dsh, dark and light: jobs that ran, failed, were stopped and printed 220 long lines; the page over a reload and at 500px; the fold lines of the panel, sidebar, a message and the queue; the wave in a forked session. The change requests and the folded parent's icon with dsh's own markup and class names put into the page, because the test home has no GitHub: not with a real request. Not seen: sub-calls, action cards, the plugin market's and folded code's words. dsh's word for a stopped job is 'Canceled'; the English panel now says 'Stopped', as drawn.
+- n: 14
+  at: "2026-12-24T20:29:59Z"
+  note: |-
+    Review of rows 23 to 28: 14 findings, all fixed, except that sub-calls keep dsh's '…' (row 28 says so). The page had said that a running job was gone after the browser was opened again, and 'No output' while the output was on its way; Merge could cover a linked issue; a refused Merge turned orange under the pointer. Tried again live: first words of the page, a split pane, another tab in front and back, the job's end, a reload; the request cases with dsh's markup. Not on a real phone, and Safari's focus only by the 4 s.
+- n: 15
+  at: "2026-12-24T20:35:31Z"
+  note: |-
+    Second look at rows 23 to 28 by the same reviewer: 7 smaller points, all fixed. Tried live: a job that ended behind another tab (0 changes drawn in 4 s while hidden, at its last line when shown), a page dragged out of the sidebar that stays where it floats when another job is pressed. dsh keeps a Session in memory while its job page is open.
