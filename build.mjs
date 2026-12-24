@@ -26,6 +26,7 @@ const FORKS = [
   { pkg: 'dsh-client-ui-model-selection', stubs: [] },
   { pkg: 'dsh-client-ui-approval', stubs: [] },
   { pkg: 'dsh-client-ui-sidebar-browser', stubs: [] },
+  { pkg: 'dsh-client-ui-layout', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.
 const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
@@ -225,6 +226,8 @@ for (const { pkg, stubs } of FORKS) {
     target: 'es2022',
     jsx: 'automatic',
     external: SHARED,
+    // As dsh's own build has it; tab.js puts our name there.
+    define: { 'process.env.DSH_CLIENT_TITLE': '"DeepSeek Harness"' },
     nodePaths: [vendor, join(dshRoot, 'node_modules')],
     // ui-chat's ChatView.module.css masks with a 21 KB PNG; the copy inlines it.
     loader: { '.module.css': 'local-css', '.png': 'dataurl' },
@@ -232,6 +235,7 @@ for (const { pkg, stubs } of FORKS) {
   })
   // esbuild heads each module with its path; paths outside the repo name the build machine's dsh install.
   const js = result.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/^[ \t]*\/\/ (?:\.\.\/)+\S*\n/gm, '')
+  if (js.includes('process.env')) fail(`${pkg}: src/client reads process.env, which a browser does not have; give it dsh's value in define`)
   const css = minify(result.outputFiles.find(f => f.path.endsWith('.css'))?.text ?? '', 'css')
   const client = minify(`window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory:require=>{var module={exports:{}};var exports=module.exports;
 ${js}

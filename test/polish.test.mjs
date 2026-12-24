@@ -122,3 +122,19 @@ test('the font is in the built stylesheet, before the system\'s', () => {
   assert.equal(built.match(/url\(\\?"?data:font\/woff2;base64,d09GMg/g)?.length, 1); assert.doesNotMatch(built, /\/fonts\/[\w-]+\.woff2/)
   assert.match(readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8'), /--dsh-font-family-text-default: 'Hookah Text', ui-sans-serif/)
 })
+
+// Spec 0042 row 34: an inherited property that comes and goes on something that holds the chat restyles all of it.
+test('no tap on a phone restyles the whole page', () => {
+  const layout = readFileSync(new URL('../forks/dsh-client-ui-layout/lib/client.js', import.meta.url), 'utf8')
+  assert.match(layout, /\(hover: none\)"\)\.matches\?\{"aria-hidden":!0,onFocusCapture:/, 'the chat behind the drawer is not inert for a finger')
+  const plain = readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = [...plain.matchAll(/([^{}]*\[data-hui-keyboard\][^{}]*)\{([^{}]*)\}/g)]
+  assert.ok(rules.length > 0)
+  for (const [, selector, body] of rules) assert.doesNotMatch(body, /(^|[;\s])--/, `a variable under the keyboard's mark: ${selector.trim()}`)
+})
+
+// Row 30: iOS reads the status bar's colour from an element of its own that is fixed, over 10px high and under the mask.
+test('the strip at the top of a phone is what iOS looks for', () => {
+  const [, strip] = /\.topEdge \{([^}]*)\}/.exec(readFileSync(new URL('../patches/dsh-client-ui-layout.patch', import.meta.url), 'utf8').replace(/^\+/gm, ''))
+  for (const line of ['position: fixed;', 'z-index: 21;', 'height: 12px;', 'pointer-events: none;']) assert.ok(strip.includes(line), line)
+})

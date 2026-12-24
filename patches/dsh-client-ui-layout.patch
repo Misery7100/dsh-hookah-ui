@@ -1,0 +1,69 @@
+diff --git a/src/client/AppFrame.module.css b/src/client/AppFrame.module.css
+index 31d5591..2f6bd83 100644
+--- a/src/client/AppFrame.module.css
++++ b/src/client/AppFrame.module.css
+@@ -341,6 +341,20 @@
+   transition: none;
+ }
+ 
++/* dsh-hookah-ui (spec 0042 row 30): what an iPhone finds under its status bar,
++   over the title bar and the overlay layer (20), under the mask (70). iOS from
++   26 on does not blur what it finds fixed there, and paints the status bar in
++   its colour if it is over 10px high. Its own element: a pseudo-element counts
++   as the frame, whose colour iOS reads only once. */
++.topEdge {
++  position: fixed;
++  inset: 0 0 auto;
++  z-index: 21;
++  height: 12px;
++  background: var(--dsw-alias-bg-base);
++  pointer-events: none;
++}
++
+ .drawerMask {
+   position: absolute;
+   inset: var(--dsh-frame-chrome-top, 0px) 0 0;
+diff --git a/src/client/AppFrame.tsx b/src/client/AppFrame.tsx
+index 1886bcc..712da49 100644
+--- a/src/client/AppFrame.tsx
++++ b/src/client/AppFrame.tsx
+@@ -50,9 +50,21 @@ function inertProps(inert: boolean): object {
+   return inert ? { inert: 'inert' } : {}
+ }
+ 
++/**
++ * What lies behind the open drawer. dsh-hookah-ui (spec 0042 row 34): `inert` is inherited, so WebKit restyles every
++ * element of the chat when it comes and goes, a tenth of a second and more for a long one, before the drawer can move.
++ * Where a finger is the pointer the drawer's mask takes every tap, and `aria-hidden` keeps assistive technology out. The
++ * arrows above an on-screen keyboard still lead to the next field, the message behind the drawer: the focus goes back.
++ */
++function behindProps(behind: boolean): object {
++  return behind && window.matchMedia('(hover: none)').matches
++    ? { 'aria-hidden': true, onFocusCapture: () => { document.querySelector<HTMLElement>('[data-sidebar-toggle]')?.focus() } }
++    : inertProps(behind)
++}
++
+ /** Center column grid item (session-body building block). */
+ function CenterColumn(props: { children?: ReactNode; inert: boolean }) {
+-  return <div className={css.centerCol} {...inertProps(props.inert)}>{props.children}</div>
++  return <div className={css.centerCol} {...behindProps(props.inert)}>{props.children}</div>
+ }
+ 
+ /** Subscribe to the main key without subscribing the column frame to each panel id. */
+@@ -69,7 +81,7 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
+  * moves, so it can hang over the centre when there is no track.
+  */
+ function RightbarColumn(props: { children?: ReactNode; inert: boolean }) {
+-  return <div className={css.rightbarCol} data-rightbar-col {...inertProps(props.inert)}>{props.children}</div>
++  return <div className={css.rightbarCol} data-rightbar-col {...behindProps(props.inert)}>{props.children}</div>
+ }
+ 
+ /**
+@@ -332,6 +344,7 @@ export function AppFrame({
+         useSessions={useSessions}
+         usePanelInfo={usePanelInfo}
+       />
++      {drawer && <div className={css.topEdge} aria-hidden="true" />}
+       {drawer && <div className={css.drawerMask} data-sidebar-mask aria-hidden="true"
+         onClick={drawerOpen ? () => { actions.toggleSidebar() } : undefined} />}
+       <div className={css.sidebarCol}

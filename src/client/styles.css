@@ -705,21 +705,30 @@ html[data-hookah-ui] [data-sidebar-drawer]:not([data-sidebar-collapsed]) [class*
   box-shadow: 1px 0 0 var(--hui-ring);
 }
 
-/* Spec 0042 row 30: fixed, so iOS 26 leaves the drawer's top sharp too (see .header in ConversationRoot.module.css);
-   the bar of the pane with files and terminals, and the settings, for the same reason. */
+/* Spec 0042 row 30: iOS from 26 on blurs the page's top, under the status bar, unless what it finds there is in something
+   fixed or sticky. It looks past pointer-events: over the title bar lie the drawer's mask, dsh's overlay layer and the
+   closed pane, invisible all three. The layout copy has a strip over them (AppFrame.module.css .topEdge). Behind it, and
+   where something else covers it, the frame around them all is fixed; so are the drawer, and the settings outside it. */
 @media (width < 768px) {
+  html[data-hookah-ui]:not([data-platform]) [data-sidebar-drawer] {
+    position: fixed;
+    inset: 0;
+  }
+  /* Its dim would count as the colour up there. */
+  html[data-hookah-ui] [data-sidebar-drawer][data-sidebar-collapsed] [data-sidebar-mask] {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-hookah-ui] [data-sidebar-drawer][data-sidebar-collapsed] [data-sidebar-mask] {
+      transition: opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out), visibility 0s linear var(--ds-transition-duration-slow);
+    }
+  }
   html[data-hookah-ui] [data-sidebar-drawer] [class*="_sidebarCol"] {
     position: fixed;
   }
-  html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-strip],
   html[data-hookah-ui] [data-shortcut-modal='settings'] {
     position: sticky;
     top: 0;
-  }
-  html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-strip] {
-    /* Its tooltips lie over what the pane shows. */
-    z-index: 1;
-    background: var(--dsw-alias-bg-base);
   }
 }
 
@@ -732,13 +741,14 @@ html[data-hookah-ui] [data-sidebar-drawer]:not([data-sidebar-collapsed]) [class*
     --hui-size-second: 13px;
   }
   /* sheets.js: the page ends at the glass. The field stands 22px above it, with the 4px of its own; the account bar,
-     a sheet's last row and a terminal's too. Over the keyboard there is no glass. */
-  html[data-hookah-ui][data-hui-glass]:not([data-hui-keyboard]) {
+     a sheet's last row and a terminal's too. Over the keyboard there is no glass; what stands on it says so itself, since
+     a variable that changes here restyles the whole page (row 34). */
+  html[data-hookah-ui][data-hui-glass] {
     --hui-below: 18px;
     --hui-foot: 22px;
   }
   /* A chat in the pane stands on the pane's own foot. */
-  html[data-hookah-ui][data-hui-glass]:not([data-hui-keyboard]) [data-sidebar-right-panel] {
+  html[data-hookah-ui][data-hui-glass] [data-sidebar-right-panel] {
     --hui-below: 0px;
   }
   html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main"] {
@@ -3281,7 +3291,7 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   html[data-hookah-ui] :is([data-menu-material]:not([data-composer-overlay] *), [data-hui-sheet]) {
     --dsh-menu-row-height: 48px;
     position: fixed !important;
-    /* sheets.js: what the keyboard covers. */
+    /* sheets.js: what the keyboard covers, set on each sheet. */
     inset: auto 0 var(--hui-keyboard, 0px) 0 !important;
     z-index: 1100;
     box-sizing: border-box;
@@ -3303,6 +3313,9 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
     /* The ring, and the dim: a shadow lies around the sheet, never over it. */
     box-shadow: 0 -1px 0 0 var(--hui-ring), 0 0 0 100vmax var(--dsw-alias-bg-mask-1);
     animation: hookah-ui-sheet 200ms ease-out;
+  }
+  html[data-hookah-ui][data-hui-keyboard] :is([data-menu-material]:not([data-composer-overlay] *), [data-hui-sheet]) {
+    padding-bottom: 12px;
   }
   /* Our own sheets stay under dsh's dialogs (1000), which a control in them may open; its menus are over both. */
   html[data-hookah-ui] [data-hui-sheet]:not([data-menu-material]) {
@@ -3409,6 +3422,9 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   html[data-hookah-ui] [data-sidebar-right-panel] [data-dockkit-pane] {
     box-sizing: border-box;
     padding-bottom: var(--hui-foot, 0px);
+  }
+  html[data-hookah-ui][data-hui-keyboard] [data-sidebar-right-panel] [data-dockkit-pane] {
+    padding-bottom: 0;
   }
 
   /* Work details: the kind above what it did, the chevron at its line's end. */

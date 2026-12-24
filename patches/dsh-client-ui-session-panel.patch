@@ -1700,7 +1700,7 @@ index 8f2f736..5b9a542 100644
    }
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..809f947 100644
+index 530f999..4cff467 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,18 +1,21 @@
@@ -1746,7 +1746,7 @@ index 530f999..809f947 100644
    }, [hidden, toggleId])
    return useMemo(() => ({
      onFocus: () => { inside.current = true },
-@@ -228,21 +232,110 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -228,21 +232,111 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
@@ -1778,7 +1778,8 @@ index 530f999..809f947 100644
 +}
 +function usePanelWidth(): number {
 +  useEffect(() => {
-+    if (mountedPanels++ === 0) document.documentElement.style.setProperty('--hui-panel-width', `${currentWidth()}px`)
++    // Its readers fall back to 300px: set on the root, it restyles the whole page (spec 0042 row 34).
++    if (mountedPanels++ === 0 && currentWidth() !== 300) document.documentElement.style.setProperty('--hui-panel-width', `${currentWidth()}px`)
 +    return () => { if (--mountedPanels === 0) document.documentElement.style.removeProperty('--hui-panel-width') }
 +  }, [])
 +  return useSyncExternalStore(subscribeWidth, currentWidth)
@@ -1859,7 +1860,7 @@ index 530f999..809f947 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -256,7 +349,8 @@ export function SessionPanel({
+@@ -256,7 +350,8 @@ export function SessionPanel({
      if (section.kind !== 'activity') continue
      // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
      if (collapsedSections[section.id] === true) continue
@@ -1869,7 +1870,7 @@ index 530f999..809f947 100644
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
    const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
-@@ -276,16 +370,26 @@ export function SessionPanel({
+@@ -276,16 +371,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -1898,7 +1899,7 @@ index 530f999..809f947 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +399,10 @@ export function SessionPanel({
+@@ -295,8 +400,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -1909,7 +1910,7 @@ index 530f999..809f947 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -370,7 +476,7 @@ export function SessionPanel({
+@@ -370,7 +477,7 @@ export function SessionPanel({
              )
            })}
          </aside>

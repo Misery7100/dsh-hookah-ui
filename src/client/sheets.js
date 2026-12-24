@@ -66,11 +66,21 @@ export function watchSheets(doc = document) {
   // Elsewhere (iOS) it lies over the page; a sheet stands on it.
   const root = doc.documentElement
   const view = globalThis.visualViewport
+  // Its height is told to the sheets alone: on the root it is inherited, and WebKit takes half a second to restyle a
+  // page with a long chat (spec 0042 row 34).
+  let covered = 0
+  const lift = (node) => {
+    for (const sheet of [node, ...node.querySelectorAll?.(SHEET) ?? []]) if (sheetOf(sheet) === sheet) sheet.style.setProperty('--hui-keyboard', `${covered}px`)
+  }
+  // One that opens while it is up.
+  const later = new MutationObserver((changes) => { for (const { addedNodes } of changes) for (const node of addedNodes) lift(node) })
   const keyboard = () => {
-    const height = view.scale === 1 ? Math.round(innerHeight - view.height - view.offsetTop) : 0
-    root.style.setProperty('--hui-keyboard', `${Math.max(0, height)}px`)
+    const height = view.scale === 1 ? Math.max(0, Math.round(innerHeight - view.height - view.offsetTop)) : 0
     // Open, also once the page has moved up by its height.
-    root.toggleAttribute('data-hui-keyboard', view.scale === 1 && innerHeight - view.height > 100)
+    const open = view.scale === 1 && innerHeight - view.height > 100
+    root.toggleAttribute('data-hui-keyboard', open)
+    if (height !== covered) { covered = height; lift(doc.body) }
+    if (open || covered) later.observe(doc.body, { childList: true, subtree: true }); else later.disconnect()
   }
   // Spec 0042 row 31: opened from the home screen of an iPhone without a home button, the page goes down to the glass,
   // into the round corners and under the home indicator. iOS tells a page like dsh's nothing of it: its safe area is 0.
@@ -82,7 +92,8 @@ export function watchSheets(doc = document) {
   return () => {
     for (const args of on) doc.removeEventListener(...args)
     view?.removeEventListener('resize', keyboard)
-    if (view) root.style.removeProperty('--hui-keyboard')
+    later.disconnect()
+    for (const sheet of doc.querySelectorAll(SHEET)) sheet.style.removeProperty('--hui-keyboard')
     for (const name of ['data-hui-keyboard', 'data-hui-glass']) root.removeAttribute(name)
     if (content) meta.setAttribute('content', content)
   }

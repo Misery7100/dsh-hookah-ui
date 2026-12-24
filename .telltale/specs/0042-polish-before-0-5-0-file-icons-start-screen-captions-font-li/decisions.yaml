@@ -288,7 +288,7 @@ decisions:
 - id: 30
   grade: ASSUMED
   text: |-
-    Below 768px whatever lies at the page's top edge is a sticky or fixed element with a fill of its own, over 10px high (the title bar, the start screen's bar, the drawer, the bar of the files and terminal pane, settings), so iOS 26 does not blur what lies there. It paints the status bar in that element's colour; the drawer is narrower and settings fill the page, so over them the status bar keeps the title bar's colour, a shade off. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); not yet seen on an iPhone. (Owner 2026-12-24: point 2 of the phone)
+    Below 768px a strip in the layout copy (.topEdge: fixed, 12px high, z-index 21, --dsw-alias-bg-base, no pointer events) is what iOS from 26 on finds under the status bar: it looks past pointer-events and clipping, so the drawer's mask, dsh's overlay layer and the closed right pane, which lie over the title bar, hid a bar that was only sticky. With something fixed there iOS does not blur, and paints the status bar in its colour. Behind it, under the open right pane, dsh's frame is fixed over the window; iOS reads a page-sized element's colour only once, so the strip comes first. The drawer is fixed itself and settings, outside the frame, are sticky: over them the status bar keeps that colour, a shade off. The closed drawer's mask is visibility hidden, so its dim is no colour. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); the drawer seen sharp on the owner's iPhone, iOS 27, the frame not yet. (Owner 2026-12-24: point 2 of the phone)
   paths:
   - src/client/styles.css
   - patches/dsh-client-ui-conversation.patch
@@ -299,6 +299,17 @@ decisions:
       Below 768px whatever lies at the page's top edge is a sticky or fixed element with a fill of its own, at least 90% as wide as the page and over 10px high (the title bar, the start screen's bar, the drawer, the bar of the files and terminal pane, settings), so iOS 26 paints the status bar in its colour and does not blur what lies under it. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); not yet seen on an iPhone. (Owner 2026-12-24: point 2 of the phone)
     why: |-
       Review of rows 29 to 33: WebKit counts the drawer as a sidebar and settings as a page-sized element
+  - at: "2026-12-24T21:58:25Z"
+    field: text
+    was: |-
+      Below 768px whatever lies at the page's top edge is a sticky or fixed element with a fill of its own, over 10px high (the title bar, the start screen's bar, the drawer, the bar of the files and terminal pane, settings), so iOS 26 does not blur what lies there. It paints the status bar in that element's colour; the drawer is narrower and settings fill the page, so over them the status bar keeps the title bar's colour, a shade off. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); not yet seen on an iPhone. (Owner 2026-12-24: point 2 of the phone)
+    why: |-
+      Seen on the owner's iPhone: the sticky title bar was still blurred, the fixed drawer was not
+  - at: "2026-12-24T22:12:11Z"
+    field: text
+    was: |-
+      Below 768px in a browser dsh's frame (position fixed, over the window) is what iOS from 26 on finds under the status bar: it looks past pointer-events and clipping, so the drawer's mask, dsh's overlay layer and the closed right pane, which lie over the title bar, hide a bar that is only sticky. With something fixed there iOS does not blur, and paints the status bar in the frame's --dsw-alias-bg-base. The drawer is fixed itself and settings, outside the frame, are sticky: over them the status bar keeps that colour, a shade off. The closed drawer's mask is visibility hidden, so its dim is no colour. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); the drawer seen sharp on the owner's iPhone, iOS 27, the frame not yet. (Owner 2026-12-24: point 2 of the phone)
+    why: "Review of row 34: WebKit keeps the last colour for a page-sized element"
 - id: 31
   grade: ASSUMED
   text: |-
@@ -322,3 +333,11 @@ decisions:
   paths:
   - src/client/styles.css
   - patches/dsh-client-ui-session-panel.patch
+- id: 34
+  grade: ASSUMED
+  text: |-
+    On a phone no tap restyles the whole page: nothing that comes and goes with a tap, the keyboard or a menu sets inert, an inherited property or a custom property on an element that holds the chat. A copy of dsh-client-ui-layout, the tenth, gives what lies behind the open drawer aria-hidden in place of inert where the pointer is a finger ((hover: none)); with a mouse or keys it stays inert. The on-screen keyboard's height, --hui-keyboard, is set on each open sheet, never on html; html has only the mark data-hui-keyboard, and rules under it change single elements, no variables. (Owner 2026-12-24: 'behaves buggy on phone')
+  paths:
+  - patches/dsh-client-ui-layout.patch
+  - src/client/sheets.js
+  - src/client/styles.css

@@ -77,7 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On an iPhone with round corners, the input field, the account bar and menus end above the line at the bottom of the screen, clear of the corners. This is for dsh opened from the home screen.
 
-- iOS 26 should no longer blur the title bar and the top of the sidebar on an iPhone.
+- iOS 26 and 27 should no longer blur the title bar and the top of the sidebar on an iPhone.
+
+- On a phone, opening the sidebar or the on-screen keyboard no longer makes Safari restyle the whole chat, which held both up in a long one.
 
 - When the open session is archived, in this window or elsewhere, the window goes to a new session in the same workspace. It used to forget the workspace.
 

@@ -79,3 +79,11 @@ entries:
   at: "2026-12-24T21:22:31Z"
   note: |-
     Rows 29 to 33 built and reviewed by a fresh reader: 10 findings, all fixed (tooltips under the chat, the icons before dsh's host check, a missing home/ folder, sizes of change requests and environment rows, twice the room in the pane, long model names, the drawer's status bar colour in row 30, a sheet's last row, the first frame, tests). Tried in Chromium with an iPhone's size and navigator.standalone; the blur and the home screen icon wait for the owner's iPhone.
+- n: 20
+  at: "2026-12-24T21:58:25Z"
+  note: |-
+    Owner 2026-12-24, three screenshots from an iPhone on iOS 27 with rows 29 to 33: the title bar is still blurred, the open sidebar is not; the interface is slow, with power saving about 20 frames a second when the sidebar opens. Found: iOS looks past pointer-events, and over the sticky title bar lie the drawer's mask (z 70), dsh's overlay layer (z 20) and the closed right pane, none of them fixed. Measured in WebKitGTK 2.54 with a chat of 6400 elements, median of 5: opening the drawer 145ms until the first frame, of it 105 by `inert` on the chat, which is inherited; the keyboard's height as a variable on html 500ms each time it comes or goes, ours since spec 0029; a mark on html whose rules change inherited variables 115ms. Tried and dropped: taking `inert` off again in an observer (244ms), the height in a stylesheet rule (150ms).
+- n: 21
+  at: "2026-12-24T22:12:11Z"
+  note: |-
+    Row 34 as it ships, the same page grown to 8300 elements in WebKitGTK 2.54, median of 5 until the first frame: drawer opens 45ms and closes 51 (145 and 147 before), the keyboard comes 9 and goes 22 (500 and 503), every other common tap 20 to 35. Reviewed by a fresh reader: 7 findings, all fixed (the status bar kept a sheet's dimmed colour, --hui-panel-width on html, the keyboard's next-field arrow, reduced motion, a low keyboard bar, tests, the changelog's words). An element of its own, 12px at the top, is now what iOS finds first.

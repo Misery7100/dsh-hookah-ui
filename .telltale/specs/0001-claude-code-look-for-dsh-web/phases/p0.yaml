@@ -1761,3 +1761,25 @@ entries:
   evidence: |-
     `node -e "compare package.json with git show HEAD:package.json"` name dsh-hookah-ui, dsh same true, engines same true >=0.3.0-rc.2 <0.4.0, dependencies same true, files added home/, changed keys files; `git diff --quiet HEAD -- cordis.patch.yml` exit 0
   action: decided
+- n: 163
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:58:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 row 34: cordis.patch.yml swaps in a tenth package copy, dsh-client-ui-layout, by the way of row 8; its patch changes two attributes, and dsh's own row runs again when the versions differ. package.json is as committed
+  evidence: |-
+    `npm test` "matches needs the version and every host import in dsh", "copies built for the running dsh: no warning", pass 184, fail 0
+  action: decided
+- n: 164
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:58:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0042 rows 30 and 34: the frame, the mask and the keyboard's room are styled only under the plugin's own attribute, and the marks and the sheets' variable go when it stops
+  evidence: |-
+    `npm test` "bundle registers, scopes, and cleans up" and "a tap beside a sheet and a drag down from its grip close it, and nothing else does", pass 184, fail 0
+  action: decided

@@ -18,9 +18,13 @@ test('a tap beside a sheet and a drag down from its grip close it, and nothing e
   const pressed = [], on = {}, sheets = [], root = layer('html'), marks = new Set()
   root.toggleAttribute = (name, set) => { marks[set ? 'add' : 'delete'](name) }
   root.removeAttribute = name => { marks.delete(name) }
+  const watching = new Set()
+  globalThis.MutationObserver = class { constructor(run) { this.run = run } observe() { watching.add(this) } disconnect() { watching.delete(this) } }
   Object.defineProperty(globalThis, 'navigator', { value: { standalone: true }, configurable: true })
   globalThis.screen = { width: 402, height: 874 }
-  const doc = { body: layer('page'), documentElement: root, querySelectorAll: () => sheets, querySelector: () => meta, addEventListener: (name, run) => { on[name] = run }, removeEventListener: name => { delete on[name] } }
+  const page = layer('page', true)
+  page.querySelectorAll = () => sheets
+  const doc = { body: page, documentElement: root, querySelectorAll: () => sheets, querySelector: () => meta, addEventListener: (name, run) => { on[name] = run }, removeEventListener: name => { delete on[name] } }
   const stop = watchSheets(doc)
   try {
     assert.equal(meta.content, 'width=device-width, initial-scale=1, interactive-widget=resizes-content')
@@ -63,12 +67,16 @@ test('a tap beside a sheet and a drag down from its grip close it, and nothing e
     assert.deepEqual(drag(list, 410, 600), [undefined, '', undefined])
 
     Object.assign(view, { scale: 1, height: 460, offsetTop: 0 }); view.on.resize()
-    assert.equal(root.style['--hui-keyboard'], '300px')
+    assert.equal(panel.style['--hui-keyboard'], '300px', 'an open sheet stands on the keyboard')
+    assert.equal(root.style['--hui-keyboard'], undefined, 'the root would restyle the whole page')
+    const late = layer('late'), text = {}
+    for (const { run } of watching) run([{ addedNodes: [late, text] }])
+    assert.equal(late.style['--hui-keyboard'], '300px', 'and so does one that opens later')
     assert.deepEqual([...marks], ['data-hui-glass', 'data-hui-keyboard'])
     view.offsetTop = 300; view.on.resize()
     assert.deepEqual([...marks], ['data-hui-glass', 'data-hui-keyboard'], 'still open once iOS has moved the page up')
     Object.assign(view, { scale: 2, height: 230 }); view.on.resize()
-    assert.equal(root.style['--hui-keyboard'], '0px', 'zooming in is no keyboard')
+    assert.deepEqual([panel.style['--hui-keyboard'], watching.size], ['0px', 0], 'zooming in is no keyboard')
     assert.deepEqual([...marks], ['data-hui-glass'])
     view.scale = 1; view.on.resize()
 
@@ -76,12 +84,14 @@ test('a tap beside a sheet and a drag down from its grip close it, and nothing e
     assert.equal(click(menu, 200), '', 'wider windows keep dsh\'s menus')
     assert.deepEqual(drag(menu, 410, 500), [undefined, '', undefined])
     stop()
-    assert.deepEqual([...Object.keys(on), ...Object.keys(view.on), ...marks], [])
+    assert.deepEqual([...Object.keys(on), ...Object.keys(view.on), ...marks, ...watching], [])
+    assert.equal(panel.style['--hui-keyboard'], undefined)
     assert.equal(meta.content, 'width=device-width, initial-scale=1')
   } finally {
     Object.assign(globalThis, saved)
     Object.defineProperty(globalThis, 'navigator', nav)
     delete globalThis.screen
+    delete globalThis.MutationObserver
   }
 })
 

@@ -68,6 +68,13 @@
     - id: ui-approval-copy
       name: ./forks/dsh-client-ui-approval/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-approval') } catch { return false } })()"
+# The window's frame: what lies behind a phone's open sidebar is not made inert (spec 0042 row 34).
+- id: ui-layout
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-layout') } catch { return false } })()"
+- insert:
+    - id: ui-layout-copy
+      name: ./forks/dsh-client-ui-layout/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl))('./lib/copies.cjs'); return c.matches('dsh-client-ui-layout') } catch { return false } })()"
 # dsh's Browser tab, which the web version leaves off, for the pages of Open Artifacts (spec 0040 row 1): only with that
 # plugin in the profile. dsh's own row stays as it is; in the desktop app it runs, and the copy does not.
 - insert:

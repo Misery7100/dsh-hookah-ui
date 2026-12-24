@@ -2,9 +2,10 @@
 
 ## dsh (DeepSeek Harness)
 
-`forks/` holds modified copies of nine `@deepseek-ai/dsh` client packages
+`forks/` holds modified copies of ten `@deepseek-ai/dsh` client packages
 (`dsh-client-ui-approval`, `dsh-client-ui-chat`, `dsh-client-ui-conversation`,
-`dsh-client-ui-deliverables`, `dsh-client-ui-model-selection`,
+`dsh-client-ui-deliverables`, `dsh-client-ui-layout`,
+`dsh-client-ui-model-selection`,
 `dsh-client-ui-session-panel`, `dsh-client-ui-sidebar-browser`,
 `dsh-client-ui-user-questions`, `dsh-client-ui-workspace`), version
 0.3.0-rc.2, each with its own `LICENSE`. In the repository, `patches/` holds

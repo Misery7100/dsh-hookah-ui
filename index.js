@@ -12,7 +12,7 @@ import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./lib/copies.cjs')
 
-const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser']
+const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser', 'dsh-client-ui-layout']
 const LOOK = 'so the composer, session panel, question and approval cards, sidebar, turn work and model menu show stock dsh'
 
 /**
