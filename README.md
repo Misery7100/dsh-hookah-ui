@@ -24,7 +24,7 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   heading or code block, with Markdown shown as you type it and its chips on a
   row underneath.
 - Your own messages rendered as Markdown; a question card in the conversation.
-- Interactive replies: charts, sortable tables, steps, choices and forms the
+- Interactive replies: charts, sortable tables, steps and forms the
   agent draws inside a reply. Settings, General, Interactive replies says when:
   "When useful", "When I ask" or "Off".
 - The session panel as a column beside the transcript that docks and resizes,

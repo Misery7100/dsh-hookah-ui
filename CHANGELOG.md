@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cards that wait for you are lower, with smaller buttons, except on touch screens. A main button that does nothing yet is a quiet grey everywhere, and chosen check boxes are blue like the switches.
 
+- The agent asks for decisions with dsh's question card, not with a choice inside an interactive reply. Only the card marks the session as waiting for you. Choices in earlier replies still work.
+
 - Subagents and background jobs that have ended are one line in the session panel, such as "7 finished", below the ones that run. Failed ones are counted in red, and a click shows them all.
 
 - Background jobs in the session panel are called what the agent called them, instead of the start of their command. The command is in the card that comes up when you point at one.

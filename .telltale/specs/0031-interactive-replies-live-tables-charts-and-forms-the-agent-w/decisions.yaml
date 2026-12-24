@@ -122,8 +122,14 @@ decisions:
 - id: 19
   grade: ASSUMED
   text: |-
-    'When useful' names the cases: figures to compare, a trend, a table of four rows or more, progress, a choice offered; otherwise plain text. The agent also answers in a sentence or two of prose. A choice or form stands last in the reply; when the agent cannot go on without the answer it uses dsh's question tool
+    'When useful' names the cases: figures to compare, a trend, a table of four rows or more, progress; otherwise plain text. The agent also answers in a sentence or two of prose. A form stands last in the reply. A choice is no case for a block (row 23).
   from: p4#2
+  history:
+  - at: "2026-12-24T13:56:15Z"
+    field: text
+    was: |-
+      'When useful' names the cases: figures to compare, a trend, a table of four rows or more, progress, a choice offered; otherwise plain text. The agent also answers in a sentence or two of prose. A choice or form stands last in the reply; when the agent cannot go on without the answer it uses dsh's question tool
+    why: "Owner 2026-12-24: ask has priority"
 - id: 20
   grade: ASSUMED
   text: |-
@@ -139,6 +145,18 @@ decisions:
   text: |-
     a kind alone on its line starts a part without an empty line before it only below numbers, line, columns, bars, table, compare, facts and form, whose rows all have a bar; in a tab a line that ends in a colon or is indented starts none
   from: p4#6
+- id: 23
+  grade: ASSUMED
+  text: |-
+    The agent is not told about the kinds choice and choices. The section says that a block, apart from a form, does not ask, and that whenever the user has to choose, confirm or decide, even as the last thing in a turn, it calls the tool ask_user_question, since only that marks the session as waiting; without the tool it asks one plain question. A form is only for several values the tool cannot take (numbers, dates, switches), stands last and ends the turn. The browser still draws choice and choices, so earlier replies keep working. (Owner 2026-12-24)
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-24T13:59:35Z"
+    field: text
+    was: |-
+      The agent is not told about the kinds choice and choices. The section says that a block shows things and does not ask, and that every choice, confirmation or decision, also about the next step at the end of a turn, goes through the tool ask_user_question, since only that marks the session as waiting; without the tool it asks in prose. A form is only for several values the tool cannot take and the agent can go on without. The browser still draws choice and choices, so earlier replies keep working. (Owner 2026-12-24)
+    why: "Review: the wording contradicted itself about forms"
 declined:
 - from: p3#3
   at: "2026-12-23T02:41:43Z"

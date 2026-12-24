@@ -86,12 +86,13 @@ export function shareSettings(editor, failed = () => {}) {
 }
 
 const WHEN = {
-  useful: 'Use one where it says more than prose: figures to compare, a trend, a table of four rows or more, progress, a choice you offer. Otherwise reply as usual.',
+  useful: 'Use one where it says more than prose: figures to compare, a trend, a table of four rows or more, progress. Otherwise reply as usual.',
   asked: 'Use one only when the user asks for a chart, a table, a form or another interactive view. Otherwise reply as usual.',
 }
 
 /**
- * What the agent is told about interactive replies.
+ * What the agent is told about interactive replies. Not the kinds choice and choices (spec 0031 row 23): with them it
+ * asked in a reply what it should have asked with dsh's question tool, and nothing said that it waits. They are still drawn.
  * @param {'useful' | 'asked' | 'off'} mode - the setting.
  * @returns {string} the section's text, empty when they are off.
  */
@@ -123,10 +124,9 @@ Kinds:
 - facts: name | value
 - tabs: a line "== name" opens a tab, the lines below are its commands or code, shown as written
 - note: title and text; "note (warn) Title" for a warning
-- choice, choices: the title is the question, a row is option | description; one tap answers a choice, choices takes several
-- form, with these fields only: Label | pick | a | *b; Label | number | min | max | start | step; Label | switch | on; Label | text | hint; Label | date | 2026-01-31; send | Button
+- form, for values to set, with these fields only: Label | pick | a | *b; Label | number | min | max | start | step; Label | switch | on; Label | text | hint; Label | date | 2026-01-31; send | Button
 
-What the user picks comes back as a message with a hookah-ui block of the kind answer, one "question | answer" row each (several picks as further cells, — for nothing); go on from it. Put a choice or form last and end your turn. If you cannot go on without the answer, use your question tool instead. Never ask for passwords, keys or tokens in a form.`
+Apart from a form, a block does not ask. When the user has to choose, confirm or decide something, call the tool ask_user_question, not a block and not a list in prose, even when it is the last thing in your turn: only the tool marks the session as waiting for them. If you do not have it, ask one plain question. Use a form only for several values the tool cannot take, such as numbers, dates or switches; put it last and end your turn. A sent form comes back as a message with a hookah-ui block of the kind answer, one "question | answer" row each (— for nothing); go on from it. Never ask for passwords, keys or tokens in a form.`
 
 // The schema library of the running dsh, as in the package copies; without it (a test, another host) there is no
 // setting and the default holds.

@@ -181,11 +181,13 @@ test('the agent is told the whole format, in few words', async () => {
   const text = instructions('useful')
   // About four characters a token (row 6: at most 600 tokens).
   assert.ok(text.length <= 2400, String(text.length))
-  const told = text.slice(text.indexOf('Kinds:'), text.indexOf('What the user picks')).match(/^- [^:]+:/gm).join(' ')
-  for (const kind of KINDS) if (kind !== 'answer') assert.match(told, new RegExp(`\\b${kind}\\b`), kind)
+  const told = text.slice(text.indexOf('Kinds:'), text.indexOf('Apart from a form')).match(/^- [^:]+:/gm).join(' ')
+  // Row 23: a decision is asked with dsh's question tool, so the agent does not learn the parts that offer one.
+  for (const kind of KINDS) if (kind !== 'answer') assert.equal(new RegExp(`\\b${kind}\\b`).test(told), !['choice', 'choices'].includes(kind), kind)
+  for (const mode of ['useful', 'asked']) { assert.match(instructions(mode), /call the tool ask_user_question/); assert.doesNotMatch(instructions(mode), /choices?\b/) }
   const parts = parse(text.match(/```hookah-ui\n([\s\S]*?)\n```/)[1])
   assert.deepEqual(parts.map(part => [part.kind, showAs(part)]), [['numbers', 'draw'], ['line', 'draw'], ['table', 'draw']])
-  const form = /- form, with these fields only: (.*)/.exec(text)[1].split('; ').map(cells)
+  const form = /- form, for values to set, with these fields only: (.*)/.exec(text)[1].split('; ').map(cells)
   assert.deepEqual(fields(form.map(row => row.map(cell => ({ min: '1', max: '9', start: '5', step: '1' })[cell] ?? cell))).fields.map(f => f.type), ['pick', 'number', 'switch', 'text', 'date'])
   assert.notEqual(instructions('asked'), text)
   assert.equal(instructions('off'), '')
