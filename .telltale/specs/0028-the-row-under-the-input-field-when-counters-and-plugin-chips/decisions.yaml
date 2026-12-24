@@ -76,7 +76,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Before a model has reported its context the bar is a 14px gauge icon, named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+    Before a model has reported its context the bar is a 14px sliders icon (spec 0042 row 15), named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
   paths:
   - patches/dsh-client-ui-conversation.patch
   history:
@@ -106,3 +106,8 @@ decisions:
       Before a model has reported its context the reading is a 14px gauge icon, named 'Session details', that opens the same card without its context section.
     why: "Review: an empty card."
     from: p2#11
+  - at: "2026-12-24T06:20:23Z"
+    field: text
+    was: |-
+      Before a model has reported its context the bar is a 14px gauge icon, named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+    why: "Owner 2026-12-24: 3b-A"

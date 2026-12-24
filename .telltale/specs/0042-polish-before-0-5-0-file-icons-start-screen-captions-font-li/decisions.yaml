@@ -62,8 +62,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    The text's font is TikTok Sans (SIL OFL 1.1), its Latin and Cyrillic parts, variable from 300 to 900, inside the plugin's stylesheet as data (about 90 KB). It stands first in --dsh-font-family-text-default, so a font chosen in dsh's settings wins and other scripts come from the system's fonts. The code's font stays the system's. (Owner 2026-12-24: 4A)
+    The text's font is Inter Tight (SIL OFL 1.1), its Latin and Cyrillic parts, variable from 100 to 900, with 0.036em more after every character (src/client/fonts/make.py), inside the plugin's stylesheet as data (about 80 KB) under the name 'Hookah Text'. It stands first in --dsh-font-family-text-default, so a font chosen in dsh's settings wins and other scripts come from the system's fonts. The code's font stays the system's. The owner has a closer one looked for.
   from: p2#6
+  history:
+  - at: "2026-12-24T06:20:23Z"
+    field: text
+    was: |-
+      The text's font is TikTok Sans (SIL OFL 1.1), its Latin and Cyrillic parts, variable from 300 to 900, inside the plugin's stylesheet as data (about 90 KB). It stands first in --dsh-font-family-text-default, so a font chosen in dsh's settings wins and other scripts come from the system's fonts. The code's font stays the system's. (Owner 2026-12-24: 4A)
+    why: |-
+      Owner 2026-12-24: TikTok Sans is 'too joyful'; 'Replace tiktok sans with inter tight for dev dsh', while other fonts are looked for
 - id: 13
   grade: ASSUMED
   text: |-
@@ -74,3 +81,9 @@ decisions:
   text: |-
     Beside row 4: without a workspace the session card's button is not there, since a press anywhere opens the list; what comes through conversation.hero.options (where tools run) stays at the left, a choice for the start. Files in the field and in messages have their icon at 18px on a tile of 34px and 36px.
   from: p2#8
+- id: 15
+  grade: ASSUMED
+  text: |-
+    Until a model has reported its context the button at the end of the row, on the start screen and in a new session, is dsh's sliders icon at 14px (Lucide sliders-horizontal), not a gauge: the card has options only. Then it is the context bar. (Owner 2026-12-24: 3b-A)
+  paths:
+  - patches/dsh-client-ui-conversation.patch

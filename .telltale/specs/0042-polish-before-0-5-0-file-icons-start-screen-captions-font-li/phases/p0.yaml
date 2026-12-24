@@ -1,0 +1,11 @@
+# telltale: the log of spec 0042 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 42
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-24T05:59:08Z"
+  note: |-
+    Owner 2026-12-24: '3A' confirmed. TikTok Sans is 'too joyful': third round of fonts on the canvas (Inter Tight set wider, TikTok Sans at opsz 36, the system's). The gauge at the row's end: four icons on the canvas (3b).

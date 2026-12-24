@@ -4757,7 +4757,7 @@ index 0000000..b1f1f81
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..e6c5505
+index 0000000..e086f61
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
 @@ -0,0 +1,189 @@
@@ -4767,7 +4767,7 @@ index 0000000..e6c5505
 + * plugins add around the input field. The row has no room for them, whatever their number.
 + */
 +import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-+import { IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { IconSlidersTwoOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { contextOccupancy } from '../context-occupancy.ts'
 +import { formatTokens, ROWS, type ContextMeterProps } from './ContextMeter.tsx'
 +import { contextParts, glance } from './session-glance.ts'
@@ -4814,7 +4814,7 @@ index 0000000..e6c5505
 + * @param props.entries - the access choice and what plugins add.
 + * @param props.compact - asks dsh to compact the session; absent where the page may not.
 + * @param props.busy - whether the agent works or a message is on its way, when dsh refuses to compact.
-+ * @returns the bar, or a gauge while no model has reported its context.
++ * @returns the bar, or sliders while no model has reported its context (spec 0042 row 15): the card has options only.
 + */
 +export function SessionMeter({ useProjection, t, Portal, children, entries, compact, busy }: ContextMeterProps & {
 +  children: ReactNode
@@ -4890,7 +4890,7 @@ index 0000000..e6c5505
 +          aria-expanded={open}
 +          onClick={toggle}
 +        >
-+          {context === null ? <IconGaugeOutlineRegular size={14} /> : (
++          {context === null ? <IconSlidersTwoOutlineRegular size={14} /> : (
 +            <span className={css.bar} aria-hidden>
 +              <span className={css.fill} style={{ width: `${Math.min(100, context.percent)}%` }} />
 +            </span>

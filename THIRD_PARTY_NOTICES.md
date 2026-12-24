@@ -187,12 +187,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## TikTok Sans
+## Inter Tight
 
-`src/client/fonts/` and `lib/client.js` contain the Latin and Cyrillic parts of the variable font TikTok Sans, unchanged, as @fontsource-variable/tiktok-sans 5.3.1 has them (https://github.com/tiktok/TikTokSans).
+`src/client/fonts/` and `lib/client.js` contain the Latin and Cyrillic parts of the variable font Inter Tight (https://github.com/rsms/inter-tight), from @fontsource-variable/inter-tight, changed by `src/client/fonts/make.py`: every character that has a width is 0.036em wider, by space after it.
 
 ```text
-Copyright 2024 TikTok Inc. (https://github.com/tiktok/TikTokSans)
+Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight) InterTight-Italic[wght].ttf: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -59,5 +59,5 @@ test('the stylesheet names what dsh draws its files and code with', () => {
 test('the font is in the built stylesheet, before the system\'s', () => {
   const built = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.equal(built.match(/url\(\\?"?data:font\/woff2;base64,d09GMg/g)?.length, 2, 'Latin and Cyrillic'); assert.doesNotMatch(built, /\/fonts\/[\w-]+\.woff2/)
-  assert.match(readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8'), /--dsh-font-family-text-default: 'TikTok Sans', ui-sans-serif/)
+  assert.match(readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8'), /--dsh-font-family-text-default: 'Hookah Text', ui-sans-serif/)
 })
