@@ -3874,10 +3874,10 @@ index 69a740c..969edfd 100644
  
 diff --git a/src/client/links-go.ts b/src/client/links-go.ts
 new file mode 100644
-index 0000000..f8c08da
+index 0000000..028ea9b
 --- /dev/null
 +++ b/src/client/links-go.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,25 @@
 +/** dsh-hookah-ui (spec 0040 row 2): where links of a reply open. */
 +import type { LinkOpening } from '../chat-settings.ts'
 +
@@ -3887,9 +3887,8 @@ index 0000000..f8c08da
 + * @param url - the link.
 + * @returns true for an artifact's page.
 + */
-+export const isArtifact = (url: string, ways = (globalThis as { __HOOKAH_UI_GATEWAY__?: { host?: string; port?: number } }).__HOOKAH_UI_GATEWAY__, host = window.location.hostname): boolean =>
-+  (ways?.port !== undefined && url.startsWith(`https://${host}:${String(ways.port)}/a/art_`))
-+  || (ways?.host !== undefined && url.startsWith(`https://${ways.host}`) && /^(?::\d+)?\/a\/art_/.test(url.slice(8 + ways.host.length)))
++export const isArtifact = (url: string, ways = (globalThis as { __HOOKAH_UI_GATEWAY__?: { host?: string } }).__HOOKAH_UI_GATEWAY__): boolean =>
++  (ways?.host !== undefined && url.startsWith(`https://${ways.host}`) && /^(?::\d+)?\/a\/art_/.test(url.slice(8 + ways.host.length)))
 +  || /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?\/a\/art_\w+\/?(?:[?#]|$)/.test(url)
 +
 +/**

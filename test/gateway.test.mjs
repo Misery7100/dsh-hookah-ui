@@ -5,7 +5,7 @@ import { createServer, request } from 'node:http'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { gateway, gatewayKey, nameKey, artifactsPort, artifactNames, artifactPorts, portList } from '../gateway.js'
+import { gateway, gatewayKey, nameKey, artifactsPort, artifactNames } from '../gateway.js'
 import { apply } from '../index.js'
 
 const KEY = '0123456789abcdef0123456789abcdef'
@@ -161,26 +161,22 @@ test('the key goes into the owner\'s page, and only beside the plugin it is for'
   mkdirSync(join(dir, 'node_modules/dsh-open-artifacts'), { recursive: true })
   const dsh = start()
   assert.ok(dsh.hears)
-  assert.deepEqual(dsh.given({ principal: { kind: 'owner' } }), { name: nameKey(gatewayKey(home), 'open-artifacts'), port: undefined, host: undefined }, 'its name, not the secret')
+  assert.deepEqual(dsh.given({ principal: { kind: 'owner' } }), { name: nameKey(gatewayKey(home), 'open-artifacts'), host: undefined }, 'its name, not the secret')
   // dsh's own listeners would answer first: it knows neither the names nor the sockets.
   for (const name of ['webserver/request', 'webserver/authorize']) assert.equal(dsh.on(name).options?.prepend, true, name)
   for (const peer of [undefined, {}, { principal: { kind: 'viewer' } }]) assert.equal(dsh.given(peer), undefined)
-  // Under a web address: the owner's page is told the port, and dsh is asked who is signed in.
-  const far = start({ artifactPorts: '8443-8462' })
-  assert.equal(far.given({ principal: { kind: 'owner' } }).port, 8443)
+  // Under a domain: the owner's page is told the name, and dsh is asked who is signed in.
+  const named = start({ artifactNames: 'dev-*.dsh.example.com' })
+  assert.deepEqual([named.given({ principal: { kind: 'owner' } }).host, named.given({ principal: { kind: 'viewer' } })], ['dev-open-artifacts.dsh.example.com', undefined])
   for (const [answer, passed] of [[undefined, false], [{ kind: 'deny', status: 401 }, false], [{ kind: 'allow' }, false], [{ kind: 'allow', peer: { principal: { kind: 'viewer' } } }, false], [{ kind: 'allow', peer: { principal: { kind: 'owner' } } }, true]]) {
     admission = answer
-    const said = {}
-    await far.on('webserver/request').listener({ method: 'GET', url: '/none', headers: { host: 'pc.example:8450', cookie: 'dsh-auth=x; hookah-ui-dsh-8443=pc.example' }, socket: 'its socket' }, { writeHead: (status) => { said.status = status }, end() {} }, assert.fail)
-    assert.equal(said.status, passed ? 404 : 401, JSON.stringify(answer))
+    const cookies = []
+    await named.on('webserver/request').listener({ method: 'GET', url: '/', headers: { host: 'dev.dsh.example.com', cookie: 'dsh-auth-1=x', accept: 'text/html' }, socket: 'its socket' }, { setHeader() {}, appendHeader: (...given) => cookies.push(given) }, async () => {})
+    assert.equal(cookies.length, passed ? 1 : 0, JSON.stringify(answer))
+    if (passed) assert.match(cookies[0].join(), /^Set-Cookie,hookah-ui-[0-9a-f]{8}-[0-9a-f]{8}=[\w-]+; Domain=dsh\.example\.com;/)
   }
-  // Under a domain: it is told the name, and gets the cookie for the others.
-  const named = start({ artifactNames: 'dev-*.dsh.example.com' }), cookies = []
-  assert.deepEqual([named.given({ principal: { kind: 'owner' } }).host, named.given({ principal: { kind: 'viewer' } })], ['dev-open-artifacts.dsh.example.com', undefined])
-  await named.on('webserver/request').listener({ method: 'GET', url: '/', headers: { host: 'dev.dsh.example.com', cookie: 'dsh-auth-1=x', accept: 'text/html' }, socket: 'its socket' }, { setHeader() {}, appendHeader: (...given) => cookies.push(given) }, async () => {})
-  assert.deepEqual([cookies.length, cookies[0][0]], [1, 'Set-Cookie']); assert.match(cookies[0][1], /^hookah-ui-[0-9a-f]{8}-[0-9a-f]{8}=[\w-]+; Domain=dsh\.example\.com;/)
   const [subject, event, sent, policy] = asked[0]
-  assert.deepEqual([subject, event, policy, sent.transport, sent.headers], [web, 'webserver/authorize', 'required', 'http', { host: 'pc.example', cookie: 'dsh-auth=x; hookah-ui-dsh-8443=pc.example', 'user-agent': undefined }])
+  assert.deepEqual([subject, event, policy, sent.transport, sent.headers], [web, 'webserver/authorize', 'required', 'http', { host: 'dev.dsh.example.com', cookie: 'dsh-auth-1=x', 'user-agent': undefined }])
   assert.equal(sent.socket, 'its socket')
   // As it is wired: a page that is passed on has its socket registered with dsh, to be let in by us.
   const was = process.env.OPEN_ARTIFACTS_HOME, wired = createServer((req, res) => { void dsh.on('webserver/request').listener(req, res, async () => { res.end('dsh') }) })
@@ -218,167 +214,49 @@ test('the colours are the palette\'s', () => {
   }
 })
 
-// ---- a dsh under a web address
-const AT = port => `https://pc.example:${port}`, SIGNED = 'dsh-auth=good; hookah-ui-dsh-8443=pc.example'
-/** A gateway with ports, before a server that answers as the artifact server does with its own port. */
-const far = async (answer, range = { first: 8443, last: 8450 }, more) => {
-  const said = [], at = [], theirs = createServer((req, res) => { said.push({ url: req.url, ...req.headers }); answer(req, res, at[0]) })
+// ---- a dsh under a domain with names for artifacts
+const DSH = 'dsh.example.com:9443', named = label => `${label}.dsh.example.com:9443`
+/** A gateway with names, before a server that answers as the artifact server does with its own port; dsh knows the cookies in `good`, on its own host only. */
+const below = async (answer, home = DSH) => {
+  const said = [], asked = [], good = new Set(['dsh-auth-1=good']), hosts = new Set([home]), live = new Map(), at = []
+  const theirs = createServer((req, res) => { said.push({ url: req.url, ...req.headers }); answer(req, res, at[0]) })
   theirs.on('upgrade', (req, socket) => { said.push({ url: req.url, ...req.headers }); socket.end('HTTP/1.1 101 x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n') })
   at[0] = await listen(theirs)
-  const live = new Map(), list = portList(range), { request: handle, authorize } = gateway({ key: KEY, port: () => at[0], ports: { ...range, ...list }, live: (path, handler) => live.set(path, handler), signedIn: ({ host, cookie }) => /^pc\.example(?::80)?$/.test(host) && /dsh-auth=good/.test(cookie), ...more })
+  const signedIn = ({ host, cookie }) => { asked.push(cookie); return hosts.has(host) && cookie !== undefined && cookie.split('; ').some(one => good.has(one)) }
+  const { request: handle, authorize } = gateway({ key: KEY, port: () => at[0], names: artifactNames('*.dsh.example.com'), live: (path, handler) => live.set(path, handler), signedIn })
   const dsh = createServer((req, res) => { void handle(req, res, async () => { const self = `http://127.0.0.1:${at[0]}`, text = JSON.stringify({ url: `${self}/a/art_1a`, title: `${self}/x` }); res.writeHead(200, { 'content-type': 'application/json', 'content-length': text.length }); res.write(text.slice(0, 9)); res.end(text.slice(9)) }) })
   dsh.on('upgrade', (req, socket, head) => { const handler = live.get(req.url.split('?')[0]); if (handler && authorize({ transport: 'upgrade', headers: req.headers, url: new URL(req.url, 'http://x') })) handler(req, socket, head); else socket.destroy() })
   at[1] = await listen(dsh)
   for (const server of [theirs, dsh]) { server.unref(); server.on('connection', it => it.unref()) }
-  const get = (place, path, { method = 'GET', cookie = SIGNED, ...headers } = {}) => new Promise((done, failed) => { request({ host: '127.0.0.1', port: at[1], method, path, agent: false, headers: { host: typeof place === 'number' ? `pc.example:${place}` : place, 'x-forwarded-for': '100.64.0.9', 'tailscale-user-login': 'x', cookie, ...headers } }, (res) => { let text = ''; res.on('data', (part) => { text += part }).on('end', () => done({ status: res.statusCode, headers: res.headers, text })).on('error', failed) }).on('error', failed).end() })
-  const socket = (place, path, headers) => new Promise((done, failed) => { request({ host: '127.0.0.1', port: at[1], path, agent: false, headers: { host: typeof place === 'number' ? `pc.example:${place}` : place, origin: typeof place === 'number' ? AT(place) : `https://${place}`, cookie: SIGNED, connection: 'Upgrade', upgrade: 'websocket', ...headers } }).on('upgrade', (_, there) => { there.on('end', done).resume() }).on('error', failed).end() })
-  return { get, socket, said, list, port: at[0], last: () => said.at(-1), close: () => { theirs.close(); dsh.close() } }
+  const get = (host, path, { method = 'GET', ...headers } = {}) => new Promise((done, failed) => { request({ host: '127.0.0.1', port: at[1], method, path, agent: false, headers: { host, 'x-forwarded-for': '100.64.0.9', 'tailscale-user-login': 'x', ...headers } }, (res) => { let text = ''; res.on('data', (part) => { text += part }).on('end', () => done({ status: res.statusCode, headers: res.headers, text })).on('error', failed) }).on('error', failed).end() })
+  const socket = (host, path, headers) => new Promise((done, failed) => { request({ host: '127.0.0.1', port: at[1], path, agent: false, headers: { host, origin: `https://${host}`, connection: 'Upgrade', upgrade: 'websocket', ...headers } }).on('upgrade', (_, there) => { there.on('end', done).resume() }).on('error', failed).end() })
+  /** dsh's page as a browser asks for it; the cookies it was given. */
+  const visit = async (cookie, host = home) => (await get(host, '/', { cookie, accept: 'text/html,*/*' })).headers['set-cookie'] ?? []
+  return { get, socket, said, good, hosts, asked, visit, sign: async (cookie = 'dsh-auth-1=good') => (await visit(cookie))[0]?.split(';')[0], port: at[0], last: () => said.at(-1), close: () => { theirs.close(); dsh.close() } }
 }
 
-test('a range of ports, or none', () => {
-  const said = [], read = given => artifactPorts(given, text => said.push(text))
-  assert.deepEqual([read('8443-8462'), read(' 8443 - 8445 ')], [{ first: 8443, last: 8462 }, { first: 8443, last: 8445 }])
-  assert.deepEqual([read(undefined), read(null), read('')], [undefined, undefined, undefined]); assert.equal(said.length, 0)
-  for (const given of ['8443', 8443, '8443-8444', '8462-8443', '0-9', '65530-65540', '1-60000', ['8443-8462'].concat('x'), { first: 1 }, 'x']) assert.equal(read(given), undefined, String(given))
-  assert.equal(said.length, 10); assert.match(said[0], /8443-8462, not "8443"/)
-})
-
-test('a name keeps its port, and gives it up only after a day unasked', () => {
-  const file = join(mkdtempSync(join(tmpdir(), 'ports-')), 'hookah-ui', 'ports.json'), range = { first: 10, last: 12 }, HOUR = 3600e3
-  let clock = 1e12
-  const read = () => portList(range, file, () => clock)
-  let list = read()
-  assert.deepEqual([list.portOf('open-artifacts'), list.nameOf(10), list.has('design.type')], [10, 'open-artifacts', undefined])
-  assert.deepEqual([list.portOf('design.type'), list.portOf('art_1.frame'), list.portOf('design.type'), list.nameOf(12), list.all()], [11, 12, 11, 'art_1.frame', [11, 12]])
-  assert.equal(list.portOf('art_2.frame'), undefined, 'all in use')
-  assert.deepEqual([list.again(11), list.again(12)], [false, false])
-  // The day goes on over restarts, and only for what is asked for.
-  clock += 20 * HOUR; list = read(); assert.equal(list.portOf('art_2.frame'), undefined); list.touch(11)
-  clock += 5 * HOUR; list = read(); assert.deepEqual([list.has('design.type'), list.has('art_1.frame')], [11, 12])
-  assert.equal(list.portOf('art_2.frame'), 12, 'the one nobody asked for'); assert.deepEqual([list.portOf('art_1.frame'), list.nameOf(12), list.again(12), list.again(11)], [undefined, 'art_2.frame', true, false])
-  assert.equal(read().again(12), true)
-  const used = 1e12
-  for (const text of ['{', '[1]', '{"design.type":null}', 'null']) { writeFileSync(file, text); const it = read(); assert.equal(it.portOf('docs.type'), 11, text); assert.equal(it.again(11), true, 'nobody knows who had it') }
-  writeFileSync(file, JSON.stringify({ 'design.type': { port: 11, used }, 'docs.type': { port: 11, used }, evil: { port: 12, used }, 'x.type': { port: 99, used }, 'y.type': { port: 10, used }, 'z.type': { port: 12, used: 'x' }, 'open-artifacts': { port: 12, used } }))
-  assert.deepEqual([read().nameOf(11), read().nameOf(12)], ['design.type', undefined])
-})
-
-test('the ports let in whom dsh knows, under the address dsh is open there', async () => {
-  const it = await far((_, res) => { res.end('theirs') })
-  for (const place of [8443, 8444, 8450]) for (const cookie of ['', 'dsh-auth=good', 'hookah-ui-dsh-8443=pc.example', 'dsh-auth=bad; hookah-ui-dsh-8443=pc.example', 'dsh-auth=good; hookah-ui-dsh-8443=evil.example', 'dsh-auth=good; hookah-ui-dsh-9000=pc.example']) {
-    const { status, text } = await it.get(place, '/a/art_1a', { cookie }); assert.equal(status, 401, cookie); assert.doesNotMatch(text, /theirs/)
+test('from outside dsh itself is not shown in another page, and takes an artifact\'s for another site', async () => {
+  const it = await below((_, res) => { res.end() })
+  // Also where dsh is open beside or above the domain: that is one site with it.
+  for (const host of [DSH, 'home.example.com', 'example.com']) { const { headers } = await it.get(host, '/'); assert.deepEqual([headers['x-frame-options'], headers['cross-origin-resource-policy']], ['SAMEORIGIN', 'same-origin'], host) }
+  for (const host of ['localhost:3181', 'dsh.localhost:3181', '127.0.0.1:3181']) { const { headers } = await it.get(host, '/'); assert.deepEqual([headers['x-frame-options'], headers['cross-origin-resource-policy']], [undefined, undefined], host) }
+  // An artifact's page is of dsh's site there, and dsh refuses only another one. Names below localhost are other sites already.
+  for (const [host, said, heard] of [[DSH, 'same-site', 'cross-site'], [DSH, 'same-origin', 'same-origin'], [DSH, 'none', 'none'], [DSH, 'cross-site', 'cross-site'], ['home.example.com', 'same-site', 'cross-site'], ['localhost:3181', 'same-site', 'same-site']]) {
+    const req = { url: '/api/file', method: 'GET', headers: { host, 'sec-fetch-site': said } }; let to
+    await gateway({ key: KEY, names: artifactNames('*.dsh.example.com') }).request(req, { setHeader() {} }, async () => { to = req.headers['sec-fetch-site'] }); assert.equal(to, heard, `${host} ${said}`)
   }
-  assert.equal(it.said.length, 0)
-  assert.equal((await it.get(8444, '/')).status, 404, 'nobody has this port yet')
-  const { status, headers } = await it.get('PC.example:8443', '/a/art_1a', { cookie: `hookah-ui-dsh-8443=shadow; ${SIGNED}` })
-  assert.deepEqual([status, headers['x-frame-options']], [200, undefined])
-  assert.deepEqual([it.last().host, it.last().cookie, it.last()['x-forwarded-for'], it.last()['tailscale-user-login']], [`127.0.0.1:${it.port}`, undefined, undefined, undefined])
-  // Every address dsh knows the sign-in under may show them, whoever wrote it down; and asking keeps no port without it.
-  assert.match((await it.get(8443, '/a/art_1a', { cookie: `hookah-ui-dsh-8443=pc.example:80; a=1; hookah-ui-dsh-8443=x; hookah-ui-dsh-8443=y; hookah-ui-dsh-8443=z; ${SIGNED}` })).text, /theirs/)
-  assert.equal((await it.get(8443, '/sw.js', { 'service-worker': 'script' })).status, 403)
-  for (const near of ['localhost:8450', '127.0.0.1:8450', 'dsh.localhost:8450']) assert.match((await it.get(near, '/', { cookie: '' })).text, /"url"/, near)
-  assert.match((await it.get(8451, '/')).text, /"url"/, 'beyond the range it is dsh\'s'); assert.match((await it.get('pc.example', '/')).text, /"url"/)
-  it.close()
-})
-
-test('every name has a port of its own there', async () => {
-  const it = await far((req, res, port) => {
-    const json = it => { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': `http://127.0.0.1:${port}`, 'content-security-policy': `connect-src ws://127.0.0.1:${port}; frame-src http://*.frame.localhost:${port}` }); res.end(JSON.stringify(it)) }
-    if (req.url === '/api/open-artifacts.artifacts.boot?id=own') return json({ pageUrl: `http://t-0a.type.localhost:${port}/f/tok/` })
-    if (req.url === '/redirect') { res.writeHead(302, { location: `/_f/1/?http://x0.type.localhost:${port}&http://x1.type.localhost:${port}`, link: `<http://design.type.localhost:${port}/>` }); return res.end() }
-    if (req.url.startsWith('/api/open-artifacts.artifacts.boot')) return json({ page: `http://design.type.localhost:${port}/design/9f/?shell=http%3A%2F%2F127.0.0.1%3A${port}`, origins: [`http://x2.type.localhost:${port}`], page_url: `http://x3.type.localhost:${port}/`, ws: `ws://127.0.0.1:${port}`, title: `http://docs.type.localhost:${port}/x` })
-    if (req.url === '/f/tok/api/frame/session') return json({ id: 'art_1a', contentOrigin: `http://art_1a.frame.localhost:${port}` })
-    if (/\/(page|_f\/1)\/(\?.*)?$/.test(req.url)) { res.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': "default-src 'self'" }); return res.end('<html><head></head></html>') }
-    res.end(req.headers.host)
-  })
-  const at = `:${it.port}`
-  const boot = await it.get(8443, '/api/open-artifacts.artifacts.boot?id=art_1a', { origin: AT(8443), referer: `${AT(8443)}/a/art_1a` })
-  assert.deepEqual(JSON.parse(boot.text), { page: `${AT(8444)}/design/9f/?shell=${encodeURIComponent(AT(8443))}`, origins: [`http://x2.type.localhost${at}`], page_url: `http://x3.type.localhost${at}/`, ws: 'wss://pc.example:8443', title: `http://docs.type.localhost${at}/x` })
-  assert.deepEqual([boot.headers['access-control-allow-origin'], boot.headers['content-security-policy']], [AT(8443), 'connect-src wss://pc.example:8443; frame-src https://pc.example:*'])
-  assert.deepEqual([it.last().origin, it.last().referer], [`http://127.0.0.1${at}`, `http://127.0.0.1${at}/a/art_1a`])
-  assert.deepEqual(JSON.parse((await it.get(8443, '/api/open-artifacts.artifacts.boot?id=own')).text), { pageUrl: `${AT(8445)}/f/tok/` })
-  assert.deepEqual([(await it.get(8444, '/any/path')).text, (await it.get(8445, '/any/path')).text], [`design.type.localhost${at}`, `t-0a.type.localhost${at}`])
-
-  // Only where the server says that a page is about to be loaded does a name get a port.
-  const { headers: moved } = await it.get(8444, '/redirect')
-  assert.deepEqual([moved.location, moved.link], [`/_f/1/?http://x0.type.localhost${at}&http://x1.type.localhost${at}`, `<${AT(8444)}/>`]); assert.deepEqual(it.list.all(), [8444, 8445])
-
-  // The server's page asks an editor across origins: with the cookie, and before that without one.
-  const asked = await it.get(8444, '/x', { origin: AT(8443), 'sec-fetch-site': 'same-site' })
-  assert.deepEqual([it.last().origin, it.last()['sec-fetch-site']], [`http://127.0.0.1${at}`, 'cross-site'], 'as it is between its own names'); assert.equal(asked.status, 200)
-  assert.equal((await it.get(8445, '/f/tok/api/frame/session', { origin: AT(8443) })).headers['access-control-allow-credentials'], 'true')
-  // To that server OPTIONS is a request that may change things: without a sign-in nothing reaches it.
-  const reached = it.said.length
-  for (const place of [8443, 8444]) for (const cookie of ['', SIGNED]) {
-    const { status, headers } = await it.get(place, '/api/open-artifacts.tools.call', { method: 'OPTIONS', cookie, origin: AT(8443), 'content-type': 'application/json' })
-    assert.deepEqual([status, headers['access-control-allow-origin'], headers['access-control-allow-credentials'], headers['access-control-allow-methods'], headers['access-control-allow-headers']], [204, AT(8443), 'true', 'GET, POST, HEAD', 'content-type'])
-  }
-  assert.equal(it.said.length, reached)
-  for (const headers of [{ method: 'OPTIONS', origin: AT(8446) }, { method: 'OPTIONS' }, { origin: AT(8443) }]) assert.equal((await it.get(8444, '/x', { cookie: '', ...headers })).status, 401)
-
-  // What an artifact is made of has a port for itself: nothing else is of its origin, and it is nobody else to the server.
-  assert.equal((await it.get(8446, '/_blob/x')).text, `art_1a.frame.localhost${at}`)
-  await it.get(8443, '/x', { method: 'POST', origin: AT(8446) }); assert.equal(it.last().origin, `http://art_1a.frame.localhost${at}`)
-  await it.get(8443, '/x', { method: 'POST', origin: 'https://pc.example' }); assert.equal(it.last().origin, 'https://pc.example', 'dsh\'s own page is a stranger too')
-  await it.get(8443, '/x', { method: 'POST', origin: 'https://evil.example:8443' }); assert.equal(it.last().origin, 'https://evil.example:8443')
-
-  // Who may show them.
-  const dshs = 'https://pc.example', all = [8444, 8445, 8446].map(AT).join(' ')
-  const shown = async (place, path) => { const { headers } = await it.get(place, path); return [headers['content-security-policy'], headers['cross-origin-opener-policy']] }
-  assert.deepEqual(await shown(8443, '/page/'), ["default-src 'self', frame-ancestors 'self' https://pc.example", 'same-origin-allow-popups'])
-  for (const [place, path] of [[8444, '/page/'], [8446, '/_f/1/']]) assert.deepEqual(await shown(place, path), [`default-src 'self', frame-ancestors 'self' ${dshs} ${AT(8443)} ${all}`, 'same-origin-allow-popups'])
-  assert.equal((await shown(8443, '/a/x/page/?open_artifacts_embed=1'))[0], `default-src 'self', frame-ancestors 'self' ${dshs} ${all}`, 'a live card in another artifact')
-  assert.equal((await it.get(8443, '/page/', { cookie: `hookah-ui-dsh-8443=pc.example:80; ${SIGNED}` })).headers['content-security-policy'], "default-src 'self', frame-ancestors 'self' https://pc.example:80 https://pc.example")
-  assert.equal((await it.get(8446, '/_f/1/')).headers['clear-site-data'], undefined)
-
-  // No port free: the server's own page says so, instead of the server's 'Not found'.
-  for (const path of ['/_f/1/', '/sheets/9f/', '/f/tok/']) { const { status, text } = await it.get(8443, path); assert.equal(status, 503, path); assert.match(text, /artifactPorts/) }
-  for (const path of ['/', '/a/art_1a/', '/api/open-artifacts.events', '/_open-artifacts/shell/assets/x.js']) assert.equal((await it.get(8443, path)).status, 200, path)
-
-  await assert.rejects(it.socket(8445, '/f/tok/api/frame/events', { cookie: '' })); await assert.rejects(it.socket(8445, '/f/tok/api/frame/events', { origin: AT(8446) }))
-  await it.socket(8445, '/f/tok/api/frame/events'); assert.deepEqual([it.last().host, it.last().origin], [`t-0a.type.localhost${at}`, `http://t-0a.type.localhost${at}`])
-  it.close()
-})
-
-test('dsh itself is not shown in another page, and tells where an artifact is from there', async () => {
-  const it = await far((_, res) => { res.end() })
-  const { headers, text } = await it.get('pc.example', '/')
-  assert.deepEqual([headers['x-frame-options'], headers['cross-origin-resource-policy']], ['SAMEORIGIN', 'same-origin']); assert.match(text, /"url":"http:\/\/127/)
-  // An artifact's page is of dsh's site there, and dsh refuses only another one.
-  for (const [said, heard] of [['same-site', 'cross-site'], ['same-origin', 'same-origin'], ['none', 'none'], ['cross-site', 'cross-site']]) {
-    const req = { url: '/api/file', method: 'GET', headers: { host: 'pc.example', 'sec-fetch-site': said } }; let to
-    await gateway({ key: KEY, names: artifactNames('*.dsh.example.com') }).request(req, { setHeader() {} }, async () => { to = req.headers['sec-fetch-site'] }); assert.equal(to, heard)
-    const local = { ...req, headers: { host: 'localhost:3181', 'sec-fetch-site': said } }
-    await gateway({ key: KEY, names: artifactNames('*.dsh.example.com') }).request(local, { setHeader() {} }, async () => { assert.equal(local.headers['sec-fetch-site'], said, 'names below localhost are other sites already') })
-    await gateway({ key: KEY }).request({ ...req, headers: { ...req.headers, 'sec-fetch-site': said } }, { setHeader: assert.fail }, async () => {})
-  }
-  const open = '/api/open-artifacts.artifacts.open?id=art_1a'
-  assert.deepEqual(JSON.parse((await it.get('pc.example', open, { method: 'POST' })).text), { url: `${AT(8443)}/a/art_1a`, title: `http://127.0.0.1:${it.port}/x` })
-  for (const near of ['localhost:3181', '127.0.0.1:3181', 'dsh.localhost:3181']) assert.match((await it.get(near, open, { method: 'POST' })).text, /"url":"http:\/\/127/)
-  assert.equal(it.said.length, 0)
   it.close()
 })
 
 test('an answer nobody can send ends itself, not dsh', async () => {
   // The headers of an answer are sent from inside a callback: what fails there would be nobody's to catch.
-  const it = await far((_, res) => { res.end('x') }), { request: handle } = gateway({ key: KEY, port: () => it.port })
+  const it = await below((_, res) => { res.end('x') }), { request: handle } = gateway({ key: KEY, port: () => it.port })
   const broken = createServer((req, res) => { res.writeHead = () => { throw new Error('no') }; void handle(req, res, assert.fail) }); broken.unref()
   const at = await listen(broken)
   await assert.rejects(new Promise((done, failed) => { request({ host: '127.0.0.1', port: at, path: '/', agent: false, headers: { host: `${page}:${at}` } }, done).on('error', failed).end() }))
   broken.close(); it.close()
 })
 
-test('a port that another had before is cleared in the browser at every page', async () => {
-  const it = await far((_, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<p>') })
-  const list = portList({ first: 8443, last: 8450 }, join(tmpdir(), 'none', 'x')), { request: handle } = gateway({ key: KEY, port: () => it.port, signedIn: () => true, ports: { first: 8443, last: 8450, ...list, again: port => port === 8444 } })
-  list.portOf('design.type'); list.portOf('docs.type')
-  const server = createServer((req, res) => { void handle(req, res, assert.fail) }); server.unref()
-  const at = await listen(server), ask = port => new Promise((done) => { request({ host: '127.0.0.1', port: at, path: '/x/', agent: false, headers: { host: `pc.example:${port}`, cookie: SIGNED } }, res => { res.resume(); done(res.headers['clear-site-data']) }).end() })
-  assert.deepEqual([await ask(8444), await ask(8445)], ['"storage"', undefined])
-  server.close(); it.close()
-})
-
-// ---- a dsh under a domain with names for artifacts
 test('a name with a star, or none', () => {
   const said = [], read = given => artifactNames(given, text => said.push(text))
   const web = read(' *.DSH.example.com '), dev = read('dev-*.dsh.example.com')
@@ -394,16 +272,6 @@ test('a name with a star, or none', () => {
   for (const given of ['dsh.example.com', '*', '*.com', '*.*.example.com', 'a.*.example.com', '*.a.localhost', '*.10.0.0.1', '*-dev.example.com', 'https://*.dsh.example.com', '*.dsh.example.com:9443', `${'a'.repeat(50)}*.dsh.example.com`, 7, {}]) assert.equal(read(given), undefined, String(given))
   assert.equal(said.length, 13); assert.match(said[0], /\*\.dsh\.example\.com, not "dsh\.example\.com"/)
 })
-
-const DSH = 'dsh.example.com:9443', named = label => `${label}.dsh.example.com:9443`
-/** The same with names, and a dsh that knows the cookies in `good`, on its own host only. */
-const below = async (answer) => {
-  const asked = [], good = new Set(['dsh-auth-1=good']), hosts = new Set([DSH])
-  const it = await far(answer, undefined, { ports: undefined, names: artifactNames('*.dsh.example.com'), signedIn: ({ host, cookie }) => { asked.push(cookie); return hosts.has(host) && cookie !== undefined && cookie.split('; ').some(one => good.has(one)) } })
-  /** dsh's page as a browser asks for it; the cookies it was given. */
-  const visit = async (cookie, host = DSH) => (await it.get(host, '/', { cookie, accept: 'text/html,*/*' })).headers['set-cookie'] ?? []
-  return { ...it, good, hosts, asked, visit, sign: async (cookie = 'dsh-auth-1=good') => (await visit(cookie))[0]?.split(';')[0] }
-}
 
 test('dsh\'s page brings a cookie for the names, sealed, and takes it back from who is not signed in', async () => {
   const it = await below((_, res) => { res.end('theirs') })
@@ -456,7 +324,7 @@ test('the names let in whom dsh knows, for as long as it does', async () => {
   assert.equal(it.said.length, 0)
   // A page can put cookies of its own beside it, not in its place.
   const { status, headers } = await it.get(named('Open-Artifacts'), '/a/art_1a', { cookie: `${mark}=x; ${sign}; ${mark}=y` })
-  assert.deepEqual([status, headers['x-frame-options'], it.last().host, it.last().cookie, it.last()['x-forwarded-for']], [200, undefined, `127.0.0.1:${it.port}`, undefined, undefined])
+  assert.deepEqual([status, headers['x-frame-options'], it.last().host, it.last().cookie, it.last()['x-forwarded-for'], it.last()['tailscale-user-login']], [200, undefined, `127.0.0.1:${it.port}`, undefined, undefined, undefined])
   assert.equal((await it.get(named('art-1a'), '/sw.js', { 'service-worker': 'script', cookie: sign })).status, 200, 'the name is this artifact\'s for good')
   for (const other of [DSH, 'dev.dsh.example.com:9443', named('x')]) assert.match((await it.get(other, '/', { cookie: sign })).text, /"url"/, `${other} is dsh's`)
   it.good.clear()
@@ -485,7 +353,7 @@ test('every name has one below the domain, and none is dsh\'s', async (t) => {
   const reached = it.said.length
   for (const label of ['type-design', 'open-artifacts', 'art-1a']) {
     const { status, headers } = await it.get(named(label), '/api/open-artifacts.tools.call', { method: 'OPTIONS', cookie: '', origin: AT('open-artifacts'), 'content-type': 'application/json' })
-    assert.deepEqual([status, headers['access-control-allow-origin'], headers['access-control-allow-credentials']], [204, AT('open-artifacts'), 'true'])
+    assert.deepEqual([status, headers['access-control-allow-origin'], headers['access-control-allow-credentials'], headers['access-control-allow-methods'], headers['access-control-allow-headers']], [204, AT('open-artifacts'), 'true', 'GET, POST, HEAD', 'content-type'])
   }
   assert.equal(it.said.length, reached, 'to that server OPTIONS is a request that may change things')
   for (const headers of [{ method: 'OPTIONS', origin: AT('art-1a') }, { method: 'OPTIONS' }, { origin: AT('open-artifacts') }]) assert.equal((await it.get(named('type-design'), '/x', { cookie: '', ...headers })).status, 401)
@@ -499,10 +367,10 @@ test('every name has one below the domain, and none is dsh\'s', async (t) => {
   assert.equal(said.length, 1); assert.match(said[0], /not known here/)
 
   // Who may show them.
-  const shown = async (label, path) => { const { headers } = await it.get(named(label), path, { cookie }); return headers['content-security-policy'].split(', ').at(-1) }
+  const shown = async (label, path) => { const { headers } = await it.get(named(label), path, { cookie }); assert.equal(headers['cross-origin-opener-policy'], 'same-origin-allow-popups'); const [its, ours] = headers['content-security-policy'].split(', '); assert.equal(its, 'frame-src https://*.dsh.example.com:9443', 'the server\'s own stays'); return ours }
   assert.equal(await shown('open-artifacts', '/page/'), `frame-ancestors 'self' https://${DSH}`)
   for (const [label, path] of [['type-design', '/page/'], ['art-1a', '/_f/1/']]) assert.equal(await shown(label, path), `frame-ancestors 'self' https://${DSH} ${AT('open-artifacts')} https://*.dsh.example.com:9443`)
-  assert.equal(await shown('open-artifacts', '/page/?open_artifacts_card=1'), `frame-ancestors 'self' https://${DSH} https://*.dsh.example.com:9443`)
+  for (const kind of ['card', 'embed']) assert.equal(await shown('open-artifacts', `/page/?open_artifacts_${kind}=1`), `frame-ancestors 'self' https://${DSH} https://*.dsh.example.com:9443`)
   assert.equal((await it.get(DSH, '/', { cookie })).headers['x-frame-options'], 'SAMEORIGIN')
 
   await it.get(named('type-t-0a'), '/f/tok/page', { cookie }); const live = '/f/tok/api/frame/events'
@@ -516,18 +384,9 @@ test('every name has one below the domain, and none is dsh\'s', async (t) => {
   it.close()
 })
 
-test('ports and names go side by side: below the domain a port stands for nothing', async () => {
-  const range = { first: 8443, last: 8450 }, it = await far((_, res) => { res.end('theirs') }, range, { names: artifactNames('*.dsh.example.com') })
-  assert.match((await it.get('dsh.example.com:8443', '/')).text, /"url"/); assert.equal((await it.get('open-artifacts.dsh.example.com:8443', '/')).status, 401)
-  assert.equal((await it.get(8443, '/a/art_1a')).text, 'theirs')
-  it.close()
-})
-
 test('without a port in the address there is none in theirs', async () => {
-  const it = await below((_, res, port) => { res.writeHead(200, { location: `http://design.type.localhost:${port}/x`, 'content-type': 'text/html' }); res.end() })
-  const all = await far((_, res, port) => { res.writeHead(200, { location: `http://design.type.localhost:${port}/x`, 'content-type': 'text/html' }); res.end() }, undefined, { ports: undefined, names: artifactNames('*.dsh.example.com'), signedIn: ({ host }) => host === 'dsh.example.com' })
-  const { headers } = await all.get('dsh.example.com', '/', { cookie: 'dsh-auth-1=good', accept: 'text/html' }), cookie = headers['set-cookie'][0].split(';')[0]
-  const answer = await all.get('open-artifacts.dsh.example.com', '/x', { cookie, origin: 'https://type-design.dsh.example.com' })
-  assert.deepEqual([answer.headers.location, answer.headers['content-security-policy'], all.last().origin], ['https://type-design.dsh.example.com/x', "frame-ancestors 'self' https://dsh.example.com", `http://design.type.localhost:${all.port}`])
-  it.close(); all.close()
+  const it = await below((_, res, port) => { res.writeHead(200, { location: `http://design.type.localhost:${port}/x`, 'content-type': 'text/html' }); res.end() }, 'dsh.example.com')
+  const answer = await it.get('open-artifacts.dsh.example.com', '/x', { cookie: await it.sign(), origin: 'https://type-design.dsh.example.com' })
+  assert.deepEqual([answer.headers.location, answer.headers['content-security-policy'], it.last().origin], ['https://type-design.dsh.example.com/x', "frame-ancestors 'self' https://dsh.example.com", `http://design.type.localhost:${it.port}`])
+  it.close()
 })

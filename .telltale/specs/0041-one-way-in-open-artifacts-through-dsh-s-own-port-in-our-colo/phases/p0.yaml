@@ -1,0 +1,27 @@
+# telltale: the log of spec 0041 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 41
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-24T04:39:42Z"
+  note: |-
+    Owner 2026-12-24: 'Remove the port-range option from the plugin please'. artifactPorts was never released; artifactNames takes its place.
+- n: 2
+  decision: 25
+  grade: ASSUMED
+  class: discovery
+  kind: contradicted
+  at: "2026-12-24T04:50:14Z"
+  attempt: 1
+  claim: |-
+    the owner has the range taken out before any release: names below a domain do the same with one port, and nobody has the setting yet
+  evidence: gateway.js:71
+  action: departed
+  proposal: |-
+    ASSUMED: Rows 25 to 29 are gone with artifactPorts, which was never released, and so is what rows 35, 36, 38 and 39 say of ports. From outside, artifacts open only where dsh is open under the domain of artifactNames; elsewhere a tunnel does it. While artifactNames is set, dsh's own answers under every name but localhost carry X-Frame-Options: SAMEORIGIN and Cross-Origin-Resource-Policy: same-origin, and same-site is told to dsh as cross-site. __HOOKAH_UI_GATEWAY__ has name and host, no port.
+  options:
+  - keep it for people without a domain
+  lean: gone

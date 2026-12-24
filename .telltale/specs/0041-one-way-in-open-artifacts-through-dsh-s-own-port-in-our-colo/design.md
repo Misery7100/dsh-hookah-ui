@@ -1,6 +1,6 @@
 # Spec 0041 — One way in: Open Artifacts through dsh's own port, in our colours
 
-- **Status:** ✅ P1, P2 and P4 built 2026-12-24, not yet released. 5.6 and 5.7 are the plans; what was built is in the rows that replace 18 to 22 and 32. P3 (other plugins) when the owner names one
+- **Status:** ✅ P1 and P4 built 2026-12-24, not yet released. P2 (addresses, then ports) was built and taken out again the same day, before any release: rows 18 to 30 and 5.6 are history. 5.7 is the plan of P4; what was built is in the rows that replace 32. P3 (other plugins) when the owner names one
 - **Scope:** The pages of `dsh-open-artifacts` come to the browser through dsh's own port, so a forwarded dsh needs no
   second port, and take Hookah Harness's colours on the way. A new server module (`gateway.js`, wired in `index.js`), its
   stylesheet (`artifacts.css`), the Browser tab's copy (the address a page is loaded from) and the chat copy (links to

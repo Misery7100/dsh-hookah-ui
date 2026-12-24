@@ -56,26 +56,19 @@ test('a frame loads an artifact through the port dsh is open on, where names bel
   for (const [host, port, protocol] of [['home-pc.example.ts.net', '', 'https:'], ['192.168.0.19'], ['localhost', '', 'https:'], ['127.0.0.1.evil.example']]) assert.equal(at(host, port, protocol), url, host)
   assert.equal(throughDsh(url, { protocol: 'http:', hostname: 'localhost', port: '1' }, undefined), url, 'no key: a dsh without the gateway')
   assert.equal(throughDsh('https://example.com/a/art_1', { protocol: 'http:', hostname: 'localhost', port: '1' }, { name: key }), 'https://example.com/a/art_1')
-  const ways = { name: key, port: 8443 }, copied = 'https://pc.example:8443/a/art_1#page=2', PC = { hostname: 'pc.example', port: '' }
-  assert.equal(at('pc.example', '', 'https:', ways), 'https://pc.example:8443/a/art_1?x=1#page=2')
-  assert.equal(at('localhost', '3181', 'http:', ways), `http://open-artifacts.${key}.localhost:3181/a/art_1?x=1#page=2`, 'at the computer itself nothing changes')
-  assert.deepEqual([artifactOf(copied, ways, PC), artifactOf(copied, { name: key }, PC), artifactOf(copied, ways, { hostname: 'other.example', port: '' }), artifactOf('https://pc.example:8444/a/art_1', ways, PC)], ['art_1', undefined, undefined, undefined])
-  assert.equal(ownAddress(copied, ways, PC), 'http://127.0.0.1:4800/a/art_1#page=2')
-  assert.ok(isArtifact(copied, ways, 'pc.example')); assert.equal(isArtifact(copied, undefined, 'pc.example'), false)
 })
 
 test('under a domain with names for artifacts it loads one of them', () => {
-  const ways = { name: 'k', port: 8443, host: 'dev-open-artifacts.dsh.example.com' }, url = 'http://127.0.0.1:4800/a/art_1?x=1#page=2'
+  const ways = { name: 'k', host: 'dev-open-artifacts.dsh.example.com' }, url = 'http://127.0.0.1:4800/a/art_1?x=1#page=2'
   const at = (hostname, port = '', protocol = 'https:') => throughDsh(url, { protocol, hostname, port }, ways)
   assert.equal(at('dev.dsh.example.com', '9443'), 'https://dev-open-artifacts.dsh.example.com:9443/a/art_1?x=1#page=2')
   assert.equal(at('dsh.example.com'), 'https://dev-open-artifacts.dsh.example.com/a/art_1?x=1#page=2')
-  assert.equal(at('pc.example'), 'https://pc.example:8443/a/art_1?x=1#page=2', 'another name of the computer has the ports')
-  assert.equal(at('evildsh.example.com'), 'https://evildsh.example.com:8443/a/art_1?x=1#page=2')
+  for (const other of ['pc.example', 'evildsh.example.com']) assert.equal(at(other), url, 'no way there')
   assert.equal(at('localhost', '3181', 'http:'), 'http://open-artifacts.k.localhost:3181/a/art_1?x=1#page=2')
   // A copied link says whose it is, wherever dsh is open.
-  const copied = 'https://dev-open-artifacts.dsh.example.com:9443/a/art_1#page=2', HERE = { hostname: 'localhost', port: '3181' }
-  assert.equal(artifactOf(copied, ways, HERE), 'art_1'); assert.equal(ownAddress(copied, ways, HERE), 'http://127.0.0.1:4800/a/art_1#page=2'); assert.ok(isArtifact(copied, ways, 'localhost'))
-  for (const other of ['https://open-artifacts.dsh.example.com/a/art_1', 'https://dev-open-artifacts.dsh.example.com.evil.example/a/art_1', 'https://dev-open-artifacts.dsh.example.com:9443/b/art_1']) assert.deepEqual([artifactOf(other, ways, HERE), isArtifact(other, ways, 'localhost')], [undefined, false], other)
+  const copied = 'https://dev-open-artifacts.dsh.example.com:9443/a/art_1#page=2'
+  assert.equal(artifactOf(copied, ways), 'art_1'); assert.equal(ownAddress(copied, ways), 'http://127.0.0.1:4800/a/art_1#page=2'); assert.ok(isArtifact(copied, ways)); assert.deepEqual([artifactOf(copied, { name: 'k' }), isArtifact(copied, undefined)], [undefined, false])
+  for (const other of ['https://open-artifacts.dsh.example.com/a/art_1', 'https://dev-open-artifacts.dsh.example.com.evil.example/a/art_1', 'https://dev-open-artifacts.dsh.example.com:9443/b/art_1']) assert.deepEqual([artifactOf(other, ways), isArtifact(other, ways)], [undefined, false], other)
 })
 
 test('a link to an artifact is known by its address', () => {

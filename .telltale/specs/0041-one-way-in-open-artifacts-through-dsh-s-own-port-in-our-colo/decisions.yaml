@@ -226,6 +226,11 @@ decisions:
   text: |-
     Rows 1, 9 and 14 speak of names below localhost. Under artifactNames and artifactPorts the sign-in stands for the key, also for a WebSocket, a proxy's headers are expected and dropped, and dsh's own answers may get a cookie and two headers from us.
   from: p4#7
+- id: 40
+  grade: ASSUMED
+  text: |-
+    Rows 25 to 29 are gone with artifactPorts, which was never released, and so is what rows 35, 36, 38 and 39 say of ports. From outside, artifacts open only where dsh is open under the domain of artifactNames; elsewhere a tunnel does it. While artifactNames is set, dsh's own answers under every name but localhost carry X-Frame-Options: SAMEORIGIN and Cross-Origin-Resource-Policy: same-origin, and same-site is told to dsh as cross-site. __HOOKAH_UI_GATEWAY__ has name and host, no port.
+  from: p0#2
 declined:
 - from: p2#2
   at: "2026-12-23T23:34:09Z"

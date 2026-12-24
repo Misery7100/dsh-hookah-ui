@@ -22,29 +22,19 @@ index 309855e..c75a61d 100644
      priority: 'builtin',
      title: () => t('type.label'),
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 2921921..f3c3a2c 100644
+index 2921921..c1a509b 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -7,7 +7,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+@@ -7,7 +7,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-session/client'
  import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
  import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
  import { BrowserBody, type BrowserBodyProps } from './view/BrowserBody.tsx'
 -import { BrowserTitle } from './view/BrowserTitle.tsx'
 +import { BrowserTitle, type BrowserTitleProps } from './view/BrowserTitle.tsx'
-+import { tellAddress } from './view/artifact-page.ts'
  import { createBrowserControllers } from './browser/BrowserController.ts'
  import type { BrowserInjected } from './browser/BrowserController.ts'
  import { createIframePage } from './pages.ts'
-@@ -64,6 +65,8 @@ export function apply(ctx: Context): void {
-       /* jscpd:ignore-end */
-     }), 'ui-sidebar-browser: shortcut')
-   })
-+  // dsh-hookah-ui (spec 0041): before any artifact is opened, here or in a window of its own.
-+  tellAddress()
-   const store = createBrowserStore()
-   const openTabs = ctx.sidebarRight.openTabs
-   const carrier = (globalThis as typeof globalThis & {
-@@ -99,7 +102,8 @@ export function apply(ctx: Context): void {
+@@ -99,7 +99,8 @@ export function apply(ctx: Context): void {
      installFrames(scope, sessionId => options => createElectronPage(options, desktop,
        signal => browserWorkspace(scope.workspaces.list, sessionId, signal)))
    })
@@ -213,10 +203,10 @@ index fc064f5..9e3dced 100644
      })
 diff --git a/src/client/view/artifact-page.ts b/src/client/view/artifact-page.ts
 new file mode 100644
-index 0000000..c614aa8
+index 0000000..3d298a6
 --- /dev/null
 +++ b/src/client/view/artifact-page.ts
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,204 @@
 +/**
 + * dsh-hookah-ui (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
 + * sidebar they are part of the app, not pages someone browses to.
@@ -232,34 +222,29 @@ index 0000000..c614aa8
 +  readonly name: string
 +  /** For a dsh under a domain with names for artifacts: the host the server's own pages have there. */
 +  readonly host?: string | undefined
-+  /** For a dsh under any other web address: the port of its host that they have. */
-+  readonly port?: number | undefined
 +}
-+type Place = Pick<Location, 'hostname' | 'port'>
 +const waysOf = (): Ways | undefined => (globalThis as { __HOOKAH_UI_GATEWAY__?: Ways }).__HOOKAH_UI_GATEWAY__
 +/** Only names of the browser's own computer have names below them. */
 +const isNear = (hostname: string): boolean => /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(hostname)
 +
 +/** Where the server's pages are for a dsh under a web address; undefined where there is no way to them. */
-+const outsideOrigin = (ways: Ways | undefined, { hostname, port }: Place): string | undefined => {
-+  const { host, port: first } = ways ?? {}
-+  if (host !== undefined && `.${hostname}`.endsWith(host.slice(host.indexOf('.')))) return `https://${host}${port && `:${port}`}`
-+  return first === undefined ? undefined : `https://${hostname}:${String(first)}`
++const outsideOrigin = (ways: Ways | undefined, { hostname, port }: Pick<Location, 'hostname' | 'port'>): string | undefined => {
++  const host = ways?.host
++  return host !== undefined && `.${hostname}`.endsWith(host.slice(host.indexOf('.'))) ? `https://${host}${port && `:${port}`}` : undefined
 +}
 +
 +/**
 + * The artifact a page shows.
 + * @param url - the page's address: its own, or one behind dsh's port, which a link copied from the page has.
 + * @param ways - what dsh told this page.
-+ * @param place - where dsh is open.
 + * @returns the artifact's id; undefined for every other page.
 + */
-+export function artifactOf(url: string | undefined, ways: Ways | undefined = waysOf(), place: Place = window.location): string | undefined {
++export function artifactOf(url: string | undefined, ways: Ways | undefined = waysOf()): string | undefined {
 +  const [, origin, id] = /^(https?:\/\/[^/]+)\/a\/(art_\w+)\/?(?:[?#]|$)/.exec(url ?? '') ?? []
 +  if (origin === undefined) return undefined
 +  const known = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]|open-artifacts\.[0-9a-f]{32}\.localhost)(?::\d+)?$/.test(origin)
-+  // A name is the artifacts' own, wherever dsh is open now; a port is theirs on dsh's host only.
-+  return known || origin === outsideOrigin(ways, place) || (ways?.host !== undefined && new URL(origin).hostname === ways.host) ? id : undefined
++  // A name is the artifacts' own, wherever dsh is open now.
++  return known || (ways?.host !== undefined && origin.startsWith('https:') && new URL(origin).hostname === ways.host) ? id : undefined
 +}
 +
 +/**
@@ -268,11 +253,10 @@ index 0000000..c614aa8
 + * in. And without the name or address behind dsh's port that a copied link has; its place in the artifact, the hash, stays.
 + * @param url - any address, or none.
 + * @param ways - what dsh told this page.
-+ * @param place - where dsh is open.
 + * @returns the address to keep; the port is the usual one until the plugin says where its server is.
 + */
-+export function ownAddress(url: string | undefined, ways: Ways | undefined = waysOf(), place: Place = window.location): string | undefined {
-+  if (url === undefined || artifactOf(url, ways, place) === undefined) return url
++export function ownAddress(url: string | undefined, ways: Ways | undefined = waysOf()): string | undefined {
++  if (url === undefined || artifactOf(url, ways) === undefined) return url
 +  const page = new URL(url)
 +  page.searchParams.delete('oa_view')
 +  if (isNear(page.hostname) && !page.hostname.startsWith('open-artifacts.')) return page.href
@@ -288,22 +272,13 @@ index 0000000..c614aa8
 + * @returns the address to load; the same one where there is no way through dsh.
 + */
 +export function throughDsh(url: string, page: Pick<Location, 'protocol' | 'hostname' | 'port'> = window.location, ways: Ways | undefined = waysOf()): string {
-+  if (ways === undefined || artifactOf(url, ways, page) === undefined) return url
++  if (ways === undefined || artifactOf(url, ways) === undefined) return url
 +  const { pathname, search, hash } = new URL(url), rest = `${pathname}${search}${hash}`
 +  if (!isNear(page.hostname)) {
 +    const origin = outsideOrigin(ways, page)
 +    return origin === undefined ? url : `${origin}${rest}`
 +  }
 +  return page.protocol === 'http:' ? `http://open-artifacts.${ways.name}.localhost${page.port && `:${page.port}`}${rest}` : url
-+}
-+
-+/**
-+ * Say under which address dsh is open here. The browser sends that, and dsh's own sign-in, to the artifacts' ports of the
-+ * same host as well, where dsh is asked whether the two belong together (gateway.js).
-+ */
-+export function tellAddress(): void {
-+  const port = waysOf()?.port
-+  if (port !== undefined && !isNear(window.location.hostname)) document.cookie = `hookah-ui-dsh-${String(port)}=${window.location.host}; Path=/; Max-Age=31536000; Secure; SameSite=Strict`
 +}
 +
 +/** What the plugin's list says: each artifact's title and where its server has it now. */
