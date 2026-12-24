@@ -1660,3 +1660,13 @@ entries:
     the font of spec 0042 row 12 changes: two @font-face rules in the plugin's one style element, used only through a variable under html[data-hookah-ui]
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 169, fail 0"
   action: decided
+- n: 153
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T12:11:44Z"
+  attempt: 1
+  claim: |-
+    the font of spec 0042 row 12 changes again: one @font-face rule in the plugin's one style element, used only through a variable under html[data-hookah-ui]
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 169, fail 0"
+  action: decided

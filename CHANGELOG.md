@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Code blocks in replies and messages are a thin line around the text, in four calm colours, a little larger, and without a title row or the button for wrapping. While you scroll a long one, only its copy button stays at the top.
 
-- The text is set in [Inter Tight](https://github.com/rsms/inter-tight), a little wider than it is drawn, in Latin and Cyrillic. It comes with the plugin, so dsh looks the same on every computer. A font chosen in dsh's settings still wins.
+- The text is set in [Allo](https://github.com/joshpuckett/allo), in Latin and Russian letters. It comes with the plugin, so dsh looks the same on every computer. A font chosen in dsh's settings still wins.
 
 - Links are blue and underlined. The "New" line above what you have not read takes the accent colour instead.
 

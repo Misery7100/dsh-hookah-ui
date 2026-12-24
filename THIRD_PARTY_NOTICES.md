@@ -187,17 +187,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Inter Tight
+## Allo
 
-`src/client/fonts/` and `lib/client.js` contain the Latin and Cyrillic parts of the variable font Inter Tight (https://github.com/rsms/inter-tight), from @fontsource-variable/inter-tight, changed by `src/client/fonts/make.py`: every character that has a width is 0.036em wider, by space after it.
+`src/client/fonts/allo.woff2` and `lib/client.js` contain a part of the variable font Allo 1.2.5 (https://github.com/joshpuckett/allo, npm package allo-font), changed by `src/client/fonts/make.py`: Latin and Russian letters only, two of its three axes fixed, other names for its weights, and no ligatures.
 
 ```text
-Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight) InterTight-Italic[wght].ttf: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+Copyright 2026 Josh Puckett (https://joshpuckett.me)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
-
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -238,7 +238,7 @@ new environment.
 "Author" refers to any designer, engineer, programmer, technical
 writer or other person who contributed to the Font Software.
 
-PERMISSION & CONDITIONS
+PERMISSION AND CONDITIONS
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of the Font Software, to use, study, copy, merge, embed, modify,
 redistribute, and sell modified and unmodified copies of the Font
