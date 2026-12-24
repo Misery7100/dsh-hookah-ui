@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The row under the start screen's input field is the one of a session: the access level and what plugins add are behind the button at its end.
 
+- Subagents and background jobs that have ended are one line in the session panel, such as "7 finished", below the ones that run. Failed ones are counted in red, and a click shows them all.
+
+- Background jobs in the session panel are called what the agent called them, instead of the start of their command. The command is in the card that comes up when you point at one.
+
 - Artifacts in the session panel say what they are, such as Design, Slides or Document, at the end of the row, where a long name no longer pushes it out.
 
 ### Deprecated

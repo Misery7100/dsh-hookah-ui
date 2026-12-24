@@ -1,12 +1,32 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..3b17b68 100644
+index 0d74952..683b189 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
-@@ -290,3 +290,37 @@ button.rowBody:focus-visible {
-     color: var(--dsw-alias-label-primary);
-   }
+@@ -250,43 +250,41 @@ button.rowBody:focus-visible {
+    distinct from full-width activity item rows: its 16px chevron slot sits at
+    the 6px row start (center at 14px) and its 8px gap puts the label at 30px,
+    aligned with the icons and item names above it. */
+-.foldRow {
+-  display: flex;
+-  align-items: center;
+-  padding: 2px 6px 0;
++/* dsh-hookah-ui (spec 0042 row 16): failures in the line about what has ended. */
++.foldFailed {
++  color: var(--hui-red, var(--dsw-alias-state-error-primary));
  }
-+
+ 
+-.foldButton {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 8px;
+-  margin: 0;
+-  padding: 2px 0;
+-  border: 0;
+-  border-radius: var(--dsw-radius-xs);
+-  background: transparent;
+-  color: var(--dsw-alias-label-tertiary);
+-  font: var(--dsw-font-xxs-12);
+-  cursor: pointer;
 +/* dsh-hookah-ui (spec 0001 P5): 32px rows with 14px text, the plugin's
 +   hover fill, times in label-secondary; running is an 8px accent dot that
 +   pulses, as on the sidebar (P2). */
@@ -14,21 +34,34 @@ index 0d74952..3b17b68 100644
 +  min-height: 32px;
 +  gap: 10px;
 +  border-radius: 8px;
-+}
-+
+ }
+ 
+-.foldIcon {
+-  display: inline-flex;
+-  flex: none;
+-  align-items: center;
+-  justify-content: center;
+-  width: 16px;
+-  height: 16px;
 +.rowBody {
 +  gap: 10px;
-+}
-+
+ }
+ 
+-.foldButton:focus-visible {
+-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+-  outline-offset: 2px;
+-  color: var(--dsw-alias-label-primary);
 +.text {
 +  font-size: 14px;
 +}
 +
 +.time {
 +  color: var(--dsw-alias-label-secondary);
-+}
-+
-+@media (hover: hover) {
+ }
+ 
+ @media (hover: hover) {
+-  .foldButton:hover {
+-    color: var(--dsw-alias-label-primary);
 +  .rowInteractive:hover {
 +    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +  }
@@ -38,8 +71,155 @@ index 0d74952..3b17b68 100644
 +@media (width < 480px) {
 +  .rowBody {
 +    min-height: 44px;
-+  }
-+}
+   }
+ }
+diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
+index c8149dc..8631c0d 100644
+--- a/src/client/ActivitySection.tsx
++++ b/src/client/ActivitySection.tsx
+@@ -11,26 +11,22 @@
+  * overrides, hover-card bodies, expanded drawers, and row-end controls through
+  * keyed slots.
+  */
+-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
++import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+ import {
+-  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular,
++  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular,
+   IconRightUpOutlineRegular, IconStopFillRegular, relativeTime, Tooltip,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+ import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from './activities.ts'
+ import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
++import { FOLD_LIMIT, foldItems, MIN_FOLD_HIDDEN } from './fold.ts'
+ import type { NS, SessionPanelKey } from './locales.ts'
+ import { PanelDetails, type PanelDetailsRenderProps } from './PanelDetails.tsx'
++import { PanelFold } from './PanelFold.tsx'
+ import type { PanelDetailsFact, SessionPanelProps } from './slots.ts'
+ import css from './ActivitySection.module.css'
+ 
+-/** Active rows shown when a section folds (at most four so a >5-active fold hides at least two rows). */
+-const FOLD_LIMIT = 4
+-
+-/** Minimum hidden rows required to fold a section, avoiding one-row folds where the toggle replaces one item. */
+-const MIN_FOLD_HIDDEN = 2
+-
+ /** How long an armed stop waits on non-hover/touch screens before disarming. */
+ const STOP_ARM_TOUCH_MS = 4_000
+ 
+@@ -104,16 +100,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
+  * Partition activity items into active (`attention`, `running`, `waiting`) and
+  * settled (`done`, `failed`, `canceled`, `inactive`) groups in standard order.
+  * @param items - activity items reported by one activity.
++ * @param activityId - the activity; an app in use counts as active while the agent only pauses, which dsh calls done.
+  * @returns the ordered active and settled lists.
+  */
+-export function groupActivityItems(items: readonly SessionPanelActivityItem[]): {
++export function groupActivityItems(items: readonly SessionPanelActivityItem[], activityId?: string): {
+   readonly ongoing: readonly SessionPanelActivityItem[]
+   readonly settled: readonly SessionPanelActivityItem[]
+ } {
+   const ongoing: SessionPanelActivityItem[] = []
+   const settled: SessionPanelActivityItem[] = []
+   for (const item of items) {
+-    if (isActiveStatus(item.status)) ongoing.push(item)
++    if (isActiveStatus(item.status) || (activityId === 'computer-use-apps' && item.status === 'done')) ongoing.push(item)
+     else settled.push(item)
+   }
+   ongoing.sort(compareActive)
+@@ -148,7 +145,7 @@ export function selectAutoCollapsedSections(
+   for (let index = 0; index < sections.length; index += 1) {
+     const section = sections[index] as { readonly id: string; readonly items: readonly SessionPanelActivityItem[] }
+     visible += section.items.length
+-    const { ongoing, settled } = groupActivityItems(section.items)
++    const { ongoing, settled } = groupActivityItems(section.items, section.id)
+     const defaultShown = Math.min(ongoing.length, FOLD_LIMIT)
+     const hiddenCount = section.items.length - defaultShown
+     if (hiddenCount < MIN_FOLD_HIDDEN) continue
+@@ -542,12 +539,13 @@ export function ActivitySection({
+     else setLocalExpanded(next)
+   }, [activityId, isExpanded, onExpandedChange])
+ 
+-  const { ongoing, settled } = useMemo(() => groupActivityItems(items), [items])
++  const { ongoing, settled } = useMemo(() => groupActivityItems(items, activityId), [items, activityId])
+   const ordered = useMemo(() => [...ongoing, ...settled], [ongoing, settled])
+-  const defaultShown = Math.min(ongoing.length, FOLD_LIMIT)
+-  const hiddenCount = ordered.length - defaultShown
+-  const foldable = fold && hiddenCount >= MIN_FOLD_HIDDEN
+-  const shown = foldable && !isExpanded ? ordered.slice(0, defaultShown) : ordered
++  // dsh-hookah-ui (spec 0042 row 16): what has ended is one line, however short the panel.
++  const [focusedId, setFocusedId] = useState<string>()
++  const folded = useMemo(() => foldItems(ongoing, settled, fold, expandedId, focusedId), [ongoing, settled, fold, expandedId, focusedId])
++  const foldable = folded.folds && (isExpanded || folded.shown.length < ordered.length)
++  const shown = isExpanded ? ordered : folded.shown
+ 
+   const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
+   const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
+@@ -653,7 +651,7 @@ export function ActivitySection({
+         key={item.id}
+         activityId={activityId}
+         item={item}
+-        expanded={expandedId === item.id}
++        expanded={expandedId === item.id && item.action?.kind === 'expand' /* dsh-hookah-ui: a job that ended without output has none to show */}
+         stopping={stopping}
+         now={now}
+         canHover={canHover}
+@@ -668,33 +666,37 @@ export function ActivitySection({
+     )
+   }
+ 
+-  const foldLabel = isExpanded ? t('activity.fold.less') : t('activity.fold.more')
++  const counts = ([
++    ['activity.fold.others', folded.others], ['activity.fold.finished', folded.finished], ['activity.fold.failed', folded.failed],
++  ] as const).filter(([, n]) => n > 0).map(([key, n]) => ({ key, words: t(key, { n }) }))
++  const foldLabel = isExpanded ? t('files.less') : counts.map(({ words }) => words).join(t('island.separator'))
++  const foldWords = isExpanded ? foldLabel : counts.map(({ key, words }, at) => (
++    <Fragment key={key}>
++      {at > 0 && t('island.separator')}
++      {key === 'activity.fold.failed' ? <span className={css.foldFailed}>{words}</span> : words}
++    </Fragment>
++  ))
+ 
+   return (
+     <div data-session-panel-activities={activityId}>
+       <HoverCardGroup>
+         {shown.length > 0 && (
+-          <ul className={css.list}>
++          <ul
++            className={css.list}
++            onFocus={(event) => { setFocusedId(event.target.closest<HTMLElement>('[data-activity-item]')?.dataset.activityItem) }}
++            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(undefined) }}
++          >
+             {shown.map(renderRow)}
+           </ul>
+         )}
+       </HoverCardGroup>
+       {foldable && (
+-        <div className={css.foldRow}>
+-          <button
+-            type="button"
+-            className={css.foldButton}
+-            data-activity-fold=""
+-            aria-expanded={isExpanded}
+-            aria-label={t('activity.fold.name', { label: foldLabel, section: sectionTitle })}
+-            onClick={toggleFold}
+-          >
+-            <span className={css.foldIcon} aria-hidden="true">
+-              {isExpanded ? <IconChevronUpOutlineRegular size={14} /> : <IconChevronDownOutlineRegular size={14} />}
+-            </span>
+-            <span>{foldLabel}</span>
+-          </button>
+-        </div>
++        <PanelFold
++          expanded={isExpanded}
++          label={foldWords}
++          name={t('activity.fold.name', { label: foldLabel, section: sectionTitle })}
++          onToggle={toggleFold}
++        />
+       )}
+     </div>
+   )
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
 index c5d661c..3eadd5f 100644
 --- a/src/client/ActivityStatusIcon.module.css
@@ -904,7 +1084,7 @@ index 8f2f736..5f2f14d 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..2d097c8 100644
+index 530f999..c270718 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,18 +1,21 @@
@@ -922,11 +1102,12 @@ index 530f999..2d097c8 100644
 +import { createPortal } from 'react-dom'
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { SessionPanelActivityItem } from './activities.ts'
- import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
+-import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
++import { ActivitySection, groupActivityItems, selectAutoCollapsedSections } from './ActivitySection.tsx'
  import { panelElementId, toggleElementId } from './element-ids.ts'
  import { ENVIRONMENT_SECTION_ID } from './sections.ts'
  import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
-+import { useBackgroundItems } from './use-background-items.ts'
++import { useBackgroundItems, useNamedJobs } from './use-background-items.ts'
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanel.module.css'
  
@@ -1053,7 +1234,7 @@ index 530f999..2d097c8 100644
    const docks = useVisibility(visibility => visibility.pinned)
    const sections = useSections(entries => entries)
 -  const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
-+  const itemsByActivity = useBackgroundItems(useActivityItems(bySession => bySession.get(sessionId)), useChat, useSession)
++  const itemsByActivity = useNamedJobs(useBackgroundItems(useActivityItems(bySession => bySession.get(sessionId)), useChat, useSession), useChat)
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
 +  const phone = useMediaQuery('(width < 480px)')
@@ -1062,7 +1243,17 @@ index 530f999..2d097c8 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -276,16 +369,26 @@ export function SessionPanel({
+@@ -256,7 +349,8 @@ export function SessionPanel({
+     if (section.kind !== 'activity') continue
+     // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
+     if (collapsedSections[section.id] === true) continue
+-    const items = itemsByActivity?.get(section.id) ?? EMPTY_ITEMS
++    // dsh-hookah-ui (spec 0042 row 16): what has ended is folded anyway.
++    const items = groupActivityItems(itemsByActivity?.get(section.id) ?? EMPTY_ITEMS, section.id).ongoing
+     if (items.length > 0) activityEntries.push({ id: section.id, items })
+   }
+   const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
+@@ -276,16 +370,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -1091,7 +1282,7 @@ index 530f999..2d097c8 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +398,10 @@ export function SessionPanel({
+@@ -295,8 +399,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -1102,7 +1293,7 @@ index 530f999..2d097c8 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -370,7 +475,7 @@ export function SessionPanel({
+@@ -370,7 +476,7 @@ export function SessionPanel({
              )
            })}
          </aside>
@@ -1176,10 +1367,10 @@ index fe6f11f..7ebc61d 100644
          <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..78e2366
+index 0000000..1fd9473
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,156 @@
 +/**
 + * dsh-hookah-ui (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
@@ -1226,7 +1417,8 @@ index 0000000..78e2366
 +  }).sort((a, b) => a.time - b.time)
 +}
 +
-+const startOf = (item: SessionPanelActivityItem): number => typeof item.time === 'number' ? item.time : -Infinity
++/** When an item started. An ended one's time is its end, and its details say how long it ran. */
++const startOf = ({ time, details }: SessionPanelActivityItem): number => typeof time === 'number' ? time - (details?.usage?.durationMs ?? 0) : -Infinity
 +
 +/**
 + * The jobs of calls the agent is waiting on. A call's job starts after the call was dispatched: the one with its
@@ -1379,6 +1571,56 @@ index 0000000..1af39f3
 +    </svg>
 +  )
 +}
+diff --git a/src/client/fold.ts b/src/client/fold.ts
+new file mode 100644
+index 0000000..f95c775
+--- /dev/null
++++ b/src/client/fold.ts
+@@ -0,0 +1,44 @@
++/** dsh-hookah-ui (spec 0042 row 16): what an activity's list holds back. Pure, so a test runs it without a browser. */
++import type { SessionPanelActivityItem } from './activities.ts'
++
++/** Active rows a list keeps when the panel is long; dsh's number. */
++export const FOLD_LIMIT = 4
++
++/** The fewest rows to hold back: a line in place of one row saves nothing. dsh's number too. */
++export const MIN_FOLD_HIDDEN = 2
++
++/** A list's rows while it is folded, and what the line under them counts. */
++export interface FoldedItems {
++  /** Whether the list folds at all; else it shows every row and no line. */
++  readonly folds: boolean
++  readonly shown: readonly SessionPanelActivityItem[]
++  /** Active rows held back. */
++  readonly others: number
++  readonly finished: number
++  readonly failed: number
++}
++
++/**
++ * Hold back what has ended, and with a long panel the active rows after the fourth.
++ * @param ongoing - active items, in display order.
++ * @param settled - ended items, in display order.
++ * @param tight - whether the panel has too many active rows.
++ * @param open - id of the row whose output is open; it stays when its job ends, unless there was no output.
++ * @param focused - id of the row with the focus, which would be lost with it.
++ * @returns the rows left, and the counts of the others.
++ */
++export function foldItems(
++  ongoing: readonly SessionPanelActivityItem[], settled: readonly SessionPanelActivityItem[], tight: boolean,
++  open?: string, focused?: string,
++): FoldedItems {
++  const all = [...ongoing, ...settled]
++  const limit = tight && ongoing.length >= FOLD_LIMIT + MIN_FOLD_HIDDEN ? FOLD_LIMIT : ongoing.length
++  if (all.length - limit < MIN_FOLD_HIDDEN) return { folds: false, shown: all, others: 0, finished: 0, failed: 0 }
++  const stays = ({ id, action }: SessionPanelActivityItem): boolean =>
++    (id === open && action?.kind === 'expand') || (id === focused && action !== undefined)
++  const held = all.slice(limit).filter(item => !stays(item))
++  const hidden = new Set(held)
++  const others = ongoing.filter(item => hidden.has(item)).length
++  const failed = held.filter(item => item.status === 'failed').length
++  return { folds: true, shown: all.filter(item => !hidden.has(item)), others, failed, finished: held.length - others - failed }
++}
 diff --git a/src/client/index.ts b/src/client/index.ts
 index 64cce3c..0f7979e 100644
 --- a/src/client/index.ts
@@ -1518,7 +1760,7 @@ index 3087dc5..5e55286 100644
  }
  
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..4f8ce47 100644
+index eb68782..fc27db5 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -10,6 +10,27 @@ export const zh = {
@@ -1549,7 +1791,18 @@ index eb68782..4f8ce47 100644
    'project.label': '工作目录',
    'project.actions': '工作目录操作',
    'island.separator': '，',
-@@ -55,6 +76,27 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -24,6 +45,10 @@ export const zh = {
+   'activity.status.inactive': '未运行',
+   'activity.fold.more': '展开',
+   'activity.fold.less': '收起',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': '还有 {n} 项',
++  'activity.fold.finished': '{n} 项已结束',
++  'activity.fold.failed': '{n} 项失败',
+   'activity.fold.name': '{label}（{section}）',
+   'activity.stop': '停止',
+   'activity.stop.aria': '停止 {label}',
+@@ -55,6 +80,27 @@ export const en: Record<SessionPanelKey, string> = {
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
@@ -1577,7 +1830,18 @@ index eb68782..4f8ce47 100644
    'project.label': 'Working folder',
    'project.actions': 'Working folder actions',
    'island.separator': ', ',
-@@ -97,6 +139,27 @@ export const ja = {
+@@ -69,6 +115,10 @@ export const en: Record<SessionPanelKey, string> = {
+   'activity.status.inactive': 'Inactive',
+   'activity.fold.more': 'Expand',
+   'activity.fold.less': 'Collapse',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': '{n} more',
++  'activity.fold.finished': '{n} finished',
++  'activity.fold.failed': '{n} failed',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Stop',
+   'activity.stop.aria': 'Stop {label}',
+@@ -97,6 +147,27 @@ export const ja = {
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -1605,7 +1869,18 @@ index eb68782..4f8ce47 100644
    'project.label': '作業フォルダー',
    'project.actions': '作業フォルダーの操作',
    'island.separator': '、',
-@@ -139,6 +202,27 @@ export const es = {
+@@ -111,6 +182,10 @@ export const ja = {
+   'activity.status.inactive': '停止中',
+   'activity.fold.more': '展開',
+   'activity.fold.less': '折りたたむ',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': 'ほか{n}件',
++  'activity.fold.finished': '{n}件終了',
++  'activity.fold.failed': '{n}件失敗',
+   'activity.fold.name': '{label}（{section}）',
+   'activity.stop': '停止',
+   'activity.stop.aria': '{label}を停止',
+@@ -139,6 +214,27 @@ export const es = {
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
@@ -1633,7 +1908,18 @@ index eb68782..4f8ce47 100644
    'project.label': 'Carpeta de trabajo',
    'project.actions': 'Acciones de la carpeta de trabajo',
    'island.separator': ', ',
-@@ -181,6 +265,27 @@ export const fr = {
+@@ -153,6 +249,10 @@ export const es = {
+   'activity.status.inactive': 'Inactiva',
+   'activity.fold.more': 'Expandir',
+   'activity.fold.less': 'Contraer',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': '{n} más',
++  'activity.fold.finished': 'terminados: {n}',
++  'activity.fold.failed': 'con error: {n}',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Detener',
+   'activity.stop.aria': 'Detener {label}',
+@@ -181,6 +281,27 @@ export const fr = {
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
@@ -1661,7 +1947,18 @@ index eb68782..4f8ce47 100644
    'project.label': 'Dossier de travail',
    'project.actions': 'Actions sur le dossier de travail',
    'island.separator': ', ',
-@@ -223,6 +328,27 @@ export const de = {
+@@ -195,6 +316,10 @@ export const fr = {
+   'activity.status.inactive': 'Inactive',
+   'activity.fold.more': 'Développer',
+   'activity.fold.less': 'Réduire',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': '{n} de plus',
++  'activity.fold.finished': 'terminés : {n}',
++  'activity.fold.failed': 'en échec : {n}',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Arrêter',
+   'activity.stop.aria': 'Arrêter {label}',
+@@ -223,6 +348,27 @@ export const de = {
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -1689,7 +1986,18 @@ index eb68782..4f8ce47 100644
    'project.label': 'Arbeitsordner',
    'project.actions': 'Aktionen für den Arbeitsordner',
    'island.separator': ', ',
-@@ -265,6 +391,27 @@ export const ru = {
+@@ -237,6 +383,10 @@ export const de = {
+   'activity.status.inactive': 'Inaktiv',
+   'activity.fold.more': 'Erweitern',
+   'activity.fold.less': 'Einklappen',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': '{n} weitere',
++  'activity.fold.finished': '{n} beendet',
++  'activity.fold.failed': '{n} fehlgeschlagen',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Stoppen',
+   'activity.stop.aria': '{label} stoppen',
+@@ -265,6 +415,27 @@ export const ru = {
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
@@ -1717,7 +2025,18 @@ index eb68782..4f8ce47 100644
    'project.label': 'Рабочая папка',
    'project.actions': 'Действия с рабочей папкой',
    'island.separator': ', ',
-@@ -307,6 +454,27 @@ export const pt = {
+@@ -279,6 +450,10 @@ export const ru = {
+   'activity.status.inactive': 'Неактивно',
+   'activity.fold.more': 'Развернуть',
+   'activity.fold.less': 'Свернуть',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': 'ещё {n}',
++  'activity.fold.finished': 'завершено: {n}',
++  'activity.fold.failed': 'с ошибкой: {n}',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Остановить',
+   'activity.stop.aria': 'Остановить {label}',
+@@ -307,6 +482,27 @@ export const pt = {
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
@@ -1745,11 +2064,37 @@ index eb68782..4f8ce47 100644
    'project.label': 'Pasta de trabalho',
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
+@@ -321,6 +517,10 @@ export const pt = {
+   'activity.status.inactive': 'Inativa',
+   'activity.fold.more': 'Expandir',
+   'activity.fold.less': 'Recolher',
++  // dsh-hookah-ui (spec 0042 row 16)
++  'activity.fold.others': 'mais {n}',
++  'activity.fold.finished': 'concluídos: {n}',
++  'activity.fold.failed': 'com falha: {n}',
+   'activity.fold.name': '{label} ({section})',
+   'activity.stop': 'Parar',
+   'activity.stop.aria': 'Parar {label}',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..394aced 100644
+index a822c59..eefd44e 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -267,6 +267,8 @@ export interface SessionPanelToggleInjected {
+@@ -1,4 +1,5 @@
+ /** Session panel slot declarations and composed component props. */
++import type { ReactNode } from 'react'
+ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type {
+   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
+@@ -180,7 +181,7 @@ export interface PanelFoldProps {
+   /** Whether the list shows every row; the control then folds it again. */
+   readonly expanded: boolean
+   /** Visible text for the current state, such as "Show 14 more" or "Show less". */
+-  readonly label: string
++  readonly label: ReactNode
+   /** Accessible name for the current state; it starts with `label` and names what the list holds. */
+   readonly name: string
+   /** Show every row, or fold the list again. */
+@@ -267,6 +268,8 @@ export interface SessionPanelToggleInjected {
      readonly visibility: ObservableSnapshot<SessionPanelVisibility>
      readonly dockable: ObservableSnapshot<SessionPanelDockable>
      readonly island: ObservableSnapshot<SessionIsland>
@@ -1758,7 +2103,7 @@ index a822c59..394aced 100644
    }
    /**
     * Hold the Session's activities live while its toggle is mounted. Holds are
-@@ -336,6 +338,40 @@ export interface ProjectRowInjected {
+@@ -336,6 +339,40 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
@@ -1799,7 +2144,7 @@ index a822c59..394aced 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +379,20 @@ export type SessionPanelToggleProps =
+@@ -343,6 +380,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  
@@ -1822,18 +2167,19 @@ index a822c59..394aced 100644
    PropsRuntime<'conversation.chat.aside'>
 diff --git a/src/client/use-background-items.ts b/src/client/use-background-items.ts
 new file mode 100644
-index 0000000..a57eb03
+index 0000000..f64b03b
 --- /dev/null
 +++ b/src/client/use-background-items.ts
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,111 @@
 +/**
 + * dsh-hookah-ui (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
 + * shell command as a background job while it runs and drops the ones the agent waited for, so a short command would
 + * flash by in the panel. Those are left out here.
 + */
 +import { useEffect, useMemo, useRef, useState } from 'react'
++import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 +import type { SessionPanelActivityItem } from './activities.ts'
-+import { JOBS, notWaitedOn, waitedOnCommands, type WaitedOn } from './background.ts'
++import { jobDescription, JOBS, notWaitedOn, oneLine, waitedOnCommands, type WaitedOn } from './background.ts'
 +import type { BackgroundLineProps } from './slots.ts'
 +
 +/** How long a job must stand without a call that waits for it: the two reach the browser apart. */
@@ -1899,6 +2245,42 @@ index 0000000..a57eb03
 +    if (items === undefined || all === undefined || all.length === 0) return items
 +    return new Map(items).set(JOBS, jobs.filter(job => settled.has(job.id)))
 +  }, [items, all, jobs, version])
++}
++
++/** What the agent called its jobs, by job id: a name stays when its call leaves the page. */
++const names = new Map<string, string>()
++
++/**
++ * Call the jobs what the agent called them (spec 0042 row 17). A job's own text is its command, often a script.
++ * @param items - the Session's activity items by activity id.
++ * @param useChat - the Session's chat.
++ * @returns the items; a job whose call is not loaded keeps its command.
++ */
++export function useNamedJobs(items: Items | undefined, useChat: BackgroundLineProps['useChat']): Items | undefined {
++  const jobs = items?.get(JOBS)
++  const found = useChat(useMemo(() => {
++    // Both lists stay the same objects while the model writes text; without that every word would search the chat again.
++    let last: { readonly nodes: unknown; readonly calls: unknown; readonly text: string } | undefined
++    return ({ legacy: { nodes, runningCalls: calls } }: ChatSnapshot): string => {
++      if (last?.nodes === nodes && last.calls === calls) return last.text
++      const nameless = jobs?.filter(job => !names.has(job.id)) ?? []
++      // As text, so that the panel draws again only for a new name.
++      const text = nameless.length === 0 ? '' : JSON.stringify(nameless.flatMap((job) => {
++        const name = jobDescription(nodes, calls, job)
++        return name === undefined ? [] : [[job.id, oneLine(name)]]
++      }))
++      last = { nodes, calls, text }
++      return text
++    }
++  }, [jobs]))
++  return useMemo(() => {
++    if (items === undefined || jobs === undefined) return items
++    if (found !== '') for (const [id, name] of JSON.parse(found) as [string, string][]) names.set(id, name)
++    return new Map(items).set(JOBS, jobs.map((job) => {
++      const name = names.get(job.id)
++      return name === undefined || name === '' ? job : { ...job, text: name, details: { ...job.details, title: name } }
++    }))
++  }, [items, jobs, found])
 +}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
 index 2e4b036..b762dce 100644

@@ -13,3 +13,10 @@ entries:
   at: "2026-12-24T06:46:31Z"
   note: |-
     Fonts, fourth round on the canvas (section 4): Allo (4A, lean), Inter with cv06/ss07 (4B), DM Sans MN (4C), Inter Tight as built (4D). Searched: 133 Google Fonts families with Cyrillic and about 110 GitHub repositories; nothing free with Russian is close to the reference.
+- n: 3
+  at: "2026-12-24T12:48:12Z"
+  note: "Owner 2026-12-24, on the canvas page, sections 9 and 10: '9A, 10A'."
+- n: 4
+  at: "2026-12-24T12:55:34Z"
+  note: |-
+    Review of rows 16 and 17: 7 findings, all fixed. Left as it is: on a phone an ended job without output has no place that shows its command, since dsh's card needs a pointer.

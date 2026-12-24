@@ -48,6 +48,32 @@ test('the panel leaves out the command the agent waits on, and nothing else', ()
   assert.equal(notWaitedOn(list, []), list)
 })
 
+test('a job that has ended is found by when it started', () => {
+  const call = { kind: 'tool-result', callTime: 100, time: 102, subCalls: [], args: { text: key => ({ command: 'npm run check', description: 'Run the check' })[key] } }
+  const job = { ...item('npm run check', 'done', 900), details: { usage: { durationMs: 799 } } }
+  assert.equal(jobDescription([call], [], job), 'Run the check')
+  assert.equal(jobDescription([call], [], { ...job, details: undefined }), undefined)
+})
+
+// Spec 0042 row 16.
+test('what has ended is held back, a single one is not, and an open row stays', async () => {
+  const { foldItems } = await load({ entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/fold.ts'] })
+  const ids = folded => folded.shown.map(i => i.id).join('')
+  const run = [...'abcdef'].map(id => item(id)); const done = [...'xyz'].map(id => ({ ...item(id, 'done'), action: { kind: 'expand' } })); const failed = item('w', 'failed')
+  const some = foldItems(run.slice(0, 2), [...done, failed], false)
+  assert.deepEqual([ids(some), some.others, some.finished, some.failed], ['ab', 0, 3, 1])
+  const one = foldItems([], done.slice(0, 1), false)
+  assert.deepEqual([one.folds, ids(one)], [false, 'x'], 'one row for one row')
+  const open = foldItems([], done, false, 'y')
+  assert.deepEqual([ids(open), open.finished], ['y', 2])
+  assert.equal(ids(foldItems([], done, false, undefined, 'z')), 'z', 'the row with the focus')
+  assert.equal(foldItems([], done.slice(0, 2), false, 'y').folds, true, 'the line stays beside the open row')
+  assert.equal(foldItems([], done.map(({ action, ...rest }) => rest), false, 'y', 'z').finished, 3, 'a row without output has nothing to stay for')
+  const long = foldItems(run, done, true)
+  assert.deepEqual([ids(long), long.others, long.finished], ['abcd', 2, 3])
+  assert.equal(ids(foldItems(run.slice(0, 5), [], true)), 'abcde')
+})
+
 test('other activities and other languages read as dsh names them', () => {
   assert.equal(say([['tasks', 'Tasks', [item('a'), item('b', 'attention')]]]), 'Tasks 2')
   assert.equal(say([['computer', 'Computer Use', [item('Firefox'), item('Files')], true]]), 'Computer Use')

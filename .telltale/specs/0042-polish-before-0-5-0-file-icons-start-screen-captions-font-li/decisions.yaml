@@ -93,3 +93,23 @@ decisions:
     Until a model has reported its context the button at the end of the row, on the start screen and in a new session, is dsh's sliders icon at 14px (Lucide sliders-horizontal), not a gauge: the card has options only. Then it is the context bar. (Owner 2026-12-24: 3b-A)
   paths:
   - patches/dsh-client-ui-conversation.patch
+- id: 16
+  grade: ASSUMED
+  text: |-
+    In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more' first. (Owner 2026-12-24: 9A)
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  - ".forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
+  history:
+  - at: "2026-12-24T12:55:33Z"
+    field: text
+    was: |-
+      In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red (canceled and inactive items count as finished). The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row whose output is open stays when its job ends, if there was output. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more running' first. (Owner 2026-12-24: 9A)
+    why: |-
+      Review: words for rows that wait, apps that pause, the focus, the line beside an open row
+- id: 17
+  grade: ASSUMED
+  text: |-
+    In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover has that name as title above the command. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"

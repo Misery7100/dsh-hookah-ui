@@ -1680,3 +1680,13 @@ entries:
     the session panel's and the chat's copies changed (jobs the agent waits on, the button's distance); no stylesheet rule and nothing outside the copies
   evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 170, fail 0"
   action: decided
+- n: 155
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T12:48:12Z"
+  attempt: 1
+  claim: |-
+    one selector joins the stylesheet's fade rule, scoped under html[data-hookah-ui]; the rest is the session panel's copy
+  evidence: "`npm test` \"bundle registers, scopes, and cleans up\", pass 172, fail 0"
+  action: decided
