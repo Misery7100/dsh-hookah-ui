@@ -17,3 +17,11 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: On wide screens, while the session runs and its takeover holds no entry, the jump button gets the 1px accent ring and shows the working animation of the current group (spec 0013 rows 8 and 10); hover shows the arrow.
+- n: 2
+  at: "2026-12-24T12:32:07Z"
+  note: |-
+    Owner 2026-12-24: the button to the end shows too early; 'maybe need bigger range threshold'.
+- n: 3
+  at: "2026-12-24T12:40:58Z"
+  note: |-
+    Review, not changed: with fold timing 'next input' the button can stay until the next scroll after the room below the transcript is given back. dsh's own button did the same.

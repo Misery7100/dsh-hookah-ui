@@ -139,12 +139,13 @@ test('exchange usage sums every bucket; optional ones only when every turn has t
 test('following resumes when content shrinks to the end, never when it grows', async () => {
   const { ChatReading } = await load(`${chat}/chat/use-chat-reading.ts`)
   const metrics = { top: 100, floor: 100, height: 500 }
+  let away
   const landing = () => ({ metrics, position: null, turn: 1 })
   const viewport = { latestTurn: 1, readScroll: () => ({ metrics: { ...metrics }, movedByReader: false }),
     scrollToBottom: () => { metrics.top = metrics.floor; return landing() }, readVisibleTurn: () => 1 }
   const follow = { nearBottom: m => m.floor - m.top <= 24, setFollowing() {} }
   const reading = new ChatReading(viewport, { read: () => null, save() {} },
-    { initialized: true, followingTail: true, activeTurn: 1 }, () => {}, follow)
+    { initialized: true, followingTail: true, away: false, activeTurn: 1 }, state => { away = state.away }, follow)
   const resize = (floor) => { metrics.floor = floor; metrics.top = Math.min(metrics.top, floor); reading.onResize() }
   resize(100)
   reading.pauseFollowing()
@@ -153,10 +154,15 @@ test('following resumes when content shrinks to the end, never when it grows', a
   resize(300)
   assert.equal(reading.followingTail, false)
   assert.equal(metrics.top, 100, 'an opened row grows down')
+  // Spec 0011 row 7: the button to the end from more than 200px away.
+  assert.equal(away, false, '200px from the end')
+  resize(301)
+  assert.equal(away, true, '201px from the end')
   resize(200)
   assert.equal(reading.followingTail, false, 'shrunk, but more is still below')
   resize(100)
   assert.equal(reading.followingTail, true, 'closed: the view is at the end')
+  assert.equal(away, false)
 })
 
 test('step groups start open while running on Detailed, always on Verbose, never on Standard', () => {

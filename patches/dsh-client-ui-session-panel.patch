@@ -266,16 +266,17 @@ index 0000000..4b4ab1b
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..fc5a7b1
+index 0000000..dc4bd5b
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,64 @@
 +/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
 +import { en } from './locales.ts'
 +import type { BackgroundLineProps, SessionIslandPart } from './slots.ts'
++import { useLogRead } from './use-background-items.ts'
 +import { presentationOf } from './visibility.ts'
 +import css from './BackgroundLine.module.css'
 +
@@ -290,7 +291,7 @@ index 0000000..fc5a7b1
 + * @returns the line, a button while a click can open the panel, or null while nothing runs.
 + */
 +export function BackgroundLine({
-+  sessionId, useChat, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, t,
++  sessionId, useChat, useSession, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, t,
 +}: BackgroundLineProps): ReactNode {
 +  // The activity sources report while the line is mounted, as they do for the header button.
 +  useEffect(() => watchIsland(sessionId), [sessionId, watchIsland])
@@ -299,11 +300,12 @@ index 0000000..fc5a7b1
 +  const parts = useIsland(entries => entries.get(sessionId)) ?? NO_PARTS
 +  const items = useActivityItems(entries => entries.get(sessionId))
 +  const calls = useChat(snapshot => snapshot.legacy.runningCalls)
++  const read = useLogRead(useSession)
 +  const { words, only, job } = useMemo(() => {
-+    const work = backgroundWork(parts, items, waitedOnCommands(calls))
++    const work = read ? backgroundWork(parts, items, waitedOnCommands(calls)) : []
 +    const said = backgroundWords(work, t('panel.name') === en['panel.name'], t)
 +    return { ...said, job: isJob(work) ? said.only : undefined }
-+  }, [parts, items, calls, t])
++  }, [parts, items, calls, read, t])
 +  // A job's text is its command, often a script; the agent's own description says it better.
 +  const described = useChat(useCallback(
 +    snapshot => job === undefined ? undefined : jobDescription(snapshot.legacy.nodes, snapshot.legacy.runningCalls, job),
@@ -902,10 +904,10 @@ index 8f2f736..5f2f14d 100644
 +  }
 +}
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..3dfe99b 100644
+index 530f999..2d097c8 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -1,12 +1,14 @@
+@@ -1,18 +1,21 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
 -  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
@@ -921,7 +923,14 @@ index 530f999..3dfe99b 100644
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { SessionPanelActivityItem } from './activities.ts'
  import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
-@@ -38,7 +40,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
+ import { panelElementId, toggleElementId } from './element-ids.ts'
+ import { ENVIRONMENT_SECTION_ID } from './sections.ts'
+ import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
++import { useBackgroundItems } from './use-background-items.ts'
+ import { presentationOf } from './visibility.ts'
+ import css from './SessionPanel.module.css'
+ 
+@@ -38,7 +41,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
      const composition = observeComposition(document)
      const inside = (target: Node): boolean => panel.current?.contains(target) === true
        || document.getElementById(toggleId)?.contains(target) === true
@@ -930,7 +939,7 @@ index 530f999..3dfe99b 100644
      const onPointerDown = (event: PointerEvent): void => {
        if (!inside(event.target as Node)) close()
      }
-@@ -75,7 +77,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
+@@ -75,7 +78,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
    useEffect(() => {
      if (!hidden || !inside.current) return
      inside.current = false
@@ -940,7 +949,7 @@ index 530f999..3dfe99b 100644
    }, [hidden, toggleId])
    return useMemo(() => ({
      onFocus: () => { inside.current = true },
-@@ -228,6 +231,92 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -228,21 +232,110 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
@@ -1032,8 +1041,9 @@ index 530f999..3dfe99b 100644
 +
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
-   createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-@@ -235,6 +324,7 @@ export function SessionPanel({
+-  createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
++  createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, useChat, useSession, t,
+ }: SessionPanelProps): ReactNode {
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
    const [probeRef] = useState(() => createProbeRef(sessionId, probe))
@@ -1041,8 +1051,9 @@ index 530f999..3dfe99b 100644
    const fits = useProbes(probes => probes.get(probe) === true)
    const presentation = useVisibility(visibility => presentationOf(fits, visibility, sessionId))
    const docks = useVisibility(visibility => visibility.pinned)
-@@ -242,7 +332,9 @@ export function SessionPanel({
-   const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
+   const sections = useSections(entries => entries)
+-  const itemsByActivity = useActivityItems(bySession => bySession.get(sessionId))
++  const itemsByActivity = useBackgroundItems(useActivityItems(bySession => bySession.get(sessionId)), useChat, useSession)
    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
    const canHover = useMediaQuery('(hover: hover)')
 +  const phone = useMediaQuery('(width < 480px)')
@@ -1051,7 +1062,7 @@ index 530f999..3dfe99b 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -276,16 +368,26 @@ export function SessionPanel({
+@@ -276,16 +369,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -1080,7 +1091,7 @@ index 530f999..3dfe99b 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +397,10 @@ export function SessionPanel({
+@@ -295,8 +398,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -1091,7 +1102,7 @@ index 530f999..3dfe99b 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -370,7 +474,7 @@ export function SessionPanel({
+@@ -370,7 +475,7 @@ export function SessionPanel({
              )
            })}
          </aside>
@@ -1101,10 +1112,21 @@ index 530f999..3dfe99b 100644
    )
  }
 diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
-index fe6f11f..d3d9384 100644
+index fe6f11f..7ebc61d 100644
 --- a/src/client/SessionPanelToggle.tsx
 +++ b/src/client/SessionPanelToggle.tsx
-@@ -29,7 +29,8 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
+@@ -5,7 +5,10 @@ import { Button, IconFlatListOutlineRegular, Tooltip } from '@deepseek-ai/dsh-cl
+ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+ import { panelElementId, toggleElementId } from './element-ids.ts'
+ import { createBorderGlowController, type BorderGlowController } from './glow.ts'
++import { JOBS } from './background.ts'
++import { isIslandOngoing } from './island.ts'
+ import type { SessionIslandPart, SessionPanelToggleProps } from './slots.ts'
++import { useBackgroundItems } from './use-background-items.ts'
+ import { presentationOf } from './visibility.ts'
+ import css from './SessionPanelToggle.module.css'
+ 
+@@ -29,7 +32,8 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
  }
  
  /**
@@ -1114,7 +1136,24 @@ index fe6f11f..d3d9384 100644
   * panel is available and hidden, the Session island replaces the glyph with
   * one part per activity source that has ongoing work, in the reader's section
   * order: its icon and any count, and its title when that source's work runs
-@@ -80,8 +81,9 @@ export function SessionPanelToggle({
+@@ -43,11 +47,14 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
+  * @returns the header entry.
+  */
+ export function SessionPanelToggle({
+-  sessionId, renderSlot, useDockable, useVisibility, useIsland, watchIsland, toggle, useMediaQuery, t,
++  sessionId, renderSlot, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, useMediaQuery, useChat, useSession, t,
+ }: SessionPanelToggleProps): ReactNode {
+   const dockable = useDockable(entries => entries.get(sessionId))
+   const shown = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) !== 'hidden')
+-  const island = useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND
++  // dsh-hookah-ui (spec 0020 row 9): less the commands the agent is waiting on.
++  const items = useBackgroundItems(useActivityItems(entries => entries.get(sessionId)), useChat, useSession)
++  const island = (useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND).map(part => part.id !== JOBS || part.count === undefined
++    ? part : { ...part, count: (items?.get(JOBS) ?? []).filter(isIslandOngoing).length })
+   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+   const available = dockable !== undefined
+   const open = available && shown
+@@ -80,8 +87,9 @@ export function SessionPanelToggle({
      }
    }, [])
    useEffect(() => {
@@ -1126,7 +1165,7 @@ index fe6f11f..d3d9384 100644
    // The name and the running work join with a space, as the referenced elements of a label do.
    const labelledBy = summarized ? `${nameId} ${islandId}` : nameId
    return (
-@@ -95,7 +97,7 @@ export function SessionPanelToggle({
+@@ -95,7 +103,7 @@ export function SessionPanelToggle({
          aria-disabled={available ? undefined : true}
          aria-labelledby={labelledBy}
          data-session-panel-toggle=""
@@ -1137,10 +1176,10 @@ index fe6f11f..d3d9384 100644
          <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..e7835b0
+index 0000000..78e2366
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,155 @@
 +/**
 + * dsh-hookah-ui (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
@@ -1152,7 +1191,7 @@ index 0000000..e7835b0
 +import type { SessionIslandPart } from './slots.ts'
 +
 +/** Id of the activity dsh-client-ui-jobs reports shell commands under. */
-+const JOBS = 'background-jobs'
++export const JOBS = 'background-jobs'
 +
 +/** One activity's ongoing work. */
 +export interface BackgroundWork extends SessionIslandPart {
@@ -1208,6 +1247,17 @@ index 0000000..e7835b0
 +}
 +
 +/**
++ * The jobs without those of calls the agent is waiting on (rows 5 and 9).
++ * @param jobs - the Session's jobs.
++ * @param waitedOn - running foreground calls; each hides one running job.
++ * @returns the rest, in the same order.
++ */
++export function notWaitedOn(jobs: readonly SessionPanelActivityItem[], waitedOn: readonly WaitedOn[]): readonly SessionPanelActivityItem[] {
++  const waited = jobsOf(jobs.filter(isIslandOngoing), waitedOn)
++  return waited.size === 0 ? jobs : jobs.filter(job => !waited.has(job))
++}
++
++/**
 + * What the agent called the shell command behind a job. Its call was dispatched before the job started and returned
 + * after: at once for a background call, at the timeout for one moved to the background.
 + * @param nodes - the transcript's records, oldest first.
@@ -1254,8 +1304,7 @@ index 0000000..e7835b0
 +  return parts.flatMap((part) => {
 +    if (part.count === 0) return []
 +    const ongoing = (items?.get(part.id) ?? []).filter(isIslandOngoing)
-+    const waited = part.id === JOBS ? jobsOf(ongoing, waitedOn) : undefined
-+    const work = ongoing.filter(item => waited?.has(item) !== true)
++    const work = part.id === JOBS ? notWaitedOn(ongoing, waitedOn) : ongoing
 +    if (part.count === undefined) return [{ ...part, items: work }]
 +    return work.length === 0 ? [] : [{ ...part, count: work.length, items: work }]
 +  })
@@ -1331,7 +1380,7 @@ index 0000000..1af39f3
 +  )
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..24f0af6 100644
+index 64cce3c..0f7979e 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,7 +8,7 @@
@@ -1364,7 +1413,14 @@ index 64cce3c..24f0af6 100644
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
-@@ -104,6 +107,17 @@ export function apply(ctx: ClientContext): void {
+@@ -98,12 +101,23 @@ export function apply(ctx: ClientContext): void {
+       'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
+     },
+     inject: (): SessionPanelToggleInjected => ({
+-      hooks: { visibility: state.visibility, dockable: state.dockable, island },
++      hooks: { visibility: state.visibility, dockable: state.dockable, island, activityItems: activities.items },
+       toggle: (sessionId) => { state.toggle(sessionId) },
+       watchIsland: sessionId => activities.hold(sessionId),
      }),
    }, SessionPanelToggle))
  
@@ -1690,10 +1746,19 @@ index eb68782..4f8ce47 100644
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..0118ef7 100644
+index a822c59..394aced 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -336,6 +336,40 @@ export interface ProjectRowInjected {
+@@ -267,6 +267,8 @@ export interface SessionPanelToggleInjected {
+     readonly visibility: ObservableSnapshot<SessionPanelVisibility>
+     readonly dockable: ObservableSnapshot<SessionPanelDockable>
+     readonly island: ObservableSnapshot<SessionIsland>
++    /** dsh-hookah-ui (spec 0020 row 9): the items behind the island's counts; bound as `useActivityItems`. */
++    readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
+   }
+   /**
+    * Hold the Session's activities live while its toggle is mounted. Holds are
+@@ -336,6 +338,40 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
@@ -1734,14 +1799,14 @@ index a822c59..0118ef7 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +377,20 @@ export type SessionPanelToggleProps =
+@@ -343,6 +379,20 @@ export type SessionPanelToggleProps =
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  
 +/** dsh-hookah-ui (spec 0020): business face of the background work line. */
 +export interface BackgroundLineInjected {
 +  /** The toggle's snapshots and the live activity items; bound as `useVisibility`, `useDockable`, `useIsland`, and `useActivityItems`. */
-+  readonly hooks: SessionPanelToggleInjected['hooks'] & Pick<SessionPanelInjected['hooks'], 'activityItems'>
++  readonly hooks: SessionPanelToggleInjected['hooks']
 +  readonly watchIsland: SessionPanelToggleInjected['watchIsland']
 +  readonly toggle: SessionPanelToggleInjected['toggle']
 +}
@@ -1755,6 +1820,86 @@ index a822c59..0118ef7 100644
  /** Full props of the panel. */
  export type SessionPanelProps =
    PropsRuntime<'conversation.chat.aside'>
+diff --git a/src/client/use-background-items.ts b/src/client/use-background-items.ts
+new file mode 100644
+index 0000000..a57eb03
+--- /dev/null
++++ b/src/client/use-background-items.ts
+@@ -0,0 +1,74 @@
++/**
++ * dsh-hookah-ui (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
++ * shell command as a background job while it runs and drops the ones the agent waited for, so a short command would
++ * flash by in the panel. Those are left out here.
++ */
++import { useEffect, useMemo, useRef, useState } from 'react'
++import type { SessionPanelActivityItem } from './activities.ts'
++import { JOBS, notWaitedOn, waitedOnCommands, type WaitedOn } from './background.ts'
++import type { BackgroundLineProps } from './slots.ts'
++
++/** How long a job must stand without a call that waits for it: the two reach the browser apart. */
++const SETTLE_MS = 500
++
++/** Jobs known to run in the background, for the panel and the button alike: a call never waits for one again. */
++const settled = new Set<string>()
++
++type Items = ReadonlyMap<string, readonly SessionPanelActivityItem[]>
++
++/**
++ * Whether the Session's log is here, or will not come. Before, no call says which commands the agent waits on.
++ * @param useSession - the Session's state.
++ * @returns false while the Session opens.
++ */
++export function useLogRead(useSession: BackgroundLineProps['useSession']): boolean {
++  return useSession(({ openState }) => openState !== 'cold' && openState !== 'loading')
++}
++
++/**
++ * Leave out the commands the agent is waiting on.
++ * @param items - the Session's activity items by activity id.
++ * @param useChat - the Session's chat.
++ * @param useSession - the Session's state.
++ * @returns the items, with only the jobs that run in the background.
++ */
++export function useBackgroundItems(
++  items: Items | undefined, useChat: BackgroundLineProps['useChat'], useSession: BackgroundLineProps['useSession'],
++): Items | undefined {
++  // As text: the calls are new objects with every word the model writes, and the whole panel would draw again.
++  const waiting = useChat(snapshot => JSON.stringify(waitedOnCommands(snapshot.legacy.runningCalls)))
++  const read = useLogRead(useSession)
++  const all = items?.get(JOBS)
++  const jobs = useMemo(() => all === undefined ? [] : notWaitedOn(all, JSON.parse(waiting) as WaitedOn[]), [all, waiting])
++  const [version, redraw] = useState(0)
++  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
++  const opened = useRef(false)
++  useEffect(() => {
++    if (!read) return
++    const settle = (id: string): void => {
++      timers.current.delete(id)
++      settled.add(id)
++      redraw(count => count + 1)
++    }
++    for (const [id, timer] of timers.current) {
++      if (jobs.some(job => job.id === id)) continue
++      clearTimeout(timer)
++      timers.current.delete(id)
++    }
++    for (const { id, status } of jobs) {
++      if (settled.has(id) || timers.current.has(id)) continue
++      // What had ended before the Session opened was background work: the others are gone.
++      if (!opened.current && status !== 'running') settle(id)
++      else timers.current.set(id, setTimeout(settle, SETTLE_MS, id))
++    }
++    if (all !== undefined && all.length > 0) opened.current = true
++  }, [all, jobs, read])
++  useEffect(() => () => {
++    for (const timer of timers.current.values()) clearTimeout(timer)
++    timers.current.clear()
++  }, [])
++  return useMemo(() => {
++    if (items === undefined || all === undefined || all.length === 0) return items
++    return new Map(items).set(JOBS, jobs.filter(job => settled.has(job.id)))
++  }, [items, all, jobs, version])
++}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
 index 2e4b036..b762dce 100644
 --- a/src/client/visibility.ts

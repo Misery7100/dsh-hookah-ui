@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The start screen without a workspace has no dashed frame any more, which did not fit the input field.
 
+- Background jobs in the session panel, and the panel's button, show what runs in the background only. dsh lists every shell command there while the agent waits for it, so short ones flashed by.
+
+- The button that goes to the newest message comes up from 200 pixels above the end. It used to cover the last line as soon as you scrolled a little.
+
 ### Security
 
 - ...

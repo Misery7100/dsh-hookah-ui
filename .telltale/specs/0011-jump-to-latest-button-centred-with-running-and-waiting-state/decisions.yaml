@@ -113,6 +113,19 @@ decisions:
   text: |-
     On wide screens the conversation copy keeps a visually hidden role=status span in the composer seat reading 'Needs your input' while the session's pendingInteraction is set (empty otherwise), so the waiting state is announced; the jump button's own accessible name stays dsh's.
   from: p2#5
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The button that goes to the end shows only while the end is more than 200px away, measured whenever the reading position is (every 500ms of scrolling, at its end, and when content grows). While a question or an approval waits it shows as soon as the view stops following, since it is then the 'Needs your input' sign of rows 4 and 5. Following the newest text still ends 24px from the end, as in dsh, so between 25 and 200px nothing follows and no button shows.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-reading.ts"
+  history:
+  - at: "2026-12-24T12:40:58Z"
+    field: text
+    was: |-
+      The button that goes to the end shows only while the end is more than 200px away, measured whenever the reading position is (every 500ms of scrolling, at its end, and when content grows). Following the newest text still ends 24px from the end, as in dsh, so between 25 and 200px nothing follows and no button shows.
+    why: |-
+      Review: rows 4 and 5 rely on the button being there whenever the reader is away from the end
 declined:
 - from: p2#4
   at: "2026-12-20T23:01:37Z"

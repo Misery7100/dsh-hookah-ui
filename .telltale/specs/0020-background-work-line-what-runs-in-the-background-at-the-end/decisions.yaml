@@ -64,7 +64,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+    The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on (the panel and the button leave them out too, row 9): for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
   history:
@@ -81,6 +81,16 @@ decisions:
     why: |-
       Owner 2026-12-23: a hook (rtk) rewrote the command, so a command the agent waited on counted as background work.
     from: p0#3
+  - at: "2026-12-24T12:32:07Z"
+    field: text
+    was: |-
+      The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on: for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+    why: "Owner 2026-12-24: the panel shows foreground commands as background jobs"
+  - at: "2026-12-24T12:32:36Z"
+    field: text
+    was: |-
+      The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on (the panel and the button leave them out too, row 7): for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
+    why: the number of the new row
 - id: 6
   grade: ASSUMED
   text: |-
@@ -107,3 +117,17 @@ decisions:
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
   from: p2#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The panel's Background jobs section, its count and the header button leave out the commands the agent is waiting on, by the rule of row 5. A job shows after it has stood 500ms without a call that waits for it, whatever its status, counted from when the Session's log is read, and stays known in the window from then on; jobs that had already ended when the Session opened show at once. The line of row 1 waits for the log too. A command dsh moves to the background at its timeout shows from then on.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
+  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
+  history:
+  - at: "2026-12-24T12:40:58Z"
+    field: text
+    was: |-
+      The panel's Background jobs section, its count and the header button leave out the commands the agent is waiting on, by the rule of row 5. A job shows after it has stood 500ms without a call that waits for it, whatever its status; jobs that had already ended when the Session opened show at once. A command dsh moves to the background at its timeout shows from then on.
+    why: |-
+      Review: a Session that opens slowly showed the command its agent waits on; the panel lost its jobs for 500ms when the view changed

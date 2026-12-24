@@ -12,7 +12,7 @@ const load = async (options) => {
 }
 // dsh's own reader of tool-call arguments, so the test knows how it hands out strings.
 const { PartialArguments } = await load({ entryPoints: [join(dshRoot, 'node_modules/@deepseek-ai/dsh-util-values/src/partial-json.ts')] })
-const { backgroundWork, backgroundWords, jobDescription, oneLine, waitedOnCommands } = await load({
+const { backgroundWork, backgroundWords, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
   entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/background.ts'],
   // island.ts needs the store package only for an equality check the words never reach.
   plugins: [{ name: 'store', setup(b) {
@@ -40,6 +40,12 @@ test('counts per kind, and the name of a single item', () => {
   assert.equal(say([subagents(item('a')), jobs(item('b'), item('c'))]), '1 subagent working, 2 background jobs running')
   assert.equal(say([subagents(item('a'), item('b'), item('old', 'done')), jobs(item('c'))]), '2 subagents working, 1 background job running')
   assert.equal(say([subagents(item('old', 'done')), jobs()]), '')
+})
+
+test('the panel leaves out the command the agent waits on, and nothing else', () => {
+  const list = [item('npm test', 'running', 300), item('npm run dev', 'running', 90), item('npm test', 'done', 310), item('npm test', 'failed', 40)]
+  assert.deepEqual(notWaitedOn(list, [{ command: 'npm test', time: 200 }]), list.slice(1))
+  assert.equal(notWaitedOn(list, []), list)
 })
 
 test('other activities and other languages read as dsh names them', () => {

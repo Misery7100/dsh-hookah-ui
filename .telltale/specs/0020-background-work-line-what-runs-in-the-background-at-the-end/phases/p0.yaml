@@ -53,3 +53,7 @@ entries:
   options:
   - "the first line of the command: 'set -e'"
   lean: the description
+- n: 5
+  at: "2026-12-24T12:32:06Z"
+  note: |-
+    Owner 2026-12-24: in the session panel a command 'appears as running, immediately finishes with success code and disappears', and a job runs without the '1 background job running' line. Cause: dsh registers every shell command as a job at its start and drops the ones the agent waited for (dsh-tool-bash, waitOnJob). The line left them out already; the panel and its button did not.
