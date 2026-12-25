@@ -1,0 +1,155 @@
+// Spec 0048 rows 3 and 4: what the start screen lists, from what the page knows without opening a session. No React here.
+
+const DAY = 86_400_000
+/** Row 8: a label one can answer with, and all of a question's labels together. */
+const SHORT = 24, TOGETHER = 48
+/** A question longer than this has to be read in its session. */
+const ASKED = 200
+const RECOMMENDED = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)）)\s*$/i
+/** What dsh's sandbox writes before the agent's own reason; its localized sentence cannot be split. */
+const ESCALATE = /^escalate sandbox to [\w-]+(?: on [^\n]+? in [^\n]+?)?: /
+
+/** The session a subagent or a side conversation belongs to; any other one is its own. */
+function home(byId, id) {
+  const seen = new Set()
+  let one = byId[id]
+  while (one && (one.origin === 'subagent' || one.origin === 'side') && byId[one.parentId] && !seen.has(one.id)) {
+    seen.add(one.id)
+    one = byId[one.parentId]
+  }
+  return one
+}
+
+/**
+ * Row 4: the answers one press can give.
+ * @returns {{ id: string, options: { label: string, value: string, about?: string }[] } | undefined} nothing where the
+ * session has to be opened. `value` is what dsh's own card sends: the label without its "(Recommended)", unless another
+ * option is called that.
+ */
+export function quick(pending) {
+  const [one, more] = pending.questions ?? []
+  // An intent is a decision with a card of its own, a permission among them.
+  if (pending.kind !== 'question' || pending.review || !one || more || one.multiSelect || one.detail || one.intent || one.question.length > ASKED) return undefined
+  const labels = (one.options ?? []).map(option => option.label), bare = labels.map(label => label.replace(RECOMMENDED, ''))
+  if (labels.length < 2 || labels.length > 3 || bare.some(label => label.length > SHORT) || bare.join('').length > TOGETHER) return undefined
+  return { id: one.id, options: one.options.map((option, i) => ({ label: bare[i], value: labels.includes(bare[i]) ? option.label : bare[i], ...option.description && { about: option.description } })) }
+}
+
+/** What a waiting request says; `words` turns dsh's localized reasons into text. */
+function asks(pending, words) {
+  if (pending.kind === 'approval') {
+    const own = ESCALATE.test(pending.reason ?? '')
+    const why = (own ? pending.reason.replace(ESCALATE, '') : pending.displayReason ? words(pending.displayReason) : pending.reason ?? '').trim()
+    const tool = pending.toolName.charAt(0).toUpperCase() + pending.toolName.slice(1)
+    return why ? `${tool}: ${why}` : tool
+  }
+  if (pending.kind === 'plan-review') return undefined
+  const [first, ...rest] = pending.questions
+  const text = first.intent?.display ? words(first.intent.display.question) : first.question
+  return rest.length ? `${text} (+${rest.length})` : text
+}
+
+/** Why a change request needs somebody, as dsh's own 'blocked' (toneOf in its forge panel); nothing where it does not. */
+function blocked(state) {
+  if (!state || state.state !== 'open' || state.draft) return undefined
+  return state.checksRollup === 'failure' ? 'checks' : state.mergeability === 'conflicting' ? 'conflict'
+    : state.reviewDecision === 'changes-requested' ? 'changes' : undefined
+}
+
+/** When a task runs next: dsh holds an occurrence back until its shortest interval is over. */
+const due = task => Math.max(Date.parse(task.scheduledAt), Date.parse(task.deliveryFloorEndsAt ?? '') || 0)
+
+/**
+ * @param {object} from - `sessions`, `status` and `spaces` as dsh's hooks give them, `requests` (change request states by
+ * address), `tasks` (automation), `now`, and `words` for a localized reason.
+ */
+export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words }) {
+  const archived = new Set(spaces.archivedSessionIds)
+  const space = new Map(spaces.items.flatMap(one => one.sessionIds.map(id => [id, one.title])))
+  const busy = id => status.get(id)?.running || status.get(id)?.pendingInteraction !== undefined
+  const newest = (a, b) => b.at - a.at
+  const waits = [], since = [], blockedOnes = new Map()
+  let bound = false
+  for (const [id, { pendingInteraction: pending }] of status) {
+    const one = pending && home(byId, id)
+    if (!one || archived.has(one.id)) continue
+    waits.push({ id, key: pending.key, name: one.displayTitle, space: space.get(one.id), at: one.updatedAt, pending, text: asks(pending, words), quick: quick(pending) })
+  }
+  for (const id of ids) {
+    const one = byId[id], its = status.get(id)
+    if (!one || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
+    if (its?.completionUnread && !busy(id)) since.push({ id, key: id, name: one.displayTitle, space: space.get(id), at: one.updatedAt, failed: its.completionFailed })
+    for (const { url, dismissed } of one.projectionValues?.forgeChangeRequests ?? []) {
+      bound ||= !dismissed
+      const state = requests.get(url), why = dismissed || busy(id) ? undefined : blocked(state), had = blockedOnes.get(url)
+      if (why && !(had?.at > one.updatedAt)) blockedOnes.set(url, { id, key: url, name: state.title, why, number: state.number, at: one.updatedAt })
+    }
+  }
+  const soon = tasks.filter(task => task.status === 'active' && due(task) <= now + DAY)
+    .map(task => ({ key: task.id, name: task.title, task: true, at: due(task) })).sort((a, b) => a.at - b.at)
+  // dsh keeps the time of a session's last message, not when it began to wait or ended: the sidebar's time, too. `unsure`:
+  // there are change requests whose states are not here yet.
+  return { waits: waits.sort((a, b) => a.at - b.at), since: since.sort(newest), next: [...[...blockedOnes.values()].sort(newest), ...soon], unsure: bound && !requests.size }
+}
+
+/** A value to subscribe to, for a slot's hooks. `first` runs with the first listener; what it returns, after the last. */
+function holder(value, first) {
+  const listeners = new Set()
+  let stop
+  return {
+    listeners,
+    set(next) { value = next; for (const listener of [...listeners]) listener() },
+    face: {
+      getSnapshot: () => value,
+      subscribe(listener) {
+        listeners.add(listener)
+        if (listeners.size === 1) stop = first()
+        return () => { if (listeners.delete(listener) && !listeners.size) { stop?.(); stop = undefined } }
+      },
+    },
+  }
+}
+
+/** The automation tasks, read while the start screen shows them. dsh's own catalog is not shared. */
+export function taskSource() {
+  let read, turn = 0
+  const load = async () => {
+    const mine = ++turn
+    const items = await read?.()
+    if (mine === turn && items) held.set({ items, ready: true })
+  }
+  const held = holder({ items: [], ready: false }, () => void load())
+  return {
+    face: held.face,
+    /** Starts reading with `list`; the returned function ends it. */
+    open(list, changed) {
+      read = async () => { try { const result = await list(); return result.ok ? result.value : undefined } catch { return undefined } }
+      const stop = changed(() => { if (held.listeners.size) load() })
+      if (held.listeners.size) load()
+      return () => { stop(); read = undefined; turn++; held.set({ items: [], ready: false }) }
+    },
+  }
+}
+
+const NONE = new Map()
+const ROW = 'sidebar.session.row.trailing'
+/** The change request states, by address: the ones the sidebar's icons have. dsh gives them to its entry there only. */
+export function requestSource(slots) {
+  const held = holder(NONE, () => {
+    let from, stop
+    const read = () => { held.set(from?.getSnapshot().state ?? NONE) }
+    const find = () => {
+      let next
+      try { next = slots.entries(ROW).find(entry => entry.options.id === 'forge-panel.row')?.inject?.().hooks?.states } catch {}
+      if (next === from) return
+      stop?.()
+      from = next
+      stop = from?.subscribe(read)
+      read()
+    }
+    const off = slots.subscribe(ROW, find)
+    find()
+    return () => { off(); stop?.() }
+  })
+  return held.face
+}

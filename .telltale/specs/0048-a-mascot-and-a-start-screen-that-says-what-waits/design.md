@@ -1,7 +1,7 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
-- **Status:** ⏸ Postponed by the owner 2026-12-25, before any pick. The first canvas ("0048 · P1 Mascot and start screen")
-  brought a direction for the figure, see 5.1.
+- **Status:** 🚧 P2, the start screen, is built, reviewed and run live 2026-12-25. The mascot is on its third canvas (P1), waiting
+  for the owner's picks.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.
 - **Related:** specs 0013 (hookah identity), 0032 (working signs), 0033 (waiting for you); the plugin dsh-claude-style, which
@@ -11,7 +11,8 @@
 
 ## 1. Summary
 
-Written with the build.
+The start screen lists what waits for the user, what ended since, and what comes next, and takes the answer to a simple
+question. The mascot, a block of coal, follows.
 
 ## 2. Motivation
 
@@ -52,13 +53,36 @@ reads as a part of the human body and comes back only if it is plainly a hookah.
 - A small dragon that smokes by itself: smoke while it works, a puff when something fails, asleep on the field.
 - The hookah redrawn: tall glass of clear blue, a coiled hose, no face, no round body, no feet.
 
-### 5.2 Where it stands, and the start screen
+### 5.2 Mr. Coal, the second canvas
 
-Rows 2 to 4 were not answered.
+The owner on 2026-12-25, over the first sketches of the second round: coal is "the most logical choice if we master it to the
+perfection, kinda Mr. Coal", and "no mustache please". So the figure is a cube of coal, a corner towards you, one corner
+chipped, drawn flat like the logo. The ember in its seams takes the status colour the plugin's dots already use: grey at rest,
+the accent at work, amber while it waits for you, red after a failure, blue when finished. It has eyes and nothing else.
+Subagents are small ones beside it, and a context that is almost used up burns it down to ash.
+
+Why not the others: a coal in a cup read as a cupcake, a flat tile as a screen or toast, round eyes on a cube as dice. No
+gloves, cane or mouth on a dark figure, because together they recall racist cartoons of the 1930s.
+
+The numbers on that canvas: 1 body and 2 hat (row 1), 3 where it lives (row 2), 4 start screen (row 3), 5 answering (row 4).
+A caterpillar, a chameleon, a goldfish, an octopus and a Cheshire cat are drawn there too.
+
+### 5.3 The start screen
+
+Under the field, in the field's column: what waits for you, what ended since you were here, what comes next. A part without
+content is not there, and without any the screen is as before. While a part is there the field stands near the top at a fixed
+distance, so that nothing that comes or goes in the lists moves it; it stays there until the screen is left. A phone keeps
+its field at the bottom (spec 0029 rows 5 and 9), with the lists between the headline and it.
+
+Everything comes from what the page has already: `useSessionStatus` (questions, approvals, unread and failed sessions),
+`useSessions`, `useWorkspaces`, the change request states the sidebar's own icons use, and the automation catalog, which is
+read when the screen opens and when dsh says it changed. The conversation copy gets one slot, `conversation.hero.desk`.
 
 ## 6. Tests
 
-Follow with the design.
+What is listed, in which order and with which buttons is one pure function over those snapshots, tested by itself. The
+copy's slot and the layout rules are tested on the built files. Live on the private bench: a question answered from the start
+screen, an approval, a failed and a finished session.
 
 ## 7. Out of scope
 
@@ -74,6 +98,7 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 
 ## 10. Phasing
 
-- **P1 — Canvas.** Rows 1 to 4.
-- **P2 — The mascot.**
-- **P3 — The start screen.**
+- **P1 — Canvas.** Rows 1 to 4. Rows 3 and 4 are settled (4A and 5A on the second canvas); rows 1 and 2 go on.
+- **P2 — The start screen**, without the mascot.
+- **P3 — The mascot.** On the field of the start screen, by what the owner said on the second canvas: the cube with a corner
+  towards you, better drawn; no hat; not on the bowl of the hookah of dots; the five working signs stay as they are.

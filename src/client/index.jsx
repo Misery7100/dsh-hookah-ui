@@ -13,6 +13,8 @@ import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { SettingsRow } from './replies/SettingsRow.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
+import { requestSource, taskSource } from './desk.js'
+import { Desk, deskTexts, times } from './desk.jsx'
 
 export const inject = ['slots']
 
@@ -79,11 +81,30 @@ export function apply(ctx) {
   })
   // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
   ctx.inject(['locale', 'connection'], c => {
-    c.effect(() => c.locale.register(NS, texts), 'hookah-ui words')
+    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang] }]))), 'hookah-ui words')
     const say = c.locale.bind('settings'), account = c.locale.bind('settings.account'), signedIn = () => account('signedIn')
     const own = (name, component) => c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-here', order: -1, locale: NS }, component))
     own('sidebar.footer.action', props => <Here {...props} signedIn={signedIn} />)
     own('conversation.input.dock', props => <Offline {...props} connection={c.connection} say={say} />)
+  })
+  // Spec 0048 row 3. The automation tasks come when the host has them and this peer may read them.
+  const tasks = taskSource()
+  ctx.inject(['remote', 'remote.schedule', 'remoteAccess'], c => {
+    c.remoteAccess.whenAccess('schedule/catalog', () => tasks.open(() => c.remote.schedule.catalog(), listener => {
+      const stops = [c.remote.$on('schedule/changed', listener), c.on('connection/reset', listener)]
+      return () => { for (const stop of stops) stop() }
+    }))
+  })
+  ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
+    const marks = c.uiSession.sessionStatus, requests = requestSource(c.slots)
+    const face = {
+      hooks: { tasks: tasks.face, requests, ready: marks.readingReady },
+      time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),
+      open: id => { c.uiWorkspace.openSession(id) },
+      openTasks: () => { c.layout.selectPanel('schedules') },
+      markRead: id => { marks.mark(id, false).catch(() => {}) },
+    }
+    c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
   })
   // Spec 0013 row 1: the hookah shadows dsh-client-ui-brand-official's whale (priority 0) in every
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.

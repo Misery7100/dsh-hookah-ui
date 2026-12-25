@@ -49,7 +49,7 @@ function whenIdle(work) {
   return () => { cancelIdleCallback(id) }
 }
 
-const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card]'
+const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card], [data-hui-lists]'
 
 function isBlankClick(event) {
   const target = event.target

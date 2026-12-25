@@ -1,0 +1,118 @@
+# telltale: the log of phase 2 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-25T07:04:18Z"
+  plan: |-
+    Files: .forks/dsh-client-ui-conversation (contract/slots.ts, apply.ts, ConversationContent.tsx, ConversationRoot.module.css, InputBar.module.css): one slot conversation.hero.desk under the field, before it below 480px, and the layout while html has data-hui-desk; src/client/desk.js: the pure list of what is shown; src/client/desk.jsx: the component, its words in eight languages; src/client/index.jsx: its registration with the automation catalog and the change request states; src/client/brand.jsx: a click in it plays nothing, the hookah of dots follows the field; src/client/styles.css: its look; test/desk.test.mjs, test/client.test.mjs; README, CHANGELOG. Governing: 0048/3 what it lists, 0048/4 what can be answered, 0029/5 and 9 the phone's field, 0001/3 every rule under html[data-hookah-ui]. Unsettled: where the field stands while lists come and go; the phone's order; how many rows; what 'short' is; which change requests and tasks count as next; where the change request states come from; how a subagent's question is named.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-25T07:04:18Z"
+  attempt: 1
+  claim: |-
+    Centred, the field would move with every row that comes or goes under it, also while you type
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css:905-911
+  action: decided
+  proposal: |-
+    ASSUMED: While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header and nothing in the lists moves the field. Once there, it stays until the screen is left, also when the last row goes. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions are known
+  options:
+  - "Keep it centred: the field moves with every row"
+  - "Always at the top: the empty screen is no longer as before"
+  lean: Fixed distance while there is content
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-25T07:04:18Z"
+  attempt: 1
+  claim: The canvas names the three lists but not their limits
+  evidence: |-
+    .telltale/specs/0048-a-mascot-and-a-start-screen-that-says-what-waits/design.md
+  action: decided
+  proposal: |-
+    ASSUMED: 'Waits for you' shows 4 rows, the longest waiting last; 'Since you were here' 4, the newest first; 'Next' 4, change requests before automation. The rest is behind 'Show N more'. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address; a task when it is active and due within 24 hours. Archived sessions are left out. A subagent's question has the name of the session it works for, and opens the subagent
+  options:
+  - "No limits: a long list pushes everything down"
+  - Limits with Show more
+  lean: Limits with Show more
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T07:04:18Z"
+  attempt: 1
+  claim: Row 4 says short labels without a number
+  evidence: |-
+    .telltale/specs/0048-a-mascot-and-a-start-screen-that-says-what-waits/decisions.yaml
+  action: departed
+  proposal: |-
+    ASSUMED: A label is short up to 24 characters, and all of a question's labels together up to 48. An option's description is the button's tooltip and is read out with it. While an answer is on its way the row's buttons are off; if it is not taken, the row says so and keeps Open
+  options:
+  - "Any length: long labels wrap into a wall of buttons"
+  - "24 and 48 characters"
+  lean: "24 and 48 characters"
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T07:04:45Z"
+  attempt: 1
+  claim: |-
+    On the canvas a phone's field stands above the lists, but a phone's start screen has had its field at the bottom since spec 0029 (rows 5 and 9), so it would jump from the bottom to the top whenever something waits
+  evidence: |-
+    .telltale/specs/0029-phones-and-small-windows-the-plugin-s-own-layout-below-768px/decisions.yaml
+  action: departed
+  proposal: |-
+    ASSUMED: On a phone (under 480px) the field of the start screen stays at the bottom, sticky, and the lists stand between the headline and it
+  options:
+  - |-
+    The field above the lists, as drawn: it jumps between two places, far from the thumb
+  - Field at the bottom, lists above it
+  lean: Field at the bottom, lists above it
+- n: 6
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T07:14:05Z"
+  attempt: 1
+  claim: |-
+    After an answer the rows moved up, and the next question's answer lay under the pointer: a double click would have answered it too
+  evidence: src/client/desk.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: An answered question stays in its place on the start screen, with 'Answered: ...' and Open, until the screen is left; what waits is ordered by how long it waits, so a new one comes last and moves no button
+  options:
+  - "Rows go at once: the next one's buttons come under the pointer"
+  - "The buttons are dead for a moment after a change: a press may do nothing"
+  - Answered rows stay
+  lean: Answered rows stay
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T07:30:20Z"
+  attempt: 1
+  claim: |-
+    The review: rows sorted by the session's time still moved under the pointer, a question of the same session took the place of the one just answered, and a row could go before its answer was confirmed
+  evidence: test/desk.test.mjs
+  action: departed
+  proposal: |-
+    ASSUMED: What waits stands in the order it was first seen on this visit. A press counts only when the list has stood still for half a second, as browsers have it for their own questions; a press that does not count starts the half second anew. An answered row stays from the press on, says 'Answered: ...', does not count towards the rows shown, and becomes a waiting one again if its question comes back. A refused answer stays with 'Not sent'
+  options:
+  - "Only order: rows that go elsewhere still move the others"
+  - Order and a list that has to stand still
+  lean: Order and a list that has to stand still
+- n: 8
+  at: "2026-12-25T07:30:20Z"
+  note: |-
+    Known limits, from the review. The time of a row is that of the session's last message, as in the sidebar: dsh keeps no time of when a session ended or began to wait. A session marked unread by hand is listed too, and 'Mark all read' takes in folded rows. Turning a phone across 480px mounts the lists anew: 'Answered' rows go. A change request opens its session, a task opens the page of all tasks.
+- n: 9
+  at: "2026-12-25T07:30:20Z"
+  review: |-
+    21 findings: 18 fixed, 3 logged (p2#8: times of the last message, a turned phone, marks by hand and what a row opens)

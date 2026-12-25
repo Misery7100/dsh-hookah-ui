@@ -1931,3 +1931,13 @@ entries:
     spec 0047 row 3 after its review: more rules for the command block, all scoped; copied.js now also ends a watch that still runs when the plugin goes
   evidence: "`node scope.mjs` \"1395 selectors, 0 outside html[data-hookah-ui]\""
   action: decided
+- n: 179
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T07:19:06Z"
+  attempt: 1
+  claim: |-
+    The start screen's lists (spec 0048 P2): every rule stays under html[data-hookah-ui]
+  evidence: "`node scope.mjs` \"1442 selectors, 0 outside html[data-hookah-ui]\""
+  action: decided

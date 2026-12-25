@@ -3658,6 +3658,247 @@ html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
   font-family: var(--ds-font-family-code);
 }
 
+/* ---- Spec 0048 rows 3 to 8: what the start screen lists (desk.jsx). Its place is in the conversation copy; the dot hookah,
+   centred on the field, goes up with it. ---- */
+@media (width >= 480px) {
+  html[data-hookah-ui][data-hui-desk] canvas[data-hookah-ui-hero-art] {
+    translate: 0 calc(clamp(16px, 13vh, 140px) + 90px - 50%);
+  }
+}
+html[data-hookah-ui] [data-hui-lists] {
+  box-sizing: border-box;
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance));
+  margin-inline: auto;
+  padding: 8px var(--dsh-composer-side-clearance) 40px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-hui-lists]:focus {
+  outline: none;
+}
+html[data-hookah-ui] [data-hui-lists] section {
+  min-width: 0;
+}
+html[data-hookah-ui] [data-hui-lists] header {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+html[data-hookah-ui] [data-hui-lists] h2 {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-hui-lists] ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--dsw-alias-card-fill);
+  list-style: none;
+}
+html[data-hookah-ui] [data-hui-lists] li + li {
+  border-top: 1px solid var(--hui-line-card);
+}
+html[data-hookah-ui] [data-hui-lists] button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-name],
+html[data-hookah-ui] [data-hui-lists] [data-hui-about] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-about],
+html[data-hookah-ui] [data-hui-lists] [data-hui-end] {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-dot] {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hui-blue);
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-dot="amber"] {
+  background: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-dot="red"] {
+  background: var(--hui-red);
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-dot="grey"] {
+  background: var(--dsw-alias-label-tertiary);
+}
+/* The change request's icon in the sidebar's colours (spec 0042 row 26), and Lucide's clock. */
+html[data-hookah-ui] [data-hui-lists] [data-hui-mark] {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--hui-amber);
+  mask: var(--hui-pr) center / 14px no-repeat;
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-mark="checks"] {
+  background: var(--hui-red);
+}
+html[data-hookah-ui] [data-hui-lists] [data-hui-mark="task"] {
+  background: var(--dsw-alias-label-secondary);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+}
+/* One that waits: its name over its words, the answers beside them, or under them where the words would have less than
+   320px. */
+html[data-hookah-ui] [data-hui-lists] [data-hui-ask] {
+  display: grid;
+  grid-template: "dot name about" auto ". asked asked" auto ". lost lost" auto / 7px minmax(0, max-content) minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: center;
+  padding: 10px 14px;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-about] {
+  grid-area: about;
+}
+html[data-hookah-ui] [data-hui-asked] {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: asked;
+  gap: 0 12px;
+  align-items: center;
+}
+html[data-hookah-ui] [data-hui-ask] p {
+  display: -webkit-box;
+  flex: 1 1 320px;
+  min-width: min(100%, 320px);
+  margin: 4px 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* What can be answered here can be read here. */
+html[data-hookah-ui] [data-hui-ask] p[data-hui-whole] {
+  display: block;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-acts] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-said-here] {
+  align-self: center;
+  user-select: none; /* it comes under the second press of a double click */
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-said-here]:empty {
+  display: none;
+}
+html[data-hookah-ui] [data-hui-ask] button[data-hui-act] {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--hui-menu-line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+html[data-hookah-ui] [data-hui-ask] button[data-hui-act]:disabled {
+  color: var(--dsw-alias-label-tertiary);
+  cursor: default;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-lost] {
+  grid-area: lost;
+  color: var(--hui-red);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-hui-lists] button[data-hui-line] {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  text-align: start;
+}
+html[data-hookah-ui] [data-hui-line] [data-hui-about] {
+  flex: 1 1 0;
+}
+html[data-hookah-ui] [data-hui-line] [data-hui-about="why"] {
+  flex: 1 0 auto;
+  max-width: 60%;
+}
+html[data-hookah-ui] [data-hui-line] [data-hui-end] {
+  flex: none;
+}
+html[data-hookah-ui] [data-hui-lists] button[data-hui-line]:focus-visible {
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+/* 'Show 2 more' and 'Mark all read' as everywhere (spec 0042 row 28). */
+html[data-hookah-ui] [data-hui-lists] button[data-hui-fold] {
+  padding: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-hui-lists] section > button[data-hui-fold] {
+  margin: 6px 14px 0;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-hui-lists] button[data-hui-line]:hover,
+  html[data-hookah-ui] [data-hui-ask] button[data-hui-act]:not(:disabled):hover {
+    background: var(--hui-hover);
+  }
+  html[data-hookah-ui] [data-hui-lists] button[data-hui-fold]:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+@media (hover: none) {
+  html[data-hookah-ui] [data-hui-ask] button[data-hui-act] {
+    height: 36px;
+    padding: 0 14px;
+  }
+  html[data-hookah-ui] [data-hui-lists] button[data-hui-line] {
+    min-height: 44px;
+  }
+  html[data-hookah-ui] [data-hui-lists] button[data-hui-fold] {
+    position: relative;
+  }
+  html[data-hookah-ui] [data-hui-lists] button[data-hui-fold]::after {
+    position: absolute;
+    inset: -12px;
+    content: "";
+  }
+}
+@media (width < 480px) {
+  html[data-hookah-ui] [data-hui-lists] {
+    padding-block: 0 20px;
+  }
+  html[data-hookah-ui] [data-hui-ask] [data-hui-acts] {
+    margin-block: 4px 2px;
+  }
+}
+@media (forced-colors: active) {
+  html[data-hookah-ui] [data-hui-lists] [data-hui-dot],
+  html[data-hookah-ui] [data-hui-lists] [data-hui-mark] {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  html[data-hookah-ui] [data-hui-ask] button[data-hui-act] {
+    border: 1px solid ButtonText;
+  }
+}
+
 /* ---- Spec 0029 row 6: a phone's sheets: dsh's menus (its menu surface marks
    them), the session card and the session panel, from the bottom edge. The
    lists the input field suggests stay above it. !important: dsh places each

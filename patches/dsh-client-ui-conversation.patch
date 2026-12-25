@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..b55b824 100644
+index fb8b1a5..7624661 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -57,7 +57,15 @@ index fb8b1a5..b55b824 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -366,6 +384,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -358,6 +376,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+       'conversation.hero.workspace': { kind: 'single', scope: 'root' },
+       'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
+       'conversation.hero.options': { kind: 'list', scope: 'session' },
++      'conversation.hero.desk': { kind: 'single', scope: 'root' },
+     },
+     slots: {
+       views: { scope: 'session' },
+@@ -366,6 +385,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -66,7 +74,7 @@ index fb8b1a5..b55b824 100644
        },
        moveDraft: (nextId) => {
          if (sessionId !== undefined && nextId !== sessionId) {
-@@ -470,9 +490,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -470,9 +491,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
@@ -102,7 +110,7 @@ index fb8b1a5..b55b824 100644
    const fileIntake = createComposerFileIntake()
    const registerComposerBar = () => slots.register({
      name: 'conversation.composer.bar',
-@@ -490,7 +536,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -490,7 +537,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
@@ -112,7 +120,7 @@ index fb8b1a5..b55b824 100644
              stopShortcut,
              busyEnter: submissionPolicy.busyEnter,
              fileUploads: ABSENT_FILE_UPLOADS,
-@@ -570,7 +618,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -570,7 +619,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            },
          stop: () => { stop(sessionId) },
          retry: (failureSeq) => { inputHub.retry(sessionId, failureSeq) },
@@ -132,7 +140,7 @@ index fb8b1a5..b55b824 100644
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..edf678c 100644
+index ea9c713..daf414c 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -163,7 +171,24 @@ index ea9c713..edf678c 100644
  }
  
  /** JSON-only owner data common to every business text node. */
-@@ -435,6 +440,8 @@ export interface HeroAgentPresetOwnerProps {
+@@ -300,6 +305,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+     'conversation.hero.brand.mark': { kind: 'single'; scope: 'root'; owner: HeroBrandMarkOwnerProps }
+     /** Agent-preset control staged for a New Session. */
+     'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe'; owner: HeroAgentPresetOwnerProps }
++    /** dsh-hookah-ui (spec 0048 row 3): what the start screen lists beside its field. */
++    'conversation.hero.desk': { kind: 'single'; scope: 'root' }
+     /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
+     'conversation.hero.options': { kind: 'list'; scope: 'session' }
+     /**
+@@ -391,6 +398,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+         'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
+         'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
+         'conversation.hero.options': { kind: 'list'; scope: 'session' }
++        'conversation.hero.desk': { kind: 'single'; scope: 'root' }
+       }
+       inject: ConversationInjected
+       locale: 'conversation'
+@@ -435,6 +443,8 @@ export interface HeroAgentPresetOwnerProps {
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
@@ -172,7 +197,7 @@ index ea9c713..edf678c 100644
  }
  
  /** The header corner's occupant derives its state from standard Session props. */
-@@ -509,7 +516,11 @@ export interface ConversationInjected {
+@@ -509,7 +519,11 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -185,7 +210,7 @@ index ea9c713..edf678c 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -563,7 +574,7 @@ export interface ConversationSessionHeaderInjected {
+@@ -563,7 +577,7 @@ export interface ConversationSessionHeaderInjected {
    /** Package-owned View roster source bound only for the Conversation header. */
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
@@ -194,7 +219,7 @@ index ea9c713..edf678c 100644
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
-@@ -578,6 +589,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +592,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -203,7 +228,7 @@ index ea9c713..edf678c 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -646,7 +659,14 @@ export interface ComposerBarInjected {
+@@ -646,7 +662,14 @@ export interface ComposerBarInjected {
     * @param failureSeq - sequence of the displayed failed turn/end.
     */
    retry: ((failureSeq: SessionSeq) => void) | undefined
@@ -2488,7 +2513,7 @@ index 37a761a..5faf27d 100644
      ? String(Math.round(candidate))
      : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..9fea279 100644
+index 9ba7c15..2578975 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,34 +1,105 @@
@@ -2607,14 +2632,23 @@ index 9ba7c15..9fea279 100644
    const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
    const heroWorkspaceRow = (
      <div className={css.heroWorkspaceRow}>
-@@ -190,17 +262,120 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -187,20 +259,128 @@ export function ConversationContent(props: ConversationContentProps) {
+         : hero ? { placeholder: t('placeholder.hero') } : {}),
+   })
+ 
++  // dsh-hookah-ui (spec 0048 row 3): what waits, under the field; on a phone between the headline and the field, which
++  // stays at the bottom there. The field keeps its place among the children, so it is not mounted anew.
++  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
++  const desk = hero && props.variant !== 'embedded' ? renderSlot('conversation.hero.desk', {}) : null
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
        {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
 -      {hero && heroWorkspaceRow}
 +      {hero && (heroMetaTarget === null ? heroWorkspaceRow : createPortal(heroWorkspaceRow, heroMetaTarget))}
        {zone !== undefined && renderSlot('conversation.input.dock', zone)}
++      {wide ? null : desk}
        {inputBar}
++      {wide ? desk : null}
      </div>
    )
  
@@ -2628,7 +2662,6 @@ index 9ba7c15..9fea279 100644
 +  // scrolls like a message; the composer seat keeps the bar. dsh's jump button
 +  // says it waits (spec 0011 rows 4-5). Narrower screens keep dsh's overlay,
 +  // where the takeover hides the bar.
-+  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
 +  const takeoverRef = useRef<HTMLDivElement>(null)
 +  // Spec 0014 rows 1-2: ui-chat's follow mode watches the transcript only, and
 +  // its own scroll writes moved a waiting card under the composer (twice the
@@ -2734,7 +2767,7 @@ index 9ba7c15..9fea279 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,9 +388,11 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -213,9 +393,11 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -2746,7 +2779,7 @@ index 9ba7c15..9fea279 100644
        data-conversation-content=""
        data-conversation-variant={props.variant}
        data-conversation-session={sessionId}
-@@ -227,11 +404,13 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -227,11 +409,13 @@ export function ConversationContent(props: ConversationContentProps) {
          children: (
            <div className={css.scrollBody} data-conversation-scroll="">
              {sessionId === undefined ? null : <Views />}
@@ -2784,7 +2817,7 @@ index ef0f2ad..1e974c9 100644
    return (
      <div className={css.root} data-phase={phase}>
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..609bf0f 100644
+index 59b93ac..5b9024d 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,129 @@
@@ -2976,7 +3009,7 @@ index 59b93ac..609bf0f 100644
    position: absolute;
    /* Chat's seat rides this box's content box, which its own scrolling shortens
       by the bar's width; the overlay seat is against the padding box, so it
-@@ -791,3 +916,235 @@
+@@ -791,3 +916,256 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -3001,6 +3034,19 @@ index 59b93ac..609bf0f 100644
 +/* dsh-hookah-ui (spec 0001 P6): 24px between the home headline and the card. */
 +.composerHero {
 +  gap: 24px;
++}
++
++/* dsh-hookah-ui (spec 0048 row 5): while the start screen lists something the
++   headline stands at a fixed distance under the header, so that no row that
++   comes or goes moves the field. */
++@media (width >= 480px) {
++  :global(html[data-hui-desk]) .root[data-phase='hero'] :where(:scope, *) .scrollBody {
++    justify-content: flex-start;
++  }
++
++  :global(html[data-hui-desk] [data-conversation-variant='main']) .composerHero {
++    padding-top: clamp(16px, 13vh, 140px);
++  }
 +}
 +
 +/* dsh-hookah-ui (spec 0005 row 1): from 480px the composer chain's
@@ -3210,6 +3256,14 @@ index 59b93ac..609bf0f 100644
 +  .composerHero > :first-child {
 +    flex: 1;
 +    justify-content: center;
++  }
++
++  /* Spec 0048 row 6: the lists stand between the two; the field stays in sight
++     at the bottom (InputBar.module.css). */
++  :global(html[data-hui-desk] [data-conversation-variant='main']) .composerHero > :first-child {
++    flex: none;
++    height: auto;
++    padding-block: 28px 24px;
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
@@ -3543,7 +3597,7 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..a5f5ba4 100644
+index fc64245..0fd1365 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3588,7 +3642,7 @@ index fc64245..a5f5ba4 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,719 @@
+@@ -461,3 +441,731 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4266,6 +4320,18 @@ index fc64245..a5f5ba4 100644
 +  .huiMeta .huiSeats {
 +    --dsh-composer-model-text-display: block;
 +    --dsh-composer-model-icon-display: none;
++  }
++
++  /* Spec 0048 row 6: over the lists that scroll behind it. Not over a keyboard: a long draft may be taller than the room
++     that is left, and is then scrolled to like any text. */
++  :global(html[data-hui-desk]:not([data-hui-keyboard]) [data-conversation-variant='main']) .hero {
++    --hui-under: calc(var(--hui-below, 8px) + 4px);
++    position: sticky;
++    bottom: var(--hui-under);
++    z-index: 1;
++    margin-top: auto;
++    background: var(--dsw-alias-bg-base);
++    box-shadow: 0 var(--hui-under) 0 0 var(--dsw-alias-bg-base);
 +  }
 +
 +  .huiHeroAbove {

@@ -22,19 +22,89 @@ decisions:
   - "2C: at the foot of the sidebar with the state of all sessions in words"
   lean: "2A"
 - id: 3
-  grade: OPEN
-  text: What the start screen shows.
-  options:
-  - "3A: under the field what waits, what ended since, what comes next"
-  - "3B: four cards, the field at the bottom"
-  - "3C: usage numbers; needs a count over every session on the computer"
-  - "3D: one line of numbers under the field"
-  lean: "3A"
+  grade: ASSUMED
+  text: |-
+    Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
+  history:
+  - at: "2026-12-25T07:03:56Z"
+    field: grade
+    was: OPEN
+    why: "owner 2026-12-25 on the second canvas: 4A"
+  - at: "2026-12-25T07:03:56Z"
+    field: options
+    was:
+    - "3A: under the field what waits, what ended since, what comes next"
+    - "3B: four cards, the field at the bottom"
+    - "3C: usage numbers; needs a count over every session on the computer"
+    - "3D: one line of numbers under the field"
+    why: "owner 2026-12-25 on the second canvas: 4A"
+  - at: "2026-12-25T07:03:56Z"
+    field: lean
+    was: "3A"
+    why: "owner 2026-12-25 on the second canvas: 4A"
+  - at: "2026-12-25T07:03:56Z"
+    field: text
+    was: What the start screen shows.
+    why: |-
+      owner 2026-12-25: 4A of the second canvas, to be built without the mascot
 - id: 4
-  grade: OPEN
-  text: Whether a question can be answered on the start screen.
-  options:
-  - |-
-    4A: yes, one question with up to three short options; all else opens the session
-  - "4B: no, only its words"
-  lean: "4A"
+  grade: ASSUMED
+  text: |-
+    A question is answered on the start screen when it is simple: one question, one answer, no further detail, two or three options with short labels. Each option is a button, and one press answers. Everything else, approvals of commands included, has only Open, which opens the session. (Owner 2026-12-25: 5A on the second canvas)
+  history:
+  - at: "2026-12-25T07:03:56Z"
+    field: grade
+    was: OPEN
+    why: "owner 2026-12-25 on the second canvas: 5A"
+  - at: "2026-12-25T07:03:56Z"
+    field: options
+    was:
+    - |-
+      4A: yes, one question with up to three short options; all else opens the session
+    - "4B: no, only its words"
+    why: "owner 2026-12-25 on the second canvas: 5A"
+  - at: "2026-12-25T07:03:56Z"
+    field: lean
+    was: "4A"
+    why: "owner 2026-12-25 on the second canvas: 5A"
+  - at: "2026-12-25T07:03:56Z"
+    field: text
+    was: Whether a question can be answered on the start screen.
+    why: "owner 2026-12-25: 5A of the second canvas"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header, and nothing that comes or goes in the lists moves the field. Once there, it stays until the screen is left. The first row that comes while something is written in the field waits until that is gone. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions, the tasks and the change request states are known, at the latest after 3 s.
+  paths:
+  - src/client/desk.jsx
+  from: p2#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    On a phone (under 480px) the field of the start screen stays at the bottom, sticky, and the lists stand between the headline and it. While the keyboard is up it is not sticky, so that a long draft can be scrolled to.
+  from: p2#5
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out. A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
+  paths:
+  - src/client/desk.js
+  from: p2#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Simple, for row 4, is: labels up to 24 characters and up to 48 together, a question up to 200 characters, shown whole, and no intent (dsh's plans and permissions). An option's description is the button's tooltip.
+  paths:
+  - src/client/desk.js
+  from: p2#4
+- id: 9
+  grade: ASSUMED
+  text: |-
+    What waits stands in the order it was first seen on this visit. A press counts only when the list has stood still for half a second; one that does not count starts the half second anew. An answered row stays from the press on, says 'Answered: ...' with Open, does not count towards the 4 rows, and waits again if its question comes back. A refused answer says 'Not sent' and keeps its row.
+  paths:
+  - src/client/desk.jsx
+  from: p2#7
+declined:
+- from: p2#6
+  at: "2026-12-25T07:30:36Z"
+  why: taken up in row 9, which p2#7 brought

@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- ...
+- The start screen lists what waits for you, what ended since you were here, and what comes next: change requests that need you and the automation of the next 24 hours. Without any of it the screen is as before.
+
+- A simple question can be answered there with one press: one question, two or three short options. Everything else has an Open button, approvals of commands included.
 
 ### Changed
 

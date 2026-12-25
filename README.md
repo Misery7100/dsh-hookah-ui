@@ -38,6 +38,8 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   if you open dsh under a domain of yours.
 - A line at the end of the conversation while subagents, background jobs or other
   work run in the background.
+- A new-session screen that lists what waits for you, what ended since you were
+  here and what comes next, and takes the answer to a simple question.
 - A hookah mark, a dot-matrix hookah on the new-session screen, and working
   animations that follow what the turn is doing.
 
