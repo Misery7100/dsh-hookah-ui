@@ -1,0 +1,38 @@
+# telltale: the log of phase 1 of spec 0045: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 45
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T01:35:55Z"
+  plan: |-
+    styles.css: three scrollbar-width and dsh-context's tile go; QueueDock.module.css and SessionMeter.module.css of the conversation copy: one each (row 1). styles.css, toasts: the seat as anchor, position-area with a fallback (row 2). css.test.mjs: no thin bars. Live: toasts at four window widths, with the panel docked, a long draft and a question; the bars' width in a step group. Nothing load-bearing is open.
+- n: 2
+  at: "2026-12-25T01:42:21Z"
+  note: |-
+    Run live (toast65, 67, 68): 1600px with the panel docked: 16px from the corner; without, at 1200 and 700px, over a five-line draft and in a session with an open question: 8px above the field; the same in WebKitGTK 2.54. Bars 5px in a step group and the chat. A question stands in the chat here, not in the field's place, so the field alone is the anchor. The test found a sixth thin bar, in reply.css.
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T01:52:53Z"
+  attempt: 1
+  claim: |-
+    the seat is as wide as the page and exists a second time in a closed right sidebar, and only the first toast was measured against it: the field is the anchor beside, the seat the one above, both of the chat that is seen, and every toast has its own fallback
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: From 480px up each toast stands 16px from the window's right edge: in the bottom corner, 16px up or 8px above the one before, where its own width fits beside the open chat's input field with 16px between them; else 8px above the composer's seat, however high that is, and above the ones before. The field that counts is the main chat's, or that of a subagent's chat in the open right sidebar; a closed sidebar keeps its chat in the page out of sight, and it does not count. Without an open session always in the corner. Browsers without position-area keep 92px in an open session. Below 480px nothing changes (spec 0037 row 10). A question's or approval's card stands in the chat above the field and can be touched by a toast in a narrow window.
+  options:
+  - |-
+    the main chat's field only: a toast would lie over the field of a chat in the open sidebar
+  lean: the chat that is seen
+- n: 4
+  at: "2026-12-25T01:52:53Z"
+  note: |-
+    After the review, live: three toasts of 90, 198 and 338px with and without room (toast69), a subagent's chat in the right sidebar open (above its field) and closed (in the corner) (toast70).
+- n: 5
+  at: "2026-12-25T01:52:53Z"
+  review: |-
+    12 findings: 6 fixed (the sidebar's hidden field, stacks over the field, a hidden toast with position-visibility, the changelog holds now), 1 logged (p1#3), 3 by rows after the phase (0045 row 2, 0037 row 10, 0009 row 8), 2 accepted (a toast at a question card's edge in a narrow window, very low windows)

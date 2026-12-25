@@ -75,7 +75,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: 16px from the bottom, or 92px in an open session (html[data-hui-docked], from the conversation copy), over the input field's row. The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
+    Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: in the corner where they fit beside the input field, else right above it (spec 0045 row 2; 92px in a browser without position-area). The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
   paths:
   - src/client/styles.css
   history:
@@ -85,6 +85,11 @@ decisions:
       Toasts stand at the bottom right (owner 2A, 2026-12-23): 16px from both edges from 480px up, a second one above the first; below 480px at the top under the header, 12px from both sides.
     why: "Built: at 16px a toast lies on the send button on most laptops."
     from: p2#4
+  - at: "2026-12-25T01:52:54Z"
+    field: text
+    was: |-
+      Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: 16px from the bottom, or 92px in an open session (html[data-hui-docked], from the conversation copy), over the input field's row. The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
+    why: Spec 0045 row 2
 - id: 11
   grade: ASSUMED
   text: |-

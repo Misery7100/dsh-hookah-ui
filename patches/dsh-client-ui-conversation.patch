@@ -1946,7 +1946,7 @@ index 7781523..a74b1e7 100644
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..333a486 100644
+index 1783694..a2ff273 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -58,33 +58,6 @@
@@ -2048,7 +2048,7 @@ index 1783694..333a486 100644
    font: var(--dsw-font-xs-13);
    text-overflow: ellipsis;
    white-space: nowrap;
-@@ -195,11 +160,117 @@
+@@ -195,11 +160,116 @@
  }
  
  .preview {
@@ -2081,7 +2081,6 @@ index 1783694..333a486 100644
 +  max-height: 200px;
 +  overflow: hidden auto;
 +  overscroll-behavior: contain;
-+  scrollbar-width: thin;
 +  cursor: pointer;
 +}
 +
@@ -2169,7 +2168,7 @@ index 1783694..333a486 100644
  }
  
  .actions {
-@@ -246,3 +317,21 @@
+@@ -246,3 +316,21 @@
    cursor: default;
    opacity: 0.45;
  }
@@ -4954,10 +4953,10 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..bc762fb
+index 0000000..de46602
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,307 @@
+@@ -0,0 +1,306 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -5047,7 +5046,6 @@ index 0000000..bc762fb
 +  .card {
 +    max-height: calc(100dvh - 120px);
 +    overflow-y: auto;
-+    scrollbar-width: thin;
 +  }
 +}
 +

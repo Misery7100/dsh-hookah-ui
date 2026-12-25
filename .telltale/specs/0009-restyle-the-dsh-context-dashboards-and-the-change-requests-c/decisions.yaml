@@ -63,9 +63,15 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Ranked lists: on .lc-ov-page --lc-list-stripe is transparent; the tally underline bar is label-tertiary at opacity .35 whatever its series hue; inside @supports (animation-timeline: scroll()), .lc-ov-tile-body masks its edges with a scroll-driven keyframe hookah-ui-scroll-fade on registered properties --hui-fade-top (0 to 24px over the first 10% of the scroll) and --hui-fade-end (32px to 0 over the last 10%); a list that does not scroll never fades; the scrollbar is thin, label-tertiary at 45%
+    Ranked lists: on .lc-ov-page --lc-list-stripe is transparent; the tally underline bar is label-tertiary at opacity .35 whatever its series hue; inside @supports (animation-timeline: scroll()), .lc-ov-tile-body masks its edges with a scroll-driven keyframe hookah-ui-scroll-fade on registered properties --hui-fade-top (0 to 24px over the first 10% of the scroll) and --hui-fade-end (32px to 0 over the last 10%); a list that does not scroll never fades; the scrollbar is dsh's (spec 0045 row 1)
   paths:
   - src/client/styles.css
+  history:
+  - at: "2026-12-25T01:52:54Z"
+    field: text
+    was: |-
+      Ranked lists: on .lc-ov-page --lc-list-stripe is transparent; the tally underline bar is label-tertiary at opacity .35 whatever its series hue; inside @supports (animation-timeline: scroll()), .lc-ov-tile-body masks its edges with a scroll-driven keyframe hookah-ui-scroll-fade on registered properties --hui-fade-top (0 to 24px over the first 10% of the scroll) and --hui-fade-end (32px to 0 over the last 10%); a list that does not scroll never fades; the scrollbar is thin, label-tertiary at 45%
+    why: Spec 0045 row 1
 - id: 9
   grade: ASSUMED
   text: |-

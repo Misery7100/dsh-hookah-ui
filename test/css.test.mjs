@@ -24,6 +24,13 @@ test(':has() stays rare and never looks at classes', () => {
   assert.ok(has.length <= 21, `${has.length} selectors use :has(); put the state on an attribute instead`)
 })
 
+test('every scrollbar is dsh\'s: a rule for a thin or coloured one would bring the browser\'s own back', () => {
+  // Chromium and Safari drop ::-webkit-scrollbar for an element that has either property (spec 0045 row 1).
+  const copies = readdirSync('.forks', { recursive: true, encoding: 'utf8' }).filter(path => /\/src\/.*\.css$/.test(path)).map(path => `.forks/${path}`)
+  assert.ok(copies.length > 20)
+  for (const path of [...own, ...copies]) assert.doesNotMatch(readFileSync(path, 'utf8').replace(/\/\*[^]*?\*\//g, ''), /scrollbar-width:\s*thin|scrollbar-color:/, path)
+})
+
 test('a list at the end of a selector becomes one rule per option, with the list\'s specificity', () => {
   assert.deepEqual(file('a :is(.b, .c)'), ['a :is(.b)', 'a :is(.c)'])
   assert.deepEqual(file('a :where(.b, .c d)'), ['a :where(.b)', 'a :where(.c d)'])

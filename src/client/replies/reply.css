@@ -96,7 +96,7 @@ html[data-hookah-ui] .hui-r-bars > div > div > span + span { font-size: 12px; li
 html[data-hookah-ui] .hui-r-bars [data-series] { display: block; height: 8px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--hui-series) }
 
 /* table and compare */
-html[data-hookah-ui] .hui-r-table { overflow-x: auto; scrollbar-width: thin }
+html[data-hookah-ui] .hui-r-table { overflow-x: auto }
 html[data-hookah-ui] .hui-r-table table { display: table; width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 13px; line-height: 20px }
 html[data-hookah-ui] .hui-r-table tr { border: 0; background: none }
 html[data-hookah-ui] .hui-r-table th { padding: 0 24px 8px 0; border: 0; background: none; font-size: 12px; line-height: 16px; font-weight: 400; text-align: left; white-space: nowrap; color: var(--dsw-alias-label-secondary) }

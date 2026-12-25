@@ -1203,7 +1203,6 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data
   /* Spec 0016 row 4: a real border, so the edge fade's ring mask keeps it whole. */
   border: 1px solid var(--hui-line-card);
   mask-image: none;
-  scrollbar-width: thin;
 }
 /* dsh closes the body with hidden="until-found", which keeps it in layout:
    its border would draw as a 2px line under the header. */
@@ -1567,7 +1566,6 @@ html[data-hookah-ui] [data-changed-files] > ul {
   border-radius: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 html[data-hookah-ui] [data-changed-files] > ul button {
   justify-content: flex-start;
@@ -1799,7 +1797,6 @@ html[data-hookah-ui] [data-hui-usage-turn-list] {
   padding-right: 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 html[data-hookah-ui] [data-hui-usage-trigger] {
   color: var(--dsw-alias-label-tertiary);
@@ -2227,9 +2224,9 @@ html[data-hookah-ui] [role='tooltip'] {
 /* Spec 0037 rows 10-11: toasts, which dsh portals to body (inline role=alert
    errors are not touched), as our menus look, at the bottom right; the next
    ones stand above the first. In a session (data-hui-docked, from the
-   conversation copy) they stand over the input field's row, in the room the
-   transcript leaves at its end: on most windows the corner belongs to the
-   send button. dsh sets how long they stay (--dsh-toast-hold), and `left` on
+   conversation copy) the corner may belong to the send button: there they
+   stand beside the composer's seat where they fit, else right above it (spec
+   0045 row 2). dsh sets how long they stay (--dsh-toast-hold), and `left` on
    the element. */
 @keyframes hookah-ui-toast-in { from { opacity: 0; transform: translateY(8px) } }
 @keyframes hookah-ui-toast-out { to { opacity: 0; visibility: hidden } }
@@ -2265,6 +2262,51 @@ html[data-hookah-ui] body > [role='alert']:nth-child(2 of [role='alert']) {
 html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
   bottom: 120px;
   bottom: calc(anchor(--hui-toast-2 top, 112px) + 8px);
+}
+/* The open chat's field, and that of a subagent's chat in the open right sidebar: the later one in the page counts. A
+   closed sidebar keeps its chat in the page, out of sight. */
+@supports (position-area: right span-all) {
+  @media (width >= 480px) {
+    html[data-hookah-ui] :is([data-conversation-variant="main"], [data-sidebar-right-open]) [data-composer-seat] {
+      anchor-name: --hui-seat;
+    }
+    /* The seat is as wide as the page, the field is what is seen of it. */
+    html[data-hookah-ui] :is([data-conversation-variant="main"], [data-sidebar-right-open]) [data-composer-seat] [data-composer-card] {
+      anchor-name: --hui-field;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert'] {
+      position-anchor: --hui-field;
+      position-area: right span-all;
+      position-visibility: always;
+      place-self: end;
+      margin-left: 16px;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(1 of [role='alert']) {
+      bottom: 16px;
+      position-try-fallbacks: --hui-over-seat;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(2 of [role='alert']) {
+      bottom: calc(anchor(--hui-toast top) + 8px);
+      position-try-fallbacks: --hui-over-seat-2;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(3 of [role='alert']) {
+      bottom: calc(anchor(--hui-toast-2 top) + 8px);
+      position-try-fallbacks: --hui-over-seat-3;
+    }
+  }
+}
+/* No room beside the field: above it, and above the toasts before. */
+@position-try --hui-over-seat {
+  position-area: none;
+  bottom: calc(anchor(--hui-seat top) + 8px);
+}
+@position-try --hui-over-seat-2 {
+  position-area: none;
+  bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast top)) + 8px);
+}
+@position-try --hui-over-seat-3 {
+  position-area: none;
+  bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast-2 top)) + 8px);
 }
 html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) {
   align-self: flex-start;
@@ -3152,7 +3194,6 @@ html[data-hookah-ui] .lc-ov-page { --lc-list-stripe: transparent }
 html[data-hookah-ui] .lc-ov-tally { border-radius: 6px }
 html[data-hookah-ui] .lc-ov-tally-bar { background: var(--dsw-alias-label-tertiary) !important; opacity: .35 }
 html[data-hookah-ui] .lc-ov-tally-name { font-size: 12px; color: var(--dsw-alias-label-primary) }
-html[data-hookah-ui] .lc-ov-tile-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--dsw-alias-label-tertiary) 45%, transparent) transparent }
 @property --hui-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px }
 @property --hui-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px }
 @keyframes hookah-ui-scroll-fade {

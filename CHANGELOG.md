@@ -35,7 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- ...
+- Scrollbars inside the chat, in a step group's card, the edited files, a queued message, an interactive reply and the usage lists, are the thin dark one of the page instead of the browser's own.
+
+- A toast stands in the bottom right corner where there is room beside the input field, and else right above the field. It used to float 92px above the edge, and over the last lines of a long draft.
 
 ### Security
 
