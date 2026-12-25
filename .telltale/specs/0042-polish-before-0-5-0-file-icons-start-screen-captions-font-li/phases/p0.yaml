@@ -110,3 +110,7 @@ entries:
   at: "2026-12-24T23:22:25Z"
   note: |-
     Rows 37 to 39 reviewed by a fresh reader: 9 findings. Eight fixed (German over 'Try now', 'Connected' swallowing presses, the row's words covered and not hidden, a long computer's name, the picture in the rail, tests, reading out, the badge's width in other browsers). The ninth, no line while a question card stands on a phone, does not happen: dsh takes the card down within 0.3s of losing the connection and puts it back after; tried with the socket closed and with the network off.
+- n: 28
+  at: "2026-12-25T00:04:47Z"
+  note: |-
+    Row 26's fix and the release of 0.5.0 read by a fresh reader: 4 findings, none blocking. Corrected: the changelog's sentence, addresses compared letter for letter, a part missing in the README. Left: a fork that starts with its parent's request and adds its own can still bring the shared one up a second time; that needs the forge plugin's states.

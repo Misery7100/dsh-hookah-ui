@@ -1,6 +1,6 @@
 # Spec 0042 — Polish before 0.5.0: file icons, start screen, captions, font, link colours, code blocks
 
-- **Status:** ✅ Built, reviewed and run live 2026-12-24, not yet released. Canvas page '0042 · P1 Polish before 0.5.0':
+- **Status:** ✅ Built, reviewed and run live 2026-12-24 and 25, released in 0.5.0. Canvas page '0042 · P1 Polish before 0.5.0':
   the owner picked 1A, 2A (2B where the workspace was deleted), 5A, 6A, 7A, 8A, and 4A of the fonts' second round. 3A was
   built without being named; it waits for the owner's word. Rows 9 to 14 are what the build settled
 - **Scope:** Seven points the owner raised on 2026-12-24 before the release of 0.5.0. Looks only, with two changes of

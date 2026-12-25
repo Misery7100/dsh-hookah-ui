@@ -1,6 +1,6 @@
 # Spec 0040 — Open Artifacts beside the chat: its pages in the sidebar, its artifacts in Outputs
 
-- **Status:** ✅ Built and pushed 2026-12-23, not yet released. The owner's direct request, after a test of the plugin: no canvas page
+- **Status:** ✅ Built 2026-12-23, released in 0.5.0. The owner's direct request, after a test of the plugin: no canvas page
 - **Scope:** What Hookah Harness does when the npm plugin `dsh-open-artifacts` is installed beside it, on dsh's web
   version. Touches a new package copy of `dsh-client-ui-sidebar-browser` (`view/BrowserBody.tsx`,
   `view/BrowserTitle.tsx`), `cordis.patch.yml`, `lib/copies.cjs`, `build.mjs`, `index.js` (`COPIES`), the chat copy (where

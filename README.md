@@ -15,8 +15,8 @@
 A quiet, neutral dark and light theme for the [dsh](https://www.npmjs.com/package/@deepseek-ai/dsh)
 web client. Unofficial; not made by or affiliated with DeepSeek.
 
-- Neutral palettes, system UI fonts and Lucide icons, in light and dark, with
-  GitHub's Octicons for pull requests.
+- Neutral palettes, the [Allo](https://github.com/joshpuckett/allo) typeface and
+  Lucide icons, in light and dark, with GitHub's Octicons for pull requests.
 - A two-line session sidebar with status dots, pins in the corner, and child
   sessions nested under their parent.
 - A one-row conversation header, a narrower transcript and quieter tool groups.
@@ -42,6 +42,7 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   animations that follow what the turn is doing.
 
 Windows under 768 px get the same look with the sidebar as a drawer; phones, under 480 px, have a layout of their own.
+Added to a phone's home screen, dsh opens as an app with the hookah as its icon.
 
 ## Install
 
@@ -126,8 +127,8 @@ dsh --profile web --trusted-host dsh.example.com
 
 dsh 0.3.0-rc.2 up to (not including) 0.4.0. The composer, session panel,
 question and approval cards, sidebar and turn work (notice lines, step-group titles, footer
-times, the list of edited files) and a phone's model menu come from patched
-copies of dsh's own client packages (MIT), which switch on only for the dsh
+times, the list of edited files), a phone's model menu and the tab that shows Open
+Artifacts come from patched copies of dsh's own client packages (MIT), which switch on only for the dsh
 version a release was built for, currently 0.3.0-rc.2. On another version those
 parts show stock dsh, an answer you press in an interactive reply shows as its
 plain text, the rest of the theme still applies, and dsh prints at startup:

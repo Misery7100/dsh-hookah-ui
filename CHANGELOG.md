@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.5.0] - 2026-12-25
+
+### Added
+
 - Outputs in the session panel: every file the agent delivered in the session and every artifact it made with Artifact Studio, the newest first, however old the turn. A click opens it on the right.
 
 - Sources in the session panel: the files and pictures you attached, the connectors the agent called, and the web pages it read. A file that cannot be previewed, like a zip, leads to the message it came with.
@@ -21,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A background job opens as a page beside the chat, with its command in colour and the output as it comes. In the narrow panel most lines broke in two.
 
-- A session that has others folded under it shows when the change request of one of them needs you: red for failed checks, amber for a conflict or requested changes.
+- A session that has others folded under it shows when the change request of one of them needs you: red for failed checks, amber for a conflict or requested changes. A session linked only to requests its parent is linked to as well adds no second icon.
 
 - When the connection to dsh is gone, a line above the input field says so on a phone and beside the folded sidebar, with a button to try again. dsh said nothing there.
 
@@ -71,21 +97,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Artifacts in the session panel say what they are, such as Design, Slides or Document, at the end of the row, where a long name no longer pushes it out.
 
-### Deprecated
-
-- ...
-
-### Removed
-
-- ...
-
 ### Fixed
 
 - dsh on a phone's home screen has Hookah Harness's icon and name. It used to be dsh's own; remove the old icon and add it again.
 
 - On an iPhone with round corners, the input field, the account bar and menus end above the line at the bottom of the screen, clear of the corners. This is for dsh opened from the home screen.
 
-- iOS 26 and 27 should no longer blur the title bar and the top of the sidebar on an iPhone.
+- An iPhone no longer blurs the title bar and the top of the sidebar, as iOS does from version 26 on.
 
 - On a phone, opening the sidebar or the on-screen keyboard no longer makes Safari restyle the whole chat, which held both up in a long one.
 
@@ -100,10 +118,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Background jobs in the session panel, and the panel's button, show what runs in the background only. dsh lists every shell command there while the agent waits for it, so short ones flashed by.
 
 - The button that goes to the newest message comes up from 200 pixels above the end. It used to cover the last line as soon as you scrolled a little.
-
-### Security
-
-- ...
 
 ## [0.4.0] - 2026-12-23
 
@@ -343,7 +357,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...v0.2.0

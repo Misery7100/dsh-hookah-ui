@@ -1,6 +1,6 @@
 # Spec 0039 — Outputs and sources in the session panel: delivered and attached files in one place
 
-- **Status:** 🚧 Built, reviewed and run live 2026-12-23, awaiting the owner's check. Canvas page '0039 · P1 Outputs and
+- **Status:** ✅ Built, reviewed and run live 2026-12-23, released in 0.5.0. Canvas page '0039 · P1 Outputs and
   sources' approved 2026-12-23 (1A, 2A, 3A, 4A). Rows 5 to 12 are what the build settled.
 - **Scope:** Two sections in dsh's session panel: what the agent delivered in this session, and what it worked from.
   Touches the plugin's server half (`index.js`: one session projection), the session panel copy, and the chat copy for

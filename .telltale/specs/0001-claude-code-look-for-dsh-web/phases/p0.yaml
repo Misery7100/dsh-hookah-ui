@@ -1838,3 +1838,14 @@ entries:
   evidence: |-
     `node --test test/here.test.mjs` "the words stand on dsh's row while the sidebar is there", pass 6, fail 0
   action: decided
+- n: 170
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:56:53Z"
+  attempt: 1
+  claim: |-
+    Release 0.5.0, prepared and not yet committed: package.json changes only its version and description; name, dsh.bundle.patch, dsh.client, engines and cordis.patch.yml are as they were, and the packed plugin runs on dsh 0.3.0-rc.2 through its bundle patch, without a change to dsh
+  evidence: |-
+    `node -e "compare package.json with git show HEAD:package.json"` changed keys version,description; `git diff --quiet HEAD -- cordis.patch.yml` exit 0; `npm test` pass 198, fail 0
+  action: decided
