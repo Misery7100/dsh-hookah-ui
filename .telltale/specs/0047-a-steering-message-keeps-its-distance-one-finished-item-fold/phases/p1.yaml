@@ -1,0 +1,49 @@
+# telltale: the log of phase 1 of spec 0047: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 47
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T03:00:45Z"
+  plan: |-
+    ChatView.module.css and styles.css: 52px above a steering message in every state (row 1). fold.ts: fold from the first ended item on (row 2), test/background.test.mjs. Written before this phase was opened, as fixes from the owner's pictures; no decision is left open.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T03:08:09Z"
+  attempt: 1
+  claim: |-
+    after a tool group, an answered question or a line about the conversation the plugin's own fixed gaps won over the new one once the message was taken in, so it jumped by 28 to 36px
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: A message sent while the agent works stands 52px under what precedes it, both while it waits and once the agent has taken it in, so that it does not move between the two. That holds under a trace line and an answered question too, whose own 24px and 16px (spec 0017 row 4) give way. The working line, where it shows, is 44px of the 52, and under a turn's footer it is 8px like any message (spec 0024 row 4). Messages sent one after the other keep dsh's 4px. A pressed answer of an interactive reply counts as such a message.
+  options:
+  - |-
+    let the message wait at each neighbour's own gap: 16, 24 or 52px, three distances for one thing
+  lean: "52px everywhere, 8px under a footer"
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T03:08:09Z"
+  attempt: 1
+  claim: |-
+    with one ended row, open, 'Show less' hid nothing and took its own line away; the words for one item were wrong in Spanish, French and Portuguese; an external subagent is always 'inactive' in dsh
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: In the session panel's lists of work what has ended is held back from the first item on: one finished job reads 'Show 1 finished' (owner 2026-12-25). Active rows of a long panel are still held back only from two on. 'Show less' also closes an open row. Subagents of other programs, which dsh always reports as inactive, count as finished even if they run.
+  options:
+  - "keep external subagents in the list: old ones would never fold"
+  lean: fold them
+- n: 4
+  at: "2026-12-25T03:08:09Z"
+  note: |-
+    Live (steer83, fold82): after a tool group the message waits at 52px and is taken in at 52px; under the working line 8px, then 52px under the reply; one background job ends as 'Show 1 finished', opens and folds again; 0 errors. While a group's card folds, the distance is up to 11px more for a moment.
+- n: 5
+  at: "2026-12-25T03:08:09Z"
+  review: |-
+    10 findings: 8 fixed (the gap after groups, questions and trace lines, under a footer, for pressed answers; 'Show less' with one row; words in three languages; comments; a test; row 0042/16 amended), 2 logged (p1#2 the older rows' gaps, p1#3 external subagents)

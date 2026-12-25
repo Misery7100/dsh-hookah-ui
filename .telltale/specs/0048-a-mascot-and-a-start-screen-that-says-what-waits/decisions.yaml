@@ -1,0 +1,40 @@
+# telltale: the graded decision rows of spec 0048. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 48
+decisions:
+- id: 1
+  grade: OPEN
+  text: Who the mascot is.
+  options:
+  - "1A: the hookah of the logo with a face"
+  - "1B: a smoke spirit over a bowl of coals; does not say hookah by itself"
+  - "1C: a caterpillar with a hookah, after the book of 1865; the widest"
+  lean: "1A"
+- id: 2
+  grade: OPEN
+  text: Where the mascot stands.
+  options:
+  - |-
+    2A: on the field of the start screen; in a session only as the small sign of the working line
+  - "2B: on the field in sessions too; two things move at once"
+  - "2C: at the foot of the sidebar with the state of all sessions in words"
+  lean: "2A"
+- id: 3
+  grade: OPEN
+  text: What the start screen shows.
+  options:
+  - "3A: under the field what waits, what ended since, what comes next"
+  - "3B: four cards, the field at the bottom"
+  - "3C: usage numbers; needs a count over every session on the computer"
+  - "3D: one line of numbers under the field"
+  lean: "3A"
+- id: 4
+  grade: OPEN
+  text: Whether a question can be answered on the start screen.
+  options:
+  - |-
+    4A: yes, one question with up to three short options; all else opens the session
+  - "4B: no, only its words"
+  lean: "4A"

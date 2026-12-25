@@ -57,14 +57,17 @@ test('a job that has ended is found by when it started', () => {
 })
 
 // Spec 0042 row 16.
-test('what has ended is held back, a single one is not, and an open row stays', async () => {
+test('what has ended is held back from the first one on, and an open row stays', async () => {
   const { foldItems } = await load({ entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/fold.ts'] })
   const ids = folded => folded.shown.map(i => i.id).join('')
   const run = [...'abcdef'].map(id => item(id)); const done = [...'xyz'].map(id => ({ ...item(id, 'done'), action: { kind: 'expand' } })); const failed = item('w', 'failed')
   const some = foldItems(run.slice(0, 2), [...done, failed], false)
   assert.deepEqual([ids(some), some.others, some.finished, some.failed], ['ab', 0, 3, 1])
   const one = foldItems([], done.slice(0, 1), false)
-  assert.deepEqual([one.folds, ids(one)], [false, 'x'], 'one row for one row')
+  assert.deepEqual([one.folds, ids(one), one.finished], [true, '', 1])
+  assert.equal(foldItems(run.slice(0, 2), [], false).folds, false, 'nothing has ended')
+  const alone = foldItems([], done.slice(0, 1), false, 'x')
+  assert.deepEqual([ids(alone), alone.finished], ['x', 0], 'the only one, open: nothing is held back, and ActivitySection draws no line')
   const open = foldItems([], done, false, 'y')
   assert.deepEqual([ids(open), open.finished], ['y', 2])
   assert.equal(ids(foldItems([], done, false, undefined, 'z')), 'z', 'the row with the focus')

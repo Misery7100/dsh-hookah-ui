@@ -1174,6 +1174,10 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-car
 html[data-hookah-ui] [data-conversation-scroll][data-hui-running="group"] [data-chat-running]:not([data-hui-notice]) {
   display: none;
 }
+/* The hidden row keeps no distance to a waiting steering message (spec 0047 row 1; the number is ChatView.module.css's). */
+html[data-hookah-ui] [data-conversation-scroll][data-hui-running="group"] [data-chat-running]:not([data-hui-notice]) + [data-pending-steering] {
+  --dsh-chat-flow-gap: calc(52px + var(--dsh-content-font-delta, 0px));
+}
 
 /* Quotes (owner 2026-12-20): a soft 4px bar and grey
    text, in replies and the owner's bubbles alike; the composer's live
@@ -1774,6 +1778,11 @@ html[data-hookah-ui] [data-chat-flow-kind="question-reply"],
 html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [data-chat-flow-key]:not([hidden], [data-step-process]),
 html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [hidden] + [data-chat-flow-key]:not([hidden], [data-step-process]) {
   margin-top: 16px !important;
+}
+/* Spec 0047 row 1: a message the agent takes in while it works stays where it waited, 52px (ChatView.module.css) under a
+   trace line or an answered question, not at their 24px and 16px. */
+html[data-hookah-ui] [data-chat-flow-key]:is([data-step-process], [data-chat-flow-kind="question-reply"], [data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-hui-line-state="receipt"]):not([hidden]) + [data-chat-flow-key][data-chat-flow-kind="steering"]:not([hidden], [data-hui-new]) {
+  margin-top: calc(52px + var(--dsh-content-font-delta, 0px)) !important;
 }
 
 /* Spec 0018 rows 2 and 7: one footer per exchange. A turn tail that shows

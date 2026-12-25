@@ -801,7 +801,7 @@ index 748f73b..73dde4e 100644
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
 diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
-index 9999911..7d86cfc 100644
+index 9999911..0eb8da2 100644
 --- a/src/client/chat/ChatView.module.css
 +++ b/src/client/chat/ChatView.module.css
 @@ -99,10 +99,10 @@
@@ -847,7 +847,30 @@ index 9999911..7d86cfc 100644
    --dsh-chat-flow-gap: 16px;
  }
  
-@@ -261,10 +263,10 @@
+@@ -193,11 +195,19 @@
+    without moving any bubble. Neighbour gap rules exclude the batch start so
+    this slot always applies. */
+ :is(.column, :global([data-slot="conversation.chat.flow"])) > .flowItem:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch="start"]) {
+-  --dsh-chat-flow-gap: calc(44px + var(--dsh-content-font-delta, 0px));
++  --dsh-chat-flow-gap: calc(52px + var(--dsh-content-font-delta, 0px));
+ }
+ 
+-.running + [data-pending-steering] {
+-  --dsh-chat-flow-gap: 0px;
++/* dsh-hookah-ui (spec 0047 row 1): 52px above a steering message, waiting or taken in, so that it does not move between
++   the two. The status row is 44px of them, and a turn's footer stands for as much; a tool group that says what works has no such
++   row (styles.css hides it, and gives a taken-in message the 52px where its own gaps would win). */
++:not([data-pending-steering]) + [data-pending-steering] {
++  --dsh-chat-flow-gap: calc(52px + var(--dsh-content-font-delta, 0px));
++}
++
++.running + [data-pending-steering],
++.flowItem[data-chat-flow-kind="turn-tail"] + [data-pending-steering] {
++  --dsh-chat-flow-gap: 8px;
+ }
+ 
+ /* A completed Turn's actions row owns the tail slot; the status can trail it
+@@ -261,10 +271,10 @@
    flex-direction: column;
    align-items: flex-start;
    --dsh-chat-flow-gap: 12px;
@@ -862,7 +885,7 @@ index 9999911..7d86cfc 100644
    -webkit-user-select: none;
    user-select: none;
  }
-@@ -276,43 +278,15 @@
+@@ -276,43 +286,15 @@
    opacity: 0;
  }
  
@@ -910,7 +933,7 @@ index 9999911..7d86cfc 100644
  }
  
  .runningText {
-@@ -320,80 +294,73 @@
+@@ -320,80 +302,73 @@
    font-variant-numeric: tabular-nums;
  }
  
@@ -1698,7 +1721,7 @@ index 8e749b4..56e1bcf 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..89a23e9 100644
+index 9508d98..d631c38 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
 @@ -1,11 +1,10 @@
@@ -1872,7 +1895,7 @@ index 9508d98..89a23e9 100644
      </div>
    )
  }
-@@ -246,6 +237,13 @@ function UserStyleBubble({
+@@ -246,6 +237,14 @@ function UserStyleBubble({
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
@@ -1881,12 +1904,13 @@ index 9508d98..89a23e9 100644
 +  const { renderCode } = useMarkdownDelegate()
 +  const answer = prepared.attachments.length === 0 && parts.rest.length === 0 ? answerCode(prepared.text) : undefined
 +  if (answer !== undefined && renderCode !== undefined) {
-+    return <div data-hui-answer="">{renderCode({ lang: 'hookah-ui', code: answer, streaming: false, meta: undefined })}</div>
++    return <div data-hui-answer="" data-pending-steering={pending || undefined} data-submission-echo={echo || undefined}
++      data-chat-steering-batch={batchStart ? 'start' : undefined}>{renderCode({ lang: 'hookah-ui', code: answer, streaming: false, meta: undefined })}</div>
 +  }
    return (
      <div
        className={css.userRow}
-@@ -416,16 +414,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
+@@ -416,16 +415,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
  
  /** Automatic compaction keyed Chat renderer. */
  export const CompactionNodeView = memo(function CompactionNodeView({
@@ -1910,7 +1934,7 @@ index 9508d98..89a23e9 100644
    }
    return <CompactionItem node={data} openCompaction={available ? openCompaction : undefined} t={t} />
  })
-@@ -441,7 +440,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -441,7 +441,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
      <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
        <span className={css.inheritedHistoryLine} aria-hidden />
        <span className={css.inheritedHistoryCaption} aria-hidden>
@@ -1918,7 +1942,7 @@ index 9508d98..89a23e9 100644
          <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
        </span>
        <span className={css.inheritedHistoryLine} aria-hidden />
-@@ -450,22 +448,38 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -450,22 +449,38 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
  })
  
  /** Correlated retry-chain keyed Chat renderer. */

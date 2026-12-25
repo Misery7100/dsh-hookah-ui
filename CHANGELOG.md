@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Subagents and Background jobs have no total beside their title any more, which read as if the finished ones came on top. A folded section says how many run, failed or finished.
 
+- A single finished subagent or background job folds away too, behind "Show 1 finished". It took two before.
+
 - Merged and closed change requests in the session panel stand behind one line, "Show 2 merged, 1 closed", and open ones always show. One that ends while you look stays until you close the panel. The number beside the title is gone.
 
 - The cards over the session panel's rows have the form of the session card: one icon and one text per line, wide enough for a state with its age. They leave out a subagent's mode, and how a job was stopped where somebody gave a reason.
@@ -50,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A toast stands in the bottom right corner where there is room beside the input field, and else right above the field. It used to float 92px above the edge, and over the last lines of a long draft.
 
 - A plugin unpinned from the sidebar, or a view unpinned from the header's menu, stays so after a reload. dsh keeps these choices in memory only; they are kept in the browser now.
+
+- A message sent while the agent works no longer touches the line above it, and it does not move when the agent takes it in.
 
 ### Security
 

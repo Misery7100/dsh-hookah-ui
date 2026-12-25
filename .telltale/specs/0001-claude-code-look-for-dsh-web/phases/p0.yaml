@@ -1890,3 +1890,23 @@ entries:
     spec 0046 row 4 changed styles.css: one rule for the icon of a link to an artifact, scoped, and one more token; the cards' styles are in the package copies' modules, with stock fallbacks
   evidence: "`node scope.mjs` \"1360 selectors, 0 outside html[data-hookah-ui] \""
   action: decided
+- n: 175
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T03:04:05Z"
+  attempt: 1
+  claim: |-
+    spec 0047 row 1 changed styles.css: one rule for the gap of a waiting steering message under the hidden status row, scoped; it reads no --hui-* role, and the other gaps are in the chat copy's module
+  evidence: "`node scope.mjs` \"1361 selectors, 0 outside html[data-hookah-ui] \""
+  action: decided
+- n: 176
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T03:08:10Z"
+  attempt: 1
+  claim: |-
+    spec 0047 after its review: one more rule in styles.css for a taken-in steering message, scoped
+  evidence: "`node scope.mjs` \"1362 selectors, 0 outside html[data-hookah-ui]\""
+  action: decided

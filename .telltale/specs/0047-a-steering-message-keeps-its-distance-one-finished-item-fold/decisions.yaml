@@ -1,0 +1,43 @@
+# telltale: the graded decision rows of spec 0047. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 47
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A message sent while the agent works stands 52px under what precedes it, both while it waits and once the agent has taken it in, so that it does not move between the two. That holds under a trace line and an answered question too, whose own 24px and 16px (spec 0017 row 4) give way. The working line, where it shows, is 44px of the 52, and under a turn's footer it is 8px like any message (spec 0024 row 4). Messages sent one after the other keep dsh's 4px. A pressed answer of an interactive reply counts as such a message.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
+  - src/client/styles.css
+  history:
+  - at: "2026-12-25T03:08:10Z"
+    field: text
+    was: |-
+      A message sent while the agent works stands 52px under what precedes it, both while it waits and once the agent has taken it in, so that it does not move between the two. The working line, where it shows, is 44px of them and the message stands 8px under it. Messages sent one after the other keep dsh's 4px.
+    why: Review of P1
+    from: p1#2
+- id: 2
+  grade: ASSUMED
+  text: |-
+    In the session panel's lists of work what has ended is held back from the first item on: one finished job reads 'Show 1 finished' (owner 2026-12-25). Active rows of a long panel are still held back only from two on. 'Show less' also closes an open row. Subagents of other programs, which dsh always reports as inactive, count as finished even if they run.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  history:
+  - at: "2026-12-25T03:08:10Z"
+    field: text
+    was: |-
+      In the session panel's lists of work what has ended is held back from the first item on: one finished job reads 'Show 1 finished' (owner 2026-12-25). Active rows of a long panel are still held back only from two on.
+    why: Review of P1
+    from: p1#3
+- id: 3
+  grade: OPEN
+  text: How a command and its output are drawn in the chat.
+  options:
+  - |-
+    1A: command over output, the whole width, the folder only when it is not the session's
+  - "1B: two parts named In and Out; the names take a column"
+  - |-
+    1C: one terminal without a line; command and output are harder to tell apart
+  lean: "1A"
