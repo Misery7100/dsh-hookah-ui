@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- ...
+- A turn you stopped says so once, in a plain line where it ended, and the line above it says how long it worked. The small "Stopped" badge is gone.
+
+- After a restart of dsh the line reads "Stopped · dsh was restarted". If dsh was killed or crashed it is amber, and an arrow opens the long explanation. Either has a Continue button while it is the last turn.
 
 ### Deprecated
 

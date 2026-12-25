@@ -1,0 +1,43 @@
+# telltale: the graded decision rows of spec 0043. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 43
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A turn that was cut off (its end is 'aborted' or 'interrupted') says so once, in one notice line after its last words (owner 1A, 2026-12-25): the grey title 'Stopped', no icon. It is dsh's 'turn-error' row with the display codes STOPPED (you or the parent session stopped it, another plugin did, or an old log gives no cause), RESTARTED and INTERRUPTED. dsh's badge under the reply is gone; a sign-out keeps its red line. After STOPPED and RESTARTED the footer's Branch stays on, as before the line was there.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-25T00:49:23Z"
+    field: text
+    was: |-
+      A turn that was cut off (its end is 'aborted' or 'interrupted') says so once, in one notice line after its last words (owner 1A, 2026-12-25): the grey title 'Stopped', no icon. It is dsh's 'turn-error' row with the display codes STOPPED (you or the parent session stopped it, or an old log gives no cause), RESTARTED and INTERRUPTED. dsh's badge under the reply is gone; a sign-out keeps its red line.
+    why: "Review of P1 (p1#5): the line switched Branch off"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The line above a cut-off turn says how long it worked, 'Worked for 12s', in place of 'Stopped'; a turn woken by a notice shows the duration after its title, as finished turns do. 'Failed' stays for a failed turn. Where the time is not known (dsh was killed: the end has the time of the last record; or the turn's start is not loaded) there is no line above, and a woken turn shows its title alone.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+  history:
+  - at: "2026-12-25T00:47:42Z"
+    field: text
+    was: |-
+      The line above a cut-off turn says how long it worked, 'Worked for 12s', in place of 'Stopped'; a turn woken by a notice shows the duration after its title, as finished turns do. 'Failed' stays for a failed turn.
+    why: "Review of P1: the time after a crash is not known"
+    from: p1#4
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A turn that ended because dsh shut down (cause 'disposed') reads 'Stopped · dsh was restarted' and has the button 'Continue' (owner 2A, 2026-12-25), which sends that word as a message under the conditions of spec 0037 row 9. In a subagent's session it reads 'Stopped' alone: a subagent is also disposed of when its parent ends it.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A turn whose end dsh could not record (reason 'interrupted': killed, crashed, or too slow in shutting down) reads 'Stopped · dsh closed unexpectedly', the title amber, a chevron that opens dsh's explanation, and the button 'Continue' as in row 3 (owner 3A, 2026-12-25).
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/**"

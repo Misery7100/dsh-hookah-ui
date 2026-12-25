@@ -22,9 +22,11 @@ const out = await build({ bundle: true, format: 'esm', write: false, outdir: 'ou
   export { NoticeLine } from '${C}/chat/NoticeLine.tsx'
   export { RetryNodeView, TurnErrorNodeView, TurnMaxTokensNodeView } from '${C}/chat/MessageItem.tsx'
   export { nextSteps } from '${C}/chat/next-step.ts'
+  export { TurnProcessNodeView } from '${C}/chat/TurnProcessNodeView.tsx'
+  export { turnErrorDefinition } from '${C}/conversation-nodes/turn-error.ts'
   export { TurnTriggerNodeView } from '${C}/chat/TurnTriggerNodeView.tsx'
   export { en } from '${C}/locale.ts'` } })
-const { CompactionCommandCard, GenericCommandCard, NoticeLine, RetryNodeView, TurnErrorNodeView, TurnMaxTokensNodeView, TurnTriggerNodeView, nextSteps, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
+const { CompactionCommandCard, GenericCommandCard, NoticeLine, RetryNodeView, TurnErrorNodeView, TurnMaxTokensNodeView, TurnTriggerNodeView, TurnProcessNodeView, turnErrorDefinition, nextSteps, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
 
 // 'number.thousand' is one of dsh's shared words.
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), en[key] ?? { 'number.thousand': '{value}K', 'duration.milliseconds': '{milliseconds} ms' }[key])
@@ -103,6 +105,40 @@ test('the last turn offers its next step while nothing else has begun: Continue,
     assert.ok(!button(cut(other)) && !button(failed(other)), JSON.stringify(other))
   }
   assert.ok(!button(failed({ again: null })), 'a key that is wrong stays wrong')
+})
+
+// Spec 0043: each end dsh records, from the log to the words.
+test('a turn that was cut off says so once, where it ended, and by what', () => {
+  const sent = [], turn = (reason, start = { time: 1000 }) => ({ kind: 'turn', turn: { turn: 2, status: 'closed', steps: [], start: start ?? undefined, end: { time: 13_000, data: { reason } } } })
+  const ending = (reason, { subagent = null, turns = [2] } = {}) => {
+    const location = turn(reason), event = { type: 'turn/end', seq: 9, time: 13_000, data: { turn: 2, reason } }
+    if (turnErrorDefinition.match(event) === null) return null
+    const { data } = turnErrorDefinition.buildViewNode({ id: '2', matches: [{ event, location }], start: { location }, state: turnErrorDefinition.update({ state: { turn: 2 } }, { event }), current: new Map() })
+    return TurnErrorNodeView({ t, node: { data, location }, sendMessage: async text => { sent.push(text) }, useChat: f => f({ timeline: { turnOrder: turns } }), useProjection: () => null, useAccess: () => true, useComposerBlock: f => f(undefined),
+      useSession: f => f({ openState: 'open', running: false, removed: false, subagent, pendingSubmissions: [] }) })
+  }
+  const aborted = kind => ({ kind: 'aborted', reason: { kind } }), button = tree => walk(tree).find(x => x?.type === 'button' && words(x) === 'Continue')
+  for (const kind of ['user', 'parent', 'legacy', 'hook']) assert.equal(words(ending(aborted(kind))), 'Stopped', kind)
+  const restarted = ending(aborted('disposed'))
+  assert.equal(words(restarted), 'Stopped · dsh was restartedContinue')
+  button(restarted).props.onClick(); assert.deepEqual(sent, ['Continue'])
+  assert.equal(words(ending(aborted('disposed'), { turns: [2, 3] })), 'Stopped · dsh was restarted', 'the button is for the last turn')
+  assert.equal(words(ending(aborted('disposed'), { subagent: {} })), 'Stopped', 'a subagent may end with its parent')
+  const crashed = ending({ kind: 'interrupted' })
+  assert.equal(words(crashed), 'Stopped · dsh closed unexpectedlyContinue')
+  assert.ok(opens(crashed) && has(crashed, x => x.props['data-tone'] === 'warning') && !has(restarted, x => x.props['data-tone'] !== undefined))
+  assert.match(words(ending({ kind: 'aborted', reason: { kind: 'hook', reason: 'deepseek-account/signed-out' } })), /^Task stopped · Stopped because you signed out/)
+  for (const kind of ['completed', 'max-tokens', 'forked']) assert.equal(ending({ kind }), null, kind)
+  // The line above it.
+  const above = location => words(TurnProcessNodeView({ t, node: { data: {}, location }, turnProcess: { foldable: true, hasContent: true, open: true } }))
+  assert.equal(above(turn(aborted('user'))), 'Worked for 12s')
+  assert.equal(above(turn(aborted('user'), null)), '', 'its start is further up, not loaded')
+  assert.equal(above(turn({ kind: 'interrupted' })), '', 'its end has the time of the last record')
+  assert.equal(above(turn({ kind: 'completed' }, null)), 'CompletedCompleted', 'the words, and for a screen reader')
+  // And the one of a turn that a notice woke.
+  const woken = location => words(TurnTriggerNodeView({ t, node: { kind: 'turn-trigger', location, data: { source: { kind: 'job' }, content: [] } }, turnProcess: { foldable: true, hasContent: true, open: true } }).props.children[0])
+  assert.match(woken(turn(aborted('user'))), / · 12s$/)
+  assert.ok(!woken(turn({ kind: 'interrupted' })).includes('·'))
 })
 
 test('Continue goes the input field\'s way, a retry past it: its empty message would stay on the screen', async () => {

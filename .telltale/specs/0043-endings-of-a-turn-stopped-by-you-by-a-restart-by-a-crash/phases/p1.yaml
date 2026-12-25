@@ -1,0 +1,52 @@
+# telltale: the log of phase 1 of spec 0043: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 43
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T00:33:46Z"
+  plan: |-
+    turn-error.ts: every 'aborted' end gets a row, with a display code; MessageItem.tsx: one ending view for STOPPED, RESTARTED, INTERRUPTED with the output limit's Continue; TurnProcessNodeView and TurnTriggerNodeView: the duration for cut-off turns; AssistantMarkdown, AssistantNodeView, assistant.ts: the badge, its prop and the seat it kept open go; locale.ts: three texts in eight languages. Test: notice-line.test.mjs, one case per recorded end. Live: the private dsh stopped, killed and stopped by hand in mid-turn.
+- n: 2
+  at: "2026-12-25T00:33:46Z"
+  note: |-
+    Measured on the private dsh (end60.mjs): stopped by TERM or INT while text streamed and while a command ran, 4 of 4 logs end with aborted/disposed; killed, 2 of 2 have no end. dsh-session-auto-resume's README says a graceful stop can also leave no end; the explanation in row 4 names that case ('timed out while shutting down'). That package is optional, off by default and off in both of the owner's profiles; with it on, its message opens a new turn and the button is gone.
+- n: 3
+  at: "2026-12-25T00:42:31Z"
+  note: |-
+    Built and run live (end61.mjs): stopped by hand in text and in a command, restarted, killed; Continue sends the word and the button goes; 0 errors. The explanation opens above the button: NoticeLine draws what it opens before its action, which no other line has together.
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T00:47:42Z"
+  attempt: 1
+  claim: |-
+    a turn that dsh was killed in ends, in the log, at the time of its last record, so a long command would read 'Worked for 1s'; and without the turn's start 'Stopped' stood twice
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/turn-line.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: The line above a cut-off turn says how long it worked, 'Worked for 12s', in place of 'Stopped'; a turn woken by a notice shows the duration after its title, as finished turns do. 'Failed' stays for a failed turn. Where the time is not known (dsh was killed: the end has the time of the last record; or the turn's start is not loaded) there is no line above, and a woken turn shows its title alone.
+  options:
+  - "'Stopped' above in these cases: the word twice"
+  - "the short time as it is: false after a crash"
+  lean: no line above
+- n: 5
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T00:47:42Z"
+  attempt: 1
+  claim: |-
+    the new row counted as later content, so the footer's Branch was off after a stopped or restarted turn; TurnTailNodeView passes over it now
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/TurnTailNodeView.tsx"
+  action: departed
+  options:
+  - |-
+    anchor the row beside the closing reply as the output limit does: more code for the same order
+  lean: pass over it
+- n: 6
+  at: "2026-12-25T00:47:42Z"
+  review: |-
+    13 findings: 9 fixed (Branch, the time after a crash, the doubled word, what a screen reader hears, two tests, the changelog), 2 logged (p1#4, p1#5), 1 already logged (where the explanation opens), 1 accepted (a disposed end that is no restart: the design's risks)

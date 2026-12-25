@@ -183,6 +183,8 @@ test('a seat names the turn line its view draws', () => {
   assert.equal(turnLineOf(node('turn-process'), { ...folded, open: true }), 'open')
   assert.equal(turnLineOf(node('turn-process'), { ...folded, foldable: false, hasContent: false }), 'closed', 'nothing to open')
   assert.equal(turnLineOf(node('turn-process', 'open'), folded), undefined, 'no line while the turn runs')
+  const cut = node('turn-process'); cut.location.turn.end = { time: 9, data: { reason: { kind: 'interrupted' } } }
+  assert.equal(turnLineOf(cut, folded), undefined, 'nor above one whose time nobody knows')
   const notice = { source: { kind: 'goal' }, content: [{ type: 'text', text: 'x' }] }
   assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), folded), 'notice')
   assert.equal(turnLineOf(node('turn-trigger', 'closed', notice), undefined), undefined)

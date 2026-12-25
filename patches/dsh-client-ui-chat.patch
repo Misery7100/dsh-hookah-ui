@@ -166,6 +166,82 @@ index 7e515bf..e603743 100644
 +    </>
 +  )
  }
+diff --git a/src/client/chat/AssistantMarkdown.module.css b/src/client/chat/AssistantMarkdown.module.css
+index 284b26e..27a19e3 100644
+--- a/src/client/chat/AssistantMarkdown.module.css
++++ b/src/client/chat/AssistantMarkdown.module.css
+@@ -60,19 +60,6 @@
+   margin-bottom: calc(-1 * var(--dsh-assistant-block-gap));
+ }
+ 
+-/* Interrupted-turn terminal marker: quiet inline tag, no animation. Fixed
+-   size like the small/code token variants — 11px is dense secondary text
+-   that would fall to an illegible 9px at the 12px floor. */
+-.stopped {
+-  align-self: flex-start;
+-  padding: 0 6px;
+-  border-radius: var(--dsw-radius-sm);
+-  background: var(--dsw-alias-interactive-bg-hover);
+-  color: var(--dsw-alias-label-tertiary);
+-  font-size: 11px;
+-  line-height: 18px;
+-}
+-
+ /* Finalized footer offset (figma 43:32997); chrome lives in MessageIconActions. */
+ .actions {
+   margin-top: 16px;
+diff --git a/src/client/chat/AssistantMarkdown.tsx b/src/client/chat/AssistantMarkdown.tsx
+index 62b42fa..098b7b1 100644
+--- a/src/client/chat/AssistantMarkdown.tsx
++++ b/src/client/chat/AssistantMarkdown.tsx
+@@ -38,8 +38,6 @@ export interface AssistantMarkdownProps extends
+   streaming: boolean
+   /** Only finalized durable Assistant messages supply selection sources. */
+   textInteractionSource?: boolean
+-  /** Frozen partial of an aborted turn: rendered with a stopped marker. */
+-  interrupted?: boolean | undefined
+   /** Hide reasoning that belongs to the Turn-level process disclosure. */
+   reasoningHidden?: boolean | undefined
+   /** Process hiding bound by the node slot to its current viewport. */
+@@ -56,7 +54,7 @@ export interface AssistantMarkdownProps extends
+ 
+ /** Renders non-blank reasoning blocks as independent disclosures alongside the response. */
+ export const AssistantMarkdown = memo(function AssistantMarkdown({
+-  blocks, streaming, textInteractionSource = false, interrupted, loadImage, groupPart, useDisclosure,
++  blocks, streaming, textInteractionSource = false, loadImage, groupPart, useDisclosure,
+   reasoningHidden = false, usePresentation, revealProcess, mentions, renderSlot, useGroupAction, t,
+ }: AssistantMarkdownProps) {
+   // Stable per locale revision (t identity changes on switch): a fresh object
+@@ -72,7 +70,6 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+   // a node that is only those heads (or empty) would paint an empty root
+   // between tool groups — skip the shell unless something visible remains.
+   const hasVisible = streaming
+-    || interrupted === true
+     || blocks.some(block => block.kind !== 'tool-call')
+   if (!hasVisible) return null
+   const rendered: ReactNode[] = []
+@@ -150,9 +147,6 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+     <div className={css.root} data-streaming={streaming || undefined}>
+       <div className={css.body}>
+         {rendered}
+-        {interrupted && (groupPart === undefined || groupPart === 'response'
+-          || !blocks.some(block => block.kind !== 'reasoning' && block.kind !== 'tool-call'))
+-          && <span className={css.stopped}>{t('message.stopped')}</span>}
+       </div>
+     </div>
+   )
+diff --git a/src/client/chat/AssistantNodeView.tsx b/src/client/chat/AssistantNodeView.tsx
+index 3904d13..e25146e 100644
+--- a/src/client/chat/AssistantNodeView.tsx
++++ b/src/client/chat/AssistantNodeView.tsx
+@@ -53,7 +53,6 @@ export const AssistantNodeView = memo(function AssistantNodeView({
+       useDisclosure={useDisclosure}
+       streaming={data.status === 'running'}
+       textInteractionSource={data.status === 'settled' && data.finalNode?.messageId !== undefined}
+-      interrupted={data.status === 'interrupted'}
+       loadImage={loadImage}
+       reasoningHidden={reasoningHidden}
+       useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
 index 2c169ba..0e4e618 100644
 --- a/src/client/chat/ChatFlow.tsx
@@ -1395,7 +1471,7 @@ index 8e749b4..56e1bcf 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..74e273c 100644
+index 9508d98..89a23e9 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
 @@ -1,11 +1,10 @@
@@ -1423,7 +1499,13 @@ index 9508d98..74e273c 100644
  import a11yCss from './accessibility.module.css'
  import css from './MessageItem.module.css'
  
-@@ -65,26 +68,16 @@ function failureMessage(
+@@ -59,32 +62,21 @@ function failureMessage(
+   t: ChatViewSlotProps['t'],
+ ): string {
+   if (code === 'ACCOUNT_SIGNED_OUT') return t('message.failure.accountSignedOut')
+-  if (code === 'INTERRUPTED') return t('message.failure.interrupted')
+   if (code === 'ACCOUNT_SIGN_IN_REQUIRED') return t('message.failure.accountSignInRequired')
+   if (code === 'QUOTA' || code === 'ACCOUNT_QUOTA') return t('message.failure.quota')
    return code === 'AUTH' ? t('message.failure.auth') : message
  }
  
@@ -1453,7 +1535,7 @@ index 9508d98..74e273c 100644
    // Anchor the host-scheduled delay to this browser's first render of the
    // retry node. Host event time and Date.now() may belong to different clocks.
    const deadline = useMemo(() => Date.now() + node.delayMs, [node.delayMs, node.seq])
-@@ -118,7 +111,8 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+@@ -118,7 +110,8 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
  
    // The row keeps one retrying state from the delay through the in-flight request, so the label and
    // shimmer do not flip to the settled text for the frames between two attempts.
@@ -1463,7 +1545,7 @@ index 9508d98..74e273c 100644
    const label = retrying
      ? t('message.retry.active')
      : node.retryState === 'cancelled'
-@@ -128,64 +122,44 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
+@@ -128,64 +121,62 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
          : t('message.retry.scheduled')
    const seconds = active ? remainingSeconds : scheduledSeconds
  
@@ -1521,8 +1603,26 @@ index 9508d98..74e273c 100644
 -      {node.code !== undefined && node.code !== 'INTERRUPTED' && <code className={css.turnErrorCode}>{node.code}</code>}
 +    <div role="status">
 +      <NoticeLine tone="error" t={t} detail={failureMessage(node.message, node.code, t)}
-+        title={node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}
-+        code={node.code === 'INTERRUPTED' ? undefined : node.code} action={action} />
++        title={node.code === 'ACCOUNT_SIGNED_OUT' ? t('message.taskStopped') : t('message.turnError')}
++        code={node.code} action={action} />
++    </div>
++  )
++}
++
++/** dsh-hookah-ui (spec 0043): where a turn was cut off, and by what when the reader did not do it. */
++function TurnStoppedItem({ code, action, t }: {
++  code: string
++  action: ComponentProps<typeof NoticeLine>['action']
++  t: ChatViewSlotProps['t']
++}) {
++  const crashed = code === 'INTERRUPTED'
++  return (
++    // Not atomic: what the chevron opens is read out alone, not the line with it.
++    <div role="status" aria-atomic={false}>
++      <NoticeLine tone={crashed ? 'warning' : undefined} title={t('message.stopped')} action={action} t={t}
++        detail={crashed ? t('message.stopped.crashed') : code === 'RESTARTED' ? t('message.stopped.restarted') : undefined}>
++        {crashed ? t('message.failure.interrupted') : undefined}
++      </NoticeLine>
      </div>
    )
  }
@@ -1545,7 +1645,7 @@ index 9508d98..74e273c 100644
      </div>
    )
  }
-@@ -246,6 +220,13 @@ function UserStyleBubble({
+@@ -246,6 +237,13 @@ function UserStyleBubble({
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
@@ -1559,7 +1659,7 @@ index 9508d98..74e273c 100644
    return (
      <div
        className={css.userRow}
-@@ -416,16 +397,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
+@@ -416,16 +414,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
  
  /** Automatic compaction keyed Chat renderer. */
  export const CompactionNodeView = memo(function CompactionNodeView({
@@ -1583,7 +1683,7 @@ index 9508d98..74e273c 100644
    }
    return <CompactionItem node={data} openCompaction={available ? openCompaction : undefined} t={t} />
  })
-@@ -441,7 +423,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -441,7 +440,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
      <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
        <span className={css.inheritedHistoryLine} aria-hidden />
        <span className={css.inheritedHistoryCaption} aria-hidden>
@@ -1591,7 +1691,7 @@ index 9508d98..74e273c 100644
          <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
        </span>
        <span className={css.inheritedHistoryLine} aria-hidden />
-@@ -450,22 +431,31 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -450,22 +448,38 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
  })
  
  /** Correlated retry-chain keyed Chat renderer. */
@@ -1616,6 +1716,13 @@ index 9508d98..74e273c 100644
 +  const open = useStepOpen(location.kind === 'turn' || location.kind === 'step' ? location.turn.turn : undefined, session)
 +  // dsh names the end of the turn it would try again.
 +  const again = session.useProjection('conversationContinuation') === node.data.seq
++  // A subagent is disposed of by its parent as well, which is no restart (spec 0043 row 3).
++  const subagent = session.useSession(snapshot => snapshot.subagent !== null)
++  const code = node.data.code === 'RESTARTED' && subagent ? 'STOPPED' : node.data.code
++  if (code === 'STOPPED' || code === 'RESTARTED' || code === 'INTERRUPTED') {
++    const label = t('message.maxTokens.continue')
++    return <TurnStoppedItem code={code} t={t} action={open && code !== 'STOPPED' ? { label, run: () => sendMessage(label) } : undefined} />
++  }
 +  return <TurnErrorItem node={node.data} t={t} action={open && again ? { label: t('message.turnError.again'), run: () => sendMessage('') } : undefined} />
  })
  
@@ -1779,7 +1886,7 @@ index 0000000..38530cd
 +}
 diff --git a/src/client/chat/NoticeLine.tsx b/src/client/chat/NoticeLine.tsx
 new file mode 100644
-index 0000000..5030d70
+index 0000000..1f70455
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.tsx
 @@ -0,0 +1,66 @@
@@ -1841,11 +1948,11 @@ index 0000000..5030d70
 +        : open !== undefined
 +          ? <button type="button" className={css.line} disabled={open.busy} aria-busy={open.busy} onClick={open.run}>{inside}</button>
 +          : <div className={css.line}>{inside}</div>}
++      {more && expanded && <div id={id} className={css.body} data-hui-fades="">{children}</div>}
 +      {action !== undefined && <button type="button" className={css.action} disabled={taken} onClick={() => {
 +        setTaken(true)
 +        action.run().catch(() => { setTaken(false) })
 +      }}>{action.label}</button>}
-+      {more && expanded && <div id={id} className={css.body} data-hui-fades="">{children}</div>}
 +    </div>
 +  )
 +}
@@ -2212,8 +2319,44 @@ index 857651e..ee440a2 100644
    if (mode === 'compact') {
      return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
    }
+diff --git a/src/client/chat/TurnProcessNodeView.tsx b/src/client/chat/TurnProcessNodeView.tsx
+index 3c601ef..8b208c3 100644
+--- a/src/client/chat/TurnProcessNodeView.tsx
++++ b/src/client/chat/TurnProcessNodeView.tsx
+@@ -3,6 +3,7 @@ import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primit
+ import type { ChatNodeViewProps } from '../contract/slots.ts'
+ import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
+ import { formatRunDuration } from './message-chrome.ts'
++import { workedMs } from './turn-line.ts'
+ import a11yCss from './accessibility.module.css'
+ import css from './TurnProcessNodeView.module.css'
+ 
+@@ -19,16 +20,17 @@ export const TurnProcessNodeView = memo(function TurnProcessNodeView({
+   const canCollapse = turnProcess.foldable && turnProcess.hasContent && !turnProcessAlwaysOpen(node)
+   const reason = turn.end?.data.reason.kind
+   const stopped = reason === 'aborted' || reason === 'interrupted'
+-  const elapsedMs = turn.start === undefined || turn.end === undefined ? undefined
+-    : Math.max(1000, turn.end.time - turn.start.time)
+-  const duration = elapsedMs === undefined || stopped || reason === 'error' ? undefined
++  const elapsedMs = workedMs(turn)
++  if (elapsedMs === 'unsaid') return null
++  const duration = elapsedMs === undefined || reason === 'error' ? undefined
+     : formatRunDuration(elapsedMs, t)
+-  // Other end reasons retain elapsed time; only stops and failure replace it.
+-  const label = stopped ? t('message.stopped')
++  // dsh-hookah-ui (spec 0043 row 2): a cut-off Turn keeps its time here; its last line says that it stopped, on the
++  // screen and to a screen reader.
++  const label = stopped ? t('message.turnProcess.workedFor')
+     : reason === 'error' ? t('message.turnProcess.failed')
+       : duration === undefined ? t('message.turnProcess.worked')
+         : t('message.turnProcess.took')
+-  const announcement = stopped ? t('message.stopped')
++  const announcement = stopped ? undefined
+     : reason === 'error' ? t('message.turnProcess.failed')
+       : t('message.turnProcess.worked')
+   return (
 diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
-index 54d84df..935fc0c 100644
+index 54d84df..4047a84 100644
 --- a/src/client/chat/TurnTailNodeView.tsx
 +++ b/src/client/chat/TurnTailNodeView.tsx
 @@ -1,10 +1,10 @@
@@ -2230,7 +2373,18 @@ index 54d84df..935fc0c 100644
  import type { ChatNode } from '../contract/chat-nodes.ts'
  import type { ChatSnapshot } from '../contract/snapshot.ts'
  import css from './TurnTailNodeView.module.css'
-@@ -33,14 +33,24 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -18,7 +18,9 @@ function lastContent(snapshot: ChatSnapshot, turn: number, skipWarning: boolean)
+   for (let index = keys.length - 1; index >= 0; index--) {
+     const node = snapshot.nodes.get(keys[index] as string) as ChatNode | undefined
+     if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process'
+-      || (skipWarning && node.kind === 'turn-max-tokens')) continue
++      || (skipWarning && node.kind === 'turn-max-tokens')
++      // dsh-hookah-ui (spec 0043 row 1): the line of a turn that was stopped keeps its reply the last.
++      || (node.kind === 'turn-error' && (node.data.code === 'STOPPED' || node.data.code === 'RESTARTED'))) continue
+     return node
+   }
+   return undefined
+@@ -33,14 +35,24 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
    const data = node.data
    const hasLaterChatNode = useChat(snapshot =>
      (lastContent(snapshot, data.turn, true)?.anchorSeq ?? -1) > (data.closing?.finalNode.seq ?? data.seq))
@@ -2262,7 +2416,7 @@ index 54d84df..935fc0c 100644
    const turn = node.location.kind === 'turn' || node.location.kind === 'step'
      ? node.location.turn
      : undefined
-@@ -48,7 +58,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -48,7 +60,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
    const closing = data.closing
    const owner: TurnTailOwnerProps = { turn, seq: closing?.finalNode.seq ?? data.seq, openFile }
    const tail = renderSlot('conversation.chat.turnTail', owner)
@@ -2271,7 +2425,7 @@ index 54d84df..935fc0c 100644
    // Interruption-frozen partials carry no messageId, so they address no
    // durable message and contribute no per-message actions.
    const messageId = closing.finalNode.messageId
-@@ -59,11 +69,11 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -59,11 +71,11 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
      <div
        className={css.root}
        data-turn-tail={data.turn}
@@ -2285,7 +2439,7 @@ index 54d84df..935fc0c 100644
          time={closing.time}
          clock="end"
          // The branch action owns boundary resolution: it sends the real
-@@ -72,9 +82,9 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -72,9 +84,9 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
          branchUnavailable={data.branchUnavailable || hasLaterChatNode}
          className={css.actions}
          extraActions={assistantActions}
@@ -2299,10 +2453,10 @@ index 54d84df..935fc0c 100644
        />
      </div>
 diff --git a/src/client/chat/TurnTriggerNodeView.tsx b/src/client/chat/TurnTriggerNodeView.tsx
-index 3a46576..a9fc0d6 100644
+index 3a46576..87c3409 100644
 --- a/src/client/chat/TurnTriggerNodeView.tsx
 +++ b/src/client/chat/TurnTriggerNodeView.tsx
-@@ -1,54 +1,56 @@
+@@ -1,54 +1,54 @@
  /** Recorded Turn triggers and compact manual-continuation receipts. */
 -import { useId, useState, type ComponentType } from 'react'
 -import {
@@ -2320,6 +2474,7 @@ index 3a46576..a9fc0d6 100644
  import { NoticeBody } from './ContextBody.tsx'
 -import { turnTriggerDetails, type TurnTriggerIcon } from './turn-trigger.ts'
 +import { NoticeLine } from './NoticeLine.tsx'
++import { workedMs } from './turn-line.ts'
 +import { turnTriggerDetails } from './turn-trigger.ts'
  import css from './TurnTriggerNodeView.module.css'
  
@@ -2354,19 +2509,16 @@ index 3a46576..a9fc0d6 100644
 -  const date = new Date(node.data.time)
 -  const time = formatMessageClock(node.data.time, t)
 +  // dsh-hookah-ui (spec 0015 row 8): one line, no icon and no clock: the
-+  // notice, then the closed Turn's duration (TurnProcessNodeView's words for
-+  // stops and failures). The chevron opens the notice text and folds the
++  // notice, then the closed Turn's duration ('Failed' for a failure; a cut-off
++  // Turn says so in its last line, spec 0043). The chevron opens the notice text and folds the
 +  // Turn's work with it; data-hui-turn-line lets the plugin's CSS hide the
 +  // Turn's own 'Completed in' line, which this line replaces.
 +  const turn = node.location.kind === 'turn' || node.location.kind === 'step' ? node.location.turn : undefined
 +  const closed = turn?.status === 'closed'
 +  const reason = turn?.end?.data.reason.kind
-+  const stopped = reason === 'aborted' || reason === 'interrupted'
-+  const elapsedMs = !closed || turn.start === undefined || turn.end === undefined ? undefined
-+    : Math.max(1000, turn.end.time - turn.start.time)
-+  const end = stopped ? t('message.stopped')
-+    : reason === 'error' ? t('message.turnProcess.failed')
-+      : elapsedMs === undefined ? t('message.turnProcess.worked') : formatRunDuration(elapsedMs, t)
++  const elapsedMs = closed ? workedMs(turn) : undefined
++  const end = reason === 'error' ? t('message.turnProcess.failed')
++    : elapsedMs === undefined ? t('message.turnProcess.worked') : elapsedMs === 'unsaid' ? '' : formatRunDuration(elapsedMs, t)
 +  const line = closed && turnProcess !== undefined
 +  const folds = line && turnProcess.foldable && turnProcess.hasContent && !turnProcessAlwaysOpen(node)
 +  const expanded = folds ? turnProcess.open : open
@@ -2385,7 +2537,7 @@ index 3a46576..a9fc0d6 100644
 +      }}>
 +        <span className={css.title}>
 +          {t(details.title)}
-+          {line && <span data-hui-turn-duration>
++          {line && end !== '' && <span data-hui-turn-duration>
 +            {t('message.turnProcess.separator')}
 +            {typeof end === 'string' ? end : end.map((part, index) => <span key={index} data-numeric={part.numeric || undefined}>{part.text}</span>)}
 +          </span>}
@@ -3523,12 +3675,27 @@ index 7237943..7cf9254 100644
   * @param summary - ranked work and phase evidence for this range.
 diff --git a/src/client/chat/turn-line.ts b/src/client/chat/turn-line.ts
 new file mode 100644
-index 0000000..3868f0d
+index 0000000..936b9ca
 --- /dev/null
 +++ b/src/client/chat/turn-line.ts
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,34 @@
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +import { turnTriggerDetails } from './turn-trigger.ts'
++
++type Turn = Extract<ChatNode['location'], { kind: 'turn' }>['turn']
++
++/**
++ * dsh-hookah-ui (spec 0043 row 2): how long a closed Turn worked, for the line above it.
++ * @param turn - the closed Turn.
++ * @returns milliseconds; undefined when the Turn's start is not loaded, or dsh was killed in it: its end then has the
++ * time of the last record, which may be minutes too early. 'unsaid' when such a Turn was cut off: its last line says all.
++ */
++export function workedMs(turn: Turn): number | 'unsaid' | undefined {
++  const reason = turn.end?.data.reason.kind
++  if (reason === 'interrupted') return 'unsaid'
++  if (turn.start === undefined || turn.end === undefined) return reason === 'aborted' ? 'unsaid' : undefined
++  return Math.max(1000, turn.end.time - turn.start.time)
++}
 +
 +/**
 + * dsh-hookah-ui (spec 0022 row 3): the Turn line a seat shows, for the stylesheet. A closed Turn's own line
@@ -3543,7 +3710,7 @@ index 0000000..3868f0d
 +  const location = node?.location
 +  if (process === undefined || (location?.kind !== 'turn' && location?.kind !== 'step') || location.turn.status !== 'closed') return undefined
 +  if (node?.kind === 'turn-trigger') return 'notice'
-+  if (node?.kind !== 'turn-process') return undefined
++  if (node?.kind !== 'turn-process' || workedMs(location.turn) === 'unsaid') return undefined
 +  return process.hasContent && (!process.foldable || process.open) ? 'open' : 'closed'
 +}
 diff --git a/src/client/chat/turn-rail-items.ts b/src/client/chat/turn-rail-items.ts
@@ -3904,6 +4071,19 @@ index ea3c970..0e0e5b3 100644
  }
  
  /** Compatibility projection backing the composer stats pills (StatsPills.tsx) and the legacy top-level snapshot fields. */
+diff --git a/src/client/conversation-nodes/assistant.ts b/src/client/conversation-nodes/assistant.ts
+index 6afb0ef..603b37e 100644
+--- a/src/client/conversation-nodes/assistant.ts
++++ b/src/client/conversation-nodes/assistant.ts
+@@ -361,7 +361,7 @@ export const assistantDefinition: ConversationNodeDefinition<AssistantState> = {
+     const anchorSeq = (settled?.interrupted === true ? settled.seq : state.firstVisibleSeq ?? settled?.seq)
+       ?? context.matches[0]?.event.seq ?? 0
+     return chatNode(context, 'assistant-step', anchorSeq, data, {
+-      visibility: settled?.interrupted === true || visible ? 'visible' : 'hidden',
++      visibility: visible ? 'visible' : 'hidden',
+     })
+   },
+ }
 diff --git a/src/client/conversation-nodes/command.ts b/src/client/conversation-nodes/command.ts
 index 17779f3..65bb1af 100644
 --- a/src/client/conversation-nodes/command.ts
@@ -3951,6 +4131,29 @@ index e0baf26..426c2db 100644
    },
  }
  
+diff --git a/src/client/conversation-nodes/turn-error.ts b/src/client/conversation-nodes/turn-error.ts
+index 9023826..2ac9e86 100644
+--- a/src/client/conversation-nodes/turn-error.ts
++++ b/src/client/conversation-nodes/turn-error.ts
+@@ -32,16 +32,16 @@ function lastStep(context: ConversationNodeContext<TurnErrorState>): number {
+ /**
+  * Failure shown for a turn ending: a recorded error, a sign-out cancellation,
+  * or a turn that restart recovery closed because the DSH process exited mid-turn.
++ * dsh-hookah-ui (spec 0043 row 1): and every other turn that was cut off, by its cause.
+  */
+ function endFailure(reason: TurnEndReason): { readonly message: string; readonly code?: string } | undefined {
+   switch (reason.kind) {
+     case 'error':
+       return reason.error
+     case 'aborted':
+-      // User and parent cancellations show only the stopped turn summary.
+       return reason.reason.kind === 'hook' && reason.reason.reason === 'deepseek-account/signed-out'
+         ? { message: 'Stopped because you signed out of DeepSeek.', code: 'ACCOUNT_SIGNED_OUT' }
+-        : undefined
++        : { message: '', code: reason.reason.kind === 'disposed' ? 'RESTARTED' : 'STOPPED' }
+     case 'interrupted':
+       return { message: 'The DSH process exited before this turn finished.', code: 'INTERRUPTED' }
+     default:
 diff --git a/src/client/conversation-nodes/turn-process-presentation.ts b/src/client/conversation-nodes/turn-process-presentation.ts
 index 69a740c..969edfd 100644
 --- a/src/client/conversation-nodes/turn-process-presentation.ts
@@ -4058,10 +4261,18 @@ index 0000000..028ea9b
 +  return ours && !chosen ? 'new-tab' : settings.value?.linkOpening
 +}
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..6d32930 100644
+index 4a67799..fc10ad4 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
-@@ -90,16 +90,34 @@ export const zh = {
+@@ -71,6 +71,7 @@ export const zh = {
+   'message.trigger.explanation': '这条通知触发了本轮回复。',
+   'message.turnProcess.worked': '已完成',
+   'message.turnProcess.took': '已完成，用时 ',
++  'message.turnProcess.workedFor': '已工作 ',
+   'message.turnProcess.failed': '处理失败',
+   'view.chat': '对话',
+   'image.open': '查看大图',
+@@ -90,16 +91,34 @@ export const zh = {
    'stats.dialog.toolTime': '工具调用用时',
    'stats.dialog.ttft': '首 token 平均（TTFT）',
    'stats.dialog.speed': '输出速度（TPS）',
@@ -4096,7 +4307,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': '轮次导航',
    'chat.turnNavigation.jump': '跳转到第 {turn} 轮',
    'chat.turnNavigation.jumpLoad': '加载并跳转到第 {turn} 轮',
-@@ -165,6 +183,8 @@ export const zh = {
+@@ -165,6 +184,8 @@ export const zh = {
    'message.inheritedHistory': '以上为继承的历史消息',
    'message.compaction.running': '正在压缩…',
    'message.compaction.completed': '已压缩 {items} 条历史记录（约 {tokens} tokens）',
@@ -4105,7 +4316,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': '在侧栏查看压缩摘要',
    'message.compaction.notFound': '摘要不可用：预览服务不可用，或摘要记录缺失、为空或无效。',
    'message.compaction.readFailed': '无法读取摘要',
-@@ -204,6 +224,9 @@ export const zh = {
+@@ -182,6 +203,8 @@ export const zh = {
+   'message.turnProcess.thoughtForAWhile': '已思考',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': '已停止',
++  'message.stopped.restarted': 'dsh 已重新启动',
++  'message.stopped.crashed': 'dsh 意外退出',
+   'message.branch': '在新对话中分支',
+   'message.branchUnavailable': '仅可从已完成轮次的最后一条消息分支',
+   'message.retry.active': '正在重试模型请求',
+@@ -204,6 +227,9 @@ export const zh = {
    'message.turnError': '本轮运行失败',
    'message.maxTokens': '已达到输出 token 上限',
    'message.maxTokens.hint': '回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。',
@@ -4115,7 +4335,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': '本轮用量',
    'message.turnUsage.consumed': '用量 {total}',
-@@ -215,6 +238,12 @@ export const zh = {
+@@ -215,6 +241,12 @@ export const zh = {
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
@@ -4128,7 +4348,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分',
    'duration.hourUnit': '小时',
-@@ -319,16 +348,34 @@ export const en = {
+@@ -300,6 +332,7 @@ export const en = {
+   'message.trigger.explanation': 'This notification triggered this response.',
+   'message.turnProcess.worked': 'Completed',
+   'message.turnProcess.took': 'Completed in ',
++  'message.turnProcess.workedFor': 'Worked for ',
+   'message.turnProcess.failed': 'Failed',
+   'view.chat': 'Chat',
+   'image.open': 'View full image',
+@@ -319,16 +352,34 @@ export const en = {
    'stats.dialog.toolTime': 'Tool time',
    'stats.dialog.ttft': 'Avg time to first token (TTFT)',
    'stats.dialog.speed': 'Tokens per second (TPS)',
@@ -4163,7 +4391,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Turn navigation',
    'chat.turnNavigation.jump': 'Jump to turn {turn}',
    'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
-@@ -376,8 +423,9 @@ export const en = {
+@@ -376,8 +427,9 @@ export const en = {
    'message.toolsRemoved': 'Removed: {names}',
    'message.toolsRemovedCount': '{count} removed',
    'message.toolsUpdated': 'Tools updated',
@@ -4175,7 +4403,7 @@ index 4a67799..6d32930 100644
    'message.referenceSummary': 'Referenced session · {labels}',
    'message.referenceSeparator': ', ',
    'message.context.instructions.loaded': 'loaded',
-@@ -394,6 +442,8 @@ export const en = {
+@@ -394,6 +446,8 @@ export const en = {
    'message.inheritedHistory': 'Inherited history above',
    'message.compaction.running': 'Compacting context…',
    'message.compaction.completed': 'Compacted {items} history items (~{tokens} tokens)',
@@ -4184,7 +4412,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'View compaction summary in the sidebar',
    'message.compaction.notFound': 'Summary unavailable: the preview service is unavailable, or the summary record is missing, empty or invalid.',
    'message.compaction.readFailed': 'Unable to read the summary',
-@@ -433,6 +483,9 @@ export const en = {
+@@ -411,6 +465,8 @@ export const en = {
+   'message.turnProcess.thoughtForAWhile': 'Thought for a while',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Stopped',
++  'message.stopped.restarted': 'dsh was restarted',
++  'message.stopped.crashed': 'dsh closed unexpectedly',
+   'message.branch': 'Branch into a new conversation',
+   'message.branchUnavailable': 'Available only on the last message of a completed turn',
+   'message.retry.active': 'Retrying model request',
+@@ -433,6 +489,9 @@ export const en = {
    'message.turnError': 'This turn failed',
    'message.maxTokens': 'Output token limit reached',
    'message.maxTokens.hint': 'The reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.',
@@ -4194,7 +4431,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': 'Turn usage',
    'message.turnUsage.consumed': 'Usage {total}',
-@@ -444,6 +497,12 @@ export const en = {
+@@ -444,6 +503,12 @@ export const en = {
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
@@ -4207,7 +4444,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -545,16 +604,34 @@ export const ja = {
+@@ -526,6 +591,7 @@ export const ja = {
+   'message.trigger.explanation': 'この通知がこの応答のトリガーとなりました。',
+   'message.turnProcess.worked': '完了',
+   'message.turnProcess.took': '完了まで ',
++  'message.turnProcess.workedFor': '作業時間 ',
+   'message.turnProcess.failed': '失敗',
+   'view.chat': 'チャット',
+   'image.open': '画像を全画面表示',
+@@ -545,16 +611,34 @@ export const ja = {
    'stats.dialog.toolTime': 'ツール時間',
    'stats.dialog.ttft': '平均初回トークン時間（TTFT）',
    'stats.dialog.speed': '毎秒トークン数（TPS）',
@@ -4242,7 +4487,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'ターン移動',
    'chat.turnNavigation.jump': 'ターン {turn} へ移動',
    'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
-@@ -620,6 +697,8 @@ export const ja = {
+@@ -620,6 +704,8 @@ export const ja = {
    'message.inheritedHistory': 'ここまでは引き継いだ履歴です',
    'message.compaction.running': 'コンテキストを圧縮中…',
    'message.compaction.completed': '履歴 {items} 件を圧縮しました（約 {tokens} トークン）',
@@ -4251,7 +4496,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': '圧縮の要約をサイドバーで表示',
    'message.compaction.notFound': '要約を利用できません。プレビューサービスが利用できないか、要約が存在しない、空、または無効です。',
    'message.compaction.readFailed': '要約を読み込めません',
-@@ -659,6 +738,9 @@ export const ja = {
+@@ -637,6 +723,8 @@ export const ja = {
+   'message.turnProcess.thoughtForAWhile': 'しばらく思考しました',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': '停止しました',
++  'message.stopped.restarted': 'dsh が再起動されました',
++  'message.stopped.crashed': 'dsh が予期せず終了しました',
+   'message.branch': '新しい会話に分岐',
+   'message.branchUnavailable': '完了したターンの最後のメッセージでのみ利用できます',
+   'message.retry.active': 'モデルリクエストを再試行中',
+@@ -659,6 +747,9 @@ export const ja = {
    'message.turnError': 'このターンは失敗しました',
    'message.maxTokens': '出力トークンの上限に達しました',
    'message.maxTokens.hint': '応答が途中で打ち切られました。それまでの出力は会話に保持されています。「続けて」と送信するとモデルが再開します。',
@@ -4261,7 +4515,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': 'ターンの使用量',
    'message.turnUsage.consumed': '使用量 {total}',
-@@ -670,6 +752,12 @@ export const ja = {
+@@ -670,6 +761,12 @@ export const ja = {
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
@@ -4274,7 +4528,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': '秒',
    'duration.minuteUnit': '分 ',
    'duration.hourUnit': '時間 ',
-@@ -771,16 +859,34 @@ export const es = {
+@@ -752,6 +849,7 @@ export const es = {
+   'message.trigger.explanation': 'Esta notificación desencadenó esta respuesta.',
+   'message.turnProcess.worked': 'Completado',
+   'message.turnProcess.took': 'Completado en ',
++  'message.turnProcess.workedFor': 'Trabajó durante ',
+   'message.turnProcess.failed': 'Fallido',
+   'view.chat': 'Chat',
+   'image.open': 'Ver imagen completa',
+@@ -771,16 +869,34 @@ export const es = {
    'stats.dialog.toolTime': 'tiempo de herramienta',
    'stats.dialog.ttft': 'Tiempo promedio hasta el primer token (TTFT)',
    'stats.dialog.speed': 'Fichas por segundo (TPS)',
@@ -4309,7 +4571,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Navegación por turnos',
    'chat.turnNavigation.jump': 'Ir al turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
-@@ -844,8 +950,10 @@ export const es = {
+@@ -844,8 +960,10 @@ export const es = {
    'message.context.recall.truncated': 'truncado',
    'message.compaction': 'Contexto compactado',
    'message.inheritedHistory': 'Historial heredado arriba',
@@ -4321,7 +4583,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'Ver el resumen de compactación en la barra lateral',
    'message.compaction.notFound': 'Resumen no disponible: el servicio no está disponible o el registro falta, está vacío o no es válido.',
    'message.compaction.readFailed': 'No se pudo leer el resumen',
-@@ -885,6 +993,9 @@ export const es = {
+@@ -863,6 +981,8 @@ export const es = {
+   'message.turnProcess.thoughtForAWhile': 'Razonó durante un tiempo',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Detenido',
++  'message.stopped.restarted': 'dsh se reinició',
++  'message.stopped.crashed': 'dsh se cerró inesperadamente',
+   'message.branch': 'Pasar a una nueva conversación',
+   'message.branchUnavailable': 'Disponible solo en el último mensaje de un turno completado',
+   'message.retry.active': 'Reintentando solicitud de modelo',
+@@ -885,6 +1005,9 @@ export const es = {
    'message.turnError': 'Este turno falló',
    'message.maxTokens': 'Se alcanzó el límite del token de salida',
    'message.maxTokens.hint': 'La respuesta fue cortada; La salida anterior se conserva en la conversación. Envíe "continuar" para permitir que se reanude el modelo.',
@@ -4331,7 +4602,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': 'Uso del turno',
    'message.turnUsage.consumed': 'Uso {total}',
-@@ -896,6 +1007,12 @@ export const es = {
+@@ -896,6 +1019,12 @@ export const es = {
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
@@ -4344,7 +4615,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -997,16 +1114,34 @@ export const fr = {
+@@ -978,6 +1107,7 @@ export const fr = {
+   'message.trigger.explanation': 'Cette notification a déclenché cette réponse.',
+   'message.turnProcess.worked': 'Terminé',
+   'message.turnProcess.took': 'Terminé en ',
++  'message.turnProcess.workedFor': 'Temps de travail : ',
+   'message.turnProcess.failed': 'Échec',
+   'view.chat': 'Discussion',
+   'image.open': "Voir l'image complète",
+@@ -997,16 +1127,34 @@ export const fr = {
    'stats.dialog.toolTime': "Temps d'outil",
    'stats.dialog.ttft': "Temps moyen jusqu'au premier jeton (TTFT)",
    'stats.dialog.speed': 'Jetons par seconde (TPS)',
@@ -4379,7 +4658,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Navigation entre les tours',
    'chat.turnNavigation.jump': 'Aller au tour {turn}',
    'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
-@@ -1070,8 +1205,10 @@ export const fr = {
+@@ -1070,8 +1218,10 @@ export const fr = {
    'message.context.recall.truncated': 'tronqué',
    'message.compaction': 'Contexte compacté',
    'message.inheritedHistory': 'Historique hérité ci-dessus',
@@ -4391,7 +4670,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'Afficher le résumé de compactage dans le panneau latéral',
    'message.compaction.notFound': 'Résumé indisponible : le service est indisponible ou le résumé est absent, vide ou invalide.',
    'message.compaction.readFailed': 'Impossible de lire le résumé',
-@@ -1111,6 +1248,9 @@ export const fr = {
+@@ -1089,6 +1239,8 @@ export const fr = {
+   'message.turnProcess.thoughtForAWhile': 'Réflexion pendant un moment',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Arrêté',
++  'message.stopped.restarted': 'dsh a été redémarré',
++  'message.stopped.crashed': 'dsh s’est fermé de façon inattendue',
+   'message.branch': 'Lancez-vous dans une nouvelle conversation',
+   'message.branchUnavailable': "Disponible uniquement sur le dernier message d'un tour terminé",
+   'message.retry.active': 'Nouvelle tentative de demande de modèle',
+@@ -1111,6 +1263,9 @@ export const fr = {
    'message.turnError': 'Ce tour a échoué',
    'message.maxTokens': 'Limite de jetons de sortie atteinte',
    'message.maxTokens.hint': 'La réponse fut coupée ; la sortie antérieure est conservée dans la conversation. Envoyez « continuer » pour laisser le modèle reprendre.',
@@ -4401,7 +4689,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} jetons/s',
    'message.turnUsage.title': 'Consommation du tour',
    'message.turnUsage.consumed': 'Utilisation {total}',
-@@ -1122,6 +1262,12 @@ export const fr = {
+@@ -1122,6 +1277,12 @@ export const fr = {
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
@@ -4414,7 +4702,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1223,16 +1369,34 @@ export const de = {
+@@ -1204,6 +1365,7 @@ export const de = {
+   'message.trigger.explanation': 'Diese Benachrichtigung hat diese Reaktion ausgelöst.',
+   'message.turnProcess.worked': 'Abgeschlossen',
+   'message.turnProcess.took': 'Fertiggestellt in ',
++  'message.turnProcess.workedFor': 'Arbeitszeit: ',
+   'message.turnProcess.failed': 'Fehlgeschlagen',
+   'view.chat': 'Chat',
+   'image.open': 'Vollständiges Bild anzeigen',
+@@ -1223,16 +1385,34 @@ export const de = {
    'stats.dialog.toolTime': 'Werkzeugzeit',
    'stats.dialog.ttft': 'Durchschnittliche Zeit bis zum ersten Token (TTFT)',
    'stats.dialog.speed': 'Token pro Sekunde (TPS)',
@@ -4449,7 +4745,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Rundennavigation',
    'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
    'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
-@@ -1296,8 +1460,10 @@ export const de = {
+@@ -1296,8 +1476,10 @@ export const de = {
    'message.context.recall.truncated': 'abgeschnitten',
    'message.compaction': 'Kontext verdichtet',
    'message.inheritedHistory': 'Übernommener Verlauf oben',
@@ -4461,7 +4757,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'Zusammenfassung der Komprimierung in der Seitenleiste anzeigen',
    'message.compaction.notFound': 'Zusammenfassung nicht verfügbar: Der Dienst ist nicht verfügbar oder der Eintrag fehlt, ist leer oder ungültig.',
    'message.compaction.readFailed': 'Zusammenfassung konnte nicht gelesen werden',
-@@ -1337,6 +1503,9 @@ export const de = {
+@@ -1315,6 +1497,8 @@ export const de = {
+   'message.turnProcess.thoughtForAWhile': 'Eine Weile nachgedacht',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Angehalten',
++  'message.stopped.restarted': 'dsh wurde neu gestartet',
++  'message.stopped.crashed': 'dsh wurde unerwartet beendet',
+   'message.branch': 'Verzweigen Sie in ein neues Gespräch',
+   'message.branchUnavailable': 'Nur verfügbar bei der letzten Nachricht einer abgeschlossenen Runde',
+   'message.retry.active': 'Modellanforderung wird erneut versucht',
+@@ -1337,6 +1521,9 @@ export const de = {
    'message.turnError': 'Diese Runde ist fehlgeschlagen',
    'message.maxTokens': 'Ausgabe-Token-Limit erreicht',
    'message.maxTokens.hint': 'Die Antwort wurde abgeschnitten; Frühere Ausgaben bleiben in der Konversation erhalten. Senden Sie „Weiter“, um das Modell fortzusetzen.',
@@ -4471,7 +4776,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': 'Rundenverbrauch',
    'message.turnUsage.consumed': 'Verwendung {total}',
-@@ -1348,6 +1517,12 @@ export const de = {
+@@ -1348,6 +1535,12 @@ export const de = {
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
@@ -4484,7 +4789,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': 's',
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
-@@ -1449,16 +1624,34 @@ export const ru = {
+@@ -1430,6 +1623,7 @@ export const ru = {
+   'message.trigger.explanation': 'Это уведомление вызвало такой ответ.',
+   'message.turnProcess.worked': 'Завершено',
+   'message.turnProcess.took': 'Завершено в ',
++  'message.turnProcess.workedFor': 'Время работы: ',
+   'message.turnProcess.failed': 'Не удалось',
+   'view.chat': 'Чат',
+   'image.open': 'Посмотреть полное изображение',
+@@ -1449,16 +1643,34 @@ export const ru = {
    'stats.dialog.toolTime': 'Время работы инструмента',
    'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
    'stats.dialog.speed': 'Токенов в секунду (TPS)',
@@ -4519,7 +4832,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Навигация по ходам',
    'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
    'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
-@@ -1524,6 +1717,8 @@ export const ru = {
+@@ -1524,6 +1736,8 @@ export const ru = {
    'message.inheritedHistory': 'Выше — унаследованная история',
    'message.compaction.running': 'Сжатие контекста…',
    'message.compaction.completed': 'Сжатые элементы истории {items} (токены ~{tokens})',
@@ -4528,7 +4841,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'Открыть сводку сжатия на боковой панели',
    'message.compaction.notFound': 'Сводка недоступна: сервис недоступен либо запись отсутствует, пуста или недействительна.',
    'message.compaction.readFailed': 'Не удалось прочитать сводку',
-@@ -1563,6 +1758,9 @@ export const ru = {
+@@ -1541,6 +1755,8 @@ export const ru = {
+   'message.turnProcess.thoughtForAWhile': 'Размышлял некоторое время',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Остановлено',
++  'message.stopped.restarted': 'dsh был перезапущен',
++  'message.stopped.crashed': 'dsh неожиданно завершился',
+   'message.branch': 'Перейти к новому разговору',
+   'message.branchUnavailable': 'Доступно только в последнем сообщении о завершенном ходу.',
+   'message.retry.active': 'Повторный запрос модели',
+@@ -1563,6 +1779,9 @@ export const ru = {
    'message.turnError': 'Этот ход завершился ошибкой',
    'message.maxTokens': 'Достигнут предел выходных токенов',
    'message.maxTokens.hint': 'Ответ был прерван; более ранний вывод сохраняется в разговоре. Отправьте «продолжить», чтобы модель возобновила работу.',
@@ -4538,7 +4860,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} ток/с',
    'message.turnUsage.title': 'Использование ресурсов за ход',
    'message.turnUsage.consumed': 'Использование {total}',
-@@ -1574,6 +1772,12 @@ export const ru = {
+@@ -1574,6 +1793,12 @@ export const ru = {
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
@@ -4551,7 +4873,15 @@ index 4a67799..6d32930 100644
    'duration.secondUnit': 'с',
    'duration.minuteUnit': 'м ',
    'duration.hourUnit': 'ч ',
-@@ -1675,16 +1879,34 @@ export const pt = {
+@@ -1656,6 +1881,7 @@ export const pt = {
+   'message.trigger.explanation': 'Esta notificação desencadeou esta resposta.',
+   'message.turnProcess.worked': 'Concluído',
+   'message.turnProcess.took': 'Concluído em ',
++  'message.turnProcess.workedFor': 'Trabalhou por ',
+   'message.turnProcess.failed': 'Falha',
+   'view.chat': 'Chat',
+   'image.open': 'Ver imagem completa',
+@@ -1675,16 +1901,34 @@ export const pt = {
    'stats.dialog.toolTime': 'Tempo da ferramenta',
    'stats.dialog.ttft': 'Tempo médio para o primeiro token (TTFT)',
    'stats.dialog.speed': 'Tokens por segundo (TPS)',
@@ -4586,7 +4916,7 @@ index 4a67799..6d32930 100644
    'chat.turnNavigation.label': 'Navegação entre turnos',
    'chat.turnNavigation.jump': 'Ir para o turno {turn}',
    'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
-@@ -1748,8 +1970,10 @@ export const pt = {
+@@ -1748,8 +1992,10 @@ export const pt = {
    'message.context.recall.truncated': 'truncado',
    'message.compaction': 'Contexto compactado',
    'message.inheritedHistory': 'Histórico herdado acima',
@@ -4598,7 +4928,16 @@ index 4a67799..6d32930 100644
    'message.compaction.open': 'Ver o resumo da compactação na barra lateral',
    'message.compaction.notFound': 'Resumo indisponível: o serviço está indisponível ou o registro está ausente, vazio ou inválido.',
    'message.compaction.readFailed': 'Não foi possível ler o resumo',
-@@ -1789,6 +2013,9 @@ export const pt = {
+@@ -1767,6 +2013,8 @@ export const pt = {
+   'message.turnProcess.thoughtForAWhile': 'Pensou por um tempo',
+   'message.turnProcess.separator': ' · ',
+   'message.stopped': 'Parado',
++  'message.stopped.restarted': 'dsh foi reiniciado',
++  'message.stopped.crashed': 'dsh fechou inesperadamente',
+   'message.branch': 'Ramifique para uma nova conversa',
+   'message.branchUnavailable': 'Disponível apenas na última mensagem de um turno concluído',
+   'message.retry.active': 'Tentando novamente a solicitação de modelo',
+@@ -1789,6 +2037,9 @@ export const pt = {
    'message.turnError': 'Este turno falhou',
    'message.maxTokens': 'Limite de token de saída atingido',
    'message.maxTokens.hint': 'A resposta foi cortada; a saída anterior é preservada na conversa. Envie "continuar" para permitir que o modelo seja retomado.',
@@ -4608,7 +4947,7 @@ index 4a67799..6d32930 100644
    'message.tokensPerSecond': '{tps} tok/s',
    'message.turnUsage.title': 'Uso do turno',
    'message.turnUsage.consumed': 'Uso {total}',
-@@ -1800,6 +2027,12 @@ export const pt = {
+@@ -1800,6 +2051,12 @@ export const pt = {
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',
