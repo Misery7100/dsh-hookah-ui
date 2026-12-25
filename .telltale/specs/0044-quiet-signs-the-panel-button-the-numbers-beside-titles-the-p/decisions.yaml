@@ -27,7 +27,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests keep their count, which nothing repeats.
+    An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests have no count either (spec 0045 row 4).
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx"
   - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
@@ -38,6 +38,11 @@ decisions:
       An open section of the panel has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running', 'N failed' in red, or both; with neither, 'N finished'. Running are the active rows (needs the reader, runs, waits).
     why: Review of P1
     from: p1#5
+  - at: "2026-12-25T02:05:55Z"
+    field: text
+    was: |-
+      An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests keep their count, which nothing repeats.
+    why: Spec 0045 rows 3 and 4
 - id: 4
   grade: ASSUMED
   text: |-

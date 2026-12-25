@@ -1,0 +1,48 @@
+# telltale: the log of phase 2 of spec 0045: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 45
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-25T01:55:43Z"
+  plan: |-
+    PanelDetails.tsx and its styles: one line form (row 3); card.ts, pure: what a job's reason and a subagent's line say on the card; ActivitySection.buildHoverDetails gives them; file-icons.tsx: two more Lucide drawings; styles.css: the panel's cards join the session card's rule. EndedRequests.tsx (row 4): marks dsh's rows, counts them, draws the line; PanelFold.tsx leaves out dsh's own line there; locales.ts: two texts in eight languages, '{value} tokens' in English; styles.css: no count. Tests: card.ts in background.test.mjs, the fold in signs.test.mjs. Live: real cards, and a test section that uses dsh's slots and fold.
+- n: 2
+  at: "2026-12-25T01:58:32Z"
+  note: |-
+    Run live (req71.mjs): a section that registers through dsh's slots as the forge plugin does and uses dsh's fold: 5 requests, held, shown, held; one merged while the focus was in it stayed until it left; one merged; none. Ten real cards: 272px, every text at 36px, no line broken but a title; 0 errors. dsh's real section was not run: it needs a repository with requests.
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T02:05:55Z"
+  attempt: 1
+  claim: |-
+    holding a request by the focus in its row does not work: its menu is outside the row, Merge disables its own button, and a press elsewhere moves the rows before it is a click; so a request seen open stays until the panel or the line closes
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/EndedRequests.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: Change requests have no number beside their title, and merged and closed ones are held back from the first one on (owner 2A, 2026-12-25), behind 'Show 2 merged, 1 closed' and 'Show less', the panel's fold line, whose state lasts as the other lists' does. Every other request stands in the list: dsh's own fold after three is opened and its line not drawn. A request that was open while the reader had the panel open stays in its place when it ends, until the panel or the line is closed. The states are read from dsh's rows (data-forge-glyph), since the plugin that has them is not copied; one whose state is unknown is not held back.
+  options:
+  - |-
+    hold it back at once: the row goes from under the pointer, its menu loses its button
+  lean: stay until closed
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T02:05:55Z"
+  attempt: 1
+  claim: |-
+    dsh calls a job stopped that a signal ended by itself, out of memory for one, so the signal may only be left out where a reason stands
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/card.ts"
+  action: departed
+  options:
+  - |-
+    tell the reader's stop from the rest: dsh keeps no difference but the reason
+  lean: the signal without a reason, the reason without the signal
+- n: 5
+  at: "2026-12-25T02:05:55Z"
+  review: |-
+    21 findings: 12 fixed (signals, a reason after 'killed before exit', focus, menu and press at a merged request, the fold's state, plurals, dsh's Russian and Japanese words, the arrow, the body's edge, an icon for 'From:', the changelog), 2 logged (p2#3, p2#4), 5 by rows after the phase (0045 row 3, 0044 row 3, 0042 rows 25, 27, 28), 2 accepted (a merged request whose read failed is held back; a session's panel mounted twice)

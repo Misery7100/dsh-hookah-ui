@@ -24,3 +24,31 @@ decisions:
       From 480px up a toast stands 16px from the window's right and bottom edge where it fits beside the composer's seat (the input field, or the question or approval in its place), else 8px above the seat, however high that is; without an open session always in the corner. The next ones stand 8px above the one before. Browsers without position-area keep 92px in an open session. Below 480px nothing changes (spec 0037 row 10).
     why: Review of P1
     from: p1#3
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The hover card over a row of the session panel has the form of the session card (owner 1A, 2026-12-25): 272px wide, 12px 14px inside, 12px corners; the title, then one line per fact, a 14px icon and its text at one left edge, 13px over 18px, 6px apart. In this order: the state with its duration and age ('Done after 4m 58s · now', 'Running · 2m 34s'), the tokens ('3M tokens'; other languages keep dsh's 'tok'), a duration only where the state does not say it, then what is particular: a subagent's name without 'Name:', where it comes from, a job's exit code ('Exit code 3') and its reason. A subagent's mode ('continuable') is left out, and how a job was stopped ('Signal SIGTERM', 'Killed before exit') where a reason stands. A line another plugin gives stands at the same edge without an icon; one that ends in 'head → base' has the branch icon.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/PanelDetails.tsx"
+  - ".forks/dsh-client-ui-session-panel/src/client/card.ts"
+  - src/client/styles.css
+  history:
+  - at: "2026-12-25T02:05:55Z"
+    field: text
+    was: |-
+      The hover card over a row of the session panel has the form of the session card (owner 1A, 2026-12-25): 272px wide, 12px 14px inside, 12px corners; the title, then one line per fact, a 14px icon and its text at one left edge, 13px over 18px, 6px apart. In this order: the state with its duration and age ('Done after 4m 58s · now', 'Running · 2m 34s'), the tokens ('3M tokens'), a duration only where the state does not say it, then what is particular: a subagent's name without 'Name:', where it comes from, a job's exit code ('Exit code 3') and its reason. A subagent's mode ('continuable') and 'signal: …' of a job that was stopped are left out. A line another plugin gives stands at the same edge without an icon, one with a branch arrow with the branch icon.
+    why: Review of P2 (p2#4)
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Change requests have no number beside their title, and merged and closed ones are held back from the first one on (owner 2A, 2026-12-25), behind 'Show 2 merged, 1 closed' and 'Show less', the panel's fold line, whose state lasts as the other lists' does. Every other request stands in the list: dsh's own fold after three is opened and its line not drawn. A request that was open while the reader had the panel open stays in its place when it ends, until the panel or the line is closed. The states are read from dsh's rows (data-forge-glyph), since the plugin that has them is not copied; one whose state is unknown is not held back.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/EndedRequests.tsx"
+  - src/client/styles.css
+  history:
+  - at: "2026-12-25T02:05:55Z"
+    field: text
+    was: |-
+      Change requests have no number beside their title, and merged and closed ones are held back from the first one on (owner 2A, 2026-12-25), behind 'Show 2 merged, 1 closed' and 'Show less', the panel's fold line. Every other request stands in the list: dsh's own fold after three is opened and its line not drawn. A request stays while the focus is in it. The states are read from dsh's rows (data-forge-glyph), since the plugin that has them is not copied; without them nothing is held back.
+    why: Review of P2
+    from: p2#3

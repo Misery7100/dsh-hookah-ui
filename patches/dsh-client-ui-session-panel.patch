@@ -76,10 +76,10 @@ index 0d74952..09045e8 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..b9927ed 100644
+index c8149dc..3d6b7e4 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
-@@ -11,26 +11,23 @@
+@@ -11,26 +11,24 @@
   * overrides, hover-card bodies, expanded drawers, and row-end controls through
   * keyed slots.
   */
@@ -97,6 +97,7 @@ index c8149dc..b9927ed 100644
 +import { JOBS } from './background.ts'
 +import { FOLD_LIMIT, foldItems, MIN_FOLD_HIDDEN } from './fold.ts'
  import type { NS, SessionPanelKey } from './locales.ts'
++import { jobNotes, subagentName, type CardNote } from './card.ts'
  import { PanelDetails, type PanelDetailsRenderProps } from './PanelDetails.tsx'
 +import { PanelFold } from './PanelFold.tsx'
  import type { PanelDetailsFact, SessionPanelProps } from './slots.ts'
@@ -111,7 +112,7 @@ index c8149dc..b9927ed 100644
  /** How long an armed stop waits on non-hover/touch screens before disarming. */
  const STOP_ARM_TOUCH_MS = 4_000
  
-@@ -57,7 +54,7 @@ const ACTIVE_TIER: Record<SessionPanelActivityItemStatus, number> = {
+@@ -57,7 +55,7 @@ const ACTIVE_TIER: Record<SessionPanelActivityItemStatus, number> = {
    inactive: 3,
  }
  
@@ -120,7 +121,7 @@ index c8149dc..b9927ed 100644
    running: 'activity.status.running',
    attention: 'activity.status.attention',
    waiting: 'activity.status.waiting',
-@@ -104,16 +101,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
+@@ -104,16 +102,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
   * Partition activity items into active (`attention`, `running`, `waiting`) and
   * settled (`done`, `failed`, `canceled`, `inactive`) groups in standard order.
   * @param items - activity items reported by one activity.
@@ -140,7 +141,7 @@ index c8149dc..b9927ed 100644
      else settled.push(item)
    }
    ongoing.sort(compareActive)
-@@ -148,7 +146,7 @@ export function selectAutoCollapsedSections(
+@@ -148,7 +147,7 @@ export function selectAutoCollapsedSections(
    for (let index = 0; index < sections.length; index += 1) {
      const section = sections[index] as { readonly id: string; readonly items: readonly SessionPanelActivityItem[] }
      visible += section.items.length
@@ -149,17 +150,34 @@ index c8149dc..b9927ed 100644
      const defaultShown = Math.min(ongoing.length, FOLD_LIMIT)
      const hiddenCount = section.items.length - defaultShown
      if (hiddenCount < MIN_FOLD_HIDDEN) continue
-@@ -271,13 +269,14 @@ function buildHoverDetails(
+@@ -260,6 +259,7 @@ function stopClassNameOf(state: StopState): string {
+ }
+ 
+ function buildHoverDetails(
++  activityId: string,
+   item: SessionPanelActivityItem,
+   statusIcon: ReactNode,
+   statusLabel: string,
+@@ -271,21 +271,44 @@ function buildHoverDetails(
    if (details?.usage?.tokens !== undefined) {
      facts.push({ kind: 'tokens', label: formatActivityTokens(details.usage.tokens, t) })
    }
 -  if (!isActiveStatus(item.status) && details?.usage?.durationMs !== undefined) {
 -    facts.push({ kind: 'duration', label: formatActivityDuration(details.usage.durationMs, t) })
--  }
 +  // dsh-hookah-ui (spec 0042 row 25): how it ended and after how long are one phrase, where an activity has no words of its own.
 +  const ran = isActiveStatus(item.status) || details?.usage?.durationMs === undefined ? undefined : formatActivityDuration(details.usage.durationMs, t)
-+  const phrase = ran !== undefined && details?.statusText === undefined
++  const phrase = ran !== undefined && item.status !== 'inactive' && ownStatusText(activityId, item) === undefined
 +  if (ran !== undefined && !phrase) facts.push({ kind: 'duration', label: ran })
++  // Spec 0045 row 3: a subagent's name, a job's exit code and reason beside an icon; the rest as it comes.
++  const lines: string[] = [], notes: CardNote[] = []
++  for (const line of details?.description ?? []) {
++    if (activityId === JOBS) notes.push(...jobNotes(line))
++    else if (activityId !== SUBAGENTS) lines.push(line)
++    else {
++      const name = subagentName(line)
++      notes.push(name === undefined ? { icon: 'from', text: line } : { icon: 'name', text: name })
++    }
+   }
    return {
      title: details?.title === null ? undefined : (details?.title ?? item.text),
      status: {
@@ -168,7 +186,37 @@ index c8149dc..b9927ed 100644
        time: rowTime === statusLabel ? undefined : rowTime,
      },
      statusIcon,
-@@ -393,10 +392,11 @@ function ActivityItemRow({
+-    lines: details?.description,
++    lines,
++    notes,
+     facts: facts.length > 0 ? facts : undefined,
+   }
+ }
+ 
++/** Id of the activity dsh-client-ui-subagent reports a Session's subagents under. */
++const SUBAGENTS = 'subagents'
++
++/**
++ * An activity's own words for an item's state. dsh's for a subagent, 'completed · continuable', are its state in lower
++ * case and a mode nearly every one has (spec 0045 row 3); those of an external task, which cannot be opened, stay.
++ */
++function ownStatusText(activityId: string, item: SessionPanelActivityItem): string | undefined {
++  return activityId === SUBAGENTS && item.action !== undefined ? undefined : item.details?.statusText
++}
++
+ /** Props of one rendered activity item row. */
+ interface ActivityItemRowProps {
+   readonly activityId: string
+@@ -316,7 +339,7 @@ function ActivityItemRow({
+   const trailingTime = stopping ? t('activity.stop.stopping') : rowTime
+   const statusLabel = stopping
+     ? t('activity.stop.stopping')
+-    : (item.details?.statusText ?? t(STATUS_LABEL_KEY[item.status]))
++    : (ownStatusText(activityId, item) ?? t(STATUS_LABEL_KEY[item.status]))
+   const action = item.action
+   const isExpand = action?.kind === 'expand'
+   const isGoto = action?.kind === 'goto'
+@@ -393,10 +416,11 @@ function ActivityItemRow({
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
@@ -181,17 +229,19 @@ index c8149dc..b9927ed 100644
        </span>
      )
      : undefined
-@@ -460,7 +460,8 @@ function ActivityItemRow({
+@@ -459,8 +483,9 @@ function ActivityItemRow({
+     </div>
    )
  
-   const hoverDetails = buildHoverDetails(item, statusNode, statusLabel, rowTime, t)
+-  const hoverDetails = buildHoverDetails(item, statusNode, statusLabel, rowTime, t)
 -  const hoverBody = renderSlot(
++  const hoverDetails = buildHoverDetails(activityId, item, statusNode, statusLabel, rowTime, t)
 +  // Spec 0042 row 25: a job's command can be of any length; its page has it, where there is one.
 +  const hoverBody = activityId === JOBS && isGoto ? undefined : renderSlot(
      'conversation.session.panel.activity.item.details',
      { itemId: item.id },
      { entryKey: activityId },
-@@ -542,12 +543,13 @@ export function ActivitySection({
+@@ -542,12 +567,13 @@ export function ActivitySection({
      else setLocalExpanded(next)
    }, [activityId, isExpanded, onExpandedChange])
  
@@ -210,7 +260,7 @@ index c8149dc..b9927ed 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +655,7 @@ export function ActivitySection({
+@@ -653,7 +679,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -219,7 +269,7 @@ index c8149dc..b9927ed 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +670,45 @@ export function ActivitySection({
+@@ -668,33 +694,45 @@ export function ActivitySection({
      )
    }
  
@@ -577,6 +627,74 @@ index 0000000..dc4bd5b
 +      <IconChevronRightOutlineRegular size={12} />
 +    </button>
 +  ) : <div className={css.line} data-hui-background="">{content}</div>
++}
+diff --git a/src/client/EndedRequests.tsx b/src/client/EndedRequests.tsx
+new file mode 100644
+index 0000000..59f1f78
+--- /dev/null
++++ b/src/client/EndedRequests.tsx
+@@ -0,0 +1,62 @@
++/** dsh-hookah-ui (spec 0045 row 4): merged and closed change requests are held back behind the panel's fold line. */
++import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
++import { PanelFold } from './PanelFold.tsx'
++import type { SessionPanelProps } from './slots.ts'
++
++/** Id of the section dsh's experimental forge plugin registers. */
++export const CHANGE_REQUESTS = 'change-requests'
++
++/** The states that are an end, by the name dsh's row icon has for them, in the order they are said. */
++const ENDS: readonly (string | undefined)[] = ['merged', 'closed']
++
++/**
++ * Mark the ended requests among dsh's rows for the stylesheet, and draw the line that shows them.
++ * The states are the forge plugin's, which is not copied; its rows tell them in `data-forge-glyph`.
++ * One that was open while the reader had the panel open stays where it is when it ends: a row does not go from under
++ * a press, an open menu or the word 'Merged'. It is held back once the panel or the line has been closed.
++ * @param props - id of the section's title, the title, whether the line is open, what opens and closes it, and copy.
++ * @returns the line, or null with nothing to hold back.
++ */
++export function EndedRequests({ titleId, title, expanded, onExpandedChange, t }: {
++  titleId: string
++  title: string
++  expanded: boolean
++  onExpandedChange: (id: string, expanded: boolean) => void
++  t: SessionPanelProps['t']
++}): ReactNode {
++  /** Addresses of the requests seen open. */
++  const seenOpen = useRef(new Set<string>())
++  // As text, so that only another number draws again.
++  const [counts, setCounts] = useState('0 0')
++  useLayoutEffect(() => {
++    const section = document.getElementById(titleId)?.closest('section')
++    if (section == null) return
++    const read = (): void => {
++      const found = [0, 0]
++      for (const row of section.querySelectorAll<HTMLElement>('li[data-forge-change]')) {
++        const { forgeChange: address = '' } = row.dataset
++        const state = row.querySelector<HTMLElement>('[data-row-part="icon"] [data-forge-glyph]')?.dataset.forgeGlyph
++        const at = ENDS.indexOf(state)
++        // 'unknown' is a request whose state has not come yet.
++        if (at < 0 && state !== undefined && state !== 'unknown') seenOpen.current.add(address)
++        if (at < 0 || seenOpen.current.has(address)) { delete row.dataset.huiEnded; continue }
++        found[at] = (found[at] ?? 0) + 1
++        row.dataset.huiEnded = expanded ? 'shown' : 'held'
++      }
++      setCounts(found.join(' '))
++    }
++    read()
++    const changes = new MutationObserver(read)
++    changes.observe(section, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-forge-glyph'] })
++    return () => { changes.disconnect() }
++  }, [titleId, expanded])
++  const said = counts.split(' ').flatMap((n, at) => n === '0' ? [] : [t(at === 0 ? 'requests.merged' : 'requests.closed', { n })])
++  if (said.length === 0) return null
++  const label = expanded ? t('files.less') : t('activity.fold.show', { what: said.join(t('island.separator')) })
++  return (
++    <PanelFold expanded={expanded} label={label} name={t('activity.fold.name', { label, section: title })} onToggle={() => {
++      if (expanded) seenOpen.current.clear()
++      onExpandedChange(CHANGE_REQUESTS, !expanded)
++    }} />
++  )
 +}
 diff --git a/src/client/FilesSections.module.css b/src/client/FilesSections.module.css
 new file mode 100644
@@ -1288,15 +1406,21 @@ index 0000000..3e569dd
 +  )
 +}
 diff --git a/src/client/PanelDetails.module.css b/src/client/PanelDetails.module.css
-index 406e7a2..1bce037 100644
+index 406e7a2..ab76bbd 100644
 --- a/src/client/PanelDetails.module.css
 +++ b/src/client/PanelDetails.module.css
-@@ -5,13 +5,13 @@
+@@ -1,94 +1,64 @@
+ /* The details of a panel row in its HoverCard, following the app light/dark
+-   surface: title in primary ink, state row (icon + label + time),
+-   description lines in secondary ink, and optional usage measures in tertiary
+-   ink. */
++   surface: title in primary ink, then one line per fact in secondary ink
++   (dsh-hookah-ui, spec 0045 row 3: the session card's form). */
  .details {
    display: flex;
    flex-direction: column;
 -  gap: 8px;
-+  gap: 5px;
++  gap: 6px;
    min-width: 0;
  }
  
@@ -1306,37 +1430,55 @@ index 406e7a2..1bce037 100644
 +  font-size: var(--hui-size-open, 14px);
    line-height: 20px;
    overflow-wrap: anywhere;
++  text-wrap: pretty;
  }
-@@ -21,8 +21,8 @@
-   display: -webkit-box;
-   overflow: hidden;
+ 
+-/* A long line, such as a task's description, stops after six lines; the row's own view shows all of it. */
+ .line {
+-  display: -webkit-box;
+-  overflow: hidden;
++  display: flex;
++  gap: 8px;
    color: var(--dsw-alias-label-secondary);
 -  font-size: 12px;
 -  line-height: 16px;
+-  overflow-wrap: anywhere;
+-  -webkit-box-orient: vertical;
+-  -webkit-line-clamp: 6;
+-  line-clamp: 6;
+-}
+-
+-.body {
+-  min-width: 0;
+-}
+-
+-.body:empty,
+-.body:has(> [data-slot]:empty),
+-.body:has(> [data-slot] > [data-slot-item]:empty:only-child) {
+-  display: none;
 +  font-size: var(--hui-size-note, 13px);
++  font-variant-numeric: tabular-nums;
 +  line-height: 18px;
-   overflow-wrap: anywhere;
-   -webkit-box-orient: vertical;
-   -webkit-line-clamp: 6;
-@@ -43,13 +43,13 @@
- .facts {
+ }
+ 
+-.status,
+-.facts {
++.icon {
    display: flex;
-   align-items: center;
+-  align-items: center;
 -  color: var(--dsw-alias-label-tertiary);
 -  font-size: 12px;
 -  line-height: 20px;
-+  color: var(--dsw-alias-label-secondary);
-+  font-size: var(--hui-size-note, 13px);
-+  line-height: 18px;
- }
- 
- .status {
+-}
+-
+-.status {
 -  flex-wrap: wrap;
-+  align-items: flex-start;
-   gap: 6px;
- }
- 
-@@ -59,11 +59,7 @@
+-  gap: 6px;
+-}
+-
+-.statusIcon {
+-  display: inline-flex;
+   flex: none;
    align-items: center;
    justify-content: center;
    width: 14px;
@@ -1345,18 +1487,120 @@ index 406e7a2..1bce037 100644
 -
 -.statusSep {
 -  opacity: 0.6;
+-}
+-
+-.statusTime {
+-  font-variant-numeric: tabular-nums;
 +  height: 18px;
  }
  
- .statusTime {
+-.facts {
+-  flex-wrap: wrap;
+-  gap: 0 12px;
+-  font-variant-numeric: tabular-nums;
++.icon svg {
++  width: 14px;
++  height: 14px;
+ }
+ 
+-.fact {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 4px;
+-  white-space: nowrap;
++/* A long line, such as a task's description, stops after six lines; the row's own view shows all of it. */
++.text {
++  display: -webkit-box;
++  min-width: 0;
++  overflow: hidden;
++  overflow-wrap: anywhere;
++  text-wrap: pretty;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 6;
++  line-clamp: 6;
+ }
+ 
+-.factIcon {
+-  display: inline-flex;
+-  flex: none;
++/* As far in as the texts. */
++.body {
++  min-width: 0;
++  padding-inline-start: 22px;
+ }
+ 
+-.factIcon svg {
+-  width: 14px;
+-  height: 14px;
++.body:empty,
++.body:has(> [data-slot]:empty),
++.body:has(> [data-slot] > [data-slot-item]:empty:only-child) {
++  display: none;
+ }
 diff --git a/src/client/PanelDetails.tsx b/src/client/PanelDetails.tsx
-index 72f807f..34a32b3 100644
+index 72f807f..64a7241 100644
 --- a/src/client/PanelDetails.tsx
 +++ b/src/client/PanelDetails.tsx
-@@ -39,13 +39,8 @@ export function PanelDetails({
+@@ -4,7 +4,9 @@
+  * Factory, so the rows of every section describe themselves alike.
+  */
+ import type { ReactNode } from 'react'
+-import { IconClockOutlineRegular, IconDatabaseOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { IconBranchOutlineRegular, IconClockOutlineRegular, IconDatabaseOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { CardNote } from './card.ts'
++import { RowIcon, type FileIconName } from './file-icons.tsx'
+ import type { PanelDetailsFact, PanelDetailsProps } from './slots.ts'
+ import css from './PanelDetails.module.css'
+ 
+@@ -13,56 +15,55 @@ const factIcons = {
+   duration: IconClockOutlineRegular,
+ } satisfies Record<PanelDetailsFact['kind'], typeof IconClockOutlineRegular>
+ 
++const noteIcons = { name: 'bot', from: 'from', exit: 'terminal', reason: 'message' } satisfies Record<CardNote['icon'], FileIconName>
++
+ /**
+- * Internal props allowing `ActivitySection` to pass its rendered status glyph
+- * and optional custom body without widening the public Factory contract.
++ * Internal props allowing `ActivitySection` to pass its rendered status glyph,
++ * lines with an icon, and optional custom body without widening the public Factory contract.
+  */
+ export interface PanelDetailsRenderProps extends PanelDetailsProps {
+   readonly statusIcon?: ReactNode | undefined
++  readonly notes?: readonly CardNote[] | undefined
+   readonly body?: ReactNode | undefined
+ }
+ 
++/** dsh-hookah-ui (spec 0045 row 3): one fact, its icon and its text; every text starts at the same edge. */
++function Line({ icon, children, ...mark }: { icon?: ReactNode; children: ReactNode; 'data-panel-details-status'?: string; 'data-fact'?: string }): ReactNode {
++  return (
++    <div className={css.line} {...mark}>
++      <span className={css.icon} aria-hidden="true">{icon}</span>
++      <span className={css.text}>{children}</span>
++    </div>
++  )
++}
++
+ /**
+  * Render a row's details on the theme-following HoverCard surface:
+- * title, state (icon, label, and optional time), description lines, optional
+- * custom body, and optional usage measures. Absent or empty parts render nothing.
+- * @param props - title, state, description lines, usage measures, and optional internal status glyph and body.
++ * title, state (icon, label, and optional time), usage measures, what is particular to the row, description lines, and
++ * an optional custom body. Absent or empty parts render nothing.
++ * @param props - title, state, description lines, usage measures, and optional internal status glyph, notes and body.
+  * @returns the card body.
+  */
+ export function PanelDetails({
+-  title, status, lines = [], facts = [], statusIcon, body,
++  title, status, lines = [], facts = [], statusIcon, notes = [], body,
+ }: PanelDetailsRenderProps): ReactNode {
+   const leadingIcon = statusIcon ?? (status?.state === undefined ? undefined : <StateDot state={status.state} />)
+   return (
+     <div className={css.details} data-session-panel-details="">
+       {title !== undefined && <div className={css.title}>{title}</div>}
        {status !== undefined && (
-         <div className={css.status} data-panel-details-status="">
-           {leadingIcon !== undefined && <span className={css.statusIcon} aria-hidden="true">{leadingIcon}</span>}
+-        <div className={css.status} data-panel-details-status="">
+-          {leadingIcon !== undefined && <span className={css.statusIcon} aria-hidden="true">{leadingIcon}</span>}
 -          <span>{status.label}</span>
 -          {status.time !== undefined && status.time !== '' && (
 -            <>
@@ -1364,20 +1608,47 @@ index 72f807f..34a32b3 100644
 -              <span className={css.statusTime}>{status.time}</span>
 -            </>
 -          )}
-+          {/* dsh-hookah-ui (spec 0042 row 25): one text beside the icon, which a long one does not push below it. */}
-+          <span className={css.statusTime}>{status.label}{status.time !== undefined && status.time !== '' && ` · ${status.time}`}</span>
-         </div>
+-        </div>
++        <Line icon={leadingIcon} data-panel-details-status="">
++          {status.label}{status.time !== undefined && status.time !== '' && ` \u00b7 ${status.time}`}
++        </Line>
        )}
-       {lines.map((line, index) => <div key={index} className={css.line}>{line}</div>)}
+-      {lines.map((line, index) => <div key={index} className={css.line}>{line}</div>)}
++      {facts.map((fact) => {
++        const Icon = factIcons[fact.kind]
++        return <Line key={fact.kind} icon={<Icon />} data-fact={fact.kind}>{fact.label}</Line>
++      })}
++      {notes.map(({ icon, text }) => <Line key={icon} icon={<RowIcon name={noteIcons[icon]} />}>{text}</Line>)}
++      {/* A change request's line ends in 'head \u2192 base'; other plugins' lines have no icon. */}
++      {lines.map((line, index) => <Line key={index} icon={/(?:^|\u00b7 )\S+ \u2192 \S+$/u.test(line) ? <IconBranchOutlineRegular /> : undefined}>{line}</Line>)}
+       {body !== undefined && <div className={css.body}>{body}</div>}
+-      {facts.length > 0 && (
+-        <div className={css.facts}>
+-          {facts.map((fact) => {
+-            const Icon = factIcons[fact.kind]
+-            return (
+-              <span key={fact.kind} className={css.fact} data-fact={fact.kind}>
+-                <span className={css.factIcon} aria-hidden="true"><Icon /></span>
+-                {fact.label}
+-              </span>
+-            )
+-          })}
+-        </div>
+-      )}
+     </div>
+   )
+ }
 diff --git a/src/client/PanelFold.tsx b/src/client/PanelFold.tsx
-index daeba27..ca67a42 100644
+index daeba27..ef30ee3 100644
 --- a/src/client/PanelFold.tsx
 +++ b/src/client/PanelFold.tsx
-@@ -5,14 +5,12 @@
+@@ -4,25 +4,29 @@
+  * the `conversation.session.panel.fold` Component Factory, so the lists of
   * every section fold through one control.
   */
- import type { ReactNode } from 'react'
+-import type { ReactNode } from 'react'
 -import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { createContext, useContext, useEffect, type ReactNode } from 'react'
  import type { PanelFoldProps } from './slots.ts'
  import css from './SessionPanel.module.css'
  
@@ -1385,12 +1656,22 @@ index daeba27..ca67a42 100644
 - * Render the fold control as a panel row whose body is the button: a chevron
 - * in the icon column, down while rows are held back and up once they all
 - * show, and the label where the row names start.
++ * dsh-hookah-ui (spec 0045 row 4): true around the change requests, whose own fold counts three whatever their state. It
++ * opens and draws nothing; EndedRequests draws the line there.
++ */
++export const EndedHeld = createContext(false)
++
++/**
 + * Render the fold control as a panel row whose body is the button.
 + * dsh-hookah-ui (spec 0042 row 28): words only, from the rows' left edge.
   * @param props - whether the list shows every row, the copy for that state, and the toggle.
-  * @returns the row.
+- * @returns the row.
++ * @returns the row; null in the change requests' section, where every request is drawn (spec 0045 row 4).
   */
-@@ -20,9 +18,6 @@ export function PanelFold({ expanded, label, name, onToggle }: PanelFoldProps):
+ export function PanelFold({ expanded, label, name, onToggle }: PanelFoldProps): ReactNode {
++  const held = useContext(EndedHeld)
++  useEffect(() => { if (held && !expanded) onToggle() }, [held, expanded, onToggle])
++  if (held) return null
    return (
      <div className={css.fold} data-session-panel-row="fold">
        <button type="button" data-row-part="body" aria-expanded={expanded} aria-label={name} onClick={onToggle}>
@@ -1427,7 +1708,7 @@ index 0e99b68..94844dc 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..82a2f72 100644
+index 8f2f736..1263e0b 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -1547,7 +1828,7 @@ index 8f2f736..82a2f72 100644
    line-height: 17px;
    text-overflow: ellipsis;
    white-space: nowrap;
-@@ -667,27 +658,188 @@
+@@ -667,27 +658,193 @@
  
  /* A list's fold control (data-session-panel-row='fold'): the last row of a
     list or of one of its groups, which shows the rows held back or folds them
@@ -1677,7 +1958,7 @@ index 8f2f736..82a2f72 100644
 -    color: var(--dsw-alias-label-secondary);
 +  .head:hover:has(> .grip) > .actions {
 +    visibility: visible;
-+  }
+   }
 +
 +  .panel :where([data-session-panel-row]:hover:is(
 +    :has(> button[data-row-part='body']),
@@ -1746,13 +2027,18 @@ index 8f2f736..82a2f72 100644
 +  .panel :where([data-session-panel-row] > [data-row-part='menu']) button {
 +    min-width: 44px;
 +    min-height: 44px;
-   }
++  }
++}
++
++/* dsh-hookah-ui (spec 0045 row 4): EndedRequests.tsx marks dsh's rows. */
++.section li[data-hui-ended='held'] {
++  display: none;
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..4d7ec7e 100644
+index 530f999..58fd08d 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -1,18 +1,22 @@
+@@ -1,18 +1,24 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
 -  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
@@ -1770,14 +2056,16 @@ index 530f999..4d7ec7e 100644
 -import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
 +import { ActivitySection, groupActivityItems, selectAutoCollapsedSections } from './ActivitySection.tsx'
  import { panelElementId, toggleElementId } from './element-ids.ts'
++import { CHANGE_REQUESTS, EndedRequests } from './EndedRequests.tsx'
 +import { insideWords } from './fold.ts'
++import { EndedHeld } from './PanelFold.tsx'
  import { ENVIRONMENT_SECTION_ID } from './sections.ts'
  import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
 +import { useBackgroundItems, useJobPages, useNamedJobs } from './use-background-items.ts'
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanel.module.css'
  
-@@ -38,7 +42,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
+@@ -38,7 +44,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
      const composition = observeComposition(document)
      const inside = (target: Node): boolean => panel.current?.contains(target) === true
        || document.getElementById(toggleId)?.contains(target) === true
@@ -1786,7 +2074,7 @@ index 530f999..4d7ec7e 100644
      const onPointerDown = (event: PointerEvent): void => {
        if (!inside(event.target as Node)) close()
      }
-@@ -75,7 +79,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
+@@ -75,7 +81,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
    useEffect(() => {
      if (!hidden || !inside.current) return
      inside.current = false
@@ -1796,7 +2084,7 @@ index 530f999..4d7ec7e 100644
    }, [hidden, toggleId])
    return useMemo(() => ({
      onFocus: () => { inside.current = true },
-@@ -219,30 +224,135 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -219,30 +226,135 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
    }
  }
  
@@ -1935,7 +2223,7 @@ index 530f999..4d7ec7e 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -256,7 +366,8 @@ export function SessionPanel({
+@@ -256,7 +368,8 @@ export function SessionPanel({
      if (section.kind !== 'activity') continue
      // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
      if (collapsedSections[section.id] === true) continue
@@ -1945,7 +2233,7 @@ index 530f999..4d7ec7e 100644
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
    const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
-@@ -276,16 +387,26 @@ export function SessionPanel({
+@@ -276,16 +389,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -1974,7 +2262,7 @@ index 530f999..4d7ec7e 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +416,10 @@ export function SessionPanel({
+@@ -295,8 +418,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -1985,7 +2273,7 @@ index 530f999..4d7ec7e 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -325,14 +448,7 @@ export function SessionPanel({
+@@ -325,14 +450,7 @@ export function SessionPanel({
                        <span className={css.title}>{section.label}</span>
                      </button>
                    </h2>
@@ -2001,7 +2289,25 @@ index 530f999..4d7ec7e 100644
                    <span className={css.headFoldIcon} aria-hidden="true" data-section-fold-icon="">
                      {sectionCollapsed
                        ? <IconChevronRightOutlineRegular size={14} />
-@@ -370,7 +486,7 @@ export function SessionPanel({
+@@ -364,13 +482,24 @@ export function SessionPanel({
+                         t={t}
+                       />
+                     )
+-                    : renderSlot('conversation.session.panel.section', owner, { only: section.id })}
++                    : section.id !== CHANGE_REQUESTS ? renderSlot('conversation.session.panel.section', owner, { only: section.id }) : (
++                      <>
++                        <EndedHeld.Provider value>{renderSlot('conversation.session.panel.section', owner, { only: section.id })}</EndedHeld.Provider>
++                        <EndedRequests
++                          titleId={titleId}
++                          title={section.label}
++                          expanded={expandedSections[CHANGE_REQUESTS] ?? false}
++                          onExpandedChange={setSectionExpanded}
++                          t={t}
++                        />
++                      </>
++                    )}
+                 </div>
+               </section>
              )
            })}
          </aside>
@@ -2614,14 +2920,51 @@ index 0000000..1fd9473
 +
 +/** Whether an item is a shell command, which the agent may have described. */
 +export const isJob = (work: readonly BackgroundWork[]): boolean => work[0]?.id === JOBS
+diff --git a/src/client/card.ts b/src/client/card.ts
+new file mode 100644
+index 0000000..e3720a8
+--- /dev/null
++++ b/src/client/card.ts
+@@ -0,0 +1,31 @@
++/** dsh-hookah-ui (spec 0045 row 3): what the card over a row says besides its state. Pure, for test/background.test.mjs. */
++
++/** One line of a card, by the icon it stands beside. */
++export interface CardNote {
++  readonly icon: 'name' | 'from' | 'exit' | 'reason'
++  readonly text: string
++}
++
++/**
++ * Why a job ended. dsh gives one text for all: 'signal: SIGTERM; Hanging; run suites separately'.
++ * @param detail - the host's words.
++ * @returns the exit code, and the reason where there is one. How the process went, by a signal or by itself, is said
++ * only without a reason: dsh calls a job stopped that ran out of memory, too, and then the signal is all that tells.
++ */
++export function jobNotes(detail: string): readonly CardNote[] {
++  const [, code, signal, reason] = /^(?:exit code: (\d+)|signal: (\w+)|killed before exit)(?:; ([^]+))?$/.exec(detail.trim()) ?? [undefined, undefined, undefined, detail.trim()]
++  const went = code !== undefined ? `Exit code ${code}` : reason !== undefined ? '' : signal !== undefined ? `Signal ${signal}` : 'Killed before exit'
++  return [...went === '' ? [] : [{ icon: 'exit' as const, text: went }], ...reason === undefined || reason === '' ? [] : [{ icon: 'reason' as const, text: reason }]]
++}
++
++/** 'Name: agent-60' as dsh-client-ui-subagent writes it in its eight languages. */
++const NAMED = /^(?:名称：|Name: |名前: |Nombre: |Nom : |Имя: |Nome: )/
++
++/**
++ * A subagent's name, by which the chat calls it; other lines, such as where it comes from, are not one.
++ * @param line - a line of dsh's description.
++ * @returns the name alone, or undefined.
++ */
++export function subagentName(line: string): string | undefined {
++  return NAMED.test(line) ? line.replace(NAMED, '') : undefined
++}
 diff --git a/src/client/file-icons.tsx b/src/client/file-icons.tsx
 new file mode 100644
-index 0000000..1af39f3
+index 0000000..0a5d151
 --- /dev/null
 +++ b/src/client/file-icons.tsx
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,42 @@
 +/**
-+ * dsh-hookah-ui (spec 0039): the row icons of Outputs and Sources that dsh's icon set lacks, drawn by Lucide
++ * dsh-hookah-ui (spec 0039): the row icons of Outputs and Sources, and those of the panel's cards, that dsh's icon set lacks, drawn by Lucide
 + * (ISC, THIRD_PARTY_NOTICES.md) at the weight of the plugin's other icons.
 + */
 +import type { ReactNode } from 'react'
@@ -2636,6 +2979,10 @@ index 0000000..1af39f3
 +  image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
 +  plug: 'M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2',
 +  artifact: 'M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 14h7a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1M17 14h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1',
++  bot: 'M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2',
++  from: 'M15 10l5 5-5 5M4 4v7a4 4 0 0 0 4 4h12',
++  terminal: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2M7 11l2-2-2-2M11 13h4',
++  message: 'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z',
 +} as const
 +
 +export type FileIconName = keyof typeof DRAWINGS
@@ -2974,7 +3321,7 @@ index 0000000..7be9256
 +  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
 +}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..7ab8f01 100644
+index eb68782..8950a6b 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -10,11 +10,31 @@ export const zh = {
@@ -3010,7 +3357,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': '运行中',
    'activity.status.attention': '需要处理',
    'activity.status.waiting': '等待中',
-@@ -24,6 +44,21 @@ export const zh = {
+@@ -24,6 +44,23 @@ export const zh = {
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
@@ -3019,6 +3366,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} 项运行中',
 +  'activity.fold.finished': '{n} 项已结束',
 +  'activity.fold.failed': '{n} 项失败',
++  'requests.merged': '{n} 个已合并',
++  'requests.closed': '{n} 个已关闭',
 +  'activity.after': '{status}，用时 {duration}',
 +  'activity.fold.show': '显示{what}',
 +  'job.title': '后台任务',
@@ -3032,7 +3381,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '停止 {label}',
-@@ -55,20 +90,55 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -55,20 +92,57 @@ export const en: Record<SessionPanelKey, string> = {
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
@@ -3077,6 +3426,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} running',
 +  'activity.fold.finished': '{n} finished',
 +  'activity.fold.failed': '{n} failed',
++  'requests.merged': '{n} merged',
++  'requests.closed': '{n} closed',
 +  'activity.after': '{status} after {duration}',
 +  'activity.fold.show': 'Show {what}',
 +  'job.title': 'Background job',
@@ -3090,7 +3441,16 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stop',
    'activity.stop.aria': 'Stop {label}',
-@@ -97,11 +167,31 @@ export const ja = {
+@@ -87,7 +161,7 @@ export const en: Record<SessionPanelKey, string> = {
+   'activity.relative.years': '{n}y ago',
+   'activity.tokens.thousand': '{value}K',
+   'activity.tokens.million': '{value}M',
+-  'activity.tokens.total': '{value} tok',
++  'activity.tokens.total': '{value} tokens',
+ }
+ 
+ /** Japanese dictionary. */
+@@ -97,11 +171,31 @@ export const ja = {
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -3123,7 +3483,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': '実行中',
    'activity.status.attention': '要対応',
    'activity.status.waiting': '待機中',
-@@ -111,6 +201,21 @@ export const ja = {
+@@ -111,6 +205,23 @@ export const ja = {
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
@@ -3132,6 +3492,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '実行中{n}件',
 +  'activity.fold.finished': '終了{n}件',
 +  'activity.fold.failed': '失敗{n}件',
++  'requests.merged': 'マージ済み{n}件',
++  'requests.closed': 'クローズ済み{n}件',
 +  'activity.after': '{status}（{duration}）',
 +  'activity.fold.show': '{what}を表示',
 +  'job.title': 'バックグラウンドジョブ',
@@ -3145,7 +3507,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '{label}を停止',
-@@ -139,11 +244,31 @@ export const es = {
+@@ -139,11 +250,31 @@ export const es = {
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
@@ -3178,7 +3540,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': 'En curso',
    'activity.status.attention': 'Acción requerida',
    'activity.status.waiting': 'En espera',
-@@ -153,6 +278,21 @@ export const es = {
+@@ -153,6 +284,23 @@ export const es = {
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
@@ -3187,6 +3549,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} en curso',
 +  'activity.fold.finished': '{n} terminados',
 +  'activity.fold.failed': '{n} con error',
++  'requests.merged': 'fusionadas ({n})',
++  'requests.closed': 'cerradas ({n})',
 +  'activity.after': '{status} tras {duration}',
 +  'activity.fold.show': 'Mostrar {what}',
 +  'job.title': 'Tarea en segundo plano',
@@ -3200,7 +3564,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Detener',
    'activity.stop.aria': 'Detener {label}',
-@@ -181,11 +321,31 @@ export const fr = {
+@@ -181,11 +329,31 @@ export const fr = {
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
@@ -3233,7 +3597,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': 'En cours',
    'activity.status.attention': 'Action requise',
    'activity.status.waiting': 'En attente',
-@@ -195,6 +355,21 @@ export const fr = {
+@@ -195,6 +363,23 @@ export const fr = {
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
@@ -3242,6 +3606,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} en cours',
 +  'activity.fold.finished': '{n} terminés',
 +  'activity.fold.failed': '{n} en échec',
++  'requests.merged': 'fusionnées ({n})',
++  'requests.closed': 'fermées ({n})',
 +  'activity.after': '{status} après {duration}',
 +  'activity.fold.show': 'Afficher {what}',
 +  'job.title': 'Tâche en arrière-plan',
@@ -3255,7 +3621,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Arrêter',
    'activity.stop.aria': 'Arrêter {label}',
-@@ -223,11 +398,31 @@ export const de = {
+@@ -223,11 +408,31 @@ export const de = {
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -3288,7 +3654,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': 'Aktiv',
    'activity.status.attention': 'Aktion erforderlich',
    'activity.status.waiting': 'Wartend',
-@@ -237,6 +432,21 @@ export const de = {
+@@ -237,6 +442,23 @@ export const de = {
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
@@ -3297,6 +3663,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} laufend',
 +  'activity.fold.finished': '{n} beendet',
 +  'activity.fold.failed': '{n} fehlgeschlagen',
++  'requests.merged': '{n} zusammengeführt',
++  'requests.closed': '{n} geschlossen',
 +  'activity.after': '{status} nach {duration}',
 +  'activity.fold.show': 'Anzeigen: {what}',
 +  'job.title': 'Hintergrundjob',
@@ -3310,7 +3678,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stoppen',
    'activity.stop.aria': '{label} stoppen',
-@@ -265,11 +475,31 @@ export const ru = {
+@@ -265,11 +487,31 @@ export const ru = {
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
@@ -3343,7 +3711,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': 'В работе',
    'activity.status.attention': 'Требуется действие',
    'activity.status.waiting': 'Ожидание',
-@@ -279,6 +509,21 @@ export const ru = {
+@@ -279,6 +521,23 @@ export const ru = {
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
@@ -3352,6 +3720,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': 'выполняются ({n})',
 +  'activity.fold.finished': 'завершённые ({n})',
 +  'activity.fold.failed': 'с ошибкой ({n})',
++  'requests.merged': 'объединённые ({n})',
++  'requests.closed': 'закрытые ({n})',
 +  'activity.after': '{status}, заняло {duration}',
 +  'activity.fold.show': 'Показать: {what}',
 +  'job.title': 'Фоновая задача',
@@ -3365,7 +3735,7 @@ index eb68782..7ab8f01 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Остановить',
    'activity.stop.aria': 'Остановить {label}',
-@@ -307,11 +552,31 @@ export const pt = {
+@@ -307,11 +566,31 @@ export const pt = {
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
@@ -3398,7 +3768,7 @@ index eb68782..7ab8f01 100644
    'activity.status.running': 'Em andamento',
    'activity.status.attention': 'Ação necessária',
    'activity.status.waiting': 'Aguardando',
-@@ -321,6 +586,21 @@ export const pt = {
+@@ -321,6 +600,23 @@ export const pt = {
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
@@ -3407,6 +3777,8 @@ index eb68782..7ab8f01 100644
 +  'activity.fold.running': '{n} em execução',
 +  'activity.fold.finished': '{n} concluídos',
 +  'activity.fold.failed': '{n} com falha',
++  'requests.merged': 'mescladas ({n})',
++  'requests.closed': 'fechadas ({n})',
 +  'activity.after': '{status} após {duration}',
 +  'activity.fold.show': 'Mostrar {what}',
 +  'job.title': 'Tarefa em segundo plano',

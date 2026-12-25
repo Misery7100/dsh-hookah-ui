@@ -221,7 +221,7 @@ decisions:
 - id: 25
   grade: ASSUMED
   text: |-
-    The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command where the job has a page (row 24): that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary.
+    The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command where the job has a page (row 24): that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own, and a subagent, says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary, in the form of spec 0045 row 3.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   history:
@@ -230,6 +230,11 @@ decisions:
     was: |-
       The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command: that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary.
     why: Review of rows 23 to 28
+  - at: "2026-12-25T02:06:05Z"
+    field: text
+    was: |-
+      The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command where the job has a page (row 24): that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary.
+    why: Spec 0045 rows 3 and 4
 - id: 26
   grade: ASSUMED
   text: |-
@@ -257,7 +262,7 @@ decisions:
 - id: 27
   grade: ASSUMED
   text: |-
-    Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px; no count beside the heading, and what has ended is held back (spec 0045 row 4). Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
   paths:
   - src/client/styles.css
   history:
@@ -271,6 +276,11 @@ decisions:
     was: |-
       Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; the longer buttons for an automatic merge have a line of their own. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
     why: Second look at rows 23 to 28
+  - at: "2026-12-25T02:06:05Z"
+    field: text
+    was: |-
+      Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px, the count beside the heading. Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    why: Spec 0045 rows 3 and 4
 - id: 28
   grade: ASSUMED
   text: |-

@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 
 // The component runs once, without a browser: hooks give their first value, elements become plain objects.
 const stubs = {
-  react: `export const useState = v => [v, () => {}], useRef = current => ({ current }), useEffect = f => { f() }, useMemo = f => f(), useId = () => 'id'`,
+  react: `export const useState = v => [globalThis.huiState?.length ? globalThis.huiState.shift() : v, x => { (globalThis.huiSet ??= []).push(x) }], createContext = value => ({ value }), useContext = c => c.value, useLayoutEffect = f => { f() }, useRef = current => { const made = { current }; if (current instanceof Set) return globalThis.huiRef ??= made; return made }, useEffect = f => { f() }, useMemo = f => f(), useId = () => 'id'`,
   'react/jsx-runtime': `export const Fragment = 'fragment', jsx = (type, props) => typeof type === 'function' ? type(props) : { type, props }, jsxs = jsx`,
   '@deepseek-ai/dsh-client-ui-primitives/client': `export const Button = props => ({ type: 'button', props }), Tooltip = props => ({ type: 'Tooltip', props }), IconFlatListOutlineRegular = props => ({ type: 'list', props })`,
   '@deepseek-ai/dsh-client-store': `export const shallowEqual = () => false; export const createSnapshotStore = value => { const heard = new Set(); return { getSnapshot: () => value, set: next => { value = next; for (const f of [...heard]) f() }, subscribe: f => { heard.add(f); return () => { heard.delete(f) } } } }`,
@@ -19,8 +19,10 @@ const out = await build({ bundle: true, format: 'esm', write: false, outdir: 'ou
   export { SessionPanelToggle } from '${F}/SessionPanelToggle.tsx'
   export { SessionPanelState } from '${F}/visibility.ts'
   export { insideWords } from '${F}/fold.ts'
+  export { EndedRequests } from '${F}/EndedRequests.tsx'
+  export { EndedHeld, PanelFold } from '${F}/PanelFold.tsx'
   export { en } from '${F}/locales.ts'` } })
-const { SessionPanelToggle, SessionPanelState, insideWords, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
+const { SessionPanelToggle, SessionPanelState, insideWords, EndedRequests, EndedHeld, PanelFold, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
 
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), en[key])
 const walk = node => Array.isArray(node) ? node.flatMap(walk) : node === null || typeof node !== 'object' ? [node] : [node, ...walk(node.props.children)]
@@ -92,4 +94,37 @@ test('a folded section says what runs and what failed, else what has ended', () 
   assert.equal(says([], ['done', 'failed']), '1 failed')
   assert.equal(says([], ['done', 'canceled']), '2 finished')
   assert.equal(says(['waiting', 'done'], []), '', 'open tasks and paused apps do not run')
+})
+
+// Spec 0045 row 4.
+test('merged and closed change requests are held back from the first one on, by the state dsh\'s rows show', () => {
+  const row = (forgeChange, state) => ({ dataset: { forgeChange }, state, querySelector() { return this.state === undefined ? null : { dataset: { forgeGlyph: this.state } } } })
+  const rows = [row('a', 'open'), row('b', 'merged'), row('c', 'blocked'), row('d', 'closed'), row('e', 'merged'), row('f'), row('g', 'unknown')]
+  let seen, heard
+  globalThis.document = { getElementById: () => ({ closest: () => ({ querySelectorAll: () => rows }) }) }
+  globalThis.MutationObserver = class { constructor(f) { heard = f } observe() {} disconnect() {} }
+  const pressed = []
+  const draw = (expanded, counts) => {
+    globalThis.huiState = [counts]; globalThis.huiSet = []; globalThis.huiRef = seen
+    const tree = EndedRequests({ titleId: 'x', title: 'Change requests', expanded, onExpandedChange: (...to) => pressed.push(to), t }); seen = globalThis.huiRef
+    return { counted: globalThis.huiSet.at(-1), says: walk(tree).filter(x => typeof x === 'string').join(''), press: () => walk(tree).find(x => x?.type === 'button').props.onClick() }
+  }
+  const marks = () => rows.map(({ dataset }) => dataset.huiEnded ?? '-').join(' ')
+  const held = draw(false, '2 1')
+  assert.deepEqual([held.counted, held.says, marks()], ['2 1', 'Show 2 merged, 1 closed', '- held - held held - -'])
+  rows[0].state = 'merged'; rows[6].state = 'merged'; heard()
+  assert.deepEqual([globalThis.huiSet.at(-1), marks()], ['3 1', '- held - held held - held'], 'merged before the reader\'s eyes: it stays; one whose state came late does not')
+  held.press(); const open = draw(true, '3 1')
+  assert.deepEqual([open.says, marks()], ['Show less', '- shown - shown shown - shown'])
+  open.press(); assert.deepEqual([draw(false, '4 1').counted, marks()], ['4 1', 'held held - held held - held'], 'after Show less all are held')
+  assert.deepEqual(pressed, [['change-requests', true], ['change-requests', false]])
+  assert.equal(draw(false, '1 0').says, 'Show 1 merged'); assert.equal(draw(false, '0 0').says, '')
+})
+
+test('dsh\'s own fold of the change requests opens by itself and is not drawn', () => {
+  let pressed = 0
+  const fold = expanded => PanelFold({ expanded, label: 'Show 2 more', name: 'x', onToggle: () => { pressed++ } })
+  assert.notEqual(fold(false), null); assert.equal(pressed, 0, 'every other list keeps its line')
+  EndedHeld.value = true
+  assert.equal(fold(false), null); assert.equal(fold(true), null); assert.equal(pressed, 1)
 })

@@ -1,7 +1,7 @@
 # Spec 0045 — Hover cards of the panel, ended change requests, scrollbars, where a toast stands
 
-- **Status:** ✅ P1 (scrollbars, toasts) built, reviewed and run live 2026-12-25. 🚧 P2 (cards, change requests) in work:
-  the owner picked 1A and 2A on the canvas page '0043 to 0045 · Endings, small signs, cards'
+- **Status:** ✅ Built, reviewed and run live 2026-12-25. The owner picked 1A and 2A on the canvas page '0043 to 0045 ·
+  Endings, small signs, cards'
 - **Scope:** Four things the owner raised on 2026-12-25: the hover cards over the session panel's rows, merged and closed
   change requests in the panel, scrollbars that look unlike the others, and toasts far from the bottom edge. Looks, and
   what a list shows first. No contract changes.
@@ -58,14 +58,24 @@ main chat and in a chat in the open right sidebar. Each toast takes the area rig
 one before; where it does not fit there, a position fallback puts it 8px above the seat and the toasts before it. A browser
 without `position-area` keeps the 92px.
 
-### 5.3 Cards and change requests (P2)
+### 5.3 Cards (P2)
 
-Wait for the picks.
+`PanelDetails.tsx` draws every fact with one component, `Line`: a 14px icon and a text. `card.ts` makes a job's reason and
+a subagent's name of dsh's own texts; `ActivitySection.tsx::buildHoverDetails` puts them in order. The card's shell takes
+the session card's rule in styles.css.
+
+### 5.4 Change requests (P2)
+
+`EndedRequests.tsx` stands after dsh's section in the panel. It reads the state from each row's icon, marks the ended rows
+for the stylesheet, counts them and draws `PanelFold`. A React context around dsh's section makes dsh's own `PanelFold`
+there open itself and draw nothing.
 
 ## 6. Tests
 
 A test that no rule of ours sets `scrollbar-width: thin` or a `scrollbar-color`. The toast's place is checked live, in
-windows with and without room, with a field of several lines and a question card.
+windows with and without room, with a field of several lines and a question card. `background.test.mjs`: what a card says
+of a job and a subagent. `signs.test.mjs`: which requests are held back, and dsh's fold. dsh's real section was not run: it
+needs a repository with requests; a section that registers in the same way stood in for it.
 
 ## 7. Out of scope
 

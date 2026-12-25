@@ -2042,8 +2042,8 @@ html[data-hookah-ui] [data-slot="settings.section"] section > div:has(> a[rel~="
    dsh opens these cards wherever there is a pointer. ---- */
 /* Spec 0027 row 5: the cards on hovering a session or a workspace, as menus.
    dsh gives the shell no role or attribute, so it is found by the readable end
-   of its class names, as elsewhere in this file. Cards beside the session panel (dsh's theme surface) keep their own look. */
-html[data-hookah-ui] body > span > [class*="_card"][class*="_compact"]:not([class*="_surfaceTheme"]) {
+   of its class names, as elsewhere in this file. The cards beside the session panel are in the same form (spec 0045 row 3). */
+html[data-hookah-ui] body > span > [class*="_card"][class*="_compact"] {
   width: 272px;
   padding: 12px 14px;
   border-radius: 12px;
@@ -3295,14 +3295,9 @@ html[data-hookah-ui] button[class*="_button"][class*="_more"][class*="_outline"]
   }
 }
 
-html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [class*="_actions"] {
-  justify-content: flex-start;
-  margin-left: 2px;
-}
+/* No number beside a title (spec 0044 row 3, 0045 row 4). */
 html[data-hookah-ui] [data-session-panel-section="change-requests"] > div > [class*="_actions"] [class*="_count"] {
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--hui-size-note);
-  line-height: 20px;
+  display: none;
 }
 
 /* Change requests, dsh's experimental forge card (spec 0042 row 27): rows like the panel's others, the sidebar's icon

@@ -1870,3 +1870,13 @@ entries:
   evidence: |-
     `node scope.mjs` (css.mjs preludes over both files) "1357 selectors, 0 outside html[data-hookah-ui]"
   action: decided
+- n: 173
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T01:58:31Z"
+  attempt: 1
+  claim: |-
+    spec 0045 rows 3 and 4 changed styles.css: one selector shorter, one rule for the count, all scoped; the rest is in the session panel copy's modules, with stock fallbacks
+  evidence: "`node scope.mjs` \"1359 selectors, 0 outside html[data-hookah-ui] \""
+  action: decided

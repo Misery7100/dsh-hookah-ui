@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { build } from 'esbuild'
 
@@ -166,4 +167,23 @@ test('what a show more or less control is called starts with what it reads', asy
     for (const kind of ['terminal', 'diff', 'read', 'search']) { assert.ok(a[`${kind}.collapseAria`].startsWith(a.collapse), `${language} ${kind}`); assert.ok(a[`${kind}.expandAria`].startsWith(a[`${kind}.expandRest`]), `${language} ${kind}`) }
     assert.ok(b['presented.collapseAria'].startsWith(b['presented.collapse']), language); assert.ok(b['presented.expandAria'].startsWith(b['presented.all']), language)
   }
+})
+
+// Spec 0045 row 3.
+test('a card names a job\'s exit code and the reason somebody gave, and a subagent by its name alone', async () => {
+  const { jobNotes, subagentName } = await load({ entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/card.ts'] })
+  const says = detail => jobNotes(detail).map(({ icon, text }) => `${icon}: ${text}`)
+  assert.deepEqual(says('signal: SIGTERM; Hanging; run suites separately.'), ['reason: Hanging; run suites separately.'])
+  assert.deepEqual(says('killed before exit; cancelled by the user'), ['reason: cancelled by the user'])
+  assert.deepEqual(says('signal: SIGKILL'), ['exit: Signal SIGKILL'], 'out of memory, which dsh calls stopped')
+  assert.deepEqual(says('killed before exit'), ['exit: Killed before exit'])
+  assert.deepEqual(says('exit code: 3'), ['exit: Exit code 3'])
+  assert.deepEqual(says('exit code: 3; the sandbox\nwas not ready'), ['exit: Exit code 3', 'reason: the sandbox\nwas not ready'])
+  assert.deepEqual(says('12 of 40 files'), ['reason: 12 of 40 files'])
+  // dsh's own texts: were one to change, its line would only keep its first word.
+  const dsh = readFileSync(join(dshRoot, 'node_modules/@deepseek-ai/dsh-client-ui-subagent/src/client/locales.ts'), 'utf8')
+  const lines = key => [...dsh.matchAll(new RegExp(`'hover\\.${key}': '([^']+)'`, 'g'))].map(([, text]) => text.replace(/\{\w+\}/, 'agent-60'))
+  assert.equal(lines('name').length, 8)
+  assert.deepEqual(new Set(lines('name').map(subagentName)), new Set(['agent-60']))
+  assert.deepEqual(new Set(lines('from').map(subagentName)), new Set([undefined]), 'where it comes from stays a sentence')
 })
