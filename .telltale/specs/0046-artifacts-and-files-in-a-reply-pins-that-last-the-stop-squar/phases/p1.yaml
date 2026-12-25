@@ -1,0 +1,18 @@
+# telltale: the log of phase 1 of spec 0046: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 46
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T02:23:41Z"
+  plan: |-
+    panel-pins.ts and view-pins.ts: the store gets a persist name and a check of what it reads (row 1); InputBar.tsx: the square (row 2). Test: pins.test.mjs over both files. Live: unpin, reload; the square's size. Links and files in a reply wait for the owner's pick (P2).
+- n: 2
+  at: "2026-12-25T02:24:45Z"
+  note: |-
+    Run live (pins73.mjs): Open Artifacts unpinned in the sidebar, still so after a reload, pinned again from More and back after the next; the square 12x12px in a 28px button, 18px from the card's edge; 0 errors. The views' menu has the same code and only the test. The review waits for P2, which is read with it.
+- n: 3
+  at: "2026-12-25T02:28:48Z"
+  review: |-
+    0 findings, by the builder's own reading of 40 lines; a fresh reader takes this phase together with P2

@@ -132,7 +132,7 @@ index fb8b1a5..b55b824 100644
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..e23298a 100644
+index ea9c713..edf678c 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -185,6 +185,15 @@ index ea9c713..e23298a 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
+@@ -563,7 +574,7 @@ export interface ConversationSessionHeaderInjected {
+   /** Package-owned View roster source bound only for the Conversation header. */
+   readonly hooks: {
+     readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
+-    /** Ids of unpinned View tabs held in memory and shared by every Session until plugin reload. */
++    /** Ids of unpinned View tabs, shared by every Session and kept in the browser's storage (dsh-hookah-ui, spec 0046 row 1). */
+     readonly entryPins: ObservableSnapshot<readonly string[]>
+     /** Whether `conversation.session.header.views.actions` has registrations. */
+     readonly entryActions: ObservableSnapshot<boolean>
 @@ -578,6 +589,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
@@ -4300,7 +4309,7 @@ index fc64245..a5f5ba4 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..c85a47e 100644
+index 9ccf870..3eb27ac 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4560,7 +4569,7 @@ index 9ccf870..c85a47e 100644
 +        onClick={stopAction}
 +      >
 +        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-+          <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
++          <rect x="2" y="2" width="12" height="12" rx="3" fill="currentColor" />
 +        </svg>
 +      </button>
 +    </Tooltip>
@@ -4580,7 +4589,7 @@ index 9ccf870..c85a47e 100644
 +      >
 +        {primaryStops ? (
 +          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-+            <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
++            <rect x="2" y="2" width="12" height="12" rx="3" fill="currentColor" />
 +          </svg>
 +        ) : sending ? (
 +          <svg className={css.sendingSpinner} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
@@ -5860,6 +5869,44 @@ index 05cc9f0..765d1ed 100644
  /**
   * Display an unmatched substring without business interpretation.
   * @param props - parser-produced plain-text node.
+diff --git a/src/client/view-pins.ts b/src/client/view-pins.ts
+index d3d4e1f..855cbaf 100644
+--- a/src/client/view-pins.ts
++++ b/src/client/view-pins.ts
+@@ -1,4 +1,4 @@
+-/** In-memory pin choices for the Conversation View tabs. */
++/** Pin choices for the Conversation View tabs. */
+ import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ 
+ /** View whose tab always shows and never enters the customization list. */
+@@ -20,17 +20,22 @@ export interface ViewPins {
+ }
+ 
+ /**
+- * Create the in-memory View pin list; the snapshot keeps its reference until the list changes.
++ * Create the View pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; dsh-hookah-ui
++ * keeps it in the browser's storage as well, so that it is the same after a reload (spec 0046 row 1).
+  * @returns Unpinned View ids and the pin mutation.
+  */
+ export function createViewPins(): ViewPins {
+-  const store = createSnapshotStore<{ readonly unpinned: readonly string[] }>({ unpinned: NO_VIEWS })
++  const store = createSnapshotStore<unknown>(NO_VIEWS, { persist: { name: 'dsh-hookah-ui.unpinnedViews' } })
++  const unpinned = (): readonly string[] => {
++    const stored = store.getSnapshot()
++    return Array.isArray(stored) && stored.every(id => typeof id === 'string') ? stored : NO_VIEWS
++  }
+   return {
+-    unpinned: { getSnapshot: () => store.getSnapshot().unpinned, subscribe: listener => store.subscribe(listener) },
++    unpinned: { getSnapshot: unpinned, subscribe: listener => store.subscribe(listener) },
+     setPinned: (id, pinned) => {
+-      const current = store.getSnapshot().unpinned
++      const current = unpinned()
+       if (id === FIXED_VIEW_ID || pinned !== current.includes(id)) return
+-      store.set({ unpinned: pinned ? current.filter(entry => entry !== id) : [...current, id] })
++      store.set(pinned ? current.filter(entry => entry !== id) : [...current, id])
+     },
+   }
+ }
 diff --git a/src/submission-settings.ts b/src/submission-settings.ts
 index 2b95435..ca2828e 100644
 --- a/src/submission-settings.ts

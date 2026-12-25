@@ -48,7 +48,7 @@ index 0000000..b8558e0
 +  }).join(', ')
 +}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index be6b076..2c66952 100644
+index be6b076..ed8b93a 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -46,6 +46,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
@@ -59,7 +59,11 @@ index be6b076..2c66952 100644
  import { CHAT_SETTINGS_NAMESPACE, DEFAULT_LINK_OPENING, DEFAULT_TRANSCRIPT_VIEW_MODE, type ChatSettings } from '../chat-settings.ts'
  import { LinkOpeningRow, type LinkOpeningRowInjected } from './settings/LinkOpeningRow.tsx'
  import { PerformanceUsageRow, type PerformanceUsageRowInjected } from './settings/PerformanceUsageRow.tsx'
-@@ -161,13 +162,19 @@ export function apply(ctx: Context): void {
+@@ -158,16 +159,23 @@ export function apply(ctx: Context): void {
+ 
+   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-chat: dictionaries')
+   const t = ctx.locale.bind(NS)
++  const kindWords = ctx.locale.bind('sessionPanel' as string)
    const chatStore = createChatStore()
    const chatScrollPositions = new Map<SessionId, ChatScrollPosition>()
    const chatSettings = ctx.configForms.get<ChatSettings>(CHAT_SETTINGS_NAMESPACE)
@@ -83,7 +87,7 @@ index be6b076..2c66952 100644
      const browserAvailable: ObservableSnapshot<boolean> = {
        getSnapshot: () => tabs.get('browser') !== undefined,
        subscribe: listener => tabs.subscribe(listener),
-@@ -265,6 +272,7 @@ export function apply(ctx: Context): void {
+@@ -265,6 +273,7 @@ export function apply(ctx: Context): void {
          'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
          'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
          'conversation.chat.aside': { kind: 'single', scope: 'session' },
@@ -91,16 +95,18 @@ index be6b076..2c66952 100644
        },
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
-@@ -299,7 +307,7 @@ export function apply(ctx: Context): void {
+@@ -298,8 +307,9 @@ export function apply(ctx: Context): void {
+             await Promise.resolve()
            },
            resolveFilePath: sessionFilePath(ctx, sessionId),
++          kindWords,
            openExternalLink: (url) => {
 -            if (linkOpening.getSnapshot() === 'sidebar' && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
 +            if ((linkOpening.getSnapshot() === 'sidebar' || (ourBrowser() && isArtifact(url))) && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
                ctx.sidebarRight.openTab('browser', { params: { url } })
              } else {
                window.open(url, '_blank', 'noopener,noreferrer')
-@@ -368,6 +376,6 @@ export function apply(ctx: Context): void {
+@@ -368,6 +378,6 @@ export function apply(ctx: Context): void {
    })
  
    ctx.slots.inject('conversation.approval.detail', () =>
@@ -166,6 +172,163 @@ index 7e515bf..e603743 100644
 +    </>
 +  )
  }
+diff --git a/src/client/chat/ArtifactCards.module.css b/src/client/chat/ArtifactCards.module.css
+new file mode 100644
+index 0000000..0b51d18
+--- /dev/null
++++ b/src/client/chat/ArtifactCards.module.css
+@@ -0,0 +1,87 @@
++/* dsh-hookah-ui (spec 0046 row 3). The delivered files have the same card, Deliverables.module.css in their package. */
++/* As wide as the longest of them, not as the page: a wide chat would make long empty boxes. */
++.cards {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  width: fit-content;
++  min-width: min(286px, 100%);
++  max-width: min(480px, 100%);
++}
++
++.cards .card {
++  position: relative;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  box-sizing: border-box;
++  min-width: 0;
++  height: 40px;
++  padding: 0 12px;
++  border-radius: 10px;
++  background: var(--dsw-alias-card-fill);
++  font-size: var(--hui-size-open, 14px);
++  line-height: 20px;
++  transition: background-color 100ms ease;
++}
++
++/* Not a link in a text: dsh's Markdown gives those an underline, a colour, 3px on both sides and a ring of its own. */
++.cards .card {
++  margin: 0 !important;
++  border: 0 !important;
++  box-shadow: none !important;
++  color: var(--dsw-alias-label-primary) !important;
++  text-decoration: none !important;
++}
++
++@media (hover: hover) {
++  .cards .card:hover {
++    background: var(--dsw-alias-card-fill-hover);
++  }
++}
++
++.cards .card:focus-visible {
++  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
++  outline-offset: -2px;
++}
++
++/* Outputs' drawing (file-icons.tsx in the session panel copy), Lucide's layout-template. */
++.icon {
++  flex: none;
++  width: 16px;
++  height: 16px;
++  background: var(--dsw-alias-label-secondary);
++  mask: var(--hui-artifact) center / 16px no-repeat;
++}
++
++.name,
++.kind {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.name {
++  flex: 0 1 auto;
++  min-width: 0;
++}
++
++/* What the name leaves: it gives way before the name does. */
++.kind {
++  flex: 1 1 0;
++  min-width: 0;
++  color: var(--dsw-alias-label-tertiary);
++  font-size: var(--hui-size-note, 13px);
++}
++
++.arrow {
++  flex: none;
++  margin-inline-start: auto;
++  color: var(--dsw-alias-label-secondary);
++}
++
++@media (pointer: coarse) {
++  .cards .card {
++    height: 44px;
++  }
++}
+diff --git a/src/client/chat/ArtifactCards.tsx b/src/client/chat/ArtifactCards.tsx
+new file mode 100644
+index 0000000..154c99c
+--- /dev/null
++++ b/src/client/chat/ArtifactCards.tsx
+@@ -0,0 +1,58 @@
++/** dsh-hookah-ui (spec 0046 row 3): links to artifacts that stand alone in their line, as cards. */
++import { memo, type ReactNode } from 'react'
++import { IconChevronRightOutlineRegular, useMarkdownDelegate } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { artifactId, artifactLinks } from './artifact-links.ts'
++import { useArtifactPages } from './artifact-pages.ts'
++import css from './ArtifactCards.module.css'
++
++/** The words for an artifact and its kinds, which Outputs has: the session panel copy's dictionary, in the active language. */
++export type KindWords = (key: string) => string
++
++/** 'Design', 'Data'; a kind of somebody else's is just an artifact, as in Outputs. */
++function kindOf(kind: string | undefined, words: KindWords): string {
++  if (kind === undefined) return ''
++  const key = `files.kind.${kind}`, said = words(key)
++  return said === key ? words('files.artifact') : said
++}
++
++/**
++ * Draw the links of one fence. A press goes the way of a press on a link in the text.
++ * @param props - the fence's body and the words for the kinds.
++ * @returns the cards.
++ */
++export const ArtifactCards = memo(function ArtifactCards({ code, words }: { code: string; words: KindWords }): ReactNode {
++  const { openExternalLink, getTriggerProps } = useMarkdownDelegate()
++  const pages = useArtifactPages(code)
++  return (
++    <div className={css.cards}>
++      {artifactLinks(code).map(({ url, name }, at) => {
++        const page = pages.get(artifactId(url) ?? '')
++        const kind = kindOf(page?.kind, words), label = name || page?.title || words('files.artifact')
++        return (
++          <a
++            key={at}
++            className={css.card}
++            href={url}
++            title={label}
++            target="_blank"
++            rel="noopener noreferrer"
++            data-hui-artifact-card=""
++            {...getTriggerProps?.({ kind: 'url', url })}
++            onClick={(event) => {
++              if (openExternalLink === undefined || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
++              event.preventDefault()
++              openExternalLink(url)
++            }}
++          >
++            <span className={css.icon} aria-hidden="true" />
++            <span className={css.name} data-hui-slides="">{label}</span>
++            {/* The space is for a selection, which reads the words one after the other. */}
++            {' '}
++            {kind !== '' && <span className={css.kind} data-hui-slides="">{kind}</span>}
++            <IconChevronRightOutlineRegular size={14} className={css.arrow} />
++          </a>
++        )
++      })}
++    </div>
++  )
++})
 diff --git a/src/client/chat/AssistantMarkdown.module.css b/src/client/chat/AssistantMarkdown.module.css
 index 284b26e..27a19e3 100644
 --- a/src/client/chat/AssistantMarkdown.module.css
@@ -191,10 +354,26 @@ index 284b26e..27a19e3 100644
  .actions {
    margin-top: 16px;
 diff --git a/src/client/chat/AssistantMarkdown.tsx b/src/client/chat/AssistantMarkdown.tsx
-index 62b42fa..098b7b1 100644
+index 62b42fa..49455d2 100644
 --- a/src/client/chat/AssistantMarkdown.tsx
 +++ b/src/client/chat/AssistantMarkdown.tsx
-@@ -38,8 +38,6 @@ export interface AssistantMarkdownProps extends
+@@ -1,12 +1,14 @@
+ import { Fragment, memo, useCallback, useMemo } from 'react'
+ import { fileMediaUrl } from '@deepseek-ai/dsh-util-workspace-path'
+ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+-import type { ReactNode } from 'react'
++import type { ComponentProps, ReactNode } from 'react'
+ import { JsonBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { MarkdownFileMentions, MarkdownPathImages } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ChatNodeOwnerProps, ChatViewSlotProps, UseDisclosure, UsePresentation, UseGroupAction } from '../contract/slots.ts'
+ import type { AssistantBlock } from '../contract/snapshot.ts'
+ import { markdownLabels } from '../markdown-labels.ts'
++import { withArtifacts } from './artifact-links.ts'
++import { useArtifactPages } from './artifact-pages.ts'
+ import { ReasoningRow } from './ReasoningRow.tsx'
+ import css from './AssistantMarkdown.module.css'
+ 
+@@ -38,8 +40,6 @@ export interface AssistantMarkdownProps extends
    streaming: boolean
    /** Only finalized durable Assistant messages supply selection sources. */
    textInteractionSource?: boolean
@@ -203,7 +382,7 @@ index 62b42fa..098b7b1 100644
    /** Hide reasoning that belongs to the Turn-level process disclosure. */
    reasoningHidden?: boolean | undefined
    /** Process hiding bound by the node slot to its current viewport. */
-@@ -56,7 +54,7 @@ export interface AssistantMarkdownProps extends
+@@ -56,7 +56,7 @@ export interface AssistantMarkdownProps extends
  
  /** Renders non-blank reasoning blocks as independent disclosures alongside the response. */
  export const AssistantMarkdown = memo(function AssistantMarkdown({
@@ -212,7 +391,7 @@ index 62b42fa..098b7b1 100644
    reasoningHidden = false, usePresentation, revealProcess, mentions, renderSlot, useGroupAction, t,
  }: AssistantMarkdownProps) {
    // Stable per locale revision (t identity changes on switch): a fresh object
-@@ -72,7 +70,6 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+@@ -72,7 +72,6 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
    // a node that is only those heads (or empty) would paint an empty root
    // between tool groups — skip the shell unless something visible remains.
    const hasVisible = streaming
@@ -220,7 +399,16 @@ index 62b42fa..098b7b1 100644
      || blocks.some(block => block.kind !== 'tool-call')
    if (!hasVisible) return null
    const rendered: ReactNode[] = []
-@@ -150,9 +147,6 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+@@ -84,7 +83,7 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+     switch (block.kind) {
+       case 'text':
+         rendered.push(
+-          <MarkdownText
++          <ReplyText
+             key={i}
+             text={block.text}
+             streaming={streaming}
+@@ -150,14 +149,19 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
      <div className={css.root} data-streaming={streaming || undefined}>
        <div className={css.body}>
          {rendered}
@@ -230,6 +418,19 @@ index 62b42fa..098b7b1 100644
        </div>
      </div>
    )
+ })
+ 
++/** dsh-hookah-ui (spec 0046 rows 3-4): dsh's Markdown, with links to artifacts alone in their line as cards, and names for bare addresses. */
++function ReplyText({ text, ...rest }: ComponentProps<typeof MarkdownText>): ReactNode {
++  const streaming = rest.streaming === true
++  useArtifactPages(text, streaming)
++  const shown = useMemo(() => withArtifacts(text, streaming), [text, streaming])
++  return <MarkdownText text={shown} {...rest} />
++}
++
+ function ProcessReasoning({ hidden, reveal, useGroupAction, children }: {
+   hidden: boolean
+   reveal?: (() => void) | undefined
 diff --git a/src/client/chat/AssistantNodeView.tsx b/src/client/chat/AssistantNodeView.tsx
 index 3904d13..e25146e 100644
 --- a/src/client/chat/AssistantNodeView.tsx
@@ -838,10 +1039,17 @@ index 9999911..7d86cfc 100644
  
  /* Floating controls sit outside the clipped transcript. A standalone Chat
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..15bb45f 100644
+index 9927264..9fb2ff3 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
-@@ -20,6 +20,9 @@ import { ChatAside } from './ChatAside.tsx'
+@@ -15,11 +15,16 @@ import { isAtOrOutside } from '../contract/group-tree.ts'
+ import type { ChatFlowHookContext, ChatViewSlotProps, OpenFileOptions } from '../contract/slots.ts'
+ import type { ChatSnapshot } from '../contract/snapshot.ts'
+ import { markdownLabels } from '../markdown-labels.ts'
++import { ARTIFACT_FENCE, artifactLinks } from './artifact-links.ts'
++import { ArtifactCards } from './ArtifactCards.tsx'
+ import { TurnNavigator } from './TurnNavigator.tsx'
+ import { ChatAside } from './ChatAside.tsx'
  import { mergeTurnRailItems } from './turn-rail-items.ts'
  import { useTextInteraction } from './text-interaction.ts'
  import { useChatScroll } from './use-chat-scroll.ts'
@@ -851,16 +1059,35 @@ index 9927264..15bb45f 100644
  import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
  import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
  import css from './ChatView.module.css'
-@@ -63,7 +66,7 @@ const MOTION_TAIL_MS = 800
+@@ -63,8 +68,8 @@ const MOTION_TAIL_MS = 800
   * ordered business Node crosses the keyed renderer seat.
   */
  export function ChatView({
 -  useSession, useChat, useConversation, useSessions, renderSlot,
+-  sessionId, openFile, openExternalLink, resolveFilePath, useContextMenu,
 +  useSession, useSessionStatus, useChat, useConversation, useSessions, renderSlot,
-   sessionId, openFile, openExternalLink, resolveFilePath, useContextMenu,
++  sessionId, openFile, openExternalLink, kindWords, resolveFilePath, useContextMenu,
    loadOlder, consumeOlder, loadThrough, loadImage, inspectCall, inspectRequest, chatScroll, forkAt,
    usePresentation, useProjection, useInteractionIds, dispatchInteraction, t, fileDrag,
-@@ -141,6 +144,8 @@ export function ChatView({
+ }: ChatViewSlotProps) {
+@@ -119,12 +124,14 @@ export function ChatView({
+   const codeLabels = useMemo(() => markdownLabels(t).code, [t])
+   // Every fence in the flow dispatches by language; the content is the plain
+   // code block, so a language without a layer renders as code without diff rows.
+-  const renderCode = useCallback((fence: MarkdownDelegateFenceInfo) => renderSlot('conversation.chat.markdown.fence', fence, {
++  // dsh-hookah-ui (spec 0046 row 3): links to artifacts alone in their line come as a fence too.
++  const renderCode = useCallback((fence: MarkdownDelegateFenceInfo) => fence.lang === ARTIFACT_FENCE && artifactLinks(fence.code).length > 0
++    ? <ArtifactCards code={fence.code} words={kindWords} /> : renderSlot('conversation.chat.markdown.fence', fence, {
+     entryKey: fence.lang,
+     children: (
+       <FenceCodeBlock lang={fence.lang} code={fence.code} streaming={fence.streaming} labels={codeLabels} diff={false} />
+     ),
+-  }), [renderSlot, codeLabels])
++  }), [renderSlot, codeLabels, kindWords])
+   const running = useSession(s => s.running)
+   // Fold transitions run while a Turn is live, while an input is pending, and briefly after settling.
+   const [motionTail, setMotionTail] = useState(false)
+@@ -141,6 +148,8 @@ export function ChatView({
      return () => { clearTimeout(timer) }
    }, [running, deferCompletedTurns])
    const openState = useSession(s => s.openState)
@@ -869,7 +1096,7 @@ index 9927264..15bb45f 100644
    const openError = useSession(s => s.openError)
    const loadingOlder = useSession(s => s.loadingOlder)
    const historyLoadStatus = useSession(s => s.historyLoadStatus)
-@@ -234,15 +239,39 @@ export function ChatView({
+@@ -234,15 +243,39 @@ export function ChatView({
      loadedTurns: turnNavigationItems,
      transcriptView,
    })
@@ -910,7 +1137,7 @@ index 9927264..15bb45f 100644
        {scroll.initialized && (
          <TurnNavigator
            items={railItems}
-@@ -256,35 +285,29 @@ export function ChatView({
+@@ -256,35 +289,29 @@ export function ChatView({
        <ChatAside renderSlot={renderSlot} />
        <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
          data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
@@ -960,7 +1187,7 @@ index 9927264..15bb45f 100644
                </div>
              )}
              <MarkdownDelegateProvider
-@@ -295,10 +318,12 @@ export function ChatView({
+@@ -295,10 +322,12 @@ export function ChatView({
                renderCode={renderCode}
              >
                {renderSlot('conversation.chat.flow', {
@@ -974,7 +1201,7 @@ index 9927264..15bb45f 100644
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
-@@ -314,10 +339,11 @@ export function ChatView({
+@@ -314,10 +343,11 @@ export function ChatView({
            <div className={css.turnSpacer} data-chat-turn-spacer aria-hidden="true" />
          </div>
        </div>
@@ -2701,6 +2928,186 @@ index ee5638e..37a3908 100644
        </UserMessageBubble>}
        {referenceLabels.length > 0 && (
          <div className={css.referenceSummary}>
+diff --git a/src/client/chat/artifact-links.ts b/src/client/chat/artifact-links.ts
+new file mode 100644
+index 0000000..f154910
+--- /dev/null
++++ b/src/client/chat/artifact-links.ts
+@@ -0,0 +1,105 @@
++/**
++ * dsh-hookah-ui (spec 0046 rows 3-4): links to artifacts of Open Artifacts in a reply's Markdown. Pure, so
++ * test/artifact-links.test.mjs runs it without a browser.
++ *
++ * dsh's Markdown is not one of the plugin's copies. A line that is nothing but such a link becomes a fence of a language
++ * of ours, which it hands back to the chat to draw (ChatView's renderCode, ArtifactCards.tsx). Nothing else in the text
++ * is touched; a bare address gets its name on the page (artifact-pages.ts).
++ */
++import { isArtifact } from '../links-go.ts'
++
++/** The language of that fence. */
++export const ARTIFACT_FENCE = 'hui-artifact'
++
++/** What the plugin's list says of an artifact. */
++export interface ArtifactPage {
++  readonly title: string
++  readonly kind: string
++}
++
++/** One link of the fence, a line of JSON each. */
++export interface ArtifactLink {
++  readonly url: string
++  /** The link's own words; empty for a bare address. */
++  readonly name: string
++}
++
++/** The quick question before any other work: most replies have none. */
++export const mentionsArtifact = (text: string): boolean => text.includes('/a/art_')
++
++/** An artifact's id in its address. */
++export const artifactId = (url: string): string | undefined => /\/a\/(art_\w+)/.exec(url)?.[1]
++
++/** `[words](address)`, also bold and with a title, or an address alone, as the whole of a line; a full stop is no part of it. */
++const NAMED = /^(\*\*|__|)\[((?:[^[\]\\]|\\.)+)\]\(<?([^\s<>()]+)>?(?:\s+"[^"]*")?\)\1[.,;:!?]?$/
++const BARE = /^<?(https?:\/\/[^\s<>()]+?)>?[.,;:!?]?$/
++
++/** Markdown's own signs out of a link's words, which a card shows as they read. */
++const plain = (words: string): string => words.replace(/\\([!-/:-@[-`{-~])/g, '\u0000$1').replace(/[*_`~]+/g, '').replace(/\u0000/g, '')
++  .trim()
++
++function linkAlone(line: string): ArtifactLink | undefined {
++  const [, , words, named] = NAMED.exec(line) ?? []
++  const url = named ?? BARE.exec(line)?.[1]
++  if (url === undefined || !isArtifact(url)) return undefined
++  // An address as the words of its own link names nothing.
++  return { url, name: words === undefined || isArtifact(words) ? '' : plain(words) }
++}
++
++const FENCE = '````'
++
++/**
++ * A reply's text with the lines that are nothing but an artifact link turned into fences of ours. Every other line stays
++ * as it is, and so does a line that dsh's parser may not read as text of its own: in code, in HTML, in a code span that
++ * runs over lines, in a quote or a table, or indented as code.
++ * @param text - the Markdown as the agent wrote it.
++ * @param streaming - whether the text still grows: its last line may not be whole.
++ * @returns the text; the same one without such a link.
++ */
++export function withArtifacts(text: string, streaming: boolean): string {
++  if (!mentionsArtifact(text)) return text
++  const lines = text.split('\n')
++  const out: string[] = []
++  /** The ticks that opened the code we are in; whether we are in HTML; code spans begun in this paragraph. */
++  let code: string | undefined, html = false, spans = 0
++  for (const [at, whole] of lines.entries()) {
++    const line = whole.replace(/\r$/, '')
++    // Without the marks of lists and quotes, in which code can stand too.
++    const said = line.replace(/^(?:[ \t>]|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t]))+/, '')
++    const [, ticks = '', info = ''] = /^(`{3,}|~{3,})(.*)$/.exec(said) ?? []
++    if (code !== undefined || (ticks !== '' && !(ticks.startsWith('`') && info.includes('`')))) {
++      if (code === undefined) code = ticks
++      // One that its list item ends stays open here: no more cards, and nothing broken.
++      else if (ticks.startsWith(code) && info.trim() === '') code = undefined
++      out.push(whole)
++      continue
++    }
++    if (said.trim() === '') { html = false; spans = 0; out.push(whole); continue }
++    if (/^ {0,3}<(?!https?:)[a-z/!?]/i.test(line)) html = true
++    const [, indent = '', words = ''] = /^( {0,3})(\S.*?)\s*$/.exec(line) ?? []
++    const ended = !streaming || at < lines.length - 1
++    const alone = ended && !html && spans % 2 === 0 && mentionsArtifact(words) ? linkAlone(words) : undefined
++    if (alone === undefined) { spans += line.match(/`+/g)?.length ?? 0; out.push(whole); continue }
++    const entry = `${indent}${JSON.stringify(alone)}`, end = `${indent}${FENCE}`
++    // The next one goes into the fence of the one before, over empty lines too.
++    let last = out.length - 1
++    while (last >= 0 && out[last]?.trim() === '') last--
++    if (out[last] === end && out[last - 1]?.startsWith(`${indent}{"url":`) === true) { out.length = last; out.push(entry, end) }
++    else out.push(`${end}${ARTIFACT_FENCE}`, entry, end)
++  }
++  return out.join('\n')
++}
++
++/**
++ * The links of a fence, back from its text.
++ * @param code - the fence's body.
++ * @returns its links; none where the agent wrote such a fence itself and it holds something else.
++ */
++export function artifactLinks(code: string): readonly ArtifactLink[] {
++  return code.split('\n').flatMap((line): ArtifactLink[] => {
++    try {
++      const { url, name } = JSON.parse(line) as Partial<Record<keyof ArtifactLink, unknown>>
++      return typeof url === 'string' && isArtifact(url) ? [{ url, name: typeof name === 'string' ? name : '' }] : []
++    } catch { return [] }
++  })
++}
+diff --git a/src/client/chat/artifact-pages.ts b/src/client/chat/artifact-pages.ts
+new file mode 100644
+index 0000000..7ac6cbb
+--- /dev/null
++++ b/src/client/chat/artifact-pages.ts
+@@ -0,0 +1,63 @@
++/** dsh-hookah-ui (spec 0046 row 4): the names and kinds of Open Artifacts' artifacts, for the links in replies. */
++import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
++import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
++import { isArtifact } from '../links-go.ts'
++import { artifactId, mentionsArtifact, type ArtifactPage } from './artifact-links.ts'
++
++const NONE: ReadonlyMap<string, ArtifactPage> = new Map()
++const known = createSnapshotStore<ReadonlyMap<string, ArtifactPage>>(NONE)
++/** Artifacts asked for, each once by the replies that link to it. */
++const asked = new Set<string>()
++const word = (value: unknown): string => typeof value === 'string' ? value : ''
++
++/** One made a moment ago may not be in the list yet, and a request can fail. */
++const AGAIN_MS = 5000
++
++/**
++ * Read the plugin's list, and again a few times while it lacks one that was asked for. Without the plugin no reply has
++ * such an address.
++ */
++async function read(ids: readonly string[], times = 3): Promise<void> {
++  const said: { artifacts?: unknown } | undefined = await fetch(new URL('api/open-artifacts.artifacts', document.baseURI))
++    .then(answer => answer.ok ? answer.json() : undefined).catch(() => undefined)
++  if (Array.isArray(said?.artifacts)) {
++    known.set(new Map((said.artifacts as { id?: unknown; title?: unknown; type?: unknown }[])
++      .flatMap(({ id, title, type }) => typeof id === 'string' ? [[id, { title: word(title), kind: word(type) }] as const] : [])))
++  }
++  const missing = ids.filter(id => !known.getSnapshot().has(id))
++  if (missing.length > 0 && times > 0) setTimeout(() => { void read(missing, times - 1) }, AGAIN_MS)
++}
++
++/**
++ * Let links whose words are the address read as the artifact's name. dsh's Markdown draws the links, and a name written
++ * into its text could be Markdown itself; so the words are changed on the page. React keeps them: it writes a text again
++ * only when its own changes, and then this runs again.
++ */
++function nameLinks(pages: ReadonlyMap<string, ArtifactPage>): void {
++  for (const link of document.querySelectorAll<HTMLAnchorElement>('[class*="_markdown"] a[href*="/a/art_"]')) {
++    const words = link.lastChild
++    if (!(words instanceof Text) || !isArtifact(words.data) || link.closest('code') !== null) continue
++    const title = pages.get(artifactId(words.data) ?? '')?.title ?? ''
++    if (title !== '') words.data = title
++  }
++}
++
++/**
++ * What is known of the artifacts a text links to; it is asked for when the text has one that was not asked for yet.
++ * @param text - a reply's Markdown.
++ * @param streaming - whether the text still grows: an address at its end may not be whole.
++ * @returns the artifacts by id; always the same empty map for a text without such a link.
++ */
++export function useArtifactPages(text: string, streaming = false): ReadonlyMap<string, ArtifactPage> {
++  const wanted = mentionsArtifact(text)
++  const pages = useSyncExternalStore(known.subscribe, () => wanted ? known.getSnapshot() : NONE)
++  useEffect(() => {
++    if (!wanted) return
++    const news = [...new Set([...text.matchAll(streaming ? /\/a\/(art_\w+)(?=\W)/g : /\/a\/(art_\w+)/g)].map(([, id]) => id as string))].filter(id => !asked.has(id))
++    if (news.length === 0) return
++    for (const id of news) asked.add(id)
++    void read(news)
++  }, [text, wanted, streaming])
++  useLayoutEffect(() => { if (wanted) nameLinks(pages) }, [text, wanted, streaming, pages])
++  return pages
++}
 diff --git a/src/client/chat/asks.ts b/src/client/chat/asks.ts
 new file mode 100644
 index 0000000..6175785
@@ -4033,10 +4440,19 @@ index 1a9f404..73fd801 100644
      this.events?.intent?.()
      if (this.paging === null) return
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7e5593b..fe0b2a8 100644
+index 7e5593b..47c23a0 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
-@@ -399,7 +399,7 @@ export type ChatFlowSlotProps =
+@@ -355,6 +355,8 @@ export interface ChatViewInjected {
+   }
+   /** Open one HTTP(S) message link at the selected destination, using an external tab if Sidebar Browser is unavailable. */
+   openExternalLink: (url: string) => void
++  /** dsh-hookah-ui (spec 0046 row 3): the words for an artifact's kind, from the session panel copy's dictionary. */
++  kindWords: (key: string) => string
+   openFile: (path: string, options?: OpenFileOptions) => Promise<void>
+   /** Prepare one older page without publishing it. */
+   loadOlder: () => void
+@@ -399,7 +401,7 @@ export type ChatFlowSlotProps =
  /** Full Chat view props. */
  export type ChatViewSlotProps =
    PropsRuntime<'conversation.view'>
@@ -4045,7 +4461,7 @@ index 7e5593b..fe0b2a8 100644
    & PropsStore<ChatStore>
    & InjectFace<ChatViewInjected>
    & PropsLocale<'chat'>
-@@ -454,6 +454,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -454,6 +456,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       * element whose containing block is the layer.
       */
      'conversation.chat.aside': { kind: 'single'; scope: 'session' }

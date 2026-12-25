@@ -127,8 +127,14 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    the plugin ships a sixth package copy, dsh-client-ui-deliverables (loader row ui-deliverables), under spec 0001 row 8; it changes only ChangedFiles for several files at 768px and wider.
+    the plugin ships a sixth package copy, dsh-client-ui-deliverables (loader row ui-deliverables), under spec 0001 row 8; it changes only ChangedFiles for several files at 768px and wider. Since spec 0046 row 5 it draws the delivered files too, at every width.
   from: p0#3
+  history:
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      the plugin ships a sixth package copy, dsh-client-ui-deliverables (loader row ui-deliverables), under spec 0001 row 8; it changes only ChangedFiles for several files at 768px and wider.
+    why: Spec 0046 row 5
 declined:
 - from: p3#7
   at: "2026-12-21T18:44:47Z"

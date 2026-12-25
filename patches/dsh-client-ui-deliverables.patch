@@ -33,25 +33,82 @@ index 39b08bb..b90f225 100644
          <li key={file.display}>
            <HoverCard variant="preview" widthAnchorRef={cardRef} openDelayMs={500}
 diff --git a/src/client/Deliverables.module.css b/src/client/Deliverables.module.css
-index b89bfa2..205e4eb 100644
+index b89bfa2..bc4e28d 100644
 --- a/src/client/Deliverables.module.css
 +++ b/src/client/Deliverables.module.css
-@@ -24,10 +24,10 @@
- 
-   .file:hover .description:not([role='status']) .previewHint { display: inline; }
+@@ -1,33 +1,49 @@
+-/** Delivery cards use one full-width row or a two-column, four-card summary. */
+-.root { --deliverable-fill: var(--dsw-alias-card-fill); --deliverable-hover: var(--dsw-alias-card-fill-hover); container-type: inline-size; display: flex; flex-direction: column; gap: 16px; min-width: 0; margin-top: 4px; }
++.root { --deliverable-fill: var(--dsw-alias-card-fill); --deliverable-hover: var(--dsw-alias-card-fill-hover); display: flex; flex-direction: column; gap: 16px; min-width: 0; margin-top: 4px; }
+ /* The turn-tail gap alone separates adjacent file sections. The default top
+    margin remains when deliveries are the first file section after prose. */
+ .root[data-after-changes='true'] { margin-top: 0; }
+ .hostStatus { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+-.presented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+-.presented[data-single='true'] { grid-template-columns: minmax(0, 1fr); }
+-.file { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 8px 10px; overflow: hidden; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--deliverable-fill); color: var(--dsw-alias-label-primary); transition: background-color 120ms ease; }
++/* dsh-hookah-ui (spec 0046 row 5): one line per file, the card an artifact has in the text (ArtifactCards.module.css in
++   the chat copy). */
++.presented { display: flex; flex-direction: column; gap: 6px; width: fit-content; min-width: min(286px, 100%); max-width: min(480px, 100%); }
++.file {
++  position: relative;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  box-sizing: border-box;
++  min-width: 0;
++  height: 40px;
++  padding: 0 12px;
++  border-radius: 10px;
++  background: var(--deliverable-fill);
++  color: var(--dsw-alias-label-primary);
++  transition: background-color 100ms ease;
++}
+ @media (hover: hover) {
+   .file:hover { background: var(--deliverable-hover); }
  }
++@media (pointer: coarse) {
++  .file { height: 44px; }
++}
+ .cardPreview { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+ .cardPreview:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); }
+-.fileIcon { position: relative; z-index: 2; box-sizing: border-box; flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; pointer-events: none; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-card-tile-fill); color: var(--dsw-alias-link); }
+-.fileBody { position: relative; z-index: 2; display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; pointer-events: none; }
+-.details { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+-.fileName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 20px; }
+-.description { overflow: hidden; color: var(--dsw-alias-label-tertiary); font-size: 10px; font-weight: 400; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
++.fileIcon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--dsw-alias-label-secondary); }
++.nameStart, .description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.nameStart, .nameEnd { white-space: pre; }
++.nameStart { min-width: 0; }
++.nameEnd { flex: none; }
++.fileName { display: flex; flex: 0 1 auto; min-width: 0; font-size: var(--hui-size-open, 14px); line-height: 20px; }
++/* What the name leaves: it gives way before the name does. */
++.description { flex: 1 1 0; min-width: 0; color: var(--dsw-alias-label-tertiary); font-size: var(--hui-size-note, 13px); line-height: 20px; }
++/* What happens to the file now comes before its name. */
++.description[role='status'] { flex: 0 0 auto; max-width: 75%; }
+ .description[data-error='true'] { color: var(--dsw-alias-state-error-primary); }
+-.previewHint { display: none; }
+-@media (hover: hover) {
+-  .file:hover .description:not([role='status']) .secondaryText { display: none; }
+-
+-  .file:hover .description:not([role='status']) .previewHint { display: inline; }
+-}
 -.toggle { align-self: center; display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 1px 11px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; font: inherit; font-size: 12px; line-height: 18px; }
++/* dsh's menu for other apps, where the host has a desktop: over the card's own press. */
++.actions { position: relative; z-index: 2; display: inline-flex; flex: none; margin-inline-start: auto; }
++.arrow { flex: none; color: var(--dsw-alias-label-secondary); }
 +/* dsh-hookah-ui (spec 0042 row 28): words from the cards' left edge, as large as the text. */
-+.toggle { align-self: flex-start; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; line-height: 20px; }
++.toggle { align-self: flex-start; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; font-size: var(--hui-size-open, 14px); line-height: 20px; }
  @media (hover: hover) {
 -  .toggle:hover { background: var(--dsw-alias-interactive-bg-hover); }
 +  .toggle:hover { color: var(--dsw-alias-label-primary); }
  }
 -.toggle svg { flex: none; width: 14px; height: 14px; }
- @container (max-width: 620px) { .presented { grid-template-columns: minmax(0, 1fr); } }
- .actions { display: inline-flex; flex: none; pointer-events: auto; }
+-@container (max-width: 620px) { .presented { grid-template-columns: minmax(0, 1fr); } }
+-.actions { display: inline-flex; flex: none; pointer-events: auto; }
 diff --git a/src/client/Deliverables.tsx b/src/client/Deliverables.tsx
-index 220f017..d0fe848 100644
+index 220f017..329f53b 100644
 --- a/src/client/Deliverables.tsx
 +++ b/src/client/Deliverables.tsx
 @@ -2,7 +2,7 @@
@@ -63,6 +120,17 @@ index 220f017..d0fe848 100644
  import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, SessionStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
  import type { PresentedOpenController } from './present-open.ts'
+@@ -128,8 +128,8 @@ export function Deliverables({
+         <span>{t('presented.hostError')}</span>
+         <Button size="sm" onClick={retryPresentedHost}>{t('presented.retry')}</Button>
+       </div>}
+-      {host !== null && host !== 'error' && !host.available && <span className={css.hostStatus}>{t('presented.unavailable')}</span>}
+-      <div className={css.presented} data-presented-files-row data-single={matched.presented.length === 1 ? true : undefined}>
++      {/* dsh-hookah-ui (spec 0046 row 5): no line about a host without a desktop; the cards' arrows say where they lead. */}
++      <div className={css.presented} data-presented-files-row>
+         {presented.map(file => <PresentedFileRow key={`${file.seq}:${file.index}`} file={file} cwd={cwd}
+           phase={states[presentedFileUrl(sessionId, file.seq, file.index)]}
+           host={host === 'error' ? null : host} t={t} openFile={openFile}
 @@ -146,8 +146,8 @@ export function Deliverables({
          aria-expanded={expanded}
          aria-label={t(expanded ? 'presented.collapseAria' : 'presented.expandAria', { count: matched.presented.length })}
@@ -87,6 +155,80 @@ index fc9e4dd..81d49fc 100644
    if (state === 'missing') return <p className={css.status}>{t('diff.missing')}</p>
    if (state === 'error') {
      return <div className={css.status}><span>{t('diff.error')}</span><Button size="sm" onClick={retry}>{t('presented.retry')}</Button></div>
+diff --git a/src/client/PresentedFileCard.tsx b/src/client/PresentedFileCard.tsx
+index f70a299..8cd92cd 100644
+--- a/src/client/PresentedFileCard.tsx
++++ b/src/client/PresentedFileCard.tsx
+@@ -2,7 +2,7 @@ import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context
+ /** File identity, Sidebar preview, and contributed native actions for one delivery. */
+ import type { ReactNode } from 'react'
+ import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
+-import { FileTypeIcon, fileExtension } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { FileTypeIcon, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { PresentedHost } from '../presented.ts'
+ import type { PresentedOpenPhase } from './present-open.ts'
+@@ -10,9 +10,18 @@ import { basename, type PresentedPath } from './turn-deliverables.ts'
+ import type { NS } from './locales.ts'
+ import css from './Deliverables.module.css'
+ 
+-function cardDescription(description: string | undefined, fallback: string): string {
+-  const trimmed = description?.replace(/\s*(?:\([^()]*\)|（[^（）]*）)\s*$/u, '').trim()
+-  return trimmed === undefined || trimmed === '' ? fallback : trimmed
++/** Characters of a long name that always show: what tells two files apart, a date, a version, the extension, stands last. */
++const END = 12
++
++/** A name in two parts, of which the first gives way. Short names are whole. */
++function nameParts(name: string): readonly [start: string, end: string] {
++  const letters = [...name]
++  return letters.length <= 2 * END ? [name, ''] : [letters.slice(0, -END).join(''), letters.slice(-END).join('')]
++}
++
++/** What the agent said of the file. dsh-hookah-ui (spec 0046 row 5): without that, nothing; its name has the extension. */
++function cardDescription(description: string | undefined): string {
++  return description?.replace(/\s*(?:\([^()]*\)|（[^（）]*）)\s*$/u, '').trim() ?? ''
+ }
+ 
+ /**
+@@ -31,28 +40,21 @@ export function PresentedFileCard({ file, cwd, phase, host, onPreview, contextMe
+ } & PropsLocale<typeof NS>) {
+   const reveal = host?.fileManager ?? 'directory'
+   const name = basename(file.path)
+-  const metadata = fileExtension(name).toUpperCase() || t('presented.file')
++  const [start, end] = nameParts(name)
+   const status = phase === undefined
+-    ? cardDescription(file.description, metadata)
++    ? cardDescription(file.description)
+     : t(reveal === 'directory' && phase === 'revealing' ? 'presented.directoryOpening'
+       : reveal === 'directory' && phase === 'revealError' ? 'presented.directoryError' : `presented.${phase}`)
+   return <div className={css.file} data-presented-file>
+-    <button type="button" className={css.cardPreview} title={resolveWorkspacePath(cwd, file.path)}
++    <button type="button" className={css.cardPreview} title={[phase === undefined ? '' : status, cardDescription(file.description), resolveWorkspacePath(cwd, file.path)].filter(Boolean).join('\n') /* The path last: styles.css knows an archive by its end. */}
+       aria-label={t('presented.previewCard', { name: file.path })} onClick={onPreview}
+       {...contextMenuProps} />
+-    <span className={css.fileIcon}><FileTypeIcon path={file.path} size={20} /></span>
+-    <div className={css.fileBody}>
+-      <div className={css.details}>
+-        <span className={css.fileName}>{name}</span>
+-        <span className={css.description} data-presented-description role={phase === undefined ? undefined : 'status'}
+-          data-error={phase === 'error' || phase === 'revealError' || phase === 'nativeUnavailable' ? true : undefined}>
+-          <span className={css.secondaryText}>
+-            {status}
+-          </span>
+-          <span className={css.previewHint}>{t('presented.preview')}</span>
+-        </span>
+-      </div>
+-      <div className={css.actions}>{actions}</div>
+-    </div>
++    {/* dsh-hookah-ui (spec 0046 row 5): one line, as an artifact's card in the text. */}
++    <span className={css.fileIcon}><FileTypeIcon path={file.path} size={16} /></span>
++    <span className={css.fileName}><span className={css.nameStart}>{start}</span>{end !== '' && <span className={css.nameEnd}>{end}</span>}</span>
++    {status !== '' && <span className={css.description} data-hui-slides="" data-presented-description role={phase === undefined ? undefined : 'status'}
++      data-error={phase === 'error' || phase === 'revealError' || phase === 'nativeUnavailable' ? true : undefined}>{status}</span>}
++    <span className={css.actions}>{actions}</span>
++    <IconChevronRightOutlineRegular size={14} className={css.arrow} />
+   </div>
+ }
 diff --git a/src/client/ReviewTab.module.css b/src/client/ReviewTab.module.css
 index 3787688..c2005ed 100644
 --- a/src/client/ReviewTab.module.css
@@ -114,10 +256,16 @@ index 313095b..d115cd6 100644
        {file !== undefined && <FileDiff state={diffState} split={split} wrap={wrap} t={t}
          retry={retryDiff} />}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 8c6e8cc..2e66042 100644
+index 8c6e8cc..d1d7b14 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -16,10 +16,10 @@ export const zh = {
+@@ -10,19 +10,17 @@ export const zh = {
+   'presented.directoryError': '无法打开所在文件夹，请重试',
+   'presented.directoryOpening': '正在打开所在文件夹…',
+   'presented.revealing': '正在文件管理器中显示…',
+-  'presented.unavailable': '此主机没有可用的桌面，无法使用外部程序打开文件或文件夹；文件仍可在侧边栏预览',
+   'presented.retry': '重试',
+   'presented.hostError': '无法读取主机桌面信息',
    'presented.preview': '在侧边栏预览',
    'presented.previewButton': '在侧边栏打开 {name}',
    'presented.previewCard': '在侧边栏预览 {name}',
@@ -130,8 +278,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': '收起 (交付的文件)',
    'presented.opening': '正在打开…',
    'presented.error': '打开失败，点击重试',
-   'presented.file': '文件',
-@@ -77,10 +77,10 @@ export const en: Record<DeliverablesKey, string> = {
+-  'presented.file': '文件',
+   'row.title': '交付文件',
+   'row.running': '正在交付',
+   'row.preparing': '准备交付',
+@@ -71,19 +69,17 @@ export const en: Record<DeliverablesKey, string> = {
+   'presented.directoryError': 'Could not open containing folder. Try again.',
+   'presented.directoryOpening': 'Opening containing folder…',
+   'presented.revealing': 'Showing in file manager…',
+-  'presented.unavailable': 'This Host has no desktop available to open files or folders in external apps. Files can still be previewed in the sidebar.',
+   'presented.retry': 'Retry',
+   'presented.hostError': 'Could not read the Host desktop information',
    'presented.preview': 'Preview in sidebar',
    'presented.previewButton': 'Open {name} in sidebar',
    'presented.previewCard': 'Preview {name} in sidebar',
@@ -145,8 +302,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Show less (delivered files)',
    'presented.opening': 'Opening…',
    'presented.error': 'Could not open. Click to retry.',
-   'presented.file': 'File',
-@@ -141,10 +141,10 @@ export const ja = {
+-  'presented.file': 'File',
+   'row.title': 'Present files',
+   'row.running': 'Delivering',
+   'row.preparing': 'Preparing deliverables',
+@@ -135,19 +131,17 @@ export const ja = {
+   'presented.directoryError': '含まれるフォルダーを開けませんでした。再試行してください。',
+   'presented.directoryOpening': '含まれるフォルダーを開いています…',
+   'presented.revealing': 'ファイルマネージャーで表示しています…',
+-  'presented.unavailable': 'このHostには、外部アプリでファイルやフォルダーを開くためのデスクトップがありません。ファイルはサイドバーで引き続きプレビューできます。',
+   'presented.retry': '再試行',
+   'presented.hostError': 'Hostのデスクトップ情報を読み取れませんでした',
    'presented.preview': 'サイドバーでプレビュー',
    'presented.previewButton': '{name}をサイドバーで開く',
    'presented.previewCard': '{name}をサイドバーでプレビュー',
@@ -159,8 +325,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': '折りたたむ (納品されたファイル)',
    'presented.opening': '開いています…',
    'presented.error': '開けませんでした。クリックして再試行してください。',
-   'presented.file': 'ファイル',
-@@ -202,10 +202,10 @@ export const es = {
+-  'presented.file': 'ファイル',
+   'row.title': 'ファイルを提示',
+   'row.running': '配信中',
+   'row.preparing': '成果物を準備中',
+@@ -196,19 +190,17 @@ export const es = {
+   'presented.directoryError': 'No se pudo abrir la carpeta que lo contiene. Intentar otra vez.',
+   'presented.directoryOpening': 'Abriendo la carpeta que contiene...',
+   'presented.revealing': 'Mostrando en el administrador de archivos…',
+-  'presented.unavailable': 'Este Host no tiene un escritorio disponible para abrir archivos o carpetas en aplicaciones externas. Los archivos aún se pueden obtener una vista previa en la barra lateral.',
+   'presented.retry': 'Reintentar',
+   'presented.hostError': 'No se pudo leer la información del escritorio del host',
    'presented.preview': 'Vista previa en la barra lateral',
    'presented.previewButton': 'Abra {name} en la barra lateral',
    'presented.previewCard': 'Vista previa de {name} en la barra lateral',
@@ -174,8 +349,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Mostrar menos (archivos entregados)',
    'presented.opening': 'Abriendo…',
    'presented.error': 'No se pudo abrir. Haga clic para volver a intentarlo.',
-   'presented.file': 'Archivo',
-@@ -263,10 +263,10 @@ export const fr = {
+-  'presented.file': 'Archivo',
+   'row.title': 'Presentar archivos',
+   'row.running': 'Entregando',
+   'row.preparing': 'Preparando entregables',
+@@ -257,19 +249,17 @@ export const fr = {
+   'presented.directoryError': "Impossible d'ouvrir le dossier contenant. Essayer à nouveau.",
+   'presented.directoryOpening': 'Ouverture du dossier contenant…',
+   'presented.revealing': 'Affichage dans le gestionnaire de fichiers…',
+-  'presented.unavailable': 'Cet hôte ne dispose pas de bureau disponible pour ouvrir des fichiers ou des dossiers dans des applications externes. Les fichiers peuvent toujours être prévisualisés dans la barre latérale.',
+   'presented.retry': 'Réessayer',
+   'presented.hostError': 'Impossible de lire les informations du bureau hôte',
    'presented.preview': 'Aperçu dans la barre latérale',
    'presented.previewButton': 'Ouvrir {name} dans la barre latérale',
    'presented.previewCard': 'Aperçu de {name} dans la barre latérale',
@@ -189,8 +373,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Afficher moins (fichiers livrés)',
    'presented.opening': 'Ouverture…',
    'presented.error': "Impossible d'ouvrir. Cliquez pour réessayer.",
-   'presented.file': 'Fichier',
-@@ -324,10 +324,10 @@ export const de = {
+-  'presented.file': 'Fichier',
+   'row.title': 'Présenter des fichiers',
+   'row.running': 'Livrer',
+   'row.preparing': 'Préparation des livrables',
+@@ -318,19 +308,17 @@ export const de = {
+   'presented.directoryError': 'Der enthaltende Ordner konnte nicht geöffnet werden. Versuchen Sie es erneut.',
+   'presented.directoryOpening': 'Öffnen des enthaltenden Ordners…',
+   'presented.revealing': 'Wird im Dateimanager angezeigt…',
+-  'presented.unavailable': 'Auf diesem Host steht kein Desktop zum Öffnen von Dateien oder Ordnern in externen Apps zur Verfügung. Dateien können weiterhin in der Seitenleiste in der Vorschau angezeigt werden.',
+   'presented.retry': 'Erneut versuchen',
+   'presented.hostError': 'Die Host-Desktop-Informationen konnten nicht gelesen werden',
    'presented.preview': 'Vorschau in der Seitenleiste',
    'presented.previewButton': 'Öffnen Sie {name} in der Seitenleiste',
    'presented.previewCard': 'Vorschau von {name} in der Seitenleiste',
@@ -204,8 +397,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Weniger anzeigen (gelieferte Dateien)',
    'presented.opening': 'Eröffnung…',
    'presented.error': 'Konnte nicht geöffnet werden. Klicken Sie, um es erneut zu versuchen.',
-   'presented.file': 'Datei',
-@@ -385,10 +385,10 @@ export const ru = {
+-  'presented.file': 'Datei',
+   'row.title': 'Vorhandene Akten',
+   'row.running': 'Liefern',
+   'row.preparing': 'Vorbereiten von Liefergegenständen',
+@@ -379,19 +367,17 @@ export const ru = {
+   'presented.directoryError': 'Не удалось открыть содержащую папку. Попробуйте еще раз.',
+   'presented.directoryOpening': 'Открытие папки, содержащей…',
+   'presented.revealing': 'Отображается в файловом менеджере…',
+-  'presented.unavailable': 'У этого хоста нет рабочего стола, на котором можно было бы открывать файлы или папки во внешних приложениях. Файлы по-прежнему можно просматривать на боковой панели.',
+   'presented.retry': 'Повторить',
+   'presented.hostError': 'Не удалось прочитать информацию о рабочем столе хоста.',
    'presented.preview': 'Предварительный просмотр в боковой панели',
    'presented.previewButton': 'Откройте {name} на боковой панели.',
    'presented.previewCard': 'Предварительный просмотр {name} на боковой панели',
@@ -218,8 +420,17 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Свернуть (переданные файлы)',
    'presented.opening': 'Открытие…',
    'presented.error': 'Не удалось открыть. Нажмите, чтобы повторить попытку.',
-   'presented.file': 'Файл',
-@@ -446,10 +446,10 @@ export const pt = {
+-  'presented.file': 'Файл',
+   'row.title': 'Представление файлов',
+   'row.running': 'Доставка',
+   'row.preparing': 'Подготовка результатов',
+@@ -440,19 +426,17 @@ export const pt = {
+   'presented.directoryError': 'Não foi possível abrir a pasta que contém. Tente novamente.',
+   'presented.directoryOpening': 'Abrindo a pasta que contém…',
+   'presented.revealing': 'Mostrando no gerenciador de arquivos…',
+-  'presented.unavailable': 'Este Host não possui área de trabalho disponível para abrir arquivos ou pastas em aplicativos externos. Os arquivos ainda podem ser visualizados na barra lateral.',
+   'presented.retry': 'Tentar novamente',
+   'presented.hostError': 'Não foi possível ler as informações da área de trabalho do Host',
    'presented.preview': 'Pré-visualização na barra lateral',
    'presented.previewButton': 'Abra {name} na barra lateral',
    'presented.previewCard': 'Visualizar {name} na barra lateral',
@@ -233,4 +444,7 @@ index 8c6e8cc..2e66042 100644
 +  'presented.collapseAria': 'Mostrar menos (arquivos entregues)',
    'presented.opening': 'Abrindo…',
    'presented.error': 'Não foi possível abrir. Clique para tentar novamente.',
-   'presented.file': 'Arquivo',
+-  'presented.file': 'Arquivo',
+   'row.title': 'Apresentar arquivos',
+   'row.running': 'Entregando',
+   'row.preparing': 'Preparando resultados',

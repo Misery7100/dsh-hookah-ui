@@ -117,3 +117,54 @@ index d1a99e1..dd97759 100644
            {panels.length > 0 && (
              <nav className={css.panelList} aria-label={t('panels.label')}>
                {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index 30be94c..2ce6e77 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -254,7 +254,7 @@ export type SidebarRootInjected = {
+   hooks: {
+     panels: ObservableSnapshot<readonly SidebarPanelMetadata[]>
+     shortcuts: ObservableSnapshot<readonly ShortcutCatalogEntry[]>
+-    /** Ids of unpinned panel launchers held in memory until plugin reload. */
++    /** Ids of unpinned panel launchers, kept in the browser's storage (dsh-hookah-ui, spec 0046 row 1). */
+     entryPins: ObservableSnapshot<readonly string[]>
+     /** Whether `sidebar.panellist.actions` has registrations. */
+     entryActions: ObservableSnapshot<boolean>
+diff --git a/src/client/panel-pins.ts b/src/client/panel-pins.ts
+index 72d0157..fa22a4c 100644
+--- a/src/client/panel-pins.ts
++++ b/src/client/panel-pins.ts
+@@ -1,4 +1,4 @@
+-/** In-memory pin choices for the global panel launchers. */
++/** Pin choices for the global panel launchers. */
+ import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ 
+ /** Panel whose launcher always shows and never enters the customization list. */
+@@ -19,17 +19,22 @@ export interface PanelPins {
+ }
+ 
+ /**
+- * Create the in-memory panel pin list; the snapshot keeps its reference until the list changes.
++ * Create the panel pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; dsh-hookah-ui
++ * keeps it in the browser's storage as well, so that it is the same after a reload (spec 0046 row 1).
+  * @returns Unpinned panel ids and the pin mutation.
+  */
+ export function createPanelPins(): PanelPins {
+-  const store = createSnapshotStore<{ readonly unpinned: readonly string[] }>({ unpinned: NO_PANELS })
++  const store = createSnapshotStore<unknown>(NO_PANELS, { persist: { name: 'dsh-hookah-ui.unpinnedPanels' } })
++  const unpinned = (): readonly string[] => {
++    const stored = store.getSnapshot()
++    return Array.isArray(stored) && stored.every(id => typeof id === 'string') ? stored : NO_PANELS
++  }
+   return {
+-    unpinned: { getSnapshot: () => store.getSnapshot().unpinned, subscribe: listener => store.subscribe(listener) },
++    unpinned: { getSnapshot: unpinned, subscribe: listener => store.subscribe(listener) },
+     setPinned: (id, pinned) => {
+-      const current = store.getSnapshot().unpinned
++      const current = unpinned()
+       if (id === FIXED_PANEL_ID || pinned !== current.includes(id)) return
+-      store.set({ unpinned: pinned ? current.filter(entry => entry !== id) : [...current, id] })
++      store.set(pinned ? current.filter(entry => entry !== id) : [...current, id])
+     },
+   }
+ }

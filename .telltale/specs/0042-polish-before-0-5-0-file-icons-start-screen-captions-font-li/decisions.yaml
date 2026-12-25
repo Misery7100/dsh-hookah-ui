@@ -29,9 +29,15 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Links are --hui-blue, in replies with a 1px underline at 45%. The 'New' line and its word are in the accent; unread dots stay blue. (Owner 2026-12-24: 6A; replaces the colour in spec 0010 row 11)
+    Links are --hui-blue, in replies with a 1px underline at 45%. The 'New' line and its word are in the accent; unread dots stay blue. (Owner 2026-12-24: 6A; replaces the colour in spec 0010 row 11) A link to an artifact alone in its line is a card (spec 0046 row 3).
   paths:
   - src/client/styles.css
+  history:
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      Links are --hui-blue, in replies with a 1px underline at 45%. The 'New' line and its word are in the accent; unread dots stay blue. (Owner 2026-12-24: 6A; replaces the colour in spec 0010 row 11)
+    why: Spec 0046 row 3
 - id: 7
   grade: ASSUMED
   text: |-

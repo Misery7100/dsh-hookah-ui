@@ -1,0 +1,69 @@
+# telltale: the log of phase 2 of spec 0046: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 46
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-25T02:28:48Z"
+  plan: |-
+    artifact-links.ts, pure: turns such lines into a fence of the language hui-artifact, names bare addresses; artifact-pages.ts: the plugin's list, read once per artifact; ArtifactCards.tsx: draws the fence; AssistantMarkdown.tsx hands the text through, ChatView.tsx's renderCode knows the language (row 3). styles.css: the icon (row 4). PresentedFileCard, Deliverables and their styles (row 5). The kinds' words come from the session panel copy's dictionary. Tests: artifact-links.test.mjs. Live: links alone, in a sentence, in a list, in code, bare, while streaming; files; both themes, phone width. Nothing load-bearing is open.
+- n: 2
+  at: "2026-12-25T02:32:08Z"
+  note: |-
+    Run live (link74.mjs), both themes: a link alone, bold, bare, in a sentence, in a list; the list of artifacts asked once; a press opens the page beside the chat, a second one the same tab; three files, one line each, 760x40; on a phone 370x44, the description fades first; 0 errors.
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T02:43:09Z"
+  attempt: 1
+  claim: |-
+    a name written into the reply's Markdown broke valid links (words with brackets, a picture as a link, references), code in lists and quotes, table cells and HTML, and moved every block after it; the words of the finished link are changed on the page instead
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/artifact-pages.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: A link inside other text to an address of the form of an artifact's (/a/art_…) has the artifact icon in place of the globe. A bare address there reads as the artifact's name once the plugin's list has it (GET api/open-artifacts.artifacts, asked only when a reply holds such a link, and up to three times more, 5s apart, while the list lacks one). The name is put on the page, not into the reply's Markdown; an address in code stays.
+  options:
+  - "a scanner that knows all of dsh's Markdown: its parser, a second time"
+  - leave bare addresses as they are
+  lean: on the page
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T02:43:09Z"
+  attempt: 1
+  claim: |-
+    full width made long empty boxes in a wide chat, and lines of one group stood apart when an empty line was between them
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/ArtifactCards.module.css"
+  action: departed
+  proposal: |-
+    ASSUMED: In a reply a line that holds nothing but a link to an artifact of Open Artifacts, or its bare address, is a card (owner 1A, 2026-12-25): one line, 40px, 10px corners, dsh's card fill without a border, 286px wide at least and 480px at most (the reference's is 286), or the column where that is narrower; between them as wide as its words, and the cards of one group as wide as the longest (owner 2026-12-25: 'don't make them so long'); Outputs' artifact icon, 16px, the link's words in 14px (for a bare address the artifact's name), its kind in 13px and label-tertiary beside them, an arrow at the end. Too long, the kind goes before the name, each in a fade, and the name stands in the tooltip. Such lines in a row, with or without empty lines between, are cards 6px apart. A press opens it as a press on the link did, beside the chat. Everything else stays a link: one in a list's own line, a quote, a table, a heading, in code or HTML, or where dsh's parser may read the line in another way. While a reply is written, a line counts once it has ended. Fingers get 44px, a phone the sizes of its lists.
+  options:
+  - "one fixed width as in the reference: no room for what a file is"
+  lean: as wide as the words, 286 to 480px
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T02:43:09Z"
+  attempt: 1
+  claim: |-
+    two files whose long names differ only at the end looked the same, and dsh's fallback for a missing description repeats the extension
+  evidence: ".forks/dsh-client-ui-deliverables/src/client/PresentedFileCard.tsx"
+  action: departed
+  proposal: |-
+    ASSUMED: A file the agent delivered is the same card, one per row, 6px apart, 286px wide at least and 480px at most (the reference's is 286), or the column where that is narrower; between them as wide as its words, and the cards of one group as wide as the longest (owner 2026-12-25: 'don't make them so long'): its icon, its name in 14px, what the agent said of it in 13px beside the name, nothing where it said nothing (dsh's 'ZIP' only repeated the name's end), dsh's menu for other apps where the host has a desktop, the arrow. A name of more than 24 letters that does not fit is cut in the middle: its last 12 letters always show, since a date, a version and the extension stand there. The description gives way first and fades; the tooltip has it and the path. What a press on dsh's menu does ('Opening…', an error) stands in the description's place and is not cut before the name. The line about a host without a desktop is not drawn; that the host could not be asked still is, with its button. Fingers get 44px.
+  options:
+  - |-
+    cut at the end, as everywhere: loses the date, the version and the extension
+  lean: cut in the middle
+- n: 6
+  at: "2026-12-25T02:43:09Z"
+  note: |-
+    After the review, live (names75, link76): names and descriptions short, long, missing and Russian, one, two, four and six files, five links with one in a list, on 1440px and 402px; names on bare addresses after a reload; both cards' edges, icons and words at the same x; a file's error whole; 0 errors. Pins in two open tabs: the last one to write wins, since dsh's store does not listen to other tabs; accepted.
+- n: 7
+  at: "2026-12-25T02:43:09Z"
+  review: |-
+    25 findings (P1 and P2 together): 17 fixed (names no longer in the Markdown, code in lists and quotes, line ends, HTML, spans, the list asked again, a file's status, quoting a card, edges and focus ring, a full stop, leftovers, comments), 3 logged (p2#3 to p2#5), 4 by rows after the phase (0010 row 6, 0016 row 13, 0042 row 6, the design's scope), 1 accepted (pins in two tabs)

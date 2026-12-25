@@ -49,7 +49,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 10px; hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
+    On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 12px (10px before spec 0046 row 2); hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
   paths:
   - patches/dsh-client-ui-conversation.patch
   history:
@@ -59,6 +59,11 @@ decisions:
       On wide screens both stop buttons (the primary button while it stops, and the separate stop control) carry data-hui-stop and draw a label-primary 16px rounded square on no fill; hover takes the interactive hover fill. The sending spinner keeps the accent fill.
     why: "built: 10px square in a 16px svg; a disabled stop greys like send"
     from: p1#4
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 10px; hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
+    why: Spec 0046 row 2
 - id: 7
   grade: ASSUMED
   text: |-

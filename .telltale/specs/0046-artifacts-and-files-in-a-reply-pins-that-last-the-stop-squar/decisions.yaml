@@ -1,0 +1,62 @@
+# telltale: the graded decision rows of spec 0046. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 46
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    What the reader unpins, from the sidebar and from the views' menu in the header, stays unpinned after a reload: the ids are kept in the browser's storage (dsh-hookah-ui.unpinnedPanels, dsh-hookah-ui.unpinnedViews), so per browser and address. dsh itself keeps them in memory only. A stored value that is not a list of strings counts as no choice.
+  paths:
+  - ".forks/dsh-client-ui-sidebar/src/client/panel-pins.ts"
+  - ".forks/dsh-client-ui-conversation/src/client/view-pins.ts"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The stop button's square is 12px with 3px corners in its 28px button, as large as the reference's (owner 2026-12-25: 'maybe bigger stop button as on ref').
+  paths:
+  - ".forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    In a reply a line that holds nothing but a link to an artifact of Open Artifacts, or its bare address, is a card (owner 1A, 2026-12-25): one line, 40px, 10px corners, dsh's card fill without a border, 286px wide at least and 480px at most (the reference's is 286), or the column where that is narrower; between them as wide as its words, and the cards of one group as wide as the longest (owner 2026-12-25: 'don't make them so long'); Outputs' artifact icon, 16px, the link's words in 14px (for a bare address the artifact's name), its kind in 13px and label-tertiary beside them, an arrow at the end. Too long, the kind goes before the name, each in a fade, and the name stands in the tooltip. Such lines in a row, with or without empty lines between, are cards 6px apart. A press opens it as a press on the link did, beside the chat. Everything else stays a link: one in a list's own line, a quote, a table, a heading, in code or HTML, or where dsh's parser may read the line in another way. While a reply is written, a line counts once it has ended. Fingers get 44px, a phone the sizes of its lists.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/artifact-links.ts"
+  - ".forks/dsh-client-ui-chat/src/client/chat/ArtifactCards.tsx"
+  history:
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      In a reply a line that holds nothing but a link to an artifact of Open Artifacts, or its bare address, is a card (owner 1A, 2026-12-25): one line, 40px, 10px corners, dsh's card fill without a border; Outputs' artifact icon, 16px, the link's words in 14px (for a bare address the artifact's name), its kind in 13px and label-tertiary beside them, an arrow at the end. Such lines in a row are cards 6px apart. A press opens it as a press on the link did, beside the chat. Lines inside code and lines with other words stay as they are; while a reply is written, a line counts once it has ended.
+    why: Review of P2 and the owner on 2026-12-25
+    from: p2#4
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A link inside other text to an address of the form of an artifact's (/a/art_…) has the artifact icon in place of the globe. A bare address there reads as the artifact's name once the plugin's list has it (GET api/open-artifacts.artifacts, asked only when a reply holds such a link, and up to three times more, 5s apart, while the list lacks one). The name is put on the page, not into the reply's Markdown; an address in code stays.
+  paths:
+  - ".forks/dsh-client-ui-chat/src/client/chat/artifact-links.ts"
+  - src/client/styles.css
+  history:
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      A link to an artifact inside other text has the artifact icon in place of the globe. A bare address there reads as the artifact's name, once the plugin's list of artifacts has it (GET api/open-artifacts.artifacts, asked only when a reply holds such a link, once per artifact).
+    why: Review of P2 and the owner on 2026-12-25
+    from: p2#3
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A file the agent delivered is the same card, one per row, 6px apart, 286px wide at least and 480px at most (the reference's is 286), or the column where that is narrower; between them as wide as its words, and the cards of one group as wide as the longest (owner 2026-12-25: 'don't make them so long'): its icon, its name in 14px, what the agent said of it in 13px beside the name, nothing where it said nothing (dsh's 'ZIP' only repeated the name's end), dsh's menu for other apps where the host has a desktop, the arrow. A name of more than 24 letters that does not fit is cut in the middle: its last 12 letters always show, since a date, a version and the extension stand there. The description gives way first and fades; the tooltip has it and the path. What a press on dsh's menu does ('Opening…', an error) stands in the description's place and is not cut before the name. The line about a host without a desktop is not drawn; that the host could not be asked still is, with its button. Fingers get 44px.
+  paths:
+  - ".forks/dsh-client-ui-deliverables/src/client/PresentedFileCard.tsx"
+  - ".forks/dsh-client-ui-deliverables/src/client/Deliverables.tsx"
+  - ".forks/dsh-client-ui-deliverables/src/client/Deliverables.module.css"
+  history:
+  - at: "2026-12-25T02:43:09Z"
+    field: text
+    was: |-
+      A file the agent delivered is the same card, one per row, 6px apart: its icon, its name in 14px, what the agent said of it or its extension in 13px beside the name, dsh's menu for other apps where the host has a desktop, the arrow. What is too long fades, the description first. What a press on dsh's menu does ('Opening…', an error) stands in the description's place. The line about a host without a desktop is not drawn; that the host could not be asked still is, with its button. Fingers get 44px.
+    why: Review of P2 and the owner on 2026-12-25
+    from: p2#5

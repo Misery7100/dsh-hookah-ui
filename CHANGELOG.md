@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cards over the session panel's rows have the form of the session card: one icon and one text per line, wide enough for a state with its age. They leave out a subagent's mode, and how a job was stopped where somebody gave a reason.
 
+- A link to an artifact of Open Artifacts that stands alone in its line is a card with its icon, name and kind. Inside a sentence it has the artifact's icon in place of the globe, and a bare address reads as the artifact's name.
+
+- Files the agent delivers have the same card, one line each, with larger words for what they are. A long name keeps its end, where the date and the extension are. The line about a host without a desktop is gone.
+
+- The square in the stop button is a little larger, 12px.
+
 - A pinned session's pin stands at the start of its second line and stays there, whatever else the row shows.
 
 ### Deprecated
@@ -42,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scrollbars inside the chat, in a step group's card, the edited files, a queued message, an interactive reply and the usage lists, are the thin dark one of the page instead of the browser's own.
 
 - A toast stands in the bottom right corner where there is room beside the input field, and else right above the field. It used to float 92px above the edge, and over the last lines of a long draft.
+
+- A plugin unpinned from the sidebar, or a view unpinned from the header's menu, stays so after a reload. dsh keeps these choices in memory only; they are kept in the browser now.
 
 ### Security
 

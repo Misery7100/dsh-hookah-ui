@@ -83,7 +83,7 @@ test('under the pointer everything of ours takes the same step', () => {
   assert.deepEqual([...fills(css), ...fills(own('src/client/replies/reply.css')).filter(value => value !== 'opacity .5' && value !== 'var(--hui-seg)')].filter(value => !known.test(value)), [])
   // The package copies too; there a floating button, a card and a mention have dsh's names for it, which our tokens set,
   // and the sidebar of dsh's Mac app has the glass of its window.
-  const copy = /^var\(--(?:dsw-alias-(?:button-floating-hover|turn-trigger-bg-hover|state-business-tertiary|interactive-bg-hover-solid)|dsw-specific-sidebar-glass-(?:collapsed-)?hover|changes-hover|deliverable-hover)\b/
+  const copy = /^var\(--(?:dsw-alias-(?:button-floating-hover|card-fill-hover|turn-trigger-bg-hover|state-business-tertiary|interactive-bg-hover-solid)|dsw-specific-sidebar-glass-(?:collapsed-)?hover|changes-hover|deliverable-hover)\b/
   for (const path of readdirSync('.forks', { recursive: true }).filter(name => /\/src\/.*\.css$/.test(name))) assert.deepEqual(fills(readFileSync(`.forks/${path}`, 'utf8')).filter(value => !known.test(value) && !copy.test(value)), [], path)
 })
 

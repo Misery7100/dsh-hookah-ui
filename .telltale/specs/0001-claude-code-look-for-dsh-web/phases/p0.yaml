@@ -1880,3 +1880,13 @@ entries:
     spec 0045 rows 3 and 4 changed styles.css: one selector shorter, one rule for the count, all scoped; the rest is in the session panel copy's modules, with stock fallbacks
   evidence: "`node scope.mjs` \"1359 selectors, 0 outside html[data-hookah-ui] \""
   action: decided
+- n: 174
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T02:32:08Z"
+  attempt: 1
+  claim: |-
+    spec 0046 row 4 changed styles.css: one rule for the icon of a link to an artifact, scoped, and one more token; the cards' styles are in the package copies' modules, with stock fallbacks
+  evidence: "`node scope.mjs` \"1360 selectors, 0 outside html[data-hookah-ui] \""
+  action: decided
