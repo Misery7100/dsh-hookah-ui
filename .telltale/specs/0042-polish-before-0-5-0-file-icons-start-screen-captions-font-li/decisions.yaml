@@ -228,7 +228,7 @@ decisions:
 - id: 26
   grade: ASSUMED
   text: |-
-    A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. (Owner 2026-12-24: 18A)
+    A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. Nor does a session whose requests the parent is all linked to itself: the parent's title has that icon (addresses compared as dsh does). One that has a request of its own besides, as a fork may, still comes up with its most urgent one, which can be the shared one: the states are not known here. The parent's own request stays at the end of its title, in any state; the two say different things, 'mine' and 'one inside'. (Owner 2026-12-24: 18A)
   paths:
   - src/client/styles.css
   - patches/dsh-client-ui-workspace.patch
@@ -238,6 +238,17 @@ decisions:
     was: |-
       A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. (Owner 2026-12-24: 18A)
     why: Review of rows 23 to 28
+  - at: "2026-12-24T23:59:01Z"
+    field: text
+    was: |-
+      A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. (Owner 2026-12-24: 18A)
+    why: |-
+      Owner 2026-12-25: a parent and a child can be linked to the same request; 'let's do this fix'
+  - at: "2026-12-25T00:04:39Z"
+    field: text
+    was: |-
+      A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. Nor does a session whose requests the parent is all linked to itself: the parent's title has that icon. The parent's own request stays at the end of its title, in any state; the two say different things, 'mine' and 'one inside'. (Owner 2026-12-24: 18A)
+    why: "Review before 0.5.0: the limit of the fix"
 - id: 27
   grade: ASSUMED
   text: |-

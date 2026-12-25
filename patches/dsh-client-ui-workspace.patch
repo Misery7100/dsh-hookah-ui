@@ -1289,7 +1289,7 @@ index 0000000..6bbc133
 +  }
 +}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..ce37064 100644
+index 6c97fc4..6efb952 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -1354,7 +1354,7 @@ index 6c97fc4..ce37064 100644
  }
  
  /**
-@@ -429,9 +440,47 @@ function sessionNode(
+@@ -429,9 +440,56 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -1363,11 +1363,17 @@ index 6c97fc4..ce37064 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0027): the forge plugin's own projection, which this package has no types for.
++ * dsh-hookah-ui (spec 0027): the addresses of a session's change requests, from the forge plugin's own projection, which
++ * this package has no types for. Written as dsh compares them: without the scheme, the query and letter case.
 + */
++function requestsOf(s: SessionSummary): readonly string[] {
++  const values = s.projectionValues as { forgeChangeRequests?: readonly { url: string, dismissed?: boolean }[] } | undefined
++  return (values?.forgeChangeRequests ?? []).filter(request => request.dismissed !== true).map(request => request.url.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase())
++}
++
++/** dsh-hookah-ui (spec 0027): whether its row has the icon of one. */
 +export function hasRequest(s: SessionSummary): boolean {
-+  const values = s.projectionValues as { forgeChangeRequests?: readonly { dismissed?: boolean }[] } | undefined
-+  return values?.forgeChangeRequests?.some(request => request.dismissed !== true) === true
++  return requestsOf(s).length > 0
 +}
 +
 +/**
@@ -1394,7 +1400,10 @@ index 6c97fc4..ce37064 100644
 +    const open = folded?.includes(member.id) !== true || holdsCurrent
 +    const roll = familyRoll(kids)
 +    const family = { count: kids.length, open, ...(holdsCurrent ? { holdsCurrent: true as const } : {}), ...(roll === undefined ? {} : { roll }) }
-+    const requests = open ? [] : kids.filter(kid => kid.huiRequest === true && !kid.archived).map(kid => kid.id)
++    // One that the parent is linked to as well has its icon on the parent's own title already (spec 0042 row 26).
++    // ponytail: a child with one more of its own still shows its most urgent, be it the shared one; the states are the forge plugin's.
++    const own = requestsOf(member)
++    const requests = open ? [] : children.filter(child => !archived.has(child.id) && requestsOf(child).some(url => !own.includes(url))).map(child => child.id)
 +    return [{ ...node, huiFamily: requests.length === 0 ? family : { ...family, requests } }, ...(open ? kids : [])]
 +  })
 +}
@@ -1402,7 +1411,7 @@ index 6c97fc4..ce37064 100644
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +524,7 @@ export function deriveGroups(
+@@ -475,8 +533,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded

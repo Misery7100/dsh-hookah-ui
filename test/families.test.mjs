@@ -183,6 +183,24 @@ test('a folded parent has the requests of its nested sessions, an unfolded one h
   assert.equal('requests' in family([], 'p'), false, 'their own rows show them')
 })
 
+test('a request the parent is linked to as well does not show twice on its row (spec 0042 row 26)', async () => {
+  const { deriveGroups } = await treeModule()
+  const session = (id, parentId, ...requests) => ({ id, parentId, blank: false, title: id, updatedAt: 0, retainedBy: {}, projectionValues: { forgeChangeRequests: requests } })
+  const u = { url: 'u' }, v = { url: 'v' }, gone = { url: 'u', dismissed: true }
+  const rolled = (parent, ...kids) => {
+    const all = [session('p', undefined, ...parent), ...kids.map((requests, i) => session(`k${i}`, 'p', ...requests))]
+    const list = { projectionsBySession: {}, ids: all.map(s => s.id), byId: Object.fromEntries(all.map(s => [s.id, s])) }
+    return deriveGroups(list, [{ workspaceId: 'w', path: '/w', title: 'w', createdAt: 0, sessionIds: list.ids }], { pinnedSessionIds: [], archivedSessionIds: [], archivedFilter: 'show' }, new Map(), { expandedGroups: ['w'], ungroupedOrder: [], huiFolded: ['p'] })[0].sessions[0].huiFamily.requests
+  }
+  assert.equal(rolled([u], [u]), undefined, 'the same one')
+  assert.equal(rolled([{ url: 'https://github.com/Owner/repo/pull/5' }], [{ url: 'http://github.com/owner/repo/pull/5/?w=1#files' }]), undefined, 'as dsh compares them')
+  assert.deepEqual(rolled([u], [u], [v]), ['k1'])
+  assert.deepEqual(rolled([u], [u, v]), ['k0'], 'one more of its own')
+  assert.deepEqual(rolled([], [u]), ['k0'])
+  assert.deepEqual(rolled([gone], [u]), ['k0'], 'taken off the parent')
+  assert.equal(rolled([u], [gone]), undefined)
+})
+
 test('a blank session has no row, even while it is open', async () => {
   const { deriveFlat, sessionMemberIds } = await treeModule()
   const session = (id, blank) => ({ id, blank, title: id, updatedAt: 0, retainedBy: blank ? { mainView: 1 } : {} })
