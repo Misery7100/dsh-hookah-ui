@@ -1849,3 +1849,13 @@ entries:
   evidence: |-
     `node -e "compare package.json with git show HEAD:package.json"` changed keys version,description; `git diff --quiet HEAD -- cordis.patch.yml` exit 0; `npm test` pass 198, fail 0
   action: decided
+- n: 171
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T01:13:45Z"
+  attempt: 1
+  claim: |-
+    spec 0044 row 4 changed the sidebar's rules in the plugin's own bundle: every new selector starts with html[data-hookah-ui]; the button's and the panel's styles are in the package copies' modules, and --hui-amber and --hui-size-note have a stock fallback there
+  evidence: "`node --test test/css.test.mjs` pass, fail 0"
+  action: decided

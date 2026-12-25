@@ -1427,7 +1427,7 @@ index 0e99b68..94844dc 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..5b9a542 100644
+index 8f2f736..82a2f72 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -1472,7 +1472,64 @@ index 8f2f736..5b9a542 100644
  }
  
  .panel {
-@@ -480,6 +494,8 @@
+@@ -287,45 +301,20 @@
+   opacity: 1;
+ }
+ 
+-/* Compact total count badge beside an activity section title. */
+-.badges {
+-  display: inline-flex;
+-  flex: none;
+-  align-items: center;
+-  gap: 4px;
+-}
+-
+-.badge {
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  box-sizing: border-box;
+-  min-width: 16px;
+-  height: 16px;
+-  padding: 0 5px;
+-  border-radius: 999px;
+-  corner-shape: round;
+-  font-size: 11px;
+-  font-weight: 500;
+-  font-variant-numeric: tabular-nums;
+-  line-height: 16px;
+-}
+-
+-.badgeTotal {
+-  background: var(--dsw-alias-interactive-bg-hover);
++/* dsh-hookah-ui (spec 0044 row 3): what a folded section holds. */
++.inside {
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
+   color: var(--dsw-alias-label-secondary);
++  font-size: var(--hui-size-note, 13px);
++  font-variant-numeric: tabular-nums;
++  line-height: 20px;
+ }
+ 
+-.srOnly {
+-  position: absolute;
+-  width: 1px;
+-  height: 1px;
+-  padding: 0;
+-  margin: -1px;
+-  overflow: hidden;
+-  clip-path: inset(50%);
+-  white-space: nowrap;
+-  border: 0;
++.inside [data-hui-failed] {
++  color: var(--dsw-alias-state-error-primary);
+ }
+ 
+ /* A drag changes the order only with another shown, movable section before
+@@ -480,6 +469,8 @@
    border-radius: var(--dsw-radius-sm);
    color: var(--dsw-alias-label-primary);
    font: var(--dsw-font-xs-13);
@@ -1481,7 +1538,7 @@ index 8f2f736..5b9a542 100644
  }
  
  .panel :where([data-session-panel-row] > [data-row-part='body']),
-@@ -571,7 +587,7 @@
+@@ -571,7 +562,7 @@
    min-width: 0;
    overflow: hidden;
    color: var(--dsw-alias-label-tertiary);
@@ -1490,7 +1547,7 @@ index 8f2f736..5b9a542 100644
    line-height: 17px;
    text-overflow: ellipsis;
    white-space: nowrap;
-@@ -667,27 +683,198 @@
+@@ -667,27 +658,188 @@
  
  /* A list's fold control (data-session-panel-row='fold'): the last row of a
     list or of one of its groups, which shows the rows held back or folds them
@@ -1596,16 +1653,6 @@ index 8f2f736..5b9a542 100644
 +  font-weight: 500;
 +}
 +
-+.badgeTotal {
-+  min-width: 0;
-+  padding: 0;
-+  background: transparent;
-+  color: var(--dsw-alias-label-secondary);
-+  font-size: var(--hui-size-note, 13px);
-+  font-weight: 400;
-+  line-height: 20px;
-+}
-+
 +.headFoldIcon {
 +  order: 1;
 +  margin-left: auto;
@@ -1702,14 +1749,14 @@ index 8f2f736..5b9a542 100644
    }
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..4cff467 100644
+index 530f999..4d7ec7e 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -1,18 +1,21 @@
+@@ -1,18 +1,22 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
 -  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
-+  useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
++  Fragment, useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
 +  type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
  } from 'react'
  import {
@@ -1723,13 +1770,14 @@ index 530f999..4cff467 100644
 -import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
 +import { ActivitySection, groupActivityItems, selectAutoCollapsedSections } from './ActivitySection.tsx'
  import { panelElementId, toggleElementId } from './element-ids.ts'
++import { insideWords } from './fold.ts'
  import { ENVIRONMENT_SECTION_ID } from './sections.ts'
  import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
 +import { useBackgroundItems, useJobPages, useNamedJobs } from './use-background-items.ts'
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanel.module.css'
  
-@@ -38,7 +41,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
+@@ -38,7 +42,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
      const composition = observeComposition(document)
      const inside = (target: Node): boolean => panel.current?.contains(target) === true
        || document.getElementById(toggleId)?.contains(target) === true
@@ -1738,7 +1786,7 @@ index 530f999..4cff467 100644
      const onPointerDown = (event: PointerEvent): void => {
        if (!inside(event.target as Node)) close()
      }
-@@ -75,7 +78,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
+@@ -75,7 +79,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
    useEffect(() => {
      if (!hidden || !inside.current) return
      inside.current = false
@@ -1748,7 +1796,32 @@ index 530f999..4cff467 100644
    }, [hidden, toggleId])
    return useMemo(() => ({
      onFocus: () => { inside.current = true },
-@@ -228,21 +232,111 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -219,30 +224,135 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+   }
+ }
+ 
++/** dsh-hookah-ui (spec 0044 row 3): what a folded section holds, beside its title. An open one shows it. */
++function InsideWords({ id, items, t }: { id: string; items: readonly SessionPanelActivityItem[]; t: SessionPanelProps['t'] }): ReactNode {
++  const { ongoing, settled } = groupActivityItems(items, id)
++  return (
++    <span className={css.inside} data-hui-inside="">
++      {insideWords(ongoing, settled).map(({ key, n }, at) => (
++        <Fragment key={key}>
++          {at > 0 && t('island.separator')}
++          {key === 'activity.fold.failed' ? <span data-hui-failed="">{t(key, { n })}</span> : t(key, { n })}
++        </Fragment>
++      ))}
++    </span>
++  )
++}
++
+ /**
+  * Render the panel while it docks or shows as an overlay, and always its
+  * dock probe. Custom slot sections keep their title row and body (CSS hides
+  * one whose body rendered nothing); activity-backed sections omit themselves
+  * while their activity list is empty and render through {@link ActivitySection}
+- * with a total count badge beside their section title.
++ * with what they hold beside their title while folded.
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
@@ -1862,7 +1935,7 @@ index 530f999..4cff467 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -256,7 +350,8 @@ export function SessionPanel({
+@@ -256,7 +366,8 @@ export function SessionPanel({
      if (section.kind !== 'activity') continue
      // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
      if (collapsedSections[section.id] === true) continue
@@ -1872,7 +1945,7 @@ index 530f999..4cff467 100644
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
    const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
-@@ -276,16 +371,26 @@ export function SessionPanel({
+@@ -276,16 +387,26 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
@@ -1901,7 +1974,7 @@ index 530f999..4cff467 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +400,10 @@ export function SessionPanel({
+@@ -295,8 +416,10 @@ export function SessionPanel({
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -1912,7 +1985,23 @@ index 530f999..4cff467 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -370,7 +477,7 @@ export function SessionPanel({
+@@ -325,14 +448,7 @@ export function SessionPanel({
+                       <span className={css.title}>{section.label}</span>
+                     </button>
+                   </h2>
+-                  {section.kind === 'activity' && (
+-                    <span className={css.badges} data-activity-badges="">
+-                      <span className={`${css.badge} ${css.badgeTotal}`} data-activity-badge="total">
+-                        <span aria-hidden="true">{items.length}</span>
+-                        <span className={css.srOnly}>{t('activity.badge.total', { count: items.length })}</span>
+-                      </span>
+-                    </span>
+-                  )}
++                  {section.kind === 'activity' && sectionCollapsed && <InsideWords id={section.id} items={items} t={t} />}
+                   <span className={css.headFoldIcon} aria-hidden="true" data-section-fold-icon="">
+                     {sectionCollapsed
+                       ? <IconChevronRightOutlineRegular size={14} />
+@@ -370,7 +486,7 @@ export function SessionPanel({
              )
            })}
          </aside>
@@ -1921,69 +2010,448 @@ index 530f999..4cff467 100644
      </>
    )
  }
+diff --git a/src/client/SessionPanelToggle.module.css b/src/client/SessionPanelToggle.module.css
+index c4b6f32..7d05708 100644
+--- a/src/client/SessionPanelToggle.module.css
++++ b/src/client/SessionPanelToggle.module.css
+@@ -1,12 +1,8 @@
+ /* Header entry: the shared compact Button owns the radius, height, and
+-   interaction fills, as for the header's other utilities. Its contents set its
+-   width: the glyph alone fills the header's icon square. */
++   interaction fills, as for the header's other utilities. */
+ .trigger {
+   position: relative;
+   flex: none;
+-  /* One pace for every width, place, and fade the entry changes. */
+-  --motion: 400ms cubic-bezier(0.2, 0, 0, 1);
+-
+   gap: 0;
+   padding: 0;
+   color: var(--dsw-alias-label-secondary);
+@@ -47,226 +43,45 @@
+   white-space: nowrap;
+ }
+ 
+-/* A stretch of the entry that collapses to no width. Its one track runs between
+-   nothing and its content's width, so the entry's width, and the place of
+-   everything beside the stretch, move with it. The stretch clips its content,
+-   which keeps its own size, gives up its padding on the way, and fades. */
+-.collapse {
+-  display: grid;
+-  grid-template-columns: 1fr;
+-  overflow-x: clip;
+-  transition: grid-template-columns var(--motion);
+-}
+-
+-.collapse > * {
+-  display: flex;
+-  align-items: center;
+-  min-width: 0;
+-  white-space: nowrap;
+-  transition: padding var(--motion), opacity var(--motion), visibility var(--motion);
+-}
+-
+-.collapse > * > * {
+-  flex: none;
+-}
+-
+-.collapse[data-collapsed] {
+-  grid-template-columns: 0fr;
+-}
+-
+-.collapse[data-collapsed] > * {
+-  padding-inline: 0;
+-  opacity: 0;
+-  visibility: hidden;
+-}
+-
+ /* The panel's own glyph, centered in the icon square. */
+-.glyph > * {
+-  padding-inline: 6px;
+-}
+-
+-/* One section's icon, its title while it runs alone, and its count. A part
+-   opens from no width when its section first reports. */
+-.part > * {
++.glyph {
+   position: relative;
+-  padding-inline: 8px;
+-  font-size: 13px;
+-}
+-
+-@starting-style {
+-  .part {
+-    grid-template-columns: 0fr;
+-  }
+-
+-  .part > * {
+-    padding-inline: 0;
+-    opacity: 0;
+-  }
+-}
+-
+-/* A hairline leads a part that follows a showing part. */
+-.part > *::before {
+-  content: '';
+-  position: absolute;
+-  left: 0;
+-  width: 0.5px;
+-  height: 11px;
+-  background: var(--dsw-alias-border-l3);
+-  opacity: 0;
+-  transition: opacity var(--motion);
+-}
+-
+-.part:not([data-collapsed]) ~ .part > *::before {
+-  opacity: 1;
+-}
+-
+-/* Wraps the keyed activity icon slot so its display:contents outlet stays flex:none and vertically centered. */
+-.icon {
+-  display: inline-flex;
+-  align-items: center;
+-}
+-
+-.title > * {
+-  padding-inline-start: 5px;
+-}
+-
+-/* A narrow header keeps the icon and the count; the accessible name keeps the title. */
+-@media (max-width: 767px) {
+-  .title {
+-    display: none;
+-  }
+-}
+-
+-/* Tabular digits are one `ch` wide each, so a count that gains or loses a
+-   digit changes width in a transition as well. */
+-.count {
+-  width: calc(var(--digits) * 1ch);
+-  margin-inline-start: 5px;
+-  font-size: 12px;
+-  font-weight: 500;
+-  font-variant-numeric: tabular-nums;
+-  transition: width var(--motion), margin var(--motion);
+-}
+-
+-/* A section that reports no number ends its part with the title, or the icon. */
+-.count:empty {
+-  margin-inline-start: 0;
+-}
+-
+-/* A title on show shares its count's baseline: centered apart, their two type
+-   sizes round to baselines up to a pixel apart. Its line then carries no
+-   leading, which places the pair above where the count's own line would put
+-   it. Elsewhere a count stands centered on its own line: in a narrow header,
+-   and beside a collapsed title. */
+-@media not (max-width: 767px) {
+-  .title:not([data-collapsed]) {
+-    align-self: baseline;
+-    line-height: 1;
+-  }
+-
+-  .title:not([data-collapsed]) + .count {
+-    align-self: baseline;
+-  }
+-}
+-
+-/* An empty count keeps its line, so a title without a number shares the same baseline. */
+-.count::before {
+-  content: '\200B';
+-}
+-
+-/* A count that just changed lands large and settles past its size. */
+-.count > * {
+-  display: inline-block;
+-  animation: dsh-session-panel-toggle-emphasize 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+-}
+-
+-@keyframes dsh-session-panel-toggle-emphasize {
+-  from {
+-    scale: 1.25;
+-  }
+-}
+-
+-/* A collapsed part changes its count unseen, so only a count on show draws the eye. */
+-.collapse[data-collapsed] .count > * {
+-  animation: none;
+-}
+-
+-/* The border of an entry with running work: a resting hairline and a bar with
+-   a solid head and a tail that fades to transparent circling it. The clip keeps
+-   the moving beads out of every ancestor's scrollable overflow. */
+-.glow {
+-  position: absolute;
+-  inset: 0;
+-  overflow: clip;
+-  border-radius: inherit;
+-  color: var(--dsw-alias-label-secondary);
+-  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsw-alias-border-l3);
+-  pointer-events: none;
+-  opacity: 0;
+-  transition: opacity var(--motion);
+-}
+-
+-.trigger[data-running] .glow {
+-  opacity: 1;
+-}
+-
+-/* Masked 1px ring for the solid head and fading tail beads driven by `glow.ts`:
+-   setting opacity here blends the group once at 40% without darkening overlaps,
+-   while leaving the resting hairline on `.glow` at full contrast. Only an
+-   active or fading glow carries `data-active`, so an idle entry mounts no
+-   beads and holds no animations. */
+-.track {
+-  --ring: 1px;
+-
+-  display: none;
+-  box-sizing: border-box;
+-  position: absolute;
+-  inset: 0;
+-  padding: var(--ring);
+-  overflow: clip;
+-  border-radius: inherit;
+-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+-  opacity: 0.4;
++  display: flex;
++  margin-inline: 6px;
+ }
+ 
+-.track[data-active] {
+-  display: block;
++/* dsh-hookah-ui (spec 0044 row 1): work runs in there. The glyph gives way around the dot, so the dot needs no ring
++   in the colour of whatever is behind the button. */
++.trigger[data-hui-work] .glyph > svg {
++  mask: radial-gradient(circle at 16px 1px, transparent 5px, #000 5.5px);
+ }
+ 
+-/* Solid leading head and radial-gradient tail beads that fade to transparent
+-   as their centers ride the rounded border via compositor-driven Web Animations
+-   (`glow.ts`). Tail bead radii grow with lag behind the head while staying
+-   under the entry's height so no bead reaches the opposite border, forming a
+-   smooth tail fading to transparent across 30% of the perimeter. */
+-.beadHead,
+-.beadTail {
++.dot {
+   position: absolute;
+-  top: 0;
+-  left: 0;
+-  aspect-ratio: 1;
++  top: -2px;
++  right: -3px;
++  width: 6px;
++  height: 6px;
+   border-radius: 50%;
+   corner-shape: round;
++  background: var(--dsw-alias-brand-primary);
++  animation: hui-work-dot 1s ease-in-out infinite alternate;
+ }
+ 
+-.beadHead {
+-  background: currentColor;
++/* It needs the reader: still, as a waiting session's dot is. */
++.trigger[data-hui-work='attention'] .dot {
++  background: var(--hui-amber, var(--dsw-alias-state-warn-primary));
++  animation: none;
+ }
+ 
+-.beadTail {
+-  background: radial-gradient(closest-side, currentColor 0%, transparent 100%);
++@keyframes hui-work-dot {
++  from {
++    opacity: 0.35;
++  }
+ }
+ 
+-/* Every width and place changes at once, counts change plainly, and the border rests. */
+ @media (prefers-reduced-motion: reduce) {
+-  .trigger {
+-    --motion: 0s;
+-  }
+-
+-  .count > * {
++  .dot {
+     animation: none;
+   }
+-
+-  .track[data-active] {
+-    display: none;
+-  }
+ }
 diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
-index fe6f11f..7ebc61d 100644
+index fe6f11f..97c97d0 100644
 --- a/src/client/SessionPanelToggle.tsx
 +++ b/src/client/SessionPanelToggle.tsx
-@@ -5,7 +5,10 @@ import { Button, IconFlatListOutlineRegular, Tooltip } from '@deepseek-ai/dsh-cl
- import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+@@ -1,11 +1,11 @@
+ /** Session header entry that shows or hides the Session panel. */
+-import { useCallback, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
++import { useEffect, useId, type ReactNode } from 'react'
+ import { Button, IconFlatListOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+-// Type-only: the `useMediaQuery` standard prop merge.
+-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
++import { backgroundWords, backgroundWork } from './background.ts'
  import { panelElementId, toggleElementId } from './element-ids.ts'
- import { createBorderGlowController, type BorderGlowController } from './glow.ts'
-+import { JOBS } from './background.ts'
-+import { isIslandOngoing } from './island.ts'
+-import { createBorderGlowController, type BorderGlowController } from './glow.ts'
++import { en } from './locales.ts'
  import type { SessionIslandPart, SessionPanelToggleProps } from './slots.ts'
 +import { useBackgroundItems } from './use-background-items.ts'
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanelToggle.module.css'
  
-@@ -29,7 +32,8 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
- }
+@@ -13,116 +13,61 @@ import css from './SessionPanelToggle.module.css'
+ const NO_ISLAND: readonly SessionIslandPart[] = []
  
  /**
+- * A stretch of the toggle that takes no width while it is not shown. It stays
+- * mounted either way, so the stylesheet moves it between the two widths and
+- * the toggle and its other contents follow. The toggle's accessible name
+- * carries what a stretch shows.
+- * @param props - whether the stretch shows, the class that styles it, and its content.
+- * @returns the stretch.
+- */
+-function Collapse({ shown, className, children }: { shown: boolean; className: string | undefined; children: ReactNode }): ReactNode {
+-  return (
+-    <span className={`${css.collapse} ${className}`} data-collapsed={shown ? undefined : ''} aria-hidden="true">
+-      <span>{children}</span>
+-    </span>
+-  )
+-}
+-
+-/**
 - * Render the toggle. While work runs, a glow circles its border. While the
-+ * Render the toggle. While work runs and the panel is not open, a glow circles
-+ * its border (dsh-hookah-ui, spec 0010 row 2). While the
-  * panel is available and hidden, the Session island replaces the glyph with
-  * one part per activity source that has ongoing work, in the reader's section
-  * order: its icon and any count, and its title when that source's work runs
-@@ -43,11 +47,14 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
+- * panel is available and hidden, the Session island replaces the glyph with
+- * one part per activity source that has ongoing work, in the reader's section
+- * order: its icon and any count, and its title when that source's work runs
+- * alone. An open panel lists that work itself, so the toggle keeps its glyph.
+- * Its accessible name is the panel name and any shown island work; the
+- * expanded state says whether the panel shows. While no Chat View shows the
+- * Session, as in the trajectory View, the panel has no place to show: the
+- * toggle is unavailable, keeps its glyph (under the glow while work runs), and
+- * its tooltip says so.
++ * Render the toggle: always the panel's glyph (dsh-hookah-ui, spec 0044 row 1). While background work runs and the
++ * panel is not open, a dot at its corner says so: pulsing, or still and amber when an item needs the reader (dsh's own
++ * subagents and jobs never do; another plugin's work may). The
++ * tooltip and the accessible name say what runs, in the words of the line at the end of the transcript.
++ * On another page than Chat a press goes there and opens the panel (row 2); without a way there the toggle is
++ * unavailable, and its tooltip says so.
+  * @param props - Session values, the room to dock, shared visibility, the island, the hold, the toggle action, and copy.
   * @returns the header entry.
   */
  export function SessionPanelToggle({
 -  sessionId, renderSlot, useDockable, useVisibility, useIsland, watchIsland, toggle, useMediaQuery, t,
-+  sessionId, renderSlot, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, useMediaQuery, useChat, useSession, t,
++  sessionId, huiShowChat, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, reveal, useChat, useSession, t,
  }: SessionPanelToggleProps): ReactNode {
    const dockable = useDockable(entries => entries.get(sessionId))
    const shown = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) !== 'hidden')
 -  const island = useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND
-+  // dsh-hookah-ui (spec 0020 row 9): less the commands the agent is waiting on.
+-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+-  const available = dockable !== undefined
+-  const open = available && shown
+-  const running = island.filter(part => part.count !== 0)
+-  const hasRunning = running.length > 0
+-  const summarized = available && hasRunning && !open
+-  const label = available ? t(open ? 'toggle.hide' : 'toggle.show') : t('toggle.unavailable')
+-  const nameId = useId()
+-  const islandId = useId()
+-  const glowRef = useRef<HTMLSpanElement>(null)
+-  const trackRef = useRef<HTMLSpanElement>(null)
+-  const glowController = useRef<BorderGlowController | null>(null)
+-  const onToggle = useCallback((): void => { toggle(sessionId) }, [sessionId, toggle])
+-  // The activity sources report while the toggle is mounted, so a closed panel still counts what runs.
++  // Less the commands the agent is waiting on (spec 0020 row 9).
 +  const items = useBackgroundItems(useActivityItems(entries => entries.get(sessionId)), useChat, useSession)
-+  const island = (useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND).map(part => part.id !== JOBS || part.count === undefined
-+    ? part : { ...part, count: (items?.get(JOBS) ?? []).filter(isIslandOngoing).length })
-   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-   const available = dockable !== undefined
-   const open = available && shown
-@@ -80,8 +87,9 @@ export function SessionPanelToggle({
-     }
-   }, [])
-   useEffect(() => {
++  const parts = useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND
++  // The activity sources report while the toggle is mounted, so a closed panel still knows what runs.
+   useEffect(() => watchIsland(sessionId), [sessionId, watchIsland])
+-  // Create the border-glow controller once per mounted toggle and dispose it on unmount.
+-  useEffect(() => {
+-    const glow = glowRef.current
+-    const track = trackRef.current
+-    /* v8 ignore next -- both spans mount unconditionally inside the toggle button. */
+-    if (glow === null || track === null) return
+-    const controller = createBorderGlowController(glow, track, {
+-      head: css.beadHead,
+-      tail: css.beadTail,
+-    })
+-    glowController.current = controller
+-    return () => {
+-      controller.dispose()
+-      glowController.current = null
+-    }
+-  }, [])
+-  useEffect(() => {
 -    glowController.current?.setActive(hasRunning && !reducedMotion, reducedMotion)
 -  }, [hasRunning, reducedMotion])
-+    // dsh-hookah-ui (spec 0010 row 2): the open panel already shows the running work.
-+    glowController.current?.setActive(hasRunning && !open && !reducedMotion, reducedMotion)
-+  }, [hasRunning, open, reducedMotion])
-   // The name and the running work join with a space, as the referenced elements of a label do.
-   const labelledBy = summarized ? `${nameId} ${islandId}` : nameId
+-  // The name and the running work join with a space, as the referenced elements of a label do.
+-  const labelledBy = summarized ? `${nameId} ${islandId}` : nameId
++  const nameId = useId()
++  const workId = useId()
++  const here = dockable !== undefined
++  const usable = here || huiShowChat !== undefined
++  const open = here && shown
++  const work = open || !usable ? [] : backgroundWork(parts, items, [])
++  const waits = work.some(part => part.items.some(({ status }) => status === 'attention'))
++  const said = backgroundWords(work, t('panel.name') === en['panel.name'], t).words
++  const words = waits ? `${said}\n${t('activity.status.attention')}` : said
++  const sign = words === '' ? undefined : waits ? 'attention' : 'running'
++  const label = t(open ? 'toggle.hide' : usable ? 'toggle.show' : 'toggle.unavailable')
    return (
-@@ -95,7 +103,7 @@ export function SessionPanelToggle({
-         aria-disabled={available ? undefined : true}
-         aria-labelledby={labelledBy}
+-    <Tooltip label={label} side="bottom" delayMs={500}>
++    <Tooltip label={words === '' ? label : `${label}\n${words}`} side="bottom" delayMs={500}>
+       <Button
+         size="sm"
+         id={toggleElementId(sessionId)}
+         className={css.trigger}
+         aria-expanded={open}
+         aria-controls={open ? panelElementId(sessionId) : undefined}
+-        aria-disabled={available ? undefined : true}
+-        aria-labelledby={labelledBy}
++        aria-disabled={usable ? undefined : true}
++        aria-labelledby={words === '' ? nameId : `${nameId} ${workId}`}
          data-session-panel-toggle=""
 -        data-running={hasRunning ? '' : undefined}
-+        data-running={hasRunning && !open ? '' : undefined}
-         onClick={onToggle}
+-        onClick={onToggle}
++        data-hui-work={sign}
++        onClick={() => {
++          if (here) { toggle(sessionId); return }
++          if (huiShowChat === undefined) return
++          huiShowChat()
++          reveal(sessionId)
++        }}
        >
-         <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
+-        <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
+-        {island.map(({ id, title, count }) => {
+-          const shownCount = count !== undefined && count > 0 ? count : undefined
+-          return (
+-            <Collapse key={id} shown={summarized && count !== 0} className={css.part}>
+-              <span className={css.icon}>{renderSlot('conversation.session.panel.activity.icon', {}, { entryKey: id })}</span>
+-              {/* Only another source's work collapses the title, so a part that opens or leaves alone moves in one piece. */}
+-              <Collapse shown={running.every(part => part.id === id)} className={css.title}>{title}</Collapse>
+-              {/* Empty for an uncounted or idle source, so no zero appears while a part leaves. */}
+-              <span className={css.count} style={{ '--digits': shownCount === undefined ? 0 : String(shownCount).length } as CSSProperties}>
+-                {/* Keyed by its value, so a changed count replays the emphasis. */}
+-                {shownCount !== undefined && <span key={shownCount}>{shownCount}</span>}
+-              </span>
+-            </Collapse>
+-          )
+-        })}
+-        <span id={nameId} className={css.name}>{t('panel.name')}</span>
+-        {summarized && (
+-          <span id={islandId} className={css.name}>
+-            {running.map(({ title, count }) => count === undefined ? title : t('island.part', { title, count })).join(t('island.separator'))}
+-          </span>
+-        )}
+-        <span ref={glowRef} className={css.glow} aria-hidden="true">
+-          <span ref={trackRef} className={css.track} />
++        <span className={css.glyph} aria-hidden="true">
++          <IconFlatListOutlineRegular size={16} />
++          {sign !== undefined && <span className={css.dot} />}
+         </span>
++        <span id={nameId} className={css.name}>{t('panel.name')}</span>
++        {words !== '' && <span id={workId} className={css.name}>{words}</span>}
+       </Button>
+     </Tooltip>
+   )
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
 index 0000000..1fd9473
@@ -2192,12 +2660,13 @@ index 0000000..1af39f3
 +}
 diff --git a/src/client/fold.ts b/src/client/fold.ts
 new file mode 100644
-index 0000000..f95c775
+index 0000000..3475c04
 --- /dev/null
 +++ b/src/client/fold.ts
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,62 @@
 +/** dsh-hookah-ui (spec 0042 row 16): what an activity's list holds back. Pure, so a test runs it without a browser. */
 +import type { SessionPanelActivityItem } from './activities.ts'
++import { isIslandOngoing } from './island.ts'
 +
 +/** Active rows a list keeps when the panel is long; dsh's number. */
 +export const FOLD_LIMIT = 4
@@ -2240,8 +2709,25 @@ index 0000000..f95c775
 +  const failed = held.filter(item => item.status === 'failed').length
 +  return { folds: true, shown: all.filter(item => !hidden.has(item)), others, failed, finished: held.length - others - failed }
 +}
++
++/**
++ * What a folded section says beside its title (spec 0044 row 3): what runs, as the header's button counts it, and what
++ * failed; else what has ended. Tasks that only wait and apps that pause are neither.
++ * @param ongoing - active items.
++ * @param settled - ended items.
++ * @returns the words' keys and numbers, in the order they are said; none when there is nothing to say.
++ */
++export function insideWords(
++  ongoing: readonly SessionPanelActivityItem[], settled: readonly SessionPanelActivityItem[],
++): readonly { readonly key: 'activity.fold.running' | 'activity.fold.failed' | 'activity.fold.finished'; readonly n: number }[] {
++  const failed = settled.filter(item => item.status === 'failed').length
++  const said = ([
++    ['activity.fold.running', ongoing.filter(isIslandOngoing).length], ['activity.fold.failed', failed], ['activity.fold.finished', settled.length - failed],
++  ] as const).filter(([, n]) => n > 0).map(([key, n]) => ({ key, n }))
++  return said.length > 1 ? said.filter(({ key }) => key !== 'activity.fold.finished') : said
++}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..a8348ae 100644
+index 64cce3c..546008c 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,24 +8,30 @@
@@ -2318,13 +2804,14 @@ index 64cce3c..a8348ae 100644
    ctx.slots.registerFactory({ name: 'conversation.session.panel.fold', scope: 'root' }, PanelFold)
    ctx.slots.registerFactory({ name: 'conversation.session.panel.details', scope: 'root' }, PanelDetails)
  
-@@ -98,12 +138,23 @@ export function apply(ctx: ClientContext): void {
+@@ -98,12 +138,24 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
      },
      inject: (): SessionPanelToggleInjected => ({
 -      hooks: { visibility: state.visibility, dockable: state.dockable, island },
 +      hooks: { visibility: state.visibility, dockable: state.dockable, island, activityItems: activities.items },
        toggle: (sessionId) => { state.toggle(sessionId) },
++      reveal: (sessionId) => { state.reveal(sessionId) },
        watchIsland: sessionId => activities.hold(sessionId),
      }),
    }, SessionPanelToggle))
@@ -2343,7 +2830,7 @@ index 64cce3c..a8348ae 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -116,8 +167,9 @@ export function apply(ctx: ClientContext): void {
+@@ -116,8 +168,9 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.activity.item.actions': { kind: 'keyed', scope: 'session', inline: true },
      },
      inject: (): SessionPanelInjected => ({
@@ -2354,7 +2841,7 @@ index 64cce3c..a8348ae 100644
        createProbeRef: (sessionId, probe) => state.createProbeRef(sessionId, probe),
        closeOverlay: (sessionId) => { state.closeOverlay(sessionId) },
        moveSection: (id, target, placement) => { sections.move(id, target, placement) },
-@@ -134,6 +186,65 @@ export function apply(ctx: ClientContext): void {
+@@ -134,6 +187,65 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -2487,10 +2974,10 @@ index 0000000..7be9256
 +  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
 +}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..26f43d3 100644
+index eb68782..7ab8f01 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -10,6 +10,27 @@ export const zh = {
+@@ -10,11 +10,31 @@ export const zh = {
    'toggle.hide': '隐藏会话面板',
    'toggle.unavailable': '切换到「对话」视图后可显示会话面板',
    'section.environment': '环境',
@@ -2518,12 +3005,18 @@ index eb68782..26f43d3 100644
    'project.label': '工作目录',
    'project.actions': '工作目录操作',
    'island.separator': '，',
-@@ -24,6 +45,20 @@ export const zh = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '共 {count} 项',
+   'activity.status.running': '运行中',
+   'activity.status.attention': '需要处理',
+   'activity.status.waiting': '等待中',
+@@ -24,6 +44,21 @@ export const zh = {
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '还有 {n} 项',
++  'activity.fold.running': '{n} 项运行中',
 +  'activity.fold.finished': '{n} 项已结束',
 +  'activity.fold.failed': '{n} 项失败',
 +  'activity.after': '{status}，用时 {duration}',
@@ -2539,7 +3032,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '停止 {label}',
-@@ -55,6 +90,27 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -55,20 +90,55 @@ export const en: Record<SessionPanelKey, string> = {
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
@@ -2567,7 +3060,10 @@ index eb68782..26f43d3 100644
    'project.label': 'Working folder',
    'project.actions': 'Working folder actions',
    'island.separator': ', ',
-@@ -65,10 +121,24 @@ export const en: Record<SessionPanelKey, string> = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '{count} total',
+   'activity.status.running': 'Running',
+   'activity.status.attention': 'Action required',
    'activity.status.waiting': 'Waiting',
    'activity.status.done': 'Done',
    'activity.status.failed': 'Failed',
@@ -2578,6 +3074,7 @@ index eb68782..26f43d3 100644
    'activity.fold.less': 'Collapse',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} more',
++  'activity.fold.running': '{n} running',
 +  'activity.fold.finished': '{n} finished',
 +  'activity.fold.failed': '{n} failed',
 +  'activity.after': '{status} after {duration}',
@@ -2593,7 +3090,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stop',
    'activity.stop.aria': 'Stop {label}',
-@@ -97,6 +167,27 @@ export const ja = {
+@@ -97,11 +167,31 @@ export const ja = {
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -2621,12 +3118,18 @@ index eb68782..26f43d3 100644
    'project.label': '作業フォルダー',
    'project.actions': '作業フォルダーの操作',
    'island.separator': '、',
-@@ -111,6 +202,20 @@ export const ja = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '合計 {count}件',
+   'activity.status.running': '実行中',
+   'activity.status.attention': '要対応',
+   'activity.status.waiting': '待機中',
+@@ -111,6 +201,21 @@ export const ja = {
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'ほか{n}件',
++  'activity.fold.running': '実行中{n}件',
 +  'activity.fold.finished': '終了{n}件',
 +  'activity.fold.failed': '失敗{n}件',
 +  'activity.after': '{status}（{duration}）',
@@ -2642,7 +3145,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '{label}を停止',
-@@ -139,6 +244,27 @@ export const es = {
+@@ -139,11 +244,31 @@ export const es = {
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
@@ -2670,12 +3173,18 @@ index eb68782..26f43d3 100644
    'project.label': 'Carpeta de trabajo',
    'project.actions': 'Acciones de la carpeta de trabajo',
    'island.separator': ', ',
-@@ -153,6 +279,20 @@ export const es = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '{count} en total',
+   'activity.status.running': 'En curso',
+   'activity.status.attention': 'Acción requerida',
+   'activity.status.waiting': 'En espera',
+@@ -153,6 +278,21 @@ export const es = {
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} más',
++  'activity.fold.running': '{n} en curso',
 +  'activity.fold.finished': '{n} terminados',
 +  'activity.fold.failed': '{n} con error',
 +  'activity.after': '{status} tras {duration}',
@@ -2691,7 +3200,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Detener',
    'activity.stop.aria': 'Detener {label}',
-@@ -181,6 +321,27 @@ export const fr = {
+@@ -181,11 +321,31 @@ export const fr = {
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
@@ -2719,12 +3228,18 @@ index eb68782..26f43d3 100644
    'project.label': 'Dossier de travail',
    'project.actions': 'Actions sur le dossier de travail',
    'island.separator': ', ',
-@@ -195,6 +356,20 @@ export const fr = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '{count} au total',
+   'activity.status.running': 'En cours',
+   'activity.status.attention': 'Action requise',
+   'activity.status.waiting': 'En attente',
+@@ -195,6 +355,21 @@ export const fr = {
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} de plus',
++  'activity.fold.running': '{n} en cours',
 +  'activity.fold.finished': '{n} terminés',
 +  'activity.fold.failed': '{n} en échec',
 +  'activity.after': '{status} après {duration}',
@@ -2740,7 +3255,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Arrêter',
    'activity.stop.aria': 'Arrêter {label}',
-@@ -223,6 +398,27 @@ export const de = {
+@@ -223,11 +398,31 @@ export const de = {
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -2768,12 +3283,18 @@ index eb68782..26f43d3 100644
    'project.label': 'Arbeitsordner',
    'project.actions': 'Aktionen für den Arbeitsordner',
    'island.separator': ', ',
-@@ -237,6 +433,20 @@ export const de = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '{count} gesamt',
+   'activity.status.running': 'Aktiv',
+   'activity.status.attention': 'Aktion erforderlich',
+   'activity.status.waiting': 'Wartend',
+@@ -237,6 +432,21 @@ export const de = {
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': '{n} weitere',
++  'activity.fold.running': '{n} laufend',
 +  'activity.fold.finished': '{n} beendet',
 +  'activity.fold.failed': '{n} fehlgeschlagen',
 +  'activity.after': '{status} nach {duration}',
@@ -2789,7 +3310,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stoppen',
    'activity.stop.aria': '{label} stoppen',
-@@ -265,6 +475,27 @@ export const ru = {
+@@ -265,11 +475,31 @@ export const ru = {
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
@@ -2817,12 +3338,18 @@ index eb68782..26f43d3 100644
    'project.label': 'Рабочая папка',
    'project.actions': 'Действия с рабочей папкой',
    'island.separator': ', ',
-@@ -279,6 +510,20 @@ export const ru = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': 'всего {count}',
+   'activity.status.running': 'В работе',
+   'activity.status.attention': 'Требуется действие',
+   'activity.status.waiting': 'Ожидание',
+@@ -279,6 +509,21 @@ export const ru = {
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'ещё {n}',
++  'activity.fold.running': 'выполняются ({n})',
 +  'activity.fold.finished': 'завершённые ({n})',
 +  'activity.fold.failed': 'с ошибкой ({n})',
 +  'activity.after': '{status}, заняло {duration}',
@@ -2838,7 +3365,7 @@ index eb68782..26f43d3 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Остановить',
    'activity.stop.aria': 'Остановить {label}',
-@@ -307,6 +552,27 @@ export const pt = {
+@@ -307,11 +552,31 @@ export const pt = {
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
@@ -2866,12 +3393,18 @@ index eb68782..26f43d3 100644
    'project.label': 'Pasta de trabalho',
    'project.actions': 'Ações da pasta de trabalho',
    'island.separator': ', ',
-@@ -321,6 +587,20 @@ export const pt = {
+   'island.part': '{title} {count}',
+-  'activity.badge.total': '{count} no total',
+   'activity.status.running': 'Em andamento',
+   'activity.status.attention': 'Ação necessária',
+   'activity.status.waiting': 'Aguardando',
+@@ -321,6 +586,21 @@ export const pt = {
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
 +  // dsh-hookah-ui (spec 0042 row 16)
 +  'activity.fold.others': 'mais {n}',
++  'activity.fold.running': '{n} em execução',
 +  'activity.fold.finished': '{n} concluídos',
 +  'activity.fold.failed': '{n} com falha',
 +  'activity.after': '{status} após {duration}',
@@ -2888,7 +3421,7 @@ index eb68782..26f43d3 100644
    'activity.stop': 'Parar',
    'activity.stop.aria': 'Parar {label}',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..8960417 100644
+index a822c59..072846f 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
 @@ -1,4 +1,5 @@
@@ -2915,19 +3448,24 @@ index a822c59..8960417 100644
    }
    /**
     * Hold the Session's activities live while its toggle is mounted. Holds are
-@@ -285,6 +288,11 @@ export interface SessionPanelToggleInjected {
+@@ -283,6 +286,16 @@ export interface SessionPanelToggleInjected {
+    * @param sessionId - Session whose header holds the toggle.
+    */
    readonly toggle: (sessionId: SessionId) => void
- }
- 
++  /**
++   * dsh-hookah-ui (spec 0044 row 2): open the panel once a Chat View shows the Session.
++   * @param sessionId - Session whose header holds the toggle.
++   */
++  readonly reveal: (sessionId: SessionId) => void
++}
++
 +/** dsh-hookah-ui (spec 0042 row 24): opens one background job beside the chat. */
 +export interface SessionPanelJobPage {
 +  readonly open: (sessionId: SessionId, jobId: string) => void
-+}
-+
+ }
+ 
  /** Business face of the panel. */
- export interface SessionPanelInjected {
-   /**
-@@ -297,6 +305,8 @@ export interface SessionPanelInjected {
+@@ -297,6 +310,8 @@ export interface SessionPanelInjected {
      readonly sections: ObservableSnapshot<readonly SessionPanelSection[]>
      readonly probes: ObservableSnapshot<SessionPanelProbes>
      readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
@@ -2936,7 +3474,7 @@ index a822c59..8960417 100644
    }
    /**
     * Hold the Session's activity items live while the panel is mounted.
-@@ -304,6 +314,8 @@ export interface SessionPanelInjected {
+@@ -304,6 +319,8 @@ export interface SessionPanelInjected {
     * @returns the release for this hold.
     */
    readonly watchActivityItems: (sessionId: SessionId) => () => void
@@ -2945,7 +3483,7 @@ index a822c59..8960417 100644
    /**
     * Create the ref of one mounted panel's dock probe, the element whose
     * stylesheet width says whether the Chat View has room for the docked
-@@ -336,6 +348,40 @@ export interface ProjectRowInjected {
+@@ -336,13 +353,61 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
@@ -2986,7 +3524,8 @@ index a822c59..8960417 100644
  /** Full props of the header toggle. */
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
-@@ -343,6 +389,20 @@ export type SessionPanelToggleProps =
+-  & PropsRenderSlots<'conversation.session.panel.activity.icon'>
++  & { /** dsh-hookah-ui: goes to the Chat page; the conversation copy's header gives it. */ readonly huiShowChat?: () => void }
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  
@@ -3147,10 +3686,82 @@ index 0000000..75c71f6
 +  })), [items, jobs, known, page, sessionId])
 +}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
-index 2e4b036..b762dce 100644
+index 2e4b036..0830c3c 100644
 --- a/src/client/visibility.ts
 +++ b/src/client/visibility.ts
-@@ -146,7 +146,9 @@ export class SessionPanelState {
+@@ -23,6 +23,9 @@ export function presentationOf(
+   return visibility.overlay === sessionId ? 'overlay' : 'hidden'
+ }
+ 
++/** How long a press on another page waits for the Chat View. */
++const REVEAL_MS = 5000
++
+ /**
+  * Visibility shared by every Session's toggle and panel, and whether each
+  * mounted panel and each Session has room to dock. The panel's stylesheet
+@@ -47,6 +50,8 @@ export class SessionPanelState {
+   private current: SessionPanelVisibility = { pinned: this.pinned.getSnapshot() !== false, overlay: null }
+   /** Stops following the open overlay's gutter. */
+   private unfollow: () => void = () => {}
++  /** Stops waiting for a Session's panel to open. */
++  private unawait: () => void = () => {}
+ 
+   /** Combined visibility; the snapshot keeps its identity until a member changes. */
+   readonly visibility: ObservableSnapshot<SessionPanelVisibility> = {
+@@ -104,6 +109,7 @@ export class SessionPanelState {
+    * @param sessionId - Session whose header holds the toggle.
+    */
+   toggle(sessionId: SessionId): void {
++    this.unawait()
+     const dockable = this.room.getSnapshot().get(sessionId)
+     if (dockable === undefined) return
+     if (dockable) {
+@@ -114,6 +120,36 @@ export class SessionPanelState {
+     this.setOverlay(this.overlay.getSnapshot() === sessionId ? null : sessionId)
+   }
+ 
++  /**
++   * dsh-hookah-ui (spec 0044 row 2): open a Session's panel once a Chat View shows the Session, which it does not yet.
++   * @param sessionId - Session on its way to its Chat View; a later call takes its place.
++   */
++  reveal(sessionId: SessionId): void {
++    this.unawait()
++    let frame: number | undefined
++    const check = (): void => {
++      if (frame !== undefined || !this.room.getSnapshot().has(sessionId)) return
++      // A probe has no room until it is measured, in the frame after it came.
++      frame = requestAnimationFrame(() => {
++        frame = requestAnimationFrame(() => {
++          this.unawait()
++          const dockable = this.room.getSnapshot().get(sessionId)
++          if (dockable !== undefined && presentationOf(dockable, this.visibility.getSnapshot(), sessionId) === 'hidden') this.toggle(sessionId)
++        })
++      })
++    }
++    const off = this.room.subscribe(check)
++    // A Chat View that has not come by then would open the panel when nobody asks for it any more.
++    const late = setTimeout(() => { this.unawait() }, REVEAL_MS)
++    this.unawait = () => {
++      off()
++      clearTimeout(late)
++      if (frame !== undefined) cancelAnimationFrame(frame)
++      this.unawait = () => {}
++    }
++    check()
++  }
++
+   /**
+    * Close a Session's overlay.
+    * @param sessionId - Session whose overlay closes; another Session's overlay stays open.
+@@ -125,6 +161,7 @@ export class SessionPanelState {
+   /** Stop following the open overlay's Session and stop observing every attached probe. */
+   dispose(): void {
+     this.stopFollowing()
++    this.unawait()
+     for (const detach of [...this.detachers]) detach()
+   }
+ 
+@@ -146,7 +183,9 @@ export class SessionPanelState {
    private attach(sessionId: SessionId, probe: string, element: HTMLElement): () => void {
      this.report(sessionId, probe, false)
      const measure: ResizeObserverCallback = (entries) => {

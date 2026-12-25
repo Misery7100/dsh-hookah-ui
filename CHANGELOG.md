@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - After a restart of dsh the line reads "Stopped · dsh was restarted". If dsh was killed or crashed it is amber, and an arrow opens the long explanation. Either has a Continue button while it is the last turn.
 
+- The session panel's button in the header stays one icon and gets a small dot while subagents or background jobs run. Its tooltip says how many run. The border with the light going round is gone.
+
+- The same button works on the other pages of a session: it goes to the chat and opens the panel there.
+
+- Subagents and Background jobs have no total beside their title any more, which read as if the finished ones came on top. A folded section says how many run, failed or finished.
+
+- A pinned session's pin stands at the start of its second line and stays there, whatever else the row shows.
+
 ### Deprecated
 
 - ...

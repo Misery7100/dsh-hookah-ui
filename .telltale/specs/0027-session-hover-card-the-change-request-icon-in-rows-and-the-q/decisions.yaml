@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot, the pin or the ··· button; on a row with a dot, a pin goes before the icon. The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover, unless another plugin adds a row button wider than dsh's. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
+    In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot or the ··· button (a pin stands on the second line, spec 0044 row 4). The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover, unless another plugin adds a row button wider than dsh's. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
   paths:
   - src/client/styles.css
   - patches/dsh-client-ui-workspace.patch
@@ -18,6 +18,11 @@ decisions:
       In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot, the pin or the ··· button. The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
     why: Built and reviewed (p2#6).
     from: p2#6
+  - at: "2026-12-25T01:09:36Z"
+    field: text
+    was: |-
+      In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot, the pin or the ··· button; on a row with a dot, a pin goes before the icon. The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover, unless another plugin adds a row button wider than dsh's. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
+    why: "Spec 0044: the owner picked 4B"
 - id: 2
   grade: ASSUMED
   text: |-

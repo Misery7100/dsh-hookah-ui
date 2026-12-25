@@ -1,0 +1,53 @@
+# telltale: the graded decision rows of spec 0044. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 44
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
+  history:
+  - at: "2026-12-25T01:24:44Z"
+    field: text
+    was: |-
+      The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
+    why: Review of P1 (p1#4)
+- id: 2
+  grade: ASSUMED
+  text: |-
+    On a page other than Chat the button works and has the same dot; a press goes to Chat and opens the panel once it stands there, docked or as an overlay, whichever the room allows (owner 2A, 2026-12-25). Without a way to the chat (dsh's own header) it stays out of use, grey and without a dot.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/visibility.ts"
+  - |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationSession.tsx
+- id: 3
+  grade: ASSUMED
+  text: |-
+    An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests keep their count, which nothing repeats.
+  paths:
+  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx"
+  - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  history:
+  - at: "2026-12-25T01:24:44Z"
+    field: text
+    was: |-
+      An open section of the panel has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running', 'N failed' in red, or both; with neither, 'N finished'. Running are the active rows (needs the reader, runs, waits).
+    why: Review of P1
+    from: p1#5
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A pinned session's pin is the first thing on the row's second line, 12px, in the line's grey (also where a waiting session's words are amber), 6px before its words (owner 4B, 2026-12-25). It stands there in every state: at rest, with a dot, under the pointer, open. The title line holds the title, the request icon and the corner (dot or ···) only.
+  paths:
+  - src/client/styles.css
+  - ".forks/dsh-client-ui-workspace/src/client/rows/Rows.tsx"
+  history:
+  - at: "2026-12-25T01:24:44Z"
+    field: text
+    was: |-
+      A pinned session's pin is the first thing on the row's second line, 12px, in the line's colour, 6px before its words (owner 4B, 2026-12-25). It stands there in every state: at rest, with a dot, under the pointer, open. The title line holds the title, the request icon and the corner (dot or ···) only.
+    why: Review of P1

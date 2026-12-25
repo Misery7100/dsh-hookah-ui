@@ -412,8 +412,8 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspa
 /* Session rows: two lines (title + dot, status line); actions replace the dot. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "title pin req act" "meta meta meta meta";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "title req act" "meta meta meta";
   align-items: center;
   height: auto;
   min-height: 34px;
@@ -438,20 +438,17 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   justify-content: center;
   justify-self: end;
 }
-/* The pin takes the corner (owner 2026-12-20), or sits just before the dot
-   when the row has one; an empty status cell gives the corner up. */
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-pin] {
-  grid-area: act;
+/* Spec 0044 row 4: the pin has one place, first on the second line. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hui-pin] {
   display: flex;
-  justify-content: center;
-  width: 24px;
-  margin: 0 -4px 0 0;
-  color: var(--dsw-alias-label-secondary);
+  width: 12px;
+  height: 18px;
+  margin: 0;
+  color: inherit;
 }
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-dot] > [data-hui-pin] {
-  grid-area: pin;
-  width: auto;
-  margin: 0 0 0 6px;
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hui-pin] > svg {
+  width: 12px;
+  height: 12px;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([data-hui-dot]) > [data-hui-part="status"] {
   display: none;
@@ -495,7 +492,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
    column left of the corner. */
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-request] {
   /* The corner keeps its room when it is empty. */
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(20px, auto);
+  grid-template-columns: minmax(0, 1fr) auto minmax(20px, auto);
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] {
   grid-area: req;
@@ -552,16 +549,16 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   transform: none;
 }
 /* Without hover the ··· stands in the open session's row only (spec 0029):
-   it shares the corner with the dot and the pin, which other rows keep. */
+   it shares the corner with the dot, which other rows keep. */
 @media (hover: none) {
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is([aria-selected="true"], [data-hui-menu]) > :is([data-hui-part="status"], [data-hui-pin]),
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is([aria-selected="true"], [data-hui-menu]) > [data-hui-part="status"],
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([aria-selected="true"], [data-hui-menu]) > [data-hui-part="menu"] {
   display: none;
 }
 }
 @media (hover: hover) {
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is(:hover, [aria-selected="true"], [data-hui-menu]) > :is([data-hui-part="status"], [data-hui-pin]),
-html[data-hookah-ui][data-hui-side][data-input-modality="keyboard"] [data-slot="sidebar"] [data-hui-row="session"]:focus-within > :is([data-hui-part="status"], [data-hui-pin]) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is(:hover, [aria-selected="true"], [data-hui-menu]) > [data-hui-part="status"],
+html[data-hookah-ui][data-hui-side][data-input-modality="keyboard"] [data-slot="sidebar"] [data-hui-row="session"]:focus-within > [data-hui-part="status"] {
   display: none;
 }
 /* The open session's row always shows its ··· button (owner 2026-12-20). */

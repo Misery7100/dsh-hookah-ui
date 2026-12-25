@@ -6,19 +6,19 @@ import { join } from 'node:path'
 import { build } from 'esbuild'
 
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
+// island.ts needs the store package only for an equality check nothing here reaches.
+const store = { name: 'store', setup(b) {
+  b.onResolve({ filter: /^@deepseek-ai\/dsh-client-store$/ }, () => ({ path: 'store', namespace: 'stub' }))
+  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const shallowEqual = Object.is' }))
+} }
 const load = async (options) => {
-  const out = await build({ bundle: true, format: 'esm', write: false, platform: 'node', nodePaths: [join(dshRoot, 'node_modules')], ...options })
+  const out = await build({ bundle: true, format: 'esm', write: false, platform: 'node', nodePaths: [join(dshRoot, 'node_modules')], plugins: [store], ...options })
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 }
 // dsh's own reader of tool-call arguments, so the test knows how it hands out strings.
 const { PartialArguments } = await load({ entryPoints: [join(dshRoot, 'node_modules/@deepseek-ai/dsh-util-values/src/partial-json.ts')] })
 const { backgroundWork, backgroundWords, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
   entryPoints: ['.forks/dsh-client-ui-session-panel/src/client/background.ts'],
-  // island.ts needs the store package only for an equality check the words never reach.
-  plugins: [{ name: 'store', setup(b) {
-    b.onResolve({ filter: /^@deepseek-ai\/dsh-client-store$/ }, () => ({ path: 'store', namespace: 'stub' }))
-    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const shallowEqual = Object.is' }))
-  } }],
 })
 
 const t = (key, params = {}) => ({ 'island.part': '{title} {count}', 'island.separator': ', ' })[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]))

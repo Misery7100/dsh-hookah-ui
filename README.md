@@ -17,7 +17,7 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
 
 - Neutral palettes, the [Allo](https://github.com/joshpuckett/allo) typeface and
   Lucide icons, in light and dark, with GitHub's Octicons for pull requests.
-- A two-line session sidebar with status dots, pins in the corner, and child
+- A two-line session sidebar with status dots, pins on the second line, and child
   sessions nested under their parent.
 - A one-row conversation header, a narrower transcript and quieter tool groups.
 - A composer that stays one line until the draft wraps or holds a list, quote,

@@ -1,0 +1,56 @@
+# telltale: the log of phase 1 of spec 0044: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 44
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T01:09:36Z"
+  plan: |-
+    SessionPanelToggle.tsx and its styles: rewritten to the icon and a dot (row 1), glow.ts deleted. visibility.ts: reveal (row 2); index.ts and slots.ts: hand it over; the conversation copy's header gives its utilities huiShowChat and its contract names it. SessionPanel.tsx, fold.ts, locales.ts (one text in eight languages): words beside a folded title (row 3). Rows.tsx, Rows.module.css, styles.css: the pin's place (row 4). Tests: signs.test.mjs for the button's states and a press on another page; background.test.mjs for the words. Live on the private dsh: desktop and phone width, both themes. Not settled by the spec: nothing load-bearing.
+- n: 2
+  at: "2026-12-25T01:10:36Z"
+  note: |-
+    glow.ts of dsh stays in the copy, unused and so not built in: taking it out would add its 500 lines to the patch and a conflict to each port.
+- n: 3
+  at: "2026-12-25T01:13:45Z"
+  note: |-
+    Run live (sign63.mjs): desktop, 1000px and phone width; the dot, the tooltip, a press on Trajectory opens the panel docked, folded titles, pins at rest, hovered and open at the same place (12px from the row's edge, words at 30px); 0 errors.
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T01:24:44Z"
+  attempt: 1
+  claim: |-
+    with dsh's own packages nothing ever needs the reader here: subagents cannot ask questions (dsh-user-questions rejects them as DELEGATED_CALLER) and their approvals are pinned to never (dsh-subagent/src/child-agent.ts); the amber dot stays for a plugin whose activity reports 'attention', with 'Action required' in the tooltip
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
+  action: departed
+  options:
+  - |-
+    mark subagents with a pending interaction from dsh's session status: built, run live, taken out, since it serves only a subagent whose approvals the reader switched on by hand
+  lean: keep the rule, promise nothing in the changelog
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-25T01:24:44Z"
+  attempt: 1
+  claim: |-
+    dsh groups open tasks and paused apps with the active rows, so 'N running' was false for them
+  evidence: ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests keep their count, which nothing repeats.
+  options:
+  - |-
+    a third word, 'N waiting': one more text in eight languages for a section few have
+  lean: say nothing about them
+- n: 6
+  at: "2026-12-25T01:24:44Z"
+  note: |-
+    reveal gives up after 5s and a press of the reader ends it. The pin's place is checked live (sign63.mjs), not by a test: it is the order in the row and CSS.
+- n: 7
+  at: "2026-12-25T01:24:44Z"
+  review: |-
+    20 findings: 9 fixed (false 'running', reveal's end and frames, the changelog's amber and failed, README, unused text, the button's words when something needs the reader, two tests), 2 logged (p1#4, p1#5), 1 already logged (glow.ts stays, p1#2), 8 by rows and design after the phase (0044 rows 3 and 4 and section 5; 0001 rows 24 and 63, 0029 row 13, 0042 row 16) or accepted (long words are cut at the end; the icon slot stays declared for dsh's packages)

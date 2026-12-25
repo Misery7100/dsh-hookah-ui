@@ -153,8 +153,14 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    from 480 to 767px dsh's narrow form stays for the session panel button (icon and count), settings rows with a text field (label above it) and the files and terminal pane (the whole window)
+    from 480 to 767px dsh's narrow form stays for settings rows with a text field (label above it) and the files and terminal pane (the whole window)
   from: p2#6
+  history:
+  - at: "2026-12-25T01:24:45Z"
+    field: text
+    was: |-
+      from 480 to 767px dsh's narrow form stays for the session panel button (icon and count), settings rows with a text field (label above it) and the files and terminal pane (the whole window)
+    why: "Spec 0044: the owner picked 1A, 3A, 4B"
 - id: 14
   grade: ASSUMED
   text: |-

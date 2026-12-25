@@ -763,7 +763,7 @@ index 337de85..dccd830 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..ade14ff 100644
+index a040d1b..dcd8387 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -9,11 +9,11 @@
@@ -962,7 +962,7 @@ index a040d1b..ade14ff 100644
          {!row.archived && !row.blank && (showStatus
            ? <SessionStatusDots statuses={statuses} />
            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
-@@ -651,30 +667,51 @@ export function SessionNodeItem({
+@@ -651,30 +667,53 @@ export function SessionNodeItem({
        <MarqueeText
          ref={titleRef}
          className={css.title}
@@ -984,6 +984,8 @@ index a040d1b..ade14ff 100644
        {!row.blank && (
 -        <span className={css.rowResting}>
 +        <span className={css.rowResting} data-hui-part="meta">
++          {/* dsh-hookah-ui (spec 0044 row 4): first on the second line, in every state of the row. */}
++          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
            <span
 +            data-hui-part="time"
              className={clsx(css.time, primaryStatus.trailingLabel === undefined && css.timestamp)}
@@ -1017,15 +1019,6 @@ index a040d1b..ade14ff 100644
            {renderFactorySlot('contextMenu.button', {
              target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
              label: t('actions.session.aria', { name: title }),
-@@ -686,6 +723,8 @@ export function SessionNodeItem({
-           </span>
-         </span>
-       )}
-+      {/* dsh-hookah-ui: the pin sits on the title line, before the dot (owner 2026-12-20). */}
-+      {!row.blank && row.pinned && !row.archived && <PinnedIndicator t={t} />}
-     </div>
-   )
-   return (
 @@ -693,7 +732,7 @@ export function SessionNodeItem({
        anchor={ownRow}
        content={<SessionHoverContent

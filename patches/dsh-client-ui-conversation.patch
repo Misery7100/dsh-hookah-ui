@@ -132,7 +132,7 @@ index fb8b1a5..b55b824 100644
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..28508c8 100644
+index ea9c713..e23298a 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -163,7 +163,16 @@ index ea9c713..28508c8 100644
  }
  
  /** JSON-only owner data common to every business text node. */
-@@ -509,7 +514,11 @@ export interface ConversationInjected {
+@@ -435,6 +440,8 @@ export interface HeroAgentPresetOwnerProps {
+ export interface ConversationHeaderActionOwnerProps {
+   /** Marker field: entries receive no owner-specific values. */
+   children?: never
++  /** dsh-hookah-ui (spec 0044 row 2), utilities only: goes to the Chat page. */
++  huiShowChat?: () => void
+ }
+ 
+ /** The header corner's occupant derives its state from standard Session props. */
+@@ -509,7 +516,11 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -176,7 +185,7 @@ index ea9c713..28508c8 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -578,6 +587,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +589,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -185,7 +194,7 @@ index ea9c713..28508c8 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -646,7 +657,14 @@ export interface ComposerBarInjected {
+@@ -646,7 +659,14 @@ export interface ComposerBarInjected {
     * @param failureSeq - sequence of the displayed failed turn/end.
     */
    retry: ((failureSeq: SessionSeq) => void) | undefined
@@ -3196,7 +3205,7 @@ index 59b93ac..609bf0f 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..c1da5b7 100644
+index d294135..6f2a63b 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
 @@ -2,7 +2,7 @@
@@ -3260,15 +3269,18 @@ index d294135..c1da5b7 100644
    const { getTriggerProps } = useContextMenu()
    const tabs = useConversationViews(value => value)
    const selectedId = useStore(s => s.view)
-@@ -120,6 +147,7 @@ export function ConversationSessionHeader({
+@@ -119,7 +146,10 @@ export function ConversationSessionHeader({
+   const unpinned = useEntryPins(ids => ids)
    const hasEntryActions = useEntryActions(registered => registered)
    const showTabs = !hideChrome && tabs.length > 1
++  // dsh-hookah-ui (spec 0044 row 2): the panel's button works on every page; the panel stands on this one.
++  const utilities = useMemo(() => ({ huiShowChat: () => { selectView(FIXED_VIEW_ID) } }), [selectView])
    const tabRow = useRef<HTMLDivElement>(null)
 +  const headerActions = useRef<HTMLDivElement>(null)
    // Until the first delivery every preferred View stays outside, which is already final when they fit.
    // A narrow row may show them for one frame before the delivery folds the rest into More.
    const [visibleViewLimit, setVisibleViewLimit] = useState(Number.POSITIVE_INFINITY)
-@@ -140,7 +168,7 @@ export function ConversationSessionHeader({
+@@ -140,7 +170,7 @@ export function ConversationSessionHeader({
      })
      observer.observe(row, { box: 'border-box' })
      return () => { observer.disconnect() }
@@ -3277,7 +3289,7 @@ index d294135..c1da5b7 100644
    const { visibleTabs, moreTabs } = useMemo(() => {
      const preferred = [
        ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
-@@ -151,6 +179,71 @@ export function ConversationSessionHeader({
+@@ -151,6 +181,71 @@ export function ConversationSessionHeader({
      return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
    }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
    const currentInMore = moreTabs.some(tab => tab.id === active?.id)
@@ -3338,7 +3350,7 @@ index d294135..c1da5b7 100644
 +          resolveSessionMenus={resolveSessionMenus} mode={headerActions} t={t} />
 +        {/* Not shown, but mounted: dsh opens the agent's terminals from here. The title's menu shows its text. */}
 +        <div ref={headerActions} hidden>{renderSlot('conversation.session.header.actions', {})}</div>
-+        <div className={css.headerUtilities}>{renderSlot('conversation.session.header.utilities', {})}</div>
++        <div className={css.headerUtilities}>{renderSlot('conversation.session.header.utilities', utilities)}</div>
 +        {/* Not shown: the title's menu presses its button. */}
 +        <div className={css.headerCorner} data-conversation-header-corner="" hidden>
 +          {renderSlot('conversation.session.header.corner', {})}
@@ -3349,7 +3361,7 @@ index d294135..c1da5b7 100644
    return (
      <>
        <div className={css.titleRow}>
-@@ -211,16 +304,14 @@ export function ConversationSessionHeader({
+@@ -211,16 +306,14 @@ export function ConversationSessionHeader({
                  })}
                  {ancestry.length === 0 && <span className={css.crumbCurrent}>{sessionId}</span>}
                </nav>
@@ -3360,15 +3372,16 @@ index d294135..c1da5b7 100644
              </div>
 +            {tabStrip}
              <div className={css.headerUtilities}>
-               {renderSlot('conversation.session.header.utilities', {})}
+-              {renderSlot('conversation.session.header.utilities', {})}
 -              {renderFactorySlot('contextMenu.button', {
 -                target: { kind: 'sessionHeader', value: { sessionId } },
 -                label: t('header.more'), size: 'sm',
 -              })}
++              {renderSlot('conversation.session.header.utilities', utilities)}
              </div>
            </>
          )}
-@@ -228,39 +319,6 @@ export function ConversationSessionHeader({
+@@ -228,39 +321,6 @@ export function ConversationSessionHeader({
            {renderSlot('conversation.session.header.corner', {})}
          </div>
        </div>

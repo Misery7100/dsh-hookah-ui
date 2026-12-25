@@ -96,7 +96,7 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: 'Show 7 finished', 'Show 6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line names 'N more' first. (Owner 2026-12-24: 9A)
+    In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: 'Show 7 finished', 'Show 6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. No number stands beside the title (spec 0044 row 3). A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line names 'N more' first. (Owner 2026-12-24: 9A)
   paths:
   - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
   - ".forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
@@ -112,6 +112,11 @@ decisions:
     was: |-
       In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: '7 finished', '6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line says 'N more' first. (Owner 2026-12-24: 9A)
     why: "Row 28: the words of the line"
+  - at: "2026-12-25T01:24:44Z"
+    field: text
+    was: |-
+      In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from two ended items on: 'Show 7 finished', 'Show 6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. The number beside the title counts everything. A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line names 'N more' first. (Owner 2026-12-24: 9A)
+    why: "Spec 0044: the owner picked 1A, 3A, 4B"
 - id: 17
   grade: ASSUMED
   text: |-

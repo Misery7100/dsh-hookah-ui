@@ -476,7 +476,7 @@ decisions:
 - id: 24
   grade: ASSUMED
   text: |-
-    The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1) on line 2, with other plugins' trailing icons and the nested-sessions toggle. The pin marker sits on the title line: in the corner cell when the row has no status dot, just before the dot when it has one (the workspace copy renders it as the row's last child, data-cui-pin; an empty status cell is hidden). On hover-capable devices line 2 stays visible while the actions take the corner.
+    The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1) on line 2, with other plugins' trailing icons and the nested-sessions toggle. The pin marker is the first thing on line 2 (spec 0044 row 4). On hover-capable devices line 2 stays visible while the actions take the corner.
   paths:
   - "src/client/**"
   from: p2#15
@@ -487,6 +487,11 @@ decisions:
       The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1); on hover-capable devices the whole time strip, including other plugins' trailing icons and the pin marker, stays visible on line 2 while the actions take line 1.
     why: "Owner 2026-12-20 fix round: pin in the top-right corner"
     from: p0#35
+  - at: "2026-12-25T01:24:45Z"
+    field: text
+    was: |-
+      The session status text is a sidebar.session.row.trailing cell (id claude-ui-status, order -1) on line 2, with other plugins' trailing icons and the nested-sessions toggle. The pin marker sits on the title line: in the corner cell when the row has no status dot, just before the dot when it has one (the workspace copy renders it as the row's last child, data-cui-pin; an empty status cell is hidden). On hover-capable devices line 2 stays visible while the actions take the corner.
+    why: "Spec 0044: the owner picked 4B"
 - id: 25
   grade: ASSUMED
   text: |-
@@ -974,7 +979,7 @@ decisions:
 - id: 63
   grade: ASSUMED
   text: |-
-    On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the pin and status dot; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
+    On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the status dot (the pin stands on the second line, spec 0044 row 4); dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
   paths:
   - src/client/styles.css
   from: p8#5
@@ -985,6 +990,11 @@ decisions:
       On wide screens a session row's hover or keyboard focus shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
     why: "Owner 2026-12-20 fix round: the open session always shows ···"
     from: p0#36
+  - at: "2026-12-25T01:24:45Z"
+    field: text
+    was: |-
+      On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the pin and status dot; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
+    why: "Spec 0044: the owner picked 1A, 3A, 4B"
 - id: 64
   grade: ASSUMED
   text: |-

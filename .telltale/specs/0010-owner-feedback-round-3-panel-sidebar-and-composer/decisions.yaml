@@ -13,7 +13,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The header's session panel toggle shows its border glow (data-running, which fades the ring in, and setActive, which runs the beads) only while the session has running work and the panel is not open: both use hasRunning && !open, setActive also && !reducedMotion.
+    Superseded by spec 0044 row 1 (2026-12-25): the header's session panel toggle has no border glow any more. Before: it showed one (data-running, setActive) only while the session had running work and the panel was not open.
   paths:
   - patches/dsh-client-ui-session-panel.patch
   history:
@@ -23,6 +23,11 @@ decisions:
       The header's session panel toggle runs its border glow only while the session has running work and the panel is not open: setActive(hasRunning && !open && !reducedMotion).
     why: "built: data-running gated too, so the ring fades"
     from: p1#10
+  - at: "2026-12-25T01:09:36Z"
+    field: text
+    was: |-
+      The header's session panel toggle shows its border glow (data-running, which fades the ring in, and setActive, which runs the beads) only while the session has running work and the panel is not open: both use hasRunning && !open, setActive also && !reducedMotion.
+    why: "Spec 0044: the owner picked 1A"
 - id: 3
   grade: ASSUMED
   text: |-
