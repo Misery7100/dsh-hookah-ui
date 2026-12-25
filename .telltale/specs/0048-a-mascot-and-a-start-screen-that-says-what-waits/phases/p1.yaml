@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-25T03:13:21Z"
+  note: |-
+    Owner 2026-12-25 on the first canvas: the caterpillar (1C) is the better one but a more interesting figure is wanted; the smoke (1B) is too strange; the hookah (1A) reads as a part of the human body, so only if redrawn to be plainly a hookah. Look for more ideas; the whole spec is postponed. Rows 2 to 4 were not answered.

@@ -444,28 +444,29 @@ index 3904d13..e25146e 100644
        reasoningHidden={reasoningHidden}
        useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..0e4e618 100644
+index 2c169ba..6ae242b 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
-@@ -8,6 +8,8 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
+@@ -8,6 +8,9 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
  import { PendingSteeringBubble, PendingSubmissionBubble } from './MessageItem.tsx'
  import { chatRenderKey } from './render-entry.ts'
  import { RunningStatus } from './RunningStatus.tsx'
 +import { runningPhase } from './running-phase.ts'
 +import { asksFor } from './asks.ts'
++import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
  
  /** A local submission echo, or a Host-pending steering item without a local submission. */
  type PendingInput = ChatFlowSlotProps['pendingInputs'][number]
-@@ -25,7 +27,7 @@ function isTranscriptEcho(item: PendingInput): boolean {
+@@ -25,7 +28,7 @@ function isTranscriptEcho(item: PendingInput): boolean {
  /** Render the flow without adding a DOM parent or changing keyed row positions. */
  export const ChatFlow = memo(function ChatFlow({
    entries, pendingInputs, lastInputTurn, deferCollapse,
 -  useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
-+  sessionId, useSessionStatus, useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
++  sessionId, useSessionStatus, useSessions, useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
    useStore, actions, renderSlot, renderFactorySlot, t, useGroupAction, useGroupHeaderAction,
    cwd, openFile, inspectCall, inspectRequest, forkAt, loadImage,
  }: ChatFlowSlotProps) {
-@@ -33,17 +35,15 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -33,21 +36,21 @@ export const ChatFlow = memo(function ChatFlow({
    const running = useSession(snapshot => snapshot.running)
    const disconnected = useConnectionState(state => state === 'disconnected' || state === 'connecting')
    const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey)
@@ -484,10 +485,17 @@ index 2c169ba..0e4e618 100644
 +  const phase = useChat(runningPhase)
 +  // dsh-hookah-ui (spec 0033 row 2)
 +  const asks = useSessionStatus(sessions => asksFor(sessions.get(sessionId)?.pendingInteraction))
++  // dsh-hookah-ui (spec 0047 row 3)
++  const directory = useSessions(state => selectSessionDirectory(state, sessionId))
    const seatProps = {
      nodeStore, useChatNode, useChatNodeBottom, useChatNodeProcess, usePresentation,
      useStore, actions, renderSlot, t, useGroupAction, deferCollapse,
-@@ -55,7 +55,7 @@ export const ChatFlow = memo(function ChatFlow({
+-    cwd, openFile, inspectCall, inspectRequest, forkAt, loadImage,
++    cwd, directory, openFile, inspectCall, inspectRequest, forkAt, loadImage,
+   }
+   const rows = entries.map((entry) => {
+     switch (entry.kind) {
+@@ -55,7 +58,7 @@ export const ChatFlow = memo(function ChatFlow({
          return <ChatNodeSeat {...seatProps} key={chatRenderKey(entry)} nodeKey={entry.key}
            {...entry.groupPart === undefined ? {} : { groupPart: entry.groupPart }} />
        case 'group':
@@ -496,7 +504,7 @@ index 2c169ba..0e4e618 100644
            useChatGroup={useChatGroup} useGroupHeaderAction={useGroupHeaderAction} />
        default:
          return assertNever(entry)
-@@ -93,7 +93,7 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -93,7 +96,7 @@ export const ChatFlow = memo(function ChatFlow({
    // the status slot (hidden) until its actions row takes the slot in the same commit.
    return [
      ...rows, ...leadingRows, ...openingRows,
@@ -678,10 +686,10 @@ index ba9f481..0653bc2 100644
        </div>
        <div ref={bodyRef} id={bodyId} className={classes.join(' ')} data-step-process-body
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..73dde4e 100644
+index 748f73b..b762f70 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
-@@ -4,13 +4,15 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+@@ -4,13 +4,16 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
  import type { ConversationLocationDataStore, ConversationTurnDataMap } from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type { ChatNodeHookContext, ChatNodeOwnerProps, ChatFlowSlotProps, UsePresentation } from '../contract/slots.ts'
  import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
@@ -695,10 +703,29 @@ index 748f73b..73dde4e 100644
 -import { stepRunsGrouped } from './step-process.ts'
 +import { turnLineOf } from './turn-line.ts'
 +import { isAnswer } from '../answer-text.ts'
++import { commandMarks } from './command-marks.ts'
  import css from './ChatView.module.css'
  
  interface ChatNodeSeatProps extends ChatNodeOwnerProps {
-@@ -86,6 +88,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -27,6 +30,8 @@ interface ChatNodeSeatProps extends ChatNodeOwnerProps {
+   readonly useChatNodeBottom: ChatFlowSlotProps['useChatNodeBottom']
+   readonly deferCollapse: boolean
+   readonly useGroupAction: ChatFlowSlotProps['useGroupAction']
++  /** dsh-hookah-ui (spec 0047 row 3): the folder the session is in now; `cwd` is the one it began in. */
++  readonly directory: string | undefined
+ }
+ 
+ type RoutedChatNodeOwner = {
+@@ -50,7 +55,7 @@ function turnOf(node: ChatNode | undefined): number | undefined {
+  */
+ export const ChatNodeSeat = memo(function ChatNodeSeat({
+   nodeKey, groupPart, useChatNode, useChatNodeProcess, usePresentation,
+-  cwd, openFile, inspectCall, inspectRequest, forkAt,
++  cwd, directory, openFile, inspectCall, inspectRequest, forkAt,
+   loadImage, useStore, actions, renderSlot, t, useChatNodeBottom, deferCollapse, useGroupAction,
+ }: ChatNodeSeatProps) {
+   const bottom = useChatNodeBottom(nodeKey)
+@@ -86,6 +91,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
    const processMember = routedNode !== undefined
      && processWindowReady
      && !replyRow
@@ -708,7 +735,7 @@ index 748f73b..73dde4e 100644
      && !isAtOrOutside(routedNode, 'turn')
      && routedNode.anchorSeq >= processSpec.processStartSeq
      && (liveProcess || processSpec.answerAnchorSeq === null || routedNode.anchorSeq < processSpec.answerAnchorSeq
-@@ -96,7 +101,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -96,7 +104,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      && groupPart !== 'reasoning'
      && routedNode.kind === 'assistant-step'
      && routedNode.data.step === processSpec.answerStep
@@ -718,7 +745,7 @@ index 748f73b..73dde4e 100644
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
    const turnProcess = useMemo(() => processSpec === undefined
-@@ -104,18 +110,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -104,18 +113,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      : {
        spec: processSpec,
        foldable,
@@ -750,7 +777,7 @@ index 748f73b..73dde4e 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +149,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +152,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        disclosureReset.set(disclosureReset.getSnapshot() + 1)
      }
    }, [processMember, processHidden, wrapperRef, disclosureReset])
@@ -762,7 +789,7 @@ index 748f73b..73dde4e 100644
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -148,16 +160,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,16 +163,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        forkAt,
        loadImage,
        turnProcess,
@@ -783,7 +810,7 @@ index 748f73b..73dde4e 100644
    const flowKey = groupPart === undefined || groupPart === 'response' ? routedNode.key : JSON.stringify([routedNode.key, groupPart])
    return (
      <div
-@@ -168,10 +182,15 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -168,10 +185,17 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-paging-anchor={routedNode.kind !== 'turn-process' || undefined}
        data-chat-node-key={routedNode.key}
        data-chat-group-part={groupPart}
@@ -795,6 +822,8 @@ index 748f73b..73dde4e 100644
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
 +      data-hui-line-state={turnLineOf(routedNode, turnProcess)}
++      // dsh-hookah-ui (spec 0047 row 3)
++      data-hui-command={commandMarks(routedNode as ChatNode, [cwd, directory])}
 +      // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
 +      data-hui-nested={(processMember && foldable && !alwaysOpen && !processHidden) || nestedCard || undefined}
      >
@@ -3160,6 +3189,50 @@ index 0000000..6175785
 +  // An answer opened to read, and a question the agent stopped waiting for, hold nothing up.
 +  if (question.review !== undefined || question.snapshot?.().state === 'continued') return undefined
 +  return question.questions?.[0]?.intent?.kind === 'approval' ? 'approval' : 'answer'
++}
+diff --git a/src/client/chat/command-marks.ts b/src/client/chat/command-marks.ts
+new file mode 100644
+index 0000000..ab5fc86
+--- /dev/null
++++ b/src/client/chat/command-marks.ts
+@@ -0,0 +1,38 @@
++/** dsh-hookah-ui (spec 0047 row 3): what the block of a command leaves out or adds, for styles.css; dsh draws the block. */
++import type { ChatNode } from '../contract/chat-nodes.ts'
++
++/** What dsh's shell tools say for a command that printed nothing. How it ended may follow only where the row says it too. */
++const SILENT = /^\(no output\)(?:\n\[(?:exit code|killed by signal): [^\]\n]+\])?$/
++/** dsh takes no other folder of a call for one; it names the session's then. */
++const ABSOLUTE = /^(?:[\\/]|[a-z]:)/i
++
++/** A path without what dsh leaves in it: `workdir: "."` is recorded as '/w/app/.'. */
++function plain(path: string): string {
++  const kept: string[] = []
++  for (const part of path.split(/[\\/]+/)) {
++    if (part === '..') kept.pop()
++    else if (part !== '' && part !== '.') kept.push(part)
++  }
++  return kept.join('/')
++}
++
++/**
++ * @param node - a row of the chat.
++ * @param own - the session's folders: the one it began in and, after a move to a worktree, the one it is in.
++ * @returns words for `data-hui-command`: 'elsewhere' for a settled call that ran in none of them, whose folder the block
++ *   then names, and 'silent' for one that printed nothing; undefined for neither. Calls nested in another are not looked at.
++ */
++export function commandMarks(node: ChatNode, own: readonly (string | undefined)[]): string | undefined {
++  if (node.kind !== 'tool-call') return undefined
++  const { root } = (node as ChatNode<'tool-call'>).data
++  if (!('kind' in root)) return undefined
++  const meta: unknown = root.meta
++  const folder = typeof meta === 'object' && meta !== null && 'cwd' in meta ? meta.cwd : undefined
++  const homes = own.filter(home => home !== undefined).map(plain)
++  const [said, more] = root.content
++  const marks = [
++    ...typeof folder === 'string' && ABSOLUTE.test(folder) && homes.length > 0 && !homes.includes(plain(folder)) ? ['elsewhere'] : [],
++    ...said?.type === 'text' && more === undefined && SILENT.test(said.text) ? ['silent'] : [],
++  ]
++  return marks.length === 0 ? undefined : marks.join(' ')
 +}
 diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
 new file mode 100644

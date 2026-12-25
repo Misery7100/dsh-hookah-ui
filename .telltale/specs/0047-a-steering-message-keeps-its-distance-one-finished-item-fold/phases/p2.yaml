@@ -1,0 +1,39 @@
+# telltale: the log of phase 2 of spec 0047: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 47
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-25T03:14:56Z"
+  plan: |-
+    styles.css: the command block of a tool row as in the canvas's 1A (row 3): $ before the command, no dot and no second exit code, output under a hairline, nothing for no output, Copy and Inspect as icons in the top right corner; the row's exit code as red words. Chat copy: command-folder.ts and one attribute on the seat when a command ran in another folder than the session's, else its name is hidden. src/client/copied.js: the check after a copy, since dsh only changes the word. Tests: command-folder, copied. Unsettled: nothing; a call nested in run_code never names its folder.
+- n: 2
+  at: "2026-12-25T03:22:55Z"
+  note: |-
+    Run live (term84, badge86): dark, light and 402px; a command in another folder, a short one, a long output, six lines, no output; both icons at the same height, the check after a copy, the exit code whole on a phone; 0 errors.
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T03:30:54Z"
+  attempt: 1
+  claim: |-
+    the drawing did not say what happens to a note after '(no output)', to a folder dsh records as '/w/app/.', to a session that moved to a worktree, to calls nested in another, and how large the icons are for a finger
+  evidence: ".forks/dsh-client-ui-chat/src/client/chat/command-marks.ts"
+  action: departed
+  proposal: |-
+    ASSUMED: An opened command (a shell or terminal call, one row each) stands over its output (owner 1A, 2026-12-25). The command has the whole width of the block and begins with one $ in label-tertiary; more lines of it stand under the first, without a $. The output follows under a 1px hairline (border-l1); a command that printed nothing has no second part and no Copy, unless a note follows that the row above does not have (a timeout, a sandbox refusal, who stopped it). The block has no dot and no exit code: the row above says it once, as red words with a 6px dot, 13px, whole on a phone too. The folder stands in a 12px line above the command only when it is none of the session's own (the one it began in or the one it is in now); a running command and one nested in another call name none. Copy (the output, dsh's payload) and Inspect are icons, 14px in 26px buttons (36px for fingers), centred on the block's first line at its right edge; they show while the pointer is on the row or the button has the keyboard's focus, on touch always. A check stands for Copy for the second in which dsh's word is 'Copied'.
+  options:
+  - |-
+    copy dsh-client-ui-tool too and draw the block ourselves: a twelfth copy to keep for one label
+  - "name the folder always: noise in nearly every block"
+  lean: "styles over dsh's block, and one attribute from the chat copy"
+- n: 4
+  at: "2026-12-25T03:30:54Z"
+  note: |-
+    After the review, live: both icons at the same height in blocks of one, three and six lines, 26px and with touch 36px; a silent command has one part; 0 errors. Forced colours are written for (ButtonText) but not run.
+- n: 5
+  at: "2026-12-25T03:30:54Z"
+  review: |-
+    12 findings: 10 fixed (notes after '(no output)', '.' and '..' and relative folders, worktrees, Copy staying after a click, the icons' height, forced colours, the size of the exit code, larger buttons for fingers, the listener's leftovers), 2 logged in p2#3 (nested calls, a running command's folder)

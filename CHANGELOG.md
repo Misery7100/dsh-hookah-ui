@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A link to an artifact of Open Artifacts that stands alone in its line is a card with its icon, name and kind. Inside a sentence it has the artifact's icon in place of the globe, and a bare address reads as the artifact's name.
 
+- An opened command has the whole width of its block, starts with $ and stands over its output. Its folder is named only when it is not the session's, and the exit code only in the row above. Copy and Inspect are icons in one corner.
+
 - Files the agent delivers have the same card, one line each, with larger words for what they are. A long name keeps its end, where the date and the extension are. The line about a host without a desktop is gone.
 
 - The square in the stop button is a little larger, 12px.

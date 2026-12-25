@@ -1382,6 +1382,157 @@ html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-s
   border-radius: 10px;
   color: var(--dsw-alias-label-secondary);
 }
+/* Spec 0047 row 3: a command over its output, from dsh's TerminalBlock as it is. '$' stands before the command, which has the
+   whole width; the output is under a hairline, and no output is no second part. How it ended says the row above, so the
+   dot and the second exit code go. The folder has a line of its own, only where it is not the session's; that and
+   'printed nothing' say the chat copy's [data-hui-command]. Copy and Inspect are icons in the top right corner. */
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] {
+  --dsl-terminal-gutter: 14px;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] {
+  padding-right: calc(var(--hui-command-button) + 10px);
+  border-bottom: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] :is([data-state], [class*="_status"]),
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [data-terminal-prompt],
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [class*="_empty"],
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="silent"] [data-inspect-scope] [data-terminal] > [data-terminal-output],
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="silent"] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"] {
+  flex-wrap: wrap;
+  gap: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"]::before {
+  content: '$' / '';
+  flex: none;
+  margin-right: 10px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"] ~ [class*="_promptLine"]::before {
+  visibility: hidden;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [data-command-text] {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="elsewhere"] [data-inspect-scope] [data-terminal] div:first-of-type > [data-terminal-prompt] {
+  display: flex;
+  flex: 0 0 100%;
+  order: -1;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  font: 12px/18px var(--dsh-font-family-text-default);
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="elsewhere"] [data-inspect-scope] [data-terminal] [data-terminal-prompt]::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' /%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-output] {
+  margin-left: calc(-1 * var(--dsl-terminal-gutter));
+  padding: 9px 14px 10px var(--dsl-terminal-gutter);
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] {
+  --hui-command-button: 26px;
+  position: relative;
+}
+@media (pointer: coarse) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] {
+    --hui-command-button: 36px;
+  }
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button,
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--hui-command-button);
+  height: var(--hui-command-button);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+  /* Both icons centred on the block's first line, 18px high; also while a long command scrolls. */
+  top: calc(9px - var(--hui-command-button) / 2);
+  margin-block: calc(9px - var(--hui-command-button) / 2);
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] {
+  position: absolute;
+  top: calc(23px - var(--hui-command-button) / 2);
+  right: calc(21px - var(--hui-command-button) / 2);
+  bottom: auto;
+  z-index: 1;
+  gap: 0;
+  margin: 0;
+  background: var(--dsw-alias-markdown-code-block);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] > svg {
+  width: 14px;
+  height: 14px;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2' /%3E %3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' /%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button[data-hui-copied]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E");
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal-banner] > button:focus-visible,
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button[data-hui-copied] {
+  opacity: 1;
+}
+@media (hover: none) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope]:hover [data-terminal-banner] > button {
+    opacity: 1;
+  }
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button:hover,
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"]:hover {
+    background: var(--dsw-alias-interactive-bg-hover-solid);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+/* The exit code in the row, red words and a dot instead of a grey capsule. */
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-disclosure-row] [class*="_badge"][class*="_tag"] {
+  flex: none !important;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  color: var(--dsw-alias-state-error-primary) !important;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-weight: 400;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-disclosure-row] [class*="_badge"] > [class*="_dot"] {
+  width: 6px;
+  height: 6px;
+}
 html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_thinkBody"] {
   padding-left: 0;
   font-size: 13px;

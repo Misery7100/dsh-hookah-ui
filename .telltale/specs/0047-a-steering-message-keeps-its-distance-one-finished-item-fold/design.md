@@ -1,7 +1,7 @@
 # Spec 0047 — A steering message keeps its distance, one finished item folds too, a command and its output
 
-- **Status:** P1 built, reviewed and run live 2026-12-25. P2 waits for the owner's pick on the canvas page "0043 to 0047 · Endings, signs, cards,
-  commands".
+- **Status:** ✅ Built, reviewed and run live 2026-12-25. The owner picked 1A on the canvas page "0043 to 0047 · Endings,
+  signs, cards, commands".
 - **Scope:** the gap above a message sent while the agent works (dsh-client-ui-chat, `src/client/styles.css`), the fold rule
   of the session panel's lists (dsh-client-ui-session-panel), and the block that shows a command and its output. No contract
   changes.
@@ -55,15 +55,21 @@ answered question, where its own fixed gaps would win.
 
 ### 5.3 A command and its output (P2)
 
-Waits for the pick.
+dsh-client-ui-tool draws the row and dsh-client-ui-primitives the block; neither is copied. `styles.css` rearranges the
+block. Two things it cannot know come from the chat copy: `command-marks.ts::commandMarks` writes `data-hui-command` on the
+call's seat, 'elsewhere' for another folder than the session's and 'silent' for a command that printed nothing.
+
+dsh shows a finished copy by changing the button's word. The word is hidden, so `src/client/copied.js` watches it after a
+press and marks the button for as long as it differs.
 
 ## 6. Tests
 
-`test/background.test.mjs` covers the fold. The gaps are measured live, before and after the agent takes the message in.
+`test/command-block.test.mjs` covers the marks and the copy's check, `test/background.test.mjs` the fold. The gaps are measured live, before and after the agent takes the message in.
 
 ## 7. Out of scope
 
 - Other tool results (search, diff, read) keep their blocks.
+- Copying the command itself; dsh's Copy takes the output.
 
 ## 8. Risks
 

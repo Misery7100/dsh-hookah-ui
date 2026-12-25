@@ -1910,3 +1910,24 @@ entries:
     spec 0047 after its review: one more rule in styles.css for a taken-in steering message, scoped
   evidence: "`node scope.mjs` \"1362 selectors, 0 outside html[data-hookah-ui]\""
   action: decided
+- n: 177
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T03:23:21Z"
+  attempt: 1
+  claim: |-
+    spec 0047 row 3 added rules for the command block to styles.css, all scoped, and copied.js, whose one click listener is installed in ctx.effect and removed by its disposer; its mark on a button goes with the word dsh shows, after 5s at the latest
+  evidence: |-
+    `node scope.mjs` "1394 selectors, 0 outside html[data-hookah-ui]"; `node --test test/command-block.test.mjs` 3 passed, the last checks that the disposer removes the listener
+  action: decided
+- n: 178
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T03:30:55Z"
+  attempt: 1
+  claim: |-
+    spec 0047 row 3 after its review: more rules for the command block, all scoped; copied.js now also ends a watch that still runs when the plugin goes
+  evidence: "`node scope.mjs` \"1395 selectors, 0 outside html[data-hookah-ui]\""
+  action: decided

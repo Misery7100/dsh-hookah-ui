@@ -8,6 +8,7 @@ import { HookahMark, HookahName, PixelHookah } from './brand.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 import { watchSheets } from './sheets.js'
+import { watchCopied } from './copied.js'
 import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { SettingsRow } from './replies/SettingsRow.jsx'
@@ -54,6 +55,7 @@ export function apply(ctx) {
   ctx.inject(['theme'], installIcons)
   ctx.effect(() => watchWork(), 'hookah-ui working group')
   ctx.effect(() => watchSheets(), 'hookah-ui sheets')
+  ctx.effect(() => watchCopied(), 'hookah-ui copied')
   ctx.effect(() => rememberFrame(), 'hookah-ui first frame')
   ctx.effect(() => brandTab(icon), 'hookah-ui browser tab')
 

@@ -1,6 +1,7 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
-- **Status:** 📝 Draft. P1 waits for the owner's picks on the canvas page "0048 · P1 Mascot and start screen".
+- **Status:** ⏸ Postponed by the owner 2026-12-25, before any pick. The first canvas ("0048 · P1 Mascot and start screen")
+  brought a direction for the figure, see 5.1.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.
 - **Related:** specs 0013 (hookah identity), 0032 (working signs), 0033 (waiting for you); the plugin dsh-claude-style, which
@@ -41,7 +42,19 @@ It does not know which files a closed session made, or any totals over all sessi
 
 ## 5. Design
 
-Waits for the picks.
+### 5.1 The figure, after the first canvas
+
+The caterpillar was the best of the three, but the owner wants a more interesting figure. The smoke spirit is out. The hookah
+reads as a part of the human body and comes back only if it is plainly a hookah. Ideas for the next canvas:
+
+- A caterpillar that changes: a cocoon during long work, a butterfly when it is done.
+- An octopus with a hookah, one arm and hose for each subagent at work.
+- A small dragon that smokes by itself: smoke while it works, a puff when something fails, asleep on the field.
+- The hookah redrawn: tall glass of clear blue, a coiled hose, no face, no round body, no feet.
+
+### 5.2 Where it stands, and the start screen
+
+Rows 2 to 4 were not answered.
 
 ## 6. Tests
 

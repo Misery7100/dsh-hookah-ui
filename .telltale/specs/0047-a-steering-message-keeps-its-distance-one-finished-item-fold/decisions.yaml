@@ -32,12 +32,29 @@ decisions:
     why: Review of P1
     from: p1#3
 - id: 3
-  grade: OPEN
-  text: How a command and its output are drawn in the chat.
-  options:
-  - |-
-    1A: command over output, the whole width, the folder only when it is not the session's
-  - "1B: two parts named In and Out; the names take a column"
-  - |-
-    1C: one terminal without a line; command and output are harder to tell apart
-  lean: "1A"
+  grade: ASSUMED
+  text: |-
+    An opened command (a shell or terminal call, one row each) stands over its output (owner 1A, 2026-12-25). The command has the whole width of the block and begins with one $ in label-tertiary; more lines of it stand under the first, without a $. The output follows under a 1px hairline (border-l1); a command that printed nothing has no second part and no Copy, unless a note follows that the row above does not have (a timeout, a sandbox refusal, who stopped it). The block has no dot and no exit code: the row above says it once, as red words with a 6px dot, 13px, whole on a phone too. The folder stands in a 12px line above the command only when it is none of the session's own (the one it began in or the one it is in now); a running command and one nested in another call name none. Copy (the output, dsh's payload) and Inspect are icons, 14px in 26px buttons (36px for fingers), centred on the block's first line at its right edge; they show while the pointer is on the row or the button has the keyboard's focus, on touch always. A check stands for Copy for the second in which dsh's word is 'Copied'.
+  history:
+  - at: "2026-12-25T03:13:21Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-25: 0047: 1A"
+  - at: "2026-12-25T03:13:21Z"
+    field: options
+    was:
+    - |-
+      1A: command over output, the whole width, the folder only when it is not the session's
+    - "1B: two parts named In and Out; the names take a column"
+    - |-
+      1C: one terminal without a line; command and output are harder to tell apart
+    why: "Owner 2026-12-25: 0047: 1A"
+  - at: "2026-12-25T03:13:21Z"
+    field: lean
+    was: "1A"
+    why: "Owner 2026-12-25: 0047: 1A"
+  - at: "2026-12-25T03:30:54Z"
+    field: text
+    was: How a command and its output are drawn in the chat.
+    why: Built and reviewed
+    from: p2#3
