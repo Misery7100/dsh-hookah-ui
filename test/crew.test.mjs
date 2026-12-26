@@ -16,12 +16,12 @@ test('each subagent of the session at any depth, and how its last turn ended', (
   assert.deepEqual([...crewOf({ id: 'a', byId, status })], [['b', 'wait'], ['c', 'work'], ['d', 'done'], ['e', 'fail'], ['f', undefined]])
 })
 
-test('two seats, then a number; who asks gets one', () => {
+test('two seats at most; who asks gets one', () => {
   const all = map({ a: 'work', b: 'work', c: 'work', d: 'work', e: 'work', z: 'done' })
-  assert.deepEqual(seated(all, [], new Set()), { seats: ['a', 'b'], more: 3 })
-  assert.deepEqual(seated(map({ ...Object.fromEntries(all), e: 'wait' }), ['a', 'b'], new Set()), { seats: ['a', 'e'], more: 3 })
-  assert.deepEqual(seated(map({ a: 'work', b: 'done', c: 'work', d: 'work' }), ['a', 'b'], new Set(['b'])), { seats: ['a', 'b'], more: 2 }, 'who has just ended keeps his')
-  assert.deepEqual(seated(map({ z: 'done', y: 'fail' }), [], new Set()), { seats: [], more: 0 }, 'an old end is not shown')
+  assert.deepEqual(seated(all, [], new Set()), ['a', 'b'])
+  assert.deepEqual(seated(map({ ...Object.fromEntries(all), e: 'wait' }), ['a', 'b'], new Set()), ['a', 'e'])
+  assert.deepEqual(seated(map({ a: 'work', b: 'done', c: 'work', d: 'work' }), ['a', 'b'], new Set(['b'])), ['a', 'b'], 'who has just ended keeps his')
+  assert.deepEqual(seated(map({ z: 'done', y: 'fail' }), [], new Set()), [], 'an old end is not shown')
 })
 
 /** As much of a page as the row needs, and what every coal was told. */
@@ -30,14 +30,14 @@ function page() {
   globalThis.document = { createElement: element }
   const box = element(), told = []
   const row = crew(box, () => { const mine = []; told.push(mine); return { set: s => mine.push(s), theme() {}, dispose: () => mine.push('gone') } })
-  return { box, told, row, number: () => box.kids.at(-1).textContent, seats: () => box.kids.slice(0, -1).filter(slot => slot.kids.length).length, places: () => box.kids.slice(0, -1).map(slot => 'huiShut' in slot.dataset ? 'shut' : slot.kids.length) }
+  return { box, told, row, seats: () => box.kids.filter(slot => slot.kids.length).length, places: () => box.kids.map(slot => 'huiShut' in slot.dataset ? 'shut' : slot.kids.length) }
 }
 
 test('one leaves after its end, and the next takes the seat', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
-  const { row, told, number, seats } = page()
+  const { row, told, seats } = page()
   row.set(map({ a: 'work', b: 'work', c: 'work' }), false)
-  assert.deepEqual([seats(), number()], [2, '+1'])
+  assert.equal(seats(), 2)
   assert.deepEqual(told, [[], []])
   pass(1200)
   assert.deepEqual(told, [['work'], ['work']])
@@ -46,7 +46,6 @@ test('one leaves after its end, and the next takes the seat', () => {
   row.set(map({ a: 'done', b: 'fail', c: 'work' }), false)
   assert.deepEqual(told.map(one => one.at(-1)), ['done', 'fail'])
   pass(5000)
-  assert.equal(number(), '')
   pass(1200)
   assert.deepEqual(told[2], ['work'])
   assert.equal(told[0].at(-1), 'gone')
@@ -86,9 +85,9 @@ test('the subagents end before the session that was stopped does', () => {
   assert.deepEqual(told, [['work', 'gone']])
 })
 
-test('a failure behind the number is seen, and one that is told late', () => {
+test('a failure without a seat is seen, and one that is told late', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
-  const { row, told, seats, number } = page(), others = { a: 'work', b: 'work' }
+  const { row, told, seats } = page(), others = { a: 'work', b: 'work' }
   row.set(map({ ...others, d: 'work', e: 'work' }), false)
   pass(1200)
   row.set(map({ ...others, d: undefined, e: 'done' }), false)
@@ -97,7 +96,7 @@ test('a failure behind the number is seen, and one that is told late', () => {
   pass(500)
   assert.deepEqual(told[2], ['work'])
   pass(600)
-  assert.deepEqual([told[2], number(), told.length], [['work', 'fail'], '+1', 3], 'a finish behind it is not')
+  assert.deepEqual([told[2], told.length], [['work', 'fail'], 3], 'a finish without one is not')
   assert.equal(seats(), 2)
   row.dispose()
   const late = page()
@@ -149,7 +148,7 @@ test('nobody moves aside while another sinks, and the next one comes up in the g
   row.dispose()
 })
 
-test('a failure behind the number waits for a seat, and one before its first picture still falls apart', () => {
+test('a failure without a seat waits for a seat, and one before its first picture still falls apart', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   const { row, told } = page()
   row.set(map({ a: 'work', b: 'work', c: 'work' }), false)

@@ -3785,13 +3785,6 @@ html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-coal] {
   height: 30px;
   transition: none;
 }
-html[data-hookah-ui] [data-hui-others] {
-  padding: 0 6px 9px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 13px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
 html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-kids] {
   transform: translateY(44px);
 }

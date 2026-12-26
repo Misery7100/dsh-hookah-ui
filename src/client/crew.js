@@ -1,4 +1,4 @@
-// Spec 0048: the subagents of a session as small coals on the input field beside Mr. Coal, two at most and then a number.
+// Spec 0048: the subagents of a session as small coals on the input field beside Mr. Coal, two at most.
 import { stand } from './coal.js'
 
 export const MOST = 2
@@ -19,21 +19,19 @@ const live = state => state === 'wait' || state === 'work'
  * @param {Map<string, string | undefined>} all - each subagent's state, from `crewOf`.
  * @param {string[]} here - those who sit, in the order they came.
  * @param {Set<string>} ended - those among them who have ended and stay for a moment.
- * @returns {{ seats: string[], more: number }} `more`: how many at work have none.
+ * @returns {string[]}
  */
 export function seated(all, here, ended) {
   const at = [...all.keys()].filter(id => live(all.get(id))), waits = at.filter(id => all.get(id) === 'wait')
   const seats = [...new Set([...waits, ...here.filter(id => ended.has(id)), ...here.filter(id => at.includes(id)), ...at])].slice(0, MOST)
-  return { seats: [...here.filter(id => seats.includes(id)), ...seats.filter(id => !here.includes(id))], more: at.filter(id => !seats.includes(id)).length }
+  return [...here.filter(id => seats.includes(id)), ...seats.filter(id => !here.includes(id))]
 }
 
 /** The small ones in `box`. `place` puts one coal into its seat. */
 export function crew(box, place = seat => stand(seat, () => seat, true)) {
-  const here = new Map(), leaving = new Map(), unseen = new Set(), shutting = new Set(), number = document.createElement('span')
+  const here = new Map(), leaving = new Map(), unseen = new Set(), shutting = new Set()
   // The places in the row, the first beside him: `id` of who sits there, none in a gap.
   let slots = [], quiet, all = new Map(), stopped = false, theme = 'dark'
-  number.dataset.huiOthers = ''
-  box.append(number)
   const leave = (id, flick) => {
     const one = here.get(id)
     here.delete(id)
@@ -88,9 +86,9 @@ export function crew(box, place = seat => stand(seat, () => seat, true)) {
         if (state) { one.unsure = false; end(id, one, state) } else if (!one.unsure) { one.unsure = true; later(one, () => { one.guessed = true; end(id, one, 'done') }, UNSURE) }
       } else if (one.guessed && state === 'fail') { one.guessed = false; end(id, one, state) }
     }
-    // One that fails behind the number gets a seat for it, at the latest when one is free.
+    // One that fails without a seat gets one for it, at the latest when one is free.
     const failed = [...unseen].filter(id => all.get(id) === 'fail' && !stopped)
-    const { seats, more } = seated(all, [...here.keys(), ...failed], new Set([...[...here.keys()].filter(id => !live(all.get(id))), ...failed]))
+    const seats = seated(all, [...here.keys(), ...failed], new Set([...[...here.keys()].filter(id => !live(all.get(id))), ...failed]))
     for (const id of [...here.keys()]) if (!seats.includes(id)) leave(id)
     for (const id of seats) {
       if (here.has(id)) continue
@@ -100,7 +98,7 @@ export function crew(box, place = seat => stand(seat, () => seat, true)) {
       if (!slot) {
         slot = { el: document.createElement('div'), wait: 0 }
         slot.el.dataset.huiSlot = ''
-        number.before(slot.el)
+        box.append(slot.el)
         slots.push(slot)
       }
       slot.id = id
@@ -114,7 +112,6 @@ export function crew(box, place = seat => stand(seat, () => seat, true)) {
       here.set(id, one)
     }
     for (const [id, state] of all) if (live(state) && !here.has(id)) unseen.add(id); else if (here.has(id) || state === 'done' || stopped) unseen.delete(id)
-    number.textContent = more ? `+${more}` : ''
     settle()
   }
   return {

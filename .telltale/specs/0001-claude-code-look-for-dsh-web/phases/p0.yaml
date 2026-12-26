@@ -2282,3 +2282,13 @@ entries:
     the breath's tempo and glow, the shadow and the failure beside a question use the client's own hooks and slots as decided
   evidence: "`npm test` 321 passed"
   action: decided
+- n: 216
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T20:11:19Z"
+  attempt: 1
+  claim: |-
+    the number beside the small coals is gone; the row still lives in the client's own slot
+  evidence: "`npm test` 321 passed"
+  action: decided

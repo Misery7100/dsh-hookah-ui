@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Once he has slept for half an hour he is not woken any more: tongs come up behind the field and pull him down, and a fresh coal jumps out. The same happens when you come back to the window after five minutes or more.
 
-- Subagents sit beside him in a session as small coals, one each, two at most and then a number. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
+- Subagents sit beside him in a session as small coals, two at most. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
 

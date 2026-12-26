@@ -262,7 +262,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most; how many more there are is not shown here, as the line at the end of the conversation counts them. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
   paths:
   - src/client/crew.js
   - src/client/desk.js
@@ -279,6 +279,11 @@ decisions:
     was: |-
       In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
     why: "Owner, 2026-12-26: two are enough, three look too much (spec 49 p0#11)"
+  - at: "2026-12-26T20:11:00Z"
+    field: text
+    was: |-
+      In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    why: "the owner dropped the number: the line in the conversation has it"
 - id: 15
   grade: ASSUMED
   text: |-
