@@ -148,7 +148,7 @@ test('a session card names every live status, and its age once it has settled', 
 
 test('the context bar says how full, of how much, and how fast, as far as each is known', async () => {
   const out = await build({ entryPoints: ['.forks/dsh-client-ui-conversation/src/client/skeleton/session-glance.ts'], bundle: true, format: 'esm', write: false })
-  const { glance, contextParts, waterline } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  const { glance, contextParts } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
   const context = { share: '7% of context used', used: '70.5K', window: '1M' }
   assert.equal(glance(context, { decodeTokens: 3180, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 318 tok/s')
   assert.equal(glance(context, { decodeTokens: 94, decodeMs: 10_000 }), '7% of context used · 70.5K / 1M · 9.4 tok/s')
@@ -160,8 +160,6 @@ test('the context bar says how full, of how much, and how fast, as far as each i
   assert.equal(contextParts({ usedTokens: 1_100, contextWindow: 1_000 }, { systemTokens: 1, toolsTokens: 0, messageTokens: 0 }).at(-1).tokens, 0, 'over the window: nothing free')
   assert.deepEqual(contextParts({ usedTokens: 5, contextWindow: 10 }, undefined), [])
   assert.equal(glance(undefined, undefined), 'Session details')
-  // Spec 0049 row 4: water in a glass; a few per cent still show as water.
-  assert.deepEqual([0, 4, 24, 60, 100, 130].map(waterline), [0.24, 0.24, 0.24, 0.6, 1, 1])
 })
 
 test('a row knows a change request dsh\'s forge plugin shows for its session', async () => {

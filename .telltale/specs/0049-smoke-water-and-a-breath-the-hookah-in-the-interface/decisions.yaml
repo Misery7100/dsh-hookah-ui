@@ -86,7 +86,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The context reading is a round glass of 18px with water up to the share in use, at least 24 % of its height (the exact share is in the tooltip): blue-grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. The water is still; while a tool or a subagent runs, reading and writing files included but not plain thinking, and for 1.1 s after a message is sent, it moves and bubbles rise. Under Reduce Motion it stands still and no bubbles rise. Its name, tooltip and card stay (spec 0028).
+    The context reading is the bar of spec 0028 row 1 again: 28 by 6 px, flat and still, grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. What stands under the input field is quiet; what moves stands above it (owner 2026-12-26). The round glass with water and its bubbles are gone, and nothing marks the input when a message is sent.
   paths:
   - patches/dsh-client-ui-conversation.patch
   history:
@@ -96,6 +96,12 @@ decisions:
       The context reading is a round glass of 18px with water up to the share in use, at least 8 %: blue-grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. The water is still; while a tool or a subagent runs, and for 1.1 s after a message is sent, it moves and bubbles rise. Its name, tooltip and card stay (spec 0028).
     why: "a sliver of a circle at 8 % is not seen"
     from: p1#2
+  - at: "2026-12-26T16:32:35Z"
+    field: text
+    was: |-
+      The context reading is a round glass of 18px with water up to the share in use, at least 24 % of its height (the exact share is in the tooltip): blue-grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. The water is still; while a tool or a subagent runs, reading and writing files included but not plain thinking, and for 1.1 s after a message is sent, it moves and bubbles rise. Under Reduce Motion it stands still and no bubbles rise. Its name, tooltip and card stay (spec 0028).
+    why: |-
+      owner: 'bring back old context progress bar style? So under input area everything will be dimmed, above the input area we'll see fancy effects'
 - id: 5
   grade: ASSUMED
   text: |-
@@ -113,11 +119,17 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. The water stands still meanwhile. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
+    Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
   paths:
   - src/client/smoke.js
   - src/client/work.js
   - src/client/styles.css
+  history:
+  - at: "2026-12-26T16:32:35Z"
+    field: text
+    was: |-
+      Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. The water stands still meanwhile. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
+    why: no water any more (row 4)
 declined:
 - from: p1#5
   at: "2026-12-26T12:14:17Z"

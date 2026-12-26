@@ -5046,10 +5046,10 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..d347e55
+index 0000000..de46602
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,306 @@
 +/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -5080,42 +5080,28 @@ index 0000000..d347e55
 +  }
 +}
 +
-+.glass {
-+  display: block;
-+  overflow: visible;
++.bar {
++  display: inline-flex;
++  width: 28px;
++  height: 6px;
++  border-radius: 3px;
++  overflow: hidden;
++  background: var(--dsw-alias-border-l3);
 +}
 +
-+.level {
-+  transition: transform 0.6s ease;
++.fill {
++  background: var(--dsw-alias-label-tertiary);
 +}
 +
-+.water {
-+  fill: var(--hui-water, var(--dsw-alias-label-tertiary));
++.trigger[data-level='warn'] .fill {
++  background: var(--hui-amber, var(--dsw-alias-label-tertiary));
 +}
 +
-+.trigger[data-level='warn'] .water {
-+  fill: var(--hui-amber, var(--dsw-alias-label-tertiary));
++.trigger[data-level='high'] .fill {
++  background: var(--dsw-alias-state-error-primary);
 +}
 +
-+.trigger[data-level='high'] .water {
-+  fill: var(--dsw-alias-state-error-primary);
-+}
-+
-+/* Not there while the water is still. */
-+.bubble {
-+  fill: none;
-+  stroke: var(--dsw-alias-label-primary);
-+  stroke-width: 0.8;
-+  opacity: 0;
-+}
-+
-+.rim {
-+  fill: none;
-+  stroke: var(--dsw-alias-label-tertiary);
-+  stroke-width: 1.2;
-+}
-+
-+/* Its right edge on the glass's. A chip's own popover may leave the card, so the
++/* Its right edge on the bar's. A chip's own popover may leave the card, so the
 +   card scrolls, and clips, only in a window too low for it. */
 +.card {
 +  position: fixed;
@@ -5372,20 +5358,20 @@ index 0000000..d347e55
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..f8e10e5
+index 0000000..e086f61
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,189 @@
 +/**
-+ * dsh-hookah-ui (specs 0028, 0035, 0049): the context as water in a glass at the end of the composer's row, its reading as a
++ * dsh-hookah-ui (specs 0028, 0035): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context, dsh's counters, the access choice, and whatever
 + * plugins add around the input field. The row has no room for them, whatever their number.
 + */
-+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
++import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 +import { IconSlidersTwoOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { contextOccupancy } from '../context-occupancy.ts'
 +import { formatTokens, ROWS, type ContextMeterProps } from './ContextMeter.tsx'
-+import { contextParts, glance, waterline } from './session-glance.ts'
++import { contextParts, glance } from './session-glance.ts'
 +import css from './SessionMeter.module.css'
 +
 +/** A row of the card: a name, and the control or reading it stands for. */
@@ -5424,37 +5410,12 @@ index 0000000..f8e10e5
 +  )
 +}
 +
-+/** Bubbles in the glass (spec 0049): where each rises, its size and its place in the beat. */
-+const BUBBLES = [[5.6, 0.9, 0], [10.6, 1.2, -0.45], [8, 0.8, -0.8], [12.2, 0.7, -1.1]] as const
-+
-+/** The context as water in a round glass; styles.css of the plugin lets it move while something runs. */
-+function Glass({ percent }: { readonly percent: number }): ReactNode {
-+  const clip = useId()
-+  // The glass is 14.8 wide inside.
-+  const top = 16.4 - 14.8 * waterline(percent)
-+  return (
-+    <svg className={css.glass} viewBox="0 0 18 18" width="18" height="18" aria-hidden data-hui-glass="">
-+      <clipPath id={clip}><circle cx="9" cy="9" r="7.4" /></clipPath>
-+      <g clipPath={`url(#${clip})`}>
-+        <g style={{ transform: `translateY(${top}px)` }} className={css.level}>
-+          <path className={css.water} data-hui-water="" d="M-12 0q3-1.6 6 0t6 0 6 0 6 0 6 0 6 0V18H-12z" />
-+        </g>
-+        {BUBBLES.map(([x, r, delay]) => (
-+          <circle key={x} className={css.bubble} data-hui-bubble="" cx={x} cy="16" r={r}
-+            style={{ animationDelay: `${delay}s`, '--hui-rise': `${top - 15}px` } as CSSProperties} />
-+        ))}
-+      </g>
-+      <circle className={css.rim} cx="9" cy="9" r="8.1" />
-+    </svg>
-+  )
-+}
-+
 +/**
 + * @param props.children - dsh's counters; mounted, as the entries are, only while the card is open.
 + * @param props.entries - the access choice and what plugins add.
 + * @param props.compact - asks dsh to compact the session; absent where the page may not.
 + * @param props.busy - whether the agent works or a message is on its way, when dsh refuses to compact.
-+ * @returns the glass, or sliders while no model has reported its context (spec 0042 row 15): the card has options only.
++ * @returns the bar, or sliders while no model has reported its context (spec 0042 row 15): the card has options only.
 + */
 +export function SessionMeter({ useProjection, t, Portal, children, entries, compact, busy }: ContextMeterProps & {
 +  children: ReactNode
@@ -5531,7 +5492,9 @@ index 0000000..f8e10e5
 +          onClick={toggle}
 +        >
 +          {context === null ? <IconSlidersTwoOutlineRegular size={14} /> : (
-+            <Glass percent={context.percent} />
++            <span className={css.bar} aria-hidden>
++              <span className={css.fill} style={{ width: `${Math.min(100, context.percent)}%` }} />
++            </span>
 +          )}
 +        </button>
 +      </Tooltip>
@@ -5798,10 +5761,10 @@ index 0000000..6fa286d
 +}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644
-index 0000000..72c9127
+index 0000000..474a129
 --- /dev/null
 +++ b/src/client/skeleton/session-glance.ts
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,49 @@
 +/** dsh-hookah-ui (spec 0028): what the context bar says at a glance. */
 +
 +/**
@@ -5851,13 +5814,6 @@ index 0000000..72c9127
 +    part('free', Math.max(0, context.contextWindow - context.usedTokens)),
 +  ]
 +}
-+
-+/**
-+ * How high the water stands in the glass (spec 0049 row 4), as a share of it: below a quarter it shows a quarter, or
-+ * nobody would see it.
-+ * @param percent - context in use.
-+ */
-+export const waterline = (percent: number): number => Math.min(1, Math.max(0.24, percent / 100))
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
 index f43e80d..4b4dffe 100644
 --- a/src/client/user-text/UserText.module.css

@@ -1,0 +1,14 @@
+# telltale: the log of phase 4 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-26T16:32:35Z"
+  plan: |-
+    The conversation copy's SessionMeter.tsx, its styles and session-glance.ts go back to their state before the glass (row 4); styles.css loses the water, peek.jsx the mark data-hui-sent; its test, README and CHANGELOG follow. Nothing unsettled.
+- n: 2
+  at: "2026-12-26T16:35:17Z"
+  review: |-
+    0 findings; the reviewer notes that the prose still tells of the glass, which row 4 answers
