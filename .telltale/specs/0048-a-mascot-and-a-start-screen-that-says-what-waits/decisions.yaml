@@ -245,6 +245,30 @@ decisions:
   paths:
   - src/client/crew.js
   from: p6#6
+- id: 18
+  grade: ASSUMED
+  text: |-
+    He arrives half asleep: his eyes are slits on the way, pressed together where he lands on the start screen, and open within 0.4 s after he has landed or looks over the edge. His small coals do the same.
+  paths:
+  - src/client/coal.js
+  - src/client/desk.js
+  from: p0#6
+- id: 19
+  grade: ASSUMED
+  text: |-
+    The ash on his head never fades. When somebody wakes him he shakes it off himself, to both sides; when new work or a question comes it is flicked off to the right, as a heap is. While he watches the writing he blinks every 3.7 s; he leans over in 0.5 s, goes back in 1.3 s, and is awake then, drowsy only after some rest.
+  paths:
+  - src/client/coal.js
+  - src/client/desk.js
+  from: p0#7
+- id: 20
+  grade: ASSUMED
+  text: |-
+    A turn of unknown status leaves him cold at once. A turn that was started and has no end while nothing runs is waited for 0.5 s, the history of a session 3 s; then he appears cold.
+  paths:
+  - src/client/coal.js
+  - src/client/desk.js
+  from: p0#8
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

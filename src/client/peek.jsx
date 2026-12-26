@@ -66,9 +66,10 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     if (!him.current) return undefined
     const was = shown.current
     if (state === undefined) {
-      // Not known for a moment, as after a lost connection: he stays as he is. He appears cold when it never comes.
+      // Not known for a moment, as after a lost connection: he stays as he is. He appears cold when it never comes: the
+      // word on a turn follows at once, a long history takes its time.
       if (was) return undefined
-      const late = setTimeout(() => { him.current?.set('cold') }, 3000)
+      const late = setTimeout(() => { him.current?.set('cold') }, open ? 500 : 3000)
       return () => { clearTimeout(late) }
     }
     if (was?.state === state && was.at === at) return undefined
@@ -80,7 +81,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     clearTimeout(timer.current)
     if (up > 0 && up < Infinity) timer.current = setTimeout(() => { clip.current?.removeAttribute('data-hui-up') }, up)
     return undefined
-  }, [state, at, sessionId, blank])
+  }, [state, at, open, sessionId, blank])
   useEffect(() => {
     const card = clip.current?.closest('[data-composer-card]')
     if (!card || known.at === undefined) return undefined

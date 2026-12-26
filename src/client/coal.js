@@ -1,5 +1,5 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
-import { FLICK, act, coal } from '../coal/figure.js'
+import { FLICK, SWING, act, coal } from '../coal/figure.js'
 import { burn } from '../coal/fire.js'
 
 /** The moment that stands for a state where nothing may move. */
@@ -60,6 +60,10 @@ const UP = 0.55
  */
 export function enter(pose, t, small) {
   if (pose.since > 1) { const u = ease(t / HEAPED); return { behind: u < 1, pose: { ...pose, still: false, y: 40 * (1 - u) } } }
+  // He arrives half asleep: a slit, pressed together where he lands, and then he opens his eyes.
+  const opens = small ? UP : LAND + 0.18, u = ease((t - opens) / 0.4), full = lidOf(pose)
+  const slit = small ? 0.14 : 0.22 - 0.16 * ease((t - LAND + 0.06) / 0.1)
+  if (u < 1) pose = { ...pose, lid: Math.min(full, slit + (full - slit) * u) }
   if (small) { const u = clamp(t / UP) - 1; return { pose: { ...pose, y: (pose.y ?? 0) - 100 * u ** 3 - 26 * (u ** 3 + u ** 2), flame: (pose.flame ?? 0) * ease((t - 0.3) / 0.5) } } }
   const s = t - LAND, y = t < LAND ? -26 + PULL / 2 * (t - RISE) ** 2 : 0
   const squash = s < 0 ? -0.07 * clamp((RISE - t) / RISE) : 0.11 * Math.exp(-s * 9) * Math.cos(s * 22)
@@ -68,9 +72,11 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, near = 0, seen = 0
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, turned = 0, swept, seen = 0
   const play = (next, now, at) => {
-    before = last && state !== 'sweep' ? { pose: last, t: at, long: blendOf(next) } : undefined
+    // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
+    if (last?.cap > 0.05 && last.swept === undefined && state !== 'sweep') swept = { at: now, cap: last.cap, shaken: next === 'cold' }
+    before = last && state !== 'sweep' ? { pose: { ...last, cap: 0 }, t: at, long: blendOf(next) } : undefined
     // Only what comes live goes on from his heat; an old end is long cold.
     warm = before && next !== 'work' && at < 5 ? { was: last, t: at } : undefined
     state = next
@@ -91,7 +97,7 @@ export function life(small = false) {
         if (!last || old) out = now
         play(next, now, start(next, last && state, since, last?.heat))
         // Nothing of the one who stood there is left in an old heap.
-        if (old) before = warm = undefined
+        if (old) before = warm = swept = undefined
       }
     },
     /** @returns {{ pose: object, behind?: boolean, rate: number }} `rate`: frames a second this moment needs. */
@@ -111,11 +117,11 @@ export function life(small = false) {
         t = (now - began) / 1000
       }
       const come = (now - out) / 1000
-      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now - typed < 1600
+      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now - typed < 1600 && !swept?.shaken
       seen = now
       // He follows the writing, not each key: he leans in once, stays, and goes back some time after the last one.
-      near += ((writes ? 1 : 0) - near) * (1 - Math.exp(-dt * 7))
-      if (Math.abs(near - (writes ? 1 : 0)) < 0.004) near = writes ? 1 : 0
+      turned = clamp(turned + (writes ? dt / LEAN : -dt / BACK))
+      const near = ease(turned)
       if (state === 'sweep') return { pose: { ...last, still: false, bits: [], flick: t }, rate: 60 }
       let pose = act(state, t)
       if (warm) {
@@ -125,24 +131,44 @@ export function life(small = false) {
       const u = before ? (t - before.t) / before.long : 1
       if (u < 1) {
         const was = before.pose, mixed = between(was, pose, ease(u))
-        if (state === 'cold' && was.cap > 0.05) {
-          // He shakes the ash off and opens his eyes.
-          const s = t - before.t
-          Object.assign(mixed, { rot: mixed.rot + 5 * Math.sin(s * 24) * ease(s / 0.15) * Math.exp(-s * 3.5), pivot: [4, 0], cap: was.cap * (1 - ease((s - 0.1) / 0.7)), bits: [{ age: s - 0.12, x: 0, n: 14, kind: 'dust' }, { age: s - 0.35, x: 10, n: 8, kind: 'dust' }] })
+        if (state === 'cold' && swept?.shaken) {
+          const s = (now - swept.at) / 1000
+          Object.assign(mixed, { rot: mixed.rot + 9 * Math.sin(s / SWING * Math.PI) * ease(s / 0.1) * (1 - ease((s - 0.3) / 0.45)), pivot: [4, 0] })
           if (s < 0.3) Object.assign(mixed, { glad: was.glad, sleep: was.sleep }); else mixed.lid = 0.16 + 0.84 * ease((s - 0.3) / 0.3)
+        }
+        else {
+          // Nor do his eyes snap open.
+          const was0 = was.glad > 0.5 ? 0.16 : lidOf(was), full = lidOf(mixed)
+          if (was0 < full) mixed.lid = was0 + (full - was0) * ease((t - before.t) / 0.35)
         }
         pose = mixed
       }
+      if (swept) {
+        const s = (now - swept.at) / 1000
+        if (s < (swept.shaken ? SHAKEN : FLICK)) pose = { ...pose, cap: swept.cap, swept: s, shaken: swept.shaken }; else swept = undefined
+      }
+      // He was woken: back from the writing he looks about again before he gets drowsy.
+      if (state === 'cold' && near === 1 && u >= 1 && !warm && t > 6) { before = undefined; began = now - t % 6 * 1000 }
       if (near > 0) {
-        const [x, y] = pose.look ?? [0, 0], lid = pose.lid ?? (pose.eyes === 'low' ? 0.16 : 1)
-        pose = { ...pose, lid: lid + (1 - lid) * near, look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: (pose.rot ?? 0) * (1 - near) - 5 * near, pivot: pose.rot && near < 0.5 && u < 1 ? pose.pivot : [-42, 0], squash: (pose.squash ?? 0) * (1 - near) }
+        const blink = now / 1000 % 3.7
+        const [x, y] = pose.look ?? [0, 0], lid = lidOf(pose), own = (pose.rot ?? 0) * (1 - near), [px, py] = pose.pivot ?? [0, 0]
+        // He turns about his own point as far as the turn is his own, and about his left foot as far as he leans.
+        const part = Math.abs(own) / (Math.abs(own) + 5 * near)
+        pose = { ...pose, lid: (lid + (1 - lid) * near) * (1 - (blink < 0.18 ? 0.9 * near * Math.sin(blink / 0.18 * Math.PI) : 0)), look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: own - 5 * near, pivot: [-42 + (px + 42) * part, py * part], squash: (pose.squash ?? 0) * (1 - near) }
       }
       last = pose
       if (come < SETTLED) return { ...enter(pose, come, small), rate: 60 }
-      return { pose, rate: u < 1 || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
+      return { pose, rate: u < 1 || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
 }
+
+/** How far his eyes are open. */
+const lidOf = pose => pose.lid ?? (pose.eyes === 'low' ? 0.16 : pose.eyes === 'wide' ? 1.1 : 1)
+/** Until the last grain he has shaken off is gone, in seconds. */
+const SHAKEN = 1.15
+/** Seconds he takes to lean over to the writing, and to go back. */
+const LEAN = 0.5, BACK = 1.3
 
 /** Frames a second a state needs. */
 const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30

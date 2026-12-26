@@ -2018,3 +2018,13 @@ entries:
     the small coals read dsh's session list and status table through the slot's hooks, as he does; no new contact
   evidence: src/client/peek.jsx
   action: decided
+- n: 188
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T03:55:12Z"
+  attempt: 1
+  claim: |-
+    waking, blinking and the ash are drawing only; the status of a turn is read from the chat's timeline as before
+  evidence: src/client/desk.js
+  action: decided

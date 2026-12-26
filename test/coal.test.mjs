@@ -54,16 +54,17 @@ test('he goes from any state to any other without a jump, and writing does not s
     for (let now = 1000 / 60; now < 14000; now += 1000 / 60) {
       if (now > 7000) him.ask(to, now)
       const is = him.at(now)
-      assert.doesNotMatch(coal(is.pose), BROKEN, `${from} to ${to}`)
+      // Every pose is compared, each seventh is drawn too: drawing all of them took ten seconds.
+      if (Math.round(now * .06) % 7 === 0) assert.doesNotMatch(coal(is.pose), BROKEN, `${from} to ${to}`)
       // Once the ash is gone there is nobody, until the new one sets out behind the field.
-      if (was.pose.flick === undefined) for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((is.pose[key] ?? 0) - (was.pose[key] ?? 0)) <= step, `${from} to ${to}: ${key} at ${Math.round(now - 7000)} ms`)
+      if (was.pose.flick === undefined) for (const [key, step] of Object.entries(most)) if (key !== 'cap' || was.pose.swept === undefined) assert.ok(Math.abs((is.pose[key] ?? 0) - (was.pose[key] ?? 0)) <= step, `${from} to ${to}: ${key} at ${Math.round(now - 7000)} ms`)
       was = is
     }
     assert.equal(him.state, to)
   }
   const him = life(), turns = []
   him.ask('cold', 0)
-  for (let now = 0, n = 0; now < 7000; now += 1000 / 60, n++) {
+  for (let now = 0, n = 0; now < 9000; now += 1000 / 60, n++) {
     if (now > 3000 && now < 5000 && n % 9 === 0) him.type(now)
     const { pose } = him.at(now)
     if (now > 3000) turns.push(pose.rot ?? 0)
@@ -129,6 +130,7 @@ test('in a session he shows that session alone, and how its last turn ended', ()
   const of = ({ status = {}, ...rest }) => sessionCoal({ id: 'a', byId, status: new Map(Object.entries(status)), open: true, running: false, turn: undefined, ...rest })
   assert.deepEqual(of({ status: { b: { running: true, pendingInteraction: {} } } }), { state: 'cold' }, 'another session is none of his')
   assert.deepEqual(of({ status: { sub: { running: true } }, turn: ended('completed') }), { state: 'work' }, 'its subagent still works')
+  assert.deepEqual([of({ turn: { status: 'open' } }), of({ turn: { status: 'unknown' } })], [{}, { state: 'cold' }], 'no word is to come on a turn dsh does not know')
   assert.deepEqual(of({ status: { sub: { pendingInteraction: {} } } }), { state: 'work' }, 'its small coal asks')
   assert.deepEqual(of({ id: 'sub', status: { sub: { pendingInteraction: {} } } }), { state: 'wait' }, 'in its own conversation he asks')
   assert.deepEqual(of({ status: { a: { pendingInteraction: {} } }, running: true }), { state: 'wait' })
@@ -211,6 +213,17 @@ test('he jumps out from behind the field, and in a session only comes up', () =>
   assert.ok(y === 0 && !heap.behind && heap.pose.still)
 })
 
+test('he opens his eyes once he has arrived', () => {
+  for (const [small, there] of [[false, .62], [true, .55]]) {
+    const lid = t => enter(act('cold', .5), t, small).pose.lid ?? 1
+    assert.ok(lid(0) < .25 && lid(there) < .25, 'a slit on the way')
+    // Landing presses them together for a moment more.
+    let was = lid(there + .06)
+    for (let t = there + .07; t < 1.3; t += 1 / 60) { assert.ok(lid(t) >= was && lid(t) - was < .1, `${small} at ${t}`); was = lid(t) }
+    assert.equal(was, act('cold', .5).lid ?? 1)
+  }
+})
+
 test('the ash is flicked away to the right, and only once he has fallen apart', () => {
   const him = life()
   him.ask('cold', 0)
@@ -266,5 +279,79 @@ test('not drawn for a while, he still falls apart before he is flicked away, and
       flicked = is.flick !== undefined
     }
     assert.ok(flicked && was === 0)
+  }
+})
+
+test('he blinks while he watches the writing, goes back slowly, and is awake then', () => {
+  const him = life(), at = {}
+  him.ask('cold', 0)
+  let blinks = 0, was = 1, back
+  for (let now = 0; now < 34000; now += 1000 / 60) {
+    if (now > 20000 && now < 30000) him.type(now)
+    const { pose } = him.at(now), lid = pose.lid ?? 1, second = Math.floor(now / 1000)
+    at[second] = lid
+    if (now > 21000 && now < 30000) { assert.equal(Math.round(pose.rot * 100), -500); if (was >= .5 && lid < .5) blinks++ }
+    if (now > 31600 && !pose.rot) back ??= now - 31600
+    was = lid
+  }
+  assert.ok(at[19] < .2, 'drowsy before')
+  assert.ok(blinks >= 2 && blinks <= 3, `${blinks}`)
+  assert.ok(back > 1100 && back < 1500, `${back}`)
+  assert.equal(at[33], 1)
+})
+
+test('the ash on his head is flicked off to the right, whatever comes next', () => {
+  for (const next of ['cold', 'work', 'wait']) {
+    const him = life()
+    him.ask('done', 0, 60)
+    for (let now = 0; now < 3000; now += 16) him.at(now)
+    const cap = him.at(3000).pose.cap
+    him.ask(next, 3000)
+    const { pose, rate } = him.at(3200)
+    assert.ok(cap > .5 && pose.cap === cap && pose.swept === .2 && rate === 60, next)
+    const xs = [...coal({ ...act('cold', 1), cap, swept: .3 }).split('</g>').at(-1).matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
+    assert.ok(xs.length > 10 && xs.reduce((a, b) => a + b, 0) / xs.length > 0)
+    assert.equal(pose.shaken, next === 'cold', 'woken, he shakes it off himself')
+    for (let now = 3216; now < 6000; now += 16) if (now > 4200) assert.ok(!him.at(now).pose.cap, `${next}: none comes back`)
+  }
+})
+
+/** Where a corner of him is drawn. */
+const corner = ({ x = 0, y = 0, rot = 0, pivot = [0, 0] }) => { const a = rot * Math.PI / 180, dx = 25 - pivot[0], dy = -80 - pivot[1]; return [x + pivot[0] + dx * Math.cos(a) - dy * Math.sin(a), y + pivot[1] + dx * Math.sin(a) + dy * Math.cos(a)] }
+
+test('a question while he watches the writing does not move him in one frame', () => {
+  for (const next of ['wait', 'work', 'done']) {
+    const him = life()
+    him.ask('cold', 0)
+    let was
+    for (let now = 0; now < 10000; now += 1000 / 60) {
+      if (now > 3000 && now < 5000) him.type(now)
+      if (now > 5000) him.ask(next, now)
+      const [x, y] = corner(him.at(now).pose)
+      if (was && now > 3000) assert.ok(Math.hypot(x - was[0], y - was[1]) < 9, `${next} at ${Math.round(now)}: ${Math.hypot(x - was[0], y - was[1])}`)
+      was = [x, y]
+    }
+  }
+})
+
+test('the key that wakes him does not cut the shake short, and his eyes never snap open', () => {
+  const run = (from, next, type) => {
+    const him = life(), all = []
+    him.ask(from, 0, 60)
+    for (let now = 0; now < 15000; now += 16) him.at(now)
+    him.ask(next, 15000)
+    for (let now = 15000; now < 18000; now += 16) {
+      if (type && now < 15800) him.type(now)
+      all.push(him.at(now).pose)
+    }
+    return all
+  }
+  const shaken = run('done', 'cold', true), turns = shaken.slice(0, 40).map(pose => pose.rot)
+  assert.ok(Math.max(...turns) > 7 && Math.min(...turns) < -7)
+  assert.ok(shaken.some(pose => pose.rot < -4.9 && !pose.swept), 'then he leans over')
+  for (const [from, next] of [['done', 'work'], ['cold', 'work'], ['cold', 'wait'], ['done', 'cold']]) {
+    const lids = run(from, next).map(pose => pose.glad > .5 ? .16 : pose.lid ?? (pose.eyes === 'low' ? .16 : pose.eyes === 'wide' ? 1.1 : 1)).slice(0, 60)
+    assert.ok(lids[0] < .3, `${from} to ${next}: ${lids[0]}`)
+    lids.forEach((lid, i) => { if (i) assert.ok(lid - lids[i - 1] < .2, `${from} to ${next} at ${i * 16}`) })
   }
 })

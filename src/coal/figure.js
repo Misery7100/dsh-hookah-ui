@@ -38,7 +38,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken }) {
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
@@ -66,8 +66,14 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
   body += face('front', OUT, linear('c', 0, 82, mixc(carbon, pale, .1), mixc(carbon, '#141111', .2), 0, 30), 5, 1)
   if (cap > .01) {
     const fringe = (a, b, n, seed, deep3) => { const out = [a]; for (let i = 0; i <= n; i++) { const u = i / n, px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u; out.push([px, py + (i % 2 ? .35 : 1) * deep3 * (.45 + .75 * rnd(seed + i)) * Math.min(1, u * 6, (1 - u) * 6)]) } return smooth([...out, b]) + 'Z' }
-    const dust = mixc(ASH, '#ffffff', .22), o = f(cap)
-    body += `<g opacity="${o}"><path d="${d(top)}" fill="${dust}"/><path d="${d(floor)}" fill="${mixc(dust, '#48423f', .16)}"/><path d="${fringe([3, .5], [61, -.4], 13, 31, 7 * cap)}" fill="${mixc(dust, '#48423f', .2)}"/><path d="${fringe([64.5, 10], [83, 13.6], 6, 57, 4.5 * cap)}" fill="${mixc(dust, '#48423f', .28)}"/></g>`
+    const dust = mixc(ASH, '#ffffff', .22), o = f(shaken ? cap * (1 - ease((swept - .08) / .5)) : cap)
+    let hold = ''
+    if (swept !== undefined && !shaken) {
+      const front = -40 + 190 * swept / SWEEP
+      defs += `<linearGradient id="${id}u" gradientUnits="userSpaceOnUse" x1="${f(front)}" x2="${f(front + 20)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}v" maskUnits="userSpaceOnUse" x="-20" y="-40" width="180" height="140"><rect x="-20" y="-40" width="180" height="140" fill="url(#${id}u)"/></mask>`
+      hold = ` mask="url(#${id}v)"`
+    }
+    body += `<g opacity="${o}"${hold}><path d="${d(top)}" fill="${dust}"/><path d="${d(floor)}" fill="${mixc(dust, '#48423f', .16)}"/><path d="${fringe([3, .5], [61, -.4], 13, 31, 7 * cap)}" fill="${mixc(dust, '#48423f', .2)}"/><path d="${fringe([64.5, 10], [83, 13.6], 6, 57, 4.5 * cap)}" fill="${mixc(dust, '#48423f', .28)}"/></g>`
   }
   if (blaze > 0) {
     const tone = w => [ink(clamp(w * blazing) * deep), veil(w * blazing)], bands = [...Array.from({ length: 12 }, (_, i) => [blaze - 14 * (i + 1) / 12, .2 + .66 * (i + 1) / 12]), ...Array.from({ length: 5 }, (_, i) => [blaze - 14 - 24 * (i + 1), .86 + .028 * (i + 1)])]
@@ -144,21 +150,29 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
     ground *= 1 - ease(flick / .4)
   }
+  // From anywhere on his head: as the flick gets there, or, shaken off, to either side with each swing.
+  if (swept !== undefined && cap > .01) gust += grains(Math.round((shaken ? 84 : 56) * Math.min(1, cap / .5)), swept, i => { const a = 82 * rnd(i * 2.7), v = rnd(i * 5.1), x0 = a + BACK[0] * v, swing = i % 4; return [x0 - 51 + x, (a > 62 ? 11 : 0) + BACK[1] * v - 84 + y, shaken ? .05 + SWING * swing + .06 * rnd(i * 9.1) : (x0 + 30) / 190 * SWEEP, shaken && swing % 2 ? -1 : 1] }, ASH)
   return `<defs>${defs}</defs><g opacity="${f(ground)}"><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="3" cy="0" rx="${f(46 - Math.min(14, -y * .3))}" ry="3.2" fill="#000" opacity="${theme === 'dark' ? .42 : .2}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
 }
 /** How long a flick takes to clear what is left of him, in seconds. */
 export const FLICK = 1
+/** How long it takes to run over his head, in seconds. */
+const SWEEP = .42
+/** Seconds from one side to the other when he shakes himself. */
+export const SWING = .13
+/** Grains and haze that fly off to the right; `from` gives where the i-th lay, when it sets out, and -1 for the left. */
+const grains = (n, s, from, ASH) => Array.from({ length: n }, (_, i) => {
+  const [x0, y0, at, way = 1] = from(i), life = .34 + .3 * rnd(i * 3.3), age = s - at, u = age / life
+  if (u <= 0 || u >= 1) return ''
+  const big = i % 9 === 0, px = x0 + way * (70 + 150 * rnd(i * 7.9)) * age * (1 - .3 * u), py = Math.min(-1, y0 - (14 + 62 * rnd(i * 4.1)) * age + 105 * age * age), w = big ? 5 + 9 * u : .7 + 1.2 * rnd(i * 6.7)
+  return big ? `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(w * 1.5)}" ry="${f(w * .8)}" fill="${ASH}" opacity="${f(.3 * (1 - u) * Math.min(1, u * 6))}"/>`
+    : `<rect x="${f(px - w * 1.5)}" y="${f(py - w * .6)}" width="${f(w * 3)}" height="${f(w * 1.2)}" rx=".5" transform="rotate(${f(-18 + 50 * u)} ${f(px)} ${f(py)})" fill="${mixc(ASH, i % 3 ? '#ffffff' : '#2a2523', i % 3 ? .3 : .35)}" opacity="${f(.95 * (1 - u) ** .7)}"/>`
+}).join('')
 // A flick from the left, `s` seconds ago: it runs through what lies there, `tall` high, and every grain it reaches flies off to the right.
 function blown(whole, s, tall, id, ASH) {
   const run = .4, front = -70 + 150 * s / run, high = q => tall * Math.exp(-((q / 29) ** 2))
   const heap = front > 72 ? '' : `<mask id="${id}k" maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="140"><rect x="-40" y="-40" width="200" height="140" fill="url(#${id}j)"/></mask><linearGradient id="${id}j" gradientUnits="userSpaceOnUse" x1="${f(front + 45)}" x2="${f(front + 63)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><g mask="url(#${id}k)"><g transform="translate(0 82) skewX(${f(-16 * ease(s / .3))}) translate(0 -82)">${whole}</g></g>`
-  const out = Array.from({ length: 90 }, (_, i) => {
-    const x0 = -44 + 88 * rnd(i * 2.7), y0 = -high(x0) * rnd(i * 5.1) ** .8, life = .34 + .3 * rnd(i * 3.3), age = s - (x0 + 70) / 150 * run, u = age / life
-    if (u <= 0 || u >= 1) return ''
-    const big = i % 9 === 0, px = x0 + (70 + 150 * rnd(i * 7.9)) * age * (1 - .3 * u), py = Math.min(-1, y0 - (14 + 62 * rnd(i * 4.1)) * age + 105 * age * age), w = big ? 5 + 9 * u : .7 + 1.2 * rnd(i * 6.7)
-    return big ? `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(w * 1.5)}" ry="${f(w * .8)}" fill="${ASH}" opacity="${f(.3 * (1 - u) * Math.min(1, u * 6))}"/>`
-      : `<rect x="${f(px - w * 1.5)}" y="${f(py - w * .6)}" width="${f(w * 3)}" height="${f(w * 1.2)}" rx=".5" transform="rotate(${f(-18 + 50 * u)} ${f(px)} ${f(py)})" fill="${mixc(ASH, i % 3 ? '#ffffff' : '#2a2523', i % 3 ? .3 : .35)}" opacity="${f(.95 * (1 - u) ** .7)}"/>`
-  }).join('')
+  const out = grains(90, s, i => { const x0 = -44 + 88 * rnd(i * 2.7); return [x0, -high(x0) * rnd(i * 5.1) ** .8, (x0 + 70) / 150 * run] }, ASH)
   return [heap, out]
 }
 // Overheat, from a simulation: air is blown at him and the hot skin burns by itself. Seconds until the burning edge

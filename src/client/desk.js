@@ -148,9 +148,9 @@ export function sessionCoal({ id, byId, status, open, running, turn }) {
     running ||= asks || Boolean(its.running)
   }
   if (running) return { state: 'work' }
-  // The history is on its way, or the word that the turn is over.
-  if (!open || turn && !turn.end) return {}
-  const why = turn?.end.data.reason.kind
+  // The history is on its way, or the word that the turn is over. A turn dsh knows neither start nor end of gets none.
+  if (!open || turn && !turn.end && turn.status !== 'unknown') return {}
+  const why = turn?.end?.data.reason.kind
   if (NO_END.has(why)) return { state: 'cold' }
   return { state: why === 'error' ? 'fail' : 'done', at: turn.end.time }
 }

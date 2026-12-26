@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - He jumps out from behind the field when the start screen opens, and comes up behind it in a session. After a failure his ash is flicked away when new work starts, in a session also when you write.
 
+- He opens his eyes once he has arrived, and blinks while he watches you write. When you wake him after a finish, he shakes the ash off his head; new work flicks it off.
+
 - Subagents sit beside him in a session as small coals, one each, three at most and then a number. One glows at work, hops when it asks you, gathers ash and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
