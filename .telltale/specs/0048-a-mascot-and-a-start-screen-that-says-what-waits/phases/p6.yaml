@@ -1,0 +1,92 @@
+# telltale: the log of phase 6 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 6
+entries:
+- n: 1
+  at: "2026-12-26T03:18:49Z"
+  plan: |-
+    Subagents as small coals (sketch A, owner: 'A - good', 'let's keep 3 only, then number'). Files: src/client/desk.js crewOf (each subagent under a session: wait, work, done, fail, or not known yet) and sessionCoal (a subagent's question is the small one's, not his); src/client/crew.js the seats (three, then a number), who gets one and when one leaves; src/client/coal.js stand() for a small one (no fire, fewer steps, no leaning); peek.jsx puts them in; styles.css; tests; README, CHANGELOG. Governing rows: 11 (amended for the question), 13; 1/3 client only. Not settled by the spec: which three get a seat, how long an ended one stays, what a stop looks like.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T03:25:04Z"
+  attempt: 1
+  claim: the spec says only that subagents are small ones beside him
+  evidence: src/client/crew.js
+  action: decided
+  proposal: |-
+    ASSUMED: In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s with ash after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+  options:
+  - "one with a number: calmer, but not who asks or failed"
+  lean: "one each, sketch A, the owner's pick"
+- n: 3
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T03:25:04Z"
+  attempt: 1
+  claim: "with small coals a subagent's question would make two of them climb up"
+  evidence: src/client/desk.js
+  action: departed
+  proposal: |-
+    ASSUMED: In a session a question or approval of a subagent is shown by its own small coal, which hops; Mr. Coal goes on working. A side conversation's question is still his.
+  options:
+  - both hop
+  lean: only the small one
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-26T03:25:05Z"
+  attempt: 1
+  claim: |-
+    dsh tells of a subagent's end only whether the turn was completed, so a single stopped one looks like a failed one
+  evidence: src/client/desk.js
+  action: decided
+  proposal: |-
+    ASSUMED: A subagent that is stopped on its own while the session goes on falls apart like a failed one, since dsh says the same of both.
+  options:
+  - "show both as finished: a failure would go unseen"
+  lean: falls apart
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-26T03:33:48Z"
+  attempt: 1
+  claim: |-
+    the owner saw one coal sink and move aside at once, when two subagents ended shortly after each other
+  evidence: src/client/crew.js
+  action: decided
+  proposal: |-
+    ASSUMED: Who leaves the row of small coals leaves a gap. The next one from behind the number comes up in it. Else it closes 1.5 s after the last one began to leave and not while a finished one still sits there, all gaps in one move, so nobody sinks and moves aside at once.
+  options:
+  - |-
+    all that finish within some seconds leave together: hides who finished when
+  lean: the gap waits
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-26T03:33:48Z"
+  attempt: 1
+  claim: |-
+    a failure behind the number was never seen, and ends that come before the stop of the session started to burn
+  evidence: src/client/crew.js
+  action: decided
+  proposal: |-
+    ASSUMED: One that fails behind the number gets a seat for it; one that finishes there only lowers the number. A failure is held for 0.6 s, and dropped when the session is stopped by then. Without word on the end for 3 s a small coal is shown as finished, and falls apart if a failure is told after all. Stopping a session does not stop its subagents in dsh: they stay and glow.
+  options:
+  - show no end behind the number
+  lean: a failure is worth a seat
+- n: 7
+  at: "2026-12-26T03:33:48Z"
+  review: |-
+    8 findings: 8 fixed (p6#5, p6#6 hold what they settle), rows and prose follow at the close
+- n: 8
+  at: "2026-12-26T03:36:40Z"
+  review: |-
+    Second look at the fixes: 5 findings, 5 fixed (a failure behind the number that found no seat, two in one slot, a failed one near its end, one before its first picture, the tests)

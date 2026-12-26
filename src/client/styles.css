@@ -3652,7 +3652,7 @@ html[data-hookah-ui] [data-hui-coal] {
   pointer-events: none;
 }
 /* On his way up from behind the field, its edge hides the rest of him. */
-html[data-hookah-ui] :not([data-hui-peek]) > [data-hui-coal][data-hui-behind] {
+html[data-hookah-ui] [data-hui-coal][data-hui-behind]:not([data-hui-peek] *) {
   clip-path: inset(-99px -99px var(--hui-sunk));
 }
 @media (width < 480px) {
@@ -3678,12 +3678,12 @@ html[data-hookah-ui] [data-hui-peek] {
   position: absolute;
   right: 0;
   bottom: calc(100% + var(--hui-lift, 0px));
-  width: 150px;
+  width: 250px;
   height: 130px;
   clip-path: inset(-40px -60px 0);
   pointer-events: none;
 }
-html[data-hookah-ui] [data-hui-peek] [data-hui-coal] {
+html[data-hookah-ui] [data-hui-peek] > [data-hui-coal] {
   right: 20px;
   bottom: -4.4px;
   width: 62px;
@@ -3691,18 +3691,66 @@ html[data-hookah-ui] [data-hui-peek] [data-hui-coal] {
   transform: translateY(12px);
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-html[data-hookah-ui] [data-hui-peek][data-hui-up] [data-hui-coal],
-html[data-hookah-ui] [data-hui-peek] [data-hui-coal][data-hui-fell] {
+html[data-hookah-ui] [data-hui-peek][data-hui-up] > [data-hui-coal],
+html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-fell] {
   transform: none;
   transition: transform 0.34s cubic-bezier(0.3, 1.5, 0.6, 1);
 }
 /* Reading further up: the text runs behind the field there. What is left of a broken one is low, and stays. */
-html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-coal]:not([data-hui-fell]) {
+html[data-hookah-ui] [data-hui-peek][data-hui-away] > [data-hui-coal]:not([data-hui-fell]) {
   transform: translateY(60px);
   transition: transform 0.2s ease-in;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] [data-hui-peek] [data-hui-coal][data-hui-coal] {
+  html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-coal] {
+    transition: none;
+  }
+}
+/* Its subagents: small ones in a row beside him, the first next to him, their feet on the edge so that the glow is seen. */
+html[data-hookah-ui] [data-hui-kids] {
+  position: absolute;
+  right: 88px;
+  bottom: -2px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: end;
+  transition: transform 0.3s;
+}
+html[data-hookah-ui] [data-hui-slot] {
+  position: relative;
+  width: 33px;
+  height: 30px;
+  transition: width 0.45s;
+}
+html[data-hookah-ui] [data-hui-slot][data-hui-shut] {
+  width: 0;
+}
+html[data-hookah-ui] [data-hui-kid] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transition: transform 0.4s ease-in;
+}
+html[data-hookah-ui] [data-hui-kid][data-hui-gone] {
+  transform: translateY(36px);
+}
+html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-coal] {
+  position: static;
+  width: 33px;
+  height: 30px;
+  transition: none;
+}
+html[data-hookah-ui] [data-hui-more] {
+  padding: 0 6px 9px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-kids] {
+  transform: translateY(44px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] :is([data-hui-kids], [data-hui-slot], [data-hui-kid]) {
     transition: none;
   }
 }

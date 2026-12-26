@@ -150,8 +150,8 @@ const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' ? 60 : 
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
 const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
 
-/** Puts him on the input field in `page`, or, `small`, into what `place` finds. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
-export function stand(page, place) {
+/** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
+export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   box.dataset.huiCoal = ''
   box.setAttribute('aria-hidden', 'true')
@@ -163,7 +163,7 @@ export function stand(page, place) {
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const small = place !== undefined, him = life(small)
+  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true } : { steps: small ? 9 : 28 }
   place ??= () => page.querySelector('[data-composer-card]')
   let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
@@ -187,13 +187,13 @@ export function stand(page, place) {
       const t = calmed / need * LAND, { pose, behind } = enter(act('cold', t), t, small)
       inner.style.opacity = 0.004
       mark('data-hui-behind', behind)
-      svg.innerHTML = coal({ ...pose, theme, steps: small ? 9 : 28 })
+      svg.innerHTML = coal({ ...pose, theme, ...detail })
     }
     return false
   }
   const draw = now => {
     frame = requestAnimationFrame(draw)
-    if (him.state === undefined || document.hidden || box.parentElement?.hasAttribute('data-hui-away') && !box.hasAttribute('data-hui-fell')) return
+    if (him.state === undefined || document.hidden || box.closest('[data-hui-peek]')?.hasAttribute('data-hui-away') && (kid || !box.hasAttribute('data-hui-fell'))) return
     // dsh builds the field anew when the window becomes a phone's, or no longer is one.
     if (!box.isConnected) {
       const seat = place()
@@ -204,7 +204,8 @@ export function stand(page, place) {
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
     drawn = now
     const one = calm.matches ? { pose: act(him.state, STILL[him.state]), rate: 12 } : him.at(now), last = one.pose
-    rate = one.rate
+    // Three of them at work cost more than he does otherwise.
+    rate = kid && one.rate === 12 ? 8 : one.rate
     mark('data-hui-behind', one.behind)
     // What is left of him, low once he has fallen, stays in sight until it is gone.
     mark('data-hui-fell', last.since > 1)
@@ -212,8 +213,8 @@ export function stand(page, place) {
     const { past, bits = [], ...rest } = last, still = last.still || !past && !bits.some(one => one.age >= 0 && one.age <= 1) || calm.matches, key = last.still ? `${theme} heap` : still ? theme + JSON.stringify(rest, (_, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v) : undefined
     if (key !== undefined && key === seen) return
     seen = key
-    svg.innerHTML = coal({ ...last, theme, steps: small ? 9 : 28 })
-    burn(svg, { flame: last.flame, t: now / 1000 })
+    svg.innerHTML = coal({ ...last, theme, ...detail })
+    if (!kid) burn(svg, { flame: last.flame, t: now / 1000 })
   }
   const go = (next, since) => {
     him.ask(next, performance.now(), since)

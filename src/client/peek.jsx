@@ -1,7 +1,8 @@
 // Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { stand } from './coal.js'
-import { sessionCoal, upFor } from './desk.js'
+import { crew } from './crew.js'
+import { crewOf, sessionCoal, upFor } from './desk.js'
 
 /** By session, the end after which somebody has begun to write. It outlives a look at another session. */
 const written = new Map()
@@ -9,7 +10,7 @@ const written = new Map()
 const AWAY = 48
 
 export function Peek({ sessionId, useSession, useSessions, useSessionStatus, useChat, useTheme }) {
-  const clip = useRef(null), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
+  const clip = useRef(null), row = useRef(null), kids = useRef(undefined), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
   const blank = useSession(one => one.blank), open = useSession(one => one.openState === 'open'), running = useSession(one => one.running)
   const byId = useSessions(all => all.byId), status = useSessionStatus(all => all)
   const turn = useChat(({ timeline: { turnOrder, turns } }) => turns.get(turnOrder.at(-1)))
@@ -17,12 +18,14 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
   // Once somebody writes, what ended is seen.
   const [seen, setSeen] = useState(() => written.get(sessionId))
   const known = useMemo(() => sessionCoal({ id: sessionId, byId, status, open, running, turn }), [sessionId, byId, status, open, running, turn])
+  const all = useMemo(() => crewOf({ id: sessionId, byId, status }), [sessionId, byId, status])
   const passed = known.at !== undefined && seen === known.at, state = passed ? 'cold' : known.state, at = passed ? undefined : known.at
 
   useEffect(() => {
     const seat = clip.current, card = seat?.closest('[data-composer-card]'), scroll = seat?.closest('[data-conversation-scroll]')
     if (!card || !scroll || !seat.closest('[data-conversation-variant="main"]')) return undefined
     him.current = stand(card, () => seat)
+    kids.current = crew(row.current)
     shown.current = undefined
     const away = () => { seat.toggleAttribute('data-hui-away', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > AWAY) }
     scroll.addEventListener('scroll', away, { passive: true })
@@ -53,9 +56,12 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
       scroll.removeEventListener('scroll', away)
       him.current.dispose()
       him.current = undefined
+      kids.current.dispose()
+      kids.current = undefined
     }
   }, [sessionId, blank])
-  useEffect(() => { him.current?.theme(dark ? 'dark' : 'light') }, [dark, sessionId, blank])
+  useEffect(() => { for (const one of [him, kids]) one.current?.theme(dark ? 'dark' : 'light') }, [dark, sessionId, blank])
+  useEffect(() => { kids.current?.set(all, state === 'cold') }, [all, state, sessionId, blank])
   useEffect(() => {
     if (!him.current) return undefined
     const was = shown.current
@@ -83,5 +89,5 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     return () => { card.removeEventListener('beforeinput', write, true) }
   }, [known.at, sessionId, blank])
   // The start screen has him already.
-  return blank ? null : <div ref={clip} data-hui-peek="" aria-hidden="true" />
+  return blank ? null : <div ref={clip} data-hui-peek="" aria-hidden="true"><div ref={row} data-hui-kids="" /></div>
 }

@@ -2008,3 +2008,13 @@ entries:
   claim: "the rising heap is drawing only; no new contact with dsh"
   evidence: src/client/coal.js
   action: decided
+- n: 187
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T03:25:05Z"
+  attempt: 1
+  claim: |-
+    the small coals read dsh's session list and status table through the slot's hooks, as he does; no new contact
+  evidence: src/client/peek.jsx
+  action: decided

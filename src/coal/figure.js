@@ -38,7 +38,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, flick }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick }) {
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
@@ -57,7 +57,7 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
   }
   const back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return [...a, ...a.map(back).reverse()] }
   const top = span([0, 1, 2]), side = span([4, 5, 6, 7]), wall = span([2, 3]), floor = span([3, 4])
-  const face = (name, pts, fill, seed, k) => `<path d="${d(pts)}" fill="${fill}"/>` + lit(name, pts, k) + `@${name}!` + (seed ? grain(name, pts, seed, name === 'side' ? 1.1 : .85) : '')
+  const face = (name, pts, fill, seed, k) => `<path d="${d(pts)}" fill="${fill}"/>` + lit(name, pts, k) + `@${name}!` + (seed && !plain ? grain(name, pts, seed, name === 'side' ? 1.1 : .85) : '')
   // The side is one surface that turns under at the foot, not two flat pieces.
   let burnt = {}
   let body = face('side', side, linear('a', 0, 78, mixc(carbon, '#141111', .22), mixc(carbon, '#141111', .62)), 71, .8)

@@ -142,8 +142,10 @@ export const upFor = (state, age) => state === 'wait' || state === 'fail' ? Infi
 export function sessionCoal({ id, byId, status, open, running, turn }) {
   for (const [other, its] of status) {
     if (!belongs(byId, other, id)) continue
-    if (its.pendingInteraction !== undefined) return { state: 'wait' }
-    running ||= Boolean(its.running)
+    const asks = its.pendingInteraction !== undefined
+    // A subagent's question is its own small coal's.
+    if (asks && (other === id || byId[other]?.origin !== 'subagent')) return { state: 'wait' }
+    running ||= asks || Boolean(its.running)
   }
   if (running) return { state: 'work' }
   // The history is on its way, or the word that the turn is over.
@@ -151,6 +153,20 @@ export function sessionCoal({ id, byId, status, open, running, turn }) {
   const why = turn?.end.data.reason.kind
   if (NO_END.has(why)) return { state: 'cold' }
   return { state: why === 'error' ? 'fail' : 'done', at: turn.end.time }
+}
+
+/**
+ * The subagents under session `id`, at any depth, and what each shows. dsh says of an end only whether the turn was completed.
+ * @returns {Map<string, 'wait' | 'work' | 'done' | 'fail' | undefined>} undefined: it does not run, and dsh has not said how it ended.
+ */
+export function crewOf({ id, byId, status }) {
+  const all = new Map()
+  for (const [other, its] of status) {
+    if (other === id || byId[other]?.origin !== 'subagent' || !belongs(byId, other, id)) continue
+    const well = byId[other].projectionValues?.subagentTiming?.lastTurnCompleted
+    all.set(other, its.pendingInteraction !== undefined ? 'wait' : its.running ? 'work' : well === undefined ? undefined : well ? 'done' : 'fail')
+  }
+  return all
 }
 
 /** A value to subscribe to, for a slot's hooks. `first` runs with the first listener; what it returns, after the last. */

@@ -181,11 +181,19 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session with its subagents: waiting, at work, then how its last turn ended; a turn that was stopped leaves him cold. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
   paths:
   - src/client/peek.jsx
   - src/client/desk.js
   from: p5#3
+  history:
+  - at: "2026-12-26T03:37:27Z"
+    field: text
+    was: |-
+      In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session with its subagents: waiting, at work, then how its last turn ended; a turn that was stopped leaves him cold. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    why: |-
+      Subagents have small coals of their own now (sketch A, the owner's pick).
+    from: p6#3
 - id: 12
   grade: ASSUMED
   text: |-
@@ -208,6 +216,35 @@ decisions:
       He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before lies there without a jump, and stays in sight while one reads further up.
     why: The owner saw it come from nothing after a reload.
     from: p0#3
+- id: 14
+  grade: ASSUMED
+  text: |-
+    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s with ash after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+  paths:
+  - src/client/crew.js
+  - src/client/desk.js
+  from: p6#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A subagent that is stopped on its own while the session goes on falls apart like a failed one, since dsh says the same of both.
+  paths:
+  - src/client/desk.js
+  from: p6#4
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Who leaves the row of small coals leaves a gap. The next one from behind the number comes up in it. Else it closes 1.5 s after the last one began to leave and not while a finished one still sits there, all gaps in one move, so nobody sinks and moves aside at once.
+  paths:
+  - src/client/crew.js
+  from: p6#5
+- id: 17
+  grade: ASSUMED
+  text: |-
+    One that fails behind the number gets a seat for it; one that finishes there only lowers the number. A failure is held for 0.6 s, and dropped when the session is stopped by then. Without word on the end for 3 s a small coal is shown as finished, and falls apart if a failure is told after all. Stopping a session does not stop its subagents in dsh: they stay and glow.
+  paths:
+  - src/client/crew.js
+  from: p6#6
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

@@ -1,7 +1,7 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
 - **Status:** 🚧 P2, the start screen, P3, Mr. Coal on it, P4, the logo, and P5, sessions, are built and reviewed
-  2026-12-26. Next: subagents and tongs. Rows 1, 2, 5, 10, 11 and 12 stand where §5.2 differs: the logo is a cut of its own (logo.py), so a change of
+  2026-12-26. Next: tongs. Rows 1, 2, 5, 10, 11 and 12 stand where §5.2 differs: the logo is a cut of its own (logo.py), so a change of
   his outline in src/coal/figure.js has to be repeated there.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.
@@ -117,3 +117,5 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 - **P3 — The figure as a module.** `src/coal/`: one drawing for everything, and a page to try it. Nothing of it shows in the
   plugin yet.
 - **P4 — The mascot in the plugin**, with the logo and the background the canvas brings.
+- **P5 — Mr. Coal in a session.** Row 11.
+- **P6 — Subagents as small coals.** Rows 14 to 17.
