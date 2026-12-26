@@ -79,7 +79,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
+    Open Artifacts' own mark ('Update', .oau-mark-pill) is a plain 12px word in the tertiary label's colour, without its pill; the one of a failure stays red. It stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
   paths:
   - src/client/styles.css
   - ".forks/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css"
@@ -89,3 +89,8 @@ decisions:
     was: |-
       Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row in the sidebar and in More's menu, where the pin is. Where something hovers it fades out while the pin shows; where nothing hovers it stands before the pin.
     why: "review: dsh's check for the open page stands in the same place"
+  - at: "2026-12-26T09:35:48Z"
+    field: text
+    was: |-
+      Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
+    why: "Owner 2026-12-26 on the sketch 'Question card and rows': 3A"

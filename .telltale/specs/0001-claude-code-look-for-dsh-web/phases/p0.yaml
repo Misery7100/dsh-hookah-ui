@@ -2161,3 +2161,13 @@ entries:
     Six small fixes in src/client (failed status, More's fill, room after a failure, shared pins, marks beside pins); all styling still goes through the plugin's own sheet and the package copies
   evidence: "`npm test` 287 passed"
   action: decided
+- n: 203
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T09:40:52Z"
+  attempt: 1
+  claim: |-
+    Question card without inner scrolling, waiting rows led by their question, a quiet Update mark, the menu's check hidden under the pin, earlier messages by themselves: all in the plugin's sheet and the package copies
+  evidence: "`npm test` 290 passed"
+  action: decided

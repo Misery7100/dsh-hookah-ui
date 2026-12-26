@@ -135,10 +135,10 @@ index b7676ed..3b63725 100644
          </div>
          <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..011aa03 100644
+index 4df2d81..254697e 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
-@@ -642,3 +642,548 @@
+@@ -642,3 +642,555 @@
      transition: none;
    }
  }
@@ -216,27 +216,36 @@ index 4df2d81..011aa03 100644
 +  font-weight: 400;
 +}
 +
-+/* Spec 0033 row 5: up to eight lines of the question, then it scrolls; the answers scroll apart from it. */
-+.body {
-+  overflow: hidden;
++/* Spec 0033 row 5: as tall as it needs to be. It stands in the transcript, which scrolls. Its body is no scroll area
++   there, or the wheel would end at it (overscroll-behavior). */
++.card {
++  max-height: none;
++}
++
++@media (width >= 480px) {
++  .body {
++    overflow: visible;
++  }
 +}
 +
 +.huiQuestion {
 +  flex: 0 1 auto;
 +  /* Spec 0042 row 19: the reference's measures, here and below. */
-+  min-height: calc(1lh + 20px);
-+  max-height: calc(8lh + 20px);
 +  padding: 10px 16px;
 +  font: var(--dsw-font-markdown-base);
-+  overflow-y: auto;
-+  overscroll-behavior: contain;
 +}
 +
-+.options {
-+  flex: 0 1 auto;
-+  min-height: 0;
-+  overflow-y: auto;
-+  overscroll-behavior: contain;
++/* Markdown gives its blocks a colour and a weight of their own. */
++.huiQuestion .huiBackground :global(:is(div, p, ul, ol, li)) {
++  color: var(--dsw-alias-label-secondary);
++}
++
++.huiAsked {
++  margin-top: 8px;
++}
++
++.huiQuestion .huiAsked :global(:is(div, p)) {
++  font-weight: 500;
 +}
 +
 +.title :global(p),
@@ -591,8 +600,6 @@ index 4df2d81..011aa03 100644
 +  }
 +
 +  .huiQuestion {
-+    max-height: calc(8lh + 10px);
-+    min-height: calc(1lh + 10px);
 +    padding: 0 16px 10px;
 +  }
 +
@@ -688,7 +695,7 @@ index 4df2d81..011aa03 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..8512efa 100644
+index fbdd805..3f3e3ef 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,7 +1,4 @@
@@ -705,7 +712,7 @@ index fbdd805..8512efa 100644
  import { answerBlockText } from './question-reply.ts'
  import css from './QuestionComposer.module.css'
 +import { letterOf, useNoEsc } from './hui.tsx'
-+import { inlineCode, questionMarkdown } from './names.ts'
++import { asked, inlineCode, questionMarkdown } from './names.ts'
  
  /**
   * Displayed feedback: validation feedback is stored as a dictionary KEY and
@@ -873,15 +880,16 @@ index fbdd805..8512efa 100644
    // The free-form textarea autofocuses on first presentation; re-expanding a
    // collapsed question must not steal focus from the expand toggle back into
    // the input, so focus is granted once per question index.
-@@ -428,6 +451,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -428,6 +451,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
++  const [background, asks] = asked(question.question)
 +  const noEsc = useNoEsc()
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -436,9 +460,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -436,9 +461,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    const [expandedCopy, setExpandedCopy] = useState<ExpandedCopy>({ index, copies: NOTHING_EXPANDED })
    const expanded = expandedCopy.index === index ? expandedCopy.copies : NOTHING_EXPANDED
  
@@ -892,16 +900,7 @@ index fbdd805..8512efa 100644
      const copies = new Set(expanded)
      if (!copies.delete(copy)) copies.add(copy)
      setExpandedCopy({ index, copies })
-@@ -447,7 +469,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
-   const replaceProgress = useCallback((nextIndex: number, nextDrafts: QuestionDraftAnswer[]): void => {
-     if (nextIndex !== index) {
-       // Another question starts at its top with its long copy collapsed.
--      if (answerSurface.current !== null) answerSurface.current.scrollTop = 0
-+      for (const part of answerSurface.current?.children ?? []) part.scrollTop = 0
-       setExpandedCopy({ index: nextIndex, copies: NOTHING_EXPANDED })
-     }
-     actions.replace(pending.key, {
-@@ -531,6 +553,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -531,6 +554,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -917,7 +916,7 @@ index fbdd805..8512efa 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -629,66 +660,81 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -629,97 +661,99 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
@@ -1044,7 +1043,8 @@ index fbdd805..8512efa 100644
              <div
                ref={answerSurface}
                className={css.body}
-@@ -696,31 +742,16 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+               data-question-scroll
++              data-hui-fades=""
                onFocusCapture={focusAnswerSurface}
                onBlurCapture={blurAnswerSurface}
              >
@@ -1068,10 +1068,11 @@ index fbdd805..8512efa 100644
 -                    {expanded.has('question') ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
 -                  </button>
 -                </Tooltip>
-+              {/* dsh-hookah-ui (spec 0033 row 5): the question scrolls by itself, so its answers stay in view. */}
-+              <div className={css.huiQuestion} data-hui-fades="">
++              {/* dsh-hookah-ui (spec 0033 row 5): what led to the question is grey, the question stands out. */}
++              <div className={css.huiQuestion}>
 +                <div className={css.title} role="heading" aria-level={2} id={`question-${pending.key}-${String(index)}`}>
-+                  <MarkdownText text={questionMarkdown(question.question)} labels={markdownLabels} />
++                  {background !== undefined && <div className={css.huiBackground}><MarkdownText text={questionMarkdown(background)} labels={markdownLabels} /></div>}
++                  <div className={background === undefined ? undefined : css.huiAsked}><MarkdownText text={questionMarkdown(asks)} labels={markdownLabels} /></div>
 +                </div>
 +                {question.detail !== undefined && (
 +                  <div className={css.detail}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
@@ -1080,12 +1081,10 @@ index fbdd805..8512efa 100644
 -              {question.detail !== undefined && (
 -                <div className={css.detail}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
 -              )}
--              <div className={css.options} role={question.multiSelect === true ? 'group' : 'radiogroup'}>
-+              <div className={css.options} data-hui-fades="" role={question.multiSelect === true ? 'group' : 'radiogroup'}>
+               <div className={css.options} role={question.multiSelect === true ? 'group' : 'radiogroup'}>
                  {(question.options ?? []).map((option, optionIndex) => {
                    const selected = draft.selected.includes(option.label)
-                   const display = parseRecommendedLabel(option.label)
-@@ -742,6 +773,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -742,6 +776,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                        <button
                          type="button"
                          className={css.option}
@@ -1093,7 +1092,7 @@ index fbdd805..8512efa 100644
                          role={question.multiSelect === true ? 'checkbox' : 'radio'}
                          aria-checked={selected}
                          aria-label={display.label}
-@@ -754,13 +786,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -754,13 +789,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            submitDrafts(drafts)
                          }}
                        >
@@ -1110,7 +1109,7 @@ index fbdd805..8512efa 100644
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -770,10 +803,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -770,10 +806,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            </span>
                            {hasDescription && (
                              <span id={descriptionId} className={css.description} data-option-description>
@@ -1125,7 +1124,7 @@ index fbdd805..8512efa 100644
                        </button>
                        {hasDescription && (
                          <Tooltip label={descriptionToggleLabel} side="top" portal>
-@@ -804,7 +840,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -804,7 +843,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
@@ -1135,7 +1134,7 @@ index fbdd805..8512efa 100644
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +869,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -832,7 +872,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -1144,7 +1143,7 @@ index fbdd805..8512efa 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -841,16 +878,24 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -841,16 +881,24 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                    <IconChevronRightOutlineRegular />
                  </button>
                </div>
@@ -1171,7 +1170,7 @@ index fbdd805..8512efa 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,12 +903,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -858,12 +906,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}
@@ -1332,10 +1331,10 @@ index 0000000..73e3f91
 +export const letterOf = (index: number): string => String.fromCharCode(65 + index)
 diff --git a/src/client/names.ts b/src/client/names.ts
 new file mode 100644
-index 0000000..4114dca
+index 0000000..0228b68
 --- /dev/null
 +++ b/src/client/names.ts
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,64 @@
 +/** dsh-hookah-ui (spec 0033 row 5): plain question text with its names set as code. */
 +
 +/** Left as written: Markdown links and images, and web addresses. */
@@ -1369,6 +1368,37 @@ index 0000000..4114dca
 +
 +/** A description's pieces: text and code, alternating, starting with text. */
 +export const inlineCode = (text: string): readonly string[] => withNames(text).split(/`([^`\n]+)`/)
++
++/**
++ * Where a sentence ends and the next one begins: a mark, or an empty line. Not after a list's number, an abbreviation
++ * or an initial.
++ */
++const END = /(?<!(?:^|\n)[ \t]*\d+|\b(?:e\.g|i\.e|vs|approx|cf|No|Dr|Mrs?|Ms|St|[A-Z]))[.!?…]["'”’)\]]*\s+(?=[^\s\p{Ll}])|[。！？][”’」』）]*\s*(?=\S)|\n\s*\n\s*(?=\S)/gu
++const ASKS = /[?？]["'”’」』）)\]*_]*$/
++/** Whether a cut after this text leaves nothing open: code, emphasis, a link. */
++const closed = (text: string): boolean => {
++  const count = (mark: RegExp): number => text.match(mark)?.length ?? 0
++  return count(/`/g) % 2 === 0 && count(/__/g) % 2 === 0 && count(/\*/g) % 2 === count(/^[ \t]*\*(?=[ \t])/gm) % 2
++    && count(/\*\*/g) % 2 === 0 && count(/\[/g) === count(/\]/g)
++}
++
++/**
++ * What a text asks, apart from what led to it: the questions at its end, when something else stands before them.
++ * @param text - the question as the agent wrote it.
++ * @returns the background, or undefined when all of it is the question, and the question.
++ */
++export const asked = (text: string): readonly [background: string | undefined, question: string] => {
++  const whole = text.trim()
++  if (!ASKS.test(whole)) return [undefined, whole]
++  let at = whole.length
++  for (const cut of [...whole.matchAll(END)].map(({ index, 0: end }) => index + end.length).reverse()) {
++    if (!ASKS.test(whole.slice(cut, at).trim())) break
++    at = cut
++  }
++  const before = whole.slice(0, at).trim()
++  // The first sentence is reached, and it asks as well: nothing led to it.
++  return at === whole.length || before === '' || ASKS.test(before) || !closed(before) ? [undefined, whole] : [before, whole.slice(at).trim()]
++}
 diff --git a/src/client/question-reply.ts b/src/client/question-reply.ts
 index 590fd65..0f33425 100644
 --- a/src/client/question-reply.ts

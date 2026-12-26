@@ -4248,32 +4248,82 @@ index b1ab1e3..7553dcc 100644
        anchor: { kind: 'loaded', key: item.anchorKey },
      })
 diff --git a/src/client/chat/use-chat-navigation.ts b/src/client/chat/use-chat-navigation.ts
-index f2c9aae..ed662de 100644
+index f2c9aae..05d2ec2 100644
 --- a/src/client/chat/use-chat-navigation.ts
 +++ b/src/client/chat/use-chat-navigation.ts
-@@ -133,7 +133,9 @@ export class ChatNavigation {
+@@ -130,11 +130,16 @@ export class ChatNavigation {
+     this.onHistoryIntent(intent)
+   }
+ 
++  /** dsh-hookah-ui (spec 0036 row 13): at the end nothing is asked for, unless the messages do not reach the top of the screen. */
++  private get resting(): boolean { return this.reading.followingTail && !this.viewport.historyShown() }
++
    /** Coalesce event-driven checks; waiting never schedules its own next frame. */
    requestHistoryCheck(): void {
      if (!this.input.isOpen || this.input.historyLoadStatus === 'error') return
 -    if (this.historyIntent === 'none' && (this.input.historyLoadStatus !== 'idle'
+-      || !this.input.hasMore || this.reading.followingTail)) return
 +    // dsh-hookah-ui (spec 0036 row 13): dsh drops its intent when a page comes while a button is held or something
 +    // moves, and then waits for a press. The page goes in at the next pause instead.
 +    if (this.historyIntent === 'none' && (!['idle', 'pendingConsumption'].includes(this.input.historyLoadStatus)
-       || !this.input.hasMore || this.reading.followingTail)) return
++      || !this.input.hasMore)) return
      if (this.historyFrame !== null || typeof requestAnimationFrame !== 'function') return
      this.historyFrame = requestAnimationFrame(() => {
-@@ -147,7 +149,10 @@ export class ChatNavigation {
+       this.historyFrame = null
+@@ -146,9 +151,14 @@ export class ChatNavigation {
+     const input = this.input
      if (!input.isOpen || this.jump !== null || this.historyRequested || input.loadingOlder) return
      if (input.historyLoadStatus === 'error') return
++    // Scrolling away from the end, and not measured yet: the next sample asks again.
++    if (this.reading.followingTail && this.reading.pending) return
      if (input.historyLoadStatus === 'pendingConsumption') {
 -      if (this.historyIntent === 'none') return
+-      if (this.reading.followingTail && this.historyIntent === 'auto') {
 +      if (this.historyIntent === 'none') {
-+        if (this.reading.followingTail || !this.viewport.confirmHistoryStart()) return
++        if (this.resting || !this.viewport.confirmHistoryStart()) return
 +        this.setHistoryIntent('auto')
 +      }
-       if (this.reading.followingTail && this.historyIntent === 'auto') {
++      if (this.historyIntent === 'auto' && this.resting) {
          this.setHistoryIntent('none')
          return
+       }
+@@ -169,12 +179,15 @@ export class ChatNavigation {
+           this.setHistoryIntent('none')
+           return
+         case 'prepend':
++          if (this.reading.followingTail) { this.consumeAtEnd(); return }
+           if (!this.viewport.beginHistoryPrepend() && input.firstSeq !== null) {
+             this.setHistoryIntent('none')
+             return
+           }
+           break
+         case 'preserve':
++          if (this.reading.followingTail) { this.consumeAtEnd(); return }
++          break
+         case 'native':
+           break
+       }
+@@ -190,13 +203,19 @@ export class ChatNavigation {
+       this.consumeHistory(mode)
+       return
+     }
+-    if (!input.hasMore || this.historyIntent !== 'manual' && (this.reading.followingTail
++    if (!input.hasMore || this.historyIntent !== 'manual' && (this.resting
+       || !this.viewport.confirmHistoryStart())) return
+     if (this.historyIntent === 'none') this.setHistoryIntent('auto')
+     this.historyRequested = true
+     input.loadOlder()
+   }
+ 
++  /** dsh-hookah-ui: a reader at the end stays at the end, so nothing is held in place, what a turn jump left included. */
++  private consumeAtEnd(): void {
++    this.viewport.stopPreserving()
++    this.consumeHistory('native')
++  }
++
+   private consumeHistory(mode: 'native' | 'preserve' | 'prepend'): void {
+     this.historyRequested = true
+     if (this.input.consumeOlder()) this.setHistoryIntent('none')
 diff --git a/src/client/chat/use-chat-reading.ts b/src/client/chat/use-chat-reading.ts
 index 9b4512c..acb8d4b 100644
 --- a/src/client/chat/use-chat-reading.ts
@@ -4394,7 +4444,7 @@ index 113f0a3..374ea63 100644
          if (!content.current.opened) return
          navigation.requestHistoryCheck()
 diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
-index 1a9f404..73fd801 100644
+index 1a9f404..e715596 100644
 --- a/src/client/chat/use-chat-viewport.ts
 +++ b/src/client/chat/use-chat-viewport.ts
 @@ -26,6 +26,8 @@ interface ViewportEvents {
@@ -4515,7 +4565,24 @@ index 1a9f404..73fd801 100644
    }
  
    /** Clear fold reservations after a display-mode change, allowing the scroll range to shrink. */
-@@ -1100,8 +1103,18 @@ export class ChatViewport {
+@@ -1006,6 +1009,16 @@ export class ChatViewport {
+     return distance <= this.historyHeight * 2
+   }
+ 
++  /**
++   * dsh-hookah-ui (spec 0036 row 13): whether the place above the first message is on the screen.
++   * @returns whether the loaded messages leave it in view.
++   */
++  historyShown(): boolean {
++    const scroller = this.elements?.scroller
++    return scroller !== undefined && this.historyEdge !== null && this.historyHeight > 0
++      && this.historyEdge.getBoundingClientRect().bottom > scroller.getBoundingClientRect().top
++  }
++
+   /**
+    * Expose held input to history status copy.
+    * @returns whether a touch or pointer remains down.
+@@ -1100,8 +1113,18 @@ export class ChatViewport {
  
    private readonly onIntent = (event: Event): void => {
      if (event.type === 'keydown' || event.type === 'pointerdown') {

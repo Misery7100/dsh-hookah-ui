@@ -35,9 +35,16 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    A question longer than eight lines scrolls by itself and its answers stay in view (owner 2026-12-23: 5A); answers that do not fit scroll by themselves. The question is Markdown with its line breaks kept. A question or description without any backtick shows file names, --flags, names_with_underscores and calls() as code.
+    The question card has no scroll area of its own from 480px up: it is as tall as it needs to be and stands in the transcript, which scrolls. On a phone, where it takes the input field's place, it is 70dvh tall at most and question and answers scroll as one. The questions at the end of a text stand on a line of their own in weight 500 and the primary label's colour, what led to them is in the secondary's; a text that is all question, or ends with none, is in the primary's as a whole. The question is Markdown with its line breaks kept. A question or description without any backtick shows file names, --flags, names_with_underscores and calls() as code.
   paths:
   - patches/dsh-client-ui-user-questions.patch
+  history:
+  - at: "2026-12-26T09:35:48Z"
+    field: text
+    was: |-
+      A question longer than eight lines scrolls by itself and its answers stay in view (owner 2026-12-23: 5A); answers that do not fit scroll by themselves. The question is Markdown with its line breaks kept. A question or description without any backtick shows file names, --flags, names_with_underscores and calls() as code.
+    why: |-
+      Owner 2026-12-26 on the sketch 'Question card and rows': 1A; 'these two scrollbars are nuts'
 - id: 6
   grade: ASSUMED
   text: |-

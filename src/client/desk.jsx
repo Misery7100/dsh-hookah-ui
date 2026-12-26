@@ -49,15 +49,17 @@ function Answers({ pending, options, about, off, press }) {
 function Waiting({ row, mine, space, t, open, answer }) {
   const opener = useRef(null), about = useId(), state = mine?.state
   return <li data-hui-ask="">
-    <span data-hui-dot={state === 'sent' ? 'grey' : 'amber'} aria-hidden="true" />
-    <span data-hui-name="">{row.name}</span>
-    <span data-hui-about="">{space}</span>
-    <div data-hui-asked="">
-      <p id={about} data-hui-whole={row.quick ? '' : undefined}>{row.text ?? t('plan')}</p>
+    {state === 'sent' ? <span data-hui-mark="sent" aria-hidden="true" /> : <span data-hui-dot="amber" aria-hidden="true" />}
+    <div data-hui-asked={state === 'sent' ? 'sent' : ''}>
+      <div>
+        <p id={about} data-hui-whole={row.quick ? '' : undefined}>{row.text ?? t('plan')}</p>
+        <div data-hui-about="">{[row.name, space].filter(Boolean).join(' · ')}</div>
+      </div>
       <span data-hui-acts="">
         {row.quick && state !== 'sent' && <Answers pending={row.pending} options={row.quick.options} about={about} off={state === 'sending'}
           press={option => { if (answer(row, option)) opener.current?.focus({ preventScroll: true }) }} />}
-        <span data-hui-said-here="" role="status">{state === 'sent' ? t('sent', { a: mine.label }) : ''}</span>
+        {state === 'sent' && <span data-hui-said-here="" aria-hidden="true">{mine.label}</span>}
+        <span data-hui-heard="" role="status">{state === 'sent' ? t('sent', { a: mine.label }) : ''}</span>
         <button ref={opener} type="button" data-hui-act="" aria-label={`${t('open')}: ${row.name}`} onClick={() => { open(row.id) }}>{t('open')}</button>
       </span>
     </div>

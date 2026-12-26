@@ -352,10 +352,23 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button:is
     right: 38px;
   }
 }
+/* The mark is a quiet word, in the grey of the times beside the sessions; one that failed stays red. */
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill {
+  padding: 0;
+  background: none;
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill:not([data-mark="mark.failed"]) {
+  color: var(--dsw-alias-label-tertiary);
+}
 /* Open Artifacts' own mark ("Update") in More's menu stands before the row's end, where dsh has the pin and the open page's
    check. In the sidebar's rows the copy of ui-sidebar makes room. */
 html[data-hookah-ui] [class*="_sidebarEntry"] .oau-mark-pill {
   right: 34px;
+}
+
+html[data-hookah-ui] [class*="_sidebarEntry"] [class*="_activeMark"] {
+  color: var(--dsw-alias-label-secondary);
 }
 
 /* Workspaces label; its icons show on hover, keyboard focus or open search. */
@@ -2399,7 +2412,8 @@ html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option'
   min-height: min(32px, var(--dsh-menu-row-height, 32px));
 }
 
-html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) svg {
+/* Not the check of the open page in the sidebar's More: dsh hides it through its opacity where the pin shows. */
+html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) svg:not([class*="_activeMark"]) {
   opacity: 0.62;
 }
 
@@ -3875,9 +3889,6 @@ html[data-hookah-ui] [data-hui-lists] [data-hui-dot="amber"] {
 html[data-hookah-ui] [data-hui-lists] [data-hui-dot="red"] {
   background: var(--hui-red);
 }
-html[data-hookah-ui] [data-hui-lists] [data-hui-dot="grey"] {
-  background: var(--dsw-alias-label-tertiary);
-}
 /* The change request's icon in the sidebar's colours (spec 0042 row 26), and Lucide's clock. */
 html[data-hookah-ui] [data-hui-lists] [data-hui-mark] {
   flex: none;
@@ -3893,35 +3904,45 @@ html[data-hookah-ui] [data-hui-lists] [data-hui-mark="task"] {
   background: var(--dsw-alias-label-secondary);
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
 }
-/* One that waits: its name over its words, the answers beside them, or under them where the words would have less than
-   320px. */
+/* The check of one that was answered: Lucide's, as wide as the dot's place and the gap allow. */
+html[data-hookah-ui] [data-hui-lists] [data-hui-mark="sent"] {
+  margin: 3px -3.5px 0;
+  background: var(--dsw-alias-label-secondary);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+/* One that waits: what it asks over where it comes from, the answers beside them, or under them where the words would
+   have less than 320px. */
 html[data-hookah-ui] [data-hui-lists] [data-hui-ask] {
   display: grid;
-  grid-template: "dot name about" auto ". asked asked" auto ". lost lost" auto / 7px minmax(0, max-content) minmax(0, 1fr);
+  grid-template: "dot asked" auto ". lost" auto / 7px minmax(0, 1fr);
   column-gap: 9px;
-  align-items: center;
+  align-items: start;
   padding: 10px 14px;
 }
-html[data-hookah-ui] [data-hui-ask] [data-hui-about] {
-  grid-area: about;
+html[data-hookah-ui] [data-hui-ask] [data-hui-dot] {
+  margin-top: 6.5px;
 }
 html[data-hookah-ui] [data-hui-asked] {
   display: flex;
   flex-wrap: wrap;
   grid-area: asked;
-  gap: 0 12px;
+  gap: 8px 12px;
   align-items: center;
+}
+html[data-hookah-ui] [data-hui-asked] > div {
+  flex: 1 1 320px;
+  min-width: min(100%, 320px);
 }
 html[data-hookah-ui] [data-hui-ask] p {
   display: -webkit-box;
-  flex: 1 1 320px;
-  min-width: min(100%, 320px);
-  margin: 4px 0;
+  margin: 0 0 2px;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+html[data-hookah-ui] [data-hui-asked="sent"] p {
+  color: var(--dsw-alias-label-secondary);
 }
 /* What can be answered here can be read here. */
 html[data-hookah-ui] [data-hui-ask] p[data-hui-whole] {
@@ -3935,11 +3956,14 @@ html[data-hookah-ui] [data-hui-ask] [data-hui-acts] {
 html[data-hookah-ui] [data-hui-ask] [data-hui-said-here] {
   align-self: center;
   user-select: none; /* it comes under the second press of a double click */
-  color: var(--dsw-alias-label-secondary);
   font-size: 13px;
 }
-html[data-hookah-ui] [data-hui-ask] [data-hui-said-here]:empty {
-  display: none;
+html[data-hookah-ui] [data-hui-heard] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 html[data-hookah-ui] [data-hui-ask] button[data-hui-act] {
   height: 28px;
@@ -4021,7 +4045,7 @@ html[data-hookah-ui] [data-hui-lists] section > button[data-hui-fold] {
     padding-block: 0 20px;
   }
   html[data-hookah-ui] [data-hui-ask] [data-hui-acts] {
-    margin-block: 4px 2px;
+    margin-bottom: 2px;
   }
 }
 @media (forced-colors: active) {

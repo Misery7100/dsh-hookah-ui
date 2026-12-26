@@ -132,9 +132,10 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure; dsh's 'Load earlier' button, after 400 ms, only where the loaded messages do not fill the screen and scrolling cannot ask for more. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
+    Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure. While that block is on the screen the next page is asked for by itself, also for a reader at the end, who stays there, until the messages fill the screen or there are no more. dsh's 'Load earlier' button is left for what stops that, after 400 ms. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
   paths:
   - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
+  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts"
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -143,6 +144,18 @@ decisions:
     why: |-
       Built: folded turns can leave a page shorter than the screen, and dsh gives up a page that comes while a button is held.
     from: p2#4
+  - at: "2026-12-26T09:35:48Z"
+    field: text
+    was: |-
+      Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure; dsh's 'Load earlier' button, after 400 ms, only where the loaded messages do not fill the screen and scrolling cannot ask for more. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
+    why: |-
+      Owner 2026-12-26: 'I still see this button': a session whose folded turns left the screen empty asked for nothing at its end
+  - at: "2026-12-26T09:35:48Z"
+    field: paths
+    was:
+    - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
+    why: |-
+      Owner 2026-12-26: 'I still see this button': a session whose folded turns left the screen empty asked for nothing at its end
 - id: 14
   grade: ASSUMED
   text: |-

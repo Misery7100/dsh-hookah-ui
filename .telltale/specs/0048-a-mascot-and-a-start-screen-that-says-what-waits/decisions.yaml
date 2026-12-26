@@ -447,6 +447,13 @@ decisions:
   paths:
   - src/coal/figure.js
   - src/client/coal.js
+- id: 33
+  grade: ASSUMED
+  text: |-
+    A row that waits shows what it asks first, in the primary label's colour, under it the session's name and its workspace in the tertiary's, and the answers with Open at the right, in the middle of its height; under the words where these would have less than 320px. Once answered it keeps its height: a check in the dot's place, the question in the secondary's, and the chosen answer where the buttons were, before Open. A screen reader hears 'Answered: ...'.
+  paths:
+  - src/client/desk.jsx
+  - src/client/styles.css
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

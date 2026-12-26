@@ -129,7 +129,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    Presses and scroll keys inside the takeover wrapper or in text fields are not the reader's scrolling; wheel and touch moves anywhere over the transcript are. A scroll counts as the reader's while such a press is down, or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab); such a scroll ending more than 48 px from the floor releases the hold, and any scroll ending within 48 px restores it.
+    Presses inside the takeover wrapper or in text fields are not the reader's scrolling; wheel and touch moves anywhere over the transcript are, and so are scroll keys, in the card as well, but for Space in the card, which chooses, and any key but Tab in a text field. A scroll counts as the reader's while such a press is down, or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab); such a scroll ending more than 48 px from the floor releases the hold, and any scroll ending within 48 px restores it.
   from: p2#9
   history:
   - at: "2026-12-21T05:28:09Z"
@@ -138,6 +138,12 @@ decisions:
       A scroll counts as the reader's while a press outside the card and text fields is down or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab) outside the card and text fields; the hold releases when such a scroll leaves the floor by more than 48 px and returns when any scroll ends within 48 px of it.
     why: "Spec 0014 P3 review: the plan-review card is exempt too"
     from: p3#14
+  - at: "2026-12-26T09:41:06Z"
+    field: text
+    was: |-
+      Presses and scroll keys inside the takeover wrapper or in text fields are not the reader's scrolling; wheel and touch moves anywhere over the transcript are. A scroll counts as the reader's while such a press is down, or within 1000 ms of a wheel, touch move, press release or scroll key (PageUp, PageDown, arrows, Home, End, Space, Tab); such a scroll ending more than 48 px from the floor releases the hold, and any scroll ending within 48 px restores it.
+    why: |-
+      The card can be taller than the screen since 2026-12-26 (spec 0033 row 5): Shift+Tab to an option above it was undone
 - id: 12
   grade: ASSUMED
   text: |-
