@@ -2253,3 +2253,12 @@ entries:
   claim: "the bar is back and the water gone; the client entry is used as before"
   evidence: "`npm test` 311 passed"
   action: decided
+- n: 213
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T16:42:33Z"
+  attempt: 1
+  claim: "the breath is a glow in the crack; the client entry is used as before"
+  evidence: "`npm test` 312 passed"
+  action: decided

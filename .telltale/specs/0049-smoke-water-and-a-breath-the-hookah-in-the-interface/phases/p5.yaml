@@ -1,0 +1,34 @@
+# telltale: the log of phase 5 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-26T16:38:19Z"
+  plan: |-
+    figure.js: coal() takes `vein`, how high and how strongly the crack glows, drawn over the crack's four parts. client/coal.js: breathed() gives the vein instead of heat, 1.9 s (row 5). Tests of the breath follow, CHANGELOG. Nothing unsettled.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T16:42:33Z"
+  attempt: 1
+  claim: |-
+    The row gives no colour, and the glow lights the stone beside the crack a little; in the colours of his skin a finished coal's blue crack turned pink
+  evidence: src/coal/figure.js:119-131
+  action: departed
+  proposal: |-
+    ASSUMED: When a message is sent Mr. Coal breathes in for 1.9 s (owner 2026-12-26: 6A, then A on the page 'Mr. Coal breathes in'): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot, with a faint light on the stone beside it; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
+  options:
+  - "skin colours: one glow for all states, pink over blue"
+  - "the crack's colours: fits each state"
+  lean: "the crack's colours"
+- n: 3
+  at: "2026-12-26T16:42:33Z"
+  note: |-
+    Not changed, older than this phase: when a click brings the tongs within a breath, the breath ends in one picture. It needs a click within two seconds of a message, after 30 minutes of sleep.
+- n: 4
+  at: "2026-12-26T16:42:33Z"
+  review: |-
+    8 findings: 3 fixed (darker over a hot crack, halo below the foot, colour), 4 answered by the row's new text (p5#2), 1 older and rare, noted (p5#3)

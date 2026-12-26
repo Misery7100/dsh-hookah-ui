@@ -46,7 +46,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, end, mood = {} }) {
+export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, end, mood = {}, vein = [0, 0] }) {
   const much = { amber, blue, red }, EYE = hued('eyes', much)
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
@@ -118,6 +118,13 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const gap = cooler('g' + i, name, behind.less, behind.late, '#130d0b', false, ember), wall = cooler('w' + i, name, behind.less / 2, behind.late * .7, mixc(carbon, '#141111', .5), false, ember * .8)
     const band = (from, to) => { const edge = k => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]), w = (a + (b - a) * m / (p.length - 1)) * k; let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx < 0 || (Math.abs(nx) < .4 && ny > 0)) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...edge(from), ...edge(to).reverse()]) }
     body += `<path d="${band(-.5, .5)}" fill="${gap}"/>` + (a > 1.5 ? `<path d="${band(-.5, -.12)}" fill="${wall}"/>` : '')
+    // `vein`: a glow that climbs in the crack from the foot, how far up and how strong. It never darkens a crack that is hotter,
+    // and on the front it ends with him: his foot can stand in sight.
+    const [high, strong] = vein
+    if (high * strong < .01) return
+    const rising = (n, stops) => { defs += `<linearGradient id="${id}${n}${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="88" y2="${f(88 - 108 * high)}">${stops.map(([at, tone, o]) => `<stop offset="${at}" stop-color="${tone}" stop-opacity="${f(o * strong)}"/>`).join('')}</linearGradient>`; return `url(#${id}${n}${i})` }
+    if (!i) defs += `<clipPath id="${id}vc"><path d="${d(OUT)}"/></clipPath>`
+    body += `<g style="mix-blend-mode:lighten"${name === 'front' ? ` clip-path="url(#${id}vc)"` : ''}><path d="${d(p, false)}" fill="none" stroke="${rising('vh', [[0, IN[1], .34], [.6, IN[0], .24], [1, IN[0], 0]])}" stroke-width="${f(a * 3.6)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${band(-.5, .5)}" fill="${rising('v', [[0, IN[2], 1], [.45, IN[1], 1], [.8, IN[0], .9], [1, IN[0], 0]])}"/></g>`
   })
   if (cracks && thin > 0) body += growing(cracks, thin, mixc('#130d0b', FIRE[0], .3 * ease(blaze / 120)), mixc(FIRE[0], FIRE[1], .45 * ease(blaze / 90)))
   EYES.forEach(([x, yy], i) => {

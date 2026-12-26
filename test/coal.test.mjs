@@ -765,17 +765,17 @@ test('whatever comes at an awkward moment, his eyes go on from where they are', 
 test('a sent message makes him breathe in: deep when long cold, short while warm, never while he falls apart (spec 0049)', () => {
   // He is drawn all the while, or he would still be on his way up.
   const live = (him, from, to) => { let one; for (let ms = from; ms <= to; ms += 20) one = him.at(ms); return one }
-  const most = (him, from) => { const { y = 0 } = him.at(from).pose; let high = 0, lid = 1; him.breathe(from); for (let ms = from; ms < from + 1600; ms += 20) { const { pose, rate } = him.at(ms); high = Math.max(high, y - (pose.y ?? 0)); lid = Math.min(lid, pose.lid ?? 1); assert.equal(rate, 60) } return { high, lid } }
+  const most = (him, from) => { const { y = 0 } = him.at(from).pose; let high = 0, lid = 1, vein = 0; him.breathe(from); for (let ms = from; ms < from + 1900; ms += 20) { const { pose, rate } = him.at(ms); high = Math.max(high, y - (pose.y ?? 0)); lid = Math.min(lid, pose.lid ?? 1); vein = Math.max(vein, pose.vein[0] * pose.vein[1]); assert.equal(rate, 60) } return { high, lid, vein } }
   const cold = life(true)
   cold.ask('cold', 0); live(cold, 0, 5000)
   const deep = most(cold, 5000)
-  assert.ok(deep.high > 14 && deep.high < 18 && deep.lid < 0.3, JSON.stringify(deep))
-  cold.ask('work', 6600); live(cold, 6600, 14000)
+  assert.ok(deep.high > 18 && deep.high < 22 && deep.lid < 0.2 && deep.vein > 1, JSON.stringify(deep))
+  cold.ask('work', 6900); live(cold, 6900, 14000)
   const busy = most(cold, 14000)
-  assert.ok(busy.high > 6 && busy.high < 12, `one more message while he works: ${JSON.stringify(busy)}`)
+  assert.ok(busy.high > 6 && busy.high < 12 && busy.vein > 0.55 && busy.vein < 0.65, `one more message while he works: ${JSON.stringify(busy)}`)
   cold.ask('cold', 16000); live(cold, 16000, 26000)
   const short = most(cold, 26000)
-  assert.ok(short.high > 6 && short.high < 12, `he is warm: ${JSON.stringify(short)}`)
+  assert.ok(short.high > 6 && short.high < 12 && short.vein < 0.65, `he is warm: ${JSON.stringify(short)}`)
   const late = life(true)
   late.ask('done', 0, 30); live(late, 0, 5000); late.ask('cold', 5000); live(late, 5000, 9000)
   assert.ok(most(late, 9000).high < 12, 'work that ended half a minute before he was shown counts')
@@ -792,8 +792,26 @@ test('a sent message makes him breathe in: deep when long cold, short while warm
 })
 
 test('a breath begins and ends without a jump, over any pose', () => {
-  for (const state of ['cold', 'work', 'done', 'wait']) for (const s of [0, 1.6]) {
-    const pose = act(state, 7), one = breathed(pose, s, 1, true)
+  for (const state of ['cold', 'work', 'done', 'wait']) for (const s of [0, 1.9]) {
+    const pose = act(state, 7), one = breathed(pose, s, true, true)
+    assert.equal(coal({ ...one, lit: 0 }).replace(/hc\d+/g, ''), coal({ ...pose, y: one.y, squash: one.squash, lid: one.lid, lit: 0 }).replace(/hc\d+/g, ''), `${state} at ${s}: no glow is left`)
     assert.ok(Math.abs((one.y ?? 0) - (pose.y ?? 0)) < 0.2 && Math.abs((one.heat ?? 0) - (pose.heat ?? 0)) < 0.02, `${state} at ${s}`)
+  }
+})
+
+test('the glow of a breath climbs his crack from the foot, and only the crack', () => {
+  // How far up the gradient of the crack ends, by the breath's second.
+  const top = (s, deep) => { const all = [...coal(breathed(act('cold', 3), s, deep, true)).matchAll(/id="hc\d+v0"[^>]* y2="([-\d.]+)"/g)]; return all.length ? +all[0][1] : 88 }
+  const climb = [0.2, 0.35, 0.5, 0.7, 0.9].map(s => top(s, true))
+  climb.forEach((y, i) => assert.ok(i === 0 || y < climb[i - 1], `${climb}`))
+  assert.ok(climb.at(-1) < -20, 'past the top of the crack after a long break')
+  assert.ok(top(0.9, false) > 15 && top(0.9, false) < 30, `on a usual message it stops on the way: ${top(0.9, false)}`)
+  assert.equal(breathed(act('cold', 3), 0.8, true, true).heat, 0, 'his surface stays cold')
+  for (const [state, t] of [['cold', 3], ['work', 15], ['done', 20], ['wait', 8]]) {
+    const drawn = coal(breathed(act(state, t), 0.8, true, true)), [, r, g, b] = /id="hc\d+v0".*?offset="0.45" stop-color="#(..)(..)(..)"/.exec(drawn).map(v => parseInt(v, 16))
+    assert.ok(state === 'done' ? b > r + 60 : r > b + 60, `${state}: in the colour his crack has, ${[r, g, b]}`)
+    assert.equal(drawn.match(/mix-blend-mode:lighten/g).length, 4, 'and it never darkens a hot one')
+    const ids = [...drawn.matchAll(/ id="([^"]+)"/g)].map(one => one[1])
+    assert.equal(new Set(ids).size, ids.length)
   }
 })

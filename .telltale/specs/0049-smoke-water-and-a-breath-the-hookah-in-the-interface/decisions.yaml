@@ -105,10 +105,11 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm or at work. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged, nor under Reduce Motion.
+    When a message is sent Mr. Coal breathes in for 1.9 s (owner 2026-12-26: 6A, then A on the page 'Mr. Coal breathes in'): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot, with a faint light on the stone beside it; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
   paths:
   - src/client/coal.js
   - src/client/peek.jsx
+  - src/coal/figure.js
   history:
   - at: "2026-12-26T12:14:18Z"
     field: text
@@ -116,6 +117,25 @@ decisions:
       When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged.
     why: says when a message counts as sent
     from: p1#3
+  - at: "2026-12-26T16:38:18Z"
+    field: text
+    was: |-
+      When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm or at work. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged, nor under Reduce Motion.
+    why: |-
+      owner: 'I don't see it's working or not': the embers brightened at the foot, which the field hides
+  - at: "2026-12-26T16:42:33Z"
+    field: text
+    was: |-
+      When a message is sent Mr. Coal breathes in for 1.9 s (owner 2026-12-26: 6A, then A on the page 'Mr. Coal breathes in'): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot, 0.62 of its height, or all the way after ten minutes without work, when he also rises further; then it dims as a whole. His surface does not glow. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged, nor under Reduce Motion.
+    why: found in review
+    from: p5#2
+  - at: "2026-12-26T16:42:33Z"
+    field: paths
+    was:
+    - src/client/coal.js
+    - src/client/peek.jsx
+    why: found in review
+    from: p5#2
 - id: 6
   grade: ASSUMED
   text: |-

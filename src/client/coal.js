@@ -79,7 +79,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity, inhaled = -Infinity, deep = 1, worked = -Infinity
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity, inhaled = -Infinity, deep = true, worked = -Infinity
   const play = (next, now, at) => {
     cleared = undefined
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
@@ -111,7 +111,7 @@ export function life(small = false) {
       // A quick second message goes on with the breath he is taking; and he has none while he falls apart, is swept off or exchanged.
       if (now - inhaled < BREATHES * 1000 || state === 'fail' || then !== undefined) return
       inhaled = now
-      deep = now - worked > COOLED * 1000 ? 1 : 0.55
+      deep = now - worked > COOLED * 1000
     },
     /** A file came: he looks at it, and is pleased. */
     file(now) { this.type(now, GLANCE); nice ??= now },
@@ -268,10 +268,10 @@ export function life(small = false) {
   }
 }
 
-/** A pose with a breath over it, `s` seconds after it began: he swells, shuts his eyes, and his embers brighten, last. */
+/** A pose with a breath over it, `s` seconds after it began: he swells, shuts his eyes, and a glow climbs his crack and dims. */
 export function breathed(pose, s, deep, small) {
-  const full = deep * ease(s / 0.45) * (1 - ease((s - 0.6) / 0.9)), glow = q => 0.8 * deep * ease((q - 0.1) / 0.4) * (1 - ease((q - 0.7) / (BREATHES - 0.7))), past = pose.past ?? (() => pose.heat ?? 0)
-  return { ...pose, heat: Math.max(pose.heat ?? 0, glow(s)), past: d => Math.max(past(d), glow(s - d * 0.25)), y: (pose.y ?? 0) - (small ? 16 : 5) * full, squash: (pose.squash ?? 0) - 0.07 * full, lid: lidOf(pose) * (1 - 0.85 * Math.min(1, full * 1.4)) }
+  const wave = (a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))), full = wave(0, 0.5, 0.75, 1.6)
+  return { ...pose, vein: [(deep ? 1.08 : 0.62) * ease((s - 0.1) / 0.75), 1 - ease((s - 1) / 0.85)], y: (pose.y ?? 0) - (deep ? 1 : 0.5) * (small ? 20 : 8) * full, squash: (pose.squash ?? 0) - 0.06 * full, lid: lidOf(pose) * (1 - 0.9 * wave(0, 0.3, 0.9, 1.3)) }
 }
 
 /** So long he sleeps, in ms, before the tongs come for him. */
@@ -285,7 +285,7 @@ export const SAID = ['beforeinput', 'paste', ATTACH]
 /** Peek tells with this event that a message went out. */
 export const SENT = 'hui-sent'
 /** How long he breathes in when a message is sent, in seconds, and after how long without work he does so deeply. */
-const BREATHES = 1.6, COOLED = 600
+const BREATHES = 1.9, COOLED = 600
 /** He sends this when he is clicked. */
 export const POKE = 'hui-poke'
 /** How long he starts when he is clicked, in seconds. */
