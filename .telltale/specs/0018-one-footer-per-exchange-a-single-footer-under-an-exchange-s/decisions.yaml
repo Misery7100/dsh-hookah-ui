@@ -105,3 +105,9 @@ decisions:
   paths:
   - src/client/styles.css
   from: p2#2
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Where an exchange ends with a turn tail that shows nothing (after a failure), before the owner's next message or as the last seat after a failed turn's line, that tail keeps 20px. With the 24px of the line before it and the 8px after it that is 52px to the next message, and as much room above the input field as under a footer (44px). Everywhere else such a tail takes no room (row 2).
+  paths:
+  - src/client/styles.css

@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..7624661 100644
+index fb8b1a5..6e9966f 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -57,7 +57,16 @@ index fb8b1a5..7624661 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -358,6 +376,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -228,6 +246,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+   }
+   const conversationViews = createSnapshotStore<readonly ViewTab[]>(viewTabs())
+   const viewPins = createViewPins()
++  // dsh-hookah-ui (spec 0046 row 1): one list for all browsers, with the plugin's own settings.
++  ctx.inject(['configForms'] as never, (c: any) => { c.effect(() => viewPins.share(c.configForms.get('hookah-ui')), 'ui-conversation: shared pins') })
+   const viewActions = {
+     getSnapshot: () => slots.entriesOfSlot('conversation.session.header.views.actions').length > 0,
+     subscribe: (listener: () => void) => slots.subscribe('conversation.session.header.views.actions', listener),
+@@ -358,6 +378,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        'conversation.hero.workspace': { kind: 'single', scope: 'root' },
        'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
        'conversation.hero.options': { kind: 'list', scope: 'session' },
@@ -65,7 +74,7 @@ index fb8b1a5..7624661 100644
      },
      slots: {
        views: { scope: 'session' },
-@@ -366,6 +385,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -366,6 +387,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -74,7 +83,7 @@ index fb8b1a5..7624661 100644
        },
        moveDraft: (nextId) => {
          if (sessionId !== undefined && nextId !== sessionId) {
-@@ -470,9 +491,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -470,9 +493,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
@@ -110,7 +119,7 @@ index fb8b1a5..7624661 100644
    const fileIntake = createComposerFileIntake()
    const registerComposerBar = () => slots.register({
      name: 'conversation.composer.bar',
-@@ -490,7 +537,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -490,7 +539,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
@@ -120,7 +129,7 @@ index fb8b1a5..7624661 100644
              stopShortcut,
              busyEnter: submissionPolicy.busyEnter,
              fileUploads: ABSENT_FILE_UPLOADS,
-@@ -570,7 +619,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -570,7 +621,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            },
          stop: () => { stop(sessionId) },
          retry: (failureSeq) => { inputHub.retry(sessionId, failureSeq) },
@@ -1158,10 +1167,10 @@ index 6d1af8d..46f37ea 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..a74b1e7 100644
+index 7781523..9de3460 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -73,6 +73,12 @@ export const zh = {
+@@ -73,14 +73,21 @@ export const zh = {
    'context.system': '系统提示词',
    'context.tools': '工具定义',
    'context.messages': '对话消息',
@@ -1174,7 +1183,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': '繁忙时的发送行为',
    'settings.enter.description': '智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为',
    'settings.enter.queue': '排队发送',
-@@ -81,6 +87,7 @@ export const zh = {
+   'settings.enter.steer': '插话发送',
+-  'hero.headline': '探索未至之境',
++  'hero.headline': '今天来点什么口味？',
    'hero.preview': '预览版',
    'hero.chooseWorkspace': '选择工作区',
    'header.more': '更多操作',
@@ -1244,7 +1255,7 @@ index 7781523..a74b1e7 100644
    'terminal.sendInput': '（发送输入）',
    'terminal.session': '终端 {sessionId}',
  } satisfies Record<string, string>
-@@ -498,6 +508,12 @@ export const en = {
+@@ -498,14 +508,21 @@ export const en = {
    'context.system': 'System prompt',
    'context.tools': 'Tool definitions',
    'context.messages': 'Messages',
@@ -1257,7 +1268,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': 'Send behavior while busy',
    'settings.enter.description': 'What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior',
    'settings.enter.queue': 'Queue',
-@@ -506,6 +522,7 @@ export const en = {
+   'settings.enter.steer': 'Steer',
+-  'hero.headline': 'Into the Unknown',
++  'hero.headline': 'Which flavor today?',
    'hero.preview': 'Preview',
    'hero.chooseWorkspace': 'Choose workspace',
    'header.more': 'More actions',
@@ -1481,7 +1494,7 @@ index 7781523..a74b1e7 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(send input)',
-@@ -922,6 +943,12 @@ export const ja = {
+@@ -922,14 +943,21 @@ export const ja = {
    'context.system': 'システムプロンプト',
    'context.tools': 'ツール定義',
    'context.messages': 'メッセージ',
@@ -1494,7 +1507,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': '実行中の送信動作',
    'settings.enter.description': 'エージェントの実行中にEnterキーと送信ボタンが行う動作。Cmd/Ctrl+Enterではもう一方の動作になります',
    'settings.enter.queue': 'キュー',
-@@ -930,6 +957,7 @@ export const ja = {
+   'settings.enter.steer': '指示を変更',
+-  'hero.headline': '未知への挑戦',
++  'hero.headline': '今日はどのフレーバー？',
    'hero.preview': 'プレビュー',
    'hero.chooseWorkspace': 'ワークスペースを選択',
    'header.more': 'その他の操作',
@@ -1564,7 +1579,7 @@ index 7781523..a74b1e7 100644
    'terminal.sendInput': '(入力を送信)',
    'terminal.session': 'ターミナル {sessionId}',
  } satisfies Record<keyof typeof en, string>
-@@ -1344,6 +1375,12 @@ export const es = {
+@@ -1344,14 +1375,21 @@ export const es = {
    'context.system': 'Aviso del sistema',
    'context.tools': 'Definiciones de herramientas',
    'context.messages': 'Mensajes',
@@ -1577,7 +1592,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
    'settings.enter.description': 'Qué hacen los botones Intro y Enviar mientras el agente se está ejecutando; Cmd/Ctrl+Enter usa el otro comportamiento',
    'settings.enter.queue': 'cola',
-@@ -1352,6 +1389,7 @@ export const es = {
+   'settings.enter.steer': 'Redirigir',
+-  'hero.headline': 'Hacia lo desconocido',
++  'hero.headline': '¿Qué sabor hoy?',
    'hero.preview': 'Vista previa',
    'hero.chooseWorkspace': 'Elige espacio de trabajo',
    'header.more': 'Más acciones',
@@ -1647,7 +1664,7 @@ index 7781523..a74b1e7 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
-@@ -1768,6 +1809,12 @@ export const fr = {
+@@ -1768,14 +1809,21 @@ export const fr = {
    'context.system': 'Invite système',
    'context.tools': "Définitions d'outils",
    'context.messages': 'Messages',
@@ -1660,7 +1677,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
    'settings.enter.description': "Ce que font Entrée et le bouton Envoyer pendant l'exécution de l'agent ; Cmd/Ctrl+Entrée utilise l'autre comportement",
    'settings.enter.queue': "File d'attente",
-@@ -1776,6 +1823,7 @@ export const fr = {
+   'settings.enter.steer': 'Guider',
+-  'hero.headline': "Dans l'inconnu",
++  'hero.headline': "Quel goût aujourd'hui ?",
    'hero.preview': 'Aperçu',
    'hero.chooseWorkspace': 'Choisir un espace de travail',
    'header.more': 'Autres actions',
@@ -1730,7 +1749,7 @@ index 7781523..a74b1e7 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(envoyer une entrée)',
-@@ -2192,6 +2243,12 @@ export const de = {
+@@ -2192,14 +2243,21 @@ export const de = {
    'context.system': 'Systemaufforderung',
    'context.tools': 'Werkzeugdefinitionen',
    'context.messages': 'Nachrichten',
@@ -1743,7 +1762,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
    'settings.enter.description': 'Was die Eingabetaste und die Schaltfläche „Senden“ bewirken, während der Agent ausgeführt wird; Cmd/Strg+Enter verwendet das andere Verhalten',
    'settings.enter.queue': 'Warteschlange',
-@@ -2200,6 +2257,7 @@ export const de = {
+   'settings.enter.steer': 'Lenken',
+-  'hero.headline': 'Ins Unbekannte',
++  'hero.headline': 'Welche Sorte heute?',
    'hero.preview': 'Vorschau',
    'hero.chooseWorkspace': 'Wählen Sie einen Arbeitsbereich',
    'header.more': 'Weitere Aktionen',
@@ -1813,7 +1834,7 @@ index 7781523..a74b1e7 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(Eingabe senden)',
-@@ -2616,6 +2677,12 @@ export const ru = {
+@@ -2616,14 +2677,21 @@ export const ru = {
    'context.system': 'Системная подсказка',
    'context.tools': 'Определения инструментов',
    'context.messages': 'Сообщения',
@@ -1826,7 +1847,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': 'Отправлять поведение во время занятости',
    'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
    'settings.enter.queue': 'Очередь',
-@@ -2624,6 +2691,7 @@ export const ru = {
+   'settings.enter.steer': 'Направить',
+-  'hero.headline': 'В неизвестность',
++  'hero.headline': 'Какой вкус сегодня?',
    'hero.preview': 'Предварительный просмотр',
    'hero.chooseWorkspace': 'Выберите рабочее пространство',
    'header.more': 'Другие действия',
@@ -1896,7 +1919,7 @@ index 7781523..a74b1e7 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(отправить ввод)',
-@@ -3040,6 +3111,12 @@ export const pt = {
+@@ -3040,14 +3111,21 @@ export const pt = {
    'context.system': 'Alerta do sistema',
    'context.tools': 'Definições de ferramentas',
    'context.messages': 'Mensagens',
@@ -1909,7 +1932,9 @@ index 7781523..a74b1e7 100644
    'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
    'settings.enter.description': 'O que o botão Enter e o botão Enviar fazem enquanto o agente está em execução; Cmd/Ctrl+Enter usa o outro comportamento',
    'settings.enter.queue': 'Fila',
-@@ -3048,6 +3125,7 @@ export const pt = {
+   'settings.enter.steer': 'Orientar',
+-  'hero.headline': 'Para o desconhecido',
++  'hero.headline': 'Qual sabor hoje?',
    'hero.preview': 'Visualização',
    'hero.chooseWorkspace': 'Escolha o espaço de trabalho',
    'header.more': 'Mais ações',
@@ -3523,7 +3548,7 @@ index 0561b3f..5054cb4 100644
          inspectCall,
          inspectRequest,
 diff --git a/src/client/skeleton/EmptyHero.tsx b/src/client/skeleton/EmptyHero.tsx
-index 87ea127..cf19990 100644
+index 87ea127..be20c70 100644
 --- a/src/client/skeleton/EmptyHero.tsx
 +++ b/src/client/skeleton/EmptyHero.tsx
 @@ -4,7 +4,7 @@
@@ -3535,13 +3560,7 @@ index 87ea127..cf19990 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
  import type { ConversationContentProps } from '../contract/slots.ts'
-@@ -47,14 +47,14 @@ export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }
-       ref={buttonRef}
-       type="button"
-       className={css.workspace}
-+      data-hui-empty={label === undefined ? '' : undefined}
-       aria-label={t('hero.chooseWorkspace')}
-       aria-haspopup="menu"
+@@ -52,9 +52,8 @@ export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }
        aria-expanded={menuOpen}
        onClick={onClick}
      >
@@ -3597,7 +3616,7 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..0fd1365 100644
+index fc64245..176a697 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3642,7 +3661,7 @@ index fc64245..0fd1365 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,731 @@
+@@ -461,3 +441,725 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4143,12 +4162,6 @@ index fc64245..0fd1365 100644
 +.huiHeroMeta button:hover {
 +  font-weight: 400;
 +  color: var(--dsw-alias-label-secondary);
-+}
-+
-+/* Spec 0042 row 3: with no workspace yet this is what to press next. */
-+.huiHeroMeta button[data-hui-empty],
-+.huiHeroMeta button[data-hui-empty]:hover {
-+  color: var(--dsw-alias-label-primary);
 +}
 +
 +/* The agent preset colours its icon itself; icons follow the chip. */
@@ -5936,42 +5949,45 @@ index 05cc9f0..765d1ed 100644
   * Display an unmatched substring without business interpretation.
   * @param props - parser-produced plain-text node.
 diff --git a/src/client/view-pins.ts b/src/client/view-pins.ts
-index d3d4e1f..855cbaf 100644
+index d3d4e1f..53869c4 100644
 --- a/src/client/view-pins.ts
 +++ b/src/client/view-pins.ts
-@@ -1,4 +1,4 @@
+@@ -1,11 +1,10 @@
 -/** In-memory pin choices for the Conversation View tabs. */
 +/** Pin choices for the Conversation View tabs. */
  import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import { keepPins } from '../../../../src/client/pins.js'
  
  /** View whose tab always shows and never enters the customization list. */
-@@ -20,17 +20,22 @@ export interface ViewPins {
+ export const FIXED_VIEW_ID = 'chat'
+ 
+-const NO_VIEWS: readonly string[] = []
+-
+ /** Unpinned View ids and their only mutation. */
+ export interface ViewPins {
+   /** Unpinned View ids; ids of Views that are not registered stay listed. */
+@@ -20,17 +19,10 @@ export interface ViewPins {
  }
  
  /**
 - * Create the in-memory View pin list; the snapshot keeps its reference until the list changes.
+- * @returns Unpinned View ids and the pin mutation.
 + * Create the View pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; dsh-hookah-ui
-+ * keeps it in the browser's storage as well, so that it is the same after a reload (spec 0046 row 1).
-  * @returns Unpinned View ids and the pin mutation.
++ * keeps it on the host, for all browsers, and a copy in this one (spec 0046 row 1).
++ * @returns Unpinned View ids, the pin mutation, and `share`, which connects the host's settings.
   */
- export function createViewPins(): ViewPins {
+-export function createViewPins(): ViewPins {
 -  const store = createSnapshotStore<{ readonly unpinned: readonly string[] }>({ unpinned: NO_VIEWS })
-+  const store = createSnapshotStore<unknown>(NO_VIEWS, { persist: { name: 'dsh-hookah-ui.unpinnedViews' } })
-+  const unpinned = (): readonly string[] => {
-+    const stored = store.getSnapshot()
-+    return Array.isArray(stored) && stored.every(id => typeof id === 'string') ? stored : NO_VIEWS
-+  }
-   return {
+-  return {
 -    unpinned: { getSnapshot: () => store.getSnapshot().unpinned, subscribe: listener => store.subscribe(listener) },
-+    unpinned: { getSnapshot: unpinned, subscribe: listener => store.subscribe(listener) },
-     setPinned: (id, pinned) => {
+-    setPinned: (id, pinned) => {
 -      const current = store.getSnapshot().unpinned
-+      const current = unpinned()
-       if (id === FIXED_VIEW_ID || pinned !== current.includes(id)) return
+-      if (id === FIXED_VIEW_ID || pinned !== current.includes(id)) return
 -      store.set({ unpinned: pinned ? current.filter(entry => entry !== id) : [...current, id] })
-+      store.set(pinned ? current.filter(entry => entry !== id) : [...current, id])
-     },
-   }
+-    },
+-  }
++export function createViewPins(): ViewPins & { share(settings: unknown): () => void } {
++  return keepPins(createSnapshotStore<unknown>([], { persist: { name: 'dsh-hookah-ui.unpinnedViews' } }), FIXED_VIEW_ID, 'unpinnedViews')
  }
 diff --git a/src/submission-settings.ts b/src/submission-settings.ts
 index 2b95435..ca2828e 100644

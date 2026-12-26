@@ -63,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The square in the stop button is a little larger, 12px.
 
+- A session whose run failed says "Run failed" in red, without the time, as one that waits for you does in amber.
+
+- The start screen asks "Which flavor today?", and its "Choose workspace" is as grey as the buttons beside it.
+
 - A pinned session's pin stands at the start of its second line and stays there, whatever else the row shows.
 
 ### Deprecated
@@ -79,7 +83,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A toast stands in the bottom right corner where there is room beside the input field, and else right above the field. It used to float 92px above the edge, and over the last lines of a long draft.
 
-- A plugin unpinned from the sidebar, or a view unpinned from the header's menu, stays so after a reload. dsh keeps these choices in memory only; they are kept in the browser now.
+- A plugin unpinned from the sidebar, or a view unpinned from the header's menu, stays so after a reload, and in every browser: what you unpin on the desktop is unpinned on the phone. dsh keeps these choices in memory only.
+
+- After a turn that failed there is as much room before your next message, and above the input field, as after a reply.
+
+- "More" in the sidebar has one highlight, whether pointed at or open. The "Update" mark of Open Artifacts no longer lies under the pin.
 
 - A message sent while the agent works no longer touches the line above it, and it does not move when the agent takes it in.
 

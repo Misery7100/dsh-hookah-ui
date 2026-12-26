@@ -87,9 +87,23 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS); the headline 'Into the Unknown' stays.
+    The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS). The headline is 'Which flavor today?', in each of dsh's languages.
   paths:
   - "src/client/**"
+  - ".forks/dsh-client-ui-conversation/src/client/locales.ts"
+  history:
+  - at: "2026-12-26T08:48:26Z"
+    field: text
+    was: |-
+      The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS); the headline 'Into the Unknown' stays.
+    why: |-
+      Owner 2026-12-26, six points on one screen: replace 'Into the Unknown' with 'which flavor today?'
+  - at: "2026-12-26T08:48:26Z"
+    field: paths
+    was:
+    - "src/client/**"
+    why: |-
+      Owner 2026-12-26, six points on one screen: replace 'Into the Unknown' with 'which flavor today?'
 - id: 5
   grade: ASSUMED
   text: |-

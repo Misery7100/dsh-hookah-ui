@@ -15,12 +15,16 @@ export function ago(updatedAt, now) {
 
 const PENDING = { 'approval': 'Waiting for approval', 'plan-review': 'Plan awaiting review', 'question': 'Waiting for answer' }
 
+/** Like a question, a failure is not told with its time (spec 0001 row 21). */
+export const FAILED = 'Run failed'
+
 /** Status words for one session, from useSessionStatus's entry and the catalog's updatedAt. */
 export function statusLine(status, updatedAt, now) {
   const when = ago(updatedAt, now)
   const pending = PENDING[status?.pendingInteraction?.kind]
   if (pending) return pending
   if (status?.running) return ['Running', when].filter(Boolean).join(' · ')
-  if (status?.completionUnread) return [status.completionFailed ? 'Run failed' : 'Unread', when].filter(Boolean).join(' · ')
+  if (status?.completionUnread && status.completionFailed) return FAILED
+  if (status?.completionUnread) return ['Unread', when].filter(Boolean).join(' · ')
   return when
 }

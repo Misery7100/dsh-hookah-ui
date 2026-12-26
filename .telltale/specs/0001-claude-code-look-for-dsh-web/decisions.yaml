@@ -419,10 +419,17 @@ decisions:
 - id: 21
   grade: ASSUMED
   text: |-
-    The session status line is English only: 'Running', 'Waiting for approval', 'Plan awaiting review', 'Waiting for answer', 'Run failed · <time> ago', 'Unread · <time> ago', else '<time> ago' or 'now'; time units min, h, d, mo, y as dsh's own rows use them; subagent counts are not shown.
+    The session status line is English only: 'Running', 'Waiting for approval', 'Plan awaiting review', 'Waiting for answer', 'Run failed', 'Unread · <time> ago', else '<time> ago' or 'now'; time units min, h, d, mo, y as dsh's own rows use them; subagent counts are not shown. 'Run failed' has no time and stands in --hui-red, as a waiting line has none and stands in --hui-amber.
   paths:
   - "src/client/**"
   from: p2#4
+  history:
+  - at: "2026-12-26T08:48:27Z"
+    field: text
+    was: |-
+      The session status line is English only: 'Running', 'Waiting for approval', 'Plan awaiting review', 'Waiting for answer', 'Run failed · <time> ago', 'Unread · <time> ago', else '<time> ago' or 'now'; time units min, h, d, mo, y as dsh's own rows use them; subagent counts are not shown.
+    why: |-
+      Owner 2026-12-26, six points on one screen: highlight 'Run failed' as 'Waiting' is, without the time
 - id: 22
   grade: ASSUMED
   text: |-

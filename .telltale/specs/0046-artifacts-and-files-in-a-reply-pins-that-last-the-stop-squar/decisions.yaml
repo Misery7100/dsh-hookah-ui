@@ -7,10 +7,26 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    What the reader unpins, from the sidebar and from the views' menu in the header, stays unpinned after a reload: the ids are kept in the browser's storage (dsh-hookah-ui.unpinnedPanels, dsh-hookah-ui.unpinnedViews), so per browser and address. dsh itself keeps them in memory only. A stored value that is not a list of strings counts as no choice.
+    What the reader unpins, from the sidebar and from the views' menu in the header, stays unpinned after a reload and in every browser: the ids are kept with the plugin's settings on the host (hookah-ui: unpinnedPanels, unpinnedViews). The browser's storage (dsh-hookah-ui.unpinnedPanels, dsh-hookah-ui.unpinnedViews) holds a copy for the first moment after a load, and is the list where the host has no such settings. A host that has no list takes the one of the first browser that has any; an empty list on the host is a choice. dsh itself keeps them in memory only. A stored value that is not a list of strings counts as no choice.
   paths:
   - ".forks/dsh-client-ui-sidebar/src/client/panel-pins.ts"
   - ".forks/dsh-client-ui-conversation/src/client/view-pins.ts"
+  - src/client/pins.js
+  - index.js
+  history:
+  - at: "2026-12-26T08:48:27Z"
+    field: text
+    was: |-
+      What the reader unpins, from the sidebar and from the views' menu in the header, stays unpinned after a reload: the ids are kept in the browser's storage (dsh-hookah-ui.unpinnedPanels, dsh-hookah-ui.unpinnedViews), so per browser and address. dsh itself keeps them in memory only. A stored value that is not a list of strings counts as no choice.
+    why: |-
+      Owner 2026-12-26, six points on one screen: panels unpinned on the desktop were pinned on the phone
+  - at: "2026-12-26T08:48:27Z"
+    field: paths
+    was:
+    - ".forks/dsh-client-ui-sidebar/src/client/panel-pins.ts"
+    - ".forks/dsh-client-ui-conversation/src/client/view-pins.ts"
+    why: |-
+      Owner 2026-12-26, six points on one screen: panels unpinned on the desktop were pinned on the phone
 - id: 2
   grade: ASSUMED
   text: |-
@@ -60,3 +76,16 @@ decisions:
       A file the agent delivered is the same card, one per row, 6px apart: its icon, its name in 14px, what the agent said of it or its extension in 13px beside the name, dsh's menu for other apps where the host has a desktop, the arrow. What is too long fades, the description first. What a press on dsh's menu does ('Opening…', an error) stands in the description's place. The line about a host without a desktop is not drawn; that the host could not be asked still is, with its button. Fingers get 44px.
     why: Review of P2 and the owner on 2026-12-25
     from: p2#5
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
+  paths:
+  - src/client/styles.css
+  - ".forks/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css"
+  history:
+  - at: "2026-12-26T08:55:12Z"
+    field: text
+    was: |-
+      Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row in the sidebar and in More's menu, where the pin is. Where something hovers it fades out while the pin shows; where nothing hovers it stands before the pin.
+    why: "review: dsh's check for the open page stands in the same place"

@@ -1,5 +1,5 @@
 diff --git a/src/client/SidebarRoot.module.css b/src/client/SidebarRoot.module.css
-index 77c69c5..ef99307 100644
+index 77c69c5..bf26f0b 100644
 --- a/src/client/SidebarRoot.module.css
 +++ b/src/client/SidebarRoot.module.css
 @@ -599,7 +599,7 @@
@@ -33,6 +33,23 @@ index 77c69c5..ef99307 100644
  .scrollArea::after { grid-row: 3; }
  
  .scrollFade {
+@@ -754,7 +767,15 @@
+     min-width: 31px;
+   }
+   .panelEntry:has(.panelUnpin):hover .panelTrailing,
+-  .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing { opacity: 0; }
++  .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing,
++  /* dsh-hookah-ui: Open Artifacts' own mark ("Update") stands at the row's end and gives way to the action as well. */
++  .panelEntry:has(.panelUnpin):hover :global(.oau-mark-pill),
++  .panelEntry:has(.panelUnpin):has(:focus-visible) :global(.oau-mark-pill) { opacity: 0; }
++}
++
++/* dsh-hookah-ui: where nothing hovers the action always shows, and the mark stands before it. */
++@media not (hover: hover) {
++  .panelEntry:has(.panelUnpin) :global(.oau-mark-pill) { right: 30px; }
+ }
+ 
+ .panelList {
 diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
 index d1a99e1..dd97759 100644
 --- a/src/client/SidebarRoot.tsx
@@ -130,41 +147,57 @@ index 30be94c..2ce6e77 100644
      entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `sidebar.panellist.actions` has registrations. */
      entryActions: ObservableSnapshot<boolean>
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 878f3b5..e134458 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -70,6 +70,8 @@ export function apply(ctx: ClientContext): void {
+   ctx.effect(() => ctx.slots.subscribe('sidebar.panellist', syncPanels), 'ui-sidebar: panel entries')
+   ctx.effect(() => ctx.locale.subscribe(syncPanels), 'ui-sidebar: panel labels')
+   const panelPins = createPanelPins()
++  // dsh-hookah-ui (spec 0046 row 1): one list for all browsers, with the plugin's own settings.
++  ctx.inject(['configForms'] as never, (c: any) => { c.effect(() => panelPins.share(c.configForms.get('hookah-ui')), 'ui-sidebar: shared pins') })
+   const entryActions = {
+     getSnapshot: () => ctx.slots.entriesOfSlot('sidebar.panellist.actions').length > 0,
+     subscribe: (listener: () => void) => ctx.slots.subscribe('sidebar.panellist.actions', listener),
 diff --git a/src/client/panel-pins.ts b/src/client/panel-pins.ts
-index 72d0157..fa22a4c 100644
+index 72d0157..e005c8d 100644
 --- a/src/client/panel-pins.ts
 +++ b/src/client/panel-pins.ts
-@@ -1,4 +1,4 @@
+@@ -1,11 +1,10 @@
 -/** In-memory pin choices for the global panel launchers. */
 +/** Pin choices for the global panel launchers. */
  import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import { keepPins } from '../../../../src/client/pins.js'
  
  /** Panel whose launcher always shows and never enters the customization list. */
-@@ -19,17 +19,22 @@ export interface PanelPins {
+ export const FIXED_PANEL_ID = 'plugins'
+ 
+-const NO_PANELS: readonly string[] = []
+-
+ /** Unpinned panel ids and their only mutation. */
+ export interface PanelPins {
+   /** Unpinned panel ids; ids of panels that are not registered stay listed. */
+@@ -19,17 +18,10 @@ export interface PanelPins {
  }
  
  /**
 - * Create the in-memory panel pin list; the snapshot keeps its reference until the list changes.
+- * @returns Unpinned panel ids and the pin mutation.
 + * Create the panel pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; dsh-hookah-ui
-+ * keeps it in the browser's storage as well, so that it is the same after a reload (spec 0046 row 1).
-  * @returns Unpinned panel ids and the pin mutation.
++ * keeps it on the host, for all browsers, and a copy in this one (spec 0046 row 1).
++ * @returns Unpinned panel ids, the pin mutation, and `share`, which connects the host's settings.
   */
- export function createPanelPins(): PanelPins {
+-export function createPanelPins(): PanelPins {
 -  const store = createSnapshotStore<{ readonly unpinned: readonly string[] }>({ unpinned: NO_PANELS })
-+  const store = createSnapshotStore<unknown>(NO_PANELS, { persist: { name: 'dsh-hookah-ui.unpinnedPanels' } })
-+  const unpinned = (): readonly string[] => {
-+    const stored = store.getSnapshot()
-+    return Array.isArray(stored) && stored.every(id => typeof id === 'string') ? stored : NO_PANELS
-+  }
-   return {
+-  return {
 -    unpinned: { getSnapshot: () => store.getSnapshot().unpinned, subscribe: listener => store.subscribe(listener) },
-+    unpinned: { getSnapshot: unpinned, subscribe: listener => store.subscribe(listener) },
-     setPinned: (id, pinned) => {
+-    setPinned: (id, pinned) => {
 -      const current = store.getSnapshot().unpinned
-+      const current = unpinned()
-       if (id === FIXED_PANEL_ID || pinned !== current.includes(id)) return
+-      if (id === FIXED_PANEL_ID || pinned !== current.includes(id)) return
 -      store.set({ unpinned: pinned ? current.filter(entry => entry !== id) : [...current, id] })
-+      store.set(pinned ? current.filter(entry => entry !== id) : [...current, id])
-     },
-   }
+-    },
+-  }
++export function createPanelPins(): PanelPins & { share(settings: unknown): () => void } {
++  return keepPins(createSnapshotStore<unknown>([], { persist: { name: 'dsh-hookah-ui.unpinnedPanels' } }), FIXED_PANEL_ID, 'unpinnedPanels')
  }

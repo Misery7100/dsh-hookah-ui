@@ -22,7 +22,7 @@ test('statusLine ranks pending, running, unread, then time', () => {
   assert.equal(statusLine({ pendingInteraction: { kind: 'question' } }, t, now), 'Waiting for answer')
   assert.equal(statusLine({ running: true, completionUnread: true }, t, now), 'Running · 3h ago')
   assert.equal(statusLine({ running: true }, 0, now), 'Running')
-  assert.equal(statusLine({ completionUnread: true, completionFailed: true }, t, now), 'Run failed · 3h ago')
+  assert.equal(statusLine({ completionUnread: true, completionFailed: true }, t, now), 'Run failed')
   assert.equal(statusLine({ completionUnread: true }, t, now), 'Unread · 3h ago')
   assert.equal(statusLine(undefined, t, now), '3h ago')
   assert.equal(statusLine(undefined, 0, now), '')

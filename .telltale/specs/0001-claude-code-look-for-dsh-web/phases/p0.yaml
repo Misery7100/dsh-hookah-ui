@@ -2151,3 +2151,13 @@ entries:
   claim: "touched src/client/coal.js for his light on the field; row 3 held"
   evidence: "`npm test` 283 passed"
   action: decided
+- n: 202
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:55:12Z"
+  attempt: 1
+  claim: |-
+    Six small fixes in src/client (failed status, More's fill, room after a failure, shared pins, marks beside pins); all styling still goes through the plugin's own sheet and the package copies
+  evidence: "`npm test` 287 passed"
+  action: decided

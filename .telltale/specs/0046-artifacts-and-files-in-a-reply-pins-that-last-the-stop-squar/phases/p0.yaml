@@ -1,0 +1,11 @@
+# telltale: the log of spec 0046 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 46
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-26T08:55:12Z"
+  note: |-
+    Review of the six points of 2026-12-26: 6 findings, all fixed: a choice before the host is heard from overwrote the shared list, a taken choice could flip back, tests for both, the gap collapsed while a message was being sent after a failure, the font size, a mark's place with a mouse. Checked live with two browsers and with a model that always fails.

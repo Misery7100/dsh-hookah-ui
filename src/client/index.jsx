@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import css from './styles.css'
 import replyCss from './replies/reply.css'
 import icon from '../../icon.svg'
-import { statusLine } from './status-line.js'
+import { FAILED, statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
 import { CoalMark, HookahName, CoalFrame } from './brand.jsx'
 import { Peek } from './peek.jsx'
@@ -39,7 +39,8 @@ function useMinute() {
 function StatusLine({ sessionId, useSessionStatus, useSessions }) {
   const status = useSessionStatus(map => map.get(sessionId))
   const updatedAt = useSessions(list => list.byId[sessionId]?.updatedAt)
-  return <span data-hookah-ui-status="">{statusLine(status, updatedAt, useMinute())}</span>
+  const line = statusLine(status, updatedAt, useMinute())
+  return <span data-hookah-ui-status="" data-hui-failed={line === FAILED ? '' : undefined}>{line}</span>
 }
 
 export function apply(ctx) {

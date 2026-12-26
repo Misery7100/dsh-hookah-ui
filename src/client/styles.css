@@ -281,7 +281,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.se
   width: auto;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button:hover,
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span):hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div:hover {
   background: var(--hui-hover);
 }
 
@@ -338,8 +338,24 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) >
   gap: 10px;
   border-radius: 8px;
 }
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:not([aria-expanded="true"]):hover {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div > button:first-child:hover {
   background: transparent;
+}
+/* More fills its button and not the row around it, so that pointed at and open are one shape. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--hui-hover);
+}
+
+/* On a phone the pin's button is wider. */
+@media (width < 480px) and (not (hover: hover)) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div > button:first-child:not(:last-child) .oau-mark-pill {
+    right: 38px;
+  }
+}
+/* Open Artifacts' own mark ("Update") in More's menu stands before the row's end, where dsh has the pin and the open page's
+   check. In the sidebar's rows the copy of ui-sidebar makes room. */
+html[data-hookah-ui] [class*="_sidebarEntry"] .oau-mark-pill {
+  right: 34px;
 }
 
 /* Workspaces label; its icons show on hover, keyboard focus or open search. */
@@ -604,6 +620,9 @@ html[data-hookah-ui] [data-hui-row="session"] [data-state="warning"] {
 }
 html[data-hookah-ui] [data-hui-row="session"][data-hui-wait] [data-hookah-ui-status] {
   color: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-row="session"] [data-hookah-ui-status][data-hui-failed] {
+  color: var(--hui-red);
 }
 html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="done"],
 html[data-hookah-ui] [data-hui-row="session"] [data-state="done"] {
@@ -1831,7 +1850,7 @@ html[data-hookah-ui] :is([data-turn-process-member], [data-step-process])[hidden
 html[data-hookah-ui] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) + [data-chat-flow-key]:not([hidden], :empty, [data-hui-new], [data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) {
   margin-top: 12px !important;
 }
-html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-submission-echo]):not([data-hui-new]) {
   margin-top: 8px !important;
 }
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
@@ -1942,7 +1961,12 @@ html[data-hookah-ui] [data-chat-flow-key]:is([data-step-process], [data-chat-flo
    empty plugin wrappers (display: contents), so 'nothing' is a tail holding
    no element but those. Spec 0017's ··· in the margin and its unfolding bar
    are gone. */
-html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:not(:has([data-turn-tail] :not([data-slot], [data-slot-item]))) {
+/* But where the exchange ends with it, before your next message or the input field, as after a failure: there it keeps the
+   room a footer takes, so that as much is free as after a reply. */
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] {
+  min-height: calc(20px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:not(:has([data-turn-tail] :not([data-slot], [data-slot-item]), + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-submission-echo])), [data-chat-flow-kind="turn-error"] + :not(:has(+ [data-chat-flow-key]))) {
   display: none;
 }
 
@@ -3162,6 +3186,7 @@ html[data-hookah-ui] [data-textpreview-state] {
   /* Open, and pointed at. */
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-menu]:not([aria-selected="true"]):hover,
   html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"] nav button[aria-haspopup][aria-expanded="true"]:hover,
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button[aria-expanded="true"]:hover,
   html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup][aria-expanded="true"]:hover,
   html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_helpButton"][aria-expanded="true"]:hover,
   html[data-hookah-ui] :is([data-composer-dock], [data-slot='settings.section']) button[aria-haspopup][aria-expanded='true']:hover {

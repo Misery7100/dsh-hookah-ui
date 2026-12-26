@@ -17,7 +17,13 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The empty start screen has no dashed frame. A press anywhere in its field opens the workspace list, and 'Choose workspace' is in the primary label's colour. (Owner 2026-12-24: 2B)
+    The empty start screen has no dashed frame. A press anywhere in its field opens the workspace list, and 'Choose workspace' has the secondary label's colour, as the buttons beside it.
+  history:
+  - at: "2026-12-26T08:48:26Z"
+    field: text
+    was: |-
+      The empty start screen has no dashed frame. A press anywhere in its field opens the workspace list, and 'Choose workspace' is in the primary label's colour. (Owner 2026-12-24: 2B)
+    why: "Owner 2026-12-26, six points on one screen: 'dim choose workspace?'"
 - id: 4
   grade: ASSUMED
   text: |-

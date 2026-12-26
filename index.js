@@ -152,6 +152,9 @@ const z = await (async () => (await import(copies.dshImport('@deepseek-ai/schema
 /** The setting 'Interactive replies' in Settings, General; read at every turn. Another value counts as none. */
 export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
+  /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; src/client/pins.js). */
+  unpinnedPanels: z.array(z.string()).volatile(),
+  unpinnedViews: z.array(z.string()).volatile(),
   /** The names of artifacts when dsh is open under a domain, '*.dsh.example.com' (spec 0041); set in cordis.patch.yml. */
   artifactNames: z.any(),
 })
