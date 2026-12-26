@@ -84,7 +84,8 @@ export function life(small = false) {
   }
   return {
     get state() { return then ?? state },
-    type(now) { typed = now },
+    /** Somebody writes; he looks on for `hold` ms. */
+    type(now, hold = 1600) { typed = Math.max(typed, now + hold) },
     ask(next, now, since) {
       if (next === (then ?? state)) return
       // Out of sight he is not drawn, and the last picture may be old.
@@ -117,7 +118,7 @@ export function life(small = false) {
         t = (now - began) / 1000
       }
       const come = (now - out) / 1000
-      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now - typed < 1600 && !swept?.shaken
+      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now < typed && !swept?.shaken
       seen = now
       // He follows the writing, not each key: he leans in once, stays, and goes back some time after the last one.
       turned = clamp(turned + (writes ? dt / LEAN : -dt / BACK))
@@ -163,6 +164,12 @@ export function life(small = false) {
   }
 }
 
+/** Peek tells with this event that a file was attached. */
+export const ATTACH = 'hui-attach'
+/** What somebody does in the input field that he watches. The editor keeps a paste from becoming a `beforeinput`. */
+export const SAID = ['beforeinput', 'paste', ATTACH]
+/** How long he looks at what came all at once, in ms: long enough to shake himself first. */
+const GLANCE = 2800
 /** How far his eyes are open. */
 const lidOf = pose => pose.lid ?? (pose.eyes === 'low' ? 0.16 : pose.eyes === 'wide' ? 1.1 : 1)
 /** Until the last grain he has shaken off is gone, in seconds. */
@@ -247,16 +254,16 @@ export function stand(page, place, kid = false) {
     box.dataset.huiCoal = next
     rate = 60
   }
-  const write = () => { him.type(performance.now()); rate = 60 }
+  const write = event => { him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
   // On the way down: the editor lets no typing event past itself.
-  page.addEventListener('beforeinput', write, true)
+  for (const name of SAID) page.addEventListener(name, write, true)
   frame = requestAnimationFrame(draw)
   return {
     set: go,
     theme(name) { theme = name; seen = undefined },
     dispose() {
       cancelAnimationFrame(frame)
-      page.removeEventListener('beforeinput', write, true)
+      for (const name of SAID) page.removeEventListener(name, write, true)
       box.remove()
     },
   }

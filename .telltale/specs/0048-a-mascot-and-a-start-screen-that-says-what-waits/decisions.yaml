@@ -269,6 +269,14 @@ decisions:
   - src/client/coal.js
   - src/client/desk.js
   from: p0#8
+- id: 21
+  grade: ASSUMED
+  text: |-
+    A paste and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s. Removing a file does not count, nor do files a session already held when it was opened.
+  paths:
+  - src/client/coal.js
+  - src/client/peek.jsx
+  from: p0#9
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

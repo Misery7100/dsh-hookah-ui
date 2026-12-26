@@ -2028,3 +2028,13 @@ entries:
     waking, blinking and the ash are drawing only; the status of a turn is read from the chat's timeline as before
   evidence: src/client/desk.js
   action: decided
+- n: 189
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T04:03:33Z"
+  attempt: 1
+  claim: |-
+    hearing a paste or a file reads the input's public state through the slot's own hook; no dsh code is changed
+  evidence: src/client/peek.jsx
+  action: decided

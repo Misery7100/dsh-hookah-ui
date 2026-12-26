@@ -355,3 +355,19 @@ test('the key that wakes him does not cut the shake short, and his eyes never sn
     lids.forEach((lid, i) => { if (i) assert.ok(lid - lids[i - 1] < .2, `${from} to ${next} at ${i * 16}`) })
   }
 })
+
+test('woken by a paste or a file, all at once, he shakes himself and then still looks at it', () => {
+  const him = life()
+  him.ask('done', 0, 60)
+  for (let now = 0; now < 15000; now += 16) him.at(now)
+  him.ask('cold', 15000)
+  him.type(15000, 2800)
+  him.type(15010)
+  let leans = 0
+  for (let now = 15000; now < 21000; now += 16) {
+    const { pose } = him.at(now)
+    if (!pose.swept && pose.rot < -4.9) leans += 16
+    if (now > 20000) assert.ok(Math.abs(pose.rot ?? 0) < 4, 'and turns back')
+  }
+  assert.ok(leans > 900, `${leans}`)
+})

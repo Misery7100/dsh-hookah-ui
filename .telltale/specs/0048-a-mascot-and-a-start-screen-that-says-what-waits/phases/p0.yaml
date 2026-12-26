@@ -91,3 +91,19 @@ entries:
   options:
   - "never wait: he would show the wrong state for a moment in many sessions"
   lean: wait only where a word can come
+- n: 9
+  decision: 19
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T04:02:08Z"
+  attempt: 1
+  claim: |-
+    only typing woke him: a paste gives no beforeinput event, and a file can come without the field at all
+  evidence: src/client/peek.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: A paste and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s. Removing a file does not count, nor do files a session already held when it was opened.
+  options:
+  - |-
+    watch for as long as an upload runs: more states for a moment that is mostly short
+  lean: one look

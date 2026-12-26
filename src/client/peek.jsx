@@ -1,6 +1,6 @@
 // Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { stand } from './coal.js'
+import { ATTACH, SAID, stand } from './coal.js'
 import { crew } from './crew.js'
 import { crewOf, sessionCoal, upFor } from './desk.js'
 
@@ -9,8 +9,8 @@ const written = new Map()
 /** Further from the end than this one reads what was said before, and he is not to stand in the text. */
 const AWAY = 48
 
-export function Peek({ sessionId, useSession, useSessions, useSessionStatus, useChat, useTheme }) {
-  const clip = useRef(null), row = useRef(null), kids = useRef(undefined), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
+export function Peek({ sessionId, useSession, useSessions, useSessionStatus, useChat, useInput, useTheme }) {
+  const spot = useRef(null), clip = useRef(null), row = useRef(null), kids = useRef(undefined), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
   const blank = useSession(one => one.blank), open = useSession(one => one.openState === 'open'), running = useSession(one => one.running)
   const byId = useSessions(all => all.byId), status = useSessionStatus(all => all)
   const turn = useChat(({ timeline: { turnOrder, turns } }) => turns.get(turnOrder.at(-1)))
@@ -86,9 +86,18 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     const card = clip.current?.closest('[data-composer-card]')
     if (!card || known.at === undefined) return undefined
     const write = () => { written.set(sessionId, known.at); setSeen(known.at) }
-    card.addEventListener('beforeinput', write, true)
-    return () => { card.removeEventListener('beforeinput', write, true) }
+    for (const name of SAID) card.addEventListener(name, write, true)
+    return () => { for (const name of SAID) card.removeEventListener(name, write, true) }
   }, [known.at, sessionId, blank])
-  // The start screen has him already.
-  return blank ? null : <div ref={clip} data-hui-peek="" aria-hidden="true"><div ref={row} data-hui-kids="" /></div>
+  // A file can come by the menu, a drop or a paste: what tells is that the draft holds one more. Files that were there
+  // when the session opened are not news. After the effects above, so that they hear it.
+  // ponytail: dsh's desktop app puts files with a path into the text as references, which goes unheard; count those if it matters.
+  const files = useInput(input => input.attachmentIds.length), had = useRef({ sessionId, files })
+  useEffect(() => {
+    const was = had.current
+    had.current = { sessionId, files }
+    if (was.sessionId === sessionId && files > was.files) (spot.current ?? clip.current)?.dispatchEvent(new CustomEvent(ATTACH, { bubbles: true }))
+  }, [files, sessionId])
+  // The start screen has him already; from here he only hears of files.
+  return blank ? <i ref={spot} hidden /> : <div ref={clip} data-hui-peek="" aria-hidden="true"><div ref={row} data-hui-kids="" /></div>
 }
