@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 9 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, a blue ember and blue eyes when he has finished, red when he fails, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+    The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, a blue ember and blue eyes when he has finished, red when he fails, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
   history:
   - at: "2026-12-25T08:09:36Z"
     field: grade
@@ -51,6 +51,12 @@ decisions:
       The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 9 s), at work (hot), waiting (hops and rocks in turn), finished (ash on top, an ember that dies in 5 minutes, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, a blue ember and blue eyes when he has finished, red when he fails, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
     why: |-
       owner 2026-12-26 on 'Quiet details for Mr. Coal': no fire; sparks and light on the field yes, wandering embers no; ash as pale skin; heat profiles agreed, at work draws
+  - at: "2026-12-26T08:14:48Z"
+    field: text
+    was: |-
+      The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 9 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, a blue ember and blue eyes when he has finished, red when he fails, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+    why: |-
+      owner 2026-12-26: 'Agreed with all - looks great' on 'Eyes for Mr. Coal'; the bored look comes before the doze
   paths:
   - "src/coal/**"
   - src/client/coal.js
@@ -428,6 +434,13 @@ decisions:
   - src/client/desk.js
   - src/coal/figure.js
   from: p0#31
+- id: 32
+  grade: ASSUMED
+  text: |-
+    His eyes tell the moment, by the light in two hollows alone: no pupils, brows or mouth. At work he narrows them on each draw of heat; after 5 minutes of it he nods off for some seconds every 2.5 minutes and catches himself. Asking you, one eye is big and one small, in turn, with two blinks. Finished, a smile grows out of his open eyes, and he winks once. Failing he looks worried and presses them shut before he breaks. He presses them shut while he shakes ash off, has small eyes when a click startles him, and for a file wide eyes, a smile and two nods. At rest he looks about, bored, before he dozes off.
+  paths:
+  - src/coal/figure.js
+  - src/client/coal.js
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

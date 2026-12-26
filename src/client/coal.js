@@ -1,5 +1,5 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
-import { FLICK, SWING, act, coal } from '../coal/figure.js'
+import { FLICK, SWING, act, blink, coal, nods, pulse } from '../coal/figure.js'
 import { SWAP, blade, swap } from '../coal/tongs.js'
 
 /** The moment that stands for a state where nothing may move. */
@@ -8,6 +8,10 @@ const STILL = { cold: 2.6, work: 6, wait: 3, done: 150, fail: 14 }
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
 const MIXED = ['heat', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
 const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v))
+
+/** Two moods, `u` from the one to the other. */
+const FEELS = { tilt: 0, under: 0, squeeze: 0, left: 1, right: 1, wink: 0 }
+const feels = (a = {}, b = {}, u) => Object.fromEntries(Object.entries(FEELS).map(([key, none]) => [key, (a[key] ?? none) * (1 - u) + (b[key] ?? none) * u]))
 
 /** Seconds after which an end is not shown as one that has just come. */
 const OLD = 20
@@ -31,7 +35,7 @@ export function between(a, b, u, s = 0) {
   // Each turns about its own point; the one that turns more has more of a say.
   const wa = Math.abs(a.rot ?? 0) * (1 - u), wb = Math.abs(b.rot ?? 0) * u, share = wa + wb ? wb / (wa + wb) : u, [ax, ay] = a.pivot ?? [0, 0], [bx, by] = b.pivot ?? [0, 0]
   const bits = [...b.bits ?? [], ...(a.bits ?? []).filter(one => one.kind === 'spark' && one.age > 0).map(one => ({ ...one, age: one.age + s, fade: (one.fade ?? 1) * (1 - u) }))]
-  return { ...b, ...part, bits, pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
+  return { ...b, ...part, bits, mood: { ...feels(a.mood, b.mood, u), squeeze: b.mood?.squeeze ?? 0, wink: b.mood?.wink ?? 0 }, look: [0, 1].map(i => (a.look?.[i] ?? 0) * (1 - u) + (b.look?.[i] ?? 0) * u), pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
 }
 
 /** How long he takes to a state's own heat, in seconds. */
@@ -75,7 +79,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity
   const play = (next, now, at) => {
     cleared = undefined
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
@@ -100,6 +104,8 @@ export function life(small = false) {
     clean(now) { return cleared !== undefined && now - cleared < AGAIN * 1000 },
     /** Somebody writes; he looks on for `hold` ms. */
     type(now, hold = 1850) { typed = Math.max(typed, now + hold) },
+    /** A file came: he looks at it, and is pleased. */
+    file(now) { this.type(now, GLANCE); nice ??= now },
     /**
      * Somebody clicked him. Just finished he only shakes his ash off, and is glad and cools as before; asleep after a finish
      * he wakes, drowsy he opens his eyes. Without ash he starts.
@@ -112,12 +118,12 @@ export function life(small = false) {
         if (last.sleep > 0.1) { this.ask('cold', now); return true }
         if (swept || now - out <= SETTLED * 1000 || now - poked <= HOP * 1000) return false
         if (last.cap > 0.05) { swept = { at: now, cap: last.cap, shaken: true }; cleared = now } else poked = now
-      } else if (!swept && now - out > SETTLED * 1000 && now - poked > HOP * 1000) {
+      } else if (!swept && now - out > SETTLED * 1000 && now - jolted > JOLT * 1000 && now - poked > HOP * 1000) {
         this.at(now)
         const t = (now - began) / 1000
         before = { pose: last, t: 0, long: 0.4 }
         if (warm) warm.t -= t
-        began = poked = now
+        began = poked = jolted = now
       }
       return false
     },
@@ -185,6 +191,8 @@ export function life(small = false) {
       const near = ease(turned)
       if (state === 'sweep') return { pose: { ...last, still: false, bits: [], since: (last.since ?? 0) + t, flick: t }, rate: 60 }
       let pose = act(state, t)
+      // While he watches the writing he has no other mood; one that is just ending may still fade.
+      if (near > 0) pose = { ...pose, mood: feels(pose.mood, {}, near) }
       if (warm) {
         pose = carry(state, pose, warm.was, t - warm.t)
         if (t - warm.t > 30 || state === 'cold' && pose.heat < 0.004) warm = undefined
@@ -192,15 +200,9 @@ export function life(small = false) {
       const u = before ? (t - before.t) / before.long : 1
       if (u < 1) {
         const was = before.pose, mixed = between(was, pose, ease(u), t - before.t)
-        if (state === 'cold' && swept?.shaken) {
-          const s = t - before.t
-          if (s < 0.3) Object.assign(mixed, { glad: was.glad, sleep: was.sleep }); else mixed.lid = 0.16 + 0.84 * ease((s - 0.3) / 0.3)
-        }
-        else {
-          // Nor do his eyes snap open.
-          const was0 = was.glad > 0.5 ? 0.16 : lidOf(was), full = lidOf(mixed)
-          if (was0 < full) mixed.lid = was0 + (full - was0) * ease((t - before.t) / 0.35)
-        }
+        // Nor do his eyes snap open.
+        const was0 = was.glad > 0.5 || was.mood?.wink > 0.5 ? 0.16 : lidOf(was), full = lidOf(mixed)
+        if (was0 < full) mixed.lid = was0 + (full - was0) * ease((t - before.t) / 0.35)
         pose = mixed
       }
       added = {}
@@ -208,13 +210,24 @@ export function life(small = false) {
       if (cleared !== undefined) pose = { ...pose, cap: pose.cap * ease((now - cleared) / 1000 / AGAIN) }
       if (swept) {
         const s = (now - swept.at) / 1000
-        if (swept.shaken && (state === 'done' || state === 'cold')) { added.rot = shaking(s); pose = { ...pose, rot: (pose.rot ?? 0) + added.rot, pivot: [4, 0] } }
+        if (swept.shaken && (state === 'done' || state === 'cold')) { added.rot = shaking(s); pose = { ...pose, rot: (pose.rot ?? 0) + added.rot, pivot: [4, 0] }
+          // Nobody shakes dust off with open eyes. After it he blinks twice.
+          if (s < PRESSED) pose = { ...pose, sleep: 0, mood: { squeeze: 1 } }
+          else if (state === 'cold') pose = { ...pose, lid: (0.16 + (lidOf(pose) - 0.16) * ease((s - PRESSED) / 0.18)) * (1 - 0.9 * blink(s, 1.06, 1.28)) }
+          if (nice !== undefined) { nice = now; typed = Math.max(typed, now + GLANCE) }
+        }
         if (s < (swept.shaken ? SHAKEN : FLICK)) pose = { ...pose, cap: swept.cap, swept: s, shaken: swept.shaken }; else swept = undefined
       }
       const hop = (now - poked) / 1000 / HOP
       if (hop < 1 && (state === 'cold' || state === 'done')) {
         added = { ...added, y: -9 * Math.sin(clamp(hop / 0.6) * Math.PI), squash: hop < 0.6 ? -0.05 * Math.sin(hop / 0.6 * Math.PI) : 0.07 * Math.sin((hop - 0.6) / 0.4 * Math.PI) }
         pose = { ...pose, y: (pose.y ?? 0) + added.y, squash: (pose.squash ?? 0) + added.squash }
+      }
+      // A click startles him: his eyes are small for a moment, then he blinks.
+      const jolt = (now - jolted) / 1000, startled = state === 'cold' && jolt < JOLT
+      if (startled) {
+        const tiny = pulse(jolt, 0, 0.75, 0.07), small = 1 - 0.54 * tiny, [x, y] = pose.look ?? [0, 0]
+        pose = { ...pose, lid: lidOf(pose) * (1 + 0.12 * tiny) * (1 - 0.92 * blink(jolt, 0.95, 1.2)), look: [x * (1 - tiny), y * (1 - tiny) - 0.5 * tiny], mood: feels(pose.mood, { left: small, right: small }, tiny) }
       }
       // He was woken: back from the writing he looks about again before he gets drowsy.
       if (state === 'cold' && near === 1 && u >= 1 && !warm && t > 6) { before = undefined; began = now - t % 6 * 1000 }
@@ -225,9 +238,18 @@ export function life(small = false) {
         const part = Math.abs(own) / (Math.abs(own) + 5 * near)
         pose = { ...pose, breath: false, lid: (lid + (1 - lid) * near) * (1 - (blink < 0.18 ? 0.9 * near * Math.sin(blink / 0.18 * Math.PI) : 0)), look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: own - 5 * near, pivot: [-42 + (px + 42) * part, py * part], squash: (pose.squash ?? 0) * (1 - near) }
       }
+      const joy = nice === undefined ? -1 : (now - nice) / 1000
+      if (nice !== undefined && come < SETTLED) { nice = now; typed = Math.max(typed, now + GLANCE) }
+      // The page tells of the file before it tells that he is awake.
+      else if (joy > 2.8 || state !== 'cold' && state !== 'done') nice = undefined
+      else if (state === 'cold' && joy >= 0 && near > 0) {
+        // Wide eyes, then a smile and two small nods.
+        const oh = near * pulse(joy, 0, 0.7, 0.15), yes = near * pulse(joy, 0.8, 2.4, 0.2), big = 1 + 0.08 * oh
+        pose = { ...pose, lid: lidOf(pose) * (1 + 0.15 * oh) * (1 - 0.9 * blink(joy, 0.72, 2.6)), y: (pose.y ?? 0) - 2.5 * Math.abs(Math.sin((joy - 0.95) * 5.2)) * near * pulse(joy, 0.95, 2.15, 0.1), mood: feels(pose.mood, { under: 0.9 * yes, left: big, right: big }, ease(joy / 0.15)) }
+      }
       last = pose
       if (come < SETTLED) return { ...enter(pose, come, small), rate: 60 }
-      return { pose, rate: u < 1 || hop < 1 || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
+      return { pose, rate: u < 1 || startled || hop < 1 || nice !== undefined || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
 }
@@ -247,7 +269,11 @@ const HOP = 0.45
 /** How long he looks at what came all at once, in ms: long enough to shake himself first. */
 const GLANCE = 2800
 /** How far his eyes are open. */
-const lidOf = pose => pose.lid ?? (pose.eyes === 'low' ? 0.16 : pose.eyes === 'wide' ? 1.1 : 1)
+const lidOf = pose => pose.mood?.squeeze > 0.5 ? 0.16 : pose.lid ?? 1
+/** So long he is startled by a click, in seconds. */
+const JOLT = 1.4
+/** So long he presses his eyes shut while he shakes himself, in seconds. */
+const PRESSED = 0.72
 /** Until the last grain he has shaken off is gone, in seconds. */
 const SHAKEN = 1.4
 /** How far he swings to a side, `s` seconds after he began to shake himself. */
@@ -258,10 +284,10 @@ const AGAIN = 180
 const LEAN = 0.5, BACK = 1.3
 
 /** Frames a second a state needs. */
-const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 7 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 8 || state === 'fail' ? 12 : 30
+const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 7 || state === 'wait' ? 60 : state === 'cold' && t > 17 || state === 'done' && t > 8 || state === 'fail' ? 12 : 30
 
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. At work he takes them only while sparks fly. */
-const sparing = (state, t) => state === 'work' ? t > 5 && (t - 5) % 6.5 > 0.5 && (t - 5) % 6.5 < 3.5 ? 30 : 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
+const sparing = (state, t) => state === 'work' ? nods(t) || t > 5 && (t - 5) % 6.5 > 0.1 && (t - 5) % 6.5 < 3.5 ? 30 : 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
 
 /** A small coal has no sparks, and three of them at work cost more than he does. */
 export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
@@ -365,7 +391,7 @@ export function stand(page, place, kid = false) {
     box.dataset.huiCoal = next
     rate = 60
   }
-  const write = event => { him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
+  const write = event => { if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
   // At the press: a moment later the picture under the pointer is another one, and no click would come.
   const poke = () => {
     wake()

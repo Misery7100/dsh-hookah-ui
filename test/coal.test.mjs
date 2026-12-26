@@ -1,7 +1,7 @@
 // Spec 0048 rows 1 and 2: Mr. Coal's drawing holds together in every state, and he shows the right one.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
+import { BREAK, PIECES, act, coal, probe, nods } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
 import { between, carry, enter, kidRate, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
@@ -299,7 +299,7 @@ test('he blinks while he watches the writing, goes back slowly, and is awake the
   assert.ok(at[19] < .2, 'drowsy before')
   assert.ok(blinks >= 2 && blinks <= 3, `${blinks}`)
   assert.ok(back > 1100 && back < 1500, `${back}`)
-  assert.equal(at[33], 1)
+  assert.ok(at[33] > .9)
 })
 
 test('the ash on his head is flicked off to the right, whatever comes next', () => {
@@ -340,10 +340,10 @@ test('the key that wakes him does not cut the shake short, and his eyes never sn
   const run = (from, next, type) => {
     const him = life(), all = []
     him.ask(from, 0, 60)
-    for (let now = 0; now < 15000; now += 16) him.at(now)
-    him.ask(next, 15000)
-    for (let now = 15000; now < 18000; now += 16) {
-      if (type && now < 15800) him.type(now)
+    for (let now = 0; now < 18000; now += 16) him.at(now)
+    him.ask(next, 18000)
+    for (let now = 18000; now < 21000; now += 16) {
+      if (type && now < 18800) him.type(now)
       all.push(him.at(now).pose)
     }
     return all
@@ -352,7 +352,7 @@ test('the key that wakes him does not cut the shake short, and his eyes never sn
   assert.ok(Math.max(...turns) > 7 && Math.min(...turns) < -7)
   assert.ok(shaken.some(pose => pose.rot < -4.9 && !pose.swept), 'then he leans over')
   for (const [from, next] of [['done', 'work'], ['cold', 'work'], ['cold', 'wait'], ['done', 'cold']]) {
-    const lids = run(from, next).map(pose => pose.glad > .5 ? .16 : pose.lid ?? (pose.eyes === 'low' ? .16 : pose.eyes === 'wide' ? 1.1 : 1)).slice(0, 60)
+    const lids = run(from, next).map(pose => pose.glad > .5 ? .16 : pose.lid ?? 1).slice(0, 60)
     assert.ok(lids[0] < .3, `${from} to ${next}: ${lids[0]}`)
     lids.forEach((lid, i) => { if (i) assert.ok(lid - lids[i - 1] < .2, `${from} to ${next} at ${i * 16}`) })
   }
@@ -377,20 +377,20 @@ test('woken by a paste or a file, all at once, he shakes himself and then still 
 test('a click wakes him: drowsy he opens his eyes with a start, asleep after a finish he shakes the ash off', () => {
   const him = life()
   him.ask('cold', 0)
-  for (let now = 0; now < 15000; now += 16) him.at(now)
-  const was = him.at(15000).pose
+  for (let now = 0; now < 18000; now += 16) him.at(now)
+  const was = him.at(18000).pose
   assert.ok(was.lid < .2)
-  him.poke(15000)
+  him.poke(18000)
   let high = 0, last = was
-  for (let now = 15000; now < 16000; now += 16) {
+  for (let now = 18000; now < 19600; now += 16) {
     const { pose, rate } = him.at(now), lid = pose.lid ?? 1
-    if (now < 15400) assert.equal(rate, 60)
+    if (now < 18400) assert.equal(rate, 60)
     assert.ok(lid - (last.lid ?? 1) < .2 && Math.abs((pose.y ?? 0) - (last.y ?? 0)) < 3, `${now}`)
     high = Math.min(high, pose.y ?? 0)
     last = pose
   }
   assert.ok(high < -7 && (last.lid ?? 1) > .9)
-  for (let now = 16000; now < 22000; now += 16) assert.ok((him.at(now).pose.lid ?? 1) > .9, 'and stays awake')
+  for (let now = 19600; now < 25000; now += 16) assert.ok(!him.at(now).pose.breath, 'and stays awake')
   const done = life()
   done.ask('done', 0, 280)
   for (let now = 0; now < 15000; now += 16) done.at(now)
@@ -473,9 +473,9 @@ test('his shadow goes with the jump: smaller and fainter the higher he is', () =
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {
   assert.ok(!act('cold', 8).breath && !act('done', 60).breath && !act('work', 60).breath)
-  assert.ok(act('cold', 13).breath && act('done', 400).breath)
+  assert.ok(act('cold', 17).breath && act('done', 400).breath)
   const flat = t => { const { past, ...rest } = act('cold', t); return rest }
-  for (let t = 12; t < 30; t += .7) assert.deepEqual(flat(t), flat(12), `${t}`)
+  for (let t = 17; t < 36; t += .7) assert.deepEqual(flat(t), flat(17), `${t}`)
 })
 
 test('one who has slept for half an hour is fetched by tongs, the next one jumps out, and what is asked meanwhile comes after', () => {
@@ -659,4 +659,76 @@ test('his light lies on the field and goes with the heat', () => {
   assert.deepEqual([light({ heat: 0 }), light({ plain: true }), light({ lit: 0 })], [0, 0, 0])
   const rising = [.42, .5, .55, .7].map(t => enter(act('work', 9), t).pose.lit)
   assert.ok(rising[0] < .05 && rising[1] > rising[0] && rising[2] > rising[1] && rising[3] === 1, `${rising}`)
+})
+
+test('his eyes tell each moment, and none of them makes his look jump', () => {
+  const lid = pose => pose.lid ?? 1, mood = (pose, key) => pose.mood?.[key] ?? (key === 'left' || key === 'right' ? 1 : 0)
+  // Within a state: by itself, long work included. A blink is the fastest thing his lids do.
+  for (const [state, from, to] of [['cold', 0, 20], ['work', 0, 20], ['work', 298, 312], ['wait', 0, 16], ['done', 0, 12], ['fail', 0, 2.3]]) {
+    for (let t = from + 1 / 60, was = act(state, from); t < to; t += 1 / 60) {
+      const is = act(state, t)
+      assert.ok(Math.abs(lid(is) - lid(was)) < .3, `${state} lid at ${t}: ${lid(was)} to ${lid(is)}`)
+      for (const [key, most] of [['tilt', .15], ['left', .1], ['right', .1]]) assert.ok(Math.abs(mood(is, key) - mood(was, key)) < most, `${state} ${key} at ${t}`)
+      for (const i of [0, 1]) assert.ok(Math.abs((is.look?.[i] ?? 0) - (was.look?.[i] ?? 0)) < .3, `${state} look at ${t}: ${was.look} to ${is.look}`)
+      assert.ok(Math.abs((is.rot ?? 0) - (was.rot ?? 0)) < 2.5, `${state} rot at ${t}: ${was.rot} to ${is.rot}`)
+      if (Math.round(t * 60) % 7 === 0) assert.doesNotMatch(coal(is), BROKEN)
+      was = is
+    }
+  }
+  assert.ok(mood(act('work', 6), 'tilt') > .6 && mood(act('fail', 1), 'tilt') < -.9)
+  assert.ok(mood(act('wait', 3), 'right') > mood(act('wait', 3), 'left') && mood(act('wait', 7), 'right') < mood(act('wait', 7), 'left'), 'one brow, in turn')
+  let winks = 0
+  for (let t = 0, was = 0; t < 60; t += 1 / 60) { const is = mood(act('done', t), 'wink'); winks += is > was; was = is }
+  assert.equal(winks, 1)
+  assert.ok(![60, 200, 299].some(nods) && nods(303) && !nods(320), 'only long work makes him nod')
+  // In his life.
+  const him = life(), seen = {}
+  him.ask('done', 0, 280)
+  for (let now = 0; now < 5000; now += 16) him.at(now)
+  // As the page does it: the file first, and only then that he is awake.
+  him.file(5000)
+  him.at(5016)
+  him.ask('cold', 5032)
+  for (let now = 5000; now < 14000; now += 16) {
+    const { pose } = him.at(now)
+    if (mood(pose, 'squeeze') > .5) seen.squeeze = now
+    if (mood(pose, 'under') > .8) { seen.smile ??= now; assert.ok(!pose.swept) }
+  }
+  assert.ok(seen.squeeze > 5650 && seen.squeeze < 5800 && seen.smile > 6400, JSON.stringify(seen))
+  assert.equal(mood(him.at(14000).pose, 'under'), 0)
+  him.poke(14000)
+  assert.ok(mood(him.at(14400).pose, 'left') < .6 && mood(him.at(15600).pose, 'left') > .7, 'a click startles him')
+})
+
+test('whatever comes at an awkward moment, his eyes go on from where they are', () => {
+  // How open each eye is, as drawn: shut in a wink, a smile or pressed.
+  const opens = pose => ['left', 'right'].map(side => (pose.glad > .5 || pose.mood?.squeeze > .5 || side === 'right' && pose.mood?.wink > .5 ? .16 : pose.lid ?? 1) * (pose.mood?.[side] ?? 1))
+  const run = (name, from, age, at, does, until = 5000) => {
+    const him = life()
+    him.ask(from, 0, age)
+    let was
+    for (let now = 0, left = [...does]; now < at + until; now += 16) {
+      while (left.length && now >= at + left[0][0]) { const [, how, what] = left.shift(); him[how](...what ? [what, now] : [now]) }
+      const { pose } = him.at(now)
+      if (was && now >= at) {
+        // Only the shutting may be sudden: a blink, a wink, a smile that closes.
+        opens(pose).forEach((open, i) => assert.ok(open - opens(was)[i] < .3, `${name}, eye ${i} at +${now - at}: ${opens(was)[i]} to ${open}`))
+        for (const [key, most] of [['under', .25], ['tilt', .2], ['left', .25], ['right', .25]]) { if (Math.min(...opens(was), ...opens(pose)) < .3) continue; const none = key === 'left' || key === 'right' ? 1 : 0, a = was.mood?.[key] ?? none, b = pose.mood?.[key] ?? none; assert.ok(Math.abs(a - b) < most, `${name}, ${key} at +${now - at}: ${a} to ${b}`) }
+        for (const i of [0, 1]) assert.ok(Math.abs((was.look?.[i] ?? 0) - (pose.look?.[i] ?? 0)) < .4, `${name}, look at +${now - at}: ${was.look} to ${pose.look}`)
+      }
+      was = pose
+    }
+    return him
+  }
+  for (const to of ['work', 'wait', 'cold', 'fail']) {
+    for (const at of [1200, 1800, 3000, 4600]) run(`done ${at} ms, then ${to}`, 'done', 0, at, [[0, 'ask', to]])
+    if (to !== 'cold') for (const gap of [100, 400, 700, 1000]) run(`shaking ${gap} ms, then ${to}`, 'done', 280, 3000, [[0, 'ask', 'cold'], [gap, 'ask', to]])
+    if (to !== 'cold') for (const gap of [100, 600, 1000]) { run(`clicked ${gap} ms, then ${to}`, 'cold', 0, 3000, [[0, 'poke'], [gap, 'ask', to]]); run(`a file ${gap} ms, then ${to}`, 'cold', 0, 3000, [[0, 'file'], [gap + 400, 'ask', to]]) }
+  }
+  for (const gap of [300, 500, 800, 1300]) run(`two clicks, ${gap} ms`, 'cold', 0, 4000, [[0, 'poke'], [gap, 'poke']])
+  for (const gap of [300, 1200, 2000, 2900]) run(`two files, ${gap} ms`, 'cold', 0, 4500, [[0, 'file'], [gap, 'file']])
+  for (const at of [0, 400, 900, 1500]) run(`a file ${at} ms after he set out`, 'cold', 0, at, [[0, 'file']])
+  for (const gap of [100, 300, 700]) run(`a file ${gap} ms after a click`, 'cold', 0, 3000, [[0, 'poke'], [gap, 'file']])
+  run('clicked while glad, then written', 'done', 0, 3000, [[0, 'poke'], [300, 'ask', 'cold']])
+  for (const to of ['done', 'wait', 'cold']) run(`nodding, then ${to}`, 'work', 0, 305000, [[0, 'ask', to]])
 })

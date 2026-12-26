@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - He jumps out from behind the field when the start screen opens, and comes up behind it in a session. After a failure his ash is flicked away when new work starts, in a session also when you write.
 
+- His eyes tell the moment. They narrow at work, one grows big when he asks you, a smile and a wink follow a finish, and a click startles him. After five minutes of work he nods off now and then.
+
 - He opens his eyes once he has arrived, and blinks while he watches you write, paste or attach a file. When you wake him so, or with a click, after a finish, he shakes the ash off his head; new work flicks it off.
 
 - A click right after a finish takes only the ash: he keeps smiling and cools on, and new ash gathers. Ash comes as slowly as on real coal, a pale powder that spreads from his edges over about four minutes after the finish.

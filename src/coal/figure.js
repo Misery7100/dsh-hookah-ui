@@ -46,7 +46,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1 }) {
+export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, mood = {} }) {
   const much = { amber, blue, red }, EYE = hued('eyes', much)
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
@@ -128,10 +128,10 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], y = 0, squash = 0
     const floor2 = cut.map(q => [q[0] + deep2[0], q[1] + deep2[1]])
     // Seen from the right and from above: the left wall shows, and the sill below it, which catches the light.
     const inside2 = `<path d="${d(cut)}" fill="${cooler('es' + i, 'front', behind.less / 2, behind.late * .5, mixc(carbon, '#141111', .55))}"/><path d="${d([cut[6], cut[5], cut[4], cut[3], floor2[3], floor2[4], floor2[5], floor2[6]])}" fill="${cooler('ef' + i, 'front', 0, .2, mixc(carbon, pale, .08))}"/><path d="${d(floor2)}" fill="#130d0b"/>`
-    const open2 = lid !== undefined ? lid : eyes === 'low' ? .16 : eyes === 'wide' ? 1.1 : 1, w = 3.05, l = Math.max(.25, 6.7 * open2 - 1.1), cx = x + deep2[0] * .7 + look[0] * 1.25, cy = yy + deep2[1] * .7 + look[1] * .9 + (1 - Math.min(1, open2)) * 2.4
-    const e = Math.max(h, clamp(back2(1.5))), tint = mixc(EYE[0], EYE[1], ease(e * 1.15)), shut = open2 < .03, shape2 = [[cx - w, cy - l], [cx + w, cy - l * .97], [cx + w * .97, cy + l], [cx - w * .98, cy + l * .98]]
-    defs += `<radialGradient id="${n}h"><stop stop-color="${mixc(EYE[0], EYE[2], e)}" stop-opacity="${f((.2 + .34 * e) * Math.min(1, open2 * 4))}"/><stop offset="1" stop-color="${EYE[2]}" stop-opacity="0"/></radialGradient>`
-    body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : glad > .5 ? `<path d="M${f(cx - 3.3)} ${f(cy + 2.2 - .6 * sleep)}Q${f(cx)} ${f(cy - 5.6 + 11 * sleep)} ${f(cx + 3.3)} ${f(cy + 2.2 - .6 * sleep)}" fill="none" stroke="${mixc(tint, '#a0958a', sleep)}" stroke-width="${f(3.1 - .7 * sleep)}" stroke-linecap="round"/>` : `<path d="${d(shape2)}" fill="${tint}" stroke="${tint}" stroke-width="2.7" stroke-linejoin="round"/>`}</g>`
+    const w = 3.05, l = Math.max(.25, 6.7 * lid - 1.1), cx = x + deep2[0] * .7 + look[0] * 1.25, cy = yy + deep2[1] * .7 + look[1] * .9 + (1 - Math.min(1, lid)) * 2.4
+    const e = Math.max(h, clamp(back2(1.5))), tint = mixc(EYE[0], EYE[1], ease(e * 1.15)), shut = lid < .03
+    defs += `<radialGradient id="${n}h"><stop stop-color="${mixc(EYE[0], EYE[2], e)}" stop-opacity="${f((.2 + .34 * e) * Math.min(1, lid * 4))}"/><stop offset="1" stop-color="${EYE[2]}" stop-opacity="0"/></radialGradient>`
+    body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : gaze(cx, cy, w, l, i, tint, glad, sleep, mood)}</g>`
     body += line([cut[5], cut[4], cut[3], cut[2]], '#ffe9d6', .5, .13)
   })
   // On the ground lies his light, and further out on the field he stands on; the field's edge is at .8. `lit`: how much of
@@ -193,6 +193,24 @@ function bloom(c, id, ASH, carbon) {
   const wear = `<path d="M0 3H62M63 13H86" fill="none" stroke="#000" stroke-width="5" opacity="${f(.5 * g)}"/>`
   const all = face('side', span([4, 5, 6, 7]), 13, side, dim, ASH) + face('front', d(OUT), 4, front + wear, mixc(ASH, dim, .35), light) + face('floor', span([3, 4]), 21, flat, ASH, light) + face('top', span([0, 1, 2]), 8, flat, mixc(ASH, light, .25), light)
   return `<defs>${defs}</defs><g opacity="${f(Math.min(1, c * 5))}">${all}</g>`
+}
+/**
+ * The light of one eye, `i` 0 for the left. A mood is numbers, so one runs into the next. `tilt`: 1 the lid low at the
+ * inner corner, set on something, -1 at the outer one, worried; `under`: the lower lid pushed up by a smile; `squeeze`:
+ * pressed shut; `left` and `right`: how big each is; `wink`: the right one shuts.
+ */
+function gaze(cx, cy, w, l, i, tint, glad, sleep, { tilt = 0, under = 0, squeeze = 0, left = 1, right = 1, wink = 0 }) {
+  const k = i ? right : left, out = i ? 1 : -1, W = w * (.5 + .5 * k), L = l * k, stroke = (path, wide) => `<path d="${path}" fill="none" stroke="${mixc(tint, '#a0958a', sleep)}" stroke-width="${f(wide)}" stroke-linecap="round" stroke-linejoin="round"/>`
+  if (squeeze > .5) return stroke(`M${f(cx + out * 3)} ${f(cy - 3.3)}L${f(cx - out * 2.6)} ${f(cy)}L${f(cx + out * 3)} ${f(cy + 3.3)}`, 2.5)
+  if (glad > .5 || i && wink > .5) return stroke(`M${f(cx - 3.3)} ${f(cy + 2.2 - .6 * sleep)}Q${f(cx)} ${f(cy - 5.6 + 11 * sleep)} ${f(cx + 3.3)} ${f(cy + 2.2 - .6 * sleep)}`, 3.1 - .7 * sleep)
+  const solid = (path, wide) => `<path d="${path}Z" fill="${tint}" stroke="${tint}" stroke-width="${f(wide)}" stroke-linejoin="round"/>`
+  if (under > .03) {
+    // From a block to a thick bow: the lower edge is pushed up in the middle, and the upper one rounds with it.
+    const top = cy - L + .4 * L * under, foot = cy + L - .55 * L * under, x = W + .5 * under, bend = under * 2.2, crown = top - .5 * under
+    return solid(`M${f(cx - x)} ${f(foot)}L${f(cx - x)} ${f(top + bend)}Q${f(cx - x)} ${f(top)} ${f(cx - x + bend)} ${f(crown)}Q${f(cx)} ${f(top - 1.6 * under)} ${f(cx + x - bend)} ${f(crown)}Q${f(cx + x)} ${f(top)} ${f(cx + x)} ${f(top + bend)}L${f(cx + x)} ${f(foot)}Q${f(cx)} ${f(foot - under * (foot - top) * 1.02)} ${f(cx - x)} ${f(foot)}`, 2.7 - 1.3 * under)
+  }
+  const low = cy + L, edge = side => Math.min(cy - L + Math.max(0, tilt * -side * out) * Math.min(6.2, L * 1.25), low - .3)
+  return solid(d([[cx - W, edge(-1)], [cx + W, edge(1)], [cx + W, low], [cx - W, low]], false), 2.7)
 }
 /** How long a flick takes to clear what is left of him, in seconds. */
 export const FLICK = 1
@@ -286,10 +304,10 @@ export { PIECES }
 // The new cracks as far as they have come, thin at the tip; from the edge they run on over the top and the side.
 // We look from the right and from above, so each shows its lit left or lower wall, going dark inwards, as the old crack does.
 function growing(k, thin, dark, wall) {
-  const open2 = from => Math.min(2.5, .3 + 3.6 * Math.max(0, k - from)) * thin
+  const lid = from => Math.min(2.5, .3 + 3.6 * Math.max(0, k - from)) * thin
   const strip = (p, w1, w2, from = -.5, to = .5) => { const e = o => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, w = (w1 + (w2 - w1) * m / (p.length - 1)) * o; let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx * BACK[0] + ny * BACK[1] < 0) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...e(from), ...e(to).reverse()]) }
-  const lines = PIECES.net.map(({ run, from, to }) => { const u = clamp((k - from) / Math.max(.02, to - from)); if (u <= 0) return ''; const p = part(run, u), a = open2(from), b = u < 1 ? .15 : open2(to); return `<path d="${strip(p, a, b)}" fill="${dark}"/><path d="${strip(p, a, b, -.5, -.08)}" fill="${wall}"/>` })
-  const over = PIECES.over.map(({ q, from }) => { const u = clamp((k - from) / .14); return u <= 0 ? '' : `<path d="${strip([q, [q[0] + BACK[0] * u * .5, q[1] + BACK[1] * u * .5 + .7], [q[0] + BACK[0] * u, q[1] + BACK[1] * u]], open2(from) * .8, u < 1 ? .1 : .7 * thin)}" fill="${dark}"/>` })
+  const lines = PIECES.net.map(({ run, from, to }) => { const u = clamp((k - from) / Math.max(.02, to - from)); if (u <= 0) return ''; const p = part(run, u), a = lid(from), b = u < 1 ? .15 : lid(to); return `<path d="${strip(p, a, b)}" fill="${dark}"/><path d="${strip(p, a, b, -.5, -.08)}" fill="${wall}"/>` })
+  const over = PIECES.over.map(({ q, from }) => { const u = clamp((k - from) / .14); return u <= 0 ? '' : `<path d="${strip([q, [q[0] + BACK[0] * u * .5, q[1] + BACK[1] * u * .5 + .7], [q[0] + BACK[0] * u, q[1] + BACK[1] * u]], lid(from) * .8, u < 1 ? .1 : .7 * thin)}" fill="${dark}"/>` })
   return lines.join('') + over.join('')
 }
 // Ash in the air: flakes that leave the pieces, rise on the last warmth, sway and fade, with a thin haze under them.
@@ -348,21 +366,32 @@ const heatAt = (t, beat) => t < 0 ? 0 : t < 5 ? BEAT[beat](0) * ease(t / 5) : BE
 const fall = t => t < 0 ? 1 : Math.exp(-((t / 4.2) ** 1.35))
 const jump = (t, at, dur, high) => t > at && t < at + dur ? -high * 4 * (t - at) / dur * (1 - (t - at) / dur) : 0
 const thud = (t, at, k) => t < at ? 0 : k * Math.exp(-(t - at) * 10) * Math.cos((t - at) * 24)
-// He needs an answer: an even glow, then a knock on the ground every four seconds.
-const wait = t => {
+const mix = (a, b, u) => a + (b - a) * u
+/** 1 from `a` to `b`, with soft ends of `soft` seconds. */
+export const pulse = (t, a, b, soft = .12) => ease((t - a) / soft) * (1 - ease((t - b) / soft))
+/** 1 where an eye is shut in a blink at one of these moments. */
+export const blink = (t, ...at) => Math.max(0, ...at.map(one => 1 - Math.abs(t - one) / .11))
+// He needs an answer: one eye big and one small, in turn, and two quick blinks. An even glow, then a knock on the ground every four seconds.
+const knock = t => {
   const how = Math.floor(t / 4) % 2 ? 'rock' : 'hop'
-  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .72, p = { heat, past: () => heat, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
+  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .72, p = { heat, past: () => heat, amber: 1 }
   // Between the knocks he rests tipped on one corner, like a head to one side. That is what tells him from the one at work.
   const lean = 9 * (1 - ease(u / .22)) + 9 * ease((u - 2.3) / .45) + (u > 2.75 ? 1.6 * Math.exp(-(u - 2.75) * 5) * Math.sin((u - 2.75) * 14) : 0)
   if (lean > .01) Object.assign(p, { rot: lean, pivot: [25, 0] })
   if (how === 'hop') return { ...p, y: jump(u, .3, .44, 24) + jump(u, .82, .34, 12), squash: .08 * ease(u / .2) * (u < .3 ? 1 : 0) + (u < .82 ? thud(u, .74, .09) : thud(u, 1.16, .07)), bits: [{ age: u - .74, x: 0, n: 10 }, { age: u - 1.16, x: 0, n: 5 }] }
   if (how === 'rock') { if (u > 2.3) return p; const a = u < 2.4 ? 13 * turn * Math.sin(u * Math.PI / .48) * Math.exp(-u * .75) * ease((2.25 - u) / .5) : 0; return { ...p, rot: a + (u < .22 ? lean : 0), pivot: [a + lean > 0 ? 25 : -42, 0], bits: [.48, .96, 1.44].map((at, i) => ({ age: u - at, x: (i % 2 ? 24 : -30) * turn, n: 7 - i * 2 })) } }
 }
+const wait = t => {
+  const u = t % 4, on = pulse(u, 1.9, 3.8, .2), big = mix(1, 1.13, on), little = mix(1, .74, on), side = Math.floor(t / 4) % 2
+  return { ...knock(t), lid: mix(1.1, 1.02, on) * (1 - .92 * blink(u, 1.6, 3.3, 3.6)), look: [(side ? .5 : -.5) * on, -.5], mood: side ? { left: big, right: little } : { left: little, right: big } }
+}
 // Done: he cools and an ember stays in the crack. Ash gathers as slowly as on real coal, over some four minutes. It dies down with time, and he falls asleep.
+// The smile grows out of his open eyes: the lower lids come up, and at 1.9 s they shut. Once, soon after, he winks.
+const smile = t => ({ glad: t > 1.9 && !(t > 4.15 && t < 5.1) ? 1 : 0, lid: (1 + .15 * pulse(t, 0, .6, .2)) * (1 - .7 * blink(t, 1.9, 4.15, 5.1)), mood: { under: ease((t - .7) / .8) * (t > 4 && t < 5.2 ? .5 : 1), wink: t > 4.3 && t < 5.1 ? 1 : 0 } })
 export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
 const done = (t, nap = NAP) => {
   const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
-  return { heat: fall(t), past: s2 => fall(t - s2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: clamp((t / nap - .04) / .8), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+  return { heat: fall(t), past: s2 => fall(t - s2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, ...smile(t), sleep, look: [0, 0], cap: clamp((t / nap - .04) / .8), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
 }
 // Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
 // First the red goes dark, then the ash turns pale: red straight into light grey would be pink.
@@ -371,15 +400,34 @@ const JERKS = [1.35, 1.7, 2.05], out2 = t => t < BREAK ? 1 : Math.exp(-(((t - BR
 const fail = t => {
   const since = t - BREAK, jerk = JERKS.reduce((n, at) => n + (t > at ? Math.exp(-(t - at) * 7) : 0), 0), shake = since > 0 ? 0 : .3 * ease(t / .4) + .55 * ease((t - .5) / 1.3) + 1.1 * jerk
   const run = JERKS.reduce((n, at, i) => n + [.3, .33, .37][i] * (.86 * ease((t - at) / .2) + .14 * ease((t - at) / .5)), 0)
-  return { still: t > 10, red: ease(t / .8), heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .6), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < JERKS[0] ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - JERKS[0]) / .3), look: [0, 0],
+  return { still: t > 10, red: ease(t / .8), heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .6), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), lid: since > 0 ? .4 * (1 - ease(since / .45)) : 1.05,
+    // Worried, his look trembles; just before he breaks he presses his eyes shut.
+    look: [.5 * Math.sin(t * 23) * pulse(t, .4, 2, .4), -.3 * ease(t / .5)], mood: { tilt: -ease(t / .5), left: 1 - .14 * ease(t / .6), right: 1 - .14 * ease(t / .6), squeeze: t > 2.1 && since <= 0 ? 1 : 0 },
     blaze: 165 * clamp(t / 1.5) ** 1.45 + 20 * clamp((t - 1.5) / .9), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - .8) / 1.9), pile: ease((since - .6) / 2.1) ** .7,
     bits: [...JERKS.map((at, i) => ({ age: t - at, x: [6, 14, -8][i], n: 5 + i })), { age: since - .06, x: 4, n: 12 }, { age: since - .6, x: 0, n: 10 }, { age: since - .55, x: 2, n: 14, kind: 'dust' }, { age: since - .9, x: -6, n: 10, kind: 'dust' }] }
+}
+// At work he narrows his eyes on each draw and lets go after it. When it takes long his lids get heavy now and then: he
+// nods off, and catches himself.
+const LONG = 300, AGAIN = 150, NOD = 9
+/** Whether he is about to nod off, `t` seconds into the work. */
+export const nods = t => t > LONG && (t - LONG) % AGAIN < NOD
+const set = (t, look) => {
+  const u = t < 5 ? 0 : (t - 5) % 6.5, from = ease((t - .3) / 1.2), on = pulse(u, .1, 1.7, .5), off = pulse(u, 2, 3.1, .35)
+  const lid = mix(mix(mix(1.1, .86, from), .6, on), 1.05, off) * (1 - .9 * blink(t % 4.6, 4.5)), tilt = mix(mix(.34 * from, .8, on), 0, off)
+  if (!nods(t)) return { lid, look, mood: { tilt } }
+  const v = (t - LONG) % AGAIN, k = pulse(v, 0, NOD - .8, .8), nod = ease((v - 3.2) / 2.2) * (1 - ease((v - 5.5) / .15)), up = pulse(v, 5.55, 6.3, .15)
+  return { lid: mix(lid, mix(mix(.56, .13, nod), 1.12, up) * (1 - .8 * blink(v, 1.4, 6.8, 7.1)), k), look: [mix(look[0], mix(-.5, .2, nod), k), mix(look[1], mix(.4, 1.4, nod) * (1 - up), k)], mood: { tilt: mix(tilt, -.4 * (1 - up), k) }, ...(nod > 0 ? { rot: -3 * nod, pivot: [-42, 0] } : {}) }
+}
+// At rest he looks about, one brow up at what he sees; then his lids sink, he stares to the side, and dozes off.
+const DOZE = 14
+const bored = t => {
+  const left = pulse(t, 2, 3.4, .16), right = pulse(t, 4.4, 6.2, .2), low = pulse(t, 7.4, 12.6, .7), side = pulse(t, 9, 11.4, .3)
+  return { lid: mix(.95, .5, low) * (1 - .92 * blink(t, 1.8, 4.2, 7.1, 11.7, 13)), look: [-1.1 * left + 1.1 * right + 1.2 * side, -.7 * right + .3 * low], mood: { left: mix(1, .72, right), right: mix(1, 1.12, right), tilt: -.25 * low } }
 }
 /** `breath`: he sleeps, and whoever shows him lets him breathe: the picture itself stays the same. */
 export const act = (state, t, beat = 'draw') => {
   if (state === 'wait') return wait(t); if (state === 'done') return done(t, +beat || NAP); if (state === 'fail') return fail(t)
-  if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
-  if (state === 'cold') { const w = t % 6; return { heat: 0, squash: 0, eyes: w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), eyes: 'open', breath: true, look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
+  if (state === 'cold') return { heat: 0, squash: 0, ...bored(t), ...(t > DOZE ? { lid: .95 - .81 * ease((t - DOZE) / 2.5), breath: true, look: [0, .4 * ease((t - DOZE) / 2)] } : {}) }
   const heat = t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5), r = t % 1.7 / 1.7
-  return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], bits: beat === 'draw' ? sparks(t) : [] }
+  return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), ...set(t, [(r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18) * ease((t - 1) / .6), .35 * ease((t - 1) / .6)]), bits: beat === 'draw' ? sparks(t) : [] }
 }
