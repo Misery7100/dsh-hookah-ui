@@ -107,3 +107,18 @@ entries:
   - |-
     watch for as long as an upload runs: more states for a moment that is mostly short
   lean: one look
+- n: 10
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T04:10:47Z"
+  attempt: 1
+  claim: |-
+    on the dark page his grey is so close to the input field's that both read as one shape
+  evidence: src/client/styles.css
+  action: departed
+  proposal: |-
+    ASSUMED: On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
+  options:
+  - "a fade to a quarter over 7 px: tried, too strong for the owner"
+  lean: half

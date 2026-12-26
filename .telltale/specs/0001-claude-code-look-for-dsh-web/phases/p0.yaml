@@ -2038,3 +2038,12 @@ entries:
     hearing a paste or a file reads the input's public state through the slot's own hook; no dsh code is changed
   evidence: src/client/peek.jsx
   action: decided
+- n: 190
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T04:10:48Z"
+  attempt: 1
+  claim: the shadow is a scoped style of our own element only
+  evidence: src/client/styles.css
+  action: decided

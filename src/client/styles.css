@@ -3683,12 +3683,18 @@ html[data-hookah-ui] [data-hui-peek] {
   clip-path: inset(-40px -60px 0);
   pointer-events: none;
 }
+/* The field stands before him, and his grey is close to its own: its shadow lies on what looks over the edge. It is a
+   fade into the page, which is darker than both; on a light page it would make him look see-through. */
+html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-peek] {
+  mask: linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.86) 4px, #000 8px) repeat-x;
+  mask-clip: no-clip;
+}
 html[data-hookah-ui] [data-hui-peek] > [data-hui-coal] {
   right: 20px;
   bottom: -4.4px;
   width: 62px;
   height: 56px;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 html[data-hookah-ui] [data-hui-peek][data-hui-up] > [data-hui-coal],

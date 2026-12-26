@@ -277,6 +277,13 @@ decisions:
   - src/client/coal.js
   - src/client/peek.jsx
   from: p0#9
+- id: 22
+  grade: ASSUMED
+  text: |-
+    On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
+  paths:
+  - src/client/styles.css
+  from: p0#10
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"
