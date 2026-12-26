@@ -1,0 +1,29 @@
+# telltale: the log of phase 4 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-26T02:09:41Z"
+  plan: |-
+    The logo in the plugin: 1A of the sketches (Mr. Coal in one colour, artifact 905354b0) as the mark, 2B (himself on a light ground) as the phone's icon, owner 2026-12-26. Files: logo.py beside this spec cuts the mark's paths from his outline; src/client/brand-art.js, brand.jsx, splash.mjs (sidebar and first frame), icon.svg (tab and plugin list), home/*.png, .github/assets/banner-*.svg, README.md, tests, CHANGELOG. The sign for subagents in the working line keeps the hookah until he comes to sessions. Governing: 0048/1, 0001/2, 0001/3, 0001/6, 0013 (mark), 0021 (icon, banner), 0030. Not settled: none.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T02:11:59Z"
+  attempt: 1
+  claim: the rows say who the mascot is, not what the logo is
+  evidence: src/client/brand-art.js
+  action: decided
+  proposal: |-
+    ASSUMED: The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and the crack, with the ember in its foot in the accent; at 20 px and less a cut with wider lines and no ember. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+  options:
+  - "1B the coal without a face, 1C in tones, 1D the crack as an h"
+  - "2A the logo as the icon, 2C over a glow"
+  lean: "1A and 2B, the owner's picks of 2026-12-26"
+- n: 3
+  at: "2026-12-26T02:14:11Z"
+  review: |-
+    One fresh reviewer: 5 findings, 5 fixed (the phone icon's address, row 10 missing, the design's status, a dead export, a branch never reached).

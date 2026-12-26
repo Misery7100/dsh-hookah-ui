@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The logo is Mr. Coal in one colour, in the sidebar, the browser tab, the list of plugins and the first frame while dsh loads.
+
+- On a phone's home screen the icon is Mr. Coal himself. A page saved there before keeps the old icon until it is added again.
+
 - On the start screen the input field glides to the top when the first row comes, and back to the middle when nothing is listed any more.
 
 - A turn you stopped says so once, in a plain line where it ended, and the line above it says how long it worked. The small "Stopped" badge is gone.

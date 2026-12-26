@@ -84,7 +84,7 @@ test('bundle registers, scopes, and cleans up', () => {
   document.title = 'DeepSeek Harness notes — DeepSeek Harness'
   watchers.find(w => w.target === tabTitle).fn()
   assert.equal(document.title, 'DeepSeek Harness notes — Hookah Harness')
-  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?hookah'])
+  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?coal'])
   assert.match(tabIcon.href, /^data:image\/svg\+xml.*prefers-color-scheme/)
   assert.equal(document.documentElement.dataset.hookahUi, '')
   assert.equal(head.children.length, 1)

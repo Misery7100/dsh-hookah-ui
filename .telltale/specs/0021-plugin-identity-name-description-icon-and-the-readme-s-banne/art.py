@@ -1,3 +1,4 @@
+# Out of use since spec 0048 row 10: art.mjs beside that spec draws the icon and the banners now.
 # Spec 0021 rows 3-6: draws icon.svg and .github/assets/banner-{dark,light}.svg from src/client/brand-art.js.
 # Run from the repository root: python3 .telltale/specs/0021-*/art.py
 # Needs node, rsvg-convert, Pillow, fontTools and Noto Sans (OFL; its letters end up as paths).

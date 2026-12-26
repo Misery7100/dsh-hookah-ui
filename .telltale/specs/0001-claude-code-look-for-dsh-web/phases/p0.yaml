@@ -1961,3 +1961,22 @@ entries:
     the field's glide and Mr. Coal use the plugin's own data attributes, slots and the conversation copy only
   evidence: test/client.test.mjs
   action: decided
+- n: 182
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T02:11:59Z"
+  attempt: 1
+  claim: the new logo uses the same two brand slots as the old one
+  evidence: src/client/index.jsx
+  action: decided
+- n: 183
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T02:11:59Z"
+  attempt: 1
+  claim: |-
+    the new logo, icons and banner are Mr. Coal on the owner's own outline; no Claude or Anthropic name, glyph or typeface
+  evidence: src/client/brand-art.js
+  action: decided

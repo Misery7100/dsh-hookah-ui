@@ -169,6 +169,15 @@ decisions:
   paths:
   - src/client/desk.jsx
   from: p2#7
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and the crack, with the ember in its foot in the accent; at 20 px and less a cut with wider lines and no ember. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+  paths:
+  - src/client/brand-art.js
+  - icon.svg
+  - "home/**"
+  from: p4#2
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

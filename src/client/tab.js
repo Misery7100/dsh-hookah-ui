@@ -22,7 +22,7 @@ export function brandTab(icon) {
   for (const [link] of links) link.setAttribute('href', icon)
   // iOS reads these two when the page is added to the home screen. The icon is the server half's; its address is new,
   // so Safari does not take dsh's from its cache.
-  const home = [['meta[name="apple-mobile-web-app-title"]', 'content', () => SHORT], ['link[rel="apple-touch-icon"]', 'href', was => `${was}?hookah`]]
+  const home = [['meta[name="apple-mobile-web-app-title"]', 'content', () => SHORT], ['link[rel="apple-touch-icon"]', 'href', was => `${was}?coal`]]
     .flatMap(([selector, name, to]) => {
       const tag = document.querySelector(selector), was = tag?.getAttribute(name)
       if (!was) return []

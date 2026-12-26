@@ -4,7 +4,7 @@ import replyCss from './replies/reply.css'
 import icon from '../../icon.svg'
 import { statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
-import { HookahMark, HookahName, CoalFrame } from './brand.jsx'
+import { CoalMark, HookahName, CoalFrame } from './brand.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 import { watchSheets } from './sheets.js'
@@ -106,9 +106,9 @@ export function apply(ctx) {
     }
     c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
   })
-  // Spec 0013 row 1: the hookah shadows dsh-client-ui-brand-official's whale (priority 0) in every
+  // Spec 0013 row 1: Mr. Coal shadows dsh-client-ui-brand-official's whale (priority 0) in every
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
-  cell('sidebar.brand.mark', { priority: -1 }, HookahMark)
+  cell('sidebar.brand.mark', { priority: -1 }, CoalMark)
   cell('sidebar.brand.name', { priority: -1 }, HookahName)
   ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.hero.frame', () =>
     c.slots.register({ name: 'conversation.hero.frame', id: 'pixel-whale', priority: -1, inject: () => ({ hooks: { ready: c.uiSession.sessionStatus.readingReady } }) }, CoalFrame)))

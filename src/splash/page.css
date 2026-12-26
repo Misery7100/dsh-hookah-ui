@@ -35,6 +35,9 @@
   flex: none;
   display: block;
 }
+#hookah-ui-splash [data-ember] {
+  fill: light-dark(--dsw-alias-brand-primary);
+}
 #hookah-ui-splash [data-letters] {
   fill: light-dark(#ffffff, #363636);
 }

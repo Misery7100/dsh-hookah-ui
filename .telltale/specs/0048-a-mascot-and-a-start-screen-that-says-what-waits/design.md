@@ -1,7 +1,8 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
-- **Status:** 🚧 P2, the start screen, and P3, Mr. Coal on it, are built, reviewed and run live 2026-12-26. Next: the logo
-  from his cold state, then sessions, subagents and tongs. Rows 1, 2 and 5 stand where §5.2 differs.
+- **Status:** 🚧 P2, the start screen, P3, Mr. Coal on it, and P4, the logo, are built and reviewed 2026-12-26. Next: sessions,
+  subagents and tongs. Rows 1, 2, 5 and 10 stand where §5.2 differs: the logo is a cut of its own (logo.py), so a change of
+  his outline in src/coal/figure.js has to be repeated there.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.
 - **Related:** specs 0013 (hookah identity), 0032 (working signs), 0033 (waiting for you); the plugin dsh-claude-style, which

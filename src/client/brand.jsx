@@ -1,14 +1,15 @@
-// Spec 0013 rows 1-4: the hookah in place of the whale: the sidebar's mark and name. Spec 0048 row 2: Mr. Coal.
+// Specs 0013 and 0048: Mr. Coal in place of the whale, as the sidebar's mark beside 'hookah' and on the start screen.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, LETTERS, MARK, MARK_BOX } from './brand-art.js'
+import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, COAL_EMBER, LETTERS } from './brand-art.js'
 import { stand } from './coal.js'
 import { coalOf } from './desk.js'
 
-/** Drawing A1 (row 3) with spec 0030's hose, `size` px square, in currentColor. */
-export function HookahMark({ size = 24 }) {
+/** The logo (spec 0048 row 10), `size` px square, in currentColor with the ember in the accent. */
+export function CoalMark({ size = 24 }) {
   return (
-    <svg width={size} height={size} viewBox={MARK_BOX} fill="none" aria-hidden="true">
-      <path d={MARK} fill="currentColor" />
+    <svg width={size} height={size} viewBox={COAL_BOX} fill="none" aria-hidden="true">
+      <path d={COAL} fill="currentColor" />
+      <path d={COAL_EMBER} fill="var(--dsw-alias-brand-primary)" />
     </svg>
   )
 }

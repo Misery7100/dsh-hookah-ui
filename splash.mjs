@@ -2,7 +2,7 @@
 // that places them. The server half (index.js) hands them over.
 import { buildSync, transformSync } from 'esbuild'
 import { readFileSync } from 'node:fs'
-import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, LETTERS, MARK, MARK_BOX } from './src/client/brand-art.js'
+import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, COAL_EMBER, LETTERS } from './src/client/brand-art.js'
 
 /** A token's light and dark value in styles.css; dark falls back to light, as in the stylesheet. */
 export function tokenOf(styles, name) {
@@ -15,7 +15,7 @@ export function tokenOf(styles, name) {
 
 const at = ({ x, y, width, height, rx }) => `x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}"`
 const HTML = `<div id="hookah-ui-splash" aria-hidden="true"><i data-part="side"></i><i data-part="input"></i>`
-  + `<i data-part="mark"><svg width="24" height="24" viewBox="${MARK_BOX}" fill="currentColor"><path d="${MARK}"/></svg>`
+  + `<i data-part="mark"><svg width="24" height="24" viewBox="${COAL_BOX}" fill="currentColor"><path d="${COAL}"/><path data-ember d="${COAL_EMBER}"/></svg>`
   + `<svg data-part="name" width="132" height="24" viewBox="26 0 132 24" fill="currentColor"><path d="${LETTERS}"/><g transform="translate(${BADGE_SHIFT} 0)"><rect ${at(BADGE_RECT)}/><path data-letters d="${BADGE_LETTERS.join('')}"/></g></svg></i>`
   + `<p data-part="words">Loading plugins…</p></div>`
 

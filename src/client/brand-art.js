@@ -1,4 +1,4 @@
-// Spec 0013 path data. The mark is drawing A1 (row 3): bowl with a rim, dish tray, stem with a knob and a hose
+// Spec 0013 path data. The hookah is drawing A1 (row 3): bowl with a rim, dish tray, stem with a knob and a hose
 // port, onion vase with a collar. HOSE and TIP (spec 0030) are what shows of a hose that passes behind the vase,
 // and its mouthpiece; hose.py beside that spec writes them and MOUTH. The letters are 'hookah' built from dsh's
 // BrandWordmark 'deepseek' glyphs (row 2): k as is, a = d with its stem cut to x-height, o = a ring of the d
@@ -13,8 +13,12 @@ export const HOSE = 'M12.55 11.7L12.34 11.56L12.2 11.35L12.15 11.1L12.2 10.85L12
 /** The mouthpiece's open end, where the start screen's puff comes out. */
 export const MOUTH = [3.19, 8.28]
 export const MARK = BOWL + TRAY + STEM + VASE + HOSE + TIP
-/** The mark's 24-unit box, centred on the stem. */
-export const MARK_BOX = '-1.1 0 24 24'
+// Spec 0048: the logo, Mr. Coal in one colour, on a 24-unit box; logo.py beside that spec cuts it out of his outline.
+// COAL_SMALL is for 20 px and less: wider lines, no ember. The hookah above stays as a sign of the working line.
+export const COAL = 'M0.70 13.78L1.12 20.27L3 22.15L9.49 22.36L12.06 22.22L11.61 18.61L13.96 15.95L12.55 13.75L14.28 10.87L12.47 8.64L13.56 5.74L13.51 5.46L2.38 5.66L2.14 5.66L1.33 7.29ZM4.68 16.94L4.73 12.76L7.13 12.66L7.21 16.85ZM9.07 16.94L9.12 12.76L11.53 12.66L11.60 16.85ZM16.63 21.69L18.04 19.49L18.44 14.19L18.05 8.30L14 7.49L13.62 8.45L15.57 10.82L13.96 13.81L15.48 16.21L13.22 19L13.79 22.12L16.46 21.97ZM22.88 16.50L23.30 11.06L22.92 5.33L18.96 8.15L19.37 14.20L18.94 19.79L18.02 21.23L21.42 18.80ZM6.77 2.06L3.04 4.73L13.73 4.53L17.53 1.82L12.42 1.64ZM18.38 2.35L14.39 5.19L14.56 6.01L14.58 6.01L14.57 6.05L14.69 6.69L18.38 7.43L22.27 4.66L18.70 3.94Z'
+export const COAL_SMALL = 'M0.70 13.78L1.12 20.27L3 22.15L9.49 22.36L16.06 21.99L16.36 21.52L17.72 19.38L18.12 14.19L17.74 8.57L14.80 7.98L14.33 8.71L15.83 11.64L14.60 15.13L14 14.94L14.86 11.73L13.01 8.81L13.57 7.41L13.24 5.79L2.39 5.98L1.98 5.99L1.33 7.29ZM4.30 18.01L4.36 12.54L7.50 12.42L7.60 17.88ZM8.69 18.01L8.76 12.54L11.90 12.42L11.99 17.88ZM22.88 16.50L23.30 11.06L22.94 5.71L19.30 8.30L19.69 14.20L19.25 19.89L18.73 20.72L21.42 18.80ZM6.77 2.06L3.50 4.39L13.63 4.21L17 1.81L12.42 1.64ZM18.45 2.70L14.75 5.33L14.94 6.25L15.47 6.52L18.31 7.08L21.83 4.57L18.70 3.94Z'
+export const COAL_EMBER = 'M14.64 16.01L12.14 18.71L12.36 22.13L13.31 22L12.70 18.89L14.80 16.15Z'
+export const COAL_BOX = '0 0 24 24'
 // h, o, o, k, a, h
 export const GLYPHS = [
   'M29.350 8.926H29.790C29.838 8.871 29.885 8.824 29.934 8.777C30.533 8.231 31.451 8.035 32.353 8.035C33.767 8.035 35.180 8.386 36.106 9.363C37.032 10.340 37.360 11.840 37.360 13.332V18.622H35.371V13.324C35.371 12.426 35.171 11.528 34.613 10.942C34.054 10.356 33.207 10.145 32.361 10.145C31.515 10.145 30.660 10.356 30.109 10.942C29.558 11.528 29.350 12.426 29.350 13.324V18.622H26.956V4.628H29.350Z',
