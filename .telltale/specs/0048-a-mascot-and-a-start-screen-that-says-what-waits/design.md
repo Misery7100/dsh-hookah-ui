@@ -1,7 +1,7 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
-- **Status:** 🚧 P2, the start screen, is built, reviewed and run live 2026-12-25. The mascot is on its third canvas (P1), waiting
-  for the owner's picks.
+- **Status:** 🚧 P2, the start screen, and P3, Mr. Coal on it, are built, reviewed and run live 2026-12-26. Next: the logo
+  from his cold state, then sessions, subagents and tongs. Rows 1, 2 and 5 stand where §5.2 differs.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.
 - **Related:** specs 0013 (hookah identity), 0032 (working signs), 0033 (waiting for you); the plugin dsh-claude-style, which
@@ -67,6 +67,19 @@ gloves, cane or mouth on a dark figure, because together they recall racist cart
 The numbers on that canvas: 1 body and 2 hat (row 1), 3 where it lives (row 2), 4 start screen (row 3), 5 answering (row 4).
 A caterpillar, a chameleon, a goldfish, an octopus and a Cheshire cat are drawn there too.
 
+### 5.2.1 The figure as a module
+
+The owner on 2026-12-25: the third drawing is "way better", lit from below (1A) is the baseline, at the end of the field (2A)
+is a good place, and drawing him by a program with its sources in the repository is wanted. Whether he also lives in a session
+is open; time is mostly spent there, and he may "dilute the routine".
+
+- `shape.js`: the block, a cube cut by planes, with its cracks and ash as lines and patches on the faces. Solved once.
+- `draw.js`: a pose (numbers only: turn, pitch, tilt, squash, hop, look, eyes, heat, ash, colour) becomes a list of shapes, and
+  that list becomes an SVG text or a picture on a canvas. The logo and the icons come from the same function.
+- `life.js`: a state is a pose to go to; springs take him there from wherever he is, so any state can follow any other.
+
+No library: a cube needs none, and a drawing kept in another program would not follow the theme or the status colours.
+
 ### 5.3 The start screen
 
 Under the field, in the field's column: what waits for you, what ended since you were here, what comes next. A part without
@@ -98,7 +111,8 @@ The decision rows are in [decisions.yaml](decisions.yaml).
 
 ## 10. Phasing
 
-- **P1 — Canvas.** Rows 1 to 4. Rows 3 and 4 are settled (4A and 5A on the second canvas); rows 1 and 2 go on.
+- **P1 — Canvas.** Rows 1 to 4, then the logo, the eyes and the background.
 - **P2 — The start screen**, without the mascot.
-- **P3 — The mascot.** On the field of the start screen, by what the owner said on the second canvas: the cube with a corner
-  towards you, better drawn; no hat; not on the bowl of the hookah of dots; the five working signs stay as they are.
+- **P3 — The figure as a module.** `src/coal/`: one drawing for everything, and a page to try it. Nothing of it shows in the
+  plugin yet.
+- **P4 — The mascot in the plugin**, with the logo and the background the canvas brings.

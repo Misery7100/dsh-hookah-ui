@@ -5,22 +5,80 @@
 spec: 48
 decisions:
 - id: 1
-  grade: OPEN
-  text: Who the mascot is.
-  options:
-  - "1A: the hookah of the logo with a face"
-  - "1B: a smoke spirit over a bowl of coals; does not say hookah by itself"
-  - "1C: a caterpillar with a hookah, after the book of 1865; the widest"
-  lean: "1A"
+  grade: ASSUMED
+  text: |-
+    The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, with quiet flames at his foot, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 9 s), at work (hot), waiting (hops and rocks in turn), finished (ash on top, an ember that dies in 5 minutes, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). No status colours, dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+  history:
+  - at: "2026-12-25T08:09:36Z"
+    field: grade
+    was: OPEN
+    why: "owner 2026-12-25 on the third canvas: 1A is the baseline"
+  - at: "2026-12-25T08:09:36Z"
+    field: options
+    was:
+    - "1A: the hookah of the logo with a face"
+    - "1B: a smoke spirit over a bowl of coals; does not say hookah by itself"
+    - "1C: a caterpillar with a hookah, after the book of 1865; the widest"
+    why: "owner 2026-12-25 on the third canvas: 1A is the baseline"
+  - at: "2026-12-25T08:09:36Z"
+    field: lean
+    was: "1A"
+    why: "owner 2026-12-25 on the third canvas: 1A is the baseline"
+  - at: "2026-12-25T08:09:36Z"
+    field: text
+    was: Who the mascot is.
+    why: "owner 2026-12-25: \"we can continue with 1A as baseline\""
+  - at: "2026-12-26T01:37:22Z"
+    field: text
+    was: |-
+      The mascot is Mr. Coal: a block of coal with a corner towards you, cut by planes, with broken facets, chips and bevels, ash on top and ember in the cracks and along the lower edges, lit from below (1A of the third canvas). Two eyes and nothing else: no hat, moustache, mouth or limbs. The ember has the status colour the dots use: the accent at rest and at work, amber while something waits, red after a failure, blue when finished. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+    why: "owner 2026-12-25 and 26, steps 6 to 18 of the drawing: 'looks good now'"
+    from: p3#4
+  - at: "2026-12-26T01:37:22Z"
+    field: paths
+    was: []
+    why: "owner 2026-12-25 and 26, steps 6 to 18 of the drawing: 'looks good now'"
+    from: p3#4
+  paths:
+  - "src/coal/**"
+  - src/client/coal.js
 - id: 2
-  grade: OPEN
-  text: Where the mascot stands.
-  options:
-  - |-
-    2A: on the field of the start screen; in a session only as the small sign of the working line
-  - "2B: on the field in sessions too; two things move at once"
-  - "2C: at the foot of the sidebar with the state of all sessions in words"
-  lean: "2A"
+  grade: ASSUMED
+  text: |-
+    On the start screen he stands at the end of the input field, 98 by 88 px; under 480 px 76 by 68, and 45 by 40 while something is listed. He shows one state for all sessions that are not archived, the first that applies: waiting, at work, failed, finished, cold. While someone writes he leans over and looks, once, not at every key. Read, the same coal shakes its ash off; only a broken one is swept away and replaced by a new one. The hookah of dots is gone. Whether and how he lives in a session is open.
+  history:
+  - at: "2026-12-25T08:09:36Z"
+    field: grade
+    was: OPEN
+    why: "owner 2026-12-25: 2A is good"
+  - at: "2026-12-25T08:09:36Z"
+    field: options
+    was:
+    - |-
+      2A: on the field of the start screen; in a session only as the small sign of the working line
+    - "2B: on the field in sessions too; two things move at once"
+    - "2C: at the foot of the sidebar with the state of all sessions in words"
+    why: "owner 2026-12-25: 2A is good"
+  - at: "2026-12-25T08:09:36Z"
+    field: lean
+    was: "2A"
+    why: "owner 2026-12-25: 2A is good"
+  - at: "2026-12-25T08:09:36Z"
+    field: text
+    was: Where the mascot stands.
+    why: "owner 2026-12-25: 2A good; the session is left open"
+  - at: "2026-12-26T01:37:22Z"
+    field: text
+    was: |-
+      On the start screen he stands at the end of the input field, always in the same place. The hookah of dots goes with his coming. Whether and how he lives in a session is open: the owner wants to come back to it once there is something to look at.
+    why: "owner 2026-12-26 on the trial in the dev dsh: 'Good'"
+  - at: "2026-12-26T01:37:22Z"
+    field: paths
+    was: []
+    why: "owner 2026-12-26 on the trial in the dev dsh: 'Good'"
+  paths:
+  - src/client/brand.jsx
+  - src/client/desk.js
 - id: 3
   grade: ASSUMED
   text: |-
@@ -74,10 +132,17 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header, and nothing that comes or goes in the lists moves the field. Once there, it stays until the screen is left. The first row that comes while something is written in the field waits until that is gone. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions, the tasks and the change request states are known, at the latest after 3 s.
+    While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header, and nothing that comes or goes in the lists moves the field. The first row that comes while something is written in the field waits until that is gone. When the lists have been empty for 1.5 s, nothing is written and no menu is open, the field goes back to the middle; a row that comes before that keeps it, one that comes during the move turns it round where it is. Both ways take 500 ms on one curve; none of it moves under Reduce Motion. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions, the tasks and the change request states are known, at the latest after 3 s; coming back with nothing to list starts in the middle, unless 'Next' had a row the last time.
   paths:
   - src/client/desk.jsx
   from: p2#2
+  history:
+  - at: "2026-12-26T01:37:22Z"
+    field: text
+    was: |-
+      While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header, and nothing that comes or goes in the lists moves the field. Once there, it stays until the screen is left. The first row that comes while something is written in the field waits until that is gone. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions, the tasks and the change request states are known, at the latest after 3 s.
+    why: "owner 2026-12-26: back to the middle, the same speed both ways"
+    from: p3#30
 - id: 6
   grade: ASSUMED
   text: |-
@@ -108,3 +173,7 @@ declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"
   why: taken up in row 9, which p2#7 brought
+- from: p3#5
+  at: "2026-12-26T01:37:22Z"
+  why: |-
+    The flames and the tongs by the minute belong to the earlier drawing; tongs are for a later phase.

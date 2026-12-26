@@ -1,0 +1,176 @@
+# telltale: the log of phase 3 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-25T08:09:36Z"
+  plan: |-
+    Files: src/coal/shape.js (planes, cracks, ash; solved once), src/coal/draw.js (pose to a list of shapes, to SVG and to a canvas), src/coal/life.js (states, springs, hops, blinking), src/coal/preview.html and coal.mjs (the page to try him, as one file, and later the icons), test/coal.test.mjs. Governing: 0048/1 what he looks like, 0001/6 no foreign glyph or character. Not settled: the numbers of the springs and the shape of the eyes, both decided on the page and the next canvas. Nothing is imported by src/client yet, so the plugin does not change.
+- n: 2
+  at: "2026-12-25T08:18:19Z"
+  note: |-
+    On trial on the live page (artifact b0be8f74-6e46-4df7-93db-639f9f0e44e9, built by coal.mjs): the logo (crack, seams, lit; lean crack), what is behind him (veil, dots, only his light; lean veil), the logo's crack across him (lean yes), round or cut eyes (lean round). What the owner does not pick goes out of draw.js, haze.js and shape.js again. Tried and dropped: a logo split open from below, which read as a part of the body.
+- n: 3
+  at: "2026-12-25T08:29:58Z"
+  note: |-
+    Owner 2026-12-25, ideas for his life: tongs place a warm coal, which cools without work, turns to ash, is taken away and replaced, 'so conceptually we maintain time in some sense'; sparks when he lands and flames from his top when he works long; he is turned when his heat is uneven, and may sit upside down or on his side; the cracks have to be physically right, and on a failure he breaks to ash, which goes when work starts again. And: 'really like logo A, most likely we can master it better with more physical crack and connect it with mascot'.
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-25T08:29:58Z"
+  attempt: 1
+  claim: Drawn cracks could not be the lines he breaks along
+  evidence: src/coal/shape.js
+  action: departed
+  proposal: |-
+    ASSUMED: The block is broken into seven pieces by the planes between seven points in it, and a crack is only ever where two pieces meet on the outside. The cracks grow from the foot along those lines, the one over the corner fastest, thin at their tips; the longer he burns the further they come. When something fails he falls into these pieces. The logo is the same block without a face, broken by the same planes, with the first crack open
+  options:
+  - Cracks drawn by hand, and pieces of another shape when he breaks
+  - One break for the cracks, the pieces and the logo
+  lean: One break for the cracks, the pieces and the logo
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-25T08:29:58Z"
+  attempt: 1
+  claim: "The owner's life of a coal has no numbers yet"
+  evidence: src/coal/life.js
+  action: decided
+  proposal: |-
+    ASSUMED: He burns with flames from 90 s of work on, highest at 10 minutes; tongs turn him every 8 minutes of work, half a turn or a quarter; without work he sleeps after some 18 minutes, is ash after 30 and is taken away; nobody brings another until there is something to do, or you write. A failure breaks him, and the ash lies there until the next work
+  options:
+  - "Minutes, as said: seen in a normal day"
+  - "True to a coal, an hour or more: hardly ever seen"
+  lean: Minutes
+- n: 6
+  at: "2026-12-25T16:24:50Z"
+  note: |-
+    Written on 2026-12-25 after the fact: the command was not on the path, so the notes of the steps before this one were lost. Way of working (owner): small steps on fresh pages, sketches first, feedback at every step. Step 1, style: C, a 3D-like block; the lamp effect is kept for later. The photo-like and the flat-toned WebGL coals were refused; the redrawn tongs are good.
+- n: 7
+  at: "2026-12-25T16:24:50Z"
+  note: |-
+    Owner's life of the coal: new and cold when placed; at work he heats, small quick flames, heat comes and goes; finished: cools slowly; failed: splits in two parts that turn to ash, which stays until a restart; waiting: jumps or turns, with sparks and small bits flying. Blue and yellow are liked; no full realism, but professional and polished.
+- n: 8
+  at: "2026-12-25T16:24:51Z"
+  note: |-
+    Step 2: shape worn, only slightly asymmetric, more relief, colours calmer; for now only cold and at work, with the way between them. Step 3 was my cube with relief; the owner then brought a file of another study, Chip Studio, and asked to work from its shape, without its dot and rings and with better texture.
+- n: 9
+  at: "2026-12-25T16:24:51Z"
+  note: |-
+    Step 4, Chip's shape redrawn with own code: the main shape is really good, keep it. Texture: pressed grain with little detail, he is an indicator and not the main object. Heat was too bright, the Chip file has the better balance; heat comes from outside and spreads through, never from inside. Colours come after cold and at work are settled. Subagents have to be shown too, later, not to be forgotten.
+- n: 10
+  at: "2026-12-25T16:24:51Z"
+  note: |-
+    Step 5: heat from all sides (B) only; fine grain (B) only; keep all three rhythms (draws, breathing, steady). No flames behind the coal: at full heat the upper surface itself burns slightly, with fire in space. Step 6 shows drawn flames, and fire computed in space by a WebGL2 shader in flat tones, soft, and blue at the root; lean soft.
+- n: 11
+  at: "2026-12-25T16:24:51Z"
+  note: |-
+    Still to do for Mr. Coal: colours, the other states, subagents, the cost of the fire on a phone and a fallback without WebGL2, and who made the Chip file before anything of its shape enters the public repository.
+- n: 12
+  at: "2026-12-25T16:28:24Z"
+  note: |-
+    Step 6 (owner): the soft fire, but as one burning surface and not separate flames, and placed by the heat: on the outer part, like a ring. Step 7: one ring round a dark middle, a low bed with licks rising from it; thin, joined, or wide; lean joined.
+- n: 13
+  at: "2026-12-25T16:31:22Z"
+  note: |-
+    Step 7 (owner): the fire has to be on the surface, it looked as if it stood above the coal; its profile not a notch but a wide, subtle gaussian. Step 8: the fire follows the real bent upper edge, most of the light is the surface itself, the ring has a wide bell profile; three heights: burning skin, low veil, small licks; lean low veil.
+- n: 14
+  at: "2026-12-25T16:35:34Z"
+  note: |-
+    Step 8 (owner): fire on top is not right when the heat comes from below; it belongs at the bottom, licking the surface of the coal. This replaces the burning upper surface of steps 5 to 8. Step 9: fire starts at the foot and licks up the front and the side, low under the face, higher at the corners, the top stays dark; the coal is a deeper ember while it burns, so that the flames stand out. Heights: low, licking the sides, up the corners; lean licking the sides.
+- n: 15
+  at: "2026-12-25T16:39:28Z"
+  note: |-
+    Step 9 (owner): fire from below stays, but smoother and subtler in all three heights, so that it takes no attention from the mascot. Step 10: about half the speed, softer and lower, never brighter than our light orange, partly see-through; it fades in from nothing from 45 percent of the heat on and follows the mean heat of the last two seconds.
+- n: 16
+  at: "2026-12-25T16:59:24Z"
+  note: |-
+    Step 10 (owner): fire B, licking the sides, is kept. Inside the crack the same gradient as on the surface, only shifted, because it is colder; the pores must not keep one colour, they heat up with the surface. Step 11: both are painted from the heat map of the face, the crack some steps behind (.10, .22 or .36), the pores .16 behind; lean .22. Colours come next.
+- n: 17
+  at: "2026-12-25T17:03:51Z"
+  note: |-
+    Step 11 (owner): crack B, colder, is kept. The crack has to be three-dimensional and go on over the side instead of ending in the corner; the heating has to be physically correct, the model adjusted where it is not. Step 12: the crack is a gap with a visible left wall, runs on over the floor of the lost corner, its branch goes round to the right side.
+- n: 18
+  at: "2026-12-25T17:03:51Z"
+  note: |-
+    Heat checked with a finite-volume simulation of a 25 mm coal over a flame (7 min of heating, then cooling; its material values and flame are estimates, burning of the coal itself is left out). Found: heat climbs from the foot, the top stays dark; edges lead only at first; inside follows later, so while cooling the crack may be warmer than the surface. The old map was 12 to 19 percent off, the new one 4 at steady heat. The middle now runs up to 2.4 s behind the foot. Real minutes are shown as seconds.
+- n: 19
+  at: "2026-12-25T17:08:13Z"
+  note: |-
+    Step 12 (owner): heat map B, by the simulation, is kept; the crack shall be seen as the warmer part while he cools. Step 13: a third state, cooling: flame out first, then the surface, the crack last. The crack holds earlier heat for 1.4, 2.1 or 3 s and never adds any; checked in numbers: colder all through the heating, warmer from 2 to 6 s of the cooling, never hotter than the surface was. It also shows a little after each draw. Lean 2.1 s. Colours come next.
+- n: 20
+  at: "2026-12-25T17:28:19Z"
+  note: |-
+    Step 13 (owner): cooling B, clear, is kept: the crack holds its heat 2.1 s. The owner asked whether the eyes are consistent with the body; they were not: flat, one colour, sliding over the stone. Step 14: eyes as they were, sunk into the coal (a hollow with a left wall and a sill warmed by the same heat map, only the light in it moves), or sunk and lit from inside, brighter and warmer with the heat; lean lit from inside.
+- n: 21
+  at: "2026-12-25T17:30:04Z"
+  note: |-
+    Step 14 (owner): eyes C, lit from inside, are kept. The owner finds the cold state the strongest: unique and interesting. Asked how to go on; proposed: cold is his identity (logo, start screen), then the missing states in rough, then a trial in the dev dsh with a measurement on the phone, then colours only where states are still alike, then subagents and sessions.
+- n: 22
+  at: "2026-12-26T00:22:40Z"
+  note: |-
+    Step 15, on the owner's word (do 1): the missing states on the settled body, seen side by side at real size in colour, grey and on white. Waiting: glow without fire, a knock every 4 s (hops, rocks, turns over); at rest he stood exactly like the one at work, so he now rests tipped on one corner. Finished: cools, then ash on top, an ember in the crack, or both. Failed: breaks along the crack into two halves of ash, a heap of ash, or gapes and stays dark. Also dust on landing, a look at the field when someone types, dozing off when cold and left alone. Leans: hops, both, two halves.
+- n: 23
+  at: "2026-12-26T00:34:10Z"
+  note: |-
+    Step 15 (owner): waiting is hop and rock in turn, the full turn is out; finished is ash and ember, but the heat must go with time into a slow sleep; failed is undecided between two halves (wants texture inside) and the heap (liked more, but the squeeze and stretch was awkward). Step 16: the ember dies down over 5 minutes and the glad eyes sink into sleep, the ash stays; the heap is now a real fall: he breaks into 10 to 14 solid pieces with their own heat, they drop, come to rest one on another, wear down, and the ash runs off into a pile; a third option keeps the piece with his eyes on top; the halves show grain in the break. Lean: heap with his face.
+- n: 24
+  at: "2026-12-26T00:41:33Z"
+  note: |-
+    Step 16 (owner): waiting (hop and rock in turn) and finished into sleep are kept. Failed: two halves are out; the heap and the heap with his face must break where his cracks are, in this order: shakes and heats fully, cracks propagate, he breaks, then ash with a slight dust in the air. Step 17: the seam and its branch part him in three, each part breaks into cells; new cracks grow from the old ones along the shortest way, quicker where hotter, speeding up, in three bursts; the pieces are cut exactly along them; flakes of ash rise and fade. Checked: pieces cover him (100.1 %), every crack is reached from an old one, no jumps. Lean: heap with his face.
+- n: 25
+  at: "2026-12-26T00:48:43Z"
+  note: |-
+    Step 17 (owner): the plain heap of ash is kept, the heap with his face is out. The cracks read as an outline with a shadow inside, and the overheat did not look physical. Step 18: simulated the overheat with the coal burning by itself (over.py: air blown at him, skin burns above about 400 C, limited by air): a sharp burning edge climbs from the foot, runs ahead along the upright edges, closes over the front, reaches the middle of the top last; at the break the skin is about 1000 C and the middle about 560 C. Drawn from those arrival times. New cracks have a wall and a dark depth; at the break the lines go and real gaps open, the old crack first; broken faces glow only at the skin and are dull red inside; small pieces cool first. Time is pressed from about 3 minutes into 2.3 s.
+- n: 26
+  at: "2026-12-26T00:51:01Z"
+  note: |-
+    Owner 2026-12-26: Chip Studio, the file his outline comes from, is their own work ('I made it, don't worry'), so the shape may be in the public repo. Step 18 'looks good now'; the word for a trial in the dev dsh is given.
+- n: 27
+  at: "2026-12-26T00:52:07Z"
+  plan: |-
+    Trial in the dev dsh. Files: src/coal/figure.js (his drawing and acts, from step 18, without the options that were dropped), src/coal/fire.js (the flames), src/client/coal.jsx (his place on the start screen's field and the one state he shows), src/client/desk.js (that state from the sessions), src/client/brand.jsx and index.jsx (he comes, the dot hookah goes), styles.css, test/coal.test.mjs. The earlier drawing (shape, skin, draw, life, haze, preview.html, coal.mjs) goes. Governing: 0048/1, 0048/2, 0001/3, 0001/6. Not settled: which state wins when sessions differ (lean: waiting, at work, failed, finished, cold).
+- n: 28
+  at: "2026-12-26T00:57:40Z"
+  note: |-
+    Trial running in the dev dsh: Mr. Coal on the end of the start screen's field, the dot hookah gone. src/coal/figure.js draws the same 704 compared pictures as step 18. Drawn in a shadow root: in the page itself each picture made the browser recalculate styles, about 420 ms of every second, now 40 to 120. Typing is heard through beforeinput in the capture phase. Alt and a click steps through the states, for the trial only: take it out before the commit. Order of states as leaned: waiting, at work, failed, finished, cold. Smoothness on the owner's phone is not measured yet.
+- n: 29
+  at: "2026-12-26T01:06:46Z"
+  note: |-
+    Owner's first round on the trial: he twitched with every key, 'Mark all read' brought a new coal from nowhere, and the field jumped up when the first row came. Now he leans in once while someone writes and goes back 1.6 s after the last key; read, the same coal shakes its ash off and cools in 1.6 s; only a broken one is swept away (0.8 s) and replaced by a new coal that lands before he shows the next state. The field, headline and first list glide in 420 ms, a list marked read folds in 240 ms, a later row opens its place. All still under Reduce Motion. Seen live with the test session on desktop; the glide on a phone is not looked at.
+- n: 30
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T01:13:33Z"
+  attempt: 1
+  claim: |-
+    the owner wants the field back in the middle once nothing is listed; row 5 kept it at the top until the start screen is left
+  evidence: src/client/desk.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: While the start screen lists something the field stands near the top. When the last row has gone and nothing has come for 1.5 s, nothing is written in the field and no menu is open, it glides back to the middle in 420 ms. A row that comes during that turns it round from where it is.
+  options:
+  - |-
+    stay at the top until the start screen is left: never moves twice, but leaves an empty page
+  lean: back to the middle after a quiet moment
+- n: 31
+  at: "2026-12-26T01:18:03Z"
+  note: |-
+    The way back felt rougher than the way up (owner). It now waits 2 s, when Mr. Coal has gone cold, takes 700 ms and sets off softly; both ways run on a clock of their own, at most 24 ms a frame, because the first moving frame took the browser about 150 ms and the move leapt over it (21 to 28 px, now 1 to 2). This replaces 1.5 s and 420 ms in the proposal of p3#30.
+- n: 32
+  at: "2026-12-26T01:23:14Z"
+  note: |-
+    Owner: up really fast, down super slow. Both ways now have one curve and 500 ms; the quiet moment is 1.5 s again. Replaces the timing in p3#31.
+- n: 33
+  at: "2026-12-26T01:25:35Z"
+  note: |-
+    Measured with one curve for both: up 491 ms, down 581 ms, at most 25 and 23 px a frame. Fixed on the way: after the last unread session was opened, the start screen came back at the top and then slid down. It now starts in the middle, unless the last visit listed something of 'Next', which loads later.
+- n: 34
+  at: "2026-12-26T01:37:05Z"
+  review: |-
+    Two fresh reviewers. Spec: 24 findings, 21 already logged or decided by the owner in this phase (rows 1, 2 and 5 are amended after it), 3 stand as said below. Bugs: 12 findings, 11 fixed (old ends played as new, the glide outliving the start screen, a list springing back, WebGL failing or lost, a slow start, the heap redrawn, fire left at the sweep, him over rows on a phone, rows opening on entry, a failure superseded before it was drawn), 1 kept: the rhythms breath and steady stay by the owner's word. Not covered by automated tests: the glide, the fold and the quiet moment; they were watched live.

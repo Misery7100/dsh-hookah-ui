@@ -1,0 +1,276 @@
+// Spec 0048 row 1: Mr. Coal. A pose in, SVG out; no page and no clock in here. x to the right, y down, he stands on 0.
+const f = v => Math.round(v * 100) / 100, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = v => (v = clamp(v)) * v * (3 - 2 * v)
+const rnd = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
+const mixc = (a, b, u) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - clamp(u)) + parseInt(b.slice(i, i + 2), 16) * clamp(u)).toString(16).padStart(2, '0')).join('')
+const FIRE = ['#7c3527', '#dd6f43', '#f9bd86']
+const OUT = [[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [83, 70], [76, 81], [40, 83], [9, 82], [0, 73], [-2, 42], [1, 11]], BACK = [21, -15]
+const SEAM = [[63, 10], [58, 19], [66, 28], [60, 38], [64, 48], [55, 58], [59, 68], [52, 82.6]], SIDE = [[60, 38], [70, 42], [76, 39]]
+const d = (p, shut = true) => 'M' + p.map(v => v.map(f).join(' ')).join('L') + (shut ? 'Z' : '')
+const part = (p, u) => { const k = clamp(u) * (p.length - 1), i = Math.floor(k), out = p.slice(0, i + 1); if (i < p.length - 1) out.push(p[i].map((v, j) => v + (p[i + 1][j] - v) * (k - i))); return out }
+const inside = (q, poly) => poly.reduce((on, a, i) => { const b = poly[(i + 1) % poly.length]; return (a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0] ? !on : on }, false)
+const away = (q, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], u = clamp(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y)); return Math.hypot(q[0] - a[0] - u * x, q[1] - a[1] - u * y) }
+const EYES = [[23, 47], [44, 47]]
+
+// The block in space: x right, y down, z away, 84 each. A face is where it sits and how it lands on the screen.
+const E = 84, SX = BACK[0] / E, SY = BACK[1] / E
+const FACES = {
+  front: { m: [1, 0, 0, 1, 0, 0], at: 0, axis: 2 }, side: { m: [SX, SY, 0, 1, 84, 0], at: 84, axis: 0 }, top: { m: [1, 0, SX, SY, 0, 1], at: 0, axis: 1 },
+  floor: { m: [1, 0, SX, SY, 0, 12], at: 12, axis: 1 }, wall: { m: [SX, SY, 0, 1, 62, 0], at: 62, axis: 0 },
+}
+// Where the cold keeps longest, how much sideways distance counts, and how the heat falls off towards it.
+// Fitted to a simulation of a 25 mm coal over a flame, 4 % off at steady heat.
+const M = { core: [42, -60, 42], side: .5, near: 95, fall: .9, bend: .7 }, C = M.core
+M.far = Math.hypot(42 * M.side, 84 - C[1], 42 * M.side)
+const LAG = 2.4 // seconds the middle runs behind the foot: heat has to travel through the coal
+// Warmth of a point by its distance; `past(s)` is the heat s seconds ago.
+const warmth = (dist, past, late = 0) => { const deep = clamp(1 - (dist - M.near) / (M.far - M.near)); return clamp(past(deep * LAG + late) * 1.03 - deep ** M.bend * M.fall) }
+const ink = w => w < .5 ? mixc(FIRE[0], FIRE[1], (w - .12) / .38) : mixc(FIRE[1], FIRE[2], (w - .5) / .5), veil = w => ease((w - .1) / .42) * .96 // below that it is warm, but does not glow
+const GRAIN = {}
+const speck = (n, seed) => GRAIN[seed] ??= Array.from({ length: n * 6 }, (_, i) => [84 * rnd(seed + i * 1.7), 84 * rnd(seed + i * 3.1 + 5), rnd(seed + i * 5.3)]).reduce((out, q) => (out.length < n && out.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 84 / Math.sqrt(n) * .62) && out.push(q), out), [])
+const GRAINS = [54, .5, .95, .36]
+// Soft noise, 0 to 1.
+const vn = (x, y2) => { const a = Math.floor(x), b = Math.floor(y2), u = ease(x - a), v = ease(y2 - b), at = (i, k) => rnd(i * 13.7 + k * 71.3); return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v }
+const HOT = '#ffe0ae'
+const smooth = p => p.slice(1, -1).reduce((s2, q, i) => s2 + `Q${f(q[0])} ${f(q[1])} ${f((q[0] + p[i + 2][0]) / 2)} ${f((q[1] + p[i + 2][1]) / 2)}`, `M${f(p[0][0])} ${f(p[0][1])}`) + `L${p.at(-1).map(f).join(' ')}`
+// How many seconds the inside holds its heat once the surface cools. It only ever keeps heat it had, it never adds any.
+const HOLD = 2.1
+const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return { less: .2 * (1 - c), late: 1.1 + (HOLD - 1.1) * c } }
+// Warmth of the front at (x, y): on the surface and in the crack. For checks.
+export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
+let count = 0
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [] }) {
+  const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
+  const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
+  const map = (n, name, local, stop) => {
+    const { m, at: p, axis } = FACES[name], k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
+    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: 29 }, (_, i) => `<stop offset="${Math.round(i / 28 * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / 28))}/>`).join('')}</radialGradient>`
+    return `url(#${id}${n})`
+  }
+  // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.
+  const cooler = (n, name, less, late, dark, local, keep = 0) => map(n, name, local, dist => { const w = Math.max(clamp(warmth(dist, back2, late) - less), keep * clamp((dist - M.near * .86) / (M.far - M.near * .86)) ** .6); return `stop-color="${mixc(dark, ink(w * deep), veil(w) * .9)}"` })
+  const lit = (name, pts, k = 1) => h < .01 && !past ? '' : `<path d="${d(pts)}" fill="${map(name, name, false, dist => { const w = warmth(dist, back2); return `stop-color="${ink(w * deep)}" stop-opacity="${f(veil(w) * k)}"` })}"/>`
+  const grain = (name, pts, seed, dim = 1) => {
+    const [n, lo, hi, o] = GRAINS, m = FACES[name].m, put = q => [q[0] * m[0] + q[1] * m[2] + m[4], q[0] * m[1] + q[1] * m[3] + m[5]]
+    return speck(n, seed).map(([a, b, s]) => { const q = put([a, b]), w = lo + (hi - lo) * s ** 1.5, g = w + 1.2
+      if (![[0, 0], [g, 0], [-g, 0], [0, g], [0, -g]].every(v => inside([q[0] + v[0], q[1] + v[1]], pts)) || name === 'front' && (EYES.some(e => Math.abs(e[0] - q[0]) < 8.5 && Math.abs(e[1] - q[1]) < 11.5) || SEAM.some((v, j) => j && away(q, SEAM[j - 1], v) < w + 1.6))) return ''
+      return `<ellipse cx="${f(a)}" cy="${f(b)}" rx="${f(w * 1.15)}" ry="${f(w)}"/>` }).join('').replace(/^(.+)$/s, `<g transform="matrix(${m.map(v => Math.round(v * 1e4) / 1e4).join(' ')})" fill="${cooler('q' + name, name, .1, .3, '#150e0c', true)}" opacity="${f(o * dim * (1 + .7 * h))}">$1</g>`)
+  }
+  const back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return [...a, ...a.map(back).reverse()] }
+  const top = span([0, 1, 2]), side = span([4, 5, 6, 7]), wall = span([2, 3]), floor = span([3, 4])
+  const face = (name, pts, fill, seed, k) => `<path d="${d(pts)}" fill="${fill}"/>` + lit(name, pts, k) + `@${name}!` + (seed ? grain(name, pts, seed, name === 'side' ? 1.1 : .85) : '')
+  // The side is one surface that turns under at the foot, not two flat pieces.
+  let burnt = {}
+  let body = face('side', side, linear('a', 0, 78, mixc(carbon, '#141111', .22), mixc(carbon, '#141111', .62)), 71, .8)
+  body += face('top', top, linear('b', -15, 1, mixc(carbon, pale, .34), mixc(carbon, pale, .62)), 23, .8)
+  body += face('floor', floor, mixc(carbon, pale, .5), 0, .95) + face('wall', wall, mixc(carbon, '#141111', .3), 0, .95)
+  body += face('front', OUT, linear('c', 0, 82, mixc(carbon, pale, .1), mixc(carbon, '#141111', .2), 0, 30), 5, 1)
+  if (cap > .01) {
+    const fringe = (a, b, n, seed, deep3) => { const out = [a]; for (let i = 0; i <= n; i++) { const u = i / n, px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u; out.push([px, py + (i % 2 ? .35 : 1) * deep3 * (.45 + .75 * rnd(seed + i)) * Math.min(1, u * 6, (1 - u) * 6)]) } return smooth([...out, b]) + 'Z' }
+    const dust = mixc(ASH, '#ffffff', .22), o = f(cap)
+    body += `<g opacity="${o}"><path d="${d(top)}" fill="${dust}"/><path d="${d(floor)}" fill="${mixc(dust, '#48423f', .16)}"/><path d="${fringe([3, .5], [61, -.4], 13, 31, 7 * cap)}" fill="${mixc(dust, '#48423f', .2)}"/><path d="${fringe([64.5, 10], [83, 13.6], 6, 57, 4.5 * cap)}" fill="${mixc(dust, '#48423f', .28)}"/></g>`
+  }
+  if (blaze > 0) {
+    const tone = w => [ink(clamp(w * blazing) * deep), veil(w * blazing)], bands = [...Array.from({ length: 12 }, (_, i) => [blaze - 14 * (i + 1) / 12, .2 + .66 * (i + 1) / 12]), ...Array.from({ length: 5 }, (_, i) => [blaze - 14 - 24 * (i + 1), .86 + .028 * (i + 1)])]
+    const cover = (name, pts, shape) => {
+      let before = 0, out = ''
+      for (const [at, w] of bands) { if (at <= 0) break; const [c2, v] = tone(w), a = clamp(1 - (1 - v) / (1 - before + 1e-6), v > 0 ? .3 : 0); before = Math.max(before, v); const p = shape(at); if (p && a > 0) out += `<path d="${p}" fill="${c2}" fill-opacity="${f(a)}" fill-rule="evenodd"/>` }
+      defs += `<clipPath id="${id}z${name}"><path d="${d(pts)}"/></clipPath>`
+      return `<g clip-path="url(#${id}z${name})">${out}</g>`
+    }
+    const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
+    const up = name => at => { const p = Array.from({ length: 15 }, (_, i) => on(name, -3 + 90 * i / 14, 86 - 90 * climb(i / 14, at))); return 'M' + on(name, -3, 90).map(f).join(' ') + 'L' + p[0].map(f).join(' ') + smooth(p).slice(smooth(p).indexOf('Q')) + 'L' + on(name, 87, 90).map(f).join(' ') + 'Z' }
+    const ring = at => { const p = Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, l = closing(a, at); return on('top', 42 + 42 * Math.cos(a) * l, 42 + 42 * Math.sin(a) * l) }), hole = p.some(q => Math.hypot(q[0] - p[0][0], q[1] - p[0][1]) > 1); return d([[-4, 4], [88, 4], [109, -19], [17, -19]]) + (hole ? d(p) : '') }
+    const flat = at => blaze - at > 0 ? tone(Math.min(1, .2 + .66 * clamp((blaze - at) / 14) + .14 * clamp((blaze - at - 14) / 120))) : null, spot = (name, pts, at) => { const c2 = flat(at); return c2 ? `<path d="${d(pts)}" fill="${mixc(c2[0], '#2a1210', name === 'wall' ? .3 : 0)}" fill-opacity="${f(c2[1])}"/>` : '' }
+    burnt = { side: cover('side', side, up('side')) + (blaze > 0 ? `<path d="${d(side)}" fill="#2a1210" opacity="${f(.2 * blazing * clamp(blaze / 60))}"/>` : ''), top: cover('top', top, ring), floor: spot('floor', floor, 62), wall: spot('wall', wall, 66), front: cover('front', OUT, up('front')) }
+  }
+  for (const n of ['side', 'top', 'floor', 'wall', 'front']) body = body.replace(`@${n}!`, burnt[n] ?? '')
+  const line = (p, c2, w, o = 1) => `<path d="${d(p, false)}" fill="none" stroke="${c2}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round" opacity="${f(o)}"/>`
+  body += line([OUT[11], OUT[12], OUT[0], OUT[1], OUT[2]], '#ffe9d6', .8, .26) + line([OUT[3], OUT[4], OUT[5], OUT[6]], '#ffe9d6', .8, .16)
+  // The crack is a gap with depth. We look at him from the right and from above, so its left wall shows; the rest is the dark behind it.
+  // It runs on over the floor of the lost corner, and its branch goes round to the side.
+  const onFloor = ([x, z]) => [x + z * SX, 10 + (x - 63) * .2 + z * SY], onSide = ([z, yy]) => [85 + z * SX, yy + z * SY]
+  // Colder than the surface while he heats; when the heat falls the inside keeps it longer, and the crack is the warmer part.
+  const behind = crackBehind(back2); behind.less += chill // heated in a rush, the inside stays far behind
+  const parts = [['front', SEAM, 3, 1.7], ['front', [...SIDE, [85, 43.6]], 1.7, 1.3], ['side', [[0, 43.6], [19, 41], [38, 46], [56, 43.5]].map(onSide), 1.4, .2], ['floor', [[63, 0], [68.5, 13], [67.5, 27], [73, 42], [71.5, 58]].map(onFloor), 2.6, .3]]
+  const thin = broken && since > 0 ? 1 - ease(since / .13) : 1
+  if (thin > 0) parts.forEach(([name, p, a, b], i) => {
+    a *= thin; b *= thin
+    const gap = cooler('g' + i, name, behind.less, behind.late, '#130d0b', false, ember), wall = cooler('w' + i, name, behind.less / 2, behind.late * .7, mixc(carbon, '#141111', .5), false, ember * .8)
+    const band = (from, to) => { const edge = k => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]), w = (a + (b - a) * m / (p.length - 1)) * k; let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx < 0 || (Math.abs(nx) < .4 && ny > 0)) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...edge(from), ...edge(to).reverse()]) }
+    body += `<path d="${band(-.5, .5)}" fill="${gap}"/>` + (a > 1.5 ? `<path d="${band(-.5, -.12)}" fill="${wall}"/>` : '')
+  })
+  if (cracks && thin > 0) body += growing(cracks, thin, mixc('#130d0b', FIRE[0], .3 * ease(blaze / 120)), mixc(FIRE[0], FIRE[1], .45 * ease(blaze / 90)))
+  EYES.forEach(([x, yy], i) => {
+    // A hollow cut into the front, a little crooked as he is. It stays where it is; only the light in it moves.
+    const box2 = i ? [-5.2, -8.9, 5.5, 8.7] : [-5.6, -8.7, 5.2, 9], b2 = i ? 2.3 : 2, [L, U, R2, B2] = box2
+    const cut = [[L + b2, U], [R2 - b2 * 1.2, U - .3], [R2, U + b2], [R2 + .2, B2 - b2 * 1.1], [R2 - b2, B2], [L + b2 * 1.1, B2 + .2], [L, B2 - b2], [L - .2, U + b2 * 1.1]].map(([a, b]) => [x + a, yy + b]), deep2 = [1.5, -1]
+    const n = `${id}e${i}`; defs += `<clipPath id="${n}"><path d="${d(cut)}"/></clipPath>`
+    const floor2 = cut.map(q => [q[0] + deep2[0], q[1] + deep2[1]])
+    // Seen from the right and from above: the left wall shows, and the sill below it, which catches the light.
+    const inside2 = `<path d="${d(cut)}" fill="${cooler('es' + i, 'front', behind.less / 2, behind.late * .5, mixc(carbon, '#141111', .55))}"/><path d="${d([cut[6], cut[5], cut[4], cut[3], floor2[3], floor2[4], floor2[5], floor2[6]])}" fill="${cooler('ef' + i, 'front', 0, .2, mixc(carbon, pale, .08))}"/><path d="${d(floor2)}" fill="#130d0b"/>`
+    const open2 = lid !== undefined ? lid : eyes === 'low' ? .16 : eyes === 'wide' ? 1.1 : 1, w = 3.05, l = Math.max(.25, 6.7 * open2 - 1.1), cx = x + deep2[0] * .7 + look[0] * 1.25, cy = yy + deep2[1] * .7 + look[1] * .9 + (1 - Math.min(1, open2)) * 2.4
+    const e = Math.max(h, clamp(back2(1.5))), tint = mixc('#d9ccbc', '#fff0dc', ease(e * 1.15)), shut = open2 < .03, shape2 = [[cx - w, cy - l], [cx + w, cy - l * .97], [cx + w * .97, cy + l], [cx - w * .98, cy + l * .98]]
+    defs += `<radialGradient id="${n}h"><stop stop-color="${mixc('#d3c6b5', '#ffce8f', e)}" stop-opacity="${f((.2 + .34 * e) * Math.min(1, open2 * 4))}"/><stop offset="1" stop-color="#ffce8f" stop-opacity="0"/></radialGradient>`
+    body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : glad > .5 ? `<path d="M${f(cx - 3.3)} ${f(cy + 2.2 - .6 * sleep)}Q${f(cx)} ${f(cy - 5.6 + 11 * sleep)} ${f(cx + 3.3)} ${f(cy + 2.2 - .6 * sleep)}" fill="none" stroke="${mixc(tint, '#a0958a', sleep)}" stroke-width="${f(3.1 - .7 * sleep)}" stroke-linecap="round"/>` : `<path d="${d(shape2)}" fill="${tint}" stroke="${tint}" stroke-width="2.7" stroke-linejoin="round"/>`}</g>`
+    body += line([cut[5], cut[4], cut[3], cut[2]], '#ffe9d6', .5, .13)
+  })
+  defs += `<radialGradient id="${id}s"><stop stop-color="${FIRE[1]}" stop-opacity="${f(.36 * h)}"/><stop offset="1" stop-color="${FIRE[1]}" stop-opacity="0"/></radialGradient>`
+  let whole = body
+  if (broken && since > 0) {
+    // He falls apart: every piece is cut out of the same drawing, has a thickness, and drops to its own place.
+    const list = PIECES, centre = p => warmth(Math.hypot((p.c[0] - 42) * M.side, p.c[1] - C[1], 42 * M.side), back2, 1.2)
+    defs += `<g id="${id}B">${body}</g>` + list.map((p, i) => `<clipPath id="${id}P${i}"><path d="${d(p.p)}"/></clipPath>`).join('')
+    const one = (p, i) => {
+      const s2 = dropAt(p, since), w = centre(p), glow = c2 => mixc(c2, ink(w * deep), veil(w) * .95), depth = .96 - .5 * ease((since - .15) / .9)
+      const slow = Math.exp(-((since / (1.35 + p.r * .06)) ** 1.6)), skin = blazing // small pieces cool first; the inside keeps its heat longer than the skin
+      const n = `${id}I${i}`, inner = shade => { const g = n + shade; if (!defs.includes(`"${g}"`)) defs += `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${f(p.c[0])}" y1="${f(p.c[1])}" x2="${f(p.c[0] + BACK[0] * depth)}" y2="${f(p.c[1] + BACK[1] * depth)}">${INWARDS.map(([at, w]) => { const v = w * (at < .08 ? skin * .5 + slow * .5 : slow); return `<stop offset="${at}" stop-color="${mixc(mixc(carbon, '#141111', shade ? .3 : .62), ink(v * deep), veil(v))}"/>` }).join('')}</linearGradient>`; return `url(#${g})` }
+      if (s2.k < .02) return ''
+      const sides = p.p.map((q, m) => { const v = p.p[(m + 1) % p.p.length], nx = v[1] - q[1], ny = q[0] - v[0]; if (nx * BACK[0] + ny * BACK[1] <= 0) return ''; const up = -ny / Math.hypot(nx, ny), quad = d([q, v, [v[0] + BACK[0] * depth, v[1] + BACK[1] * depth], [q[0] + BACK[0] * depth, q[1] + BACK[1] * depth]])
+        if (!onLine([(q[0] + v[0]) / 2, (q[1] + v[1]) / 2], [...OUT, OUT[0]], .15)) return `<path d="${quad}" fill="${inner(up > .35 ? 1 : 0)}"/>`
+        const w2 = .88 * skin; return `<path d="${quad}" fill="${mixc(mixc(up > .35 ? mixc(carbon, pale, .3 + .3 * up) : mixc(carbon, '#141111', .32), ink(w2 * deep), veil(w2)), '#2a1210', veil(w2) * (up > .35 ? .06 : .2))}"/>` }).join('')
+      return `<g transform="translate(${f(s2.x)} ${f(s2.y)}) rotate(${f(s2.a)} ${f(p.c[0])} ${f(p.c[1])}) translate(${f(p.c[0])} ${f(p.c[1])}) scale(${f(s2.k)}) translate(${f(-p.c[0])} ${f(-p.c[1])})">${sides}<g clip-path="url(#${id}P${i})"><use href="#${id}B"/></g></g>`
+    }
+    // Ash runs off the pieces and piles up; a pile grows evenly in width and height.
+    defs += `<linearGradient id="${id}m" x1="0" x2=".25" y1="0" y2="1"><stop stop-color="${mixc(ASH, '#ffffff', .24)}"/><stop offset="1" stop-color="${mixc(ASH, '#2a2523', .42)}"/></linearGradient>`
+    const hill = (k, dx, tall) => `translate(${dx} 82) scale(${f(k)} ${f(k * tall)})`, skin = MOUND.map((q, i) => `<ellipse cx="${f(q[0])}" cy="${f(q[1])}" rx="${f(q[2] * 1.3)}" ry="${f(q[2])}" fill="${i % 3 ? mixc(ASH, '#2a2523', .5) : mixc(ASH, '#ffffff', .5)}" opacity="${i % 3 ? .5 : .6}"/>`).join('')
+    const mound = (k, dx, tall, o = 1) => k < .03 ? '' : `<g transform="${hill(k, dx, tall)}" opacity="${o}"><path d="${HILL}" fill="url(#${id}m)"/>${skin}</g>`
+    const grains = since < .7 || since > 3.6 ? '' : list.flatMap((p, i) => [0, 1, 2].map(n => { const life = .5 + .3 * rnd(i * 7 + n), u = ((since + rnd(i * 3.1 + n * 1.7)) % life) / life, s3 = dropAt(p, since), x0 = p.c[0] + s3.x + (rnd(i + n * 9 + Math.floor((since + rnd(i * 3.1 + n * 1.7)) / life) * 5) - .5) * p.r * 1.4, y0 = p.c[1] + s3.y + p.r * .3, y1 = y0 + (84 - y0) * u * u; return `<circle cx="${f(x0)}" cy="${f(y1)}" r="${f(.6 + .6 * rnd(i * 5 + n))}" fill="${mixc(ASH, '#ffffff', .15)}" opacity="${f(.8 * Math.sin(Math.PI * clamp((since - .7) / 2.9)))}"/>` })).join('')
+    const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
+    whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
+  }
+  return `<defs>${defs}</defs><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="3" cy="0" rx="${f(46 - Math.min(14, -y * .3))}" ry="3.2" fill="#000" opacity="${theme === 'dark' ? .42 : .2}"/><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+}
+// Overheat, from a simulation: air is blown at him and the hot skin burns by itself. Seconds until the burning edge
+// arrives, by height (foot first) and by distance from an upright edge (edge first). It climbs, runs ahead along the edges, and closes in on the middle of the top.
+const CLIMB = [[0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [1, 2, 2, 2, 3], [4, 7, 9, 11, 12], [7, 11, 16, 20, 22], [15, 20, 28, 36, 41], [27, 32, 43, 55, 62], [41, 46, 59, 74, 83], [57, 61, 70, 83, 95]], CLOSE = [[57, 61, 70, 83, 95], [61, 65, 76, 89, 99], [70, 76, 89, 103, 112], [83, 89, 103, 119, 128], [95, 99, 112, 128, 139]]
+const pick2 = (t2, a, b) => { const i = Math.min(t2.length - 2, Math.floor(a)), j = Math.min(t2[0].length - 2, Math.floor(b)), u = a - i, v = b - j; return (t2[i][j] * (1 - v) + t2[i][j + 1] * v) * (1 - u) + (t2[i + 1][j] * (1 - v) + t2[i + 1][j + 1] * v) * u }
+const climb = (x, at) => { const e = (1 - Math.abs(2 * x - 1)) * 4; let last = 0; for (let i = 1; i <= 24; i++) { const v = pick2(CLIMB, i / 3, e); if (v > at) { const u = pick2(CLIMB, last / 3, e); return (last + clamp((at - u) / (v - u || 1))) / 24 } last = i } return 1.08 }
+const closing = (a, at) => { const m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), time = l => pick2(CLOSE, (1 - Math.abs(Math.cos(a)) * l / m) * 4, (1 - Math.abs(Math.sin(a)) * l / m) * 4); for (let i = 0; i <= 16; i++) if (time(i / 16) <= at) { if (!i) return 0; const u = time((i - 1) / 16), v = time(i / 16); return (i - 1 + clamp((u - at) / (u - v || 1))) / 16 / m } return 1.1 / m }
+// Where he breaks. The cracks he has come first: they part him in three, left of the seam, and right of it above and below its branch.
+// Each part breaks further into cells, so every new crack starts from an old one or from a new one that did.
+const BRANCH = [...SIDE, [85, 43.6]], PARTS = [
+  [...OUT.slice(0, 3), ...SEAM, ...OUT.slice(8)],
+  [...SEAM.slice(0, 4), ...BRANCH.slice(1), OUT[4]].reverse(),
+  [...SEAM.slice(3), OUT[7], OUT[6], OUT[5], ...BRANCH.slice(1).reverse()].reverse(),
+]
+const onLine = (q, run, e = .3) => run.some((a, i) => i && away(q, run[i - 1], a) < e)
+const cells = (part, seeds) => seeds.map((a, i) => seeds.reduce((p, b, j) => { if (i === j) return p; const side = q => (q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 - (q[0] - b[0]) ** 2 - (q[1] - b[1]) ** 2; return p.flatMap((q, m) => { const v = p[(m + 1) % p.length], s = side(q), e = side(v), hit = s === e ? 0 : s / (s - e), x = [q[0] + (v[0] - q[0]) * hit, q[1] + (v[1] - q[1]) * hit]; return s <= 0 ? (e <= 0 ? [v] : [x]) : e <= 0 ? [x, v] : [] }) }, part))
+// A crack is not a straight line. Both neighbours get the same bends, whichever way round they are drawn.
+const bend = (a, b) => { const flip = a[0] > b[0] || a[0] === b[0] && a[1] > b[1], [p, q] = flip ? [b, a] : [a, b], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = l > 17 ? 3 : l > 7 ? 2 : 0, k = Math.round(p[0] * 10) + Math.round(q[1] * 10) * .37, out = Array.from({ length: n }, (_, i) => { const u = (i + 1) / (n + 1) + (rnd(k + i * 3) - .5) * .16, o = (i % 2 ? 1 : -1) * (rnd(k) > .5 ? 1 : -1) * l * (.05 + .07 * rnd(k + i)); return [p[0] + (q[0] - p[0]) * u - (q[1] - p[1]) / l * o, p[1] + (q[1] - p[1]) * u + (q[0] - p[0]) / l * o] }); return flip ? out.reverse() : out }
+const pieces = groups => {
+  const edges = [], nodes = [], node = q => { let i = nodes.findIndex(v => Math.hypot(v.q[0] - q[0], v.q[1] - q[1]) < .1); if (i < 0) i = nodes.push({ q, at: onLine(q, SEAM) || onLine(q, BRANCH) ? 0 : Infinity }) - 1; return i }
+  const part2 = groups.flatMap((seeds, g) => seeds.map(() => g)), list = groups.flatMap((seeds, g) => cells(PARTS[g], seeds).map(p => p.filter((q, i) => Math.hypot(q[0] - p[(i + 1) % p.length][0], q[1] - p[(i + 1) % p.length][1]) > .05)).map(p => p.flatMap((a, i) => {
+    const b = p[(i + 1) % p.length], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (onLine(mid, [...PARTS[g], PARTS[g][0]], .05)) return [a]
+    const more = bend(a, b), i1 = node(a), i2 = node(b); if (!edges.some(e => e.a === i2 && e.b === i1)) edges.push({ a: i1, b: i2, run: [a, ...more, b] }); return [a, ...more] }))).map((p, i) => { const c = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]); return { p, c, r: Math.max(...p.map(q => Math.hypot(q[0] - c[0], q[1] - c[1]))), i, g: part2[i] } })
+  // When a crack gets where: the shortest way from the old ones, quicker where he is hotter, near the foot.
+  for (const e of edges) { e.l = e.run.reduce((n, q, i) => i ? n + Math.hypot(q[0] - e.run[i - 1][0], q[1] - e.run[i - 1][1]) : 0, 0); e.cost = e.l / (.65 + .7 * (nodes[e.a].q[1] + nodes[e.b].q[1]) / 166) }
+  for (let n = 0; n < nodes.length; n++) for (const e of edges) { nodes[e.a].at = Math.min(nodes[e.a].at, nodes[e.b].at + e.cost); nodes[e.b].at = Math.min(nodes[e.b].at, nodes[e.a].at + e.cost) }
+  // A growing crack speeds up: the longer it is, the more it opens at its tip.
+  const far = Math.max(...nodes.map(v => v.at)), when = v => (v / far) ** .62
+  list.net = edges.map(e => { const back2 = nodes[e.b].at < nodes[e.a].at, from = nodes[back2 ? e.b : e.a], to = nodes[back2 ? e.a : e.b]; return { run: back2 ? e.run.slice().reverse() : e.run, from: when(from.at) * .86, to: Math.max(when(to.at), when(Math.min(far, from.at + e.cost))) * .86 } })
+  list.over = nodes.filter(v => onLine(v.q, OUT.slice(0, 3)) || onLine(v.q, OUT.slice(3, 8))).map(v => ({ q: v.q, from: when(v.at) * .86 }))
+  // They come to rest one on another, the lowest first; the ground under each is what already lies there.
+  const ground = new Array(30).fill(0)
+  for (const q of list.slice().sort((a, b) => b.c[1] - a.c[1])) {
+    q.k = .24 + .16 * rnd(q.i * 3.7); q.a = (rnd(q.i * 5.3 + 2) - .5) * 150
+    const tx = 44 + (q.c[0] - 44) * 1.12 + (rnd(q.i * 9.1) - .5) * 10, w = q.r * .7, on = ground.map((_, m) => m).filter(m => Math.abs(m * 5 - 28 - tx) < w), high = Math.max(0, ...on.map(m => ground[m])) * .62
+    const tall = q.r * .6; q.x = tx - q.c[0]; q.high = high; for (const m of on) ground[m] = high + tall * 1.5
+    q.late = .04 + .3 * (1 - q.c[1] / 83) + .12 * rnd(q.i * 2.9) - (q.c[0] > 60 ? .1 : 0); q.layer = rnd(q.i * 6.1) > .72 ? 1 : 0
+  }
+  return Object.assign(list.sort((a, b) => a.c[0] * BACK[0] + a.c[1] * BACK[1] - b.c[0] * BACK[0] - b.c[1] * BACK[1]), { net: list.net, over: list.over })
+}
+const RIGHT = [[[67, 24], [79, 28]], [[66, 50], [79, 54], [61, 72], [74, 73]]]
+const PIECES = pieces([[[9, 13], [29, 10], [49, 14], [10, 38], [31, 37], [52, 36], [20, 60], [43, 58], [11, 78], [31, 78], [49, 77]], ...RIGHT])
+export { PIECES }
+// The new cracks as far as they have come, thin at the tip; from the edge they run on over the top and the side.
+// We look from the right and from above, so each shows its lit left or lower wall, going dark inwards, as the old crack does.
+function growing(k, thin, dark, wall) {
+  const open2 = from => Math.min(2.5, .3 + 3.6 * Math.max(0, k - from)) * thin
+  const strip = (p, w1, w2, from = -.5, to = .5) => { const e = o => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, w = (w1 + (w2 - w1) * m / (p.length - 1)) * o; let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx * BACK[0] + ny * BACK[1] < 0) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...e(from), ...e(to).reverse()]) }
+  const lines = PIECES.net.map(({ run, from, to }) => { const u = clamp((k - from) / Math.max(.02, to - from)); if (u <= 0) return ''; const p = part(run, u), a = open2(from), b = u < 1 ? .15 : open2(to); return `<path d="${strip(p, a, b)}" fill="${dark}"/><path d="${strip(p, a, b, -.5, -.08)}" fill="${wall}"/>` })
+  const over = PIECES.over.map(({ q, from }) => { const u = clamp((k - from) / .14); return u <= 0 ? '' : `<path d="${strip([q, [q[0] + BACK[0] * u * .5, q[1] + BACK[1] * u * .5 + .7], [q[0] + BACK[0] * u, q[1] + BACK[1] * u]], open2(from) * .8, u < 1 ? .1 : .7 * thin)}" fill="${dark}"/>` })
+  return lines.join('') + over.join('')
+}
+// Ash in the air: flakes that leave the pieces, rise on the last warmth, sway and fade, with a thin haze under them.
+function floating(s, list, ASH) {
+  if (s < .4 || s > 9) return ''
+  const pale = mixc(ASH, '#ffffff', .28), out = []
+  for (let i = 0; i < 46; i++) {
+    const born = .45 + 4.4 * rnd(i * 3.3 + 1) ** 1.25, life = 1.9 + 1.9 * rnd(i * 7.1), age = s - born, u = age / life; if (u <= 0 || u >= 1) continue
+    const p = list[Math.floor(rnd(i * 5.7) * list.length)], at = dropAt(p, born), x = p.c[0] + at.x + (rnd(i * 2.1) - .5) * 26, y2 = Math.min(78, p.c[1] + at.y), rise = (20 + 44 * rnd(i * 9.7)) * (1 - (1 - u) ** 1.7), sway = 15 * (vn(i * 3.1, s * .55) - .5) + 11 * u * (rnd(i * 4.9) - .3), w = .55 + 1.05 * rnd(i * 6.3) ** 2, hot = i % 5 === 0 && u < .5
+    out.push(`<rect x="${f(x + sway - w)}" y="${f(y2 - rise - w * .5)}" width="${f(w * 2)}" height="${f(w * (.6 + .7 * Math.abs(Math.sin(s * 2 + i))))}" rx=".4" transform="rotate(${f(i * 47 + s * 50 * (i % 2 ? 1 : -1))} ${f(x + sway)} ${f(y2 - rise)})" fill="${hot ? mixc(FIRE[1], pale, u * 2) : pale}" opacity="${f(.8 * Math.min(1, u * 6) * (1 - u) ** .8)}"/>`)
+  }
+  for (let i = 0; i < 9; i++) { const born = .5 + i * .36, u = (s - born) / 2.6; if (u <= 0 || u >= 1) continue; const x = 44 + 74 * (rnd(i * 8.1) - .5) + 12 * (vn(i * 2.3, s * .4) - .5); out.push(`<ellipse cx="${f(x)}" cy="${f(72 - 34 * u * (.5 + rnd(i * 3.9)))}" rx="${f(14 + 24 * u)}" ry="${f(6 + 10 * u)}" fill="url(#hc-haze)" opacity="${f(.2 * Math.sin(Math.PI * u))}"/>`) }
+  return `<radialGradient id="hc-haze"><stop stop-color="${pale}" stop-opacity=".8"/><stop offset="1" stop-color="${pale}" stop-opacity="0"/></radialGradient>` + out.join('')
+}
+const lowest = (q, a, k) => { const n = a * Math.PI / 180; return Math.max(...q.p.map(v => (v[0] - q.c[0]) * Math.sin(n) + (v[1] - q.c[1]) * Math.cos(n))) * k }
+// Where a piece is, `s` seconds after the break: it loosens, falls freely, knocks and lies still. Then it wears down to ash.
+const INWARDS = [[0, .9], [.06, .78], [.12, .66], [.19, .54], [.27, .43], [.36, .37], [.5, .33], [1, .3]]
+const dropAt = (q, s) => {
+  const loose = ease(s / .13) * .075, lift = (q.c[1] - 44) * loose - (q.g === 1 ? 1.2 : 0) * loose / .075 // the old crack parts him first
+  const wear = ease((s - 1.3 - q.i * .05) / 2.2), u = Math.max(0, s - .12 - Math.max(0, q.late)), fall = 330 * u * u, need = Math.max(.5, 82 - q.high - lowest(q, q.a, .95) - q.c[1] - lift), land = Math.sqrt(need / 330), v = clamp(u / Math.max(.1, land)), rest = Math.max(0, u - land), hop = rest > 0 ? -5 * Math.abs(Math.sin(rest * 13)) * Math.exp(-rest * 8) : 0
+  const away = (q.c[0] - 44) * loose + [-1, 1.9, 1.5][q.g] * loose / .075, a = q.a * (v * .86 + .14 * ease(rest / .3)), k = 1 + (q.k - 1) * (.08 * v + .92 * wear), x = away + (q.x - away) * (v * .9 + .1 * ease(rest / .25))
+  // It never goes under the ground; as it wears down it sinks into the ash that ran off it.
+  const under = q.high * (1 - wear) + 31 * Math.exp(-(((q.c[0] + q.x - 46) / 27) ** 2)) * wear * .72, floor = 82 - under * v - lowest(q, a, k) * (1 - .3 * wear) - q.c[1]
+  return { x, y: s < .12 ? lift : Math.min(floor, lift + fall) + hop, a, k }
+}
+const HILL = 'M-56 0C-46 -1.5 -36 -9 -26 -17C-18 -24 -10 -31 0 -31C9 -31 14 -26 22 -20C33 -12 42 -2 55 0Q0 3.4 -56 0Z'
+const MOUND = Array.from({ length: 170 }, (_, i) => [-54 + 108 * rnd(i * 1.9 + 3), -30 * rnd(i * 4.3 + 1), .5 + .75 * rnd(i * 2.3)]).filter(([x, y]) => -y < 30 * Math.exp(-((x / 27) ** 2)) - 1.5).slice(0, 62)
+// Sparks and chips that fly off, or dust that rolls out, `age` seconds after a knock on the ground at x.
+function scatter({ age, x, n, kind }, m, ASH) {
+  const life = kind === 'dust' ? 1 : .85
+  if (age < 0 || age > life) return ''
+  return Array.from({ length: n }, (_, i) => {
+    const a = rnd(m * 31 + i * 4.7 + x), b = rnd(m * 17 + i * 8.3 + 2), side = i % 2 ? 1 : -1, u = age / life
+    if (kind === 'dust') { const k = 1 - (1 - u) ** 2; return `<ellipse cx="${f(x + side * (30 + (10 + 22 * a) * k))}" cy="${f(-1.5 - 6 * b * k)}" rx="${f(3 + 6 * k * (.5 + a))}" ry="${f(1.6 + 3.4 * k * (.5 + b))}" fill="${ASH}" opacity="${f(.36 * (1 - u) ** 1.4 * Math.min(1, u * 8))}"/>` }
+    const px = x + side * (6 + 30 * b) + side * (18 + 58 * a) * age, py = Math.min(-1, -3 - (62 + 74 * b) * age + 118 * age * age), w = (i % 3 ? 1.6 : 2.3) * (1 - u * .5), chip = i % 3 === 0
+    return `<rect x="${f(px - w)}" y="${f(py - w)}" width="${f(w * 2)}" height="${f(w * 2)}" rx=".5" transform="rotate(${f(a * 90 + age * 300 * side)} ${f(px)} ${f(py)})" fill="${chip ? mixc(FIRE[1], '#48423f', u * 1.6) : mixc(HOT, FIRE[1], u * 1.3)}" opacity="${f(1 - ease((u - .55) / .45))}"/>`
+  }).join('')
+}
+// How the heat comes and goes once he is hot.
+export const BEAT = {
+  breath: t => .8 + .16 * Math.cos(t * 2 * Math.PI / 7),
+  draw: t => { const u = t % 6.5; return .64 + .36 * (u < 1.3 ? ease(u / 1.3) : Math.exp(-(u - 1.3) / 1.9) * (1 - ease((u - 5.5) / 1)) ) },
+  steady: t => .84 + .035 * Math.sin(t * 1.9) + .025 * Math.sin(t * 5.3),
+}
+const heatAt = (t, beat) => t < 0 ? 0 : t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5)
+// The fire follows the heat slowly: it takes the mean of the last two seconds, and starts from nothing.
+export const flameOf = h => ease((h - .45) / .55)
+const flameAt = (t, beat) => { let m = 0; for (let i = 0; i < 9; i++) m += heatAt(t - i * .25, beat); return flameOf(m / 9) }
+// Work is over: the flame goes first, then the surface, the inside last.
+const fall = t => t < 0 ? 1 : Math.exp(-((t / 4.2) ** 1.35))
+const jump = (t, at, dur, high) => t > at && t < at + dur ? -high * 4 * (t - at) / dur * (1 - (t - at) / dur) : 0
+const thud = (t, at, k) => t < at ? 0 : k * Math.exp(-(t - at) * 10) * Math.cos((t - at) * 24)
+// He needs an answer: a glow without fire, then a knock on the ground every four seconds.
+const wait = t => {
+  const how = Math.floor(t / 4) % 2 ? 'rock' : 'hop'
+  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .7 + .05 * Math.sin(t * 1.6), p = { heat, past: s2 => .7 + .05 * Math.sin((t - s2) * 1.6), flame: 0, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
+  // Between the knocks he rests tipped on one corner, like a head to one side. That is what tells him from the one at work.
+  const lean = 9 * (1 - ease(u / .22)) + 9 * ease((u - 2.3) / .45) + (u > 2.75 ? 1.6 * Math.exp(-(u - 2.75) * 5) * Math.sin((u - 2.75) * 14) : 0)
+  if (lean > .01) Object.assign(p, { rot: lean, pivot: [25, 0] })
+  if (how === 'hop') return { ...p, y: jump(u, .3, .44, 24) + jump(u, .82, .34, 12), squash: .08 * ease(u / .2) * (u < .3 ? 1 : 0) + (u < .82 ? thud(u, .74, .09) : thud(u, 1.16, .07)), bits: [{ age: u - .74, x: 0, n: 10 }, { age: u - 1.16, x: 0, n: 5 }] }
+  if (how === 'rock') { if (u > 2.3) return p; const a = u < 2.4 ? 13 * turn * Math.sin(u * Math.PI / .48) * Math.exp(-u * .75) * ease((2.25 - u) / .5) : 0; return { ...p, rot: a + (u < .22 ? lean : 0), pivot: [a + lean > 0 ? 25 : -42, 0], bits: [.48, .96, 1.44].map((at, i) => ({ age: u - at, x: (i % 2 ? 24 : -30) * turn, n: 7 - i * 2 })) } }
+}
+// Done: he cools, ash settles on him and an ember stays in the crack. It dies down with time, and he falls asleep.
+export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
+const done = (t, nap = NAP) => {
+  const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
+  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: nod + .014 * Math.sin(t * 1.35) * sleep, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+}
+// Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
+export const BREAK = 3.9
+const JERKS = [2.3, 2.8, 3.3], out2 = t => t < BREAK ? 1 : Math.exp(-(((t - BREAK) / 1.15) ** 1.4)), over = t => t < BREAK ? .85 : .85 * out2(t)
+const fail = t => {
+  const since = t - BREAK, jerk = JERKS.reduce((n, at) => n + (t > at ? Math.exp(-(t - at) * 7) : 0), 0), shake = since > 0 ? 0 : .3 * ease(t / .6) + .55 * ease((t - .8) / 2) + 1.1 * jerk
+  const run = JERKS.reduce((n, at, i) => n + [.3, .33, .37][i] * (.86 * ease((t - at) / .2) + .14 * ease((t - at) / .5)), 0)
+  return { still: t > 14, heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .8), flame: t < BREAK ? .75 + .25 * ease(t) : 1 - ease(since / .35), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < 2.3 ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - 2.3) / .3), look: [0, 0],
+    blaze: 165 * clamp(t / 2.3) ** 1.45 + 20 * clamp((t - 2.3) / 1.6), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - 1.2) / 2.5), pile: ease((since - 1) / 3.3) ** .7,
+    bits: [...JERKS.map((at, i) => ({ age: t - at, x: [6, 14, -8][i], n: 5 + i })), { age: since - .06, x: 4, n: 12 }, { age: since - .6, x: 0, n: 10 }, { age: since - .55, x: 2, n: 14, kind: 'dust' }, { age: since - .9, x: -6, n: 10, kind: 'dust' }] }
+}
+export const act = (state, t, beat = 'draw') => {
+  if (state === 'wait') return wait(t); if (state === 'done') return done(t, +beat || NAP); if (state === 'fail') return fail(t)
+  if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
+  if (state === 'cold') { const u = clamp(t / .38), s = t > .38 ? .1 * Math.exp(-(t - .38) * 9) * Math.cos((t - .38) * 22) : 0, w = t % 6; return { heat: 0, y: -46 * (1 - u * u), squash: s, eyes: t < .5 || w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], bits: [{ age: t - .38, x: 0, n: 10, kind: 'dust' }], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), squash: .012 * Math.sin((t - 9) * 1.5) * ease((t - 9) / 2), look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
+  const heat = t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5), r = t % 1.7 / 1.7
+  return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], flame: flameAt(t, beat) }
+}

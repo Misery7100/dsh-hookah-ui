@@ -1,9 +1,8 @@
-// Spec 0013 rows 1-6: the hookah in place of the whale. The sidebar's mark and name, and the home
-// screen's frame layer, which keeps the pixel whale's behaviour: a canvas behind the blank home, and a
-// click on blank space (not a control, not a text selection) plays the art.
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+// Spec 0013 rows 1-4: the hookah in place of the whale: the sidebar's mark and name. Spec 0048 row 2: Mr. Coal.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, LETTERS, MARK, MARK_BOX } from './brand-art.js'
-import { attachPixelHookah } from './pixel-hookah.js'
+import { stand } from './coal.js'
+import { coalOf } from './desk.js'
 
 /** Drawing A1 (row 3) with spec 0030's hose, `size` px square, in currentColor. */
 export function HookahMark({ size = 24 }) {
@@ -42,45 +41,25 @@ export function HookahName({ size = 24 }) {
   )
 }
 
-/** Run `work` once the browser has nothing to do, at the latest in half a second; the returned function calls it off. */
-function whenIdle(work) {
-  if (typeof requestIdleCallback !== 'function') { const timer = setTimeout(work, 200); return () => { clearTimeout(timer) } }
-  const id = requestIdleCallback(work, { timeout: 500 })
-  return () => { cancelIdleCallback(id) }
-}
-
-const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card], [data-hui-lists]'
-
-function isBlankClick(event) {
-  const target = event.target
-  const frame = event.currentTarget
-  const selection = window.getSelection()
-  return event.button === 0
-    && frame.contains(target)
-    && target.closest(CONTROLS) === null
-    && !(selection !== null && !selection.isCollapsed && frame.contains(selection.anchorNode))
-}
-
-/** The conversation.hero.frame layer (rows 5, 6); the canvas only on the blank home. */
-export function PixelHookah({ hero, useTheme, children }) {
-  const art = useRef(undefined)
-  const palette = useTheme(theme => theme.active)
-  const waiting = useRef(undefined)
-  const canvasRef = useCallback(canvas => {
-    waiting.current?.()
-    art.current?.dispose()
-    waiting.current = art.current = undefined
-    // Behind everything else, so after everything else (spec 0036 row 4).
-    if (canvas !== null) waiting.current = whenIdle(() => { art.current = attachPixelHookah(canvas) })
+/** The conversation.hero.frame layer: Mr. Coal on the start screen's input field (spec 0048 row 2). */
+export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWorkspaces, useReady, children }) {
+  const frame = useRef(null), him = useRef(undefined)
+  const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
+  const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
+  const { state, at } = useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces])
+  // What ended unread comes on a stream of its own: before it he would take an old end for a new one. A guest never has it.
+  const marks = useReady(ready => ready), [late, setLate] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => { setLate(true) }, 3000)
+    return () => { clearTimeout(timer) }
   }, [])
-  useEffect(() => { art.current?.redraw() }, [palette])
-  const onClick = event => {
-    if (art.current !== undefined && isBlankClick(event)) art.current.play()
-  }
-  return (
-    <div data-hookah-ui-hero="" onClick={onClick}>
-      {hero && <canvas ref={canvasRef} data-hookah-ui-hero-art="" aria-hidden="true" />}
-      {children}
-    </div>
-  )
+  const known = sessions.phase === 'ready' && (marks || late)
+  useEffect(() => {
+    if (!hero) return undefined
+    him.current = stand(frame.current)
+    return () => { him.current.dispose(); him.current = undefined }
+  }, [hero])
+  useEffect(() => { him.current?.theme(dark ? 'dark' : 'light') }, [dark, hero])
+  useEffect(() => { if (known) him.current?.set(state, at === undefined ? 0 : (Date.now() - at) / 1000) }, [state, at, known, hero])
+  return <div ref={frame} data-hookah-ui-hero="">{children}</div>
 }

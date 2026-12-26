@@ -118,14 +118,74 @@ export function useAsked(waits, now = () => performance.now()) {
   return { rows, mine, steady, answer }
 }
 
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** How long the lists have to be empty before the field goes back to the middle. */
+const QUIET = 1500
+/** The same both ways, or one of them feels wrong. */
+const GLIDE = { duration: 500, easing: 'cubic-bezier(.4, 0, .2, 1)' }
+
+/** Where the headline and the field stand, for `glide`. */
+function places() {
+  const card = document.querySelector('[data-conversation-variant="main"] [data-composer-card]')
+  const stack = card?.closest('[class*="composerHero"]')
+  const boxes = one => getComputedStyle(one).display === 'contents' ? [...one.children].flatMap(boxes) : [one]
+  // On a phone the headline's box fills what is left over, and only the headline in it moves.
+  const head = stack?.firstElementChild
+  return stack && { card, all: new Map([...stack.children].flatMap(boxes).map(one => one === head ? one.firstElementChild ?? one : one).map(one => [one, one.getBoundingClientRect().top])), top: card.getBoundingClientRect().top }
+}
+
+let gliding = []
+const still = () => {
+  for (const one of gliding) one.cancel()
+  gliding = []
+}
+
+/**
+ * What stood there goes to its new place; lists that have come go with the field. One glide may break off another: it
+ * starts from where things are at that moment.
+ */
+function glide({ card, all, top }, lists) {
+  still()
+  if (calm()) return
+  const moved = top - card.getBoundingClientRect().top
+  const ways = [...all].map(([one, was]) => [one, was - one.getBoundingClientRect().top])
+  for (const [one, by] of ways) if (one.isConnected && Math.abs(by) > 1) gliding.push(one.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], GLIDE))
+  if (lists) gliding.push(lists.animate([{ transform: `translateY(${moved + 12}px)`, opacity: 0 }, { opacity: 0, offset: 0.25 }, { transform: 'none', opacity: 1 }], GLIDE))
+  // Its own clock, frame by frame: the first moving frame takes the browser long, and the move is to wait for it, not
+  // to leap over it.
+  const these = gliding
+  for (const one of these) one.pause()
+  let last
+  const step = now => {
+    if (these !== gliding) return
+    const by = last === undefined ? 0 : Math.min(now - last, 24)
+    last = now
+    let left = false
+    for (const one of these) {
+      one.currentTime += by
+      if (one.currentTime < one.effect.getComputedTiming().endTime) left = true; else one.finish()
+    }
+    if (left) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+/** A list folds away, then `done`. Should it stay after all, it is back in five seconds. */
+function fold(list, done) {
+  if (calm()) { done(); return }
+  list.style.overflow = 'hidden'
+  const going = list.animate([{ height: `${list.offsetHeight}px`, opacity: 1 }, { opacity: 0, offset: 0.6 }, { height: '0px', opacity: 0 }], { duration: 240, easing: 'ease-in-out', fill: 'forwards' })
+  setTimeout(done, 240)
+  setTimeout(() => { going.cancel(); list.style.overflow = '' }, 5000)
+}
+
 /** Whether something is written in the input field. */
 const drafting = () => Boolean(document.querySelector('[data-composer-card] [contenteditable="true"]')?.textContent.trim())
 
 /**
  * The conversation copy's `conversation.hero.desk`. While it lists something the page has html[data-hui-desk], which puts
- * the field near the top (ConversationRoot.module.css); it stays until the start screen is left, so that the last row
- * that goes does not move the field, and the first one to come waits for the end of a draft. After a reload the last
- * state holds until the sessions are known.
+ * the field near the top (ConversationRoot.module.css). The first row to come waits for the end of a draft; after the last
+ * one has gone the field goes back to the middle. After a reload the last state holds until the sessions are known.
  */
 export function Desk({ useSessions, useSessionStatus, useWorkspaces, useTasks, useRequests, useReady, t, time, words, open, openTasks, markRead }) {
   const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
@@ -134,34 +194,64 @@ export function Desk({ useSessions, useSessionStatus, useWorkspaces, useTasks, u
   const { waits, since, next, unsure } = useMemo(() => deskOf({ sessions, status, spaces, requests, tasks, now, words }), [sessions, status, spaces, requests, tasks, now, words])
   const { rows: asked, mine, steady, answer } = useAsked(waits)
   const some = asked.length + since.length + next.length > 0
-  const [was] = useState(() => { try { return localStorage.getItem(KEY) !== null } catch { return false } })
-  const [late, setLate] = useState(false), [shown, setShown] = useState(false), arrived = useRef(false), root = useRef(null)
+  const [held, setHeld] = useState(() => { try { return localStorage.getItem(KEY) } catch { return null } })
+  const [late, setLate] = useState(false), [shown, setShown] = useState(false), arrived = useRef(false), stood = useRef(undefined), root = useRef(null)
   useEffect(() => {
     const timer = setTimeout(() => { setLate(true) }, 3000)
     return () => { clearTimeout(timer) }
   }, [])
-  const known = late || (sessions.phase === 'ready' && marks && read && !unsure)
+  const sure = sessions.phase === 'ready' && marks && !unsure, known = late || (sure && read)
+  const up = shown || held !== null
   useLayoutEffect(() => {
-    if (some && !shown && !(arrived.current && known && drafting())) setShown(true)
+    if (some && !shown && !(arrived.current && known && drafting())) {
+      if (arrived.current && !up) stood.current = places()
+      setShown(true)
+    }
+    // Back from a session with nothing left to list: in the middle from the start. The tasks come later, but matter only
+    // when there was something of 'Next' the last time.
+    if (!arrived.current && !some && sure && held !== 'next') setHeld(null)
     arrived.current = true
   })
-  const up = shown || (!known && was)
   useLayoutEffect(() => {
+    if (up) document.documentElement.dataset.huiDesk = ''
+    if (stood.current) glide(stood.current, root.current)
+    stood.current = undefined
     if (!up) return undefined
-    document.documentElement.dataset.huiDesk = ''
     return () => { delete document.documentElement.dataset.huiDesk }
   }, [up])
   useEffect(() => {
-    if (known) try { if (some) localStorage.setItem(KEY, ''); else localStorage.removeItem(KEY) } catch {}
-  }, [known, some])
+    if (known && sessions.phase === 'ready') try { if (some) localStorage.setItem(KEY, next.length ? 'next' : ''); else localStorage.removeItem(KEY) } catch {}
+  }, [known, some, sessions.phase, next.length > 0])
+  // The field stays when the start screen is left, and is not to take a move along. Rows that come from now on open their place.
+  useEffect(() => () => { still() }, [])
+  useEffect(() => {
+    if (!shown) return undefined
+    const timer = setTimeout(() => { if (root.current) root.current.dataset.huiLater = '' }, 600)
+    return () => { clearTimeout(timer) }
+  }, [shown])
+  // Nothing listed any more: back to the middle, once it has been quiet for a while and nothing is being written or
+  // chosen. A row that comes before that keeps the field where it is.
+  const empty = known && sessions.phase === 'ready' && up && !some
+  useEffect(() => {
+    if (!empty) return undefined
+    const timer = setInterval(() => {
+      if (drafting() || document.querySelector('[data-conversation-variant="main"] [aria-expanded="true"]')) return
+      stood.current = places()
+      if (root.current?.contains(document.activeElement)) stood.current?.card.focus({ preventScroll: true })
+      setShown(false)
+      setHeld(null)
+    }, QUIET)
+    return () => { clearInterval(timer) }
+  }, [empty])
   if (!shown) return null
   const spaceOf = title => title === DEFAULT ? time.default() : title
   return <div data-hui-lists="" ref={root} tabIndex={-1}>
     <List title={t('waits')} rows={asked} settled={row => mine[row.key]?.state === 'sent'} t={t} render={row =>
       <Waiting key={row.key} row={row} mine={mine[row.key]} space={spaceOf(row.space)} t={t} answer={answer} open={id => { if (steady()) open(id) }} />} />
     <List title={t('since')} rows={since} t={t}
-      aside={marks && <button type="button" data-hui-fold="" onClick={() => {
-        for (const { id } of since) markRead(id)
+      aside={marks && <button type="button" data-hui-fold="" onClick={event => {
+        const list = event.currentTarget.closest('section')
+        fold(list, () => { for (const { id } of since) markRead(id) })
         // This button goes with its list.
         root.current?.focus({ preventScroll: true })
       }}>{t('read')}</button>}

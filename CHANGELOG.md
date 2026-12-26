@@ -13,7 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A simple question can be answered there with one press: one question, two or three short options. Everything else has an Open button, approvals of commands included.
 
+- Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, gathers ash when one has finished, and falls apart when one failed.
+
 ### Changed
+
+- On the start screen the input field glides to the top when the first row comes, and back to the middle when nothing is listed any more.
 
 - A turn you stopped says so once, in a plain line where it ended, and the line above it says how long it worked. The small "Stopped" badge is gone.
 
@@ -47,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- ...
+- The hookah of dots on the start screen. Mr. Coal has taken its place.
 
 ### Fixed
 

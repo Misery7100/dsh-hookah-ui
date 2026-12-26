@@ -1941,3 +1941,23 @@ entries:
     The start screen's lists (spec 0048 P2): every rule stays under html[data-hookah-ui]
   evidence: "`node scope.mjs` \"1442 selectors, 0 outside html[data-hookah-ui]\""
   action: decided
+- n: 180
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T00:57:40Z"
+  attempt: 1
+  claim: |-
+    Mr. Coal replaces the dot hookah on the start screen; everything stays under the plugin's own data attributes and slots
+  evidence: src/client/coal.js:1-20
+  action: decided
+- n: 181
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:37:22Z"
+  attempt: 1
+  claim: |-
+    the field's glide and Mr. Coal use the plugin's own data attributes, slots and the conversation copy only
+  evidence: test/client.test.mjs
+  action: decided

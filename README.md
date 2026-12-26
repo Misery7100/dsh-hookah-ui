@@ -40,7 +40,7 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   work run in the background.
 - A new-session screen that lists what waits for you, what ended since you were
   here and what comes next, and takes the answer to a simple question.
-- A hookah mark, a dot-matrix hookah on the new-session screen, and working
+- A hookah mark, Mr. Coal on the new-session screen, and working
   animations that follow what the turn is doing.
 
 Windows under 768 px get the same look with the sidebar as a drawer; phones, under 480 px, have a layout of their own.

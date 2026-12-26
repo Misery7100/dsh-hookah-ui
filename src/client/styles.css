@@ -3637,34 +3637,37 @@ html[data-hookah-ui] [class*="_primaryAction"] > svg[class*="_mergeCaretOpen"] {
 html[data-hookah-ui] [class*="_previewBadge"] {
   display: none;
 }
-/* Rows 5-6: the home hookah's layer and canvas, as brand-official styles the
-   pixel whale's: layout-neutral, behind the blank home, faint and grey. The
-   lettering of a code puff is in --hui-code-ink. */
+/* The layer around the start screen takes no part in its layout. */
 html[data-hookah-ui] [data-hookah-ui-hero] {
   display: contents;
 }
-html[data-hookah-ui] canvas[data-hookah-ui-hero-art] {
-  --hui-code-ink: var(--dsw-alias-label-primary);
+/* Spec 0048 row 2: Mr. Coal stands on the end of the input field. */
+html[data-hookah-ui] [data-hui-coal] {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  display: block;
+  right: 28px;
+  bottom: calc(100% - 7px);
+  width: 98px;
+  height: 88px;
   pointer-events: none;
-  opacity: 0.18;
-  color: var(--dsw-alias-label-secondary);
-  filter: grayscale(1);
-  font-family: var(--ds-font-family-code);
 }
-
-/* ---- Spec 0048 rows 3 to 8: what the start screen lists (desk.jsx). Its place is in the conversation copy; the dot hookah,
-   centred on the field, goes up with it. ---- */
-@media (width >= 480px) {
-  html[data-hookah-ui][data-hui-desk] canvas[data-hookah-ui-hero-art] {
-    translate: 0 calc(clamp(16px, 13vh, 140px) + 90px - 50%);
+@media (width < 480px) {
+  html[data-hookah-ui] [data-hui-coal] {
+    right: 14px;
+    bottom: calc(100% - 5px);
+    width: 76px;
+    height: 68px;
+    transition: right 0.5s, bottom 0.5s, width 0.5s, height 0.5s;
+  }
+  /* The lists scroll behind the field: no higher than the row over it, so he covers none of them. */
+  html[data-hookah-ui][data-hui-desk] [data-hui-coal] {
+    right: 16px;
+    bottom: calc(100% - 3px);
+    width: 45px;
+    height: 40px;
   }
 }
+
+/* ---- Spec 0048 rows 3 to 8: what the start screen lists (desk.jsx). Its place is in the conversation copy. ---- */
 html[data-hookah-ui] [data-hui-lists] {
   box-sizing: border-box;
   display: grid;
@@ -3703,6 +3706,20 @@ html[data-hookah-ui] [data-hui-lists] ul {
   border-radius: 12px;
   background: var(--dsw-alias-card-fill);
   list-style: none;
+}
+/* A row that comes later opens its place. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hookah-ui] [data-hui-lists] li {
+    overflow: clip;
+    interpolate-size: allow-keywords;
+    transition: height 0.28s ease, opacity 0.28s ease;
+  }
+}
+@starting-style {
+  html[data-hookah-ui] [data-hui-lists][data-hui-later] li {
+    height: 0;
+    opacity: 0;
+  }
 }
 html[data-hookah-ui] [data-hui-lists] li + li {
   border-top: 1px solid var(--hui-line-card);

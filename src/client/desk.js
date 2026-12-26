@@ -92,6 +92,29 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
   return { waits: waits.sort((a, b) => a.at - b.at), since: since.sort(newest), next: [...[...blockedOnes.values()].sort(newest), ...soon], unsure: bound && !requests.size }
 }
 
+/**
+ * Row 2: the one state Mr. Coal shows for all sessions. What needs you comes first, then what runs, then what ended unseen.
+ * @returns {{ state: 'wait' | 'work' | 'fail' | 'done' | 'cold', at?: number }} `at`: when the last of the unseen ones ended.
+ */
+export function coalOf({ sessions: { ids, byId }, status, spaces }) {
+  const archived = new Set(spaces.archivedSessionIds)
+  let running = false, failed = false, at
+  for (const [id, its] of status) {
+    const one = home(byId, id)
+    if (!one || archived.has(one.id)) continue
+    if (its.pendingInteraction !== undefined) return { state: 'wait' }
+    running ||= Boolean(its.running)
+  }
+  if (running) return { state: 'work' }
+  for (const id of ids) {
+    const one = byId[id], its = status.get(id)
+    if (!one || !its?.completionUnread || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
+    failed ||= Boolean(its.completionFailed)
+    at = Math.max(at ?? 0, one.updatedAt)
+  }
+  return failed ? { state: 'fail', at } : at !== undefined ? { state: 'done', at } : { state: 'cold' }
+}
+
 /** A value to subscribe to, for a slot's hooks. `first` runs with the first listener; what it returns, after the last. */
 function holder(value, first) {
   const listeners = new Set()
