@@ -1980,3 +1980,13 @@ entries:
     the new logo, icons and banner are Mr. Coal on the owner's own outline; no Claude or Anthropic name, glyph or typeface
   evidence: src/client/brand-art.js
   action: decided
+- n: 184
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T02:30:00Z"
+  attempt: 1
+  claim: |-
+    Mr. Coal in sessions is one more entry in a public slot of dsh, conversation.input.overlay
+  evidence: src/client/index.jsx
+  action: decided

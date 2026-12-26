@@ -77,7 +77,7 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
     'settings.general.group.display.item function',
     'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function',
-    'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.hero.frame function -1'])
+    'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.input.overlay function', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
   // The browser tab: dsh writes its product name behind every session title.
   assert.equal(document.title, 'Hookah Harness')

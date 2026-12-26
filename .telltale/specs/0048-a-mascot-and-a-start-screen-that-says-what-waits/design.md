@@ -1,7 +1,7 @@
 # Spec 0048 — A mascot and a start screen that says what waits
 
-- **Status:** 🚧 P2, the start screen, P3, Mr. Coal on it, and P4, the logo, are built and reviewed 2026-12-26. Next: sessions,
-  subagents and tongs. Rows 1, 2, 5 and 10 stand where §5.2 differs: the logo is a cut of its own (logo.py), so a change of
+- **Status:** 🚧 P2, the start screen, P3, Mr. Coal on it, P4, the logo, and P5, sessions, are built and reviewed
+  2026-12-26. Next: subagents and tongs. Rows 1, 2, 5, 10, 11 and 12 stand where §5.2 differs: the logo is a cut of its own (logo.py), so a change of
   his outline in src/coal/figure.js has to be repeated there.
 - **Scope:** a character of the plugin's own, where it stands, and what the start screen shows under or above its field. The
   modules follow with the picks.

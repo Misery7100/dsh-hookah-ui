@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, gathers ash when one has finished, and falls apart when one failed.
 
+- In a session he looks over the input field's edge while the agent works or rests, and climbs up for a question, a finish or a failure. He hides while you read further up, and on a phone a question takes his place with the field's.
+
 ### Changed
 
 - The logo is Mr. Coal in one colour, in the sidebar, the browser tab, the list of plugins and the first frame while dsh loads.

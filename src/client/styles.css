@@ -3667,6 +3667,40 @@ html[data-hookah-ui] [data-hui-coal] {
   }
 }
 
+/* Spec 0048 row 11: in a session he looks over the field's edge, his eyes just above it. The box ends at the edge, so
+   what is below is not seen. */
+html[data-hookah-ui] [data-hui-peek] {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--hui-lift, 0px));
+  width: 150px;
+  height: 130px;
+  overflow: hidden;
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-hui-peek] [data-hui-coal] {
+  right: 20px;
+  bottom: -4.4px;
+  width: 62px;
+  height: 56px;
+  transform: translateY(12px);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-up] [data-hui-coal] {
+  transform: none;
+  transition: transform 0.34s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+/* Reading further up: the text runs behind the field there. */
+html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-coal] {
+  transform: translateY(60px);
+  transition: transform 0.2s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] [data-hui-peek] [data-hui-coal][data-hui-coal] {
+    transition: none;
+  }
+}
+
 /* ---- Spec 0048 rows 3 to 8: what the start screen lists (desk.jsx). Its place is in the conversation copy. ---- */
 html[data-hookah-ui] [data-hui-lists] {
   box-sizing: border-box;

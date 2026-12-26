@@ -38,12 +38,12 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [] }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28 }) {
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
     const { m, at: p, axis } = FACES[name], k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
-    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: 29 }, (_, i) => `<stop offset="${Math.round(i / 28 * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / 28))}/>`).join('')}</radialGradient>`
+    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: steps + 1 }, (_, i) => `<stop offset="${Math.round(i / steps * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / steps))}/>`).join('')}</radialGradient>`
     return `url(#${id}${n})`
   }
   // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.

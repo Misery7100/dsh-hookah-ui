@@ -178,6 +178,21 @@ decisions:
   - icon.svg
   - "home/**"
   from: p4#2
+- id: 11
+  grade: ASSUMED
+  text: |-
+    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session with its subagents: waiting, at work, then how its last turn ended; a turn that was stopped leaves him cold. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+  paths:
+  - src/client/peek.jsx
+  - src/client/desk.js
+  from: p5#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there.
+  paths:
+  - src/client/coal.js
+  from: p5#4
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

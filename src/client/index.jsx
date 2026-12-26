@@ -5,6 +5,7 @@ import icon from '../../icon.svg'
 import { statusLine } from './status-line.js'
 import { installIcons } from './icons.js'
 import { CoalMark, HookahName, CoalFrame } from './brand.jsx'
+import { Peek } from './peek.jsx'
 import { brandTab } from './tab.js'
 import { watchWork, workCss } from './work.js'
 import { watchSheets } from './sheets.js'
@@ -110,6 +111,8 @@ export function apply(ctx) {
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
   cell('sidebar.brand.mark', { priority: -1 }, CoalMark)
   cell('sidebar.brand.name', { priority: -1 }, HookahName)
+  ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.input.overlay', () =>
+    c.slots.register({ name: 'conversation.input.overlay', id: 'hookah-ui-coal', order: -10 }, Peek)))
   ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.hero.frame', () =>
     c.slots.register({ name: 'conversation.hero.frame', id: 'pixel-whale', priority: -1, inject: () => ({ hooks: { ready: c.uiSession.sessionStatus.readingReady } }) }, CoalFrame)))
 }

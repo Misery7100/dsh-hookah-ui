@@ -1,0 +1,87 @@
+// Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { stand } from './coal.js'
+import { sessionCoal, upFor } from './desk.js'
+
+/** By session, the end after which somebody has begun to write. It outlives a look at another session. */
+const written = new Map()
+/** Further from the end than this one reads what was said before, and he is not to stand in the text. */
+const AWAY = 48
+
+export function Peek({ sessionId, useSession, useSessions, useSessionStatus, useChat, useTheme }) {
+  const clip = useRef(null), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
+  const blank = useSession(one => one.blank), open = useSession(one => one.openState === 'open'), running = useSession(one => one.running)
+  const byId = useSessions(all => all.byId), status = useSessionStatus(all => all)
+  const turn = useChat(({ timeline: { turnOrder, turns } }) => turns.get(turnOrder.at(-1)))
+  const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
+  // Once somebody writes, what ended is seen.
+  const [seen, setSeen] = useState(() => written.get(sessionId))
+  const known = useMemo(() => sessionCoal({ id: sessionId, byId, status, open, running, turn }), [sessionId, byId, status, open, running, turn])
+  const passed = known.at !== undefined && seen === known.at, state = passed ? 'cold' : known.state, at = passed ? undefined : known.at
+
+  useEffect(() => {
+    const seat = clip.current, card = seat?.closest('[data-composer-card]'), scroll = seat?.closest('[data-conversation-scroll]')
+    if (!card || !scroll || !seat.closest('[data-conversation-variant="main"]')) return undefined
+    him.current = stand(card, () => seat)
+    shown.current = undefined
+    const away = () => { seat.toggleAttribute('data-hui-away', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > AWAY) }
+    scroll.addEventListener('scroll', away, { passive: true })
+    away()
+    // What stands over the field, such as waiting messages: he looks over that.
+    const dock = card.closest('[data-composer-seat]')
+    const range = document.createRange()
+    const lift = () => {
+      const top = card.getBoundingClientRect().top
+      let first = top
+      for (let one = card; one !== dock; one = one.parentElement) {
+        for (let bar = one.previousElementSibling; bar; bar = bar.previousElementSibling) {
+          // A slot's wrapper has no box, only what is in it.
+          range.selectNode(bar)
+          const box = range.getBoundingClientRect()
+          if (box.height > 1 && box.width > 1) first = Math.min(first, box.top)
+        }
+      }
+      const high = `${Math.round(top - first)}px`
+      if (high !== seat.style.getPropertyValue('--hui-lift')) seat.style.setProperty('--hui-lift', high)
+    }
+    // A change of size, of the text's too, can bring the end into view without a scroll.
+    const watch = new ResizeObserver(all => { if (all.some(one => one.target === dock)) lift(); away() })
+    for (const one of [scroll, ...scroll.querySelectorAll(':scope > [data-slot] > *'), dock]) watch.observe(one)
+    return () => {
+      watch.disconnect()
+      clearTimeout(timer.current)
+      scroll.removeEventListener('scroll', away)
+      him.current.dispose()
+      him.current = undefined
+    }
+  }, [sessionId, blank])
+  useEffect(() => { him.current?.theme(dark ? 'dark' : 'light') }, [dark, sessionId, blank])
+  useEffect(() => {
+    if (!him.current) return undefined
+    const was = shown.current
+    if (state === undefined) {
+      // Not known for a moment, as after a lost connection: he stays as he is. He appears cold when it never comes.
+      if (was) return undefined
+      const late = setTimeout(() => { him.current?.set('cold') }, 3000)
+      return () => { clearTimeout(late) }
+    }
+    if (was?.state === state && was.at === at) return undefined
+    shown.current = { state, at }
+    // An end he has seen come is new, whatever the host's clock says.
+    const age = was || at === undefined ? 0 : Math.max(0, Date.now() - at), up = upFor(state, age)
+    him.current.set(state, age / 1000)
+    clip.current.toggleAttribute('data-hui-up', up > 0)
+    clearTimeout(timer.current)
+    if (up > 0 && up < Infinity) timer.current = setTimeout(() => { clip.current?.removeAttribute('data-hui-up') }, up)
+    return undefined
+  }, [state, at, sessionId, blank])
+  useEffect(() => {
+    const card = clip.current?.closest('[data-composer-card]')
+    if (!card || known.at === undefined) return undefined
+    const write = () => { written.set(sessionId, known.at); setSeen(known.at) }
+    card.addEventListener('beforeinput', write, true)
+    return () => { card.removeEventListener('beforeinput', write, true) }
+  }, [known.at, sessionId, blank])
+  // The start screen has him already.
+  return blank ? null : <div ref={clip} data-hui-peek="" aria-hidden="true" />
+}

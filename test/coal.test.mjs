@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
-import { between, life, start } from '../src/client/coal.js'
-import { coalOf } from '../src/client/desk.js'
+import { between, carry, life, start } from '../src/client/coal.js'
+import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
 
@@ -35,7 +35,7 @@ test('he breaks along cracks that grew from the old ones, into pieces that fill 
 
 test('a state begins where the one before leaves off', () => {
   assert.equal(start('work', 'wait'), 5, 'he is hot already')
-  assert.equal(start('work', 'cold'), 0)
+  assert.equal(start('work', 'cold', 0, 0), 0)
   assert.equal(start('done', undefined, 200), 200)
   assert.equal(start('fail', undefined), 14, 'a failure from before is a heap already')
   const a = act('work', 7), b = act('done', 0)
@@ -121,4 +121,63 @@ test('one state for all sessions', () => {
   assert.deepEqual(from({ a: failed, b: ended }), { state: 'fail', at: 9 })
   assert.deepEqual(from({ a: ended, b: {} }), { state: 'done', at: 5 })
   assert.equal(from({ a: asks, sub: runs }, {}, ['a']).state, 'cold', 'an archived one does not count, nor what belongs to it')
+})
+
+test('in a session he shows that session alone, and how its last turn ended', () => {
+  const byId = { a: { id: 'a' }, sub: { id: 'sub', origin: 'subagent', parentId: 'a' }, b: { id: 'b' } }
+  const quiet = { running: false }, ended = kind => ({ end: { time: 5, data: { reason: { kind } } } })
+  const of = ({ status = {}, ...rest }) => sessionCoal({ id: 'a', byId, status: new Map(Object.entries(status)), open: true, running: false, turn: undefined, ...rest })
+  assert.deepEqual(of({ status: { b: { running: true, pendingInteraction: {} } } }), { state: 'cold' }, 'another session is none of his')
+  assert.deepEqual(of({ status: { sub: { running: true } }, turn: ended('completed') }), { state: 'work' }, 'its subagent still works')
+  assert.deepEqual(of({ status: { sub: { pendingInteraction: {} } }, running: true }), { state: 'wait' })
+  assert.deepEqual(['completed', 'max-tokens', 'error', 'aborted', 'interrupted', 'blocked', 'forked'].map(kind => of({ status: { a: quiet }, turn: ended(kind) }).state), ['done', 'done', 'fail', 'cold', 'cold', 'cold', 'cold'])
+  assert.equal(of({ turn: ended('error') }).at, 5)
+  assert.deepEqual(of({ turn: {} }), {}, 'over, but not yet said how')
+  assert.deepEqual(of({ open: false, turn: ended('error') }), {})
+})
+
+test('in a session he takes few pictures, and moves on time all the same', () => {
+  const him = life(true), rate = now => him.at(now).rate
+  him.ask('work', 0)
+  assert.equal(rate(9000), 12)
+  him.ask('done', 9000)
+  assert.equal(rate(9100), 60, 'one state runs into the next')
+  assert.deepEqual([rate(13000), rate(30000), rate(200000)], [30, 4, 1])
+  assert.ok(coal({ ...act('work', 9), steps: 9 }).length < coal(act('work', 9)).length * .7)
+})
+
+test('work that ends early leaves him as warm as he was, seen or not', () => {
+  for (const next of ['done', 'cold', 'wait', 'fail']) for (const early of [600, 1500, 2600]) for (const hidden of [false, true]) {
+    const him = life(true)
+    him.ask('cold', 0)
+    for (let now = 0; now < 5000; now += 16) him.at(now)
+    him.ask('work', 5000)
+    for (let now = 5000; now < 5000 + (hidden ? 100 : early); now += 16) him.at(now)
+    const was = act('work', early / 1000).heat
+    him.ask(next, 5000 + early)
+    let last = him.at(5000 + early).pose.heat
+    assert.ok(Math.abs(last - was) < .06, `${next} after ${early}: goes on from ${was}, not ${last}`)
+    for (let t = 16; t < 3000; t += 16) {
+      const { heat } = him.at(5000 + early + t).pose
+      if (next === 'done' || next === 'cold') assert.ok(heat <= last + .002, `${next} after ${early}: does not heat up again`)
+      else assert.ok(heat - last < .02, `${next} after ${early}: no leap`)
+      last = heat
+    }
+  }
+  assert.ok(carry('done', act('done', 1), { heat: .2 }, 1).ember < act('done', 1).ember + .001)
+})
+
+test('written to while still warm, he heats up from there', () => {
+  assert.equal(start('work', 'done', 0, 0), 0)
+  assert.ok(Math.abs(act('work', start('work', 'done', 0, .3)).heat - .3) < .03)
+})
+
+test('he stands up for what is new', () => {
+  assert.deepEqual([upFor('wait', 1e9), upFor('fail', 1e9), upFor('done', 0), upFor('done', 5000), upFor('done', 8000), upFor('work', 0), upFor('cold', 0)], [Infinity, Infinity, 7000, 2000, 0, 0, 0])
+})
+
+test('a subagent opened by itself has its own under it', () => {
+  const byId = { a: { id: 'a' }, sub: { id: 'sub', origin: 'subagent', parentId: 'a' }, deep: { id: 'deep', origin: 'subagent', parentId: 'sub' } }
+  const of = (id, busy) => sessionCoal({ id, byId, status: new Map([[busy, { running: true }]]), open: true, running: false }).state
+  assert.deepEqual([of('sub', 'deep'), of('a', 'deep'), of('deep', 'sub')], ['work', 'work', 'cold'])
 })

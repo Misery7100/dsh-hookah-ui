@@ -115,6 +115,44 @@ export function coalOf({ sessions: { ids, byId }, status, spaces }) {
   return failed ? { state: 'fail', at } : at !== undefined ? { state: 'done', at } : { state: 'cold' }
 }
 
+/** Whether `one` is session `id`, or a subagent or side conversation somewhere under it. */
+function belongs(byId, one, id) {
+  for (let left = 32; left && one !== id; left--) {
+    const its = byId[one]
+    if (its?.origin !== 'subagent' && its?.origin !== 'side') return false
+    one = its.parentId
+  }
+  return one === id
+}
+
+/** Ends that are nobody's work: stopped, cut off, refused before it began, or closed by a fork. */
+const NO_END = new Set([undefined, 'aborted', 'interrupted', 'blocked', 'forked'])
+/** How long he stays up after a finish, in milliseconds. */
+const UP = 7000
+
+/** Row 11: for how long he stands up in a state that has lasted `age` milliseconds. */
+export const upFor = (state, age) => state === 'wait' || state === 'fail' ? Infinity : state === 'done' ? Math.max(0, UP - age) : 0
+
+/**
+ * Row 11: the state he shows in session `id`. `turn` is its last one from the chat's timeline: dsh's status table holds back
+ * how a session ended while one looks at it.
+ * @returns {{ state?: 'wait' | 'work' | 'fail' | 'done' | 'cold', at?: number }} no state while it is not known yet; `at`:
+ * when the turn ended.
+ */
+export function sessionCoal({ id, byId, status, open, running, turn }) {
+  for (const [other, its] of status) {
+    if (!belongs(byId, other, id)) continue
+    if (its.pendingInteraction !== undefined) return { state: 'wait' }
+    running ||= Boolean(its.running)
+  }
+  if (running) return { state: 'work' }
+  // The history is on its way, or the word that the turn is over.
+  if (!open || turn && !turn.end) return {}
+  const why = turn?.end.data.reason.kind
+  if (NO_END.has(why)) return { state: 'cold' }
+  return { state: why === 'error' ? 'fail' : 'done', at: turn.end.time }
+}
+
 /** A value to subscribe to, for a slot's hooks. `first` runs with the first listener; what it returns, after the last. */
 function holder(value, first) {
   const listeners = new Set()

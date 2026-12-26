@@ -1,10 +1,9 @@
-// Spec 0048 row 2: Mr. Coal on the start screen's input field. One loop draws him, only as often as his state needs.
+// Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
 import { act, coal } from '../coal/figure.js'
 import { burn } from '../coal/fire.js'
 
 /** The moment that stands for a state where nothing may move. */
 const STILL = { cold: 2.6, work: 6, wait: 3, done: 8, fail: 14 }
-const HOT = new Set(['work', 'wait'])
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
 const MIXED = ['heat', 'flame', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
@@ -15,13 +14,16 @@ const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 -
 /** Seconds after which an end is not shown as one that has just come. */
 const OLD = 20
 
-/** Where in its own time a state begins. `since`: seconds it has already lasted when he is first seen. */
-export function start(state, from, since = 0) {
+/** How far into heating up a surface of this heat is, in seconds: it takes 5 to its first peak. */
+const heated = heat => { let t = 0; while (t < 5 && act('work', t).heat < heat) t += 0.05; return Math.min(5, t) }
+
+/** Where in its own time a state begins. `since`: seconds it has already lasted when he is first seen; `heat`: his own then. */
+export function start(state, from, since = 0, heat = 1) {
   if (from === undefined) return state === 'cold' ? 0 : state === 'done' ? Math.max(STILL.done, since) : STILL[state]
   // It ended before he knew of it.
   if (from === 'cold' && since > OLD && (state === 'done' || state === 'fail')) return start(state, undefined, since)
   // The same coal gone cold: only a new one lands.
-  return state === 'cold' ? 1.4 : state === 'work' && HOT.has(from) ? 5 : state === 'wait' ? 2.3 : 0
+  return state === 'cold' ? 1.4 : state === 'work' ? heated(heat) : state === 'wait' ? 2.3 : 0
 }
 
 /** Between two poses, `u` from 0 to 1. */
@@ -31,11 +33,28 @@ export function between(a, b, u) {
   return { ...b, ...part, pivot: b.rot ? b.pivot : a.pivot, past: s => pastA(s) * (1 - u) + pastB(s) * u }
 }
 
-/** What he does over time, without a page: times are in milliseconds. */
-export function life() {
-  let state, then, age, began = 0, before, last, typed = -Infinity, near = 0, seen = 0
+/** How long he takes to a state's own heat, in seconds. */
+const WARMING = { wait: 4, fail: 2 }
+/**
+ * The heat goes on from what it was, `t` seconds after `was`: work that ends early leaves him half warm, and he cools from
+ * there. The states themselves begin with a hot coal.
+ */
+export function carry(state, pose, was, t) {
+  const from = was.heat ?? 0, before = was.past ?? (() => from), own = pose.past ?? (() => pose.heat ?? 0), long = WARMING[state]
+  const now = state === 'done' ? s => from * own(s) : long ? s => { const u = ease((t - s) / long); return from * (1 - u) + own(s) * u } : s => from * Math.exp(-(((t - s) / 2.2) ** 1.35))
+  const past = s => s >= t ? before(s - t) : now(s), next = { ...pose, past, heat: past(0) }
+  if (state === 'done') { next.flame = (was.flame ?? 0) * pose.flame; next.ember = pose.ember * Math.min(1, from / 0.6) }
+  if (state === 'fail') next.flame = pose.flame * ease(t / long)
+  return next
+}
+
+/** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
+export function life(small = false) {
+  let state, then, age, began = 0, before, warm, last, typed = -Infinity, near = 0, seen = 0
   const play = (next, now, at) => {
     before = last && state !== 'sweep' ? { pose: last, t: at, long: blendOf(next) } : undefined
+    // Only what comes live goes on from his heat; an old end is long cold.
+    warm = before && next !== 'work' && at < 5 ? { was: last, t: at } : undefined
     state = next
     began = now - at * 1000
   }
@@ -44,11 +63,13 @@ export function life() {
     type(now) { typed = now },
     ask(next, now, since) {
       if (next === (then ?? state)) return
+      // Out of sight he is not drawn, and the last picture may be old.
+      if (last) this.at(now)
       if (last && (state === 'fail' || then !== undefined)) {
         then = next
         age = since
         if (state === 'fail') { state = 'sweep'; began = now; before = undefined }
-      } else play(next, now, start(next, last && state, since))
+      } else play(next, now, start(next, last && state, since, last?.heat))
     },
     /** @returns {{ pose: object, opacity: number, rate: number }} `rate`: frames a second this moment needs. */
     at(now) {
@@ -57,7 +78,7 @@ export function life() {
       if (then !== undefined && state === 'cold' && t >= LANDED) {
         const next = then
         then = undefined
-        if (next !== 'cold') { play(next, now, start(next, 'cold', age)); t = (now - began) / 1000 }
+        if (next !== 'cold') { play(next, now, start(next, 'cold', age, 0)); t = (now - began) / 1000 }
       }
       const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && t > LANDED && now - typed < 1600
       seen = now
@@ -66,6 +87,10 @@ export function life() {
       if (Math.abs(near - (writes ? 1 : 0)) < 0.004) near = writes ? 1 : 0
       if (state === 'sweep') return { pose: { ...last, pile: (last.pile ?? 0) * (1 - 0.5 * ease(t / SWEEP)), bits: [{ age: t, x: 0, n: 14, kind: 'dust' }, { age: t - 0.15, x: -16, n: 9, kind: 'dust' }] }, opacity: 1 - ease(t / SWEEP), rate: 60 }
       let pose = act(state, t)
+      if (warm) {
+        pose = carry(state, pose, warm.was, t - warm.t)
+        if (t - warm.t > 30 || state === 'cold' && pose.heat < 0.004) warm = undefined
+      }
       const u = before ? (t - before.t) / before.long : 1
       if (u < 1) {
         const was = before.pose, mixed = between(was, pose, ease(u))
@@ -82,7 +107,7 @@ export function life() {
         pose = { ...pose, lid: lid + (1 - lid) * near, look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: (pose.rot ?? 0) * (1 - near) - 5 * near, pivot: pose.rot && near < 0.5 && u < 1 ? pose.pivot : [-42, 0], squash: (pose.squash ?? 0) * (1 - near) }
       }
       last = pose
-      return { pose, opacity: state === 'cold' && !before ? clamp(t / 0.18) : 1, rate: u < 1 || near > 0 && near < 1 ? 60 : pace(state, t) }
+      return { pose, opacity: state === 'cold' && !before ? clamp(t / 0.18) : 1, rate: u < 1 || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
 }
@@ -90,8 +115,11 @@ export function life() {
 /** Frames a second a state needs. */
 const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' || state === 'cold' && t < 1.4 ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
 
-/** Puts him on the input field in `page`. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
-export function stand(page) {
+/** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
+const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
+
+/** Puts him on the input field in `page`, or, `small`, into what `place` finds. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
+export function stand(page, place) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   box.dataset.huiCoal = ''
   box.setAttribute('aria-hidden', 'true')
@@ -103,16 +131,17 @@ export function stand(page) {
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const him = life()
+  const small = place !== undefined, him = life(small)
+  place ??= () => page.querySelector('[data-composer-card]')
   let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
   const draw = now => {
     frame = requestAnimationFrame(draw)
-    if (him.state === undefined || document.hidden) return
+    if (him.state === undefined || document.hidden || box.parentElement?.hasAttribute('data-hui-away')) return
     // dsh builds the field anew when the window becomes a phone's, or no longer is one.
     if (!box.isConnected) {
-      const card = page.querySelector('[data-composer-card]')
-      if (!card) return
-      card.append(box)
+      const seat = place()
+      if (!seat) return
+      seat.append(box)
       seen = undefined
     }
     if (now - drawn < 1000 / rate - 4) return
@@ -124,7 +153,7 @@ export function stand(page) {
     const { past, bits = [], ...rest } = last, still = last.still || !past && !bits.some(one => one.age >= 0 && one.age <= 1) || calm.matches, key = last.still ? `${theme} heap` : still ? theme + JSON.stringify(rest, (_, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v) : undefined
     if (key !== undefined && key === seen) return
     seen = key
-    svg.innerHTML = coal({ ...last, theme })
+    svg.innerHTML = coal({ ...last, theme, steps: small ? 9 : 28 })
     burn(svg, { flame: last.flame, t: now / 1000 })
   }
   const go = (next, since) => {

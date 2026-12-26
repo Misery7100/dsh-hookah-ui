@@ -1,0 +1,50 @@
+# telltale: the log of phase 5 of spec 0048: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 48
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-26T02:21:39Z"
+  note: |-
+    Owner, 2026-12-26, on the page 'Mr. Coal in a session' (four live sketches): 'B definitely, great pick!' B: he peeks over the input field while the agent works or rests, eyes above the edge; he climbs up for a question, a finish and a failure, and sinks back 7 s after a finish. The working line's sign stays.
+- n: 2
+  at: "2026-12-26T02:23:48Z"
+  plan: |-
+    Files: src/client/coal.js (stand takes a host to live in), desk.js (sessionCoal, the state of one session, pure), new src/client/peek.jsx (the entry in conversation.input.overlay: main view only, not on the start screen), index.jsx, styles.css, test/coal.test.mjs, CHANGELOG, README. No change to dsh's copies. Rows: 1, 5 (figure and its states), 2 (its 'in a session is open' is now answered). Unsettled by the spec, to be logged: which session states he shows and from where, when he is up, what he does over the queue and other rows above the field, when one reads further up, and when one writes.
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T02:30:00Z"
+  attempt: 1
+  claim: row 2 left open whether and how he lives in a session
+  evidence: src/client/peek.jsx
+  action: decided
+  proposal: |-
+    ASSUMED: In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session with its subagents: waiting, at work, then how its last turn ended; a turn that was stopped leaves him cold. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+  options:
+  - |-
+    A he sits on the field, C he comes for the moments only, D he stands in the conversation
+  - |-
+    hide him while rows stand over the field: he would be gone during most long tasks
+  lean: "B, the owner's pick of 2026-12-26"
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-26T02:40:06Z"
+  attempt: 1
+  claim: |-
+    work that ends before he is hot made him flare up first, since every state began with a hot coal; and the host's clock may differ from the browser's
+  evidence: src/client/coal.js
+  action: decided
+  proposal: |-
+    ASSUMED: His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there.
+  options:
+  - "a longer blend between two states: he would still heat up first"
+  lean: carry the heat
+- n: 5
+  at: "2026-12-26T02:40:07Z"
+  review: |-
+    One fresh reviewer: 9 findings, 9 fixed (two clocks, a lost connection, phones in the text, refused and forked turns, nested subagents, order of loading, the heap that came back, needless layout reads, untested choices).

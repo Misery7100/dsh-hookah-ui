@@ -51,6 +51,8 @@ export function burn(svg, { flame = 0, t = 0 }) {
   if (gl?.isContextLost()) gl = tries-- > 0 ? undefined : null
   if (gl === undefined) try { if (!start()) gl = null } catch { gl = null }
   if (!gl) { c.hidden = true; return }
+  // Not laid out, as behind a question on a phone.
+  if (!svg.getScreenCTM()) return
   const m = svg.getScreenCTM(), box = svg.parentElement.getBoundingClientRect(), k = m.a, dpr = Math.min(2, devicePixelRatio || 1)
   const w = (BOX[2] - BOX[0]) * k, h = (BOX[3] - BOX[1]) * k, W = Math.round(Math.min(420, w * dpr)), H = Math.round(W * h / w)
   c.hidden = false; c.style.cssText = `left:${(BOX[0] - 51) * k + m.e - box.left}px;top:${(BOX[1] - 82) * k + m.f - box.top}px;width:${w}px;height:${h}px`
