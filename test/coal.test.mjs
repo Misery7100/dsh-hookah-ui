@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
+import { look } from '../src/coal/fire.js'
 import { blade } from '../src/coal/tongs.js'
 import { between, carry, enter, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
@@ -13,7 +14,7 @@ test('every state draws whole, in both themes', () => {
 })
 
 test('nothing jumps from one frame to the next', () => {
-  const most = { y: 7, rot: 14, x: 3.4, heat: .06, ash: .05, cap: .05, pile: .05, ember: .06, sleep: .05, cracks: .09 }
+  const most = { y: 7, rot: 14, x: 3.4, heat: .06, ash: .05, cap: .05, pile: .05, ember: .06, sleep: .05, cracks: .09, amber: 1, blue: .02, red: .04 }
   for (const state of STATES) for (let t = 1 / 60, last = act(state, 0); t < 34; t += 1 / 60) {
     const pose = act(state, t)
     for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${state}: ${key} at ${t.toFixed(2)}`)
@@ -233,7 +234,7 @@ test('the ash is flicked away to the right, and only once he has fallen apart', 
   him.ask('work', 5000)
   let from
   for (let now = 5000; now < 20000 && from === undefined; now += 16) if (him.at(now).pose.flick !== undefined) from = now
-  assert.ok(from > 10000 && from < 11000, `${from}`)
+  assert.ok(from > 8000 && from < 8500, `${from}`)
   assert.equal(him.at(from + 500).pose.still, false, 'an old heap is drawn anew then')
   const grains = coal({ ...act('fail', 20), flick: .4 }).split('</g>').at(-1), xs = [...grains.matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
   assert.ok(xs.length > 15 && xs.reduce((a, b) => a + b, 0) / xs.length > 15)
@@ -525,4 +526,57 @@ test('how long he has slept: the computer asleep counts, a newer end starts anew
   let near = 0
   for (let now = 5010; now < 14000; now += 16) near = Math.max(near, -(same.at(now).pose.rot ?? 0))
   assert.ok(near > 4.5, `${near}`)
+})
+
+test('fire and colours run from one state into the next: nothing flares up, drops out or switches', () => {
+  const most = { flame: .07, amber: .05, blue: .05, red: .05 }
+  for (const small of [false, true]) for (const from of ['cold', 'work', 'wait', 'done']) for (const to of STATES) for (const at of [2300, 5600, 8100, 9700]) {
+    if (from === to) continue
+    const him = life(small)
+    him.ask(from, 0)
+    for (let now = 0; now < at; now += 16) him.at(now)
+    him.ask(to, at)
+    let last = him.at(at).pose, turns = 0, way = 0
+    for (let now = at + 16; now < at + 2300; now += 16) {
+      const { pose } = him.at(now)
+      for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${from} to ${to} at ${at}: ${key} after ${now - at}`)
+      const next = Math.sign(Math.round(((pose.flame ?? 0) - (last.flame ?? 0)) * 500))
+      if (next && next !== way) { turns++; way = next }
+      last = pose
+    }
+    assert.ok(turns <= 2, `${from} to ${to} at ${at}: the fire went up and down ${turns} times`)
+  }
+})
+
+test('he has the colours of the dots beside the sessions, and none while he rests', () => {
+  const at = { cold: 3, work: 9, wait: 3, done: 9, fail: 2 }
+  assert.deepEqual(STATES.map(state => { const { amber = 0, blue = 0, red = 0 } = act(state, at[state]); return [amber, blue, red] }), [[0, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
+  const picture = state => coal({ ...act(state, at[state]), theme: 'dark' })
+  assert.notEqual(picture('wait'), coal({ ...act('wait', 3), amber: 0, theme: 'dark' }))
+  assert.equal(picture('cold').replace(/hc\d+/g, ''), (picture('fail'), picture('cold')).replace(/hc\d+/g, ''), 'one picture leaves no colour behind for the next')
+})
+
+test('the fire lies low between two draws and rises on one', () => {
+  const low = look({ heat: .66 }), high = look({ heat: .95 }), red = look({ heat: .85, red: 1 })
+  assert.ok(high.mix[3] > low.mix[3] * 1.5 && high.clear > low.clear)
+  assert.ok(low.tones[2] > low.tones[0] && red.tones[0] > red.tones[2], 'blue at work, red when he fails')
+})
+
+test('he does not slip when he fails or goes on while he leans', () => {
+  // Where his left foot is.
+  const foot = ({ x = 0, y = 0, rot = 0, pivot = [0, 0] }) => { const a = rot * Math.PI / 180, dx = -42 - pivot[0], dy = -pivot[1]; return [x + pivot[0] + dx * Math.cos(a) - dy * Math.sin(a), y + pivot[1] + dx * Math.sin(a) + dy * Math.cos(a)] }
+  for (const to of ['fail', 'work', 'done']) for (let at = 8000; at < 16000; at += 330) {
+    const him = life()
+    him.ask('wait', 0)
+    for (let now = 0; now < at; now += 16) him.at(now)
+    him.ask(to, at)
+    let last = foot(him.at(at).pose)
+    for (let now = at + 16; now < at + 700; now += 16) { const next = foot(him.at(now).pose); assert.ok(Math.hypot(next[0] - last[0], next[1] - last[1]) < 4.5, `${to} at ${at}, after ${now - at}: ${last} to ${next}`); last = next }
+  }
+})
+
+test('the light of the fire lies on the ground only where a fire is drawn', () => {
+  const ground = more => /id="hc\d+s"><stop stop-color="(#\w+)"/.exec(coal({ ...act('work', 6.3), ...more }))[1]
+  assert.equal(ground({}), ground({ flame: 0 }))
+  assert.notEqual(ground({ burns: true }), ground({}))
 })

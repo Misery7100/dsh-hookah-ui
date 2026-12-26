@@ -7,7 +7,7 @@ import { SWAP, blade, swap } from '../coal/tongs.js'
 const STILL = { cold: 2.6, work: 6, wait: 3, done: 8, fail: 14 }
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
-const MIXED = ['heat', 'flame', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
+const MIXED = ['heat', 'flame', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
 const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v))
 
 /** Seconds after which an end is not shown as one that has just come. */
@@ -28,11 +28,13 @@ export function start(state, from, since = 0, heat = 1) {
 export function between(a, b, u) {
   const part = Object.fromEntries(MIXED.map(key => [key, (a[key] ?? 0) * (1 - u) + (b[key] ?? 0) * u]))
   const pastA = a.past ?? (() => a.heat ?? 0), pastB = b.past ?? (() => b.heat ?? 0)
-  return { ...b, ...part, pivot: b.rot ? b.pivot : a.pivot, past: s => pastA(s) * (1 - u) + pastB(s) * u }
+  // Each turns about its own point; the one that turns more has more of a say.
+  const wa = Math.abs(a.rot ?? 0) * (1 - u), wb = Math.abs(b.rot ?? 0) * u, share = wa + wb ? wb / (wa + wb) : u, [ax, ay] = a.pivot ?? [0, 0], [bx, by] = b.pivot ?? [0, 0]
+  return { ...b, ...part, pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
 }
 
 /** How long he takes to a state's own heat, in seconds. */
-const WARMING = { wait: 4, fail: 2 }
+const WARMING = { wait: 4, fail: 1.6 }
 /**
  * The heat goes on from what it was, `t` seconds after `was`: work that ends early leaves him half warm, and he cools from
  * there. The states themselves begin with a hot coal.
@@ -42,14 +44,14 @@ export function carry(state, pose, was, t) {
   const now = state === 'done' ? s => from * own(s) : long ? s => { const u = ease((t - s) / long); return from * (1 - u) + own(s) * u } : s => from * Math.exp(-(((t - s) / 2.2) ** 1.35))
   const past = s => s >= t ? before(s - t) : now(s), next = { ...pose, past, heat: past(0) }
   if (state === 'done') { next.flame = (was.flame ?? 0) * pose.flame; next.ember = pose.ember * Math.min(1, from / 0.6) }
-  if (state === 'fail') next.flame = pose.flame * ease(t / long)
+  if (state === 'fail') next.flame = pose.flame * ease(t / long) + (was.flame ?? 0) * (1 - ease(t / long))
   return next
 }
 
 // The jump from behind the field: 95 down, up over the edge, 26 high, and down on it.
 const RISE = 0.42, PULL = 2 * 121 / RISE ** 2, LAND = RISE + Math.sqrt(2 * 26 / PULL), SETTLED = LAND + 1
 /** Into a failure, when there is a heap to flick away: he is not cleared before he has fallen apart. */
-const HEAP = 7.5
+const HEAP = 5.2
 /** How long an old heap takes to rise. */
 const HEAPED = 0.9
 /** In a session he only comes up. */
@@ -174,14 +176,14 @@ export function life(small = false) {
         play(next, now, start(next, 'cold', age, 0))
         t = (now - began) / 1000
       }
-      if (state === 'swap') { seen = now; return { ...swap(t, old, { ...act('cold', 1.4), cap: old.cap }), rate: 60 } }
+      if (state === 'swap') { seen = now; return { ...swap(t, old, { ...act('cold', 1.4), cap: old.cap, blue: (old.blue ?? 0) * (1 - ease((t - 0.5) / 0.4)) }), rate: 60 } }
       const come = (now - out) / 1000
       const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now < typed && !swept?.shaken
       seen = now
       // He follows the writing, not each key: he leans in once, stays, and goes back some time after the last one.
       turned = clamp(turned + (writes ? dt / LEAN : -dt / BACK))
       const near = ease(turned)
-      if (state === 'sweep') return { pose: { ...last, still: false, bits: [], flick: t }, rate: 60 }
+      if (state === 'sweep') return { pose: { ...last, still: false, bits: [], since: (last.since ?? 0) + t, flick: t }, rate: 60 }
       let pose = act(state, t)
       if (warm) {
         pose = carry(state, pose, warm.was, t - warm.t)
@@ -256,7 +258,7 @@ const AGAIN = 180
 const LEAN = 0.5, BACK = 1.3
 
 /** Frames a second a state needs. */
-const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 9 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
+const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 7 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
 
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
 const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
@@ -286,7 +288,7 @@ export function stand(page, place, kid = false) {
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
   // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
   const need = performance.now() < 10000 ? 20 : 3
-  let calmed = 0, before, since
+  let calmed = 0, before, since, burns = !kid
   const ready = now => {
     if (calmed === true) return true
     since ??= now
@@ -335,8 +337,8 @@ export function stand(page, place, kid = false) {
     const { tongs } = last
     // They stand behind the field, whose top edge is at 0.6 here, while he still stands on it.
     const hold = side => tongs ? `<g clip-path="url(#edge)">${blade(tongs, side, theme)}</g>` : ''
-    svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail })) + hold(1)
-    if (!kid) burn(svg, { flame: last.flame, t: now / 1000 })
+    svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail, burns })) + hold(1)
+    if (!kid) burns = burn(svg, last, now / 1000) !== false
   }
   let breath
   const breathe = on => {

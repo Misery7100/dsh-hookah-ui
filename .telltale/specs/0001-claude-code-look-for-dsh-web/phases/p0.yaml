@@ -2096,3 +2096,13 @@ entries:
   claim: "only the logo's own drawing changed in the client"
   evidence: src/client/brand.jsx
   action: decided
+- n: 196
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T06:47:33Z"
+  attempt: 1
+  claim: |-
+    Mr. Coal's colours, fire and failure changed; the client still builds from the plugin's own code only
+  evidence: src/coal/fire.js
+  action: decided

@@ -2,7 +2,16 @@
 const f = v => Math.round(v * 100) / 100, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = v => (v = clamp(v)) * v * (3 - 2 * v)
 const rnd = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
 const mixc = (a, b, u) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - clamp(u)) + parseInt(b.slice(i, i + 2), 16) * clamp(u)).toString(16).padStart(2, '0')).join('')
-const FIRE = ['#7c3527', '#dd6f43', '#f9bd86']
+// The glow of his skin, the light inside him, his sparks and his eyes: at work, and what they become when he asks, has finished
+// or fails, in the colours the dots beside the sessions have. `coal` sets them for the picture it draws.
+const EMBER = { skin: ['#54241c', '#ad4e33', '#e58d5e'], inside: ['#6d2b20', '#d8643a', '#f9bd86'], spark: ['#ffe0ae'], eyes: ['#d9ccbc', '#fff0dc', '#ffce8f'] }
+const HUES = {
+  amber: { skin: ['#83460f', '#e6a02e', '#ffdc8c'], inside: ['#83460f', '#e6a02e', '#ffdc8c'], spark: ['#fff0c0'], eyes: ['#e2cfa4', '#ffe9b4', '#ffcf66'] },
+  blue: { inside: ['#2b3f66', '#5b93e6', '#bcd8ff'], eyes: ['#c3d3ea', '#dcebff', '#86b4ff'] },
+  red: { skin: ['#5a1a1b', '#c23a35', '#f0745c'], inside: ['#5a1a1b', '#c23a35', '#f0745c'], spark: ['#ffb3a0'], eyes: ['#e6bab1', '#ffd0c5', '#ff8a78'] },
+}
+const hued = (part, much) => Object.keys(HUES).reduce((c, name) => much[name] > 0 && HUES[name][part] ? c.map((one, i) => mixc(one, HUES[name][part][i], clamp(much[name]))) : c, EMBER[part])
+let FIRE = EMBER.skin, IN = EMBER.inside, HOT = EMBER.spark[0]
 const OUT = [[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [83, 70], [76, 81], [40, 83], [9, 82], [0, 73], [-2, 42], [1, 11]], BACK = [21, -15]
 const SEAM = [[63, 10], [58, 19], [66, 28], [60, 38], [64, 48], [55, 58], [59, 68], [52, 82.6]], SIDE = [[60, 38], [70, 42], [76, 39]]
 const d = (p, shut = true) => 'M' + p.map(v => v.map(f).join(' ')).join('L') + (shut ? 'Z' : '')
@@ -24,13 +33,12 @@ M.far = Math.hypot(42 * M.side, 84 - C[1], 42 * M.side)
 const LAG = 2.4 // seconds the middle runs behind the foot: heat has to travel through the coal
 // Warmth of a point by its distance; `past(s)` is the heat s seconds ago.
 const warmth = (dist, past, late = 0) => { const deep = clamp(1 - (dist - M.near) / (M.far - M.near)); return clamp(past(deep * LAG + late) * 1.03 - deep ** M.bend * M.fall) }
-const ink = w => w < .5 ? mixc(FIRE[0], FIRE[1], (w - .12) / .38) : mixc(FIRE[1], FIRE[2], (w - .5) / .5), veil = w => ease((w - .1) / .42) * .96 // below that it is warm, but does not glow
+const inkOf = (c, w) => w < .5 ? mixc(c[0], c[1], (w - .12) / .38) : mixc(c[1], c[2], (w - .5) / .5), ink = w => inkOf(FIRE, w), within = w => inkOf(IN, w), veil = w => ease((w - .1) / .42) * .96 // below that it is warm, but does not glow
 const GRAIN = {}
 const speck = (n, seed) => GRAIN[seed] ??= Array.from({ length: n * 6 }, (_, i) => [84 * rnd(seed + i * 1.7), 84 * rnd(seed + i * 3.1 + 5), rnd(seed + i * 5.3)]).reduce((out, q) => (out.length < n && out.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 84 / Math.sqrt(n) * .62) && out.push(q), out), [])
 const GRAINS = [54, .5, .95, .36]
 // Soft noise, 0 to 1.
 const vn = (x, y2) => { const a = Math.floor(x), b = Math.floor(y2), u = ease(x - a), v = ease(y2 - b), at = (i, k) => rnd(i * 13.7 + k * 71.3); return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v }
-const HOT = '#ffe0ae'
 const smooth = p => p.slice(1, -1).reduce((s2, q, i) => s2 + `Q${f(q[0])} ${f(q[1])} ${f((q[0] + p[i + 2][0]) / 2)} ${f((q[1] + p[i + 2][1]) / 2)}`, `M${f(p[0][0])} ${f(p[0][1])}`) + `L${p.at(-1).map(f).join(' ')}`
 // How many seconds the inside holds its heat once the surface cools. It only ever keeps heat it had, it never adds any.
 const HOLD = 2.1
@@ -38,7 +46,9 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, burns = false }) {
+  const much = { amber, blue, red }, EYE = hued('eyes', much)
+  FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
@@ -47,13 +57,13 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     return `url(#${id}${n})`
   }
   // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.
-  const cooler = (n, name, less, late, dark, local, keep = 0) => map(n, name, local, dist => { const w = Math.max(clamp(warmth(dist, back2, late) - less), keep * clamp((dist - M.near * .86) / (M.far - M.near * .86)) ** .6); return `stop-color="${mixc(dark, ink(w * deep), veil(w) * .9)}"` })
+  const cooler = (n, name, less, late, dark, local, keep = 0, how = within) => map(n, name, local, dist => { const w = Math.max(clamp(warmth(dist, back2, late) - less), keep * clamp((dist - M.near * .86) / (M.far - M.near * .86)) ** .6); return `stop-color="${mixc(dark, how(w * deep), veil(w) * .9)}"` })
   const lit = (name, pts, k = 1) => h < .01 && !past ? '' : `<path d="${d(pts)}" fill="${map(name, name, false, dist => { const w = warmth(dist, back2); return `stop-color="${ink(w * deep)}" stop-opacity="${f(veil(w) * k)}"` })}"/>`
   const grain = (name, pts, seed, dim = 1) => {
     const [n, lo, hi, o] = GRAINS, m = FACES[name].m, put = q => [q[0] * m[0] + q[1] * m[2] + m[4], q[0] * m[1] + q[1] * m[3] + m[5]]
     return speck(n, seed).map(([a, b, s]) => { const q = put([a, b]), w = lo + (hi - lo) * s ** 1.5, g = w + 1.2
       if (![[0, 0], [g, 0], [-g, 0], [0, g], [0, -g]].every(v => inside([q[0] + v[0], q[1] + v[1]], pts)) || name === 'front' && (EYES.some(e => Math.abs(e[0] - q[0]) < 8.5 && Math.abs(e[1] - q[1]) < 11.5) || SEAM.some((v, j) => j && away(q, SEAM[j - 1], v) < w + 1.6))) return ''
-      return `<ellipse cx="${f(a)}" cy="${f(b)}" rx="${f(w * 1.15)}" ry="${f(w)}"/>` }).join('').replace(/^(.+)$/s, `<g transform="matrix(${m.map(v => Math.round(v * 1e4) / 1e4).join(' ')})" fill="${cooler('q' + name, name, .1, .3, '#150e0c', true)}" opacity="${f(o * dim * (1 + .7 * h))}">$1</g>`)
+      return `<ellipse cx="${f(a)}" cy="${f(b)}" rx="${f(w * 1.15)}" ry="${f(w)}"/>` }).join('').replace(/^(.+)$/s, `<g transform="matrix(${m.map(v => Math.round(v * 1e4) / 1e4).join(' ')})" fill="${cooler('q' + name, name, .1, .3, '#150e0c', true, 0, ink)}" opacity="${f(o * dim * (1 + .7 * h))}">$1</g>`)
   }
   const back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return [...a, ...a.map(back).reverse()] }
   const top = span([0, 1, 2]), side = span([4, 5, 6, 7]), wall = span([2, 3]), floor = span([3, 4])
@@ -85,7 +95,8 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
       let before = 0, out = ''
       for (const [at, w] of bands) { if (at <= 0) break; const [c2, v] = tone(w), a = clamp(1 - (1 - v) / (1 - before + 1e-6), v > 0 ? .3 : 0); before = Math.max(before, v); const p = shape(at); if (p && a > 0) out += `<path d="${p}" fill="${c2}" fill-opacity="${f(a)}" fill-rule="evenodd"/>` }
       defs += `<clipPath id="${id}z${name}"><path d="${d(pts)}"/></clipPath>`
-      return `<g clip-path="url(#${id}z${name})">${out}</g>`
+      // Together they stay opaque until the last moment, so the glow goes out as one.
+      return `<g clip-path="url(#${id}z${name})" opacity="${f(ease(blazing / .6))}">${out}</g>`
     }
     const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
     const up = name => at => { const p = Array.from({ length: 15 }, (_, i) => on(name, -3 + 90 * i / 14, 86 - 90 * climb(i / 14, at))); return 'M' + on(name, -3, 90).map(f).join(' ') + 'L' + p[0].map(f).join(' ') + smooth(p).slice(smooth(p).indexOf('Q')) + 'L' + on(name, 87, 90).map(f).join(' ') + 'Z' }
@@ -117,12 +128,14 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     // Seen from the right and from above: the left wall shows, and the sill below it, which catches the light.
     const inside2 = `<path d="${d(cut)}" fill="${cooler('es' + i, 'front', behind.less / 2, behind.late * .5, mixc(carbon, '#141111', .55))}"/><path d="${d([cut[6], cut[5], cut[4], cut[3], floor2[3], floor2[4], floor2[5], floor2[6]])}" fill="${cooler('ef' + i, 'front', 0, .2, mixc(carbon, pale, .08))}"/><path d="${d(floor2)}" fill="#130d0b"/>`
     const open2 = lid !== undefined ? lid : eyes === 'low' ? .16 : eyes === 'wide' ? 1.1 : 1, w = 3.05, l = Math.max(.25, 6.7 * open2 - 1.1), cx = x + deep2[0] * .7 + look[0] * 1.25, cy = yy + deep2[1] * .7 + look[1] * .9 + (1 - Math.min(1, open2)) * 2.4
-    const e = Math.max(h, clamp(back2(1.5))), tint = mixc('#d9ccbc', '#fff0dc', ease(e * 1.15)), shut = open2 < .03, shape2 = [[cx - w, cy - l], [cx + w, cy - l * .97], [cx + w * .97, cy + l], [cx - w * .98, cy + l * .98]]
-    defs += `<radialGradient id="${n}h"><stop stop-color="${mixc('#d3c6b5', '#ffce8f', e)}" stop-opacity="${f((.2 + .34 * e) * Math.min(1, open2 * 4))}"/><stop offset="1" stop-color="#ffce8f" stop-opacity="0"/></radialGradient>`
+    const e = Math.max(h, clamp(back2(1.5))), tint = mixc(EYE[0], EYE[1], ease(e * 1.15)), shut = open2 < .03, shape2 = [[cx - w, cy - l], [cx + w, cy - l * .97], [cx + w * .97, cy + l], [cx - w * .98, cy + l * .98]]
+    defs += `<radialGradient id="${n}h"><stop stop-color="${mixc(EYE[0], EYE[2], e)}" stop-opacity="${f((.2 + .34 * e) * Math.min(1, open2 * 4))}"/><stop offset="1" stop-color="${EYE[2]}" stop-opacity="0"/></radialGradient>`
     body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : glad > .5 ? `<path d="M${f(cx - 3.3)} ${f(cy + 2.2 - .6 * sleep)}Q${f(cx)} ${f(cy - 5.6 + 11 * sleep)} ${f(cx + 3.3)} ${f(cy + 2.2 - .6 * sleep)}" fill="none" stroke="${mixc(tint, '#a0958a', sleep)}" stroke-width="${f(3.1 - .7 * sleep)}" stroke-linecap="round"/>` : `<path d="${d(shape2)}" fill="${tint}" stroke="${tint}" stroke-width="2.7" stroke-linejoin="round"/>`}</g>`
     body += line([cut[5], cut[4], cut[3], cut[2]], '#ffe9d6', .5, .13)
   })
-  defs += `<radialGradient id="${id}s"><stop stop-color="${FIRE[1]}" stop-opacity="${f(.36 * h)}"/><stop offset="1" stop-color="${FIRE[1]}" stop-opacity="0"/></radialGradient>`
+  // On the ground lies the light of the coal, and of the blue fire where one is drawn over him (`burns`).
+  const shine = mixc(FIRE[1], '#5b8fe0', burns * (.25 + .4 * lung(h)) * ease(flame * 1.4) * (1 - red))
+  defs += `<radialGradient id="${id}s"><stop stop-color="${shine}" stop-opacity="${f(.36 * h)}"/><stop offset="1" stop-color="${shine}" stop-opacity="0"/></radialGradient>`
   let whole = body
   if (broken && since > 0) {
     // He falls apart: every piece is cut out of the same drawing, has a thickness, and drops to its own place.
@@ -130,7 +143,7 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     defs += `<g id="${id}B">${body}</g>` + list.map((p, i) => `<clipPath id="${id}P${i}"><path d="${d(p.p)}"/></clipPath>`).join('')
     const one = (p, i) => {
       const s2 = dropAt(p, since), w = centre(p), glow = c2 => mixc(c2, ink(w * deep), veil(w) * .95), depth = .96 - .5 * ease((since - .15) / .9)
-      const slow = Math.exp(-((since / (1.35 + p.r * .06)) ** 1.6)), skin = blazing // small pieces cool first; the inside keeps its heat longer than the skin
+      const slow = Math.exp(-((since / (.8 + p.r * .035)) ** 1.5)), skin = blazing // small pieces cool first; the inside keeps its heat longer than the skin
       const n = `${id}I${i}`, inner = shade => { const g = n + shade; if (!defs.includes(`"${g}"`)) defs += `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${f(p.c[0])}" y1="${f(p.c[1])}" x2="${f(p.c[0] + BACK[0] * depth)}" y2="${f(p.c[1] + BACK[1] * depth)}">${INWARDS.map(([at, w]) => { const v = w * (at < .08 ? skin * .5 + slow * .5 : slow); return `<stop offset="${at}" stop-color="${mixc(mixc(carbon, '#141111', shade ? .3 : .62), ink(v * deep), veil(v))}"/>` }).join('')}</linearGradient>`; return `url(#${g})` }
       if (s2.k < .02) return ''
       const sides = p.p.map((q, m) => { const v = p.p[(m + 1) % p.p.length], nx = v[1] - q[1], ny = q[0] - v[0]; if (nx * BACK[0] + ny * BACK[1] <= 0) return ''; const up = -ny / Math.hypot(nx, ny), quad = d([q, v, [v[0] + BACK[0] * depth, v[1] + BACK[1] * depth], [q[0] + BACK[0] * depth, q[1] + BACK[1] * depth]])
@@ -142,7 +155,7 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     defs += `<linearGradient id="${id}m" x1="0" x2=".25" y1="0" y2="1"><stop stop-color="${mixc(ASH, '#ffffff', .24)}"/><stop offset="1" stop-color="${mixc(ASH, '#2a2523', .42)}"/></linearGradient>`
     const hill = (k, dx, tall) => `translate(${dx} 82) scale(${f(k)} ${f(k * tall)})`, skin = MOUND.map((q, i) => `<ellipse cx="${f(q[0])}" cy="${f(q[1])}" rx="${f(q[2] * 1.3)}" ry="${f(q[2])}" fill="${i % 3 ? mixc(ASH, '#2a2523', .5) : mixc(ASH, '#ffffff', .5)}" opacity="${i % 3 ? .5 : .6}"/>`).join('')
     const mound = (k, dx, tall, o = 1) => k < .03 ? '' : `<g transform="${hill(k, dx, tall)}" opacity="${o}"><path d="${HILL}" fill="url(#${id}m)"/>${skin}</g>`
-    const grains = since < .7 || since > 3.6 ? '' : list.flatMap((p, i) => [0, 1, 2].map(n => { const life = .5 + .3 * rnd(i * 7 + n), u = ((since + rnd(i * 3.1 + n * 1.7)) % life) / life, s3 = dropAt(p, since), x0 = p.c[0] + s3.x + (rnd(i + n * 9 + Math.floor((since + rnd(i * 3.1 + n * 1.7)) / life) * 5) - .5) * p.r * 1.4, y0 = p.c[1] + s3.y + p.r * .3, y1 = y0 + (84 - y0) * u * u; return `<circle cx="${f(x0)}" cy="${f(y1)}" r="${f(.6 + .6 * rnd(i * 5 + n))}" fill="${mixc(ASH, '#ffffff', .15)}" opacity="${f(.8 * Math.sin(Math.PI * clamp((since - .7) / 2.9)))}"/>` })).join('')
+    const grains = since < .5 || since > 2.6 ? '' : list.flatMap((p, i) => [0, 1, 2].map(n => { const life = .5 + .3 * rnd(i * 7 + n), u = ((since + rnd(i * 3.1 + n * 1.7)) % life) / life, s3 = dropAt(p, since), x0 = p.c[0] + s3.x + (rnd(i + n * 9 + Math.floor((since + rnd(i * 3.1 + n * 1.7)) / life) * 5) - .5) * p.r * 1.4, y0 = p.c[1] + s3.y + p.r * .3, y1 = y0 + (84 - y0) * u * u; return `<circle cx="${f(x0)}" cy="${f(y1)}" r="${f(.6 + .6 * rnd(i * 5 + n))}" fill="${mixc(ASH, '#ffffff', .15)}" opacity="${f(.8 * Math.sin(Math.PI * clamp((since - .5) / 2.1)))}"/>` })).join('')
     const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
     whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
   }
@@ -246,14 +259,14 @@ function growing(k, thin, dark, wall) {
 }
 // Ash in the air: flakes that leave the pieces, rise on the last warmth, sway and fade, with a thin haze under them.
 function floating(s, list, ASH) {
-  if (s < .4 || s > 9) return ''
+  if (s < .3 || s > 7) return ''
   const pale = mixc(ASH, '#ffffff', .28), out = []
   for (let i = 0; i < 46; i++) {
-    const born = .45 + 4.4 * rnd(i * 3.3 + 1) ** 1.25, life = 1.9 + 1.9 * rnd(i * 7.1), age = s - born, u = age / life; if (u <= 0 || u >= 1) continue
+    const born = .35 + 2.6 * rnd(i * 3.3 + 1) ** 1.25, life = 1.9 + 1.9 * rnd(i * 7.1), age = s - born, u = age / life; if (u <= 0 || u >= 1) continue
     const p = list[Math.floor(rnd(i * 5.7) * list.length)], at = dropAt(p, born), x = p.c[0] + at.x + (rnd(i * 2.1) - .5) * 26, y2 = Math.min(78, p.c[1] + at.y), rise = (20 + 44 * rnd(i * 9.7)) * (1 - (1 - u) ** 1.7), sway = 15 * (vn(i * 3.1, s * .55) - .5) + 11 * u * (rnd(i * 4.9) - .3), w = .55 + 1.05 * rnd(i * 6.3) ** 2, hot = i % 5 === 0 && u < .5
     out.push(`<rect x="${f(x + sway - w)}" y="${f(y2 - rise - w * .5)}" width="${f(w * 2)}" height="${f(w * (.6 + .7 * Math.abs(Math.sin(s * 2 + i))))}" rx=".4" transform="rotate(${f(i * 47 + s * 50 * (i % 2 ? 1 : -1))} ${f(x + sway)} ${f(y2 - rise)})" fill="${hot ? mixc(FIRE[1], pale, u * 2) : pale}" opacity="${f(.8 * Math.min(1, u * 6) * (1 - u) ** .8)}"/>`)
   }
-  for (let i = 0; i < 9; i++) { const born = .5 + i * .36, u = (s - born) / 2.6; if (u <= 0 || u >= 1) continue; const x = 44 + 74 * (rnd(i * 8.1) - .5) + 12 * (vn(i * 2.3, s * .4) - .5); out.push(`<ellipse cx="${f(x)}" cy="${f(72 - 34 * u * (.5 + rnd(i * 3.9)))}" rx="${f(14 + 24 * u)}" ry="${f(6 + 10 * u)}" fill="url(#hc-haze)" opacity="${f(.2 * Math.sin(Math.PI * u))}"/>`) }
+  for (let i = 0; i < 9; i++) { const born = .4 + i * .22, u = (s - born) / 2.6; if (u <= 0 || u >= 1) continue; const x = 44 + 74 * (rnd(i * 8.1) - .5) + 12 * (vn(i * 2.3, s * .4) - .5); out.push(`<ellipse cx="${f(x)}" cy="${f(72 - 34 * u * (.5 + rnd(i * 3.9)))}" rx="${f(14 + 24 * u)}" ry="${f(6 + 10 * u)}" fill="url(#hc-haze)" opacity="${f(.2 * Math.sin(Math.PI * u))}"/>`) }
   return `<radialGradient id="hc-haze"><stop stop-color="${pale}" stop-opacity=".8"/><stop offset="1" stop-color="${pale}" stop-opacity="0"/></radialGradient>` + out.join('')
 }
 const lowest = (q, a, k) => { const n = a * Math.PI / 180; return Math.max(...q.p.map(v => (v[0] - q.c[0]) * Math.sin(n) + (v[1] - q.c[1]) * Math.cos(n))) * k }
@@ -261,7 +274,7 @@ const lowest = (q, a, k) => { const n = a * Math.PI / 180; return Math.max(...q.
 const INWARDS = [[0, .9], [.06, .78], [.12, .66], [.19, .54], [.27, .43], [.36, .37], [.5, .33], [1, .3]]
 const dropAt = (q, s) => {
   const loose = ease(s / .13) * .075, lift = (q.c[1] - 44) * loose - (q.g === 1 ? 1.2 : 0) * loose / .075 // the old crack parts him first
-  const wear = ease((s - 1.3 - q.i * .05) / 2.2), u = Math.max(0, s - .12 - Math.max(0, q.late)), fall = 330 * u * u, need = Math.max(.5, 82 - q.high - lowest(q, q.a, .95) - q.c[1] - lift), land = Math.sqrt(need / 330), v = clamp(u / Math.max(.1, land)), rest = Math.max(0, u - land), hop = rest > 0 ? -5 * Math.abs(Math.sin(rest * 13)) * Math.exp(-rest * 8) : 0
+  const wear = ease((s - .85 - q.i * .03) / 1.4), u = Math.max(0, s - .12 - Math.max(0, q.late)), fall = 330 * u * u, need = Math.max(.5, 82 - q.high - lowest(q, q.a, .95) - q.c[1] - lift), land = Math.sqrt(need / 330), v = clamp(u / Math.max(.1, land)), rest = Math.max(0, u - land), hop = rest > 0 ? -5 * Math.abs(Math.sin(rest * 13)) * Math.exp(-rest * 8) : 0
   const away = (q.c[0] - 44) * loose + [-1, 1.9, 1.5][q.g] * loose / .075, a = q.a * (v * .86 + .14 * ease(rest / .3)), k = 1 + (q.k - 1) * (.08 * v + .92 * wear), x = away + (q.x - away) * (v * .9 + .1 * ease(rest / .25))
   // It never goes under the ground; as it wears down it sinks into the ash that ran off it.
   const under = q.high * (1 - wear) + 31 * Math.exp(-(((q.c[0] + q.x - 46) / 27) ** 2)) * wear * .72, floor = 82 - under * v - lowest(q, a, k) * (1 - .3 * wear) - q.c[1]
@@ -287,6 +300,8 @@ export const BEAT = {
   steady: t => .84 + .035 * Math.sin(t * 1.9) + .025 * Math.sin(t * 5.3),
 }
 const heatAt = (t, beat) => t < 0 ? 0 : t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5)
+/** How far a draw has woken the fire, 0 to 1: between two of them it lies low. */
+export const lung = h => ease((h - .66) / .26)
 // The fire follows the heat slowly: it takes the mean of the last two seconds, and starts from nothing.
 export const flameOf = h => ease((h - .45) / .55)
 const flameAt = (t, beat) => { let m = 0; for (let i = 0; i < 9; i++) m += heatAt(t - i * .25, beat); return flameOf(m / 9) }
@@ -297,7 +312,7 @@ const thud = (t, at, k) => t < at ? 0 : k * Math.exp(-(t - at) * 10) * Math.cos(
 // He needs an answer: a glow without fire, then a knock on the ground every four seconds.
 const wait = t => {
   const how = Math.floor(t / 4) % 2 ? 'rock' : 'hop'
-  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .7 + .05 * Math.sin(t * 1.6), p = { heat, past: s2 => .7 + .05 * Math.sin((t - s2) * 1.6), flame: 0, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
+  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .7 + .05 * Math.sin(t * 1.6), p = { heat, past: s2 => .7 + .05 * Math.sin((t - s2) * 1.6), flame: 0, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
   // Between the knocks he rests tipped on one corner, like a head to one side. That is what tells him from the one at work.
   const lean = 9 * (1 - ease(u / .22)) + 9 * ease((u - 2.3) / .45) + (u > 2.75 ? 1.6 * Math.exp(-(u - 2.75) * 5) * Math.sin((u - 2.75) * 14) : 0)
   if (lean > .01) Object.assign(p, { rot: lean, pivot: [25, 0] })
@@ -308,16 +323,17 @@ const wait = t => {
 export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
 const done = (t, nap = NAP) => {
   const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
-  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
 }
 // Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
-export const BREAK = 3.9
-const JERKS = [2.3, 2.8, 3.3], out2 = t => t < BREAK ? 1 : Math.exp(-(((t - BREAK) / 1.15) ** 1.4)), over = t => t < BREAK ? .85 : .85 * out2(t)
+// First the red goes dark, then the ash turns pale: red straight into light grey would be pink.
+export const BREAK = 2.4
+const JERKS = [1.35, 1.7, 2.05], out2 = t => t < BREAK ? 1 : Math.exp(-(((t - BREAK) / .7) ** 1.1)), over = t => t < BREAK ? .85 : .85 * out2(t)
 const fail = t => {
-  const since = t - BREAK, jerk = JERKS.reduce((n, at) => n + (t > at ? Math.exp(-(t - at) * 7) : 0), 0), shake = since > 0 ? 0 : .3 * ease(t / .6) + .55 * ease((t - .8) / 2) + 1.1 * jerk
+  const since = t - BREAK, jerk = JERKS.reduce((n, at) => n + (t > at ? Math.exp(-(t - at) * 7) : 0), 0), shake = since > 0 ? 0 : .3 * ease(t / .4) + .55 * ease((t - .5) / 1.3) + 1.1 * jerk
   const run = JERKS.reduce((n, at, i) => n + [.3, .33, .37][i] * (.86 * ease((t - at) / .2) + .14 * ease((t - at) / .5)), 0)
-  return { still: t > 14, heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .8), flame: t < BREAK ? .75 + .25 * ease(t) : 1 - ease(since / .35), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < 2.3 ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - 2.3) / .3), look: [0, 0],
-    blaze: 165 * clamp(t / 2.3) ** 1.45 + 20 * clamp((t - 2.3) / 1.6), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - 1.2) / 2.5), pile: ease((since - 1) / 3.3) ** .7,
+  return { still: t > 10, red: ease(t / .8), heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .6), flame: t < BREAK ? .75 + .25 * ease(t) : 1 - ease(since / .35), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < JERKS[0] ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - JERKS[0]) / .3), look: [0, 0],
+    blaze: 165 * clamp(t / 1.5) ** 1.45 + 20 * clamp((t - 1.5) / .9), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - .8) / 1.9), pile: ease((since - .6) / 2.1) ** .7,
     bits: [...JERKS.map((at, i) => ({ age: t - at, x: [6, 14, -8][i], n: 5 + i })), { age: since - .06, x: 4, n: 12 }, { age: since - .6, x: 0, n: 10 }, { age: since - .55, x: 2, n: 14, kind: 'dust' }, { age: since - .9, x: -6, n: 10, kind: 'dust' }] }
 }
 /** `breath`: he sleeps, and whoever shows him lets him breathe: the picture itself stays the same. */
