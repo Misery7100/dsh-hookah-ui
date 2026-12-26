@@ -282,3 +282,18 @@ entries:
   at: "2026-12-26T06:52:06Z"
   note: |-
     Reviewed by a fresh agent: 5 findings, all fixed: blue light under coals without a fire, a slip of his foot when he failed while leaning (older), flakes that stood still during the flick, the blue ember going out at once in the tongs' grip, pow of a negative number in the shader.
+- n: 31
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-26T07:21:36Z"
+  attempt: 1
+  claim: |-
+    dsh starts a short turn of a session 10 to 50 ms after each subagent of it has ended, so a state taken at once twitches from work to finished and back; and its list has only the time of the last message, not of the end.
+  evidence: src/client/held.js:1-19
+  action: decided
+  proposal: |-
+    ASSUMED: A state that follows on work, other than a question, counts only after it has held for 300 ms, on the start screen and in a session; the small coals learn at once that the session was stopped. The time of an end is when this page saw the session stop, or that of its last message where it did not. Ash begins about 12 s after an end and is complete after about 4 minutes, by that time; a newer end flicks old ash off, and new ash grows from nothing.
+  options:
+  - "take each state at once: twitches with every subagent"
+  lean: hold it for 300 ms

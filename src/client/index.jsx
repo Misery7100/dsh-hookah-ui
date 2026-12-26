@@ -14,7 +14,7 @@ import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { SettingsRow } from './replies/SettingsRow.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
-import { requestSource, taskSource } from './desk.js'
+import { requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
 
 export const inject = ['slots']
@@ -98,6 +98,7 @@ export function apply(ctx) {
   })
   ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
     const marks = c.uiSession.sessionStatus, requests = requestSource(c.slots)
+    c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
     const face = {
       hooks: { tasks: tasks.face, requests, ready: marks.readingReady },
       time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),

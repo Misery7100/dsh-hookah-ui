@@ -88,7 +88,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
+    Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'; one that goes on, itself or by its subagents, stays and says 'still working'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
   history:
   - at: "2026-12-25T07:03:56Z"
     field: grade
@@ -111,6 +111,12 @@ decisions:
     was: What the start screen shows.
     why: |-
       owner 2026-12-25: 4A of the second canvas, to be built without the mascot
+  - at: "2026-12-26T07:21:18Z"
+    field: text
+    was: |-
+      Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
+    why: |-
+      owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
 - id: 4
   grade: ASSUMED
   text: |-
@@ -193,7 +199,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
   paths:
   - src/client/peek.jsx
   - src/client/desk.js
@@ -206,6 +212,12 @@ decisions:
     why: |-
       Subagents have small coals of their own now (sketch A, the owner's pick).
     from: p6#3
+  - at: "2026-12-26T07:21:18Z"
+    field: text
+    was: |-
+      In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    why: |-
+      owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
 - id: 12
   grade: ASSUMED
   text: |-
@@ -231,11 +243,18 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s with ash after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
   paths:
   - src/client/crew.js
   - src/client/desk.js
   from: p6#2
+  history:
+  - at: "2026-12-26T07:21:18Z"
+    field: text
+    was: |-
+      In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s with ash after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    why: |-
+      owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
 - id: 15
   grade: ASSUMED
   text: |-
@@ -324,10 +343,17 @@ decisions:
 - id: 26
   grade: ASSUMED
   text: |-
-    A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again within 3 minutes. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
+    A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again from nothing, within 3 minutes where it had gathered before. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
   paths:
   - src/client/coal.js
   from: p0#19
+  history:
+  - at: "2026-12-26T07:21:18Z"
+    field: text
+    was: |-
+      A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again within 3 minutes. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
+    why: |-
+      owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
 - id: 27
   grade: ASSUMED
   text: |-
@@ -354,6 +380,15 @@ decisions:
     A failure takes about 5 s: he burns up red, breaks after 2.4 s and is a heap by 5 s; a waiting state flicks it away from 5.2 s on. The red goes dark before the ash turns pale, so there is neither pink nor a sudden change to grey.
   paths:
   - src/coal/figure.js
+- id: 31
+  grade: ASSUMED
+  text: |-
+    A state that follows on work, other than a question, counts only after it has held for 300 ms, on the start screen and in a session; the small coals learn at once that the session was stopped. The time of an end is when this page saw the session stop, or that of its last message where it did not. Ash begins about 12 s after an end and is complete after about 4 minutes, by that time; a newer end flicks old ash off, and new ash grows from nothing.
+  paths:
+  - src/client/held.js
+  - src/client/desk.js
+  - src/coal/figure.js
+  from: p0#31
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

@@ -305,7 +305,7 @@ test('he blinks while he watches the writing, goes back slowly, and is awake the
 test('the ash on his head is flicked off to the right, whatever comes next', () => {
   for (const next of ['cold', 'work', 'wait']) {
     const him = life()
-    him.ask('done', 0, 60)
+    him.ask('done', 0, 180)
     for (let now = 0; now < 3000; now += 16) him.at(now)
     const cap = him.at(3000).pose.cap
     him.ask(next, 3000)
@@ -418,7 +418,7 @@ test('a click wakes him: drowsy he opens his eyes with a start, asleep after a f
 })
 
 test('a click just after a finish takes only his ash: he stays glad, and cools as if nobody had touched him', () => {
-  for (const at of [6000, 20000, 90000]) {
+  for (const at of [40000, 60000, 90000]) {
     const [him, twin] = [life(), life()]
     for (const one of [him, twin]) { one.ask('work', 0); one.at(9000); one.ask('done', 9000) }
     for (let now = 9000; now < 9000 + at; now += 16) { him.at(now); twin.at(now) }
@@ -516,7 +516,7 @@ test('how long he has slept: the computer asleep counts, a newer end starts anew
   assert.ok(slept.spent(5000))
   slept.ask('done', 5000, 5)
   assert.ok(!slept.spent(5000))
-  for (let now = 5000; now < 8000; now += 16) { const { pose } = slept.at(now); assert.ok(!pose.swept && pose.cap > .7, 'his ash stays') }
+  for (let now = 5000; now < 8000; now += 16) { const { pose } = slept.at(now); if (now < 5900) assert.ok(pose.swept !== undefined && pose.cap > .9, 'his old ash is flicked off'); else if (now > 6100) assert.ok(pose.cap < .05, 'and new ash takes its time') }
   const same = sleeper(31)
   same.ask('done', 5000, 31 * 60 + 5)
   same.ask('done', 5000)
@@ -526,6 +526,26 @@ test('how long he has slept: the computer asleep counts, a newer end starts anew
   let near = 0
   for (let now = 5010; now < 14000; now += 16) near = Math.max(near, -(same.at(now).pose.rot ?? 0))
   assert.ok(near > 4.5, `${near}`)
+})
+
+test('ash gathers slowly, as on real coal, also when the end was a while ago', () => {
+  assert.ok(act('done', 10).cap === 0 && act('done', 60).cap < .25 && act('done', 150).cap > .5 && act('done', 260).cap === 1)
+  for (const [since, least, most] of [[5, 0, 0], [60, .1, .25], [3600, 1, 1]]) { const him = life(true); him.ask('done', 0, since); const { cap } = him.at(16).pose; assert.ok(cap >= least && cap <= most, `${since} s ago: ${cap}`) }
+})
+
+test('ash of a newer end that is old already grows on, without a jump', () => {
+  for (const since of [60, 130, 250]) {
+    const him = life()
+    him.ask('done', 0, 600)
+    for (let now = 0; now < 40000; now += 16) him.at(now)
+    him.ask('done', 40000, since)
+    let was
+    for (let now = 41500; now < 60000; now += 16) { const { cap } = him.at(now).pose; if (was !== undefined) assert.ok(cap - was < .02, `${since}: ${was} to ${cap} at ${now}`); was = cap }
+  }
+})
+
+test('he glows evenly while he waits', () => {
+  assert.equal(new Set(Array.from({ length: 200 }, (_, i) => act('wait', i / 7).heat)).size, 1)
 })
 
 test('fire and colours run from one state into the next: nothing flares up, drops out or switches', () => {

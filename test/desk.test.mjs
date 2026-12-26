@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
-import { deskOf, quick, requestSource, taskSource } from '../src/client/desk.js'
+import { coalOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../src/client/desk.js'
 
 // The hook that keeps the rows in place, under just enough of React: `show(waits)` renders until nothing changes.
 const { outputFiles } = await build({ entryPoints: ['src/client/desk.jsx'], bundle: true, format: 'esm', jsx: 'automatic', write: false,
@@ -40,8 +40,61 @@ test('sessions that wait come first, those that ended unread next, and none is i
   }, { archived: ['away', 'gone'] })
   assert.deepEqual(names(waits), ['older', 'newer'], 'a new one moves nothing')
   assert.deepEqual([waits[0].text, waits[0].space], ['Which store?', 'parser'])
-  assert.deepEqual(since.map(row => [row.name, row.failed]), [['broken', true], ['done', false]])
+  assert.deepEqual(since.map(row => [row.name, row.failed, row.busy]), [['broken', true, false], ['runs', false, true], ['done', false, false]])
   assert.deepEqual(next, [])
+})
+
+test('what ended unread stays listed while its subagents end one by one and wake it', () => {
+  const at = (own, ...kids) => desk({ boss: [{}, { running: own, completionUnread: true }], ...Object.fromEntries(kids.map((running, i) => [`kid${i}`, [{ origin: 'subagent', parentId: 'boss' }, { running }]])) }).since.map(row => [row.name, row.busy])
+  for (const [own, ...kids] of [[false, true, true], [true, false, true], [false, false, true], [true, false, false]]) assert.deepEqual(at(own, ...kids), [['boss', true]])
+  assert.deepEqual(at(false, false, false), [['boss', false]])
+  const asked = desk({ boss: [{}, { completionUnread: true }], kid: [{ origin: 'subagent', parentId: 'boss' }, { running: true, pendingInteraction: asks }] })
+  assert.deepEqual([names(asked.waits), names(asked.since)], [['boss'], ['boss']], 'nor does its subagent\'s question take it away')
+})
+
+test('a change request waits until all work of its session is over', () => {
+  const url = 'u', next = kid => names(desk({ boss: [{ projectionValues: { forgeChangeRequests: [{ url }] } }, {}], kid: [{ origin: 'subagent', parentId: 'boss' }, { running: kid }] },
+    { requests: { u: { state: 'open', title: 'Fix', checksRollup: 'failure', number: 1 } } }).next)
+  assert.deepEqual([next(true), next(false)], [[], ['Fix']])
+})
+
+test('an end has the time this page saw it at, not that of the last message', () => {
+  const ends = new Map(), its = running => new Map([['a', { running, completionUnread: !running }]])
+  let is = its(true), hear
+  watchEnds({ getSnapshot: () => is, subscribe: one => { hear = one } }, ends, () => NOW)
+  const says = () => coalOf({ sessions: { ids: ['a'], byId: { a: { id: 'a', updatedAt: NOW - HOUR } } }, status: is, spaces: { archivedSessionIds: [] } }, ends)
+  is = its(false)
+  assert.equal(says().at, NOW - HOUR, 'one it did not see')
+  hear()
+  assert.deepEqual(says(), { state: 'done', at: NOW })
+})
+
+test('an end holds for a moment before it counts, and a new turn within it was no end', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const out = await build({ entryPoints: ['src/client/held.js'], bundle: true, format: 'esm', write: false, plugins: [{ name: 'stubs', setup(b) {
+    b.onResolve({ filter: /^react$/ }, ({ path }) => ({ path, namespace: 'stub' }))
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = globalThis.__held' }))
+  } }] })
+  let slots = [], n = 0, runs = [], again = false
+  globalThis.__held = { useRef: value => slots[n++] ??= { current: value }, useState: () => { n++; return [0, () => { again = true }] },
+    useEffect(run, deps) { const i = n++, was = slots[i]; if (!was || deps.some((d, k) => d !== was.deps[k])) { runs.push(() => { was?.stop?.(); slots[i] = { deps, stop: run() } }) } } }
+  const { useHeld } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  const show = (state, at, key = 'a') => { n = 0; runs = []; again = false; const says = useHeld({ state, at }, key); for (const run of runs) run(); return says.state }
+  const after = ms => { again = false; t.mock.timers.tick(ms); return again }
+  show('work')
+  assert.equal(show('done', 1), 'work')
+  assert.equal(after(50), false)
+  assert.equal(show('work'), 'work')
+  assert.equal(after(1000), false, 'the turn went on')
+  assert.equal(show('done', 2), 'work')
+  assert.equal(after(300), true)
+  assert.equal(show('done', 2), 'done')
+  show('work')
+  assert.equal(show('wait'), 'wait', 'a question does not wait')
+  show('work')
+  assert.equal(show(undefined), undefined)
+  assert.equal(show('done', 3), 'work', 'what is not known for a moment is no state')
+  assert.equal(show('done', 4, 'b'), 'done', 'another session is another matter')
 })
 
 test('a subagent that waits has the name of its session and opens itself', () => {

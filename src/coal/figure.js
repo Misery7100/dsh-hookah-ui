@@ -309,21 +309,21 @@ const flameAt = (t, beat) => { let m = 0; for (let i = 0; i < 9; i++) m += heatA
 const fall = t => t < 0 ? 1 : Math.exp(-((t / 4.2) ** 1.35))
 const jump = (t, at, dur, high) => t > at && t < at + dur ? -high * 4 * (t - at) / dur * (1 - (t - at) / dur) : 0
 const thud = (t, at, k) => t < at ? 0 : k * Math.exp(-(t - at) * 10) * Math.cos((t - at) * 24)
-// He needs an answer: a glow without fire, then a knock on the ground every four seconds.
+// He needs an answer: an even glow without fire, then a knock on the ground every four seconds.
 const wait = t => {
   const how = Math.floor(t / 4) % 2 ? 'rock' : 'hop'
-  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .7 + .05 * Math.sin(t * 1.6), p = { heat, past: s2 => .7 + .05 * Math.sin((t - s2) * 1.6), flame: 0, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
+  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .72, p = { heat, past: () => heat, flame: 0, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
   // Between the knocks he rests tipped on one corner, like a head to one side. That is what tells him from the one at work.
   const lean = 9 * (1 - ease(u / .22)) + 9 * ease((u - 2.3) / .45) + (u > 2.75 ? 1.6 * Math.exp(-(u - 2.75) * 5) * Math.sin((u - 2.75) * 14) : 0)
   if (lean > .01) Object.assign(p, { rot: lean, pivot: [25, 0] })
   if (how === 'hop') return { ...p, y: jump(u, .3, .44, 24) + jump(u, .82, .34, 12), squash: .08 * ease(u / .2) * (u < .3 ? 1 : 0) + (u < .82 ? thud(u, .74, .09) : thud(u, 1.16, .07)), bits: [{ age: u - .74, x: 0, n: 10 }, { age: u - 1.16, x: 0, n: 5 }] }
   if (how === 'rock') { if (u > 2.3) return p; const a = u < 2.4 ? 13 * turn * Math.sin(u * Math.PI / .48) * Math.exp(-u * .75) * ease((2.25 - u) / .5) : 0; return { ...p, rot: a + (u < .22 ? lean : 0), pivot: [a + lean > 0 ? 25 : -42, 0], bits: [.48, .96, 1.44].map((at, i) => ({ age: u - at, x: (i % 2 ? 24 : -30) * turn, n: 7 - i * 2 })) } }
 }
-// Done: he cools, ash settles on him and an ember stays in the crack. It dies down with time, and he falls asleep.
+// Done: he cools and an ember stays in the crack. Ash gathers as slowly as on real coal, over some four minutes. It dies down with time, and he falls asleep.
 export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
 const done = (t, nap = NAP) => {
   const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
-  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: clamp((t / nap - .04) / .8), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
 }
 // Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
 // First the red goes dark, then the ash turns pale: red straight into light grey would be pink.

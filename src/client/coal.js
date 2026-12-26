@@ -4,7 +4,7 @@ import { burn } from '../coal/fire.js'
 import { SWAP, blade, swap } from '../coal/tongs.js'
 
 /** The moment that stands for a state where nothing may move. */
-const STILL = { cold: 2.6, work: 6, wait: 3, done: 8, fail: 14 }
+const STILL = { cold: 2.6, work: 6, wait: 3, done: 150, fail: 14 }
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
 const MIXED = ['heat', 'flame', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
@@ -18,7 +18,7 @@ const heated = heat => { let t = 0; while (t < 5 && act('work', t).heat < heat) 
 
 /** Where in its own time a state begins. `since`: seconds it has already lasted when he is first seen; `heat`: his own then. */
 export function start(state, from, since = 0, heat = 1) {
-  if (from === undefined) return state === 'cold' ? 0 : state === 'done' ? Math.max(STILL.done, since) : STILL[state]
+  if (from === undefined) return state === 'cold' ? 0 : state === 'done' ? Math.max(8, since) : STILL[state]
   // It ended before he knew of it.
   if (from === 'cold' && since > OLD && (state === 'done' || state === 'fail')) return start(state, undefined, since)
   return state === 'cold' ? 1.4 : state === 'work' ? heated(heat) : state === 'wait' ? 2.3 : 0
@@ -126,12 +126,12 @@ export function life(small = false) {
         // Another end came, of a turn nobody told him of: he has not slept since the former one.
         // ponytail: an end's time is the host's, `began` the browser's; clocks more than 10 s apart can make a former end look new.
         if (state === 'done' && then === undefined && now - since * 1000 > began + 10000) {
-          const [was, wiped] = [cleared, swept?.shaken ? swept : undefined]
+          const wiped = swept?.shaken ? swept : undefined
           play(next, now, start(next, undefined, since))
-          // He goes on under the ash he has, or without the ash he has shaken off.
-          cleared = was
-          swept = wiped
-          if (before) before.pose = last
+          // Old ash is flicked off, as by any new work; what he has shaken off stays off. New ash gathers from nothing.
+          cleared = now
+          if (wiped) swept = wiped
+          if (before) before.pose = { ...last, cap: 0 }
         }
         return
       }

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, LETTERS } from './brand-art.js'
 import { POKE, stand } from './coal.js'
 import { coalOf } from './desk.js'
+import { useHeld } from './held.js'
 
 /** The logo (spec 0048 row 10), `size` px square, in currentColor. */
 export function CoalMark({ size = 24 }) {
@@ -46,7 +47,7 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
   const frame = useRef(null), him = useRef(undefined)
   const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
   const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
-  const says = useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces]), newest = useRef(undefined)
+  const says = useHeld(useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces])), newest = useRef(undefined)
   // Woken by a click he stays awake until something newer ends.
   const [woken, setWoken] = useState(-Infinity)
   const passed = says.state === 'done' && says.at <= woken, state = passed ? 'cold' : says.state, at = passed ? undefined : says.at

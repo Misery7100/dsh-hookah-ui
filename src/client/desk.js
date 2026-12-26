@@ -66,22 +66,25 @@ const due = task => Math.max(Date.parse(task.scheduledAt), Date.parse(task.deliv
 export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words }) {
   const archived = new Set(spaces.archivedSessionIds)
   const space = new Map(spaces.items.flatMap(one => one.sessionIds.map(id => [id, one.title])))
-  const busy = id => status.get(id)?.running || status.get(id)?.pendingInteraction !== undefined
   const newest = (a, b) => b.at - a.at
-  const waits = [], since = [], blockedOnes = new Map()
+  const waits = [], since = [], blockedOnes = new Map(), asking = new Set(), working = new Set()
   let bound = false
-  for (const [id, { pendingInteraction: pending }] of status) {
-    const one = pending && home(byId, id)
+  for (const [id, { pendingInteraction: pending, running }] of status) {
+    const one = (pending || running) && home(byId, id)
     if (!one || archived.has(one.id)) continue
+    if (running) working.add(one.id)
+    if (!pending) continue
+    asking.add(one.id)
     waits.push({ id, key: pending.key, name: one.displayTitle, space: space.get(one.id), at: one.updatedAt, pending, text: asks(pending, words), quick: quick(pending) })
   }
   for (const id of ids) {
     const one = byId[id], its = status.get(id)
     if (!one || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
-    if (its?.completionUnread && !busy(id)) since.push({ id, key: id, name: one.displayTitle, space: space.get(id), at: one.updatedAt, failed: its.completionFailed })
+    // Unread stays unread while it goes on: dsh wakes a session for a short turn each time a subagent of it ends.
+    if (its?.completionUnread && its.pendingInteraction === undefined) since.push({ id, key: id, name: one.displayTitle, space: space.get(id), at: one.updatedAt, failed: its.completionFailed, busy: working.has(id) })
     for (const { url, dismissed } of one.projectionValues?.forgeChangeRequests ?? []) {
       bound ||= !dismissed
-      const state = requests.get(url), why = dismissed || busy(id) ? undefined : blocked(state), had = blockedOnes.get(url)
+      const state = requests.get(url), why = dismissed || asking.has(id) || working.has(id) ? undefined : blocked(state), had = blockedOnes.get(url)
       if (why && !(had?.at > one.updatedAt)) blockedOnes.set(url, { id, key: url, name: state.title, why, number: state.number, at: one.updatedAt })
     }
   }
@@ -92,11 +95,24 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
   return { waits: waits.sort((a, b) => a.at - b.at), since: since.sort(newest), next: [...[...blockedOnes.values()].sort(newest), ...soon], unsure: bound && !requests.size }
 }
 
+/** By session, when this page saw it stop. dsh's list has only the time of the last message, which can be long before. */
+const ENDS = new Map()
+
+/** Notes the ends; `status` is dsh's status table. The returned function stops it. */
+export function watchEnds(status, ends = ENDS, now = Date.now) {
+  let was = status.getSnapshot()
+  return status.subscribe(() => {
+    const is = status.getSnapshot()
+    for (const [id, its] of is) if (its.running === false && was.get(id)?.running) ends.set(id, now())
+    was = is
+  })
+}
+
 /**
  * Row 2: the one state Mr. Coal shows for all sessions. What needs you comes first, then what runs, then what ended unseen.
  * @returns {{ state: 'wait' | 'work' | 'fail' | 'done' | 'cold', at?: number }} `at`: when the last of the unseen ones ended.
  */
-export function coalOf({ sessions: { ids, byId }, status, spaces }) {
+export function coalOf({ sessions: { ids, byId }, status, spaces }, ends = ENDS) {
   const archived = new Set(spaces.archivedSessionIds)
   let running = false, failed = false, at
   for (const [id, its] of status) {
@@ -110,7 +126,7 @@ export function coalOf({ sessions: { ids, byId }, status, spaces }) {
     const one = byId[id], its = status.get(id)
     if (!one || !its?.completionUnread || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
     failed ||= Boolean(its.completionFailed)
-    at = Math.max(at ?? 0, one.updatedAt)
+    at = Math.max(at ?? 0, one.updatedAt, ends.get(id) ?? 0)
   }
   return failed ? { state: 'fail', at } : at !== undefined ? { state: 'done', at } : { state: 'cold' }
 }

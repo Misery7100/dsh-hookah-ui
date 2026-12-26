@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ATTACH, POKE, SAID, stand } from './coal.js'
 import { crew } from './crew.js'
 import { crewOf, sessionCoal, upFor } from './desk.js'
+import { useHeld } from './held.js'
 
 /** By session, the end after which somebody has begun to write. It outlives a look at another session. */
 const written = new Map()
@@ -17,9 +18,11 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
   const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
   // Once somebody writes or wakes him, what ended is seen.
   const [seen, setSeen] = useState(() => written.get(sessionId))
-  const known = useMemo(() => sessionCoal({ id: sessionId, byId, status, open, running, turn }), [sessionId, byId, status, open, running, turn])
+  const says = useMemo(() => sessionCoal({ id: sessionId, byId, status, open, running, turn }), [sessionId, byId, status, open, running, turn]), known = useHeld(says, sessionId)
   const all = useMemo(() => crewOf({ id: sessionId, byId, status }), [sessionId, byId, status])
   const passed = known.at !== undefined && seen === known.at, state = passed ? 'cold' : known.state, at = passed ? undefined : known.at
+  // The small coals sink at once when the session is stopped.
+  const idle = state === 'cold' || says.state === 'cold'
 
   useEffect(() => {
     const seat = clip.current, card = seat?.closest('[data-composer-card]'), scroll = seat?.closest('[data-conversation-scroll]')
@@ -61,7 +64,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     }
   }, [sessionId, blank])
   useEffect(() => { for (const one of [him, kids]) one.current?.theme(dark ? 'dark' : 'light') }, [dark, sessionId, blank])
-  useEffect(() => { kids.current?.set(all, state === 'cold') }, [all, state, sessionId, blank])
+  useEffect(() => { kids.current?.set(all, idle) }, [all, idle, sessionId, blank])
   useEffect(() => {
     if (!him.current) return undefined
     const was = shown.current

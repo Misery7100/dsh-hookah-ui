@@ -2106,3 +2106,12 @@ entries:
     Mr. Coal's colours, fire and failure changed; the client still builds from the plugin's own code only
   evidence: src/coal/fire.js
   action: decided
+- n: 197
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T07:21:36Z"
+  attempt: 1
+  claim: "touched src/client for the start screen list and the mascot; row 3 held"
+  evidence: "`npm test` 279 passed"
+  action: decided
