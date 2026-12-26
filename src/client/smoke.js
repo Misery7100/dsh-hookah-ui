@@ -14,6 +14,11 @@ const noise = (x, y) => {
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
 }
 const field = () => new Float32Array(N)
+/** How much faster the air's smoke thins out near the edges, so that it is gone before the picture ends. Rings fade by age. */
+const RIM = Float32Array.from({ length: N }, (_, k) => {
+  const i = k % W, j = Math.floor(k / W)
+  return Math.max(7 * (1 - ease(j / (H * 0.28))), 7 * ease((i / W - 0.68) / 0.32), 4 * (1 - ease(i / 9)), 6 * (1 - ease((H - 1 - j) / 11)))
+})
 
 /**
  * By working group (work.js). `air`: how smoke rises, swirls and is roughed up, seconds it lasts, how fast it thins; `wind`
@@ -25,7 +30,7 @@ export const SMOKES = {
     air: { rise: 0.3, curl: 4, life: 1.5, rough: 3.2, thin: 0.2 },
     play(s) {
       const g = s.breath(3, 1.25)
-      if (g) s.puff(0.5 + 0.05 * Math.sin(s.t * 2.3), 0.14, 0.085, 11 * g, 0.16 * Math.sin(s.t * 1.7), 0.5 * g, 4 * g)
+      if (g) s.puff(0.5 + 0.05 * Math.sin(s.t * 2.3), 0.17, 0.085, 13 * g, 0.16 * Math.sin(s.t * 1.7), 0.5 * g, 4 * g)
     },
   },
   // Thick rings, left and right in turn.
@@ -34,22 +39,22 @@ export const SMOKES = {
     play(s) {
       if (!s.beat(1.5)) return
       const n = Math.floor(s.t / 1.5) % 2
-      s.ring({ x: 0.44 + 0.12 * n, y: 0.2, vx: n ? 0.13 : -0.1, vy: 0.56, r1: 0.21, turn: n ? -0.5 : 0.35, flat: 0.82 })
+      s.ring({ x: 0.46 + 0.08 * n, y: 0.2, vx: n ? 0.07 : -0.07, vy: 0.52, r1: 0.19, life: 2.2, turn: n ? -0.5 : 0.35, flat: 0.82 })
     },
   },
   // One long exhale.
   do: {
-    air: { rise: 0.45, curl: 7, life: 1.3, rough: 8, thin: 0.1 },
+    air: { rise: 0.3, curl: 7, life: 0.7, rough: 8, thin: 0.1 },
     play(s) {
       const way = 0.86 + 0.1 * Math.sin(s.t * 2.2), g = 0.75 + 0.25 * Math.sin(s.t * 3.7)
-      s.puff(0.13, 0.13, 0.058, 18 * g, 0.95 * Math.cos(way), 0.95 * Math.sin(way), 9)
+      s.puff(0.21, 0.18, 0.055, 18 * g, 0.55 * Math.cos(way), 0.55 * Math.sin(way), 9)
     },
   },
   // Three small rings, thrown one after another.
   delegate: {
     air: { rise: 0.1, curl: 4, life: 0.5, rough: 5, thin: 0.1 },
     play(s) {
-      for (let n = 0; n < 3; n++) if (s.beat(2.1, n * 0.16)) s.ring({ x: 0.5 + (n - 1) * 0.1, y: 0.14, vx: (n - 1) * 0.25, vy: n === 1 ? 0.85 : 0.6, r0: 0.04, r1: 0.115, thick: 0.042, turn: (1 - n) * 0.5, flat: 0.8, life: 2, trail: 0.5 })
+      for (let n = 0; n < 3; n++) if (s.beat(2.1, n * 0.16)) s.ring({ x: 0.5 + (n - 1) * 0.1, y: 0.14, vx: (n - 1) * 0.15, vy: n === 1 ? 0.7 : 0.5, r0: 0.04, r1: 0.115, thick: 0.042, turn: (1 - n) * 0.5, flat: 0.8, life: 2, trail: 0.5 })
     },
   },
   // A hand that writes: the wave settles into a line.
@@ -123,7 +128,7 @@ export function air(seed = Math.random() * 99) {
     for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
       const dx = right(k), dy = down(i, j, k), back = sample(a, i + dx, j + dy), q = clamp(j - dy | 0, 0, H - 2) * W + clamp(i - dx | 0, 0, W - 2)
       const least = Math.min(d[q], d[q + 1], d[q + W], d[q + W + 1]), most = Math.max(d[q], d[q + 1], d[q + W], d[q + W + 1])
-      w[k] = Math.max(0, Math.min(most, Math.max(least, a[k] + (d[k] - back) * 0.5)) * fade - thin * dt)
+      w[k] = Math.max(0, Math.min(most, Math.max(least, a[k] + (d[k] - back) * 0.5)) * fade * (1 - RIM[k] * dt) - thin * dt)
     }
     ;[u, b] = [b, u]
     ;[v, c] = [c, v]

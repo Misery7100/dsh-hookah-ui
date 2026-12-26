@@ -1,6 +1,6 @@
 // Spec 0032 row 2, spec 0013 row 10 and spec 0049: the working sign follows what the turn is doing, in five groups.
 // The client entry watches each transcript and writes its group to data-hui-work on it, holding each
-// one at least a second; smoke.js draws it in the places that showed the working dots.
+// one at least two seconds; smoke.js draws it in the places that showed the working dots.
 import { quench, smoke } from './smoke.js'
 
 const GROUPS = {

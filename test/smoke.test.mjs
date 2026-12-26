@@ -36,6 +36,24 @@ test('the shapes differ: writing lies to the side, the rest rises', () => {
   for (const kind of ['think', 'look', 'delegate']) assert.ok(Math.max(...at(kind).map(one => one.y)) > 0.62, `${kind} rises`)
 })
 
+test('no smoke is cut off by the edge of its picture', () => {
+  for (const kind of Object.keys(SMOKES)) for (const seed of [12.3, 95.1]) for (const step of [1 / 30, 1 / 15]) {
+    const one = air(seed), most = { left: 0, right: 0, top: 0, foot: 0 }
+    let count = 0
+    one.set(kind)
+    for (let i = 0; i < 8 / step; i++) {
+      one.step(step)
+      if (i * step < 1.5 || i % 3) continue
+      const now = picture(one), at = (x, y) => now[(y * W + x) * 4 + 3], line = (n, of) => Math.max(...Array.from({ length: n }, (_, k) => of(k)))
+      count++
+      // Just within the seam where the picture itself fades.
+      most.left += line(H, y => at(4, y)); most.right += line(H, y => at(W - 5, y)); most.top += line(W, x => at(x, 10)); most.foot += line(W, x => at(x, H - 4))
+    }
+    // Of 255. Writing begins at the left, so it is a little nearer there.
+    for (const side in most) assert.ok(most[side] / count < 50, `${kind}, ${side}, seed ${seed} at ${step}: ${most[side] / count}`)
+  }
+})
+
 test('a change of work blows the old smoke off, and the new one begins as the last of it goes', () => {
   for (const from of Object.keys(SMOKES)) for (const to of Object.keys(SMOKES)) if (from !== to) {
     const one = air(3), all = () => seen(picture(one)).all

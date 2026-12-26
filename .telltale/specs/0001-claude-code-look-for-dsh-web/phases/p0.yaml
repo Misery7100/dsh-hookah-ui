@@ -2211,3 +2211,13 @@ entries:
     spec 0049: the smoke is drawn in a worker; the client's look is unchanged and the row held
   evidence: "`npm test` 309 passed"
   action: decided
+- n: 208
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T15:31:59Z"
+  attempt: 1
+  claim: |-
+    touched src/client/smoke.js and work.js for the smoke's edges; row 3 holds
+  evidence: "`npm test` 310 passed"
+  action: decided

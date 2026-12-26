@@ -1,0 +1,23 @@
+# telltale: the log of spec 0049 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 49
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-26T14:07:23Z"
+  note: |-
+    Owner, 2026-12-26: 'Some transitions between animations are buggy due complex render (my guess)'. Measured: with the processor slowed 4 times dsh's own drawing blocks the page 0.3-0.7 s just as the work changes, and the smoke's pictures came 93 ms apart in the middle and up to 893 ms. Besides, a new shape was thrown into the old one, and think/read turns every 1-2 s.
+- n: 2
+  at: "2026-12-26T14:11:47Z"
+  note: |-
+    Fresh review of the worker: 2 bugs (a timer of a closed conversation started smoke again; an old worker's error could end the next one), a blob URL left behind, the hidden page left to the browser, row 3's 0.3 s, and no test of the worker: all fixed.
+- n: 3
+  at: "2026-12-26T15:28:08Z"
+  note: |-
+    Owner, 2026-12-26: 'Animation for "running" - isn't it cropped a bit?' It was: the stream met the top and the right of its picture at up to 240 of 255 and ended there in a straight line; the page itself clips nothing. The stream is slower and shorter-lived, starts a little further in, and all smoke thins out faster towards the top and the right. The rings lean less to the sides. The picture keeps the size of row 2. A test holds each kind to less than 50 of 255 on average just within each edge.
+- n: 4
+  at: "2026-12-26T15:31:59Z"
+  note: |-
+    Fresh review of p0#3: the smoke starts from a random seed, and with some seeds the running stream still met the left and the foot. It now thins out at all four sides, and the test takes other seeds and both step sizes. Over 28 runs of each kind the worst side averages 58 of 255 where the picture's own fade begins (running, slow step); the other kinds stay under 40.
