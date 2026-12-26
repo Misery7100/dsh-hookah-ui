@@ -2262,3 +2262,13 @@ entries:
   claim: "the breath is a glow in the crack; the client entry is used as before"
   evidence: "`npm test` 312 passed"
   action: decided
+- n: 214
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T16:58:04Z"
+  attempt: 1
+  claim: |-
+    fixes to the mascot, the lists, the question card's place and the panel's line; the client entry is used as before
+  evidence: "`npm test` 315 passed"
+  action: decided

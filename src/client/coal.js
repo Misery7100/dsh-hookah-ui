@@ -28,6 +28,12 @@ export function start(state, from, since = 0, heat = 1) {
   return state === 'cold' ? 1.4 : state === 'work' ? heated(heat) : state === 'wait' ? 2.3 : 0
 }
 
+/** Two glows in his crack as one, each [how high, how strong], by how much is to be seen of each: none leaps as it comes or goes. */
+const glows = ([high, strong] = [0, 0], [low, weak] = [0, 0]) => {
+  const one = high * strong, other = low * weak, all = one + other
+  return all > 0.001 ? [(high * one + low * other) / all, (strong * one + weak * other) / all] : undefined
+}
+
 /** Between two poses, `u` from 0 to 1, `s` seconds after the first: its sparks fly on and go out. */
 export function between(a, b, u, s = 0) {
   const part = Object.fromEntries(MIXED.map(key => [key, (a[key] ?? 0) * (1 - u) + (b[key] ?? 0) * u]))
@@ -35,7 +41,8 @@ export function between(a, b, u, s = 0) {
   // Each turns about its own point; the one that turns more has more of a say.
   const wa = Math.abs(a.rot ?? 0) * (1 - u), wb = Math.abs(b.rot ?? 0) * u, share = wa + wb ? wb / (wa + wb) : u, [ax, ay] = a.pivot ?? [0, 0], [bx, by] = b.pivot ?? [0, 0]
   const bits = [...b.bits ?? [], ...(a.bits ?? []).filter(one => one.kind === 'spark' && one.age > 0).map(one => ({ ...one, age: one.age + s, fade: (one.fade ?? 1) * (1 - u) }))]
-  return { ...b, ...part, bits, mood: { ...feels(a.mood, b.mood, u), squeeze: b.mood?.squeeze ?? 0, wink: b.mood?.wink ?? 0 }, look: [0, 1].map(i => (a.look?.[i] ?? 0) * (1 - u) + (b.look?.[i] ?? 0) * u), pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
+  const vein = glows(a.vein && [a.vein[0], a.vein[1] * (1 - u)], b.vein && [b.vein[0], b.vein[1] * u])
+  return { ...b, ...part, vein, bits, mood: { ...feels(a.mood, b.mood, u), squeeze: b.mood?.squeeze ?? 0, wink: b.mood?.wink ?? 0 }, look: [0, 1].map(i => (a.look?.[i] ?? 0) * (1 - u) + (b.look?.[i] ?? 0) * u), pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
 }
 
 /** How long he takes to a state's own heat, in seconds. */
@@ -48,7 +55,8 @@ export function carry(state, pose, was, t) {
   const from = was.heat ?? 0, before = was.past ?? (() => from), own = pose.past ?? (() => pose.heat ?? 0), long = WARMING[state]
   const now = state === 'done' ? s => from * own(s) : long ? s => { const u = ease((t - s) / long); return from * (1 - u) + own(s) * u } : s => from * Math.exp(-(((t - s) / 2.2) ** 1.35))
   const past = s => s >= t ? before(s - t) : now(s), next = { ...pose, past, heat: past(0) }
-  if (state === 'done') next.ember = pose.ember * Math.min(1, from / 0.6)
+  // Work that was over at once leaves his crack dark: the blue climbs it from the foot, and the ember takes over from it.
+  if (state === 'done' && t < 4) next.vein = [Math.max(was.high ?? 0, 1.08 * ease((t - 0.2) / 1.3)), (1 - Math.min(1, from / 0.6)) * ease(t / 0.5) * (1 - ease((t - 2.2) / 1.8))]
   return next
 }
 
@@ -88,7 +96,9 @@ export function life(small = false) {
     const goes = next === 'cold' || next === 'done' ? added : {}, less = key => (last[key] ?? 0) - (goes[key] ?? 0)
     before = last && state !== 'sweep' ? { pose: { ...last, cap: 0, rot: less('rot'), y: less('y'), squash: less('squash') }, t: at, long: blendOf(next) } : undefined
     // Only what comes live goes on from his heat; an old end is long cold.
-    warm = before && next !== 'work' && at < 5 ? { was: last, t: at } : undefined
+    // The blue of a finish starts as high as a breath he is still taking is about to get.
+    const breath = (now - inhaled) / 1000
+    warm = before && next !== 'work' && at < 5 ? { was: { ...last, high: breath < BREATHES ? breathed({}, breath + 0.3, deep).vein[0] : 0 }, t: at } : undefined
     state = next
     began = now - at * 1000
   }
@@ -271,7 +281,7 @@ export function life(small = false) {
 /** A pose with a breath over it, `s` seconds after it began: he swells, shuts his eyes, and a glow climbs his crack and dims. */
 export function breathed(pose, s, deep, small) {
   const wave = (a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))), full = wave(0, 0.5, 0.75, 1.6)
-  return { ...pose, vein: [(deep ? 1.08 : 0.62) * ease((s - 0.1) / 0.75), 1 - ease((s - 1) / 0.85)], y: (pose.y ?? 0) - (deep ? 1 : 0.5) * (small ? 20 : 8) * full, squash: (pose.squash ?? 0) - 0.06 * full, lid: lidOf(pose) * (1 - 0.9 * wave(0, 0.3, 0.9, 1.3)) }
+  return { ...pose, vein: glows(pose.vein, [(deep ? 1.08 : 0.62) * ease((s - 0.1) / 0.75), 1 - ease((s - 1) / 0.85)]) ?? [0, 0], y: (pose.y ?? 0) - (deep ? 1 : 0.5) * (small ? 20 : 8) * full, squash: (pose.squash ?? 0) - 0.06 * full, lid: lidOf(pose) * (1 - 0.9 * wave(0, 0.3, 0.9, 1.3)) }
 }
 
 /** So long he sleeps, in ms, before the tongs come for him. */
@@ -280,8 +290,13 @@ const SPENT = 30 * 60000
 const ABSENT = 5 * 60000
 /** Peek tells with this event that a file was attached. */
 export const ATTACH = 'hui-attach'
-/** What somebody does in the input field that he watches. The editor keeps a paste from becoming a `beforeinput`. */
-export const SAID = ['beforeinput', 'paste', ATTACH]
+/** What somebody does in the input field that he watches. The editor keeps a paste, a cut and the keys that delete from
+ * becoming a `beforeinput`. */
+export const SAID = ['beforeinput', 'paste', 'cut', 'keydown', ATTACH]
+/** Whether `event`, one of SAID, changes what is written: a cut takes something along, and of the keys only those that
+ * delete count, and only where something is written. */
+export const wrote = ({ type, key, target }, picked = () => !getSelection()?.isCollapsed) => type === 'cut' ? picked()
+  : type !== 'keydown' || (key === 'Backspace' || key === 'Delete') && Boolean(target.closest?.('[contenteditable="true"]')?.textContent)
 /** Peek tells with this event that a message went out. */
 export const SENT = 'hui-sent'
 /** How long he breathes in when a message is sent, in seconds, and after how long without work he does so deeply. */
@@ -313,7 +328,7 @@ const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' &&
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. At work he takes them only while sparks fly. */
 const sparing = (state, t) => state === 'work' ? nods(t) || t > 5 && (t - 5) % 6.5 > 0.1 && (t - 5) % 6.5 < 3.5 ? 30 : 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
 
-/** A small coal has no sparks, and three of them at work cost more than he does. */
+/** A small coal has no sparks, and two of them at work cost more than he does. */
 export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
 
 /**
@@ -422,7 +437,11 @@ export function stand(page, place, kid = false) {
     box.dataset.huiCoal = next
     rate = 60
   }
-  const write = event => { if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
+  const write = event => {
+    if (!wrote(event)) return
+    if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'paste' ? GLANCE : undefined)
+    rate = 60
+  }
   const inhale = () => { him.breathe(performance.now()); rate = 60 }
   // At the press: a moment later the picture under the pointer is another one, and no click would come.
   const poke = () => {

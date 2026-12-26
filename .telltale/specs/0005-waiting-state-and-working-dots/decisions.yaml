@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; its scroll follows spec 0014 rows 1-2 (the floor is held while it waits and the reader was there; landing at the floor when it leaves). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+    On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; its scroll follows spec 0014 rows 1-2 (the floor is held while it waits and the reader was there; landing at the floor when it leaves). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement. While something waits there a transcript shorter than the window does not take the free height, so the card follows its last turn; views that lay themselves under the composer, as the trajectory, keep their height.
   paths:
   - |-
     .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
@@ -27,6 +27,12 @@ decisions:
     why: |-
       Spec 0014 P2: the grow-only follow let ui-chat's scroll writes move a waiting card under the composer
     from: p0#4
+  - at: "2026-12-26T16:58:04Z"
+    field: text
+    was: |-
+      On screens 768 px and wider the conversation.composer chain's entry renders in [data-cui-takeover] between the transcript (<Views />) and the sticky composer seat inside [data-conversation-scroll], aligned to the transcript column, so a question card, plan review card or any other takeover scrolls with the conversation; its scroll follows spec 0014 rows 1-2 (the floor is held while it waits and the reader was there; landing at the floor when it leaves). Below 768 px dsh's overlay stays. Supersedes spec 0003 row 2's placement.
+    why: |-
+      Owner, 2026-12-26: on the first message of a session the card stood at the bottom (spec 49 p0#11)
 - id: 2
   grade: ASSUMED
   text: |-

@@ -233,10 +233,17 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there.
+    His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there. After a finish his crack never goes dark: where the work was too short to heat him, the blue climbs the crack from the foot within 1.5 s, or goes on from the height a breath has reached, and the ember takes over from it by 4 s. A glow in the crack that comes or goes with a change of state does so without a leap.
   paths:
   - src/client/coal.js
   from: p5#4
+  history:
+  - at: "2026-12-26T16:58:04Z"
+    field: text
+    was: |-
+      His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there.
+    why: |-
+      Owner, 2026-12-26: after a short run the blue came from nowhere (spec 49 p0#11)
 - id: 13
   grade: ASSUMED
   text: |-
@@ -255,7 +262,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
   paths:
   - src/client/crew.js
   - src/client/desk.js
@@ -267,6 +274,11 @@ decisions:
       In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s with ash after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
     why: |-
       owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
+  - at: "2026-12-26T16:58:04Z"
+    field: text
+    was: |-
+      In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, three at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    why: "Owner, 2026-12-26: two are enough, three look too much (spec 49 p0#11)"
 - id: 15
   grade: ASSUMED
   text: |-
@@ -322,11 +334,17 @@ decisions:
 - id: 21
   grade: ASSUMED
   text: |-
-    A paste and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s. Removing a file does not count, nor do files a session already held when it was opened.
+    A paste, a cut with something selected, Backspace and Delete where something is written, and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s after a paste or a file, for 1.85 s after the others. Removing a file does not count, nor do files a session already held when it was opened.
   paths:
   - src/client/coal.js
   - src/client/peek.jsx
   from: p0#9
+  history:
+  - at: "2026-12-26T16:58:04Z"
+    field: text
+    was: |-
+      A paste and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s. Removing a file does not count, nor do files a session already held when it was opened.
+    why: "Owner, 2026-12-26: deleting is editing too (spec 49 p0#12)"
 - id: 22
   grade: ASSUMED
   text: |-

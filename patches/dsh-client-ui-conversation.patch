@@ -3514,7 +3514,7 @@ index d294135..6f2a63b 100644
    )
  }
 diff --git a/src/client/skeleton/DefaultConversationViews.tsx b/src/client/skeleton/DefaultConversationViews.tsx
-index 0561b3f..5054cb4 100644
+index 0561b3f..9051b8e 100644
 --- a/src/client/skeleton/DefaultConversationViews.tsx
 +++ b/src/client/skeleton/DefaultConversationViews.tsx
 @@ -1,10 +1,25 @@
@@ -3544,10 +3544,12 @@ index 0561b3f..5054cb4 100644
  /**
   * Renders the active Session view inside the resident scrollport and keeps
   * the input draft persisted while blank Hero chrome is visible.
-@@ -35,6 +50,7 @@ export function DefaultConversationViews({
+@@ -34,7 +49,8 @@ export function DefaultConversationViews({
+   if (session.blank && conversationPhase(session, conversation) === 'blank') return null
    const viewId = view ?? active?.id
    return (
-     <div className={css.viewArea}>
+-    <div className={css.viewArea}>
++    <div className={css.viewArea} data-hui-view="">
 +      <ViewMarks view={viewId} />
        {viewId !== undefined && renderSlot('conversation.view', {
          inspectCall,

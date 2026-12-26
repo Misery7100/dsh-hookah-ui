@@ -1,6 +1,6 @@
 // Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ATTACH, POKE, SAID, SENT, stand } from './coal.js'
+import { ATTACH, POKE, SAID, SENT, stand, wrote } from './coal.js'
 import { crew } from './crew.js'
 import { crewOf, sessionCoal, upFor } from './desk.js'
 import { useHeld } from './held.js'
@@ -88,7 +88,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
   useEffect(() => {
     const card = clip.current?.closest('[data-composer-card]')
     if (!card || known.at === undefined) return undefined
-    const write = () => { written.set(sessionId, known.at); setSeen(known.at) }
+    const write = event => { if (wrote(event)) { written.set(sessionId, known.at); setSeen(known.at) } }
     const names = [...SAID, POKE]
     for (const name of names) card.addEventListener(name, write, true)
     return () => { for (const name of names) card.removeEventListener(name, write, true) }

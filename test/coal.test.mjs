@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe, nods } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { between, breathed, carry, enter, kidRate, life, start } from '../src/client/coal.js'
+import { SAID, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -171,7 +171,70 @@ test('work that ends early leaves him as warm as he was, seen or not', () => {
       last = heat
     }
   }
-  assert.ok(carry('done', act('done', 1), { heat: .2 }, 1).ember < act('done', 1).ember + .001)
+})
+
+test('after work of any length the blue comes into his crack by itself: it climbs, and nothing in it leaps', () => {
+  for (const work of [300, 1000, 6000, 40000]) for (const small of [false, true]) {
+    const him = life(small)
+    let now = 0, last
+    const run = (ms, look) => { for (const end = now + ms; now < end; now += 16) { const { pose } = him.at(now); look?.(pose) } }
+    him.ask('cold', 0)
+    run(8000)
+    him.breathe(now)
+    run(160)
+    him.ask('work', now)
+    run(work)
+    him.ask('done', now, 0)
+    let least = 1
+    const end = now
+    run(45000, pose => {
+      const [high, strong] = pose.vein ?? [0, 0], is = { ember: pose.ember ?? 0, strong, high: high * strong, blue: pose.blue ?? 0 }
+      for (const key in is) if (last) assert.ok(Math.abs(is[key] - last[key]) < .09, `${key} after ${work} ms, ${now - end} ms on: ${last[key]} to ${is[key]}`)
+      last = is
+      if (now - end > 700 && now - end < 20000) least = Math.min(least, Math.max(is.ember, strong, pose.heat))
+    })
+    assert.ok(least > .35, `after ${work} ms the crack does not go dark on the way: ${least}`)
+    assert.ok(last.ember > .7)
+  }
+})
+
+test('a glow in his crack neither leaps nor sinks and climbs again, whatever comes after a finish and when', () => {
+  const run = (work, wait, then) => {
+    const him = life(true), seen = []
+    let now = 0
+    const go = ms => { for (const end = now + ms; now < end; now += 16) { const [high, strong] = him.at(now).pose.vein ?? [0, 0]; seen.push([high, strong]) } }
+    him.ask('cold', 0)
+    go(8000)
+    him.breathe(now)
+    go(160)
+    him.ask('work', now)
+    go(work)
+    him.ask('done', now, 0)
+    const end = seen.length
+    go(wait)
+    if (then === 'send') { him.breathe(now); go(160); him.ask('work', now) } else if (then) him.ask(then, now)
+    go(4000)
+    for (let i = 1; i < seen.length; i++) {
+      const [a, b] = [seen[i - 1], seen[i]]
+      assert.ok(Math.abs(a[0] * a[1] - b[0] * b[1]) < .1, `${work} ${wait} ${then}: ${a} to ${b}`)
+    }
+    return seen.slice(end)
+  }
+  for (const work of [200, 600, 1100, 3000, 40000]) for (const wait of [700, 1500, 2500, 3500, 3950, 10000, 25000]) for (const then of ['cold', 'work', 'send']) run(work, wait, then)
+  for (const work of [300, 600, 900, 1100]) {
+    const seen = run(work, 0).slice(0, 125).map(([high]) => high)
+    for (let i = 1; i < seen.length; i++) assert.ok(seen[i] > Math.max(...seen.slice(0, i)) - .1, `after ${work} ms it does not sink: ${seen[i]}`)
+  }
+  // Long after a finish the breath climbs from the foot.
+  const seen = run(40000, 10000, 'send').slice(626)
+  assert.ok(seen.slice(0, 5).every(([high]) => high < .1))
+})
+
+test('keys that delete, and a cut, are writing too; other keys and an empty field are not', () => {
+  const on = (type, key, textContent = 'a', picked = true, field = { textContent }) => wrote({ type, key, target: { textContent: 'a button', closest: () => field } }, () => picked)
+  assert.deepEqual([on('keydown', 'Backspace'), on('keydown', 'Delete'), on('cut'), on('beforeinput', undefined, ''), on('paste', undefined, '')], [true, true, true, true, true])
+  assert.deepEqual([on('keydown', 'Backspace', ''), on('keydown', 'a'), on('keydown', 'Enter'), on('cut', undefined, 'a', false), on('keydown', 'Backspace', '', true, null)], [false, false, false, false, false])
+  assert.ok(['cut', 'keydown'].every(name => SAID.includes(name)))
 })
 
 test('written to while still warm, he heats up from there', () => {

@@ -29,13 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - His eyes tell the moment. They narrow at work, one grows big when he asks you, a smile and a wink follow a finish, and a click startles him. After five minutes of work he nods off now and then.
 
-- He opens his eyes once he has arrived, and blinks while he watches you write, paste or attach a file. When you wake him so, or with a click, after a finish, he shakes the ash off his head; new work flicks it off.
+- He opens his eyes once he has arrived, and blinks while he watches you write, delete, paste or attach a file. When you wake him so, or with a click, after a finish, he shakes the ash off his head; new work flicks it off.
 
 - A click right after a finish takes only the ash: he keeps smiling and cools on, and new ash gathers. Ash comes as slowly as on real coal, a pale powder that spreads from his edges over about four minutes after the finish.
 
 - Once he has slept for half an hour he is not woken any more: tongs come up behind the field and pull him down, and a fresh coal jumps out. The same happens when you come back to the window after five minutes or more.
 
-- Subagents sit beside him in a session as small coals, one each, three at most and then a number. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
+- Subagents sit beside him in a session as small coals, one each, two at most and then a number. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
 
@@ -90,6 +90,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The hookah of dots on the start screen. Mr. Coal has taken its place.
 
 ### Fixed
+
+- A question or a plan to review in a short conversation stands right under the last message. It stood at the bottom of the window, far from what it belongs to.
+
+- The line between the conversation and the session panel is whole at every zoom of the browser. At 110% and 125% it could fade out beside the input field.
 
 - Scrollbars inside the chat, in a step group's card, the edited files, a queued message, an interactive reply and the usage lists, are the thin dark one of the page instead of the browser's own.
 

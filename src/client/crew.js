@@ -1,7 +1,7 @@
-// Spec 0048: the subagents of a session as small coals on the input field beside Mr. Coal, three at most and then a number.
+// Spec 0048: the subagents of a session as small coals on the input field beside Mr. Coal, two at most and then a number.
 import { stand } from './coal.js'
 
-export const MOST = 3
+export const MOST = 2
 /** Milliseconds: a finished one stays this long, a failed one's ash too; and how long the word on an end may take. */
 const DONE = 5000, FAILED = 20000, UNSURE = 3000
 /** When everything is stopped, the subagents' ends can come before the session's: none is to start burning by then. */
@@ -32,7 +32,7 @@ export function crew(box, place = seat => stand(seat, () => seat, true)) {
   const here = new Map(), leaving = new Map(), unseen = new Set(), shutting = new Set(), number = document.createElement('span')
   // The places in the row, the first beside him: `id` of who sits there, none in a gap.
   let slots = [], quiet, all = new Map(), stopped = false, theme = 'dark'
-  number.dataset.huiMore = ''
+  number.dataset.huiOthers = ''
   box.append(number)
   const leave = (id, flick) => {
     const one = here.get(id)
