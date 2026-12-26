@@ -7,10 +7,22 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1; its groups, its hold of a second and the amber sign for waiting stay.
+    The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
   paths:
   - src/client/smoke.js
   - src/client/work.js
+  history:
+  - at: "2026-12-26T14:10:41Z"
+    field: text
+    was: |-
+      The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1; its groups, its hold of a second and the amber sign for waiting stay.
+    why: |-
+      row 3: a kind is shown for at least 2 s, since think and read turn every second or two
+  - at: "2026-12-26T14:11:47Z"
+    field: text
+    was: |-
+      The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings, the colour and the hold of a second of spec 0032 rows 1 and 10; its groups and the amber sign for waiting stay.
+    why: "the hold is spec 0013 row 10's"
 - id: 2
   grade: ASSUMED
   text: |-
@@ -20,7 +32,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    When the work changes, the smoke that is there drifts off and the new begins at once; no picture is swapped. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 4 ms; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. When the work changes, the smoke that is there is blown off in about half a second, and the new begins after 0.3 s, while the last of it fades; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 8 ms, and each as long as the time gone by; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
   paths:
   - src/client/smoke.js
   history:
@@ -30,6 +42,18 @@ decisions:
       When the work changes, the smoke that is there drifts off and the new begins; no picture is swapped. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 4 ms; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
     why: says how the smoke ends
     from: p1#4
+  - at: "2026-12-26T14:07:23Z"
+    field: text
+    was: |-
+      When the work changes, the smoke that is there drifts off and the new begins at once; no picture is swapped. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 4 ms; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    why: |-
+      owner 2026-12-26: transitions are buggy; the page is blocked as the work changes, and two shapes at once are a blot
+  - at: "2026-12-26T14:10:41Z"
+    field: text
+    was: |-
+      The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. When the work changes, the smoke that is there is blown off within 0.3 s and the new begins as the last of it goes; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 8 ms, and each as long as the time gone by; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    why: |-
+      review: the old smoke is not all gone after 0.3 s, and a hidden page is told, not left to the browser
 - id: 4
   grade: ASSUMED
   text: |-

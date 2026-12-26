@@ -1,7 +1,7 @@
 // Spec 0032 row 2, spec 0013 row 10 and spec 0049: the working sign follows what the turn is doing, in five groups.
 // The client entry watches each transcript and writes its group to data-hui-work on it, holding each
 // one at least a second; smoke.js draws it in the places that showed the working dots.
-import { smoke } from './smoke.js'
+import { quench, smoke } from './smoke.js'
 
 const GROUPS = {
   thinking: 'think', plan: 'think',
@@ -123,6 +123,8 @@ const runningIn = scroll => last(scroll, LIVE_GROUP) ? 'group' : last(scroll, RU
  * (group, turn) and data-hui-card (what waits). Its flow says with data-hui-footed that it ends with a turn's footer.
  */
 export function watchWork() {
+  // An agent turns between thinking and reading every second or two; a puff takes one, a ring one and a half.
+  const HOLD = 2000
   let frame = 0
   const mark = (element, state) => {
     for (const [name, value] of Object.entries(state)) {
@@ -131,20 +133,20 @@ export function watchWork() {
       else element.dataset[name] = value
     }
   }
-  // By conversation: its own second of hold, and its own smoke.
+  // By conversation: its own hold, and its own smoke.
   const signs = new Map()
   const signOf = scroll => {
     let sign = signs.get(scroll)
     if (!sign) {
       const drawn = smoke()
-      sign = { drawn, hold: holder(group => { mark(scroll, { huiWork: group }); drawn.show(group, group && placesIn(scroll)) }) }
+      sign = { drawn, hold: holder(group => { mark(scroll, { huiWork: group }); drawn.show(group, group && placesIn(scroll)) }, HOLD) }
       signs.set(scroll, sign)
     }
     return sign
   }
   const conversations = () => document.querySelectorAll('[data-conversation-scroll]')
   const update = () => {
-    for (const [scroll, { drawn }] of signs) if (!scroll.isConnected) { drawn.show(undefined); signs.delete(scroll) }
+    for (const [scroll, sign] of signs) if (!scroll.isConnected) { sign.hold(undefined); signs.delete(scroll) }
     for (const scroll of conversations()) {
       const card = waiting(scroll)
       mark(scroll, { huiRunning: runningIn(scroll), huiCard: card })
@@ -167,11 +169,9 @@ export function watchWork() {
   return () => {
     observer.disconnect()
     cancelAnimationFrame(frame)
-    for (const scroll of conversations()) {
-      signs.get(scroll)?.hold(undefined)
-      mark(scroll, { huiRunning: undefined, huiCard: undefined, huiWork: undefined })
-    }
-    for (const { drawn } of signs.values()) drawn.show(undefined)
+    for (const { hold } of signs.values()) hold(undefined)
+    for (const scroll of conversations()) mark(scroll, { huiRunning: undefined, huiCard: undefined, huiWork: undefined })
+    quench()
   }
 }
 

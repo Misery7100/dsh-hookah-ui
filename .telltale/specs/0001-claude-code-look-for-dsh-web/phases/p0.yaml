@@ -2201,3 +2201,13 @@ entries:
     spec 0049: the old hookah path data left brand-art.js; no Claude or Anthropic name, glyph or typeface came in
   evidence: "`npm test` 306 passed"
   action: decided
+- n: 207
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T14:11:47Z"
+  attempt: 1
+  claim: |-
+    spec 0049: the smoke is drawn in a worker; the client's look is unchanged and the row held
+  evidence: "`npm test` 309 passed"
+  action: decided

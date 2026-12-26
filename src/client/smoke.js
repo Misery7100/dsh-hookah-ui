@@ -61,13 +61,16 @@ export const SMOKES = {
 /** Lit and shaded smoke by theme: on a light page it has to be darker than the page. */
 const TONES = { dark: [[238, 234, 228], [112, 107, 102]], light: [[190, 185, 178], [92, 87, 82]] }
 
+/** How long the old smoke is blown off, in seconds, before the new begins: at this size two shapes at once are a blot. */
+const CLEAR = 0.28
+
 const across = one => one.r0 + (one.r1 - one.r0) * (1 - Math.exp(-one.age * 1.3))
 
 /** The air in one picture. `seed` makes it the same every time. */
 export function air(seed = Math.random() * 99) {
   let u = field(), v = field(), d = field(), a = field(), b = field(), c = field(), w = field()
   const p = field(), swell = field(), lump = field(), all = field(), shade = field()
-  let kind, t = 0, began = 0, dt = 1 / 30, count = 0, blow = 0, hold = 0, level = 0, rings = []
+  let kind, before, t = 0, began = 0, dt = 1 / 30, count = 0, blow = 0, hold = 0, level = 0, rings = []
   const sample = (f, x, y) => {
     x = x < 0 ? 0 : x > W - 1.001 ? W - 1.001 : x
     y = y < 0 ? 0 : y > H - 1.001 ? H - 1.001 : y
@@ -128,7 +131,7 @@ export function air(seed = Math.random() * 99) {
   }
   const drawRing = one => {
     const R = across(one) * W, thick = one.thick * W * (1 + one.age * 0.25), cx = one.x * W, cy = H - one.y * W, far = R + thick * 2.6, cos = Math.cos(one.turn), sin = Math.sin(one.turn), e = one.age
-    const much = 1.7 * ease(e / 0.2) * (1 - ease((e / one.life - 0.35) / 0.65))
+    const much = 1.7 * ease(e / 0.2) * (1 - ease((e / one.life - 0.35) / 0.65)) * (one.left ?? 1)
     for (let j = Math.max(0, Math.floor(cy - far)); j < Math.min(H, cy + far); j++) for (let i = Math.max(0, Math.floor(cx - far)); i < Math.min(W, cx + far); i++) {
       const dx = i - cx, dy = j - cy, x = dx * cos + dy * sin, y = (dy * cos - dx * sin) / one.flat, rho = Math.sqrt(x * x + y * y)
       // Lumps that roll through it from its inside out, and a rim that frays with age.
@@ -138,29 +141,34 @@ export function air(seed = Math.random() * 99) {
     }
   }
   return {
-    /** What is breathed out from now on; what is in the air stays there. */
-    // A hair later than now, so that the moment 0 is still to come.
-    set(next) { kind = next; began = t + 1e-6 },
+    /** What is breathed out from now on, once what is in the air is blown off. */
+    set(next) {
+      // Changed again before the last one began: it is being blown off already.
+      if (t >= began) { before = kind; began = t + (kind === undefined ? 0 : CLEAR) + 1e-6 } // A hair later, so that the moment 0 is still to come.
+      kind = next
+    },
     step(seconds = 1 / 30) {
-      const { air: now, play } = SMOKES[kind], { wind = 0, lie, hold: held = 0 } = now
       dt = seconds
       t += dt
+      const clearing = t < began && before !== undefined, { air: usual, play } = SMOKES[clearing ? before : kind]
+      const now = clearing ? { ...usual, life: 0.19, rise: usual.rise + 0.5 } : usual, { wind = 0, lie, hold: held = 0 } = now
       const turn = 1 - Math.exp(-dt * 3.8)
       blow += (wind * W - blow) * turn
       hold += (held - hold) * turn
       if (lie) level = H - lie * W
       swell.fill(0)
       if (count++ % 2 === 0) for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) lump[k] = noise(i * 0.13 * FINE + seed, j * 0.13 * FINE + t * 0.55) + 0.6 * noise(i * 0.29 * FINE - seed, j * 0.29 * FINE + t * 0.9)
-      play(hand)
+      if (!clearing) play(hand)
       for (const one of rings) {
         one.age += dt
+        if (clearing || one.left !== undefined) one.left = (one.left ?? 1) * Math.exp(-dt / 0.17)
         const slow = Math.exp(-one.age * 0.55)
         one.x += one.vx * slow * dt
         one.y += one.vy * slow * dt
         // It loses a little smoke behind it, which the air plays with.
-        if (one.age < one.life * 0.6) { const q = one.seed + one.age * 5, r = across(one) * 0.8; hand.puff(one.x + r * Math.cos(q * 2.1), one.y + r * one.flat * Math.sin(q * 2.1) - 0.03, 0.02, 5 * one.trail, one.vx * 0.5 + 0.25 * Math.cos(q * 3), one.vy * 0.5 * slow + 0.2 * Math.sin(q * 4)) }
+        if (one.left === undefined && one.age < one.life * 0.6) { const q = one.seed + one.age * 5, r = across(one) * 0.8; hand.puff(one.x + r * Math.cos(q * 2.1), one.y + r * one.flat * Math.sin(q * 2.1) - 0.03, 0.02, 5 * one.trail, one.vx * 0.5 + 0.25 * Math.cos(q * 3), one.vy * 0.5 * slow + 0.2 * Math.sin(q * 4)) }
       }
-      rings = rings.filter(one => one.age < one.life)
+      rings = rings.filter(one => one.age < one.life && !(one.left < 0.02))
       flows(now)
       carries(now)
     },
@@ -184,65 +192,131 @@ export function air(seed = Math.random() * 99) {
 }
 
 /** A step may take so long, in ms; where it takes longer the smoke moves in half as many. */
-const SLOW = 4
+const SLOW = 8
+
+/**
+ * Draws every conversation's smoke into the canvases it is given. It knows no page, so it runs in a worker as well.
+ * @returns {(news: { id: number, over?: boolean, kind?: string, theme?: string, calm?: boolean, hidden?: boolean, add?: [number, HTMLCanvasElement | OffscreenCanvas], drop?: number, seen?: [number, boolean][] }) => void}
+ */
+export function drawer() {
+  const all = new Map(), image = new ImageData(W, H)
+  const put = one => { one.air.paint(image.data, one.theme); for (const brush of one.brushes.values()) brush.putImageData(image, 0, 0) }
+  /** Under Reduce Motion: the same moment of each kind of work. */
+  const still = one => {
+    const key = `${one.kind} ${one.theme}`
+    if (key === one.drawn) return
+    one.drawn = key
+    one.air = air(7)
+    one.air.set(one.kind)
+    for (let i = 0; i < 40; i++) one.air.step(1 / 15)
+    put(one)
+  }
+  const draw = one => now => {
+    one.frame = undefined
+    if (one.over || one.hidden || !one.seen.size) return
+    if (one.calm) { still(one); return }
+    one.drawn = undefined
+    one.frame = requestAnimationFrame(one.draw)
+    one.slow = one.cost > (one.slow ? SLOW / 2 : SLOW)
+    const gone = now - one.last
+    if (gone < (one.slow ? 1000 / 15 : 1000 / 30) - 4) return
+    one.last = now
+    const from = performance.now()
+    // As much time as has gone by: a late picture is not a slower smoke.
+    one.air.step(clamp(gone / 1000, 1 / 60, 1 / 15))
+    put(one)
+    one.cost += (performance.now() - from - one.cost) * 0.05
+  }
+  return ({ id, over, kind, theme, calm, hidden, add, drop, seen = [] }) => {
+    let one = all.get(id)
+    if (over) { if (one) one.over = true; all.delete(id); return }
+    if (!one) { one = { air: air(), brushes: new Map(), seen: new Set(), last: 0, cost: 0, slow: false }; one.draw = draw(one); all.set(id, one) }
+    if (kind !== undefined && kind !== one.kind) one.air.set(one.kind = kind)
+    if (theme !== undefined) Object.assign(one, { theme, calm, hidden })
+    if (add) { one.brushes.set(add[0], add[1].getContext('2d')); one.drawn = undefined }
+    if (drop !== undefined) { one.brushes.delete(drop); one.seen.delete(drop) }
+    for (const [n, is] of seen) if (is && one.brushes.has(n)) one.seen.add(n); else one.seen.delete(n)
+    one.frame ??= requestAnimationFrame(one.draw)
+  }
+}
+
+// dsh draws a changed transcript for up to half a second on a phone, just when the work changes; the smoke would stand
+// still with the page. build.mjs puts `drawer` as a worker's own script into SMOKE_WORKER; where the page may not start
+// one, it is drawn here.
+let worker, own, count = 0
+const alive = new Set()
+const inWorker = () => {
+  if (worker !== undefined) return worker !== null
+  worker = null
+  if (typeof SMOKE_WORKER !== 'string' || !HTMLCanvasElement.prototype.transferControlToOffscreen) return false
+  try {
+    const url = URL.createObjectURL(new Blob([SMOKE_WORKER], { type: 'text/javascript' })), mine = new Worker(url)
+    worker = mine
+    mine.onmessage = () => URL.revokeObjectURL(url)
+    mine.onerror = () => {
+      URL.revokeObjectURL(url)
+      mine.terminate()
+      // Several can come from one that fails, and one from before it was ended.
+      if (worker !== mine) return
+      worker = null
+      for (const again of [...alive]) again()
+    }
+  } catch { worker = null }
+  return worker !== null
+}
+const tell = (news, transfer) => { if (inWorker()) worker.postMessage(news, transfer ?? []); else (own ??= drawer())(news) }
+/** Ends the worker, when nothing shows smoke any more. */
+export const quench = () => { worker?.terminate(); worker = own = undefined }
 
 /**
  * One conversation's smoke, drawn into every place that shows its sign.
  * @returns {{ show(kind: string | undefined, places?: Element[]): void }} Without a kind the smoke is gone.
  */
 export function smoke() {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), pictures = new Map(), seen = new Set()
-  let kind, one, image, frame, last = 0, cost = 0, drawn
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), pictures = new Map()
+  let kind, id, told, at = []
   const eye = new IntersectionObserver(all => {
-    for (const { target, isIntersecting } of all) if (isIntersecting) seen.add(target); else seen.delete(target)
-    run()
+    if (id !== undefined) tell({ id, seen: all.map(({ target, isIntersecting }) => [+target.dataset.huiSmoke, isIntersecting]) })
   })
-  const theme = () => document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light'
-  const put = () => { for (const canvas of pictures.values()) canvas.getContext('2d').putImageData(image, 0, 0) }
-  /** Under Reduce Motion: the same moment of each kind of work. */
-  const still = () => {
-    const key = `${kind} ${theme()}`
-    if (key === drawn) return
-    drawn = key
-    one = air(7)
-    one.set(kind)
-    for (let i = 0; i < 40; i++) one.step(1 / 15)
-    one.paint(image.data, theme())
-    put()
+  const leave = place => { const canvas = pictures.get(place); eye.unobserve(canvas); tell({ id, drop: +canvas.dataset.huiSmoke }); canvas.remove(); delete place.dataset.huiSmoking; pictures.delete(place) }
+  /** What is shown, where it differs from what was told last. */
+  const say = () => {
+    const theme = document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light', key = `${kind} ${theme} ${calm.matches} ${document.hidden}`
+    if (key === told) return
+    told = key
+    tell({ id, kind, theme, calm: calm.matches, hidden: document.hidden })
   }
-  const draw = now => {
-    frame = undefined
-    if (kind === undefined || !seen.size) return
-    if (calm.matches) { still(); return }
-    drawn = undefined
-    frame = requestAnimationFrame(draw)
-    const pause = cost > SLOW ? 1 / 15 : 1 / 30
-    if (now - last < pause * 1000 - 4) return
-    last = now
-    const from = performance.now()
-    one.step(pause)
-    one.paint(image.data, theme())
-    put()
-    cost += (performance.now() - from - cost) * 0.05
+  const end = () => {
+    for (const place of [...pictures.keys()]) leave(place)
+    if (id !== undefined) tell({ id, over: true })
+    kind = id = told = undefined
+    calm.removeEventListener('change', say)
+    document.removeEventListener('visibilitychange', say)
+    alive.delete(again)
   }
-  const run = () => { frame ??= requestAnimationFrame(draw) }
-  const leave = place => { const canvas = pictures.get(place); eye.unobserve(canvas); seen.delete(canvas); canvas.remove(); delete place.dataset.huiSmoking; pictures.delete(place) }
-  return {
-    show(next, places = []) {
-      for (const place of [...pictures.keys()]) if (next === undefined || !place.isConnected || !places.includes(place)) leave(place)
-      if (next === undefined) { kind = one = drawn = undefined; calm.removeEventListener('change', run); return }
-      if (one === undefined) { one = air(); image ??= new ImageData(W, H); calm.addEventListener('change', run) }
-      if (next !== kind) one.set(kind = next)
-      for (const place of places) {
-        // React may have emptied a place it has kept.
-        const had = pictures.get(place)
-        if (had?.parentNode === place) continue
-        const canvas = had ?? document.createElement('canvas')
-        if (!had) { canvas.width = W; canvas.height = H; canvas.dataset.huiSmoke = ''; canvas.setAttribute('aria-hidden', 'true'); pictures.set(place, canvas); eye.observe(canvas); drawn = undefined }
-        place.dataset.huiSmoking = ''
-        place.append(canvas)
+  const again = () => { const was = kind; end(); show(was, at) }
+  const show = (next, places = []) => {
+    if (next === undefined) { end(); return }
+    at = places
+    if (id === undefined) { id = ++count; calm.addEventListener('change', say); document.addEventListener('visibilitychange', say); alive.add(again) }
+    for (const place of [...pictures.keys()]) if (!place.isConnected || !places.includes(place)) leave(place)
+    kind = next
+    say()
+    for (const place of places) {
+      // React may have emptied a place it has kept.
+      const had = pictures.get(place)
+      if (had?.parentNode === place) continue
+      const canvas = had ?? document.createElement('canvas')
+      if (!had) {
+        canvas.width = W; canvas.height = H; canvas.dataset.huiSmoke = ++count; canvas.setAttribute('aria-hidden', 'true')
+        pictures.set(place, canvas)
+        const brush = inWorker() ? canvas.transferControlToOffscreen() : canvas
+        tell({ id, add: [count, brush] }, [brush])
+        eye.observe(canvas)
       }
-      run()
-    },
+      place.dataset.huiSmoking = ''
+      place.append(canvas)
+    }
   }
+  return { show }
 }

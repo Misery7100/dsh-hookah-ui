@@ -79,7 +79,14 @@ const css = {
   setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: withFonts(compile(readFileSync(path, 'utf8')), dirname(path)), loader: 'text' })) },
 }
 
+// The smoke's drawing as a script of its own, which the client starts as a worker (spec 0049 row 3).
+const smokeWorker = (await build({
+  stdin: { contents: "import { drawer } from './src/client/smoke.js'\nconst tell = drawer()\nonmessage = ({ data }) => tell(data)\npostMessage('ready')", resolveDir: '.' },
+  bundle: true, format: 'iife', platform: 'browser', target: 'es2022', minify: true, write: false,
+})).outputFiles[0].text
+
 const { outputFiles } = await build({
+  define: { SMOKE_WORKER: JSON.stringify(smokeWorker) },
   entryPoints: ['src/client/index.jsx'],
   bundle: true,
   format: 'cjs',
