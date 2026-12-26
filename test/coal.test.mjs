@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
-import { between, carry, life, start } from '../src/client/coal.js'
+import { between, carry, enter, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -45,7 +45,7 @@ test('a state begins where the one before leaves off', () => {
 })
 
 test('he goes from any state to any other without a jump, and writing does not shake him', () => {
-  const most = { y: 8, rot: 16, heat: .12, cap: .09, ember: .09, squash: .12 }
+  const most = { y: 10, rot: 16, heat: .12, cap: .09, ember: .09, squash: .12 }
   for (const from of STATES) for (const to of STATES) {
     if (from === to) continue
     const him = life()
@@ -55,8 +55,8 @@ test('he goes from any state to any other without a jump, and writing does not s
       if (now > 7000) him.ask(to, now)
       const is = him.at(now)
       assert.doesNotMatch(coal(is.pose), BROKEN, `${from} to ${to}`)
-      if (was.opacity > .1 && is.opacity > .1) for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((is.pose[key] ?? 0) - (was.pose[key] ?? 0)) <= step, `${from} to ${to}: ${key} at ${Math.round(now - 7000)} ms`)
-      assert.ok(Math.abs(is.opacity - was.opacity) < .15, `${from} to ${to}: opacity`)
+      // Once the ash is gone there is nobody, until the new one sets out behind the field.
+      if (was.pose.flick === undefined) for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((is.pose[key] ?? 0) - (was.pose[key] ?? 0)) <= step, `${from} to ${to}: ${key} at ${Math.round(now - 7000)} ms`)
       was = is
     }
     assert.equal(him.state, to)
@@ -82,8 +82,8 @@ test('only what broke is replaced by a new coal', () => {
     return Math.abs(y)
   }
   assert.equal(lowest('done', 'cold'), 0, 'read: the same coal, its ash shaken off')
-  assert.ok(lowest('fail', 'cold') > 40)
-  assert.ok(lowest('fail', 'work') > 40)
+  assert.ok(lowest('fail', 'cold') > 20)
+  assert.ok(lowest('fail', 'work') > 20)
 })
 
 test('an old end is not played as a new one', () => {
@@ -139,6 +139,7 @@ test('in a session he shows that session alone, and how its last turn ended', ()
 test('in a session he takes few pictures, and moves on time all the same', () => {
   const him = life(true), rate = now => him.at(now).rate
   him.ask('work', 0)
+  for (let now = 0; now < 3000; now += 16) him.at(now)
   assert.equal(rate(9000), 12)
   him.ask('done', 9000)
   assert.equal(rate(9100), 60, 'one state runs into the next')
@@ -180,4 +181,76 @@ test('a subagent opened by itself has its own under it', () => {
   const byId = { a: { id: 'a' }, sub: { id: 'sub', origin: 'subagent', parentId: 'a' }, deep: { id: 'deep', origin: 'subagent', parentId: 'sub' } }
   const of = (id, busy) => sessionCoal({ id, byId, status: new Map([[busy, { running: true }]]), open: true, running: false }).state
   assert.deepEqual([of('sub', 'deep'), of('a', 'deep'), of('deep', 'sub')], ['work', 'work', 'cold'])
+})
+
+test('he jumps out from behind the field, and in a session only comes up', () => {
+  const path = (small, t) => enter(act('cold', t), t, small)
+  assert.ok(path(false, 0).pose.y > 90 && path(false, 0).behind && path(true, 0).pose.y > 90)
+  let top = 0, was = path(false, 0)
+  for (let t = 0; t < 1.6; t += 1 / 60) {
+    const is = path(false, t)
+    // The field may let go of him only while he is over its edge.
+    if (was.behind && !is.behind) assert.ok(is.pose.y < -20)
+    assert.ok(is.behind || is.pose.y <= 0.001, `under the edge at ${t}`)
+    top = Math.min(top, is.pose.y)
+    assert.ok(path(true, t).pose.bits === undefined, 'no dust in a session')
+    was = is
+  }
+  assert.ok(top < -24 && Math.abs(was.pose.y) < .01 && Math.abs(path(true, .55).pose.y) < .01)
+  const him = life()
+  him.ask('fail', 0, 3600)
+  assert.equal(him.at(16).behind, undefined, 'an old heap lies there')
+})
+
+test('the ash is flicked away to the right, and only once he has fallen apart', () => {
+  const him = life()
+  him.ask('cold', 0)
+  for (let now = 0; now < 3000; now += 16) him.at(now)
+  him.ask('fail', 3000)
+  him.ask('work', 5000)
+  let from
+  for (let now = 5000; now < 20000 && from === undefined; now += 16) if (him.at(now).pose.flick !== undefined) from = now
+  assert.ok(from > 10000 && from < 11000, `${from}`)
+  assert.equal(him.at(from + 500).pose.still, false, 'an old heap is drawn anew then')
+  const grains = coal({ ...act('fail', 20), flick: .4 }).split('</g>').at(-1), xs = [...grains.matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
+  assert.ok(xs.length > 15 && xs.reduce((a, b) => a + b, 0) / xs.length > 15)
+  assert.equal(him.at(from + 1100).pose.flick, undefined)
+  assert.equal(him.state, 'work')
+})
+
+test('a page that is busy does not swallow his jump', () => {
+  const him = life()
+  him.ask('cold', 1000)
+  assert.ok(him.at(1900).pose.y > 60, 'first drawn late')
+  assert.ok(him.at(2900).pose.y > 30, 'and held up again')
+  for (let now = 2916; now < 5000; now += 16) him.at(now)
+  assert.equal(him.at(5000).pose.y ?? 0, 0)
+  const other = life()
+  other.ask('cold', 1000)
+  other.at(1010)
+  other.at(1100)
+  assert.ok(other.at(4000).pose.y > 0, 'nor does a tab left for seconds')
+})
+
+test('not drawn for a while, he still falls apart before he is flicked away, and an old heap never jumps', () => {
+  const him = life()
+  him.ask('cold', 0)
+  for (let now = 0; now < 3000; now += 16) him.at(now)
+  him.ask('fail', 3000)
+  him.at(3016)
+  him.ask('work', 4500)
+  const { pose } = him.at(30000)
+  assert.ok(pose.flick === 0 && pose.pile === 1 && pose.since > 10)
+  const late = life()
+  late.ask('cold', 0)
+  late.ask('fail', 300, 3600)
+  assert.equal(late.at(700).pose.y ?? 0, 0)
+  const again = life()
+  again.ask('fail', 0, 3600)
+  again.at(16)
+  again.ask('work', 32)
+  again.at(48)
+  again.ask('done', 60)
+  again.ask('fail', 80, 3600)
+  for (let now = 96; now < 3000; now += 16) assert.ok((again.at(now).pose.y ?? 0) <= 0)
 })

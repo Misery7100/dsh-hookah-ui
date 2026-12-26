@@ -1,0 +1,26 @@
+# telltale: the log of spec 0048 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 48
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-26T02:47:30Z"
+  note: |-
+    Owner, 2026-12-26, after P5: he may appear as a jump from behind the input; on the start screen he lands with small dust, in a session he just goes up and peeks, no landing. After a failure a last transition removes the ashes, 'e.g. flick the right side'.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T02:57:58Z"
+  attempt: 1
+  claim: |-
+    the rows do not say how he appears and how what is left of a broken one goes
+  evidence: src/client/coal.js
+  action: decided
+  proposal: |-
+    ASSUMED: He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before lies there without a jump, and stays in sight while one reads further up.
+  options:
+  - the heap hides too and comes back without a jump
+  lean: the heap stays, as the owner prefers

@@ -1990,3 +1990,12 @@ entries:
     Mr. Coal in sessions is one more entry in a public slot of dsh, conversation.input.overlay
   evidence: src/client/index.jsx
   action: decided
+- n: 185
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T03:02:18Z"
+  attempt: 1
+  claim: "the jump and the flick are drawing only; no new contact with dsh"
+  evidence: src/client/coal.js
+  action: decided

@@ -38,7 +38,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28 }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, flick }) {
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
@@ -138,7 +138,28 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
     whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
   }
-  return `<defs>${defs}</defs><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="3" cy="0" rx="${f(46 - Math.min(14, -y * .3))}" ry="3.2" fill="#000" opacity="${theme === 'dark' ? .42 : .2}"/><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+  // Behind the field there is no ground under him.
+  let ground = clamp(1 - y / 12), gust = ''
+  if (flick !== undefined) {
+    [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
+    ground *= 1 - ease(flick / .4)
+  }
+  return `<defs>${defs}</defs><g opacity="${f(ground)}"><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="3" cy="0" rx="${f(46 - Math.min(14, -y * .3))}" ry="3.2" fill="#000" opacity="${theme === 'dark' ? .42 : .2}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+}
+/** How long a flick takes to clear what is left of him, in seconds. */
+export const FLICK = 1
+// A flick from the left, `s` seconds ago: it runs through what lies there, `tall` high, and every grain it reaches flies off to the right.
+function blown(whole, s, tall, id, ASH) {
+  const run = .4, front = -70 + 150 * s / run, high = q => tall * Math.exp(-((q / 29) ** 2))
+  const heap = front > 72 ? '' : `<mask id="${id}k" maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="140"><rect x="-40" y="-40" width="200" height="140" fill="url(#${id}j)"/></mask><linearGradient id="${id}j" gradientUnits="userSpaceOnUse" x1="${f(front + 45)}" x2="${f(front + 63)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><g mask="url(#${id}k)"><g transform="translate(0 82) skewX(${f(-16 * ease(s / .3))}) translate(0 -82)">${whole}</g></g>`
+  const out = Array.from({ length: 90 }, (_, i) => {
+    const x0 = -44 + 88 * rnd(i * 2.7), y0 = -high(x0) * rnd(i * 5.1) ** .8, life = .34 + .3 * rnd(i * 3.3), age = s - (x0 + 70) / 150 * run, u = age / life
+    if (u <= 0 || u >= 1) return ''
+    const big = i % 9 === 0, px = x0 + (70 + 150 * rnd(i * 7.9)) * age * (1 - .3 * u), py = Math.min(-1, y0 - (14 + 62 * rnd(i * 4.1)) * age + 105 * age * age), w = big ? 5 + 9 * u : .7 + 1.2 * rnd(i * 6.7)
+    return big ? `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(w * 1.5)}" ry="${f(w * .8)}" fill="${ASH}" opacity="${f(.3 * (1 - u) * Math.min(1, u * 6))}"/>`
+      : `<rect x="${f(px - w * 1.5)}" y="${f(py - w * .6)}" width="${f(w * 3)}" height="${f(w * 1.2)}" rx=".5" transform="rotate(${f(-18 + 50 * u)} ${f(px)} ${f(py)})" fill="${mixc(ASH, i % 3 ? '#ffffff' : '#2a2523', i % 3 ? .3 : .35)}" opacity="${f(.95 * (1 - u) ** .7)}"/>`
+  }).join('')
+  return [heap, out]
 }
 // Overheat, from a simulation: air is blown at him and the hot skin burns by itself. Seconds until the burning edge
 // arrives, by height (foot first) and by distance from an upright edge (edge first). It climbs, runs ahead along the edges, and closes in on the middle of the top.
@@ -270,7 +291,7 @@ const fail = t => {
 export const act = (state, t, beat = 'draw') => {
   if (state === 'wait') return wait(t); if (state === 'done') return done(t, +beat || NAP); if (state === 'fail') return fail(t)
   if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
-  if (state === 'cold') { const u = clamp(t / .38), s = t > .38 ? .1 * Math.exp(-(t - .38) * 9) * Math.cos((t - .38) * 22) : 0, w = t % 6; return { heat: 0, y: -46 * (1 - u * u), squash: s, eyes: t < .5 || w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], bits: [{ age: t - .38, x: 0, n: 10, kind: 'dust' }], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), squash: .012 * Math.sin((t - 9) * 1.5) * ease((t - 9) / 2), look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
+  if (state === 'cold') { const w = t % 6; return { heat: 0, squash: 0, eyes: w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), squash: .012 * Math.sin((t - 9) * 1.5) * ease((t - 9) / 2), look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
   const heat = t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5), r = t % 1.7 / 1.7
   return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], flame: flameAt(t, beat) }
 }

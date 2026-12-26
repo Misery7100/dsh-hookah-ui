@@ -1,5 +1,5 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
-import { act, coal } from '../coal/figure.js'
+import { FLICK, act, coal } from '../coal/figure.js'
 import { burn } from '../coal/fire.js'
 
 /** The moment that stands for a state where nothing may move. */
@@ -7,8 +7,6 @@ const STILL = { cold: 2.6, work: 6, wait: 3, done: 8, fail: 14 }
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
 const MIXED = ['heat', 'flame', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
-/** Clearing what is left of a broken one, then the new one landing, before he goes on to what he should show. */
-const SWEEP = 0.8, LANDED = 1.1
 const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v))
 
 /** Seconds after which an end is not shown as one that has just come. */
@@ -22,7 +20,6 @@ export function start(state, from, since = 0, heat = 1) {
   if (from === undefined) return state === 'cold' ? 0 : state === 'done' ? Math.max(STILL.done, since) : STILL[state]
   // It ended before he knew of it.
   if (from === 'cold' && since > OLD && (state === 'done' || state === 'fail')) return start(state, undefined, since)
-  // The same coal gone cold: only a new one lands.
   return state === 'cold' ? 1.4 : state === 'work' ? heated(heat) : state === 'wait' ? 2.3 : 0
 }
 
@@ -48,9 +45,27 @@ export function carry(state, pose, was, t) {
   return next
 }
 
+// The jump from behind the field: 95 down, up over the edge, 26 high, and down on it.
+const RISE = 0.42, PULL = 2 * 121 / RISE ** 2, LAND = RISE + Math.sqrt(2 * 26 / PULL), SETTLED = LAND + 1
+/** Into a failure, when there is a heap to flick away: he is not cleared before he has fallen apart. */
+const HEAP = 7.5
+/** In a session he only comes up. */
+const UP = 0.55
+/**
+ * How he appears, `t` seconds after he set out: a jump from behind the field, with a little dust where he lands; `small`,
+ * he comes up behind it as far as he looks over it.
+ * @returns {{ pose: object, behind?: boolean }} `behind`: the field still hides what is below its edge.
+ */
+export function enter(pose, t, small) {
+  if (small) { const u = clamp(t / UP) - 1; return { pose: { ...pose, y: (pose.y ?? 0) - 100 * u ** 3 - 26 * (u ** 3 + u ** 2), flame: (pose.flame ?? 0) * ease((t - 0.3) / 0.5) } } }
+  const s = t - LAND, y = t < LAND ? -26 + PULL / 2 * (t - RISE) ** 2 : 0
+  const squash = s < 0 ? -0.07 * clamp((RISE - t) / RISE) : 0.11 * Math.exp(-s * 9) * Math.cos(s * 22)
+  return { behind: t < RISE, pose: { ...pose, y: y + (pose.y ?? 0), squash: squash + (pose.squash ?? 0), flame: (pose.flame ?? 0) * ease(s / 0.6), bits: [...pose.bits ?? [], { age: s, x: 0, n: 10, kind: 'dust' }] } }
+}
+
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, typed = -Infinity, near = 0, seen = 0
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, near = 0, seen = 0
   const play = (next, now, at) => {
     before = last && state !== 'sweep' ? { pose: last, t: at, long: blendOf(next) } : undefined
     // Only what comes live goes on from his heat; an old end is long cold.
@@ -66,26 +81,37 @@ export function life(small = false) {
       // Out of sight he is not drawn, and the last picture may be old.
       if (last) this.at(now)
       if (last && (state === 'fail' || then !== undefined)) {
-        then = next
+        then = state === 'fail' && next === 'fail' ? undefined : next
         age = since
-        if (state === 'fail') { state = 'sweep'; began = now; before = undefined }
-      } else play(next, now, start(next, last && state, since, last?.heat))
+      } else {
+        // A heap from before does not jump.
+        if (!last) out = next === 'fail' ? -Infinity : now
+        play(next, now, start(next, last && state, since, last?.heat))
+      }
     },
-    /** @returns {{ pose: object, opacity: number, rate: number }} `rate`: frames a second this moment needs. */
+    /** @returns {{ pose: object, behind?: boolean, rate: number }} `rate`: frames a second this moment needs. */
     at(now) {
       let t = (now - began) / 1000
-      if (state === 'sweep' && t >= SWEEP) { play('cold', now, 0); t = 0 }
-      if (then !== undefined && state === 'cold' && t >= LANDED) {
+      if (state === 'fail' && then !== undefined && t >= HEAP) { last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
+      if (state === 'sweep' && t >= FLICK) {
+        // A new one, and he goes straight on to what he should show.
         const next = then
         then = undefined
-        if (next !== 'cold') { play(next, now, start(next, 'cold', age, 0)); t = (now - began) / 1000 }
+        state = 'cold'
+        last = act('cold', 1.4)
+        out = next === 'fail' && age > OLD ? -Infinity : now
+        play(next, now, start(next, 'cold', age, 0))
+        t = (now - began) / 1000
       }
-      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && t > LANDED && now - typed < 1600
+      // A page that is busy, as while it loads, holds the jump up instead of swallowing it.
+      if (seen - out < SETTLED * 1000) out += Math.max(0, now - Math.max(seen, out) - 40)
+      const come = (now - out) / 1000
+      const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now - typed < 1600
       seen = now
       // He follows the writing, not each key: he leans in once, stays, and goes back some time after the last one.
       near += ((writes ? 1 : 0) - near) * (1 - Math.exp(-dt * 7))
       if (Math.abs(near - (writes ? 1 : 0)) < 0.004) near = writes ? 1 : 0
-      if (state === 'sweep') return { pose: { ...last, pile: (last.pile ?? 0) * (1 - 0.5 * ease(t / SWEEP)), bits: [{ age: t, x: 0, n: 14, kind: 'dust' }, { age: t - 0.15, x: -16, n: 9, kind: 'dust' }] }, opacity: 1 - ease(t / SWEEP), rate: 60 }
+      if (state === 'sweep') return { pose: { ...last, still: false, bits: [], flick: t }, rate: 60 }
       let pose = act(state, t)
       if (warm) {
         pose = carry(state, pose, warm.was, t - warm.t)
@@ -107,13 +133,14 @@ export function life(small = false) {
         pose = { ...pose, lid: lid + (1 - lid) * near, look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: (pose.rot ?? 0) * (1 - near) - 5 * near, pivot: pose.rot && near < 0.5 && u < 1 ? pose.pivot : [-42, 0], squash: (pose.squash ?? 0) * (1 - near) }
       }
       last = pose
-      return { pose, opacity: state === 'cold' && !before ? clamp(t / 0.18) : 1, rate: u < 1 || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
+      if (come < SETTLED) return { ...enter(pose, come, small), rate: 60 }
+      return { pose, rate: u < 1 || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
 }
 
 /** Frames a second a state needs. */
-const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' || state === 'cold' && t < 1.4 ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
+const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
 
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
 const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
@@ -134,9 +161,34 @@ export function stand(page, place) {
   const small = place !== undefined, him = life(small)
   place ??= () => page.querySelector('[data-composer-card]')
   let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
+  const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
+  // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
+  // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
+  const need = performance.now() < 10000 ? 20 : 3
+  let calmed = 0, before, since
+  const ready = now => {
+    if (calmed === true) return true
+    since ??= now
+    const loading = document.getElementById('hookah-ui-splash') !== null
+    calmed = !loading && now - before < 45 ? calmed + 1 : 0
+    before = now
+    if (calmed >= need || now - since > 6000) {
+      calmed = true
+      // Not 1: the browser would paint him in another way then, and take 0.1 s for the first time.
+      inner.style.opacity = 0.999
+      return true
+    }
+    if (!loading) {
+      const t = calmed / need * LAND, { pose, behind } = enter(act('cold', t), t, small)
+      inner.style.opacity = 0.004
+      mark('data-hui-behind', behind)
+      svg.innerHTML = coal({ ...pose, theme, steps: small ? 9 : 28 })
+    }
+    return false
+  }
   const draw = now => {
     frame = requestAnimationFrame(draw)
-    if (him.state === undefined || document.hidden || box.parentElement?.hasAttribute('data-hui-away')) return
+    if (him.state === undefined || document.hidden || box.parentElement?.hasAttribute('data-hui-away') && !box.hasAttribute('data-hui-fell')) return
     // dsh builds the field anew when the window becomes a phone's, or no longer is one.
     if (!box.isConnected) {
       const seat = place()
@@ -144,11 +196,13 @@ export function stand(page, place) {
       seat.append(box)
       seen = undefined
     }
-    if (now - drawn < 1000 / rate - 4) return
+    if (!ready(now) || now - drawn < 1000 / rate - 4) return
     drawn = now
-    const one = calm.matches ? { pose: act(him.state, STILL[him.state]), opacity: 1, rate: 12 } : him.at(now), last = one.pose
+    const one = calm.matches ? { pose: act(him.state, STILL[him.state]), rate: 12 } : him.at(now), last = one.pose
     rate = one.rate
-    inner.style.opacity = one.opacity
+    mark('data-hui-behind', one.behind)
+    // What is left of him, low once he has fallen, stays in sight until it is gone.
+    mark('data-hui-fell', last.since > 1)
     // Cold he stands still between two glances: the same picture is not drawn twice.
     const { past, bits = [], ...rest } = last, still = last.still || !past && !bits.some(one => one.age >= 0 && one.age <= 1) || calm.matches, key = last.still ? `${theme} heap` : still ? theme + JSON.stringify(rest, (_, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v) : undefined
     if (key !== undefined && key === seen) return
