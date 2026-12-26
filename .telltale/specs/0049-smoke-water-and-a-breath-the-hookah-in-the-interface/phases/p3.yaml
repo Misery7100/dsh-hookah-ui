@@ -1,0 +1,33 @@
+# telltale: the log of phase 3 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-26T16:27:09Z"
+  plan: |-
+    smoke.js: a sixth kind 'wait', whose puffs carry `ask` and are drawn in amber (row 6). work.js: groupIn gives 'wait' while a card waits on a live group, the holder lets it come and go at once, placesIn leaves the button out; the ripple mask goes. styles.css: the mask rule goes, the water rule leaves 'wait' out. Tests and CHANGELOG. Unsettled: nothing load-bearing.
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T16:32:11Z"
+  attempt: 1
+  claim: |-
+    Without a card, as when the question was put away with Esc or while it is still being written, the sign follows the group's latest tool, as before this phase; the button back to the end is then a plain arrow
+  evidence: src/client/work.js:72-110
+  action: departed
+  options:
+  - |-
+    ask dsh for open questions: right in every case, one more thing to follow
+  - "follow the group, as its words do: sign and words always agree"
+  lean: follow the group
+- n: 3
+  at: "2026-12-26T16:32:11Z"
+  note: |-
+    The amber tones are values of their own beside --hui-amber, since a worker reads no stylesheet; on light its middle tone is brighter than the variable, for the shading.
+- n: 4
+  at: "2026-12-26T16:32:11Z"
+  review: |-
+    7 findings: 2 fixed (dot apart from its stem, comment on the button), 4 logged (p3#2-3), 1 ends with the water glass, which the owner takes out next

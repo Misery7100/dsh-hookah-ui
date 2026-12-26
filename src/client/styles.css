@@ -1204,17 +1204,7 @@ html[data-hookah-ui] [data-hui-bottom]:hover > [data-hui-smoke] {
     content: "Needs your input";
   }
 }
-/* Spec 0032 row 6: a live group shows the amber sign instead of the working
-   animation while its conversation waits for the user. */
-html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [data-step-process-icon]::before,
-html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) button[data-process-activity][data-hui-live] [data-step-process-icon]::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  background: var(--hui-amber);
-  mask: var(--hui-mask-wait) center / contain no-repeat;
-}
-/* Nothing works in that group meanwhile, so its rows stand still too. */
+/* While its conversation waits for the user nothing works in a live group (spec 0032 row 6), so its rows stand still. */
 html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-live] [data-shimmer] > [aria-hidden="true"] {
   display: none;
 }
@@ -4520,10 +4510,10 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   100% { transform: translateY(var(--hui-rise)); opacity: 0 }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"]), [data-hui-sent]) [data-hui-water] {
+  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"], [data-hui-work="wait"]), [data-hui-sent]) [data-hui-water] {
     animation: hookah-ui-water 1.1s linear infinite;
   }
-  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"]), [data-hui-sent]) [data-hui-bubble] {
+  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"], [data-hui-work="wait"]), [data-hui-sent]) [data-hui-bubble] {
     animation: hookah-ui-bubble 1.5s ease-in infinite;
   }
 }

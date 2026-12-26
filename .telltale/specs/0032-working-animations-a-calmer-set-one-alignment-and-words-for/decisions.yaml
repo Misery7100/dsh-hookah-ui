@@ -54,10 +54,16 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Waiting for the user is one sign (owner 2026-12-23: 5A), in --hui-amber: a dot that sends out a ring every 2.6s, in place of the working animation on a live group while a question, a plan review or an approval waits. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
+    Waiting for the user is one sign in --hui-amber on a live group, in place of the working animation, while a question, a plan review or an approval waits; what it looks like is spec 0049 row 6. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
   paths:
   - src/client/work.js
   - src/client/styles.css
+  history:
+  - at: "2026-12-26T16:27:09Z"
+    field: text
+    was: |-
+      Waiting for the user is one sign (owner 2026-12-23: 5A), in --hui-amber: a dot that sends out a ring every 2.6s, in place of the working animation on a live group while a question, a plan review or an approval waits. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
+    why: "owner 2026-12-26: smoke for this as well, C"
 - id: 7
   grade: ASSUMED
   text: |-

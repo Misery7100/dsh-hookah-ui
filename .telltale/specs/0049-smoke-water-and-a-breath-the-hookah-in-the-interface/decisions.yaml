@@ -44,7 +44,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends the smoke goes at once with its line; when something waits for the user row 6 takes over at once. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
   paths:
   - src/client/smoke.js
   history:
@@ -78,6 +78,11 @@ decisions:
       The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a late picture is not a slower smoke. When the work changes, the puffs that are there shrink away in about half a second, and the new begin after 0.3 s; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
     why: an empty sign between two kinds of work, found in review
     from: p2#2
+  - at: "2026-12-26T16:27:09Z"
+    field: text
+    was: |-
+      The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+    why: what waits for the user is smoke too (row 6)
 - id: 4
   grade: ASSUMED
   text: |-
@@ -105,6 +110,14 @@ decisions:
       When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged.
     why: says when a message counts as sent
     from: p1#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. The water stands still meanwhile. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
+  paths:
+  - src/client/smoke.js
+  - src/client/work.js
+  - src/client/styles.css
 declined:
 - from: p1#5
   at: "2026-12-26T12:14:17Z"

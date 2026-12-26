@@ -7,7 +7,7 @@ import { installIcons } from './icons.js'
 import { CoalMark, HookahName, CoalFrame } from './brand.jsx'
 import { Peek } from './peek.jsx'
 import { brandTab } from './tab.js'
-import { watchWork, workCss } from './work.js'
+import { watchWork } from './work.js'
 import { watchSheets } from './sheets.js'
 import { watchCopied } from './copied.js'
 import { rememberFrame } from './frame.js'
@@ -54,7 +54,7 @@ export function apply(ctx) {
     const root = document.documentElement
     const style = document.createElement('style')
     style.dataset.plugin = 'hookah-ui'
-    style.textContent = css + replyCss + workCss
+    style.textContent = css + replyCss
     root.dataset.hookahUi = ''
     document.head.appendChild(style)
     return () => {

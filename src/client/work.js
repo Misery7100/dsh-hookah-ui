@@ -29,12 +29,14 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
     shown = wanted
     at = clock.now()
   }
+  // Nothing, and what waits for the user, come and go at once.
+  const now = group => group === undefined || group === 'wait'
   return group => {
     wanted = group
-    if (group === undefined && timer !== undefined) { clock.clear(timer); timer = undefined }
+    if (now(group) && timer !== undefined) { clock.clear(timer); timer = undefined }
     if (timer !== undefined || group === shown) return
     const left = at + hold - clock.now()
-    if (shown === undefined || group === undefined || left <= 0) flush()
+    if (now(shown) || now(group) || left <= 0) flush()
     else timer = clock.set(flush, left)
   }
 }
@@ -69,18 +71,14 @@ function last(scroll, selector) {
 
 /**
  * The group one conversation shows now: its last running tool group's, else its running row's: Write while the
- * reply is written, Think otherwise. None while something waits for the user: the group shows the amber sign
- * (spec 0032 row 6).
+ * reply is written, Think otherwise. While something waits for the user it is Wait, on a tool group only (spec 0049 row 6).
  * @param {ParentNode} scroll - the conversation's scroll element.
  * @param {string | undefined} card - what waits in it, from {@link waiting}.
  */
 export function groupIn(scroll, card) {
-  if (card && card !== 'answer') return undefined
   const live = last(scroll, LIVE_GROUP)
-  if (live) {
-    const group = groupOf(live.dataset.processActivity)
-    return group === 'wait' ? undefined : group
-  }
+  if (card && card !== 'answer') return live && 'wait'
+  if (live) return groupOf(live.dataset.processActivity)
   const row = last(scroll, RUNNING_ROW)
   return !row ? undefined : row.dataset.huiPhase === 'writing' ? 'write' : 'think'
 }
@@ -98,14 +96,15 @@ export function waiting(scroll) {
         : place.querySelector('[data-hui-review], [data-hui-continued]') ? 'answer' : 'question'
 }
 
-// Where the smoke stands: a running group's icon, but not of one that asks something, the running row, and the button
-// back to the end.
-const PLACES = 'button[data-process-activity][data-hui-live]:not([data-process-activity="questions"]) [data-step-process-icon], [data-chat-running] [data-hui-sign], [data-chat-running]:not([data-hui-phase]) > span:last-child'
-/** The places in a transcript that show its sign now, all among its last rows. */
-export function placesIn(scroll) {
+// Where the smoke stands: a running group's icon, the running row, and the button back to the end.
+const PLACES = 'button[data-process-activity][data-hui-live] [data-step-process-icon], [data-chat-running] [data-hui-sign], [data-chat-running]:not([data-hui-phase]) > span:last-child'
+/** The places in a transcript that show the sign of `group` now, all among its last rows. */
+export function placesIn(scroll, group) {
   const flow = kept(flows, scroll, FLOW), found = []
   let row = flow?.lastElementChild
   for (let i = 0; row && i < TAIL; i++, row = row.previousElementSibling) found.push(...row.querySelectorAll(PLACES))
+  // The button has its own word for a card that waits.
+  if (group === 'wait') return found
   // The button comes and goes beside one of the boxes around the transcript; looked for there, no row is searched.
   for (let box = flow; box && box !== scroll; box = box.parentElement) {
     const button = [...box.parentElement.children].find(one => one.hasAttribute('data-hui-bottom-slot'))?.firstElementChild
@@ -139,7 +138,7 @@ export function watchWork() {
     let sign = signs.get(scroll)
     if (!sign) {
       const drawn = smoke()
-      sign = { drawn, hold: holder(group => { mark(scroll, { huiWork: group }); drawn.show(group, group && placesIn(scroll)) }, HOLD) }
+      sign = { drawn, hold: holder(group => { mark(scroll, { huiWork: group }); drawn.show(group, group && placesIn(scroll, group)) }, HOLD) }
       signs.set(scroll, sign)
     }
     return sign
@@ -155,7 +154,7 @@ export function watchWork() {
       const sign = signOf(scroll), shown = scroll.dataset.huiWork
       sign.hold(groupIn(scroll, card))
       // A row can come or go while the group stays.
-      if (shown !== undefined && scroll.dataset.huiWork === shown) sign.drawn.show(shown, placesIn(scroll))
+      if (shown !== undefined && scroll.dataset.huiWork === shown) sign.drawn.show(shown, placesIn(scroll, shown))
     }
   }
   // The first change of a frame is applied before that frame paints; the rest of it, once, in the next.
@@ -174,18 +173,3 @@ export function watchWork() {
     quench()
   }
 }
-
-// 5A Ripple, in amber: the user's turn (spec 0032 row 6). On a 16-unit grid that is also its box, 16px beside text. Used as
-// a mask, so the ink is black.
-const BODY = '<circle cx="8" cy="8" r="3.2"/><circle class="r" cx="8" cy="8" r="6.6" fill="none" stroke="#000" stroke-width="1.3"/>'
-const STYLE = 'circle{transform-box:fill-box;transform-origin:center}.r{animation:r 2.6s ease-out infinite}'
-  + '@keyframes r{0%,20%{transform:scale(.5);opacity:0}38%{opacity:.85}100%{transform:scale(1.08);opacity:0}}'
-/** The sign as an SVG document; `still` freezes it on one frame (an SVG mask ignores Reduce Motion). */
-export const ripple = still => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>${STYLE}${still ? '*{animation-play-state:paused!important}.r{animation-delay:-1.3s!important}' : ''}</style>${BODY}</svg>`
-
-const mask = still => `--hui-mask-wait: url("data:image/svg+xml,${encodeURIComponent(ripple(still))}");`
-export const workCss = `html[data-hookah-ui] { ${mask(false)} }
-@media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] { ${mask(true)} }
-}
-`

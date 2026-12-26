@@ -2234,3 +2234,13 @@ entries:
 - n: 210
   at: "2026-12-26T16:06:51Z"
   note: "The close-out before this one names 312 passed; the run gave 311 of 311."
+- n: 211
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T16:32:12Z"
+  attempt: 1
+  claim: |-
+    the amber sign for waiting is smoke; the client entry only loses the mask's style
+  evidence: "`npm test` 311 passed"
+  action: decided

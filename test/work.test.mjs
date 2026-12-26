@@ -1,7 +1,7 @@
 // Spec 0032 rows 1-2, spec 0013 row 10: activity groups, and each group held a second before the latest shows.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupIn, groupOf, holder, placesIn, ripple, waiting, workCss } from '../src/client/work.js'
+import { groupIn, groupOf, holder, placesIn, waiting } from '../src/client/work.js'
 import { BADGE_SHIFT, GLYPHS } from '../src/client/brand-art.js'
 
 test('activities fall into the five groups and Wait', () => {
@@ -13,7 +13,7 @@ test('activities fall into the five groups and Wait', () => {
   assert.deepEqual(by(['subagents', 'questions']), ['delegate', 'wait'])
 })
 
-test('each conversation has its own group, and none while something waits in it', () => {
+test('each conversation has its own group, and Wait while something waits in it', () => {
   // Stand-ins for the few lookups: the transcript's last rows, and the place of a card.
   const chat = ({ activities = [], phase, card }) => {
     const element = (dataset, is) => ({ dataset, isConnected: true, matches: s => s.includes(is), querySelectorAll: () => [], querySelector: () => null })
@@ -24,10 +24,10 @@ test('each conversation has its own group, and none while something waits in it'
   }
   const group = state => { const it = chat(state); return groupIn(it, waiting(it)) }
   assert.equal(group({ activities: ['read', 'subagents'] }), 'delegate', 'the last one that runs')
-  assert.equal(group({ activities: ['questions'] }), undefined)
+  assert.equal(group({ activities: ['questions'] }), 'wait')
   assert.deepEqual([group({ phase: 'waiting' }), group({ phase: 'writing' }), group({ phase: 'finishing' }), group({})], ['think', 'write', 'think', undefined])
   assert.deepEqual(['question', 'plan', 'approval', 'answer'].map(card => waiting(chat({ card }))), ['question', 'plan', 'approval', 'answer'])
-  for (const card of ['question', 'plan', 'approval']) assert.equal(group({ activities: ['commands'], card }), undefined, card)
+  for (const card of ['question', 'plan', 'approval']) assert.deepEqual([group({ activities: ['commands'], card }), group({ phase: 'waiting', card }), group({ card })], ['wait', undefined, undefined], card)
   assert.equal(group({ activities: ['commands'], card: 'answer' }), 'do', 'an answer looked at again asks nothing')
 })
 
@@ -50,6 +50,12 @@ test('a group stays a second, then the latest asked for shows', () => {
   set('look'); now = 2600; set('think'); set(undefined)  // idle while a hold waits: at once, and the hold is dropped
   assert.deepEqual(shown, ['think', 'do', '-', 'look', '-'])
   assert.equal(pending, undefined)
+
+  now = 9000; shown.length = 0
+  set('do'); now = 9100; set('think'); set('wait')
+  assert.deepEqual([shown, pending], [['do', 'wait'], undefined], 'what waits for the user shows at once')
+  now = 9200; set('think')
+  assert.deepEqual(shown, ['do', 'wait', 'think'], 'and goes at once')
 })
 
 test('the default clock calls setTimeout unbound, as a browser requires', async () => {
@@ -70,12 +76,6 @@ test('the default clock calls setTimeout unbound, as a browser requires', async 
   }
 })
 
-test('only what waits for the user is still a mask, with a still copy', () => {
-  assert.match(ripple(false), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16">/)
-  assert.match(ripple(true), /animation-play-state:paused.*animation-delay:-[\d.]+s!important/)
-  assert.equal(workCss.match(/--hui-mask-wait: url/g).length, 2)
-})
-
 test('the smoke stands in the last rows and on the button back to the end', () => {
   const row = (...signs) => ({ querySelectorAll: () => signs })
   const rows = [row('far'), ...Array.from({ length: 22 }, () => row()), row('group'), row('running')]
@@ -85,7 +85,8 @@ test('the smoke stands in the last rows and on the button back to the end', () =
   for (const one of [flow, box, view]) one.hasAttribute = () => false
   assert.deepEqual(placesIn(scroll), ['running', 'group'], 'the 25th row from the end is not searched')
   view.children.push({ hasAttribute: name => name === 'data-hui-bottom-slot', firstElementChild: 'button' })
-  assert.deepEqual(placesIn(scroll), ['running', 'group', 'button'])
+  assert.deepEqual(placesIn(scroll, 'do'), ['running', 'group', 'button'])
+  assert.deepEqual(placesIn(scroll, 'wait'), ['running', 'group'], 'the button is a pill then')
 })
 
 // Spec 0013 row 2: h o o k a h on a 12.03 advance from x 26.96, 10.4 wide (k is BrandWordmark's own, which

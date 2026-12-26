@@ -1,5 +1,5 @@
-// Spec 0049 rows 1-3: what the agent does is hookah smoke beside its words, drawn as Mr. Coal is: round puffs under one
-// light from the upper left, in the warm greys of his ash. Lengths are in widths of the picture, y upwards.
+// Spec 0049 rows 1-3 and 6: what the agent does is hookah smoke beside its words, drawn as Mr. Coal is: round puffs under
+// one light from the upper left, in the warm greys of his ash, or in amber where it asks something. Lengths are in widths of the picture, y upwards.
 import { clamp, ease } from '../coal/figure.js'
 
 /** The picture's own pixels: three for each of the page's. */
@@ -39,9 +39,12 @@ const breath = ({ rate, life, blows = () => true, from, path, size = () => 1 }) 
   return out
 }
 
+/** The line of a question mark, and its dot. */
+const MARK = [[0.36, 0.5], [0.375, 0.565], [0.43, 0.615], [0.5, 0.63], [0.57, 0.61], [0.615, 0.555], [0.61, 0.49], [0.565, 0.435], [0.515, 0.385], [0.5, 0.33], [0.5, 0.17]]
+
 /**
  * By working group (work.js): the puffs `t` seconds after it began, the oldest first, if none came after `until`.
- * @type {Record<string, (t: number, until: number, seed: number) => { x: number, y: number, r: number }[]>}
+ * @type {Record<string, (t: number, until: number, seed: number) => { x: number, y: number, r: number, ask?: boolean }[]>}
  */
 export const SMOKES = {
   // One slow breath, then a rest.
@@ -73,9 +76,14 @@ export const SMOKES = {
     path: (p, a) => p.up ? [p.x + 0.06 + 0.1 * a + 0.02 * S(a * 2.4 + p.n), 0.36 + 0.13 * a] : [p.x + 0.1 * a, 0.33 + 0.35 * (p.r1 - 0.075) + 0.05 * p.h + 0.014 * S(p.x * 9 + a * 2)],
     size: (p, a) => p.up ? 0.7 * (1 - a / 3.6) : 1,
   }),
+  // It asks: a question mark that stays and sways a little.
+  wait: (t, until) => MARK.map(([x, y], i) => ({
+    ask: true, x: x + 0.008 * S(t * 1.6 + i * 0.7), y: y + 0.008 * C(t * 1.3 + i * 0.6),
+    r: i * 0.05 < until ? (0.058 + 0.008 * S(t * 1.9 + i * 0.9)) * ease((t - i * 0.05) / 0.3) : 0,
+  })),
 }
 /** What Reduce Motion shows of each: the seconds after it began. */
-const STILL = { think: 1.5, look: 2.3, do: 4, delegate: 1.1, write: 4 }
+const STILL = { think: 1.5, look: 2.3, do: 4, delegate: 1.1, write: 4, wait: 2 }
 
 /** The smoke of one conversation. `seed` makes it the same every time. */
 export function air(seed = Math.random() * 99) {
@@ -104,21 +112,26 @@ export function air(seed = Math.random() * 99) {
 export const THIN = 1.28
 /** His ash by theme: the side to the light, the body, the underside, and what is thin round it. */
 const TONES = { dark: ['#d3c7b9', '#b1a59a', '#8f837a', '#8f8882'], light: ['#cdc4bb', '#b5aba2', '#9b9087', '#a39c96'] }
+/** The same of --hui-amber. */
+const ASK = { dark: ['#f0c777', '#d99f38', '#a97722', '#d99f38'], light: ['#d9a441', '#b67a12', '#8a5606', '#c08a2c'] }
 /** Each tone is one shape made of all puffs, a little smaller and nearer to the light than the one below it. */
 export function draw(brush, puffs, theme) {
-  const [lit, body, under, thin] = TONES[theme]
-  const layer = (tone, big, dx, dy, alpha = 1) => {
+  const layer = (some, tone, big, dx, dy, alpha = 1) => {
     brush.globalAlpha = alpha
     brush.fillStyle = tone
     brush.beginPath()
-    for (const p of puffs) { const x = (p.x + dx * p.r) * W, y = (HIGH - p.y + dy * p.r) * W, r = p.r * big * W; brush.moveTo(x + r, y); brush.arc(x, y, r, 0, TAU) }
+    for (const p of some) { const x = (p.x + dx * p.r) * W, y = (HIGH - p.y + dy * p.r) * W, r = p.r * big * W; brush.moveTo(x + r, y); brush.arc(x, y, r, 0, TAU) }
     brush.fill()
   }
   brush.clearRect(0, 0, W, H)
-  layer(thin, THIN, 0, 0, 0.22)
-  layer(under, 1, 0, 0)
-  layer(body, 0.86, -0.08, -0.15)
-  layer(lit, 0.55, -0.2, -0.36)
+  for (const [tones, some] of [[TONES, puffs.filter(p => !p.ask)], [ASK, puffs.filter(p => p.ask)]]) {
+    if (!some.length) continue
+    const [lit, body, under, thin] = tones[theme]
+    layer(some, thin, THIN, 0, 0, 0.22)
+    layer(some, under, 1, 0, 0)
+    layer(some, body, 0.86, -0.08, -0.15)
+    layer(some, lit, 0.55, -0.2, -0.36)
+  }
 }
 
 /**

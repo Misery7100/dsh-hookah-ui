@@ -9,8 +9,8 @@ const area = puffs => puffs.reduce((sum, { r }) => sum + r * r, 0)
 /** The smoke of `kind` at each tenth of a second from 0.4 s on. */
 const seen = (kind, seed, long = 14) => Array.from({ length: (long - 0.4) * 10 }, (_, i) => SMOKES[kind](0.4 + i / 10, Infinity, seed))
 
-test('every group that works has its smoke', () => {
-  for (const kind of ['thinking', 'read', 'write', 'commands', 'subagents']) assert.ok(SMOKES[groupOf(kind)], kind)
+test('every group has its smoke', () => {
+  for (const kind of ['thinking', 'read', 'write', 'commands', 'subagents', 'questions']) assert.ok(SMOKES[groupOf(kind)], kind)
 })
 
 test('no puff leaves the picture, and there is always some smoke', () => {
@@ -73,6 +73,18 @@ test('it is drawn in tones apart from the page, light on a dark one and darker o
   const tones = theme => { const out = []; draw({ set fillStyle(tone) { out.push(parseInt(tone.slice(1, 3), 16)) }, clearRect() {}, beginPath() {}, moveTo() {}, arc() {}, fill() {} }, SMOKES.do(3, Infinity, 3), theme); return out }
   assert.ok(Math.min(...tones('dark')) > 0x80)
   assert.ok(Math.max(...tones('light')) < 0xd8)
+})
+
+test('what waits for the user is a question mark in amber that stays in its place', () => {
+  const [first, ...rest] = seen('wait', 3).slice(6)
+  for (const now of rest) now.forEach((p, i) => assert.ok(Math.hypot(p.x - first[i].x, p.y - first[i].y) < 0.04 && p.r > 0.045, `puff ${i}`))
+  for (const now of rest) { const [stem, dot] = now.slice(-2); assert.ok(stem.y - dot.y > stem.r + dot.r, 'its dot stands apart') }
+  const tones = (theme, puffs) => { const out = new Set(); draw({ set fillStyle(tone) { out.add(tone) }, clearRect() {}, beginPath() {}, moveTo() {}, arc() {}, fill() {} }, puffs, theme); return out }
+  for (const theme of ['dark', 'light']) {
+    const ash = tones(theme, SMOKES.do(3, Infinity, 3)), amber = tones(theme, first)
+    for (const tone of amber) { const [r, g, b] = [1, 3, 5].map(i => parseInt(tone.slice(i, i + 2), 16)); assert.ok(r > g && g > b && r - b > 70, tone) }
+    assert.deepEqual(tones(theme, [...first, ...SMOKES.do(3, Infinity, 3)]), new Set([...ash, ...amber]), 'each in its own while one turns into the other')
+  }
 })
 
 test('the first puff and the first ring come at once', () => {

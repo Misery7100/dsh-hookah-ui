@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- What the agent does is hookah smoke beside its words, drawn in Mr. Coal's style: a slow breath while it thinks, rings while it reads, one long exhale while a command runs, three small rings for subagents, a bank of fog while it writes. It keeps moving while the page is busy.
+- What the agent does is hookah smoke beside its words, drawn in Mr. Coal's style: a slow breath while it thinks, rings while it reads, one long exhale while a command runs, three small rings for subagents, a bank of fog while it writes, an amber question mark while it asks you. It keeps moving while the page is busy.
 
 - Sending a message is a pull: Mr. Coal shuts his eyes and breathes in, his embers brighten and the water bubbles. He does so deeply only after ten minutes without work.
 
