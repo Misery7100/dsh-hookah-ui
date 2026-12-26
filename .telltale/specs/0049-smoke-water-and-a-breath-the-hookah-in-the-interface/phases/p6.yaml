@@ -1,0 +1,44 @@
+# telltale: the log of phase 6 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 6
+entries:
+- n: 1
+  at: "2026-12-26T17:03:11Z"
+  plan: |-
+    src/coal/figure.js: the glow drawn as a tapering lane, a bright core and a halo of faint strokes (row 5); the shadow as nested lenses. src/client/coal.js: tempo Brisk (row 5). src/client/desk.js: brokeOf, when the last failure seen live ended; src/client/brand.jsx plays it once while he waits (spec 0048 row 2). Tests, changelog. Unsettled by any row: a failure is shown only when this page saw it end, and after 300 ms, as other ends.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T17:05:38Z"
+  attempt: 1
+  claim: the owner chose another tempo and drawing of the breath than the row has
+  evidence: src/client/coal.js:300-312
+  action: departed
+  proposal: |-
+    ASSUMED: When a message is sent Mr. Coal breathes in for 1.3 s (owner 2026-12-26: 6A, A on the page 'Mr. Coal breathes in', then A Brisk and A Fine): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot in 0.42 s, a bright line that thins out upwards between dark rims, with a faint light on the stone beside it that ends nowhere; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
+  options:
+  - "1.9 s and a band that fills the crack, as before"
+  - Brisk and Fine, as picked
+  lean: Brisk and Fine, as picked
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T17:05:45Z"
+  attempt: 1
+  claim: no row says which failures are played while another session waits
+  evidence: src/client/held.js:20-30
+  action: decided
+  proposal: |-
+    ASSUMED: On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played only for a failure this page saw end, 300 ms after it, and once; not for one that was shown by itself before the question came, nor for one that was looked at. Under Reduce Motion he only goes on asking. While another session works, a failure shows in the list alone.
+  options:
+  - "play every unread failure, also after a page load: old news each time"
+  - only what this page saw end
+  lean: only what this page saw end
+- n: 4
+  at: "2026-12-26T17:22:13Z"
+  review: |-
+    two readers, 13 findings: 11 fixed (played twice after a page change, a tab switch, an answer or a read; lost while hidden or busy; no click in a session; small coals' shadow; dim or flashing glow; weak tests; changelog), 1 logged (0048 p0#43, the shadow's width), 1 left as before: a failure shown by itself first may show again once a later question is answered, as it is still unread (0048 row 2)

@@ -394,7 +394,7 @@ decisions:
 - id: 27
   grade: ASSUMED
   text: |-
-    Ash is his own skin turned pale, from the top and the edges down to the height of his eyes, as a soft uneven powder without outlines, made by noise; it starts at the edges, the crack stays free, and it has no thickness. It grows with the time since the finish. His shadow follows his height: at 26 units, the top of his jump, it is less than two thirds as wide and less than half as dark as on the ground.
+    Ash is his own skin turned pale, from the top and the edges down to the height of his eyes, as a soft uneven powder without outlines, made by noise; it starts at the edges, the crack stays free, and it has no thickness. It grows with the time since the finish. His shadow is a soft lens under his front, from its left corner to the end of his side, with an edge that fades out. While he hops it stays where it is and nearly as wide (about 95 % at 26 units, the top of his jump) and only gets fainter (about half) and a little softer.
   paths:
   - src/coal/figure.js
   from: p0#20
@@ -411,6 +411,12 @@ decisions:
       Ash is his own skin turned pale, from the top and the edges down to the height of his eyes, so thin that grain and crack show through: patches that grow, crumbs between them and a veil over both. It has no thickness and grows with the time since the finish. His shadow follows his height: at 26 units, the top of his jump, it is less than two thirds as wide and less than half as dark as on the ground.
     why: |-
       owner 2026-12-26: 'bloom' (A of 'Better ash for Mr. Coal'); shaken, the ash must not just disappear from the side surfaces
+  - at: "2026-12-26T17:22:13Z"
+    field: text
+    was: |-
+      Ash is his own skin turned pale, from the top and the edges down to the height of his eyes, as a soft uneven powder without outlines, made by noise; it starts at the edges, the crack stays free, and it has no thickness. It grows with the time since the finish. His shadow follows his height: at 26 units, the top of his jump, it is less than two thirds as wide and less than half as dark as on the ground.
+    why: "the owner picked Soft: the shadow keeps its place and width"
+    from: p0#43
 - id: 28
   grade: ASSUMED
   text: |-

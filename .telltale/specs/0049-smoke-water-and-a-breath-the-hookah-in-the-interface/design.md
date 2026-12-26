@@ -1,6 +1,6 @@
 # Spec 0049 — Smoke, water and a breath: the hookah in the interface
 
-- **Status:** ✅ P1 to P5 built; the glass of P1 is gone again (row 4). The owner picked 1A 2A 3A 4A 5A 6A and the round glass on the sketch page "Clouds of smoke"
+- **Status:** ✅ P1 to P6 built; the glass of P1 is gone again (row 4). The owner picked 1A 2A 3A 4A 5A 6A and the round glass on the sketch page "Clouds of smoke"
   (2026-12-26: "Agree with all your picks - let's implement").
 - **Scope:** the working signs (`src/client/work.js`, `src/client/smoke.js`, `src/client/styles.css`), the context reading
   under the input field (`SessionMeter` of the dsh-client-ui-conversation copy), and Mr. Coal's answer to a message that is
@@ -69,3 +69,4 @@ Rejected: a light that runs along the field's edge ("looks like a laser beam"), 
 - **P3** — the sign for what waits for the user as smoke too (row 6): one writer, one session.
 - **P4** — the bar of spec 0028 back in place of the glass (row 4 as amended on 2026-12-26): one writer, one session.
 - **P5** — the breath as a glow that climbs his crack (row 5 as amended on 2026-12-26): one writer, one session.
+- **P6** — the breath faster and its glow finer (row 5), his shadow with a soft contour, and a failure shown once while another session waits (spec 0048 rows 2 and 29): one writer, one session.

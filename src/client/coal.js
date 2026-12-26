@@ -31,7 +31,9 @@ export function start(state, from, since = 0, heat = 1) {
 /** Two glows in his crack as one, each [how high, how strong], by how much is to be seen of each: none leaps as it comes or goes. */
 const glows = ([high, strong] = [0, 0], [low, weak] = [0, 0]) => {
   const one = high * strong, other = low * weak, all = one + other
-  return all > 0.001 ? [(high * one + low * other) / all, (strong * one + weak * other) / all] : undefined
+  if (all <= 0.001) return undefined
+  const most = Math.max(one, other), up = Math.max(most, (high * one + low * other) / all)
+  return [up, most / up]
 }
 
 /** Between two poses, `u` from 0 to 1, `s` seconds after the first: its sparks fly on and go out. */
@@ -98,7 +100,7 @@ export function life(small = false) {
     // Only what comes live goes on from his heat; an old end is long cold.
     // The blue of a finish starts as high as a breath he is still taking is about to get.
     const breath = (now - inhaled) / 1000
-    warm = before && next !== 'work' && at < 5 ? { was: { ...last, high: breath < BREATHES ? breathed({}, breath + 0.3, deep).vein[0] : 0 }, t: at } : undefined
+    warm = before && next !== 'work' && at < 5 ? { was: { ...last, high: breath < BREATHES ? climbs(breath + 0.2, deep) : 0 }, t: at } : undefined
     state = next
     began = now - at * 1000
   }
@@ -145,6 +147,13 @@ export function life(small = false) {
         began = poked = jolted = now
       }
       return false
+    },
+    /** While he asks: he falls apart for one that failed, and a fresh one goes on asking. @returns {boolean} Not while he cannot. */
+    breaks(now) {
+      if (!last || state !== 'wait') return false
+      this.ask('fail', now, 0)
+      this.ask('wait', now)
+      return true
     },
     ask(next, now, since) {
       if (state === 'work') worked = now
@@ -278,10 +287,13 @@ export function life(small = false) {
   }
 }
 
+/** How far up his crack the glow of a breath is, `s` seconds after it began. */
+const climbs = (s, deep) => (deep ? 1.08 : 0.62) * ease((s - 0.06) / 0.42)
+
 /** A pose with a breath over it, `s` seconds after it began: he swells, shuts his eyes, and a glow climbs his crack and dims. */
 export function breathed(pose, s, deep, small) {
-  const wave = (a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))), full = wave(0, 0.5, 0.75, 1.6)
-  return { ...pose, vein: glows(pose.vein, [(deep ? 1.08 : 0.62) * ease((s - 0.1) / 0.75), 1 - ease((s - 1) / 0.85)]) ?? [0, 0], y: (pose.y ?? 0) - (deep ? 1 : 0.5) * (small ? 20 : 8) * full, squash: (pose.squash ?? 0) - 0.06 * full, lid: lidOf(pose) * (1 - 0.9 * wave(0, 0.3, 0.9, 1.3)) }
+  const wave = (a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))), full = wave(0, 0.28, 0.42, 1.08)
+  return { ...pose, vein: glows(pose.vein, [climbs(s, deep), 1 - ease((s - 0.62) / 0.63)]) ?? [0, 0], y: (pose.y ?? 0) - (deep ? 1 : 0.5) * (small ? 20 : 8) * full, squash: (pose.squash ?? 0) - 0.06 * full, lid: lidOf(pose) * (1 - 0.9 * wave(0, 0.17, 0.5, 0.73)) }
 }
 
 /** So long he sleeps, in ms, before the tongs come for him. */
@@ -300,7 +312,7 @@ export const wrote = ({ type, key, target }, picked = () => !getSelection()?.isC
 /** Peek tells with this event that a message went out. */
 export const SENT = 'hui-sent'
 /** How long he breathes in when a message is sent, in seconds, and after how long without work he does so deeply. */
-const BREATHES = 1.9, COOLED = 600
+const BREATHES = 1.3, COOLED = 600
 /** He sends this when he is clicked. */
 export const POKE = 'hui-poke'
 /** How long he starts when he is clicked, in seconds. */
@@ -336,7 +348,7 @@ export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 
  * picture by itself, smoothly, where drawing him anew that often would cost far more.
  */
 const BREATH = [1, 1 - 0.013, 1, 1 + 0.013, 1].map((high, i) => ({ transform: `scale(${1 + (1 - high) / 2}, ${high})`, easing: i % 2 ? 'cubic-bezier(0.12, 0, 0.39, 0)' : 'cubic-bezier(0.61, 1, 0.88, 1)' }))
-/** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
+/** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, breaks(): boolean | undefined, theme(name: string): void, dispose(): void }} */
 export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   box.dataset.huiCoal = ''
@@ -349,7 +361,7 @@ export function stand(page, place, kid = false) {
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true, end: [300, 0] } : small ? { steps: 9, lit: 0, end: [300, 0] } : { steps: 28, end: [104, 27] }
+  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true, lit: 0, end: [300, 0] } : small ? { steps: 9, lit: 0, end: [300, 0] } : { steps: 28, end: [104, 27] }
   place ??= () => page.querySelector('[data-composer-card]')
   // His light ends where the field does, at its round corner.
   const sized = new ResizeObserver(() => {
@@ -437,6 +449,13 @@ export function stand(page, place, kid = false) {
     box.dataset.huiCoal = next
     rate = 60
   }
+  // Under Reduce Motion he shows one picture for each state, and nothing between them.
+  const breaks = () => {
+    if (calm.matches) return undefined
+    wake()
+    rate = 60
+    return him.breaks(performance.now())
+  }
   const write = event => {
     if (!wrote(event)) return
     if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'paste' ? GLANCE : undefined)
@@ -478,7 +497,7 @@ export function stand(page, place, kid = false) {
   if (!kid) page.addEventListener(SENT, inhale, true)
   frame = requestAnimationFrame(draw)
   return {
-    set: go,
+    set: go, breaks,
     theme(name) { theme = name; seen = undefined },
     dispose() {
       cancelAnimationFrame(frame)

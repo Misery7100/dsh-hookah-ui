@@ -105,7 +105,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    When a message is sent Mr. Coal breathes in for 1.9 s (owner 2026-12-26: 6A, then A on the page 'Mr. Coal breathes in'): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot, with a faint light on the stone beside it; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
+    When a message is sent Mr. Coal breathes in for 1.3 s (owner 2026-12-26: 6A, A on the page 'Mr. Coal breathes in', then A Brisk and A Fine): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot in 0.42 s, a bright line that thins out upwards between dark rims, with a faint light on the stone beside it that ends nowhere; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
   paths:
   - src/client/coal.js
   - src/client/peek.jsx
@@ -136,6 +136,12 @@ decisions:
     - src/client/peek.jsx
     why: found in review
     from: p5#2
+  - at: "2026-12-26T17:22:13Z"
+    field: text
+    was: |-
+      When a message is sent Mr. Coal breathes in for 1.9 s (owner 2026-12-26: 6A, then A on the page 'Mr. Coal breathes in'): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot, with a faint light on the stone beside it; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
+    why: the owner picked Brisk and Fine
+    from: p6#2
 - id: 6
   grade: ASSUMED
   text: |-
@@ -150,6 +156,14 @@ decisions:
     was: |-
       Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. The water stands still meanwhile. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
     why: no water any more (row 4)
+- id: 7
+  grade: ASSUMED
+  text: |-
+    On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played only for a failure this page saw end, 300 ms after it, and once for as long as the page lives; not for one that was shown by itself before the question came, was looked at, or came beside a session at work, which the list alone tells. Behind another tab it waits until somebody looks; while he still falls apart for one, the next waits for him. One he fell apart for does not make him do so again when the question is answered. Under Reduce Motion he only goes on asking.
+  paths:
+  - src/client/held.js
+  - src/client/desk.js
+  from: p6#3
 declined:
 - from: p1#5
   at: "2026-12-26T12:14:17Z"

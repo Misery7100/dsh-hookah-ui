@@ -188,13 +188,66 @@ test('after work of any length the blue comes into his crack by itself: it climb
     let least = 1
     const end = now
     run(45000, pose => {
-      const [high, strong] = pose.vein ?? [0, 0], is = { ember: pose.ember ?? 0, strong, high: high * strong, blue: pose.blue ?? 0 }
+      const [high, strong] = pose.vein ?? [0, 0], is = { ember: pose.ember ?? 0, glow: high * strong, blue: pose.blue ?? 0 }
       for (const key in is) if (last) assert.ok(Math.abs(is[key] - last[key]) < .09, `${key} after ${work} ms, ${now - end} ms on: ${last[key]} to ${is[key]}`)
       last = is
       if (now - end > 700 && now - end < 20000) least = Math.min(least, Math.max(is.ember, strong, pose.heat))
     })
     assert.ok(least > .35, `after ${work} ms the crack does not go dark on the way: ${least}`)
     assert.ok(last.ember > .7)
+  }
+})
+
+test('he falls apart for one that failed, is flicked away, and a fresh one goes on asking, from any moment of the question', () => {
+  for (const after of [0, 200, 700, 1500, 4000, 60000]) {
+    const him = life()
+    him.ask('cold', 0)
+    for (let now = 0; now < 5000; now += 16) him.at(now)
+    him.ask('wait', 5000)
+    for (let now = 5000; now < 5000 + after; now += 16) him.at(now)
+    const from = 5000 + after
+    assert.ok(him.breaks(from))
+    const seen = []
+    for (let now = from; now < from + 9000; now += 16) seen.push(him.at(now).pose)
+    const at = s => seen[Math.round(s * 1000 / 16)]
+    assert.ok(at(2).cracks > 0 && at(2).broken, `${after}: he cracks`)
+    assert.ok(at(5).pile > .9 && at(5).flick === undefined, `${after}: a heap`)
+    assert.ok(at(5.5).flick > 0, `${after}: flicked away`)
+    assert.ok(!at(8.9).broken && at(8.9).amber > .9, `${after}: and asks`)
+    assert.equal(him.state, 'wait')
+  }
+  // While he cannot he says so, however long nobody draws him.
+  const him = life()
+  him.ask('wait', 0)
+  assert.equal(him.breaks(0), false, 'nobody has seen him')
+  for (let now = 0; now < 4000; now += 16) him.at(now)
+  assert.ok(him.breaks(4000))
+  for (let now = 4000; now < 6000; now += 16) him.at(now)
+  assert.equal(him.breaks(60000), false, 'he still falls apart')
+  for (let now = 60000; now < 64000; now += 16) him.at(now)
+  assert.ok(him.breaks(64000))
+  him.ask('cold', 64100)
+  assert.equal(him.breaks(64200), false, 'nobody asks any more')
+})
+
+test('two glows in his crack are as bright as the brighter one', () => {
+  const lit = ([high, strong]) => high * strong
+  for (const [high, strong] of [[1, 0.2], [0.3, 1], [0.9, 0.5]]) {
+    const breath = breathed({}, 0.5, false).vein, both = breathed({ vein: [high, strong] }, 0.5, false).vein
+    assert.ok(Math.abs(lit(both) - Math.max(lit(breath), high * strong)) < 1e-6, `${breath} and ${[high, strong]}: ${both}`)
+  }
+})
+
+test('he takes a click in a session, too: his body is the second group of the drawing, with a shadow or without', () => {
+  for (const more of [{}, { lit: 0 }, { lit: 0, steps: 9, end: [300, 0] }]) {
+    const top = []
+    let depth = 0
+    for (const [, close, name, rest, self] of coal({ ...act('cold', 3), ...more }).matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>/g)) {
+      if (close) { depth--; continue }
+      if (!depth && name === 'g') top.push(rest)
+      if (!self) depth++
+    }
+    assert.match(top[1], /^ transform=/, JSON.stringify(more))
   }
 })
 
@@ -224,6 +277,13 @@ test('a glow in his crack neither leaps nor sinks and climbs again, whatever com
   for (const work of [300, 600, 900, 1100]) {
     const seen = run(work, 0).slice(0, 125).map(([high]) => high)
     for (let i = 1; i < seen.length; i++) assert.ok(seen[i] > Math.max(...seen.slice(0, i)) - .1, `after ${work} ms it does not sink: ${seen[i]}`)
+  }
+  // Read, and a new message while the blue still fades: no flash.
+  for (const cool of [900, 1500, 2700, 3900]) for (const gap of [0, 300, 1000, 1400, 2000]) {
+    const him = life(true)
+    let now = 0, last
+    const go = ms => { for (const end = now + ms; now < end; now += 16) { const [high, strong] = him.at(now).pose.vein ?? [0, 0], is = high * strong; assert.ok(last === undefined || Math.abs(is - last) < .1, `${cool} ${gap}: ${last} to ${is}`); last = is } }
+    him.ask('work', 0); go(1000); him.ask('done', now, 0); go(cool); him.ask('cold', now); go(gap); him.breathe(now); go(160); him.ask('work', now); go(1500)
   }
   // Long after a finish the breath climbs from the foot.
   const seen = run(40000, 10000, 'send').slice(626)
@@ -527,11 +587,20 @@ test('a click, and something else within its half second: no jerk', () => {
   assert.ok(clean.at(23000).pose.cap > .9 && !clean.clean(23000), 'but an hour does')
 })
 
-test('his shadow goes with the jump: smaller and fainter the higher he is', () => {
-  const shadow = y => { const [, rx, o] = /<ellipse cx="[^"]*" cy="0" rx="([\d.]+)"[^>]* fill="#000" opacity="([\d.]+)"/.exec(coal({ y })); return [Number(o), Number(rx)] }
-  let [o, rx] = shadow(0)
-  for (const y of [-5, -10, -20, -26]) { const next = shadow(y); assert.ok(next[0] < o && next[1] < rx); [o, rx] = next }
-  assert.ok(o < .21 && rx < 30)
+test('his shadow goes with the jump: fainter the higher he is, but nearly as wide and in its place', () => {
+  // Of its eight lenses: how strong each is, and the left and right ends of the outermost.
+  const shadow = more => { const [, o, l, r] = /<g fill-opacity="([^"]*)">(?:<path[^>]*>){7}<path d="M([-\d.]+) 0C.* ([-\d.]+) 0Z"\/><\/g>/.exec(coal({ end: [90, 20], ...more })); return { o: +o, l: +l, r: +r } }
+  const rest = shadow({ y: 0 })
+  let o = rest.o
+  for (const y of [-5, -10, -20, -26]) {
+    const next = shadow({ y })
+    assert.ok(next.o < o && next.o > rest.o * .4, `${next.o} after ${o}`)
+    assert.ok(Math.abs(next.l - rest.l) < 4 && Math.abs(next.r - rest.r) < 4, `${JSON.stringify(rest)} ${JSON.stringify(next)}`)
+    o = next.o
+  }
+  const tipped = shadow({ rot: 12 })
+  assert.ok(Math.abs(tipped.l - rest.l) < 4 && Math.abs(tipped.r - rest.r) < 4)
+  assert.ok(shadow({ theme: 'light' }).o < rest.o)
 })
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {
@@ -728,7 +797,7 @@ test('his light lies on the field and goes with the heat', () => {
   assert.ok(n1[1] > n0[1] * 1.2 && n1[2] < n0[2] * .6 && n2[0] < n0[0] - 8, `${n0} ${n1} ${n2}`)
   assert.ok(spot({ rot: 12 })[0] < low[0] - 8 && spot({ rot: -12 })[0] > low[0] + 8)
   assert.match(coal({ ...act('work', 6.3), end: [90, 20] }), /M-300 \.8H70A20 20 0 0 1 90 20\.8V60/)
-  assert.match(coal({ ...act('wait', .5), end: [90, 20] }), /<g opacity="[^"]*" clip-path="url\(#hc\d+oc\)">(<ellipse[^>]*>){3}<\/g>/, 'light and shadow lie on the field, not in the air over its edge')
+  assert.match(coal({ ...act('wait', .5), end: [90, 20] }), /<g opacity="[^"]*" clip-path="url\(#hc\d+oc\)">(<ellipse[^>]*>){2}<g fill-opacity="[^"]*">(<path[^>]*>){8}<\/g><\/g>/, 'light and shadow lie on the field, not in the air over its edge')
   const rising = [.42, .5, .55, .7].map(t => enter(act('work', 9), t).pose.lit)
   assert.ok(rising[0] < .05 && rising[1] > rising[0] && rising[2] > rising[1] && rising[3] === 1, `${rising}`)
 })
@@ -737,8 +806,9 @@ test('light and shadow come and go softly, also where he passes the edge of the 
   // As it is seen: while he is behind the field its edge hides both. The shadow, then the light near him.
   const seen = ({ pose, behind }) => {
     if (behind || pose.gone) return [0, 0]
-    const svg = coal({ ...pose, end: [104, 27] }), all = +/<g opacity="([^"]*)" clip-path/.exec(svg)[1]
-    return [all * /fill="#000" opacity="([^"]*)"\/><\/g>/.exec(svg)[1], all * /id="hc\d+s"><stop [^>]*stop-opacity="([^"]*)"/.exec(svg)[1]]
+    const svg = coal({ ...pose, end: [104, 27] }), all = +(/<g opacity="([^"]*)" clip-path/.exec(svg)?.[1] ?? 0)
+    if (!all) return [0, 0]
+    return [all * 5.4 * /<g fill-opacity="([^"]*)">/.exec(svg)[1], all * /id="hc\d+s"><stop [^>]*stop-opacity="([^"]*)"/.exec(svg)[1]]
   }
   for (const [name, from, age, then] of [['jumps in', 'work', 0], ['an old heap', 'fail', 100], ['asks', 'wait', 0], ['fetched', 'done', 31 * 60, 'poke'], ['flicked', 'fail', 100, 'work']]) {
     const him = life()
@@ -828,7 +898,7 @@ test('whatever comes at an awkward moment, his eyes go on from where they are', 
 test('a sent message makes him breathe in: deep when long cold, short while warm, never while he falls apart (spec 0049)', () => {
   // He is drawn all the while, or he would still be on his way up.
   const live = (him, from, to) => { let one; for (let ms = from; ms <= to; ms += 20) one = him.at(ms); return one }
-  const most = (him, from) => { const { y = 0 } = him.at(from).pose; let high = 0, lid = 1, vein = 0; him.breathe(from); for (let ms = from; ms < from + 1900; ms += 20) { const { pose, rate } = him.at(ms); high = Math.max(high, y - (pose.y ?? 0)); lid = Math.min(lid, pose.lid ?? 1); vein = Math.max(vein, pose.vein[0] * pose.vein[1]); assert.equal(rate, 60) } return { high, lid, vein } }
+  const most = (him, from) => { const { y = 0 } = him.at(from).pose; let high = 0, lid = 1, vein = 0; him.breathe(from); for (let ms = from; ms < from + 1300; ms += 20) { const { pose, rate } = him.at(ms); high = Math.max(high, y - (pose.y ?? 0)); lid = Math.min(lid, pose.lid ?? 1); vein = Math.max(vein, pose.vein[0] * pose.vein[1]); assert.equal(rate, 60) } return { high, lid, vein } }
   const cold = life(true)
   cold.ask('cold', 0); live(cold, 0, 5000)
   const deep = most(cold, 5000)
@@ -855,7 +925,7 @@ test('a sent message makes him breathe in: deep when long cold, short while warm
 })
 
 test('a breath begins and ends without a jump, over any pose', () => {
-  for (const state of ['cold', 'work', 'done', 'wait']) for (const s of [0, 1.9]) {
+  for (const state of ['cold', 'work', 'done', 'wait']) for (const s of [0, 1.3]) {
     const pose = act(state, 7), one = breathed(pose, s, true, true)
     assert.equal(coal({ ...one, lit: 0 }).replace(/hc\d+/g, ''), coal({ ...pose, y: one.y, squash: one.squash, lid: one.lid, lit: 0 }).replace(/hc\d+/g, ''), `${state} at ${s}: no glow is left`)
     assert.ok(Math.abs((one.y ?? 0) - (pose.y ?? 0)) < 0.2 && Math.abs((one.heat ?? 0) - (pose.heat ?? 0)) < 0.02, `${state} at ${s}`)
@@ -865,13 +935,13 @@ test('a breath begins and ends without a jump, over any pose', () => {
 test('the glow of a breath climbs his crack from the foot, and only the crack', () => {
   // How far up the gradient of the crack ends, by the breath's second.
   const top = (s, deep) => { const all = [...coal(breathed(act('cold', 3), s, deep, true)).matchAll(/id="hc\d+v0"[^>]* y2="([-\d.]+)"/g)]; return all.length ? +all[0][1] : 88 }
-  const climb = [0.2, 0.35, 0.5, 0.7, 0.9].map(s => top(s, true))
+  const climb = [0.14, 0.2, 0.28, 0.36, 0.46].map(s => top(s, true))
   climb.forEach((y, i) => assert.ok(i === 0 || y < climb[i - 1], `${climb}`))
   assert.ok(climb.at(-1) < -20, 'past the top of the crack after a long break')
-  assert.ok(top(0.9, false) > 15 && top(0.9, false) < 30, `on a usual message it stops on the way: ${top(0.9, false)}`)
-  assert.equal(breathed(act('cold', 3), 0.8, true, true).heat, 0, 'his surface stays cold')
+  assert.ok(top(0.6, false) > 15 && top(0.6, false) < 30, `on a usual message it stops on the way: ${top(0.6, false)}`)
+  assert.equal(breathed(act('cold', 3), 0.6, true, true).heat, 0, 'his surface stays cold')
   for (const [state, t] of [['cold', 3], ['work', 15], ['done', 20], ['wait', 8]]) {
-    const drawn = coal(breathed(act(state, t), 0.8, true, true)), [, r, g, b] = /id="hc\d+v0".*?offset="0.45" stop-color="#(..)(..)(..)"/.exec(drawn).map(v => parseInt(v, 16))
+    const drawn = coal(breathed(act(state, t), 0.6, true, true)), [, r, g, b] = /id="hc\d+v0".*?offset="0.5" stop-color="#(..)(..)(..)"/.exec(drawn).map(v => parseInt(v, 16))
     assert.ok(state === 'done' ? b > r + 60 : r > b + 60, `${state}: in the colour his crack has, ${[r, g, b]}`)
     assert.equal(drawn.match(/mix-blend-mode:lighten/g).length, 4, 'and it never darkens a hot one')
     const ids = [...drawn.matchAll(/ id="([^"]+)"/g)].map(one => one[1])

@@ -116,15 +116,18 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   if (thin > 0) parts.forEach(([name, p, a, b], i) => {
     a *= thin; b *= thin
     const gap = cooler('g' + i, name, behind.less, behind.late, '#130d0b', false, ember), wall = cooler('w' + i, name, behind.less / 2, behind.late * .7, mixc(carbon, '#141111', .5), false, ember * .8)
-    const band = (from, to) => { const edge = k => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]), w = (a + (b - a) * m / (p.length - 1)) * k; let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx < 0 || (Math.abs(nx) < .4 && ny > 0)) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...edge(from), ...edge(to).reverse()]) }
-    body += `<path d="${band(-.5, .5)}" fill="${gap}"/>` + (a > 1.5 ? `<path d="${band(-.5, -.12)}" fill="${wall}"/>` : '')
-    // `vein`: a glow that climbs in the crack from the foot, how far up and how strong. It never darkens a crack that is hotter,
-    // and on the front it ends with him: his foot can stand in sight.
     const [high, strong] = vein
+    // `tip`: how much of its width is left where the glow in it ends.
+    const band = (from, to, tip = 1) => { const edge = k => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]), w = (a + (b - a) * m / (p.length - 1)) * k * (tip < 1 ? 1 + (tip - 1) * clamp((88 - q[1]) / (108 * high)) : 1); let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx < 0 || (Math.abs(nx) < .4 && ny > 0)) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...edge(from), ...edge(to).reverse()]) }
+    body += `<path d="${band(-.5, .5)}" fill="${gap}"/>` + (a > 1.5 ? `<path d="${band(-.5, -.12)}" fill="${wall}"/>` : '')
+    // `vein`: a glow that climbs in the crack from the foot, how far up and how strong: a bright line that thins out upwards
+    // between dark rims, and light on the stone of many faint strokes, so that it ends nowhere. It never darkens a crack that
+    // is hotter, and on the front it ends with him: his foot can stand in sight.
     if (high * strong < .01) return
-    const rising = (n, stops) => { defs += `<linearGradient id="${id}${n}${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="88" y2="${f(88 - 108 * high)}">${stops.map(([at, tone, o]) => `<stop offset="${at}" stop-color="${tone}" stop-opacity="${f(o * strong)}"/>`).join('')}</linearGradient>`; return `url(#${id}${n}${i})` }
+    const rising = (n, stops) => { defs += `<linearGradient id="${id}${n}${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="88" y2="${f(88 - 108 * high)}">${stops.map(([at, tone, o]) => `<stop offset="${at}" stop-color="${tone}" stop-opacity="${(o * strong).toFixed(3)}"/>`).join('')}</linearGradient>`; return `url(#${id}${n}${i})` }
     if (!i) defs += `<clipPath id="${id}vc"><path d="${d(OUT)}"/></clipPath>`
-    body += `<g style="mix-blend-mode:lighten"${name === 'front' ? ` clip-path="url(#${id}vc)"` : ''}><path d="${d(p, false)}" fill="none" stroke="${rising('vh', [[0, IN[1], .34], [.6, IN[0], .24], [1, IN[0], 0]])}" stroke-width="${f(a * 3.6)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${band(-.5, .5)}" fill="${rising('v', [[0, IN[2], 1], [.45, IN[1], 1], [.8, IN[0], .9], [1, IN[0], 0]])}"/></g>`
+    const halo = [10, 8, 6.4, 5, 3.7, 2.6].map(w => `<path d="${d(p, false)}" stroke-width="${w}"/>`).join('')
+    body += `<g style="mix-blend-mode:lighten"${name === 'front' ? ` clip-path="url(#${id}vc)"` : ''}><g fill="none" stroke="${rising('vh', [[0, IN[1], .055], [.55, IN[0], .039], [1, IN[0], 0]])}" stroke-linejoin="round" stroke-linecap="round">${halo}</g><path d="${band(-.46, .46, .54)}" fill="${rising('v', [[0, IN[1], 1], [.5, mixc(IN[0], IN[1], .6), .95], [.82, IN[0], .7], [1, IN[0], 0]])}"/><path d="${band(-.2, .2, .25)}" fill="${rising('vk', [[0, IN[2], 1], [.35, mixc(IN[1], IN[2], .6), .9], [.7, IN[1], .5], [.9, IN[1], 0]])}"/></g>`
   })
   if (cracks && thin > 0) body += growing(cracks, thin, mixc('#130d0b', FIRE[0], .3 * ease(blaze / 120)), mixc(FIRE[0], FIRE[1], .45 * ease(blaze / 90)))
   EYES.forEach(([x, yy], i) => {
@@ -173,16 +176,20 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
     whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
   }
-  // Behind the field there is no ground under him. The higher he is above it, the smaller and fainter his shadow; pressed
-  // together he is wider, and so is it.
-  const up = clamp(-y / 30), wide = (46 - 22 * up) * (1 + squash * .8)
+  // Behind the field there is no ground under him. His shadow reaches from the left corner of his front to the end of his
+  // side and is deepest under the front; many faint ones, one in the other, give it an edge that fades out. It stays where it
+  // is while he hops, nearly as wide, only fainter and softer.
+  const up = clamp(-y / 30), soft = 1 + .5 * up, half = (47 - 5 * up) * (1 + squash * .5), mid = 3 + x + rot * .15
+  const lens = i => { const wide = half + (-7 + 11 * i / 7) * soft, low = (2.4 + (6.4 * soft - 2.4) * i / 7) * (end ? 1 : .64), l = mid - wide, r = mid + wide; return `<path d="M${f(l)} 0C${f(l + 5)} ${f(low * .75)} ${f(l + 20)} ${f(low)} ${f(mid - 4)} ${f(low)}C${f(mid + 26)} ${f(low)} ${f(r - 14)} ${f(low * .78)} ${f(r)} 0Z"/>` }
+  const shadow = `<g fill-opacity="${((theme === 'dark' ? .078 : .039) * (1 - .55 * up)).toFixed(4)}">${[0, 1, 2, 3, 4, 5, 6, 7].map(lens).join('')}</g>`
   let ground = clamp(1 - y / 12) * light, gust = ''
   if (flick !== undefined) {
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
     ground *= 1 - ease(flick / .4)
   }
   if (swept !== undefined && cap > .01) gust += shed(swept, cap, shaken, x, y, id, ASH)
-  return `<defs>${defs}</defs><g opacity="${f(ground)}"${end ? ` clip-path="url(#${id}oc)"` : ''}>${field ? `<ellipse cx="${f(2 + aside)}" cy="1" rx="${f(104 * spread)}" ry="${f(24 * spread)}" fill="url(#${id}o)"/>` : ''}<ellipse cx="${f(4 + aside)}" cy="1" rx="${f(70 * (.4 + .6 * spread))}" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f((end ? 5 : 3.2) - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
+  const under = ground < .004 ? '<g></g>' : `<g opacity="${f(ground)}"${end ? ` clip-path="url(#${id}oc)"` : ''}>${field ? `<ellipse cx="${f(2 + aside)}" cy="1" rx="${f(104 * spread)}" ry="${f(24 * spread)}" fill="url(#${id}o)"/>` : ''}<ellipse cx="${f(4 + aside)}" cy="1" rx="${f(70 * (.4 + .6 * spread))}" ry="8" fill="url(#${id}s)"/>${shadow}</g>`
+  return `<defs>${defs}</defs>${under}<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
 }
 // Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down to his eyes. Where it
 // can lie is a soft picture of each face; clouds of noise on that decide where it does, and finer noise is its powder.

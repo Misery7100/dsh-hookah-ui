@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - What the agent does is hookah smoke beside its words, drawn in Mr. Coal's style: a slow breath while it thinks, rings while it reads, one long exhale while a command runs, three small rings for subagents, a bank of fog while it writes, an amber question mark while it asks you. It keeps moving while the page is busy.
 
-- Sending a message is a pull: Mr. Coal shuts his eyes and breathes in, and a glow climbs his crack. It goes all the way up only after ten minutes without work.
+- Sending a message is a pull: Mr. Coal shuts his eyes and breathes in, and a thin bright glow climbs his crack. It goes all the way up only after ten minutes without work.
 
 - A small grey dot beside Plugins says that an installed plugin has an update. It goes away once you open that page, and comes back only for a still newer version. The registry is asked once a day.
 
@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A simple question can be answered there with one press: one question, two or three short options. Everything else has an Open button, approvals of commands included.
 
 - Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, turns pale with ash when one has finished, and falls apart when one failed.
+
+- When a session fails while another one waits for you, Mr. Coal falls apart once, the ash is flicked away, and a fresh coal goes on asking. If you are in another tab, it waits until you are back.
 
 - His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field, wider and weaker the higher he jumps.
 

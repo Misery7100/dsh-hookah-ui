@@ -17,3 +17,31 @@ export function useHeld(says, key) {
   }, [waits, key, says.state, says.at])
   return waits ? last.current.says : says
 }
+
+/**
+ * Has a session that fails while another one waits shown once, by `play`; alone he would only show the one that waits.
+ * `state` is what he shows, none while he is not there, `broke` when it failed, and `news` what of that has been shown, for
+ * as long as the page lives. Behind another tab it waits until somebody looks. `play` says false while he cannot, as when he
+ * still falls apart for another one, and nothing where he never does.
+ */
+export function useBroke(state, broke, news, play) {
+  useEffect(() => {
+    if (broke === undefined || !['wait', 'work', 'fail'].includes(state)) return undefined
+    let timer
+    const start = () => {
+      clearTimeout(timer)
+      if (document.hidden || broke <= news.shown) return
+      if (state === 'fail') { news.shown = broke; return }
+      timer = setTimeout(() => {
+        // Beside one at work a failure is told by the list alone, and a question that comes later does not bring it up again.
+        const did = state === 'wait' ? play() : undefined
+        if (did === false) { start(); return }
+        if (did) news.played.push([news.shown, broke])
+        news.shown = broke
+      }, HOLD)
+    }
+    start()
+    document.addEventListener('visibilitychange', start)
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', start) }
+  }, [state, broke])
+}

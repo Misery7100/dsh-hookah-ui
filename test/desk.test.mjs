@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
-import { coalOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../src/client/desk.js'
+import { brokeOf, coalOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../src/client/desk.js'
 
 // The hook that keeps the rows in place, under just enough of React: `show(waits)` renders until nothing changes.
 const { outputFiles } = await build({ entryPoints: ['src/client/desk.jsx'], bundle: true, format: 'esm', jsx: 'automatic', write: false,
@@ -69,6 +69,15 @@ test('an end has the time this page saw it at, not that of the last message', ()
   assert.deepEqual(says(), { state: 'done', at: NOW })
 })
 
+test('the last failure this page saw, while nobody has looked at it', () => {
+  const ends = new Map([['a', 5], ['b', 9], ['c', 12], ['d', 20], ['e', 30], ['f', 40]]), bad = { completionFailed: true, completionUnread: true }
+  const byId = { a: {}, b: {}, c: {}, d: { origin: 'subagent' }, e: {}, f: {}, old: {} }
+  const says = more => brokeOf({ sessions: { ids: Object.keys(byId), byId }, status: new Map(Object.entries({ a: bad, b: bad, c: { completionUnread: true }, d: bad, e: { ...bad, running: true }, f: bad, old: bad, ...more })), spaces: { archivedSessionIds: ['f'] } }, ends)
+  assert.equal(says(), 9)
+  assert.equal(says({ b: { completionFailed: true } }), 5, 'b was looked at')
+  assert.equal(says({ a: {}, b: {} }), undefined, 'one from before the page was opened is no news')
+})
+
 test('an end holds for a moment before it counts, and a new turn within it was no end', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const out = await build({ entryPoints: ['src/client/held.js'], bundle: true, format: 'esm', write: false, plugins: [{ name: 'stubs', setup(b) {
@@ -95,6 +104,78 @@ test('an end holds for a moment before it counts, and a new turn within it was n
   assert.equal(show(undefined), undefined)
   assert.equal(show('done', 3), 'work', 'what is not known for a moment is no state')
   assert.equal(show('done', 4, 'b'), 'done', 'another session is another matter')
+})
+
+test('a failure beside a question is played once: whatever comes after it, wherever one has been, and when somebody looks', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 })
+  const out = await build({ entryPoints: ['src/client/held.js'], bundle: true, format: 'esm', write: false, plugins: [{ name: 'stubs', setup(b) {
+    b.onResolve({ filter: /^react$/ }, ({ path }) => ({ path, namespace: 'stub' }))
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = globalThis.__broke' }))
+  } }] })
+  let was, looks
+  globalThis.__broke = { useEffect(run, deps) { if (!was || deps.some((one, i) => one !== was.deps[i])) { was?.stop?.(); was = { deps, stop: run() } } } }
+  const before = globalThis.document
+  globalThis.document = { hidden: false, addEventListener: (_, fn) => { looks = fn }, removeEventListener: () => { looks = undefined } }
+  t.after(() => { globalThis.document = before })
+  const { useBroke } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+  let plays = 0, news, can = true
+  const show = (state, broke, ms = 300) => { useBroke(state, broke, news, () => { if (can) plays++; return can }); t.mock.timers.tick(ms); return plays }
+  const leave = () => { was?.stop?.(); was = undefined }, anew = () => { leave(); plays = 0; can = true; news = { shown: 0, played: [] } }
+
+  anew()
+  assert.equal(show('fail', 10), 0, 'shown already, by itself')
+  assert.equal(show('wait', 10, 9000), 0, 'and not again when a question comes after it')
+  assert.equal(show('wait', 20, 299), 0)
+  assert.equal(show('wait', 20, 1), 1)
+  assert.deepEqual(news.played, [[10, 20]])
+  assert.equal(show('wait', undefined), 1, 'looked at')
+  show('cold', undefined)
+  assert.equal(show('wait', 20, 9000), 1, 'marked as unread again')
+  leave()
+  assert.equal(show('wait', 20, 9000), 1, 'back from another page')
+
+  anew()
+  show('wait', 10, 200)
+  assert.equal(show('cold', undefined, 9000), 0, 'answered and read before it came to it')
+  show('work', 30)
+  assert.equal(show('wait', 30, 9000), 0, 'beside one at work the list has told it')
+  show(undefined, 40, 9000)
+  assert.equal(show('wait', 40), 1, 'it failed while one was in another session')
+  can = false
+  assert.equal(show('wait', 50, 6900), 1, 'he is still at the former')
+  assert.equal(news.shown, 40, 'and it is not taken for shown')
+  can = true
+  assert.equal(show('wait', 50), 2)
+  can = undefined
+  show('wait', 60)
+  assert.deepEqual([news.shown, news.played.length], [60, 2], 'where he never falls it is told, but not played, and not tried again')
+
+  anew()
+  document.hidden = true
+  assert.equal(show('wait', 10, 60000), 0, 'nobody looks')
+  document.hidden = false
+  looks()
+  assert.equal(show('wait', 10), 1)
+  for (let n = 0; n < 2; n++) { document.hidden = true; looks(); document.hidden = false; looks(); assert.equal(show('wait', 10, 9000), 1, 'nor again for each look at the page') }
+
+  anew()
+  document.hidden = true
+  show('fail', 10, 9000)
+  assert.equal(news.shown, 0, 'by itself it is not shown either while nobody looks')
+  document.hidden = false
+  looks()
+  assert.equal(news.shown, 10)
+})
+
+test('a failure he has fallen apart for beside a question does not make him do so again', () => {
+  const byId = { a: { updatedAt: 1 }, b: { updatedAt: 2 }, c: { updatedAt: 3 } }, bad = { completionFailed: true, completionUnread: true }
+  const says = (status, played) => coalOf({ sessions: { ids: Object.keys(byId), byId }, status: new Map(Object.entries(status)), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: played ? [[0, played]] : [] })
+  assert.deepEqual(says({ a: bad }, 0), { state: 'fail', at: 10 })
+  assert.deepEqual(says({ a: bad }, 10), { state: 'cold' })
+  assert.deepEqual(says({ a: bad, b: { completionUnread: true } }, 10), { state: 'done', at: 20 })
+  assert.deepEqual(says({ a: bad, b: bad }, 10), { state: 'fail', at: 20 }, 'a newer one counts')
+  assert.deepEqual(coalOf({ sessions: { ids: ['a', 'b'], byId }, status: new Map([['a', bad], ['b', bad]]), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: [[10, 20]] }), { state: 'fail', at: 10 }, 'one he did not fall apart for')
+  assert.deepEqual(says({ c: bad }, 10), { state: 'fail', at: 3 }, 'one from before the page was opened, too')
 })
 
 test('a subagent that waits has the name of its session and opens itself', () => {

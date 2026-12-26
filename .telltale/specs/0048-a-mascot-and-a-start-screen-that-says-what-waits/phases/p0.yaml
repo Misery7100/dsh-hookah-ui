@@ -340,3 +340,19 @@ entries:
 - n: 42
   at: "2026-12-26T11:59:55Z"
   note: "The owner agreed to all picks of 'Clouds of smoke'; built as spec 0049."
+- n: 43
+  decision: 27
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T17:13:25Z"
+  attempt: 1
+  claim: |-
+    the owner chose a shadow that keeps its place and nearly its width while he hops, where the row has it shrink below two thirds
+  evidence: src/coal/figure.js:179-184
+  action: departed
+  proposal: |-
+    ASSUMED: His shadow is a soft lens under his front, from its left corner to the end of his side, with an edge that fades out. While he hops it stays where it is and nearly as wide (about 95 % at 26 units) and only gets fainter (about half) and a little softer (owner 2026-12-26: A 'Soft').
+  options:
+  - a shadow that shrinks with the jump, as the row has it
+  - Soft, as picked
+  lean: Soft, as picked

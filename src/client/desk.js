@@ -97,6 +97,8 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
 
 /** By session, when this page saw it stop. dsh's list has only the time of the last message, which can be long before. */
 const ENDS = new Map()
+/** Of the failures seen here: up to which time all have been told, and from after when to when those he fell apart for beside a question. */
+export const NEWS = { shown: 0, played: [] }
 
 /** Notes the ends; `status` is dsh's status table. The returned function stops it. */
 export function watchEnds(status, ends = ENDS, now = Date.now) {
@@ -110,9 +112,10 @@ export function watchEnds(status, ends = ENDS, now = Date.now) {
 
 /**
  * Row 2: the one state Mr. Coal shows for all sessions. What needs you comes first, then what runs, then what ended unseen.
+ * A failure he has fallen apart for beside a question does not make him do so again.
  * @returns {{ state: 'wait' | 'work' | 'fail' | 'done' | 'cold', at?: number }} `at`: when the last of the unseen ones ended.
  */
-export function coalOf({ sessions: { ids, byId }, status, spaces }, ends = ENDS) {
+export function coalOf({ sessions: { ids, byId }, status, spaces }, ends = ENDS, { played } = NEWS) {
   const archived = new Set(spaces.archivedSessionIds)
   let running = false, failed = false, at
   for (const [id, its] of status) {
@@ -125,10 +128,21 @@ export function coalOf({ sessions: { ids, byId }, status, spaces }, ends = ENDS)
   for (const id of ids) {
     const one = byId[id], its = status.get(id)
     if (!one || !its?.completionUnread || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
+    if (its.completionFailed && played.some(([after, to]) => ends.get(id) > after && ends.get(id) <= to)) continue
     failed ||= Boolean(its.completionFailed)
     at = Math.max(at ?? 0, one.updatedAt, ends.get(id) ?? 0)
   }
   return failed ? { state: 'fail', at } : at !== undefined ? { state: 'done', at } : { state: 'cold' }
+}
+
+/** When the last session that failed, and has not been looked at since, was seen to stop; none for one that failed before. */
+export function brokeOf({ sessions: { ids, byId }, status, spaces }, ends = ENDS) {
+  const archived = new Set(spaces.archivedSessionIds), at = []
+  for (const id of ids) {
+    const one = byId[id], its = status.get(id)
+    if (its?.completionFailed && its.completionUnread && !its.running && !archived.has(id) && ends.has(id) && one?.origin !== 'subagent' && one?.origin !== 'side') at.push(ends.get(id))
+  }
+  return at.length ? Math.max(...at) : undefined
 }
 
 /** Whether `one` is session `id`, or a subagent or side conversation somewhere under it. */
