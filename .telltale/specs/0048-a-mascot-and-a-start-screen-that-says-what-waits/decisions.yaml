@@ -403,7 +403,7 @@ decisions:
 - id: 29
   grade: ASSUMED
   text: |-
-    There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
+    There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; the higher he jumps the wider and weaker it is, at the top of a jump 1.4 times as wide and half as strong, and tipped on a corner he lets it out on the other side. Light and shadow are cut to the field's own shape, its round corner too: nothing of them is drawn in the air over its edge; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
   paths:
   - src/coal/figure.js
   - src/client/coal.js
@@ -419,6 +419,12 @@ decisions:
     was:
     - src/coal/fire.js
     why: "the fire's file is gone; sparks and light are drawn in figure.js"
+  - at: "2026-12-26T08:28:00Z"
+    field: text
+    was: |-
+      There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
+    why: |-
+      owner 2026-12-26: 'Glow doesn't move and expand when Mr. Coal in air?' and 'Worth masking shadow and light probably? to avoid it in between Mr. Coal and input field as there is empty area'
 - id: 30
   grade: ASSUMED
   text: |-

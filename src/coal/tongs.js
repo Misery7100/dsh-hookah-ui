@@ -31,5 +31,5 @@ export function swap(t, old, awake) {
   if (t > 1.3) return { behind: true, pose: { gone: true, ...(t < 1.4 ? { tongs } : {}) } }
   // They have him, and his eyes fly open.
   const him = s < 0 ? old : { ...awake, lid: mix(0.16, 1.1, smooth(s / 0.12)), look: [0, 0.9 * smooth(s / 0.12)] }
-  return { behind: t > 0.9, pose: { ...him, y, tongs, squash: (him.squash ?? 0) + (s < 0 ? 0 : 0.08 * Math.exp(-s * 9) * Math.sin(s * 22)) - 0.08 * down } }
+  return { behind: t > 0.9, pose: { ...him, lit: 1 - part(t, 0.78, 0.12), y, tongs, squash: (him.squash ?? 0) + (s < 0 ? 0 : 0.08 * Math.exp(-s * 9) * Math.sin(s * 22)) - 0.08 * down } }
 }

@@ -66,7 +66,7 @@ const UP = 0.55
  * @returns {{ pose: object, behind?: boolean }} `behind`: the field still hides what is below its edge.
  */
 export function enter(pose, t, small) {
-  if (pose.since > 1) { const u = ease(t / HEAPED); return { behind: u < 1, pose: { ...pose, still: false, y: 40 * (1 - u) } } }
+  if (pose.since > 1) { const u = ease(t / HEAPED); return { behind: u < 1, pose: { ...pose, still: false, lit: ease((t - HEAPED) / 0.3), y: 40 * (1 - u) } } }
   // He arrives half asleep: a slit, pressed together where he lands, and then he opens his eyes.
   const opens = small ? UP : LAND + 0.18, u = ease((t - opens) / 0.4), full = lidOf(pose)
   const slit = small ? 0.14 : 0.22 - 0.16 * ease((t - LAND + 0.06) / 0.1)
@@ -310,8 +310,15 @@ export function stand(page, place, kid = false) {
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true } : small ? { steps: 9, lit: 0 } : { steps: 28 }
+  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true, end: [300, 0] } : small ? { steps: 9, lit: 0, end: [300, 0] } : { steps: 28, end: [104, 27] }
   place ??= () => page.querySelector('[data-composer-card]')
+  // His light ends where the field does, at its round corner.
+  const sized = new ResizeObserver(() => {
+    const field = box.offsetParent, k = 132 / box.offsetWidth
+    if (field && k < 9) detail.end = [66 + (field.clientWidth - box.offsetLeft - box.offsetWidth) * k, parseFloat(getComputedStyle(field).borderTopRightRadius) * k || 0]
+    seen = undefined
+  })
+  if (!small) sized.observe(box)
   let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
@@ -430,6 +437,7 @@ export function stand(page, place, kid = false) {
     theme(name) { theme = name; seen = undefined },
     dispose() {
       cancelAnimationFrame(frame)
+      sized.disconnect()
       removeEventListener('blur', watch)
       removeEventListener('focus', watch)
       document.removeEventListener('visibilitychange', watch)

@@ -46,7 +46,7 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, mood = {} }) {
+export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, end, mood = {} }) {
   const much = { amber, blue, red }, EYE = hued('eyes', much)
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
@@ -134,11 +134,15 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : gaze(cx, cy, w, l, i, tint, glad, sleep, mood)}</g>`
     body += line([cut[5], cut[4], cut[3], cut[2]], '#ffe9d6', .5, .13)
   })
-  // On the ground lies his light, and further out on the field he stands on; the field's edge is at .8. `lit`: how much of
-  // that is there, less while he comes and none where he is behind the field.
-  const shine = FIRE[1], field = h * light > .02 && !plain
-  defs += `<radialGradient id="${id}s"><stop stop-color="${shine}" stop-opacity="${f(.36 * h)}"/><stop offset="1" stop-color="${shine}" stop-opacity="0"/></radialGradient>`
-  if (field) defs += `<radialGradient id="${id}o"><stop stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="${f(.34 * h * light)}"/><stop offset="1" stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="0"/></radialGradient><clipPath id="${id}oc"><rect x="-140" y=".8" width="280" height="30"/></clipPath>`
+  // On the field he stands on lie his light and his shadow, and nothing of them in the air over its edge, at .8. `lit`: how
+  // much of both is there, less while he comes and none where he is behind the field. The higher he is the wider it
+  // falls, and the weaker; tipped on a corner he lets it out on the other side. `end`: where the field ends on the right,
+  // and its round corner; without it he stands on open ground.
+  const spread = 1 + .5 * clamp((Math.max(0, -y) + 35 * Math.abs(Math.sin(rot * Math.PI / 180))) / 30), weak = spread ** -2, aside = x - rot * .9
+  const shine = FIRE[1], field = h * light > .02 && end && !plain
+  defs += `<radialGradient id="${id}s"><stop stop-color="${shine}" stop-opacity="${f(.36 * h * weak)}"/><stop offset="1" stop-color="${shine}" stop-opacity="0"/></radialGradient>`
+  if (field) defs += `<radialGradient id="${id}o"><stop stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="${f(.34 * h * weak)}"/><stop offset="1" stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="0"/></radialGradient>`
+  if (end) defs += `<clipPath id="${id}oc"><path d="M-300 .8H${f(end[0] - end[1])}A${f(end[1])} ${f(end[1])} 0 0 1 ${f(end[0])} ${f(.8 + end[1])}V60H-300Z"/></clipPath>`
   let whole = body
   if (broken && since > 0) {
     // He falls apart: every piece is cut out of the same drawing, has a thickness, and drops to its own place.
@@ -165,13 +169,13 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   // Behind the field there is no ground under him. The higher he is above it, the smaller and fainter his shadow; pressed
   // together he is wider, and so is it.
   const up = clamp(-y / 30), wide = (46 - 22 * up) * (1 + squash * .8)
-  let ground = clamp(1 - y / 12), gust = ''
+  let ground = clamp(1 - y / 12) * light, gust = ''
   if (flick !== undefined) {
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
     ground *= 1 - ease(flick / .4)
   }
   if (swept !== undefined && cap > .01) gust += shed(swept, cap, shaken, x, y, id, ASH)
-  return `<defs>${defs}</defs><g opacity="${f(ground)}">${field ? `<ellipse cx="2" cy="1" rx="104" ry="24" fill="url(#${id}o)" clip-path="url(#${id}oc)"/>` : ''}<ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f(3.2 - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
+  return `<defs>${defs}</defs><g opacity="${f(ground)}"${end ? ` clip-path="url(#${id}oc)"` : ''}>${field ? `<ellipse cx="${f(2 + aside)}" cy="1" rx="${f(104 * spread)}" ry="${f(24 * spread)}" fill="url(#${id}o)"/>` : ''}<ellipse cx="${f(4 + aside)}" cy="1" rx="${f(70 * (.4 + .6 * spread))}" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f((end ? 5 : 3.2) - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
 }
 // Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down to his eyes. Where it
 // can lie is a soft picture of each face; clouds of noise on that decide where it does, and finer noise is its powder.

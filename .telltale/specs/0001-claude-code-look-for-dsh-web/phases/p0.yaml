@@ -2142,3 +2142,12 @@ entries:
   claim: "touched src/client/coal.js for his eyes; row 3 held"
   evidence: "`npm test` 282 passed"
   action: decided
+- n: 201
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:33:41Z"
+  attempt: 1
+  claim: "touched src/client/coal.js for his light on the field; row 3 held"
+  evidence: "`npm test` 283 passed"
+  action: decided

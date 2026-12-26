@@ -654,11 +654,40 @@ test('he does not slip when he fails or goes on while he leans', () => {
 })
 
 test('his light lies on the field and goes with the heat', () => {
-  const light = more => +(/id="hc\d+o"><stop [^>]*stop-opacity="([\d.]+)"/.exec(coal({ ...act('work', 6.3), ...more }))?.[1] ?? 0)
+  const light = more => +(/id="hc\d+o"><stop [^>]*stop-opacity="([\d.]+)"/.exec(coal({ ...act('work', 6.3), end: [104, 27], ...more }))?.[1] ?? 0)
   assert.ok(light({ heat: 1 }) > light({ heat: .6 }) && light({ heat: .6 }) > 0)
   assert.deepEqual([light({ heat: 0 }), light({ plain: true }), light({ lit: 0 })], [0, 0, 0])
+  // Higher: wider and weaker; tipped to the right it comes out on the left; and never past the field's end.
+  const spot = more => { const svg = coal({ ...act('work', 6.3), end: [104, 27], rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="1" rx="([^"]*)"[^>]*o\)"/.exec(svg); return [+cx, +rx, light({ rot: 0, ...more })] }
+  const [low, high] = [spot({ y: 0 }), spot({ y: -24 })]
+  assert.ok(high[1] > low[1] * 1.3 && high[2] < low[2] * .6, `${low} ${high}`)
+  const near = more => { const svg = coal({ ...act('work', 6.3), rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="1" rx="([^"]*)"[^>]*s\)"/.exec(svg); return [+cx, +rx, +/id="hc\d+s"><stop [^>]*stop-opacity="([\d.]+)"/.exec(svg)[1]] }, [n0, n1, n2] = [near({ y: 0 }), near({ y: -24 }), near({ rot: 12 })]
+  assert.ok(n1[1] > n0[1] * 1.2 && n1[2] < n0[2] * .6 && n2[0] < n0[0] - 8, `${n0} ${n1} ${n2}`)
+  assert.ok(spot({ rot: 12 })[0] < low[0] - 8 && spot({ rot: -12 })[0] > low[0] + 8)
+  assert.match(coal({ ...act('work', 6.3), end: [90, 20] }), /M-300 \.8H70A20 20 0 0 1 90 20\.8V60/)
+  assert.match(coal({ ...act('wait', .5), end: [90, 20] }), /<g opacity="[^"]*" clip-path="url\(#hc\d+oc\)">(<ellipse[^>]*>){3}<\/g>/, 'light and shadow lie on the field, not in the air over its edge')
   const rising = [.42, .5, .55, .7].map(t => enter(act('work', 9), t).pose.lit)
   assert.ok(rising[0] < .05 && rising[1] > rising[0] && rising[2] > rising[1] && rising[3] === 1, `${rising}`)
+})
+
+test('light and shadow come and go softly, also where he passes the edge of the field', () => {
+  // As it is seen: while he is behind the field its edge hides both. The shadow, then the light near him.
+  const seen = ({ pose, behind }) => {
+    if (behind || pose.gone) return [0, 0]
+    const svg = coal({ ...pose, end: [104, 27] }), all = +/<g opacity="([^"]*)" clip-path/.exec(svg)[1]
+    return [all * /fill="#000" opacity="([^"]*)"\/><\/g>/.exec(svg)[1], all * /id="hc\d+s"><stop [^>]*stop-opacity="([^"]*)"/.exec(svg)[1]]
+  }
+  for (const [name, from, age, then] of [['jumps in', 'work', 0], ['an old heap', 'fail', 100], ['asks', 'wait', 0], ['fetched', 'done', 31 * 60, 'poke'], ['flicked', 'fail', 100, 'work']]) {
+    const him = life()
+    him.ask(from, 0, age)
+    let was = [0, 0], most = 0
+    for (let now = 0; now < 7000; now += 1000 / 60) {
+      if (then && now > 3000) { if (then === 'poke') him.poke(now); else him.ask(then, now); if (then === 'poke' && him.state === 'cold') { for (; now < 7000; now += 1000 / 60) step(now); break } }
+      step(now)
+    }
+    function step(now) { const is = seen(him.at(now)); is.forEach((one, i) => assert.ok(Math.abs(one - was[i]) < .09, `${name} at ${Math.round(now)}: ${was} to ${is}`)); most = Math.max(most, is[0]); was = is }
+    assert.ok(most > .3, name)
+  }
 })
 
 test('his eyes tell each moment, and none of them makes his look jump', () => {
