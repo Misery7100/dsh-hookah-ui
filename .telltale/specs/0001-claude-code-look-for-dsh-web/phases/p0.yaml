@@ -2221,3 +2221,16 @@ entries:
     touched src/client/smoke.js and work.js for the smoke's edges; row 3 holds
   evidence: "`npm test` 310 passed"
   action: decided
+- n: 209
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T16:06:35Z"
+  attempt: 1
+  claim: |-
+    the smoke is drawn as puffs; the client entry and its marks are used as before
+  evidence: "`npm test` 312 passed"
+  action: decided
+- n: 210
+  at: "2026-12-26T16:06:51Z"
+  note: "The close-out before this one names 312 passed; the run gave 311 of 311."

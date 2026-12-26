@@ -1,0 +1,44 @@
+# telltale: the log of phase 2 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-26T15:59:08Z"
+  plan: |-
+    src/client/smoke.js: the fluid (air, SMOKES, paint, the slow mode) is replaced by puffs whose place follows from the time (row 1), drawn as three shapes under one light; the worker, the places, Reduce Motion and the messages stay (row 3). test/smoke.test.mjs: tests on pixels become tests on puffs; the page tests stay with a brush that draws. README, CHANGELOG. Unsettled: how large the puffs are at 30 px, so that they do not read as beads; decided by looking at real size.
+- n: 2
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T16:06:35Z"
+  attempt: 1
+  claim: |-
+    Beginning the new smoke 0.3 s after the change leaves the sign empty for up to 0.3 s, because small puffs are gone from sight before their half second is over; and in a page that stalls, making up for the whole gap would skip the change itself
+  evidence: src/client/smoke.js:80-105
+  action: departed
+  proposal: |-
+    ASSUMED: The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+  options:
+  - "keep 0.3 s: an empty sign at most changes from rings"
+  - "begin at once: old and new are seen together for about 0.4 s"
+  lean: begin at once
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T16:06:35Z"
+  attempt: 1
+  claim: |-
+    The row does not give the thin edge, the sizes or the throw: drawn are a see-through edge at 1.28 of each puff (as on the owner's pick D), largest puffs of 5 px for a breath, 2.6 px in a ring and 1.6 px in a small ring, and a throw of three every 2 s, 0.18 s apart
+  evidence: src/client/smoke.js:40-80
+  action: departed
+  options:
+  - "no thin edge: harder, further from smoke"
+  - "with it: a fourth, see-through tone"
+  lean: with it
+- n: 4
+  at: "2026-12-26T16:06:35Z"
+  review: |-
+    13 findings: 5 fixed (gap at a change, late rings, tests of both, stills of every kind), 5 logged (p2#2-3), 3 already logged or older (prose of 5.1 replaced by rows 1 and 3, frame rate, README still true)

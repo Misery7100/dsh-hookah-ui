@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    The working sign is hookah smoke drawn in Mr. Coal's manner (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Look = rings, one every 1.6 s, left and right in turn; Do = an exhale without a pause that leaves thin and widens to the upper right; Delegate = three small rings thrown one after another, 0.18 s apart, every 2 s; Write = a low bank of fog that rolls by, with a few puffs rising off it. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
   paths:
   - src/client/smoke.js
   - src/client/work.js
@@ -23,6 +23,18 @@ decisions:
     was: |-
       The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings, the colour and the hold of a second of spec 0032 rows 1 and 10; its groups and the amber sign for waiting stay.
     why: "the hold is spec 0013 row 10's"
+  - at: "2026-12-26T15:59:08Z"
+    field: text
+    was: |-
+      The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      owner: the simulated smoke looked artificial, like an exhaust; then too real beside Mr. Coal. Picked running, thinking, reading, subagents A and writing E on 'Softer smoke', and style D
+  - at: "2026-12-26T16:06:51Z"
+    field: text
+    was: |-
+      The working sign is hookah smoke drawn in Mr. Coal's manner (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Look = rings, one every 1.6 s, left and right in turn; Do = an exhale without a pause that leaves thin and widens to the upper right; Delegate = three small rings thrown one after another; Write = a low bank of fog that rolls by, with a few puffs rising off it. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      keeps what the build chose (p2#3): the thin edge of the owner's pick D and the throw
 - id: 2
   grade: ASSUMED
   text: |-
@@ -32,7 +44,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. When the work changes, the smoke that is there is blown off in about half a second, and the new begins after 0.3 s, while the last of it fades; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 8 ms, and each as long as the time gone by; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
   paths:
   - src/client/smoke.js
   history:
@@ -54,6 +66,18 @@ decisions:
       The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. When the work changes, the smoke that is there is blown off within 0.3 s and the new begins as the last of it goes; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 8 ms, and each as long as the time gone by; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
     why: |-
       review: the old smoke is not all gone after 0.3 s, and a hidden page is told, not left to the browser
+  - at: "2026-12-26T15:59:08Z"
+    field: text
+    was: |-
+      The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. When the work changes, the smoke that is there is blown off in about half a second, and the new begins after 0.3 s, while the last of it fades; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 8 ms, and each as long as the time gone by; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    why: |-
+      the simulation and its slower mode for weak devices are gone with the drawn puffs
+  - at: "2026-12-26T16:06:35Z"
+    field: text
+    was: |-
+      The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a late picture is not a slower smoke. When the work changes, the puffs that are there shrink away in about half a second, and the new begin after 0.3 s; no picture is swapped. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+    why: an empty sign between two kinds of work, found in review
+    from: p2#2
 - id: 4
   grade: ASSUMED
   text: |-

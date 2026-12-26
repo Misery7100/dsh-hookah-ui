@@ -21,3 +21,15 @@ entries:
   at: "2026-12-26T15:31:59Z"
   note: |-
     Fresh review of p0#3: the smoke starts from a random seed, and with some seeds the running stream still met the left and the foot. It now thins out at all four sides, and the test takes other seeds and both step sizes. Over 28 runs of each kind the worst side averages 58 of 255 where the picture's own fade begins (running, slow step); the other kinds stay under 40.
+- n: 5
+  at: "2026-12-26T15:39:38Z"
+  note: |-
+    Owner, 2026-12-26: today's smoke 'looks too artificial', 'like an exhaust gas for writing and running'; asked for new shapes and textures on a canvas. Sketched: 14 shapes and 3 textures drawn in two new ways (folded sheets of threads; a cloud of widening puffs), beside today's. Nothing in the product changed; waits for the owner's pick.
+- n: 6
+  at: "2026-12-26T15:45:35Z"
+  note: |-
+    Owner, 2026-12-26, on the sketch of p0#5: texture Veil; running A (Exhale), thinking A (Deep breath), reading A (Rings), subagents A (Three rings). Writing is open: leans to D (Low mist), but it 'feels similar to Exhale'; asked for more options.
+- n: 7
+  at: "2026-12-26T15:49:45Z"
+  note: |-
+    Owner, 2026-12-26: writing E (Fog bank), 'agreed with your pick'. Last step asked for: align the smoke's style with Mr. Coal, who is 'not ultra-realistic, but the smoke is'; a canvas that compares with his idle state.
