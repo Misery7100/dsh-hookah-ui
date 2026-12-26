@@ -46,10 +46,10 @@ const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side), b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
 let count = 0
-export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, burns = false }) {
+export function coal({ heat = 0, eyes = 'open', look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1 }) {
   const much = { amber, blue, red }, EYE = hued('eyes', much)
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
-  const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(Math.max(flame, tame)); let defs = '' // the coal is a deeper ember than the flames on it
+  const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', carbon = mixc(theme === 'dark' ? '#48423f' : '#4a4441', ASH, ash), pale = mixc('#8b817a', '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
   const map = (n, name, local, stop) => {
     const { m, at: p, axis } = FACES[name], k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
@@ -87,7 +87,7 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
       defs += `<linearGradient id="${id}u" gradientUnits="userSpaceOnUse" x1="${f(front)}" x2="${f(front + 20)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}v" maskUnits="userSpaceOnUse" x="-20" y="-40" width="180" height="140"><rect x="-20" y="-40" width="180" height="140" fill="url(#${id}u)"/></mask>`
       hold = ` mask="url(#${id}v)"`
     }
-    body += `<g opacity="${f(shaken ? 1 - ease((swept - .08) / .5) : 1)}"${hold}>${layer(cap, id, ASH, linear)}</g>`
+    body += `<g opacity="${f(shaken ? 1 - ease((swept - .08) / .5) : 1)}"${hold}>${greyed(cap, id, ASH)}</g>`
   }
   if (blaze > 0) {
     const tone = w => [ink(clamp(w * blazing) * deep), veil(w * blazing)], bands = [...Array.from({ length: 12 }, (_, i) => [blaze - 14 * (i + 1) / 12, .2 + .66 * (i + 1) / 12]), ...Array.from({ length: 5 }, (_, i) => [blaze - 14 - 24 * (i + 1), .86 + .028 * (i + 1)])]
@@ -133,9 +133,11 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     body += `<g clip-path="url(#${n})">${inside2}<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="9" ry="${f(5 + l * 1.1)}" fill="url(#${n}h)"/>${shut ? '' : glad > .5 ? `<path d="M${f(cx - 3.3)} ${f(cy + 2.2 - .6 * sleep)}Q${f(cx)} ${f(cy - 5.6 + 11 * sleep)} ${f(cx + 3.3)} ${f(cy + 2.2 - .6 * sleep)}" fill="none" stroke="${mixc(tint, '#a0958a', sleep)}" stroke-width="${f(3.1 - .7 * sleep)}" stroke-linecap="round"/>` : `<path d="${d(shape2)}" fill="${tint}" stroke="${tint}" stroke-width="2.7" stroke-linejoin="round"/>`}</g>`
     body += line([cut[5], cut[4], cut[3], cut[2]], '#ffe9d6', .5, .13)
   })
-  // On the ground lies the light of the coal, and of the blue fire where one is drawn over him (`burns`).
-  const shine = mixc(FIRE[1], '#5b8fe0', burns * (.25 + .4 * lung(h)) * ease(flame * 1.4) * (1 - red))
+  // On the ground lies his light, and further out on the field he stands on; the field's edge is at .8. `lit`: how much of
+  // that is there, less while he comes and none where he is behind the field.
+  const shine = FIRE[1], field = h * light > .02 && !plain
   defs += `<radialGradient id="${id}s"><stop stop-color="${shine}" stop-opacity="${f(.36 * h)}"/><stop offset="1" stop-color="${shine}" stop-opacity="0"/></radialGradient>`
+  if (field) defs += `<radialGradient id="${id}o"><stop stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="${f(.34 * h * light)}"/><stop offset="1" stop-color="${mixc(shine, FIRE[2], .5)}" stop-opacity="0"/></radialGradient><clipPath id="${id}oc"><rect x="-140" y=".8" width="280" height="30"/></clipPath>`
   let whole = body
   if (broken && since > 0) {
     // He falls apart: every piece is cut out of the same drawing, has a thickness, and drops to its own place.
@@ -169,21 +171,33 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
   }
   // From anywhere on his head: as the flick gets there, or, shaken off, to either side with each swing.
   if (swept !== undefined && cap > .01) gust += grains(Math.round((shaken ? 84 : 56) * Math.min(1, cap / .5)), swept, i => { const a = 82 * rnd(i * 2.7), v = rnd(i * 5.1), x0 = a + BACK[0] * v, swing = i % 4; return [x0 - 51 + x, (a > 62 ? 11 : 0) + BACK[1] * v - 84 + y, shaken ? .05 + SWING * swing + .06 * rnd(i * 9.1) : (x0 + 30) / 190 * SWEEP, shaken && swing % 2 ? -1 : 1] }, ASH)
-  return `<defs>${defs}</defs><g opacity="${f(ground)}"><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f(3.2 - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+  return `<defs>${defs}</defs><g opacity="${f(ground)}">${field ? `<ellipse cx="2" cy="1" rx="104" ry="24" fill="url(#${id}o)" clip-path="url(#${id}oc)"/>` : ''}<ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f(3.2 - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
 }
-// The ash on his head, `c` from 0 to 1 of it: a soft layer with a thickness of its own on both steps. It is rounded over the
-// edges and hangs down at the front in uneven lobes.
 const blob = p => { const m = p.map((q, i) => { const v = p[(i + 1) % p.length]; return [(q[0] + v[0]) / 2, (q[1] + v[1]) / 2] }); return `M${m.at(-1).map(f).join(' ')}` + p.map((q, i) => `Q${q.map(f).join(' ')} ${m[i].map(f).join(' ')}`).join('') + 'Z' }
-const layer = (c, id, ASH, linear) => {
-  const t = 6 * c, k = 8.5 * c, tone = (to, u) => mixc(ASH, to, u), light = '#ffffff', dark = '#48423f'
-  const upper = [[5, 2], [9, -3.5 - t * .5], [18, -10 - t * .8], [28, -15 - t * .75], [40, -15.5 - t], [52, -16.5 - t * .7], [66, -15.5 - t * 1.05], [79, -15.5 - t * .8], [83, -13.5], [76, -8], [68, -2.6], [62.6, 1.5],
-    [60.5, 1 + k * .55], [57, 1 + k * .95], [53, 1 + k * .7], [49, k * .45], [45, k * .75], [40, k * 1.25], [35, k * 1.05], [31, k * .5], [27, k * .55], [23, k * .95], [18.5, 1 + k * .9], [14.5, 1 + k * .45], [10.5, 1.5 + k * .7], [6.5, 2 + k * .75], [4, 2.5 + k * .3]]
-  const lower = [[63.6, 11], [68, 4], [76, -2.5 - t * .3], [84, -5.5 - t * .45], [95, -3.5 - t * .55], [104, -2 - t * .2], [105, .8], [97, 6], [90, 10.5], [85, 14.6],
-    [82.5, 14 + k * .5], [79, 13.5 + k * .75], [75, 13 + k * .4], [71, 12 + k * .55], [67, 11.5 + k * .6], [64, 11 + k * .2]]
-  // Each lies flat on top, and what hangs over the front edge turns away from the light.
-  const heap = (n, p, y1, y2, front, y3, y4, pale, more = '') => `<path d="${blob(p)}" fill="${linear('u' + n, y1, y2, tone(dark, .1), tone(light, .34))}"/><clipPath id="${id}uc${n}"><path d="${blob(p)}"/></clipPath><g clip-path="url(#${id}uc${n})"><path d="${front}" fill="${linear('uf' + n, y3, y4, tone(light, pale), tone(dark, .5))}"/>${more}</g>`
-  const fold = (path, w, o) => `<path d="${path}" fill="none" stroke="${tone(dark, .3)}" stroke-width="${w}" stroke-linecap="round" opacity="${f(o * c)}"/>`
-  return `<g opacity="${f(Math.min(1, c * 2.4))}">${heap(0, lower, -8, 11, 'M62 11.5Q73 13 85 15.2L106 0V40H62Z', 11, 14 + k * .8, .1)}${heap(1, upper, -16 - t, 0, 'M0 2.2Q8 1.2 33 .2T63 1.6L84-13V30H0Z', 0, 1 + k * 1.15, .2, fold('M12-2.5Q22-8 34-6T56-8', 2.4, .28) + fold('M36-12Q46-10 60-12.5', 2, .25))}</g>`
+// Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down, so thin that grain and
+// crack show through. It comes as patches that grow, crumbs between them, and a veil over both.
+const CRUMBS = (n, seed) => Array.from({ length: n }, (_, i) => [rnd(seed + i * 1.73), rnd(seed + i * 3.19 + 4), rnd(seed + i * 5.51 + 9), rnd(seed + i * 7.3 + 1)])
+const ASHES = { top: [CRUMBS(110, 3), CRUMBS(40, 41)], front: [CRUMBS(130, 7), CRUMBS(74, 17)], side: [CRUMBS(130, 13), CRUMBS(52, 29)] }, DOWN = 58
+const greyed = (c, id, ASH) => {
+  const light = mixc(ASH, '#ffffff', .3), back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return d([...a, ...a.map(back).reverse()]) }
+  const at = (name, a, b) => { const { m } = FACES[name]; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
+  // The lower on the front and the side, the later.
+  const there = (name, q, b) => name === 'top' ? c * 1.2 - q[2] : c * 1.15 - q[2] * .55 - (b / DOWN) ** .8 * .62
+  const cover = (name, path, colour, veil, much) => {
+    const [crumbs, patches] = ASHES[name], flat = name === 'top', by = {}
+    for (const q of crumbs) { const b = flat ? q[1] * 84 : q[1] ** 1.5 * DOWN; if (there(name, q, b) > 0) (by[Math.round((.5 + 1.3 * q[3] ** 2) * 4) / 4] ??= []).push(`M${at(name, q[0] * 84, b).map(f).join(' ')}h.01`) }
+    const patch = patches.map((q, i) => {
+      const b = flat ? q[1] * 84 : q[1] ** 1.4 * DOWN * .8, k = clamp(there(name, q, b) / .24), w = (flat ? 2.6 + 4 * q[3] : (2.2 + 3.3 * q[3]) * (.4 + .6 * k)) * Math.min(1, flat ? k : k * 4)
+      if (w < .1) return ''
+      const [x, y] = at(name, q[0] * 84, b), [wx, wy] = flat ? [1.7, .55] : [1.25, .8]
+      return `<path d="${blob(Array.from({ length: 7 }, (_, m) => { const a = m / 7 * 6.283 + q[2], l = w * (.55 + .75 * rnd(i * 5.1 + m * 2.7)); return [x + Math.cos(a) * l * wx, y + Math.sin(a) * l * wy] }))}"/>`
+    }).join('')
+    return `<clipPath id="${id}a${name}"><path d="${path}"/></clipPath><g clip-path="url(#${id}a${name})"><path d="${path}" fill="${veil}"/><g fill="${colour}" opacity="${f(much * c)}">${patch}</g><g stroke="${name === 'side' ? ASH : light}" stroke-linecap="round" opacity=".62">${Object.entries(by).map(([w, p]) => `<path d="${p.join('')}" stroke-width="${w}"/>`).join('')}</g></g>`
+  }
+  const down = (n, o) => [`<linearGradient id="${id}y${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${f(46 * (.35 + .65 * c))}">${[[0, 1], [.45, .42], [1, 0]].map(([p, k]) => `<stop offset="${p}" stop-color="${ASH}" stop-opacity="${f(o * c * k)}"/>`).join('')}</linearGradient>`, `url(#${id}y${n})`]
+  const [g1, front] = down('f', .52), [g2, side] = down('s', .47), edge = (p, w, o) => `<path d="${d(p, false)}" fill="none" stroke="${light}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity="${f(o * c)}"/>`
+  const plate = path => `<path d="${path}" fill="${ASH}" opacity="${f(.74 * c)}"/>`
+  return g1 + g2 + cover('side', span([4, 5, 6, 7]), ASH, side, .3) + cover('front', d(OUT), ASH, front, .3) + plate(span([0, 1, 2])) + plate(span([3, 4])) + cover('top', span([0, 1, 2]) + span([3, 4]), light, 'none', .34) + edge([OUT[0], OUT[1], OUT[2]], 1.3, .5) + edge([OUT[3], OUT[4]], 1.1, .45)
 }
 /** How long a flick takes to clear what is left of him, in seconds. */
 export const FLICK = 1
@@ -293,6 +307,15 @@ function scatter({ age, x, n, kind }, m, ASH) {
     return `<rect x="${f(px - w)}" y="${f(py - w)}" width="${f(w * 2)}" height="${f(w * 2)}" rx=".5" transform="rotate(${f(a * 90 + age * 300 * side)} ${f(px)} ${f(py)})" fill="${chip ? mixc(FIRE[1], '#48423f', u * 1.6) : mixc(HOT, FIRE[1], u * 1.3)}" opacity="${f(1 - ease((u - .55) / .45))}"/>`
   }).join('')
 }
+/** One that came loose on a draw: it rises beside him, slower and slower, and goes out. `x` is its number. */
+function spark({ age, x: k, fade = 1 }) {
+  const u = age / (1.5 + .9 * rnd(k * 2.9)), side = rnd(k * 4.1) > .5 ? 1 : -1
+  if (u <= 0 || u >= 1) return ''
+  const x = side * (34 + 8 * rnd(k * 3.3) + 9 * u) + 18 * (vn(k, age * 1.3) - .5) * u, y = -8 - (40 + 34 * rnd(k * 5.7)) * (1 - (1 - u) ** 1.6), w = 1.15 * (1 - .5 * u)
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(w * 2.6)}" fill="${FIRE[2]}" opacity="${f(.22 * (1 - u) * fade)}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(w)}" fill="${mixc(HOT, FIRE[1], u)}" opacity="${f(Math.min(1, u * 8) * (1 - u ** 3) * fade)}"/>`
+}
+// On each draw one or two come loose, now and then three.
+const sparks = t => { const s = (t - 5) % 6.5, n = Math.floor((t - 5) / 6.5) * 7; return t < 5 ? [] : [0, 1, 2].filter(i => i < 1 || rnd(n + i) > .5).map(i => ({ kind: 'spark', x: n + i, age: s - .5 - .7 * rnd((n + i) * 1.7) })) }
 // How the heat comes and goes once he is hot.
 export const BEAT = {
   breath: t => .8 + .16 * Math.cos(t * 2 * Math.PI / 7),
@@ -300,19 +323,14 @@ export const BEAT = {
   steady: t => .84 + .035 * Math.sin(t * 1.9) + .025 * Math.sin(t * 5.3),
 }
 const heatAt = (t, beat) => t < 0 ? 0 : t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5)
-/** How far a draw has woken the fire, 0 to 1: between two of them it lies low. */
-export const lung = h => ease((h - .66) / .26)
-// The fire follows the heat slowly: it takes the mean of the last two seconds, and starts from nothing.
-export const flameOf = h => ease((h - .45) / .55)
-const flameAt = (t, beat) => { let m = 0; for (let i = 0; i < 9; i++) m += heatAt(t - i * .25, beat); return flameOf(m / 9) }
-// Work is over: the flame goes first, then the surface, the inside last.
+// Work is over: the surface cools first, the inside last.
 const fall = t => t < 0 ? 1 : Math.exp(-((t / 4.2) ** 1.35))
 const jump = (t, at, dur, high) => t > at && t < at + dur ? -high * 4 * (t - at) / dur * (1 - (t - at) / dur) : 0
 const thud = (t, at, k) => t < at ? 0 : k * Math.exp(-(t - at) * 10) * Math.cos((t - at) * 24)
-// He needs an answer: an even glow without fire, then a knock on the ground every four seconds.
+// He needs an answer: an even glow, then a knock on the ground every four seconds.
 const wait = t => {
   const how = Math.floor(t / 4) % 2 ? 'rock' : 'hop'
-  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .72, p = { heat, past: () => heat, flame: 0, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
+  const u = t % 4, turn = Math.floor(t / 8) % 2 ? -1 : 1, heat = .72, p = { heat, past: () => heat, amber: 1, eyes: t % 4 > 3.3 && t % 4 < 3.42 ? 'low' : 'wide', look: [0, -.5] }
   // Between the knocks he rests tipped on one corner, like a head to one side. That is what tells him from the one at work.
   const lean = 9 * (1 - ease(u / .22)) + 9 * ease((u - 2.3) / .45) + (u > 2.75 ? 1.6 * Math.exp(-(u - 2.75) * 5) * Math.sin((u - 2.75) * 14) : 0)
   if (lean > .01) Object.assign(p, { rot: lean, pivot: [25, 0] })
@@ -323,7 +341,7 @@ const wait = t => {
 export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
 const done = (t, nap = NAP) => {
   const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
-  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: clamp((t / nap - .04) / .8), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+  return { heat: fall(t), past: s2 => fall(t - s2), blue: ease((t - .6) / 2.4), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: clamp((t / nap - .04) / .8), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
 }
 // Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
 // First the red goes dark, then the ash turns pale: red straight into light grey would be pink.
@@ -332,15 +350,15 @@ const JERKS = [1.35, 1.7, 2.05], out2 = t => t < BREAK ? 1 : Math.exp(-(((t - BR
 const fail = t => {
   const since = t - BREAK, jerk = JERKS.reduce((n, at) => n + (t > at ? Math.exp(-(t - at) * 7) : 0), 0), shake = since > 0 ? 0 : .3 * ease(t / .4) + .55 * ease((t - .5) / 1.3) + 1.1 * jerk
   const run = JERKS.reduce((n, at, i) => n + [.3, .33, .37][i] * (.86 * ease((t - at) / .2) + .14 * ease((t - at) / .5)), 0)
-  return { still: t > 10, red: ease(t / .8), heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .6), flame: t < BREAK ? .75 + .25 * ease(t) : 1 - ease(since / .35), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < JERKS[0] ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - JERKS[0]) / .3), look: [0, 0],
+  return { still: t > 10, red: ease(t / .8), heat: over(t), past: s2 => over(t - s2 * .2), tame: ease(t / .6), rot: shake * Math.sin(t * 41), x: .8 * shake * Math.sin(t * 57 + 1), eyes: 'wide', lid: t < JERKS[0] ? 1.1 : since > 0 ? .5 * (1 - ease(since / .45)) : 1.1 - .6 * ease((t - JERKS[0]) / .3), look: [0, 0],
     blaze: 165 * clamp(t / 1.5) ** 1.45 + 20 * clamp((t - 1.5) / .9), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - .8) / 1.9), pile: ease((since - .6) / 2.1) ** .7,
     bits: [...JERKS.map((at, i) => ({ age: t - at, x: [6, 14, -8][i], n: 5 + i })), { age: since - .06, x: 4, n: 12 }, { age: since - .6, x: 0, n: 10 }, { age: since - .55, x: 2, n: 14, kind: 'dust' }, { age: since - .9, x: -6, n: 10, kind: 'dust' }] }
 }
 /** `breath`: he sleeps, and whoever shows him lets him breathe: the picture itself stays the same. */
 export const act = (state, t, beat = 'draw') => {
   if (state === 'wait') return wait(t); if (state === 'done') return done(t, +beat || NAP); if (state === 'fail') return fail(t)
-  if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
+  if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
   if (state === 'cold') { const w = t % 6; return { heat: 0, squash: 0, eyes: w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), eyes: 'open', breath: true, look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
   const heat = t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5), r = t % 1.7 / 1.7
-  return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], flame: flameAt(t, beat) }
+  return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], bits: beat === 'draw' ? sparks(t) : [] }
 }

@@ -1,13 +1,12 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
 import { FLICK, SWING, act, coal } from '../coal/figure.js'
-import { burn } from '../coal/fire.js'
 import { SWAP, blade, swap } from '../coal/tongs.js'
 
 /** The moment that stands for a state where nothing may move. */
 const STILL = { cold: 2.6, work: 6, wait: 3, done: 150, fail: 14 }
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
-const MIXED = ['heat', 'flame', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
+const MIXED = ['heat', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
 const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v))
 
 /** Seconds after which an end is not shown as one that has just come. */
@@ -18,19 +17,21 @@ const heated = heat => { let t = 0; while (t < 5 && act('work', t).heat < heat) 
 
 /** Where in its own time a state begins. `since`: seconds it has already lasted when he is first seen; `heat`: his own then. */
 export function start(state, from, since = 0, heat = 1) {
-  if (from === undefined) return state === 'cold' ? 0 : state === 'done' ? Math.max(8, since) : STILL[state]
+  // At work he comes between two draws: no spark is to fly before he is there.
+  if (from === undefined) return state === 'cold' ? 0 : state === 'work' ? 8.6 : state === 'done' ? Math.max(8, since) : STILL[state]
   // It ended before he knew of it.
   if (from === 'cold' && since > OLD && (state === 'done' || state === 'fail')) return start(state, undefined, since)
   return state === 'cold' ? 1.4 : state === 'work' ? heated(heat) : state === 'wait' ? 2.3 : 0
 }
 
-/** Between two poses, `u` from 0 to 1. */
-export function between(a, b, u) {
+/** Between two poses, `u` from 0 to 1, `s` seconds after the first: its sparks fly on and go out. */
+export function between(a, b, u, s = 0) {
   const part = Object.fromEntries(MIXED.map(key => [key, (a[key] ?? 0) * (1 - u) + (b[key] ?? 0) * u]))
   const pastA = a.past ?? (() => a.heat ?? 0), pastB = b.past ?? (() => b.heat ?? 0)
   // Each turns about its own point; the one that turns more has more of a say.
   const wa = Math.abs(a.rot ?? 0) * (1 - u), wb = Math.abs(b.rot ?? 0) * u, share = wa + wb ? wb / (wa + wb) : u, [ax, ay] = a.pivot ?? [0, 0], [bx, by] = b.pivot ?? [0, 0]
-  return { ...b, ...part, pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
+  const bits = [...b.bits ?? [], ...(a.bits ?? []).filter(one => one.kind === 'spark' && one.age > 0).map(one => ({ ...one, age: one.age + s, fade: (one.fade ?? 1) * (1 - u) }))]
+  return { ...b, ...part, bits, pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
 }
 
 /** How long he takes to a state's own heat, in seconds. */
@@ -43,8 +44,7 @@ export function carry(state, pose, was, t) {
   const from = was.heat ?? 0, before = was.past ?? (() => from), own = pose.past ?? (() => pose.heat ?? 0), long = WARMING[state]
   const now = state === 'done' ? s => from * own(s) : long ? s => { const u = ease((t - s) / long); return from * (1 - u) + own(s) * u } : s => from * Math.exp(-(((t - s) / 2.2) ** 1.35))
   const past = s => s >= t ? before(s - t) : now(s), next = { ...pose, past, heat: past(0) }
-  if (state === 'done') { next.flame = (was.flame ?? 0) * pose.flame; next.ember = pose.ember * Math.min(1, from / 0.6) }
-  if (state === 'fail') next.flame = pose.flame * ease(t / long) + (was.flame ?? 0) * (1 - ease(t / long))
+  if (state === 'done') next.ember = pose.ember * Math.min(1, from / 0.6)
   return next
 }
 
@@ -67,10 +67,10 @@ export function enter(pose, t, small) {
   const opens = small ? UP : LAND + 0.18, u = ease((t - opens) / 0.4), full = lidOf(pose)
   const slit = small ? 0.14 : 0.22 - 0.16 * ease((t - LAND + 0.06) / 0.1)
   if (u < 1) pose = { ...pose, lid: Math.min(full, slit + (full - slit) * u) }
-  if (small) { const u = clamp(t / UP) - 1; return { pose: { ...pose, y: (pose.y ?? 0) - 100 * u ** 3 - 26 * (u ** 3 + u ** 2), flame: (pose.flame ?? 0) * ease((t - 0.3) / 0.5) } } }
+  if (small) { const u = clamp(t / UP) - 1; return { pose: { ...pose, y: (pose.y ?? 0) - 100 * u ** 3 - 26 * (u ** 3 + u ** 2) } } }
   const s = t - LAND, y = t < LAND ? -26 + PULL / 2 * (t - RISE) ** 2 : 0
   const squash = s < 0 ? -0.07 * clamp((RISE - t) / RISE) : 0.11 * Math.exp(-s * 9) * Math.cos(s * 22)
-  return { behind: t < RISE, pose: { ...pose, y: y + (pose.y ?? 0), squash: squash + (pose.squash ?? 0), flame: (pose.flame ?? 0) * ease(s / 0.6), bits: [...pose.bits ?? [], { age: s, x: 0, n: 10, kind: 'dust' }] } }
+  return { behind: t < RISE, pose: { ...pose, lit: ease((t - RISE) / (LAND - RISE)), y: y + (pose.y ?? 0), squash: squash + (pose.squash ?? 0), bits: [...pose.bits ?? [], { age: s, x: 0, n: 10, kind: 'dust' }] } }
 }
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
@@ -191,7 +191,7 @@ export function life(small = false) {
       }
       const u = before ? (t - before.t) / before.long : 1
       if (u < 1) {
-        const was = before.pose, mixed = between(was, pose, ease(u))
+        const was = before.pose, mixed = between(was, pose, ease(u), t - before.t)
         if (state === 'cold' && swept?.shaken) {
           const s = t - before.t
           if (s < 0.3) Object.assign(mixed, { glad: was.glad, sleep: was.sleep }); else mixed.lid = 0.16 + 0.84 * ease((s - 0.3) / 0.3)
@@ -258,10 +258,13 @@ const AGAIN = 180
 const LEAN = 0.5, BACK = 1.3
 
 /** Frames a second a state needs. */
-const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 7 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
+const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 7 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 8 || state === 'fail' ? 12 : 30
 
-/** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
-const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
+/** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. At work he takes them only while sparks fly. */
+const sparing = (state, t) => state === 'work' ? t > 5 && (t - 5) % 6.5 > 0.5 && (t - 5) % 6.5 < 3.5 ? 30 : 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
+
+/** A small coal has no sparks, and three of them at work cost more than he does. */
+export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
 
 /**
  * His breath in his sleep: a stretch from his foot, which lies 108 of 118 down in his box. The browser moves the finished
@@ -277,18 +280,18 @@ export function stand(page, place, kid = false) {
   // In a root of its own: drawn in the page itself, every picture would have the browser go through the page's whole
   // stylesheet again, 0.4 s of every second.
   const style = document.createElement('style')
-  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 91.5%}canvas{position:absolute;pointer-events:none}.idle>g:nth-of-type(2){pointer-events:auto;cursor:pointer}'
+  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 91.5%}.idle>g:nth-of-type(2){pointer-events:auto;cursor:pointer}'
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true } : { steps: small ? 9 : 28 }
+  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true } : small ? { steps: 9, lit: 0 } : { steps: 28 }
   place ??= () => page.querySelector('[data-composer-card]')
   let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
   // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
   const need = performance.now() < 10000 ? 20 : 3
-  let calmed = 0, before, since, burns = !kid
+  let calmed = 0, before, since
   const ready = now => {
     if (calmed === true) return true
     since ??= now
@@ -323,9 +326,8 @@ export function stand(page, place, kid = false) {
     svg.classList.toggle('idle', !kid && him.rests)
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
     drawn = now
-    const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now), last = one.pose
-    // Three of them at work cost more than he does otherwise.
-    rate = kid && one.rate === 12 ? 8 : one.rate
+    const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), bits: [], ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now), last = one.pose
+    rate = kid ? kidRate(him.state, one.rate) : one.rate
     mark('data-hui-behind', one.behind)
     breathe(last.breath === true && !calm.matches)
     // What is left of him, low once he has fallen, stays in sight until it is gone.
@@ -337,8 +339,7 @@ export function stand(page, place, kid = false) {
     const { tongs } = last
     // They stand behind the field, whose top edge is at 0.6 here, while he still stands on it.
     const hold = side => tongs ? `<g clip-path="url(#edge)">${blade(tongs, side, theme)}</g>` : ''
-    svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail, burns })) + hold(1)
-    if (!kid) burns = burn(svg, last, now / 1000) !== false
+    svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail })) + hold(1)
   }
   let breath
   const breathe = on => {

@@ -13,9 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A simple question can be answered there with one press: one question, two or three short options. Everything else has an Open button, approvals of commands included.
 
-- Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, gathers ash when one has finished, and falls apart when one failed.
+- Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, turns pale with ash when one has finished, and falls apart when one failed.
 
-- His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work low blue flames, like those of real charcoal, burn at his foot and rise every few seconds.
+- His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field.
 
 - In a session he looks over the input field's edge while the agent works or rests, and climbs up for a question, a finish or a failure. He hides while you read further up, only his ash stays, and on a phone a question takes his place with the field's.
 

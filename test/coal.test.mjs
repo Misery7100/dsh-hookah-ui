@@ -2,9 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
-import { look } from '../src/coal/fire.js'
 import { blade } from '../src/coal/tongs.js'
-import { between, carry, enter, life, start } from '../src/client/coal.js'
+import { between, carry, enter, kidRate, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -92,13 +91,13 @@ test('only what broke is replaced by a new coal', () => {
 test('an old end is not played as a new one', () => {
   const most = (...asks) => {
     const him = life()
-    let flame = 0, state = 0
+    let heat = 0, state = 0
     for (let now = 0; now < 9000; now += 16) {
       if (asks[state]?.[0] <= now) him.ask(asks[state][1], now, asks[state++][2])
       const { pose } = him.at(now)
-      if (state === asks.length && now > asks.at(-1)[0] + 800) flame = Math.max(flame, pose.flame ?? 0)
+      if (state === asks.length && now > asks.at(-1)[0] + 800) heat = Math.max(heat, pose.heat ?? 0)
     }
-    return flame
+    return heat
   }
   assert.ok(most([0, 'cold'], [2000, 'fail', 7200]) < .05)
   assert.ok(most([0, 'cold'], [2000, 'done', 7200]) < .05)
@@ -146,7 +145,8 @@ test('in a session he takes few pictures, and moves on time all the same', () =>
   const him = life(true), rate = now => him.at(now).rate
   him.ask('work', 0)
   for (let now = 0; now < 3000; now += 16) him.at(now)
-  assert.equal(rate(9000), 12)
+  assert.deepEqual([rate(5000), rate(9000)], [30, 12], 'more only while sparks fly')
+  assert.deepEqual([kidRate('work', 30), kidRate('work', 12), kidRate('wait', 60), kidRate('fail', 30)], [8, 8, 60, 30])
   him.ask('done', 9000)
   assert.equal(rate(9100), 60, 'one state runs into the next')
   assert.deepEqual([rate(13000), rate(30000), rate(200000)], [30, 4, 1])
@@ -426,7 +426,7 @@ test('a click just after a finish takes only his ash: he stays glad, and cools a
     let was, swings = 0
     for (let now = 9000 + at; now < 14000 + at; now += 16) {
       const [a, b] = [him, twin].map(one => one.at(now).pose)
-      for (const key of ['heat', 'ember', 'glad', 'sleep', 'lid', 'eyes', 'flame']) assert.equal(a[key], b[key], `${key} at ${now}`)
+      for (const key of ['heat', 'ember', 'glad', 'sleep', 'lid', 'eyes']) assert.equal(a[key], b[key], `${key} at ${now}`)
       swings = Math.max(swings, Math.abs(a.rot ?? 0))
       if (was) assert.ok(Math.abs((a.rot ?? 0) - (was.rot ?? 0)) < 5, `${now}`)
       was = a
@@ -548,23 +548,20 @@ test('he glows evenly while he waits', () => {
   assert.equal(new Set(Array.from({ length: 200 }, (_, i) => act('wait', i / 7).heat)).size, 1)
 })
 
-test('fire and colours run from one state into the next: nothing flares up, drops out or switches', () => {
-  const most = { flame: .07, amber: .05, blue: .05, red: .05 }
+test('heat and colours run from one state into the next: nothing flares up, drops out or switches', () => {
+  const most = { heat: .07, amber: .05, blue: .05, red: .05 }
   for (const small of [false, true]) for (const from of ['cold', 'work', 'wait', 'done']) for (const to of STATES) for (const at of [2300, 5600, 8100, 9700]) {
     if (from === to) continue
     const him = life(small)
     him.ask(from, 0)
     for (let now = 0; now < at; now += 16) him.at(now)
     him.ask(to, at)
-    let last = him.at(at).pose, turns = 0, way = 0
+    let last = him.at(at).pose
     for (let now = at + 16; now < at + 2300; now += 16) {
       const { pose } = him.at(now)
       for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${from} to ${to} at ${at}: ${key} after ${now - at}`)
-      const next = Math.sign(Math.round(((pose.flame ?? 0) - (last.flame ?? 0)) * 500))
-      if (next && next !== way) { turns++; way = next }
       last = pose
     }
-    assert.ok(turns <= 2, `${from} to ${to} at ${at}: the fire went up and down ${turns} times`)
   }
 })
 
@@ -576,10 +573,38 @@ test('he has the colours of the dots beside the sessions, and none while he rest
   assert.equal(picture('cold').replace(/hc\d+/g, ''), (picture('fail'), picture('cold')).replace(/hc\d+/g, ''), 'one picture leaves no colour behind for the next')
 })
 
-test('the fire lies low between two draws and rises on one', () => {
-  const low = look({ heat: .66 }), high = look({ heat: .95 }), red = look({ heat: .85, red: 1 })
-  assert.ok(high.mix[3] > low.mix[3] * 1.5 && high.clear > low.clear)
-  assert.ok(low.tones[2] > low.tones[0] && red.tones[0] > red.tones[2], 'blue at work, red when he fails')
+test('sparks come loose on a draw, rise, and go out by themselves when the work ends', () => {
+  const flying = pose => (pose.bits ?? []).filter(one => one.kind === 'spark' && one.age > 0 && one.age < 1.5 && (one.fade ?? 1) > .01)
+  assert.equal(flying(act('work', 4)).length, 0, 'none while he heats up')
+  assert.ok([0, 1, 2, 3].every(n => flying(act('work', 5 + 6.5 * n + 1.9)).length > 0), 'on every draw')
+  assert.equal(flying(act('work', 11.4)).length, 0, 'and none between two')
+  const him = life()
+  him.ask('cold', 0)
+  for (let now = 0; now < 3000; now += 16) assert.equal(flying(him.at(now).pose).length, 0)
+  him.ask('work', 3000)
+  let now = 3000
+  for (; now < 16000 && !flying(him.at(now).pose).length; now += 16);
+  const [first] = flying(him.at(now).pose)
+  assert.ok(first.age < .05, 'it comes loose, and is not there at once')
+  him.ask('done', now)
+  const [after] = flying(him.at(now + 200).pose)
+  assert.ok(after.x === first.x && Math.abs(after.age - first.age - .2) < .03 && after.fade < 1)
+  assert.equal(flying(him.at(now + 700).pose).length, 0)
+  const seen = life()
+  seen.ask('work', 0)
+  for (let now = 0; now < 1500; now += 16) assert.equal(flying(seen.at(now).pose).length, 0, 'none before he is there')
+  // Two changes in a row: what goes out does not light up again, and none is born after the work.
+  for (let ends = 8600; ends < 10500; ends += 150) {
+    const one = life(), was = new Map()
+    one.ask('cold', 0); one.at(0); one.ask('work', 3000)
+    for (let now = 3000; now < ends; now += 16) for (const it of one.at(now).pose.bits ?? []) if (it.kind === 'spark' && it.age > 0) was.set(it.x, 1)
+    for (let now = ends; now < ends + 1500; now += 16) {
+      if (now === ends) one.ask('wait', now)
+      if (now === ends + 160) one.ask('done', now)
+      for (const it of (one.at(now).pose.bits ?? []).filter(it => it.kind === 'spark' && it.age > 0)) { assert.ok((it.fade ?? 1) <= was.get(it.x) + 1e-9, `${it.x} at ${now}`); was.set(it.x, it.fade ?? 1) }
+    }
+  }
+  assert.doesNotMatch(coal({ ...act('work', 6.9), plain: true }), /<circle/, 'a small coal has none')
 })
 
 test('he does not slip when he fails or goes on while he leans', () => {
@@ -595,8 +620,10 @@ test('he does not slip when he fails or goes on while he leans', () => {
   }
 })
 
-test('the light of the fire lies on the ground only where a fire is drawn', () => {
-  const ground = more => /id="hc\d+s"><stop stop-color="(#\w+)"/.exec(coal({ ...act('work', 6.3), ...more }))[1]
-  assert.equal(ground({}), ground({ flame: 0 }))
-  assert.notEqual(ground({ burns: true }), ground({}))
+test('his light lies on the field and goes with the heat', () => {
+  const light = more => +(/id="hc\d+o"><stop [^>]*stop-opacity="([\d.]+)"/.exec(coal({ ...act('work', 6.3), ...more }))?.[1] ?? 0)
+  assert.ok(light({ heat: 1 }) > light({ heat: .6 }) && light({ heat: .6 }) > 0)
+  assert.deepEqual([light({ heat: 0 }), light({ plain: true }), light({ lit: 0 })], [0, 0, 0])
+  const rising = [.42, .5, .55, .7].map(t => enter(act('work', 9), t).pose.lit)
+  assert.ok(rising[0] < .05 && rising[1] > rising[0] && rising[2] > rising[1] && rising[3] === 1, `${rising}`)
 })

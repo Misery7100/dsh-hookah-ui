@@ -297,3 +297,7 @@ entries:
   options:
   - "take each state at once: twitches with every subagent"
   lean: hold it for 300 ms
+- n: 32
+  at: "2026-12-26T07:24:36Z"
+  note: |-
+    owner 2026-12-26 on 'Quiet details for Mr. Coal': no fire; sparks and light on the field yes, wandering embers no; ash as pale skin; heat profiles agreed, at work draws. The fire's file is gone from src/coal.
