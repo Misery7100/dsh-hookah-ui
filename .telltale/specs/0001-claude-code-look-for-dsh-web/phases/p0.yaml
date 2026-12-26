@@ -1999,3 +1999,12 @@ entries:
   claim: "the jump and the flick are drawing only; no new contact with dsh"
   evidence: src/client/coal.js
   action: decided
+- n: 186
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T03:09:01Z"
+  attempt: 1
+  claim: "the rising heap is drawing only; no new contact with dsh"
+  evidence: src/client/coal.js
+  action: decided

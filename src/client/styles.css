@@ -3652,7 +3652,7 @@ html[data-hookah-ui] [data-hui-coal] {
   pointer-events: none;
 }
 /* On his way up from behind the field, its edge hides the rest of him. */
-html[data-hookah-ui] [data-hui-coal][data-hui-behind] {
+html[data-hookah-ui] :not([data-hui-peek]) > [data-hui-coal][data-hui-behind] {
   clip-path: inset(-99px -99px var(--hui-sunk));
 }
 @media (width < 480px) {

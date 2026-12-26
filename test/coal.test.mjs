@@ -199,7 +199,14 @@ test('he jumps out from behind the field, and in a session only comes up', () =>
   assert.ok(top < -24 && Math.abs(was.pose.y) < .01 && Math.abs(path(true, .55).pose.y) < .01)
   const him = life()
   him.ask('fail', 0, 3600)
-  assert.equal(him.at(16).behind, undefined, 'an old heap lies there')
+  let y = 41, heap
+  for (let now = 16; now < 3000; now += 16) {
+    heap = him.at(now)
+    const is = heap.pose.y ?? 0
+    assert.ok(is >= 0 && is <= y && y - is < 2.5, 'an old heap rises, and does not jump')
+    y = is
+  }
+  assert.ok(y === 0 && !heap.behind && heap.pose.still)
 })
 
 test('the ash is flicked away to the right, and only once he has fallen apart', () => {
@@ -241,16 +248,21 @@ test('not drawn for a while, he still falls apart before he is flicked away, and
   him.ask('work', 4500)
   const { pose } = him.at(30000)
   assert.ok(pose.flick === 0 && pose.pile === 1 && pose.since > 10)
-  const late = life()
-  late.ask('cold', 0)
-  late.ask('fail', 300, 3600)
-  assert.equal(late.at(700).pose.y ?? 0, 0)
-  const again = life()
-  again.ask('fail', 0, 3600)
-  again.at(16)
-  again.ask('work', 32)
-  again.at(48)
-  again.ask('done', 60)
-  again.ask('fail', 80, 3600)
-  for (let now = 96; now < 3000; now += 16) assert.ok((again.at(now).pose.y ?? 0) <= 0)
+  // Asked for at any moment, it comes from below the edge, and goes only once it lies there.
+  for (const small of [false, true]) for (const when of [0, 300, 500, 900, 4000]) for (const off of [300, 700, 2000]) {
+    const late = life(small)
+    if (when) late.ask('cold', 0)
+    for (let now = 0; now < when; now += 16) late.at(now)
+    late.ask('fail', when, 3600)
+    let was = 41, flicked
+    for (let now = when; now < when + 4000 && !flicked; now += 16) {
+      if (now >= when + off) late.ask('work', now)
+      const { pose: is, behind } = late.at(now), y = is.y ?? 0
+      assert.ok(is.pile === 1 && y >= 0 && y <= was && was - y < 2.5, `${small} ${when} ${off}: ${was} to ${y}`)
+      assert.ok(y === 0 || behind)
+      was = y
+      flicked = is.flick !== undefined
+    }
+    assert.ok(flicked && was === 0)
+  }
 })

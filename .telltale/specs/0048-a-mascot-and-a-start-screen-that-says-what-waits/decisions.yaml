@@ -196,11 +196,18 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before lies there without a jump, and stays in sight while one reads further up.
+    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
   paths:
   - src/client/coal.js
   - src/coal/figure.js
   from: p0#2
+  history:
+  - at: "2026-12-26T03:09:00Z"
+    field: text
+    was: |-
+      He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before lies there without a jump, and stays in sight while one reads further up.
+    why: The owner saw it come from nothing after a reload.
+    from: p0#3
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

@@ -24,3 +24,18 @@ entries:
   options:
   - the heap hides too and comes back without a jump
   lean: the heap stays, as the owner prefers
+- n: 3
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T03:05:49Z"
+  attempt: 1
+  claim: |-
+    an old heap that simply lies there pops in from nothing after a page reload; the owner saw it
+  evidence: src/client/coal.js
+  action: departed
+  proposal: |-
+    ASSUMED: A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, on the start screen and in a session.
+  options:
+  - "it fades in: no movement, but it comes from nowhere"
+  lean: it rises

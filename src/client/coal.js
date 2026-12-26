@@ -49,14 +49,17 @@ export function carry(state, pose, was, t) {
 const RISE = 0.42, PULL = 2 * 121 / RISE ** 2, LAND = RISE + Math.sqrt(2 * 26 / PULL), SETTLED = LAND + 1
 /** Into a failure, when there is a heap to flick away: he is not cleared before he has fallen apart. */
 const HEAP = 7.5
+/** How long an old heap takes to rise. */
+const HEAPED = 0.9
 /** In a session he only comes up. */
 const UP = 0.55
 /**
  * How he appears, `t` seconds after he set out: a jump from behind the field, with a little dust where he lands; `small`,
- * he comes up behind it as far as he looks over it.
+ * he comes up behind it as far as he looks over it. A heap from before does not jump: it rises slowly over the edge.
  * @returns {{ pose: object, behind?: boolean }} `behind`: the field still hides what is below its edge.
  */
 export function enter(pose, t, small) {
+  if (pose.since > 1) { const u = ease(t / HEAPED); return { behind: u < 1, pose: { ...pose, still: false, y: 40 * (1 - u) } } }
   if (small) { const u = clamp(t / UP) - 1; return { pose: { ...pose, y: (pose.y ?? 0) - 100 * u ** 3 - 26 * (u ** 3 + u ** 2), flame: (pose.flame ?? 0) * ease((t - 0.3) / 0.5) } } }
   const s = t - LAND, y = t < LAND ? -26 + PULL / 2 * (t - RISE) ** 2 : 0
   const squash = s < 0 ? -0.07 * clamp((RISE - t) / RISE) : 0.11 * Math.exp(-s * 9) * Math.cos(s * 22)
@@ -84,27 +87,29 @@ export function life(small = false) {
         then = state === 'fail' && next === 'fail' ? undefined : next
         age = since
       } else {
-        // A heap from before does not jump.
-        if (!last) out = next === 'fail' ? -Infinity : now
+        const old = next === 'fail' && since > OLD
+        if (!last || old) out = now
         play(next, now, start(next, last && state, since, last?.heat))
+        // Nothing of the one who stood there is left in an old heap.
+        if (old) before = warm = undefined
       }
     },
     /** @returns {{ pose: object, behind?: boolean, rate: number }} `rate`: frames a second this moment needs. */
     at(now) {
+      // A page that is busy, as while it loads, holds the jump up instead of swallowing it.
+      if (seen - out < SETTLED * 1000) out += Math.max(0, now - Math.max(seen, out) - 40)
       let t = (now - began) / 1000
-      if (state === 'fail' && then !== undefined && t >= HEAP) { last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
+      if (state === 'fail' && then !== undefined && t >= HEAP && now - out >= HEAPED * 1000) { last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
       if (state === 'sweep' && t >= FLICK) {
         // A new one, and he goes straight on to what he should show.
         const next = then
         then = undefined
         state = 'cold'
         last = act('cold', 1.4)
-        out = next === 'fail' && age > OLD ? -Infinity : now
+        out = now
         play(next, now, start(next, 'cold', age, 0))
         t = (now - began) / 1000
       }
-      // A page that is busy, as while it loads, holds the jump up instead of swallowing it.
-      if (seen - out < SETTLED * 1000) out += Math.max(0, now - Math.max(seen, out) - 40)
       const come = (now - out) / 1000
       const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now - typed < 1600
       seen = now
