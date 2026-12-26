@@ -178,10 +178,10 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   }
   // Behind the field there is no ground under him. His shadow reaches from the left corner of his front to the end of his
   // side and is deepest under the front; many faint ones, one in the other, give it an edge that fades out. It stays where it
-  // is while he hops, nearly as wide, only fainter and softer.
-  const up = clamp(-y / 30), soft = 1 + .5 * up, half = (47 - 5 * up) * (1 + squash * .5), mid = 3 + x + rot * .15
-  const lens = i => { const wide = half + (-7 + 11 * i / 7) * soft, low = (2.4 + (6.4 * soft - 2.4) * i / 7) * (end ? 1 : .64), l = mid - wide, r = mid + wide; return `<path d="M${f(l)} 0C${f(l + 5)} ${f(low * .75)} ${f(l + 20)} ${f(low)} ${f(mid - 4)} ${f(low)}C${f(mid + 26)} ${f(low)} ${f(r - 14)} ${f(low * .78)} ${f(r)} 0Z"/>` }
-  const shadow = `<g fill-opacity="${((theme === 'dark' ? .078 : .039) * (1 - .55 * up)).toFixed(4)}">${[0, 1, 2, 3, 4, 5, 6, 7].map(lens).join('')}</g>`
+  // is while he hops, nearly as wide, only fainter and softer. Under a heap, whose edges are thin, it is a flat faint line.
+  const up = clamp(-y / 30), soft = 1 + .5 * up, half = (47 - 5 * up) * (1 + squash * .5), mid = 3 - 9 * pile + x + rot * .15
+  const lens = i => { const wide = half + (-7 + 11 * i / 7) * soft, low = (2.4 + (6.4 * soft - 2.4) * i / 7) * (end ? 1 : .64) * (1 - .6 * pile), l = mid - wide, r = mid + wide; return `<path d="M${f(l)} 0C${f(l + 5)} ${f(low * .75)} ${f(l + 20)} ${f(low)} ${f(mid - 4)} ${f(low)}C${f(mid + 26)} ${f(low)} ${f(r - 14)} ${f(low * .78)} ${f(r)} 0Z"/>` }
+  const shadow = `<g fill-opacity="${((theme === 'dark' ? .078 : .039) * (1 - .55 * up) * (1 - .3 * pile)).toFixed(4)}">${[0, 1, 2, 3, 4, 5, 6, 7].map(lens).join('')}</g>`
   let ground = clamp(1 - y / 12) * light, gust = ''
   if (flick !== undefined) {
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)

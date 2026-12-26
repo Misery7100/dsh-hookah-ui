@@ -68,6 +68,8 @@ const RISE = 0.42, PULL = 2 * 121 / RISE ** 2, LAND = RISE + Math.sqrt(2 * 26 / 
 const HEAP = 5.2
 /** How long an old heap takes to rise. */
 const HEAPED = 0.9
+/** So long after it began to rise it is seen, at least, before it is flicked away. */
+const LIES = 1.6
 /** In a session he only comes up. */
 const UP = 0.55
 /**
@@ -89,7 +91,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity, inhaled = -Infinity, deep = true, worked = -Infinity
+  let state, then, tells, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity, inhaled = -Infinity, deep = true, worked = -Infinity
   const play = (next, now, at) => {
     cleared = undefined
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
@@ -148,6 +150,18 @@ export function life(small = false) {
       }
       return false
     },
+    /**
+     * Before he is first seen: what is left of him lies there, and once it is flicked away a fresh one asks.
+     * `told` is called when a heap, this one or one that lies there already, is flicked away for a question.
+     * @returns {boolean} Not once he was seen.
+     */
+    remains(now, told) {
+      if (last) { if (state === 'fail') tells = told; return false }
+      this.ask('fail', now, OLD + 1)
+      then = 'wait'
+      tells = told
+      return true
+    },
     /** While he asks: he falls apart for one that failed, and a fresh one goes on asking. @returns {boolean} Not while he cannot. */
     breaks(now) {
       if (!last || state !== 'wait') return false
@@ -190,6 +204,7 @@ export function life(small = false) {
         age = since
       } else {
         const heap = next === 'fail' && since > OLD
+        then = tells = undefined
         if (!last || heap) out = now
         play(next, now, start(next, last && state, since, last?.heat))
         // Nothing of the one who stood there is left in an old heap.
@@ -201,7 +216,7 @@ export function life(small = false) {
       // A page that is busy, as while it loads, holds the jump up instead of swallowing it.
       if (seen - out < SETTLED * 1000) out += Math.max(0, now - Math.max(seen, out) - 40)
       let t = (now - began) / 1000
-      if (state === 'fail' && then !== undefined && t >= HEAP && now - out >= HEAPED * 1000) { last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
+      if (state === 'fail' && then !== undefined && t >= HEAP && now - out >= LIES * 1000) { if (then === 'wait') tells?.(); tells = undefined; last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
       if (state === 'sweep' && t >= FLICK || state === 'swap' && t >= SWAP) {
         // A new one, and he goes straight on to what he should show.
         const next = then
@@ -348,7 +363,7 @@ export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 
  * picture by itself, smoothly, where drawing him anew that often would cost far more.
  */
 const BREATH = [1, 1 - 0.013, 1, 1 + 0.013, 1].map((high, i) => ({ transform: `scale(${1 + (1 - high) / 2}, ${high})`, easing: i % 2 ? 'cubic-bezier(0.12, 0, 0.39, 0)' : 'cubic-bezier(0.61, 1, 0.88, 1)' }))
-/** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, breaks(): boolean | undefined, theme(name: string): void, dispose(): void }} */
+/** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, breaks(): boolean | undefined, remains(told: () => void): boolean, theme(name: string): void, dispose(): void }} */
 export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   box.dataset.huiCoal = ''
@@ -456,6 +471,11 @@ export function stand(page, place, kid = false) {
     rate = 60
     return him.breaks(performance.now())
   }
+  const remains = told => {
+    if (calm.matches || !him.remains(performance.now(), told)) return false
+    box.dataset.huiCoal = 'wait'
+    return true
+  }
   const write = event => {
     if (!wrote(event)) return
     if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'paste' ? GLANCE : undefined)
@@ -497,7 +517,7 @@ export function stand(page, place, kid = false) {
   if (!kid) page.addEventListener(SENT, inhale, true)
   frame = requestAnimationFrame(draw)
   return {
-    set: go, breaks,
+    set: go, breaks, remains,
     theme(name) { theme = name; seen = undefined },
     dispose() {
       cancelAnimationFrame(frame)

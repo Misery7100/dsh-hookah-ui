@@ -159,11 +159,18 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played only for a failure this page saw end, 300 ms after it, and once for as long as the page lives; not for one that was shown by itself before the question came, was looked at, or came beside a session at work, which the list alone tells. Behind another tab it waits until somebody looks; while he still falls apart for one, the next waits for him. One he fell apart for does not make him do so again when the question is answered. Under Reduce Motion he only goes on asking.
+    On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played for a failure this page saw end, 300 ms after it, and once for as long as the page lives; not for one that was shown by itself before the question came, was looked at, or came beside a session at work, which the list alone tells. Behind another tab it waits until somebody looks; while he still falls apart for one, the next waits for him. For an unread failure from before the page was opened he does not fall apart: his ash rises first, lies 0.7 s, is flicked away, and a fresh coal asks; once for each page load. What was told either way does not make him fall apart when the question is answered; the ash counts as told when it is flicked away for the question. Under Reduce Motion he only goes on asking.
   paths:
   - src/client/held.js
   - src/client/desk.js
   from: p6#3
+  history:
+  - at: "2026-12-26T20:26:53Z"
+    field: text
+    was: |-
+      On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played only for a failure this page saw end, 300 ms after it, and once for as long as the page lives; not for one that was shown by itself before the question came, was looked at, or came beside a session at work, which the list alone tells. Behind another tab it waits until somebody looks; while he still falls apart for one, the next waits for him. One he fell apart for does not make him do so again when the question is answered. Under Reduce Motion he only goes on asking.
+    why: |-
+      the owner found that after a reload only the question showed, and picked the ash first
 declined:
 - from: p1#5
   at: "2026-12-26T12:14:17Z"

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, LETTERS } from './brand-art.js'
 import { POKE, stand } from './coal.js'
-import { NEWS, brokeOf, coalOf } from './desk.js'
+import { NEWS, ashFirst, brokeOf, coalOf, leftOf } from './desk.js'
 import { useBroke, useHeld } from './held.js'
 
 /** The logo (spec 0048 row 10), `size` px square, in currentColor. */
@@ -68,7 +68,11 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
     return () => { page.removeEventListener(POKE, wake); him.current.dispose(); him.current = undefined }
   }, [hero])
   useEffect(() => { him.current?.theme(dark ? 'dark' : 'light') }, [dark, hero])
-  useEffect(() => { if (known) him.current?.set(state, at === undefined ? 0 : (Date.now() - at) / 1000) }, [state, at, known, hero])
+  useEffect(() => {
+    if (!known || !him.current) return
+    if (state === 'wait' && ashFirst(him.current, leftOf({ sessions, status, spaces }))) return
+    him.current.set(state, at === undefined ? 0 : (Date.now() - at) / 1000)
+  }, [state, at, known, hero])
   // He falls apart for it, and a fresh one goes on asking.
   useBroke(hero && known ? state : undefined, useMemo(() => brokeOf({ sessions, status, spaces }), [sessions, status, spaces]), NEWS, () => him.current?.breaks())
   return <div ref={frame} data-hookah-ui-hero="">{children}</div>

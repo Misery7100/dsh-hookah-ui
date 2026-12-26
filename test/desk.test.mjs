@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
-import { brokeOf, coalOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../src/client/desk.js'
+import { life } from '../src/client/coal.js'
+import { ashFirst, brokeOf, coalOf, leftOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../src/client/desk.js'
 
 // The hook that keeps the rows in place, under just enough of React: `show(waits)` renders until nothing changes.
 const { outputFiles } = await build({ entryPoints: ['src/client/desk.jsx'], bundle: true, format: 'esm', jsx: 'automatic', write: false,
@@ -76,6 +77,52 @@ test('the last failure this page saw, while nobody has looked at it', () => {
   assert.equal(says(), 9)
   assert.equal(says({ b: { completionFailed: true } }), 5, 'b was looked at')
   assert.equal(says({ a: {}, b: {} }), undefined, 'one from before the page was opened is no news')
+  const left = more => leftOf({ sessions: { ids: Object.keys(byId), byId }, status: new Map(Object.entries({ a: bad, ...more })), spaces: { archivedSessionIds: ['f'] } }, ends)
+  assert.deepEqual(left(), [])
+  assert.deepEqual(left({ old: bad }), ['old'])
+  assert.deepEqual(left({ old: { completionFailed: true } }), [], 'it was looked at')
+  byId.old = { blank: true }
+  assert.deepEqual(left({ old: bad }), [], 'an empty one is in no list')
+})
+
+test('an old failure counts as told once its ash was flicked away for a question, not before', () => {
+  const begin = () => {
+    const him = life(), news = { old: new Set() }
+    let now = 0
+    return { him, news, draw(ms) { for (const end = now + ms; now < end; now += 16) him.at(now) },
+      show(state, since) { if (state !== 'wait' || !ashFirst({ remains: told => him.remains(now, told) }, ['x'], news)) him.ask(state, now, since) }, fell: () => him.at(now).pose.broken }
+  }
+  const early = begin()
+  early.show('wait')
+  early.show('fail', 600)
+  early.draw(5000)
+  assert.equal(early.news.old.size, 0, 'answered before he was seen')
+  assert.ok(early.fell(), 'so the heap lies there')
+
+  const seen = begin()
+  seen.show('wait')
+  seen.draw(1000)
+  assert.equal(seen.news.old.size, 0, 'it still rises')
+  seen.draw(4000)
+  assert.deepEqual([...seen.news.old], ['x'])
+  assert.ok(!ashFirst({ remains: () => assert.fail('once') }, ['x'], seen.news))
+
+  const later = begin()
+  later.show('fail', 600)
+  later.draw(3000)
+  later.show('wait')
+  later.draw(3000)
+  assert.deepEqual([...later.news.old], ['x'], 'a question that comes when the heap is there already')
+  assert.ok(!later.fell())
+
+  const work = begin()
+  work.show('fail', 600)
+  work.draw(500)
+  work.show('wait')
+  work.show('work')
+  work.draw(3000)
+  assert.equal(work.news.old.size, 0, 'flicked away for something else')
+  assert.ok(!ashFirst({ remains: () => assert.fail('nothing to tell') }, [], work.news))
 })
 
 test('an end holds for a moment before it counts, and a new turn within it was no end', async t => {
@@ -169,12 +216,15 @@ test('a failure beside a question is played once: whatever comes after it, where
 
 test('a failure he has fallen apart for beside a question does not make him do so again', () => {
   const byId = { a: { updatedAt: 1 }, b: { updatedAt: 2 }, c: { updatedAt: 3 } }, bad = { completionFailed: true, completionUnread: true }
-  const says = (status, played) => coalOf({ sessions: { ids: Object.keys(byId), byId }, status: new Map(Object.entries(status)), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: played ? [[0, played]] : [] })
+  const says = (status, played) => coalOf({ sessions: { ids: Object.keys(byId), byId }, status: new Map(Object.entries(status)), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: played ? [[0, played]] : [], old: new Set() })
   assert.deepEqual(says({ a: bad }, 0), { state: 'fail', at: 10 })
   assert.deepEqual(says({ a: bad }, 10), { state: 'cold' })
   assert.deepEqual(says({ a: bad, b: { completionUnread: true } }, 10), { state: 'done', at: 20 })
   assert.deepEqual(says({ a: bad, b: bad }, 10), { state: 'fail', at: 20 }, 'a newer one counts')
-  assert.deepEqual(coalOf({ sessions: { ids: ['a', 'b'], byId }, status: new Map([['a', bad], ['b', bad]]), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: [[10, 20]] }), { state: 'fail', at: 10 }, 'one he did not fall apart for')
+  assert.deepEqual(coalOf({ sessions: { ids: ['a', 'b'], byId }, status: new Map([['a', bad], ['b', bad]]), spaces: { archivedSessionIds: [] } }, new Map([['a', 10], ['b', 20]]), { played: [[10, 20]], old: new Set() }), { state: 'fail', at: 10 }, 'one he did not fall apart for')
+  assert.deepEqual(coalOf({ sessions: { ids: ['a', 'c'], byId }, status: new Map([['a', bad], ['c', bad]]), spaces: { archivedSessionIds: [] } }, new Map([['a', 10]]), { played: [], old: new Set(['a', 'c']) }), { state: 'fail', at: 10 }, 'his ash told only of those from before')
+  assert.deepEqual(coalOf({ sessions: { ids: ['c'], byId }, status: new Map([['c', bad]]), spaces: { archivedSessionIds: [] } }, new Map(), { played: [], old: new Set(['c']) }), { state: 'cold' })
+  assert.equal(coalOf({ sessions: { ids: ['c'], byId }, status: new Map([['c', bad]]), spaces: { archivedSessionIds: [] } }, new Map(), { played: [], old: new Set(['b']) }).state, 'fail', 'one his ash did not tell of')
   assert.deepEqual(says({ c: bad }, 10), { state: 'fail', at: 3 }, 'one from before the page was opened, too')
 })
 

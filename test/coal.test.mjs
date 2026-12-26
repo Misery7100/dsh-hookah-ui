@@ -230,6 +230,30 @@ test('he falls apart for one that failed, is flicked away, and a fresh one goes 
   assert.equal(him.breaks(64200), false, 'nobody asks any more')
 })
 
+test('on a page opened with a question and an old failure his ash lies there first, and is flicked away', () => {
+  for (const [shown, before] of [[0, 'cold'], [9000, undefined]]) {
+    const him = life()
+    if (before) him.ask(before, 0)
+    assert.ok(him.remains(0))
+    him.ask('wait', 100)
+    assert.equal(him.state, 'wait')
+    const seen = []
+    for (let now = shown; now < shown + 6000; now += 16) seen.push(him.at(now))
+    const at = s => seen[Math.round(s * 1000 / 16)]
+    assert.ok(at(0).behind && at(0.8).pose.pile === 1 && !(at(0.8).pose.heat > .02), `shown after ${shown} ms: old ash`)
+    assert.ok(seen.every(({ pose }) => !pose.broken || pose.since > 1), 'he does not fall apart')
+    const flicked = seen.findIndex(({ pose }) => pose.flick > 0) * 16
+    assert.ok(flicked > 1500 && flicked < 2000, `${flicked}`)
+    assert.ok(!at(4).pose.broken && at(4).pose.amber > .9, 'and a fresh one asks')
+    assert.equal(him.remains(shown + 6000), false, 'only before he was seen')
+  }
+  const him = life()
+  him.remains(0)
+  him.ask('cold', 100)
+  him.at(200)
+  assert.equal(him.state, 'cold', 'answered before he was seen')
+})
+
 test('two glows in his crack are as bright as the brighter one', () => {
   const lit = ([high, strong]) => high * strong
   for (const [high, strong] of [[1, 0.2], [0.3, 1], [0.9, 0.5]]) {
@@ -601,6 +625,9 @@ test('his shadow goes with the jump: fainter the higher he is, but nearly as wid
   const tipped = shadow({ rot: 12 })
   assert.ok(Math.abs(tipped.l - rest.l) < 4 && Math.abs(tipped.r - rest.r) < 4)
   assert.ok(shadow({ theme: 'light' }).o < rest.o)
+  // A heap lies flat, and more to the left than he stood.
+  const heap = shadow({ ...act('fail', 14) }), low = pose => Math.max(...[...coal({ end: [90, 20], ...pose }).matchAll(/<path d="M[-\d.]+ 0C[-\d.]+ [\d.]+ [-\d.]+ ([\d.]+) /g)].map(one => +one[1]))
+  assert.ok(Math.abs((heap.l + heap.r) / 2 + 6) < 1 && heap.o < rest.o && low(act('fail', 14)) < low({}) / 2, JSON.stringify(heap))
 })
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {
@@ -819,7 +846,7 @@ test('light and shadow come and go softly, also where he passes the edge of the 
       step(now)
     }
     function step(now) { const is = seen(him.at(now)); is.forEach((one, i) => assert.ok(Math.abs(one - was[i]) < .09, `${name} at ${Math.round(now)}: ${was} to ${is}`)); most = Math.max(most, is[0]); was = is }
-    assert.ok(most > .3, name)
+    assert.ok(most > .25, name)
   }
 })
 

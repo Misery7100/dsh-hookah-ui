@@ -2292,3 +2292,13 @@ entries:
     the number beside the small coals is gone; the row still lives in the client's own slot
   evidence: "`npm test` 321 passed"
   action: decided
+- n: 217
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T20:26:53Z"
+  attempt: 1
+  claim: |-
+    the ash on a reload and the heap's shadow stay in the start screen's own slot
+  evidence: "`npm test` 323 passed"
+  action: decided

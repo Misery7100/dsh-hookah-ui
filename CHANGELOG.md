@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mr. Coal, a block of hookah coal, sits on the start screen's input field and shows how your sessions are. He glows while one works, hops when one waits for you, turns pale with ash when one has finished, and falls apart when one failed.
 
-- When a session fails while another one waits for you, Mr. Coal falls apart once, the ash is flicked away, and a fresh coal goes on asking. If you are in another tab, it waits until you are back.
+- When a session fails while another one waits for you, Mr. Coal falls apart once, the ash is flicked away, and a fresh coal goes on asking. If the page is opened later, his ash lies there first.
 
 - His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field, wider and weaker the higher he jumps.
 
