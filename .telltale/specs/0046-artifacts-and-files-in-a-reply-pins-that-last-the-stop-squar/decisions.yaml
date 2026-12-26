@@ -79,7 +79,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Open Artifacts' own mark ('Update', .oau-mark-pill) is a plain 12px word in the tertiary label's colour, without its pill; the one of a failure stays red. It stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
+    Of Open Artifacts' own mark (.oau-mark-pill) 'Update' is a 6px dot in the tertiary label's colour, its word left for screen readers; 'Updating' and 'Restart' are plain 12px words in that colour, and 'Failed' is a red one. It stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check, of which only one shows.
   paths:
   - src/client/styles.css
   - ".forks/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css"
@@ -94,3 +94,23 @@ decisions:
     was: |-
       Open Artifacts' own mark ('Update', .oau-mark-pill) stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
     why: "Owner 2026-12-26 on the sketch 'Question card and rows': 3A"
+  - at: "2026-12-26T09:47:25Z"
+    field: text
+    was: |-
+      Open Artifacts' own mark ('Update', .oau-mark-pill) is a plain 12px word in the tertiary label's colour, without its pill; the one of a failure stays red. It stands at the end of its row, where the pin is. In the sidebar it fades out while the pin shows, and where nothing hovers it stands before the pin. In More's menu it always stands 34px before the row's end, clear of the pin and of the open page's check.
+    why: |-
+      Owner 2026-12-26: hide the 'Update' badge, 'it's confusing', a grey dot instead, the same for Plugins, 'need to make sure it won't be annoying'
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The row of dsh's Plugins has the same 6px grey dot, in the pins' column, while an installed plugin has an update the reader has not been told of. Installed plugins from a registry are looked up through dsh's pluginManager.listVersions, one after another, 10 s after a page starts and at most once in 24 hours per browser, all its tabs together; after a round nobody answered, again in 6 hours. What counts is the version dsh's own page would offer. On the Plugins page dsh's Refresh is pressed, so that the page names the plugin, and only that ends the dot; it comes back only for another version. What was seen is kept in the browser (dsh-hookah-ui.updates) and not shared with others. Who may not manage plugins has no dot. More has none.
+  paths:
+  - src/client/updates.js
+  - src/client/index.jsx
+  history:
+  - at: "2026-12-26T09:54:40Z"
+    field: text
+    was: |-
+      The row of dsh's Plugins has the same 6px grey dot, in the pins' column, while an installed plugin has an update the reader has not been told of. Installed plugins from a registry are looked up through dsh's pluginManager.listVersions, one after another, 10 s after a page starts and at most once in 24 hours per browser; what counts is the version dsh's own page would offer. Opening Plugins ends the dot and presses dsh's Refresh, so that the page names the plugin; it comes back only for another version. What was seen is kept in the browser (dsh-hookah-ui.updates) and not shared. Who may not manage plugins has no dot. More has none.
+    why: |-
+      Review of 2026-12-26: tabs undid each other, a silent registry was asked every hour, the dot was used up on a page without Refresh

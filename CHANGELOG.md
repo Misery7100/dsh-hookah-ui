@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A small grey dot beside Plugins says that an installed plugin has an update. It goes away once you open that page, and comes back only for a still newer version. The registry is asked once a day.
+
 - The start screen lists what waits for you, what ended since you were here, and what comes next: change requests that need you and the automation of the next 24 hours. A session that ended unread stays there while it goes on, marked "still working".
 
 - A simple question can be answered there with one press: one question, two or three short options. Everything else has an Open button, approvals of commands included.
@@ -69,7 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A long question no longer scrolls inside its card: the card is as tall as it needs, and the chat scrolls. What led to the question is grey and the question itself stands out.
 
-- The "Update" mark of Open Artifacts is a quiet grey word.
+- The "Update" mark of Open Artifacts is a small grey dot.
+
+- The input field of the start screen is narrower, 640px at most, and so are the rows below it.
 
 - A pinned session's pin stands at the start of its second line and stays there, whatever else the row shows.
 

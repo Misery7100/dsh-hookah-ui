@@ -454,6 +454,12 @@ decisions:
   paths:
   - src/client/desk.jsx
   - src/client/styles.css
+- id: 34
+  grade: ASSUMED
+  text: |-
+    On the start screen the input field is 640px wide at most (min(640px, the content's width + 32px), a phone's keeps the phone's), and the lists below are as wide; in a session it keeps the column's width. Mr. Coal keeps his size, a 98x88px box, at every width from 480px.
+  paths:
+  - src/client/styles.css
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

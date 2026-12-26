@@ -351,8 +351,12 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button:is
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div > button:first-child:not(:last-child) .oau-mark-pill {
     right: 38px;
   }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-update="row"] {
+    right: 19px;
+  }
 }
-/* The mark is a quiet word, in the grey of the times beside the sessions; one that failed stays red. */
+/* The mark is a quiet word, in the grey of the times beside the sessions; one that failed stays red. That an update
+   waits is a grey dot, there and in the row of dsh's Plugins, where a screen reader hears it in words. */
 html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill {
   padding: 0;
   background: none;
@@ -360,6 +364,32 @@ html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill {
 }
 html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill:not([data-mark="mark.failed"]) {
   color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill[data-mark="mark.update"],
+html[data-hookah-ui] [data-hui-update] {
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-tertiary);
+  font-size: 0;
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-dot[data-mark="mark.update"] {
+  background: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-hui-update] {
+  position: relative;
+}
+/* In the middle of the pins' column, whose glyphs stand 14px from the row's end. */
+html[data-hookah-ui] [data-hui-update="row"] {
+  position: absolute;
+  top: calc(50% - 3px);
+  right: 11px;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-slot="sidebar"] nav .oau-mark-pill[data-mark="mark.update"] {
+    right: 11px;
+  }
 }
 /* Open Artifacts' own mark ("Update") in More's menu stands before the row's end, where dsh has the pin and the open page's
    check. In the sidebar's rows the copy of ui-sidebar makes room. */
@@ -897,6 +927,12 @@ html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main
     var(--dsh-chat-user-width, min(760px, max(320px, calc(var(--dsh-conversation-column-width) - 176px)))),
     max(480px, calc(var(--dsh-conversation-viewport-width) - var(--dsh-chat-end-reserve, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px))
   );
+}
+
+/* Spec 0048: the start screen's field is there for one thought, not for a transcript above it: 640px at most, and what
+   waits below is as wide. A session's keeps the column's width. On a phone the rule further down has the say. */
+html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main"]:where([data-content-phase="hero"]) {
+  --dsh-composer-card-max-width: min(640px, calc(var(--dsh-chat-content-width) + 32px));
 }
 
 /* Header: built as one row in the package copy (forks/dsh-client-ui-conversation,
@@ -4049,6 +4085,8 @@ html[data-hookah-ui] [data-hui-lists] section > button[data-hui-fold] {
   }
 }
 @media (forced-colors: active) {
+  html[data-hookah-ui] [data-hui-update],
+  html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill[data-mark="mark.update"],
   html[data-hookah-ui] [data-hui-lists] [data-hui-dot],
   html[data-hookah-ui] [data-hui-lists] [data-hui-mark] {
     background: CanvasText;

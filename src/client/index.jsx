@@ -16,6 +16,7 @@ import { SettingsRow } from './replies/SettingsRow.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
 import { requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
+import { updateSource, watchUpdates } from './updates.js'
 
 export const inject = ['slots']
 
@@ -41,6 +42,11 @@ function StatusLine({ sessionId, useSessionStatus, useSessions }) {
   const updatedAt = useSessions(list => list.byId[sessionId]?.updatedAt)
   const line = statusLine(status, updatedAt, useMinute())
   return <span data-hookah-ui-status="" data-hui-failed={line === FAILED ? '' : undefined}>{line}</span>
+}
+
+// Spec 0046: a newer version of a plugin waits.
+function UpdateDot({ useUpdates, wide, t }) {
+  return useUpdates(waits => waits) ? <span data-hui-update={wide ? 'row' : 'rail'}><span data-hui-heard="">{t('update')}</span></span> : null
 }
 
 export function apply(ctx) {
@@ -108,6 +114,20 @@ export function apply(ctx) {
       markRead: id => { marks.mark(id, false).catch(() => {}) },
     }
     c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
+  })
+  // Spec 0046: who may not manage plugins is told of no update.
+  ctx.inject(['locale', 'layout', 'remote', 'remote.pluginManager', 'remoteAccess'], c => {
+    const updates = updateSource(), name = 'sidebar.panellist.trailing', words = c.locale.bind('pluginManager')
+    c.remoteAccess.whenAccess('pluginManager/listVersions', () => {
+      const stops = [
+        watchUpdates(updates, {
+          manager: c.remote.pluginManager, changed: listener => c.remote.$on('plugin-manager/changed', listener),
+          panel: c.layout.panelInfo, refresh: () => words('refresh'),
+        }),
+        c.slots.inject(name, () => c.slots.register({ name, id: 'plugins', locale: NS, inject: () => ({ hooks: { updates: updates.face } }) }, UpdateDot)),
+      ]
+      return () => { for (const stop of stops) stop() }
+    })
   })
   // Spec 0013 row 1: Mr. Coal shadows dsh-client-ui-brand-official's whale (priority 0) in every
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.

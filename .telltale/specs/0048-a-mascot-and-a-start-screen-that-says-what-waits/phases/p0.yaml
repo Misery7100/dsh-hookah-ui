@@ -321,3 +321,7 @@ entries:
   at: "2026-12-26T09:40:52Z"
   note: |-
     Two reviews of 2026-12-26: loading at the end (3 findings) and card, rows, mark (7 findings), all fixed. Tried live with real questions: a card taller than the window scrolls by wheel and by Shift+Tab, a row was answered on the start screen, the menu's check and pin with a mouse and by touch.
+- n: 38
+  at: "2026-12-26T09:54:41Z"
+  note: |-
+    Owner 2026-12-26: 'Should we make start screen input less wide?', with a picture of about 590px. Compared live at 792, 680, 640 and 590px, and Mr. Coal at 85, 100 and 115%: 640px, because long workspace and model names still fit; his size stays, smaller his eyes and cracks get lost, larger he outweighs the headline.

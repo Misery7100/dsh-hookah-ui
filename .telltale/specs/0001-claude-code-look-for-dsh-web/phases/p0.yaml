@@ -2171,3 +2171,13 @@ entries:
     Question card without inner scrolling, waiting rows led by their question, a quiet Update mark, the menu's check hidden under the pin, earlier messages by themselves: all in the plugin's sheet and the package copies
   evidence: "`npm test` 290 passed"
   action: decided
+- n: 204
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T09:54:41Z"
+  attempt: 1
+  claim: |-
+    The grey update dots, the daily look at plugin versions and the narrower start screen are in the plugin's own sheet and scripts
+  evidence: "`npm test` 297 passed"
+  action: decided

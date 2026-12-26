@@ -39,8 +39,8 @@ test('bundle registers, scopes, and cleans up', () => {
     querySelector: s => s === 'svg[data-dsh-icon-sprite]' ? sprite : s === 'title' ? tabTitle : homeTag(homeTags.get(s)) ?? null, querySelectorAll: s => s === 'link[rel="icon"]' ? [tabIcon] : [] }
   const watchers = []
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
-  const window = { __ModuleLoader__: { load: e => { entry = e } } }
-  const timers = { setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
+  const window = { __ModuleLoader__: { load: e => { entry = e } }, addEventListener: (name, run) => { listening.add(run) }, removeEventListener: (name, run) => { listening.delete(run) } }
+  const timers = { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
   vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver, ...timers })
 
   assert.equal(entry.id, 'dsh-hookah-ui')
@@ -55,9 +55,9 @@ test('bundle registers, scopes, and cleans up', () => {
 
   const disposers = []
   const cells = []
-  const slots = { inject: (key, fn) => fn(), register: (options, component) => cells.push([options.name, typeof component, options.priority ?? '']) }
+  const slots = { inject: (key, fn) => { fn(); return () => {} }, register: (options, component) => cells.push([options.name, typeof component, options.priority ?? '']) }
   const theme = { getTheme: () => ({ active: { icons: { 'dsw-icon-like-outline-regular': '<svg viewBox="0 0 16 16"></svg>' } } }) }
-  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.match(JSON.stringify(deps), /^\["(theme|sessions|configForms)"\]$|^\["locale","connection"\]$|^\["theme","uiSession","uiSession.sessionStatus"\]$|^\["remote","remote.schedule","remoteAccess"\]$|^\["locale","layout","uiWorkspace","uiSession","uiSession.sessionStatus"\]$/); fn({ ...ctx, theme, locale: { register: () => () => {}, bind: () => key => key }, connection: {}, remoteAccess: { whenAccess: action => { assert.equal(action, 'schedule/catalog') } }, uiSession: { sessionStatus: { getSnapshot: () => new Map(), subscribe: () => () => {} } }, configForms: { get: () => ({}), whileServed: (ids, register) => { assert.equal(ids[0], 'hookah-ui'); register(); return () => {} } } }) } }
+  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.match(JSON.stringify(deps), /^\["(theme|sessions|configForms)"\]$|^\["locale","connection"\]$|^\["theme","uiSession","uiSession.sessionStatus"\]$|^\["remote","remote.schedule","remoteAccess"\]$|^\["locale","layout","uiWorkspace","uiSession","uiSession.sessionStatus"\]$|^\["locale","layout","remote","remote.pluginManager","remoteAccess"\]$/); fn({ ...ctx, theme, locale: { register: () => () => {}, bind: () => key => key }, connection: {}, remote: { pluginManager: {}, $on: () => () => {} }, layout: { panelInfo: { getSnapshot: () => ({}), subscribe: () => () => {} } }, remoteAccess: { whenAccess: (action, use) => { assert.match(action, /^(schedule\/catalog|pluginManager\/listVersions)$/); if (action !== 'schedule/catalog') disposers.push(use()) } }, uiSession: { sessionStatus: { getSnapshot: () => new Map(), subscribe: () => () => {} } }, configForms: { get: () => ({}), whileServed: (ids, register) => { assert.equal(ids[0], 'hookah-ui'); register(); return () => {} } } }) } }
   mod.apply(ctx)
   assert.equal(copyRegular.attr('viewBox'), '0 0 24 24')
   assert.equal(copyRegular.attr('stroke-width'), '1.75')
@@ -76,7 +76,7 @@ test('bundle registers, scopes, and cleans up', () => {
   // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
     'settings.general.group.display.item function',
-    'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function',
+    'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function', 'sidebar.panellist.trailing function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.input.overlay function', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
   // The browser tab: dsh writes its product name behind every session title.

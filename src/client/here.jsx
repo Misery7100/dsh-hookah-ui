@@ -6,8 +6,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 export const NS = 'hookahUi'
 export const texts = {
   // Short: beside dsh's word for it there are 60 to 90px in the narrowest sidebar.
-  en: { again: 'Try now' }, zh: { again: '重试' }, ja: { again: '再試行' }, es: { again: 'Reintentar' },
-  fr: { again: 'Réessayer' }, de: { again: 'Erneut' }, ru: { again: 'Повторить' }, pt: { again: 'Tentar' },
+  en: { again: 'Try now', update: 'Update available' }, zh: { again: '重试', update: '可更新' },
+  ja: { again: '再試行', update: 'アップデートあり' }, es: { again: 'Reintentar', update: 'Actualización disponible' },
+  fr: { again: 'Réessayer', update: 'Mise à jour disponible' }, de: { again: 'Erneut', update: 'Update verfügbar' },
+  ru: { again: 'Повторить', update: 'Доступно обновление' }, pt: { again: 'Tentar', update: 'Atualização disponível' },
 }
 
 /** `text` as a CSS string. What could end one is not in the name of a computer or a profile. */
