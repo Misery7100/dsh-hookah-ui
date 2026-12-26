@@ -52,7 +52,7 @@ def cut(holes):
     return path(set_precision(affine_transform(Polygon(WHOLE).difference(unary_union(holes)), BOX), .01))
 
 
-CRACK = [(62, 4), (57, 17), (66, 28), (58, 42), (65, 53), (54, 66), (57, 86)]
-print(f"export const COAL = '{cut([*edges(4.4), *eyes(1.15), wedge(CRACK, 5, 8.5)])}'")
+# It tapers out before the foot, like the one in the tab: at 24 px one that runs through is a second edge.
+CRACK = [(62, 4), (57.5, 18), (66, 33), (59.5, 50), (62.5, 63)]
+print(f"export const COAL = '{cut([*edges(4.4), *eyes(1.15), wedge(CRACK, 6, 1.6)])}'")
 print(f"export const COAL_SMALL = '{cut([*edges(7.5), *eyes(1.5, 2), wedge([(66, 6), (60, 18), (68, 32), (63, 48)], 8, 3)])}'")
-print(f"export const COAL_EMBER = '{path(affine_transform(wedge([(65, 53), (54, 66), (56, 81.6)], 1, 4.6), BOX))}'")

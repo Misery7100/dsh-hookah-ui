@@ -172,12 +172,18 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and the crack, with the ember in its foot in the accent; at 20 px and less a cut with wider lines and no ember. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
   paths:
   - src/client/brand-art.js
   - icon.svg
   - "home/**"
   from: p4#2
+  history:
+  - at: "2026-12-26T06:11:57Z"
+    field: text
+    was: |-
+      The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and the crack, with the ember in its foot in the accent; at 20 px and less a cut with wider lines and no ember. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    why: "owner 2026-12-26: the crack was too rough at 24 px; sketch A, p0 note"
 - id: 11
   grade: ASSUMED
   text: |-

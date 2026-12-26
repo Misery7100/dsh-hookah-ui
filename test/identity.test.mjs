@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { COAL, COAL_EMBER, COAL_SMALL } from '../src/client/brand-art.js'
+import { COAL, COAL_SMALL } from '../src/client/brand-art.js'
 
 const json = specifier => JSON.parse(readFileSync(fileURLToPath(import.meta.resolve(specifier)), 'utf8'))
 const manifest = json('dsh-hookah-ui/package.json')
@@ -25,7 +25,7 @@ test('the icon is a packaged SVG that follows the theme', () => {
   const drawn = readFileSync(icon, 'utf8')
   assert.match(drawn, /prefers-color-scheme:dark/)
   // Spec 0048 row 10: the tab and the sidebar show the same logo.
-  for (const part of [COAL, COAL_EMBER, COAL_SMALL]) assert.ok(drawn.includes(part))
+  for (const part of [COAL, COAL_SMALL]) assert.ok(drawn.includes(part))
 })
 
 test('the hookah of the working line is one path: every shape turns the same way, so no overlap cuts a hole, and the hose ends at the mouthpiece', async () => {

@@ -3,11 +3,11 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 const at = file => new URL(`../../../${file}`, import.meta.url)
-const { COAL, COAL_EMBER, COAL_SMALL } = await import(at('src/client/brand-art.js'))
+const { COAL, COAL_SMALL } = await import(at('src/client/brand-art.js'))
 const { act, coal } = await import(at('src/coal/figure.js'))
 
 // The tab shows it at 16 px, dsh's list of plugins larger: the picture picks its cut by its own size.
-writeFileSync(at('icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>.i{fill:#2b2b2b}.e{fill:#c4633f}.s{display:none}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}.e{fill:#e08a6b}}@media (max-width:20px){.s{display:inline}.l{display:none}}</style><g class="l"><path class="i" d="${COAL}"/><path class="e" d="${COAL_EMBER}"/></g><path class="i s" d="${COAL_SMALL}"/></svg>\n`)
+writeFileSync(at('icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>.i{fill:#2b2b2b}.s{display:none}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}}@media (max-width:20px){.s{display:inline}.l{display:none}}</style><g class="l"><path class="i" d="${COAL}"/></g><path class="i s" d="${COAL_SMALL}"/></svg>\n`)
 
 const cold = { ...act('cold', 3.2), look: [0, 0], eyes: 'open' }, warm = { ...act('work', 9), look: [0, 0], eyes: 'open' }
 /** Him with his feet on (x, y), `k` times his own size. */

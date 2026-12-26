@@ -2077,3 +2077,22 @@ entries:
     the click, the ash, the edges and the shadow live in our own element; dsh's field and its events are left alone
   evidence: src/client/coal.js
   action: decided
+- n: 194
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T06:11:57Z"
+  attempt: 1
+  claim: |-
+    the logo's crack was redrawn from Mr. Coal's own outline; no name, glyph or typeface of Claude or Anthropic is in it
+  evidence: src/client/brand-art.js
+  action: decided
+- n: 195
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T06:11:57Z"
+  attempt: 1
+  claim: "only the logo's own drawing changed in the client"
+  evidence: src/client/brand.jsx
+  action: decided
