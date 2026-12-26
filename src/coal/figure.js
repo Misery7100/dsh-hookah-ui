@@ -80,14 +80,15 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], y = 0, squash = 0
   const lightDown = (n, y1, y2, o) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y1}" y2="${y2}"><stop stop-color="#ffe9d6" stop-opacity="${o}"/><stop offset="1" stop-color="#ffe9d6" stop-opacity="0"/></linearGradient>`; return `url(#${id}${n})` }
   body += line([[83.3, 15], [85.2, 44], [83.2, 70], [77, 80]], mixc(carbon, '#141111', .3), 2.6, .55 * (1 - h) * (1 - clamp(blaze / 60)))
     + line([OUT[12], OUT[0], OUT[1], OUT[2]], '#ffe9d6', .8, .26) + line([OUT[3], OUT[4]], '#ffe9d6', .8, .26) + line([OUT[12], OUT[11], OUT[10]], lightDown('el', 11, 58, .26), .8) + line([OUT[4], OUT[5], OUT[6]], lightDown('er', 14, 46, .2), .8)
-  if (cap > .01) {
+  // Once a flick has run over him there is none left, and it is dear to draw.
+  if (cap > .01 && (shaken || !(swept > SWEEP))) {
     let hold = ''
     if (swept !== undefined && !shaken) {
       const front = -40 + 190 * swept / SWEEP
       defs += `<linearGradient id="${id}u" gradientUnits="userSpaceOnUse" x1="${f(front)}" x2="${f(front + 20)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}v" maskUnits="userSpaceOnUse" x="-20" y="-40" width="180" height="140"><rect x="-20" y="-40" width="180" height="140" fill="url(#${id}u)"/></mask>`
       hold = ` mask="url(#${id}v)"`
     }
-    body += `<g opacity="${f(shaken ? 1 - ease((swept - .08) / .5) : 1)}"${hold}>${greyed(cap, id, ASH)}</g>`
+    body += `<g${hold}>${bloom(cap * (shaken ? 1 - loose(swept) : 1), id, ASH, carbon)}</g>`
   }
   if (blaze > 0) {
     const tone = w => [ink(clamp(w * blazing) * deep), veil(w * blazing)], bands = [...Array.from({ length: 12 }, (_, i) => [blaze - 14 * (i + 1) / 12, .2 + .66 * (i + 1) / 12]), ...Array.from({ length: 5 }, (_, i) => [blaze - 14 - 24 * (i + 1), .86 + .028 * (i + 1)])]
@@ -169,35 +170,29 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], y = 0, squash = 0
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
     ground *= 1 - ease(flick / .4)
   }
-  // From anywhere on his head: as the flick gets there, or, shaken off, to either side with each swing.
-  if (swept !== undefined && cap > .01) gust += grains(Math.round((shaken ? 84 : 56) * Math.min(1, cap / .5)), swept, i => { const a = 82 * rnd(i * 2.7), v = rnd(i * 5.1), x0 = a + BACK[0] * v, swing = i % 4; return [x0 - 51 + x, (a > 62 ? 11 : 0) + BACK[1] * v - 84 + y, shaken ? .05 + SWING * swing + .06 * rnd(i * 9.1) : (x0 + 30) / 190 * SWEEP, shaken && swing % 2 ? -1 : 1] }, ASH)
+  if (swept !== undefined && cap > .01) gust += shed(swept, cap, shaken, x, y, id, ASH)
   return `<defs>${defs}</defs><g opacity="${f(ground)}">${field ? `<ellipse cx="2" cy="1" rx="104" ry="24" fill="url(#${id}o)" clip-path="url(#${id}oc)"/>` : ''}<ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f(3.2 - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, i, ASH)).join('')}`
 }
-const blob = p => { const m = p.map((q, i) => { const v = p[(i + 1) % p.length]; return [(q[0] + v[0]) / 2, (q[1] + v[1]) / 2] }); return `M${m.at(-1).map(f).join(' ')}` + p.map((q, i) => `Q${q.map(f).join(' ')} ${m[i].map(f).join(' ')}`).join('') + 'Z' }
-// Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down, so thin that grain and
-// crack show through. It comes as patches that grow, crumbs between them, and a veil over both.
-const CRUMBS = (n, seed) => Array.from({ length: n }, (_, i) => [rnd(seed + i * 1.73), rnd(seed + i * 3.19 + 4), rnd(seed + i * 5.51 + 9), rnd(seed + i * 7.3 + 1)])
-const ASHES = { top: [CRUMBS(110, 3), CRUMBS(40, 41)], front: [CRUMBS(130, 7), CRUMBS(74, 17)], side: [CRUMBS(130, 13), CRUMBS(52, 29)] }, DOWN = 58
-const greyed = (c, id, ASH) => {
-  const light = mixc(ASH, '#ffffff', .3), back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return d([...a, ...a.map(back).reverse()]) }
-  const at = (name, a, b) => { const { m } = FACES[name]; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
-  // The lower on the front and the side, the later.
-  const there = (name, q, b) => name === 'top' ? c * 1.2 - q[2] : c * 1.15 - q[2] * .55 - (b / DOWN) ** .8 * .62
-  const cover = (name, path, colour, veil, much) => {
-    const [crumbs, patches] = ASHES[name], flat = name === 'top', by = {}
-    for (const q of crumbs) { const b = flat ? q[1] * 84 : q[1] ** 1.5 * DOWN; if (there(name, q, b) > 0) (by[Math.round((.5 + 1.3 * q[3] ** 2) * 4) / 4] ??= []).push(`M${at(name, q[0] * 84, b).map(f).join(' ')}h.01`) }
-    const patch = patches.map((q, i) => {
-      const b = flat ? q[1] * 84 : q[1] ** 1.4 * DOWN * .8, k = clamp(there(name, q, b) / .24), w = (flat ? 2.6 + 4 * q[3] : (2.2 + 3.3 * q[3]) * (.4 + .6 * k)) * Math.min(1, flat ? k : k * 4)
-      if (w < .1) return ''
-      const [x, y] = at(name, q[0] * 84, b), [wx, wy] = flat ? [1.7, .55] : [1.25, .8]
-      return `<path d="${blob(Array.from({ length: 7 }, (_, m) => { const a = m / 7 * 6.283 + q[2], l = w * (.55 + .75 * rnd(i * 5.1 + m * 2.7)); return [x + Math.cos(a) * l * wx, y + Math.sin(a) * l * wy] }))}"/>`
-    }).join('')
-    return `<clipPath id="${id}a${name}"><path d="${path}"/></clipPath><g clip-path="url(#${id}a${name})"><path d="${path}" fill="${veil}"/><g fill="${colour}" opacity="${f(much * c)}">${patch}</g><g stroke="${name === 'side' ? ASH : light}" stroke-linecap="round" opacity=".62">${Object.entries(by).map(([w, p]) => `<path d="${p.join('')}" stroke-width="${w}"/>`).join('')}</g></g>`
+// Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down to his eyes. Where it
+// can lie is a soft picture of each face; clouds of noise on that decide where it does, and finer noise is its powder.
+function bloom(c, id, ASH, carbon) {
+  if (c < .005) return ''
+  const light = mixc(ASH, '#ffffff', .42), dim = mixc(ASH, carbon, .35), back = p => [p[0] + BACK[0], p[1] + BACK[1]], span = run => { const a = run.map(i => OUT[i]); return d([...a, ...a.map(back).reverse()]) }, g = c ** .8
+  let defs = ''
+  const box = 'x="-6" y="-6" width="98" height="98"', alpha = (k, less) => `<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${k} 0 0 0 ${less}"`
+  const face = (name, path, seed, source, main, bright) => {
+    defs += `<clipPath id="${id}t${name}"><path d="${path}"/></clipPath><filter id="${id}b${name}" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04 .05" numOctaves="4" seed="${seed}"/>${alpha(2.3, -.65)} result="n"/>`
+      + `<feComposite in="n" in2="SourceAlpha" operator="arithmetic" k2="1" k3="1.7" k4="-1"/><feComponentTransfer result="w"><feFuncA type="linear" slope="1.15" intercept="-.14"/></feComponentTransfer>`
+      + `<feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="4" seed="${seed + 5}"/>${alpha(2.4, -.85)} result="g"/>`
+      + `<feFlood flood-color="${main}" flood-opacity=".72"/><feComposite in2="w" operator="in" result="b"/><feFlood flood-color="${bright}" flood-opacity=".5"/><feComposite in2="g" operator="in"/><feComposite in2="w" operator="in" result="p"/><feMerge><feMergeNode in="b"/><feMergeNode in="p"/></feMerge></filter>`
+    return `<g clip-path="url(#${id}t${name})"><g transform="matrix(${FACES[name].m.map(v => Math.round(v * 1e4) / 1e4).join(' ')})"><g filter="url(#${id}b${name})">${source}</g></g></g>`
   }
-  const down = (n, o) => [`<linearGradient id="${id}y${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${f(46 * (.35 + .65 * c))}">${[[0, 1], [.45, .42], [1, 0]].map(([p, k]) => `<stop offset="${p}" stop-color="${ASH}" stop-opacity="${f(o * c * k)}"/>`).join('')}</linearGradient>`, `url(#${id}y${n})`]
-  const [g1, front] = down('f', .52), [g2, side] = down('s', .47), edge = (p, w, o) => `<path d="${d(p, false)}" fill="none" stroke="${light}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity="${f(o * c)}"/>`
-  const plate = path => `<path d="${path}" fill="${ASH}" opacity="${f(.74 * c)}"/>`
-  return g1 + g2 + cover('side', span([4, 5, 6, 7]), ASH, side, .3) + cover('front', d(OUT), ASH, front, .3) + plate(span([0, 1, 2])) + plate(span([3, 4])) + cover('top', span([0, 1, 2]) + span([3, 4]), light, 'none', .34) + edge([OUT[0], OUT[1], OUT[2]], 1.3, .5) + edge([OUT[3], OUT[4]], 1.1, .45)
+  const fall = (n, stops) => { defs += `<linearGradient id="${id}f${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="84">${[0, .28, .58, .95].map((p, i) => `<stop offset="${p}" stop-opacity="${f(clamp(stops[i]))}"/>`).join('')}</linearGradient>`; return `<rect ${box} fill="url(#${id}f${n})"/>` }
+  const front = fall('f', [.16 + .72 * g, .06 + .6 * g, .4 * g, 0]), side = fall('s', [.14 + .66 * g, .05 + .54 * g, .36 * g, 0]), flat = `<rect ${box} opacity="${f(.25 + .68 * g)}"/>`
+  // The worn edges are the first to turn.
+  const wear = `<path d="M0 3H62M63 13H86" fill="none" stroke="#000" stroke-width="5" opacity="${f(.5 * g)}"/>`
+  const all = face('side', span([4, 5, 6, 7]), 13, side, dim, ASH) + face('front', d(OUT), 4, front + wear, mixc(ASH, dim, .35), light) + face('floor', span([3, 4]), 21, flat, ASH, light) + face('top', span([0, 1, 2]), 8, flat, mixc(ASH, light, .25), light)
+  return `<defs>${defs}</defs><g opacity="${f(Math.min(1, c * 5))}">${all}</g>`
 }
 /** How long a flick takes to clear what is left of him, in seconds. */
 export const FLICK = 1
@@ -205,11 +200,37 @@ export const FLICK = 1
 const SWEEP = .42
 /** Seconds from one side to the other when he shakes himself. */
 export const SWING = .13
-/** Grains and haze that fly off to the right; `from` gives where the i-th lay, when it sets out, and -1 for the left. */
+/** What has come off `s` seconds after he began to shake himself, 0 to 1: a share with every swing. */
+const SHARES = [.3, .27, .2, .14, .09], loose = s => SHARES.reduce((sum, share, k) => sum + share * ease((s - .04 - SWING * k) / .11), 0)
+/**
+ * The grains and the haze that come off with it, from everywhere ash lay: up and away from the top, down along the front
+ * and the side. Shaken, to either side with each swing; flicked, to the right as the flick gets there.
+ */
+function shed(s, c, shaken, x, y, id, ASH) {
+  const puff = (px, py, rx, ry, o) => `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#${id}hz)" opacity="${f(o)}"/>`
+  let out = `<defs><radialGradient id="${id}hz"><stop stop-color="${ASH}"/><stop offset=".45" stop-color="${ASH}" stop-opacity=".5"/><stop offset="1" stop-color="${ASH}" stop-opacity="0"/></radialGradient></defs>`
+  // What falls down settles as a low haze at his foot.
+  for (let i = 0; i < 10; i++) {
+    const u = (s - .12 - .03 * i) / .6, k = 1 - (1 - u) ** 2
+    if (u > 0 && u < 1) out += puff(x + 3 + (i % 2 ? 1 : -1) * (16 + 30 * rnd(i * 3.7) + 16 * k), -2 - 4 * rnd(i * 5.3) * k, 9 + 13 * k, 3 + 4.5 * k, .4 * (1 - u) ** 1.3 * Math.min(1, u * 6) * Math.min(1, c * 1.5))
+  }
+  for (let i = 0; i < 260 * Math.min(1, c / .5); i++) {
+    const name = i % 10 < 4 ? 'top' : i % 10 < 8 ? 'front' : 'side', top = name === 'top', { m } = FACES[name], a = 84 * rnd(i * 2.7 + 1), b = top ? 84 * rnd(i * 5.1) : (26 + 24 * c) * rnd(i * 5.1) ** 1.25
+    const x0 = a * m[0] + b * m[2] + m[4] - 51 + x, y0 = a * m[1] + b * m[3] + m[5] - 82 + y, k = Math.min(4, Math.floor(5 * rnd(i * 9.1) ** 1.35)), way = shaken && k % 2 ? -1 : 1
+    const age = s - (shaken ? .05 + SWING * k + .07 * rnd(i * 6.1) : (x0 + 58) / 190 * SWEEP + .02), life = (top ? .42 : .34) + .3 * rnd(i * 3.3), u = age / life
+    if (u <= 0 || u >= 1) continue
+    const px = x0 + way * (18 + 92 * rnd(i * 7.9)) * (shaken ? top ? 1 : .5 : top ? 1.5 : 1.1) * age * (1 - .35 * u), py = Math.min(-1 + rnd(i) * 2, y0 - (top ? 24 + 58 * rnd(i * 4.1) : 4 + 16 * rnd(i * 4.1)) * age + 170 * age * age)
+    if (i % 11 === 0) { const w = 7 + 12 * u; out += puff(px, py, w * 1.4, w * .9, .42 * (1 - u) * Math.min(1, u * 5)); continue }
+    const w = .38 + .8 * rnd(i * 6.7) ** 3
+    out += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(w * 1.25)}" ry="${f(w)}" fill="${mixc(ASH, i % 3 ? '#ffffff' : '#2a2523', i % 3 ? .3 : .25)}" opacity="${f(.95 * (1 - u) ** .8)}"/>`
+  }
+  return out
+}
+/** Grains and haze that fly off to the right; `from` gives where the i-th lay, and when it sets out. */
 const grains = (n, s, from, ASH) => Array.from({ length: n }, (_, i) => {
-  const [x0, y0, at, way = 1] = from(i), life = .34 + .3 * rnd(i * 3.3), age = s - at, u = age / life
+  const [x0, y0, at] = from(i), life = .34 + .3 * rnd(i * 3.3), age = s - at, u = age / life
   if (u <= 0 || u >= 1) return ''
-  const big = i % 9 === 0, px = x0 + way * (70 + 150 * rnd(i * 7.9)) * age * (1 - .3 * u), py = Math.min(-1, y0 - (14 + 62 * rnd(i * 4.1)) * age + 105 * age * age), w = big ? 5 + 9 * u : .7 + 1.2 * rnd(i * 6.7)
+  const big = i % 9 === 0, px = x0 + (70 + 150 * rnd(i * 7.9)) * age * (1 - .3 * u), py = Math.min(-1, y0 - (14 + 62 * rnd(i * 4.1)) * age + 105 * age * age), w = big ? 5 + 9 * u : .7 + 1.2 * rnd(i * 6.7)
   return big ? `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(w * 1.5)}" ry="${f(w * .8)}" fill="${ASH}" opacity="${f(.3 * (1 - u) * Math.min(1, u * 6))}"/>`
     : `<rect x="${f(px - w * 1.5)}" y="${f(py - w * .6)}" width="${f(w * 3)}" height="${f(w * 1.2)}" rx=".5" transform="rotate(${f(-18 + 50 * u)} ${f(px)} ${f(py)})" fill="${mixc(ASH, i % 3 ? '#ffffff' : '#2a2523', i % 3 ? .3 : .35)}" opacity="${f(.95 * (1 - u) ** .7)}"/>`
 }).join('')

@@ -2124,3 +2124,12 @@ entries:
   claim: "touched src/client for the mascot without a fire; row 3 held"
   evidence: "`npm test` 279 passed"
   action: decided
+- n: 199
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T07:47:55Z"
+  attempt: 1
+  claim: "touched src/client/coal.js for the shake; row 3 held"
+  evidence: "`npm test` 280 passed"
+  action: decided

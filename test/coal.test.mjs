@@ -293,7 +293,7 @@ test('he blinks while he watches the writing, goes back slowly, and is awake the
     const { pose } = him.at(now), lid = pose.lid ?? 1, second = Math.floor(now / 1000)
     at[second] = lid
     if (now > 21000 && now < 30000) { assert.equal(Math.round(pose.rot * 100), -500); if (was >= .5 && lid < .5) blinks++ }
-    if (now > 31600 && !pose.rot) back ??= now - 31600
+    if (now > 31850 && !pose.rot) back ??= now - 31850
     was = lid
   }
   assert.ok(at[19] < .2, 'drowsy before')
@@ -311,10 +311,10 @@ test('the ash on his head is flicked off to the right, whatever comes next', () 
     him.ask(next, 3000)
     const { pose, rate } = him.at(3200)
     assert.ok(cap > .5 && pose.cap === cap && pose.swept === .2 && rate === 60, next)
-    const xs = [...coal({ ...act('cold', 1), cap, swept: .3 }).split('</g>').at(-1).matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
+    const xs = [...coal({ ...act('cold', 1), cap, swept: .3 }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)"[^>]*fill="#/g)].map(m => +m[1])
     assert.ok(xs.length > 10 && xs.reduce((a, b) => a + b, 0) / xs.length > 0)
     assert.equal(pose.shaken, next === 'cold', 'woken, he shakes it off himself')
-    for (let now = 3216; now < 6000; now += 16) if (now > 4200) assert.ok(!him.at(now).pose.cap, `${next}: none comes back`)
+    for (let now = 3216; now < 6000; now += 16) if (now > 4450) assert.ok(!him.at(now).pose.cap, `${next}: none comes back`)
   }
 })
 
@@ -531,6 +531,39 @@ test('how long he has slept: the computer asleep counts, a newer end starts anew
 test('ash gathers slowly, as on real coal, also when the end was a while ago', () => {
   assert.ok(act('done', 10).cap === 0 && act('done', 60).cap < .25 && act('done', 150).cap > .5 && act('done', 260).cap === 1)
   for (const [since, least, most] of [[5, 0, 0], [60, .1, .25], [3600, 1, 1]]) { const him = life(true); him.ask('done', 0, since); const { cap } = him.at(16).pose; assert.ok(cap >= least && cap <= most, `${since} s ago: ${cap}`) }
+})
+
+test('shaken or flicked, the ash comes off every side, bit by bit, and leaves nothing', () => {
+  const grains = more => [...coal({ ...act('cold', 1), cap: 1, ...more }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="#/g)].map(m => [+m[1], +m[2]])
+  for (const shaken of [true, false]) {
+    const all = [.1, .2, .3, .45].flatMap(swept => grains({ swept, shaken }))
+    assert.ok(all.filter(([x, y]) => x < 30 && y > -70 && y < -25).length > 20, 'the front')
+    assert.ok(all.filter(([x, y]) => x > 36 && y > -80 && y < -25).length > 8, 'the side')
+    assert.ok(all.every(([, y]) => y <= 1), 'none falls through the field')
+    const last = coal({ ...act('cold', 1), cap: 1, swept: shaken ? 1.4 : 1, shaken }).split('</g>').at(-1)
+    assert.doesNotMatch(last, /<ellipse/, 'nothing is cut off in the air')
+  }
+  // With his own clock: nothing hangs in the air when it is over.
+  for (const how of ['shake', 'flick']) {
+    const him = life(), air = pose => /<ellipse/.test(coal(pose).split('</g>').at(-1))
+    him.ask('done', 0, 180)
+    for (let now = 0; now < 3000; now += 16) him.at(now)
+    him.ask(how === 'shake' ? 'cold' : 'wait', 3000)
+    let last, flew = 0
+    for (let now = 3000; now < 5000; now += 16) { const { pose } = him.at(now); if (pose.swept !== undefined) { last = { ...pose, bits: [] }; flew += air(last) } }
+    assert.ok(flew > 40 && !air(last), how)
+  }
+  const sides = grains({ swept: .5, shaken: true }).map(([x]) => x)
+  assert.ok(Math.min(...sides) < -48 && Math.max(...sides) > 62, 'shaken, to both sides')
+  for (const more of [{}, { swept: .2 }, { swept: .3, shaken: true }]) {
+    const svg = coal({ ...act('done', 200), cap: 1, ...more }), ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))
+    for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(id), id)
+    assert.equal(/<g mask=/.test(svg), more.swept !== undefined && !more.shaken, 'a flick runs over him')
+  }
+  // How much of it is left on the front.
+  const left = swept => +(/id="hc\d+ff"[^>]*><stop offset="0" stop-opacity="([\d.]+)"/.exec(coal({ ...act('cold', 1), cap: 1, swept, shaken: true }))?.[1] ?? 0)
+  const steps = [0, .1, .23, .36, .49, .62, .8].map(left)
+  assert.ok(steps.every((v, i) => !i || v < steps[i - 1] || v === 0) && steps[1] > .7 && steps[3] > .3 && steps.at(-1) === 0, `${steps}`)
 })
 
 test('ash of a newer end that is old already grows on, without a jump', () => {

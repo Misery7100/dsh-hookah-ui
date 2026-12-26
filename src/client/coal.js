@@ -99,7 +99,7 @@ export function life(small = false) {
     /** Whether he has shaken his ash off a short while ago. */
     clean(now) { return cleared !== undefined && now - cleared < AGAIN * 1000 },
     /** Somebody writes; he looks on for `hold` ms. */
-    type(now, hold = 1600) { typed = Math.max(typed, now + hold) },
+    type(now, hold = 1850) { typed = Math.max(typed, now + hold) },
     /**
      * Somebody clicked him. Just finished he only shakes his ash off, and is glad and cools as before; asleep after a finish
      * he wakes, drowsy he opens his eyes. Without ash he starts.
@@ -249,7 +249,7 @@ const GLANCE = 2800
 /** How far his eyes are open. */
 const lidOf = pose => pose.lid ?? (pose.eyes === 'low' ? 0.16 : pose.eyes === 'wide' ? 1.1 : 1)
 /** Until the last grain he has shaken off is gone, in seconds. */
-const SHAKEN = 1.15
+const SHAKEN = 1.4
 /** How far he swings to a side, `s` seconds after he began to shake himself. */
 const shaking = s => 9 * Math.sin(s / SWING * Math.PI) * ease(s / 0.1) * (1 - ease((s - 0.3) / 0.45))
 /** Seconds until ash he has shaken off lies on him again. */

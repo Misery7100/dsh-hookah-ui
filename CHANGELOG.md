@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - He opens his eyes once he has arrived, and blinks while he watches you write, paste or attach a file. When you wake him so, or with a click, after a finish, he shakes the ash off his head; new work flicks it off.
 
-- A click right after a finish takes only the ash: he keeps smiling and cools on, and new ash gathers. Ash comes as slowly as on real coal, over about four minutes after the finish.
+- A click right after a finish takes only the ash: he keeps smiling and cools on, and new ash gathers. Ash comes as slowly as on real coal, a pale powder that spreads from his edges over about four minutes after the finish.
 
 - Once he has slept for half an hour he is not woken any more: tongs come up behind the field and pull him down, and a fresh coal jumps out. The same happens when you come back to the window after five minutes or more.
 
