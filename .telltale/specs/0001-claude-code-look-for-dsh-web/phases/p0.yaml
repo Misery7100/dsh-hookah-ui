@@ -2047,3 +2047,13 @@ entries:
   claim: the shadow is a scoped style of our own element only
   evidence: src/client/styles.css
   action: decided
+- n: 191
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T04:45:10Z"
+  attempt: 1
+  claim: |-
+    the click and the breath live on our own element; dsh's field and its events are left alone
+  evidence: src/client/coal.js
+  action: decided

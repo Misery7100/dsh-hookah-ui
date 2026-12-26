@@ -290,7 +290,7 @@ const wait = t => {
 export const NAP = 300 // seconds from the end of the work to asleep; `nap` shortens it for a demonstration
 const done = (t, nap = NAP) => {
   const rest = clamp((t - 6) / (nap - 6)), sleep = ease((rest - .45) / .5), nod = t > 2.4 && t < 3.2 ? .045 * Math.sin((t - 2.4) * Math.PI / .4) : 0
-  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: nod + .014 * Math.sin(t * 1.35) * sleep, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
+  return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: nod, breath: sleep > .1, eyes: 'open', glad: t > 2.4 ? 1 : 0, sleep, look: [0, 0], cap: ease((t - 2.6) / 4) * (.8 + .2 * rest), ember: ease((t - 1.5) / 2.5) * (.86 + .1 * Math.sin(t * 1.3)) * (1 - ease(rest / .92)) }
 }
 // Failed: the burning runs away. It climbs all over him while he shakes, the cracks run through him in three bursts, he breaks, and what he was goes to ash.
 export const BREAK = 3.9
@@ -302,10 +302,11 @@ const fail = t => {
     blaze: 165 * clamp(t / 2.3) ** 1.45 + 20 * clamp((t - 2.3) / 1.6), blazing: out2(t), broken: true, cracks: run, since: Math.max(0, since), ash: ease((since - 1.2) / 2.5), pile: ease((since - 1) / 3.3) ** .7,
     bits: [...JERKS.map((at, i) => ({ age: t - at, x: [6, 14, -8][i], n: 5 + i })), { age: since - .06, x: 4, n: 12 }, { age: since - .6, x: 0, n: 10 }, { age: since - .55, x: 2, n: 14, kind: 'dust' }, { age: since - .9, x: -6, n: 10, kind: 'dust' }] }
 }
+/** `breath`: he sleeps, and whoever shows him lets him breathe: the picture itself stays the same. */
 export const act = (state, t, beat = 'draw') => {
   if (state === 'wait') return wait(t); if (state === 'done') return done(t, +beat || NAP); if (state === 'fail') return fail(t)
   if (state === 'cool') return { heat: fall(t), past: s2 => fall(t - s2), flame: 1 - ease(t / 2.2), squash: 0, eyes: t > 8.5 || t % 4.6 > 4.45 ? 'low' : 'open', look: [0, 0] }
-  if (state === 'cold') { const w = t % 6; return { heat: 0, squash: 0, eyes: w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), squash: .012 * Math.sin((t - 9) * 1.5) * ease((t - 9) / 2), look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
+  if (state === 'cold') { const w = t % 6; return { heat: 0, squash: 0, eyes: w > 5.75 ? 'low' : 'open', look: [w > 2 && w < 3 ? -.9 : w > 3.5 && w < 4.4 ? .9 : 0, 0], ...(t > 9 ? { lid: 1 - .86 * ease((t - 9) / 2.5), eyes: 'open', breath: true, look: [0, .4 * ease((t - 9) / 2)] } : {}) } }
   const heat = t < 5 ? BEAT[beat](0) * ease(t / 5) : BEAT[beat](t - 5), r = t % 1.7 / 1.7
   return { heat, past: s2 => heatAt(t - s2, beat), squash: .012 * Math.sin(t * 2.4), eyes: t < .6 ? 'wide' : t % 4.6 > 4.45 ? 'low' : 'open', look: t < 1.2 ? [0, 0] : [r < .82 ? -.9 + 1.8 * r / .82 : .9 - 1.8 * (r - .82) / .18, .35], flame: flameAt(t, beat) }
 }

@@ -371,3 +371,53 @@ test('woken by a paste or a file, all at once, he shakes himself and then still 
   }
   assert.ok(leans > 900, `${leans}`)
 })
+
+test('a click wakes him: drowsy he opens his eyes with a start, after a finish he shakes the ash off', () => {
+  const him = life()
+  him.ask('cold', 0)
+  for (let now = 0; now < 15000; now += 16) him.at(now)
+  const was = him.at(15000).pose
+  assert.ok(was.lid < .2)
+  him.poke(15000)
+  let high = 0, last = was
+  for (let now = 15000; now < 16000; now += 16) {
+    const { pose, rate } = him.at(now), lid = pose.lid ?? 1
+    if (now < 15400) assert.equal(rate, 60)
+    assert.ok(lid - (last.lid ?? 1) < .2 && Math.abs((pose.y ?? 0) - (last.y ?? 0)) < 3, `${now}`)
+    high = Math.min(high, pose.y ?? 0)
+    last = pose
+  }
+  assert.ok(high < -7 && (last.lid ?? 1) > .9)
+  for (let now = 16000; now < 22000; now += 16) assert.ok((him.at(now).pose.lid ?? 1) > .9, 'and stays awake')
+  const done = life()
+  done.ask('done', 0, 60)
+  for (let now = 0; now < 15000; now += 16) done.at(now)
+  done.poke(15000)
+  assert.equal(done.state, 'cold')
+  assert.ok(done.at(15200).pose.shaken)
+  const fresh = life()
+  fresh.ask('work', 0)
+  fresh.at(9000)
+  fresh.ask('done', 9000)
+  for (let now = 9000; now < 10500; now += 16) fresh.at(now)
+  fresh.poke(10500)
+  assert.ok(fresh.at(10600).pose.y < -3, 'no ash yet: he hops')
+  const broken = life()
+  broken.ask('fail', 0)
+  broken.at(2000)
+  broken.ask('done', 2000)
+  broken.poke(2100)
+  assert.deepEqual([broken.state, broken.rests], ['done', false], 'nothing is waved away before it was shown')
+  const busy = life()
+  busy.ask('work', 0)
+  busy.at(9000)
+  busy.poke(9000)
+  assert.equal(busy.state, 'work')
+})
+
+test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {
+  assert.ok(!act('cold', 8).breath && !act('done', 60).breath && !act('work', 60).breath)
+  assert.ok(act('cold', 13).breath && act('done', 400).breath)
+  const flat = t => { const { past, ...rest } = act('cold', t); return rest }
+  for (let t = 12; t < 30; t += .7) assert.deepEqual(flat(t), flat(12), `${t}`)
+})

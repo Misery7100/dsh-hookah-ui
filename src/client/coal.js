@@ -72,7 +72,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, turned = 0, swept, seen = 0
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0
   const play = (next, now, at) => {
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
     if (last?.cap > 0.05 && last.swept === undefined && state !== 'sweep') swept = { at: now, cap: last.cap, shaken: next === 'cold' }
@@ -84,8 +84,25 @@ export function life(small = false) {
   }
   return {
     get state() { return then ?? state },
+    /** Nothing is asked of him, and nothing is on its way: a click may wake him. */
+    get rests() { return then === undefined && (state === 'cold' || state === 'done') },
     /** Somebody writes; he looks on for `hold` ms. */
     type(now, hold = 1600) { typed = Math.max(typed, now + hold) },
+    /** Somebody clicked him: asleep after a finish he shakes his ash off, drowsy he opens his eyes; either way he starts. */
+    poke(now) {
+      if (!this.rests) return
+      if (state === 'done') {
+        this.ask('cold', now)
+        // Just finished, he has no ash to shake off yet.
+        if (!swept) poked = now
+      } else if (!swept && now - out > SETTLED * 1000 && now - poked > HOP * 1000) {
+        this.at(now)
+        const t = (now - began) / 1000
+        before = { pose: last, t: 0, long: 0.4 }
+        if (warm) warm.t -= t
+        began = poked = now
+      }
+    },
     ask(next, now, since) {
       if (next === (then ?? state)) return
       // Out of sight he is not drawn, and the last picture may be old.
@@ -148,6 +165,8 @@ export function life(small = false) {
         const s = (now - swept.at) / 1000
         if (s < (swept.shaken ? SHAKEN : FLICK)) pose = { ...pose, cap: swept.cap, swept: s, shaken: swept.shaken }; else swept = undefined
       }
+      const hop = (now - poked) / 1000 / HOP
+      if (hop < 1 && state === 'cold') pose = { ...pose, y: (pose.y ?? 0) - 9 * Math.sin(clamp(hop / 0.6) * Math.PI), squash: (pose.squash ?? 0) + (hop < 0.6 ? -0.05 * Math.sin(hop / 0.6 * Math.PI) : 0.07 * Math.sin((hop - 0.6) / 0.4 * Math.PI)) }
       // He was woken: back from the writing he looks about again before he gets drowsy.
       if (state === 'cold' && near === 1 && u >= 1 && !warm && t > 6) { before = undefined; began = now - t % 6 * 1000 }
       if (near > 0) {
@@ -155,11 +174,11 @@ export function life(small = false) {
         const [x, y] = pose.look ?? [0, 0], lid = lidOf(pose), own = (pose.rot ?? 0) * (1 - near), [px, py] = pose.pivot ?? [0, 0]
         // He turns about his own point as far as the turn is his own, and about his left foot as far as he leans.
         const part = Math.abs(own) / (Math.abs(own) + 5 * near)
-        pose = { ...pose, lid: (lid + (1 - lid) * near) * (1 - (blink < 0.18 ? 0.9 * near * Math.sin(blink / 0.18 * Math.PI) : 0)), look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: own - 5 * near, pivot: [-42 + (px + 42) * part, py * part], squash: (pose.squash ?? 0) * (1 - near) }
+        pose = { ...pose, breath: false, lid: (lid + (1 - lid) * near) * (1 - (blink < 0.18 ? 0.9 * near * Math.sin(blink / 0.18 * Math.PI) : 0)), look: [x + (-1.3 - x) * near, y + (1.5 - y) * near], rot: own - 5 * near, pivot: [-42 + (px + 42) * part, py * part], squash: (pose.squash ?? 0) * (1 - near) }
       }
       last = pose
       if (come < SETTLED) return { ...enter(pose, come, small), rate: 60 }
-      return { pose, rate: u < 1 || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
+      return { pose, rate: u < 1 || hop < 1 || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
 }
@@ -168,6 +187,10 @@ export function life(small = false) {
 export const ATTACH = 'hui-attach'
 /** What somebody does in the input field that he watches. The editor keeps a paste from becoming a `beforeinput`. */
 export const SAID = ['beforeinput', 'paste', ATTACH]
+/** He sends this when he is clicked. */
+export const POKE = 'hui-poke'
+/** How long he starts when he is clicked, in seconds. */
+const HOP = 0.45
 /** How long he looks at what came all at once, in ms: long enough to shake himself first. */
 const GLANCE = 2800
 /** How far his eyes are open. */
@@ -178,11 +201,16 @@ const SHAKEN = 1.15
 const LEAN = 0.5, BACK = 1.3
 
 /** Frames a second a state needs. */
-const pace = (state, t) => state === 'fail' && t < 9 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
+const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' && t < 9 || state === 'wait' ? 60 : state === 'cold' && t > 12 || state === 'done' && t > 300 || state === 'fail' ? 12 : 30
 
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. */
 const sparing = (state, t) => state === 'work' ? 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
 
+/**
+ * His breath in his sleep: a stretch from his foot, which lies 108 of 118 down in his box. The browser moves the finished
+ * picture by itself, smoothly, where drawing him anew that often would cost far more.
+ */
+const BREATH = [1, 1 - 0.013, 1, 1 + 0.013, 1].map((high, i) => ({ transform: `scale(${1 + (1 - high) / 2}, ${high})`, easing: i % 2 ? 'cubic-bezier(0.12, 0, 0.39, 0)' : 'cubic-bezier(0.61, 1, 0.88, 1)' }))
 /** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, theme(name: string): void, dispose(): void }} */
 export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -192,7 +220,7 @@ export function stand(page, place, kid = false) {
   // In a root of its own: drawn in the page itself, every picture would have the browser go through the page's whole
   // stylesheet again, 0.4 s of every second.
   const style = document.createElement('style')
-  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible}canvas{position:absolute;pointer-events:none}'
+  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 91.5%}canvas{position:absolute;pointer-events:none}.idle>g:nth-of-type(2){pointer-events:auto;cursor:pointer}'
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -234,12 +262,15 @@ export function stand(page, place, kid = false) {
       seat.append(box)
       seen = undefined
     }
+    // Only what is painted of him takes a click, and only while he rests.
+    svg.classList.toggle('idle', !kid && him.rests)
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
     drawn = now
     const one = calm.matches ? { pose: act(him.state, STILL[him.state]), rate: 12 } : him.at(now), last = one.pose
     // Three of them at work cost more than he does otherwise.
     rate = kid && one.rate === 12 ? 8 : one.rate
     mark('data-hui-behind', one.behind)
+    breathe(last.breath === true && !calm.matches)
     // What is left of him, low once he has fallen, stays in sight until it is gone.
     mark('data-hui-fell', last.since > 1)
     // Cold he stands still between two glances: the same picture is not drawn twice.
@@ -249,12 +280,39 @@ export function stand(page, place, kid = false) {
     svg.innerHTML = coal({ ...last, theme, ...detail })
     if (!kid) burn(svg, { flame: last.flame, t: now / 1000 })
   }
+  let breath
+  const breathe = on => {
+    if (on === (breath !== undefined)) return
+    if (on) { breath = svg.animate(BREATH, { duration: 4400, iterations: Infinity }); return }
+    // From where he is just now, not in one step.
+    const { transform } = getComputedStyle(svg)
+    breath.cancel()
+    breath = undefined
+    svg.animate([{ transform }, { transform: 'none' }], { duration: 250, easing: 'ease-out' })
+  }
   const go = (next, since) => {
     him.ask(next, performance.now(), since)
     box.dataset.huiCoal = next
     rate = 60
   }
   const write = event => { him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
+  // At the press: a moment later the picture under the pointer is another one, and no click would come.
+  const poke = () => {
+    if (!him.rests) return
+    him.poke(performance.now())
+    box.dataset.huiCoal = him.state
+    rate = 60
+    box.dispatchEvent(new CustomEvent(POKE, { bubbles: true }))
+  }
+  svg.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return
+    // A finger may be about to scroll: then no `pointerup` comes.
+    if (event.pointerType === 'touch') svg.setPointerCapture(event.pointerId); else poke()
+  })
+  svg.addEventListener('pointerup', event => { if (event.pointerType === 'touch') poke() })
+  // Nor does he take the caret from the field, or stand for a click on the field.
+  box.addEventListener('mousedown', event => { event.preventDefault() })
+  box.addEventListener('click', event => { event.stopPropagation() })
   // On the way down: the editor lets no typing event past itself.
   for (const name of SAID) page.addEventListener(name, write, true)
   frame = requestAnimationFrame(draw)

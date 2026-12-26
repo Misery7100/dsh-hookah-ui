@@ -1,7 +1,7 @@
 // Specs 0013 and 0048: Mr. Coal in place of the whale, as the sidebar's mark beside 'hookah' and on the start screen.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, COAL_EMBER, LETTERS } from './brand-art.js'
-import { stand } from './coal.js'
+import { POKE, stand } from './coal.js'
 import { coalOf } from './desk.js'
 
 /** The logo (spec 0048 row 10), `size` px square, in currentColor with the ember in the accent. */
@@ -47,7 +47,11 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
   const frame = useRef(null), him = useRef(undefined)
   const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
   const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
-  const { state, at } = useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces])
+  const says = useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces]), newest = useRef(undefined)
+  // Woken by a click he stays awake until something newer ends.
+  const [woken, setWoken] = useState(-Infinity)
+  const passed = says.state === 'done' && says.at <= woken, state = passed ? 'cold' : says.state, at = passed ? undefined : says.at
+  newest.current = says.state === 'done' ? says.at : undefined
   // What ended unread comes on a stream of its own: before it he would take an old end for a new one. A guest never has it.
   const marks = useReady(ready => ready), [late, setLate] = useState(false)
   useEffect(() => {
@@ -58,7 +62,10 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
   useEffect(() => {
     if (!hero) return undefined
     him.current = stand(frame.current)
-    return () => { him.current.dispose(); him.current = undefined }
+    const wake = () => { if (newest.current !== undefined) setWoken(newest.current) }
+    const page = frame.current
+    page.addEventListener(POKE, wake)
+    return () => { page.removeEventListener(POKE, wake); him.current.dispose(); him.current = undefined }
   }, [hero])
   useEffect(() => { him.current?.theme(dark ? 'dark' : 'light') }, [dark, hero])
   useEffect(() => { if (known) him.current?.set(state, at === undefined ? 0 : (Date.now() - at) / 1000) }, [state, at, known, hero])

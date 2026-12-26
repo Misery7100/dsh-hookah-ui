@@ -1,6 +1,6 @@
 // Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ATTACH, SAID, stand } from './coal.js'
+import { ATTACH, POKE, SAID, stand } from './coal.js'
 import { crew } from './crew.js'
 import { crewOf, sessionCoal, upFor } from './desk.js'
 
@@ -15,7 +15,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
   const byId = useSessions(all => all.byId), status = useSessionStatus(all => all)
   const turn = useChat(({ timeline: { turnOrder, turns } }) => turns.get(turnOrder.at(-1)))
   const dark = useTheme(theme => theme.active.colorScheme) !== 'light'
-  // Once somebody writes, what ended is seen.
+  // Once somebody writes or wakes him, what ended is seen.
   const [seen, setSeen] = useState(() => written.get(sessionId))
   const known = useMemo(() => sessionCoal({ id: sessionId, byId, status, open, running, turn }), [sessionId, byId, status, open, running, turn])
   const all = useMemo(() => crewOf({ id: sessionId, byId, status }), [sessionId, byId, status])
@@ -86,8 +86,9 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     const card = clip.current?.closest('[data-composer-card]')
     if (!card || known.at === undefined) return undefined
     const write = () => { written.set(sessionId, known.at); setSeen(known.at) }
-    for (const name of SAID) card.addEventListener(name, write, true)
-    return () => { for (const name of SAID) card.removeEventListener(name, write, true) }
+    const names = [...SAID, POKE]
+    for (const name of names) card.addEventListener(name, write, true)
+    return () => { for (const name of names) card.removeEventListener(name, write, true) }
   }, [known.at, sessionId, blank])
   // A file can come by the menu, a drop or a paste: what tells is that the draft holds one more. Files that were there
   // when the session opened are not news. After the effects above, so that they hear it.
