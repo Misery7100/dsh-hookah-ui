@@ -9,7 +9,7 @@ const { act, coal } = await import(at('src/coal/figure.js'))
 // The tab shows it at 16 px, dsh's list of plugins larger: the picture picks its cut by its own size.
 writeFileSync(at('icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>.i{fill:#2b2b2b}.s{display:none}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}}@media (max-width:20px){.s{display:inline}.l{display:none}}</style><g class="l"><path class="i" d="${COAL}"/></g><path class="i s" d="${COAL_SMALL}"/></svg>\n`)
 
-const cold = { ...act('cold', 3.2), look: [0, 0], eyes: 'open' }, warm = { ...act('work', 9), look: [0, 0], eyes: 'open' }
+const cold = { ...act('cold', 3.2), look: [0, 0], eyes: 'open' }
 /** Him with his feet on (x, y), `k` times his own size. */
 const him = (pose, theme, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${coal({ ...pose, theme })}</g>`
 
@@ -22,11 +22,42 @@ png('icon-512.png', 512, 3.5, true)
 png('apple-touch-icon.png', 180, 3.4)
 png('icon-maskable-512.png', 512, 2.9) // inside the circle that Android may cut out
 
-const MOVE = '<style>@keyframes hui-heat{from{opacity:0}to{opacity:1}}.h{animation:hui-heat 4.8s ease-in-out infinite alternate}@media (prefers-reduced-motion:reduce){.h{animation:none}}</style>'
-for (const [theme, field, edge, sign] of [['dark', '#2f2f2f', '#434343', '#9b9b9b'], ['light', '#ffffff', '#d6d4d0', '#6b6b6b']]) {
+// The banner: he stands on the input field, heating and cooling, while smoke rolls behind him and round the field's ends.
+const f = v => +v.toFixed(1), rnd = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
+const near = (x, c, w, h) => h * Math.exp(-(((x - c) / w) ** 2))
+const glow = (id, x, y, r, o, tone) => `<radialGradient id="${id}" cx="${x}" cy="${y}" r="${r}" gradientUnits="userSpaceOnUse"><stop stop-color="${tone}" stop-opacity="${o}"/><stop offset=".45" stop-color="${tone}" stop-opacity="${o * .35}"/><stop offset="1" stop-color="${tone}" stop-opacity="0"/></radialGradient>`
+/**
+ * Each puff swells out of the bank, drifts to the left and up, spreads and thins out. Its three tones share one way, so it
+ * stays one round thing. Where `lift` is below 0 only the tops of low puffs show; `calm(x)` says how much of the rise is left.
+ */
+const roll = ([lit, body, under], name, { n, from, to, y, lift, r, life, go, seed, calm = () => 1 }) => {
+  const puffs = Array.from({ length: n }, (_, i) => {
+    const x = from + (to - from) * (i + .9 * rnd(seed + i)) / n, deep = lift(x) < 0 ? 0 : rnd(seed + i * 2.7), T = life * (.75 + .5 * rnd(seed + i * 4.1))
+    return { x, y: y - lift(x) * (1 - deep * deep), r: r * (.82 + .6 * rnd(seed + i * 3.3) ** 1.5) * (1 + .35 * deep), T, at: -T * ((i * .618 + .3 * rnd(seed + i * 6.1)) % 1), dx: -go * (.7 + .7 * rnd(seed + i * 5.3)), dy: -go * (.12 + .4 * rnd(seed + i * 8.9)) * (1 - deep * .7) * calm(x) }
+  })
+  const css = `@keyframes ${name}{0%{opacity:0;transform:scale(.45)}18%{opacity:1}35%{transform:translate(calc(var(--x)*.33),calc(var(--y)*.25)) scale(.95)}62%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3)}}.${name}{animation:${name} linear infinite}`
+    + puffs.map((p, i) => `.${name}${i}{--x:${f(p.dx)}px;--y:${f(p.dy)}px;transform-origin:${f(p.x)}px ${f(p.y)}px;animation-duration:${f(p.T)}s;animation-delay:${f(p.at)}s}`).join('')
+  const layer = (tone, big, dx, dy, o = 1) => `<g fill="${tone}"${o < 1 ? ` opacity="${o}"` : ''}>${puffs.map((p, i) => `<circle class="${name} ${name}${i}" cx="${f(p.x + dx * p.r)}" cy="${f(p.y + dy * p.r)}" r="${f(p.r * big)}"/>`).join('')}</g>`
+  return { css, art: layer(under, 1.04, 0, 0) + layer(body, .9, -.05, -.12) + layer(lit, .64, -.13, -.3, .7) }
+}
+const LOOK = {
+  dark: { smoke: ['#d3c7b9', '#a3978c', '#756a62'], field: '#36302d', edge: '#7a6255', back: .3, front: .72, air: .6, fire: .8, blend: 'overlay', mask: ' mask="url(#M)"' },
+  light: { smoke: ['#fdfaf6', '#e6dfd7', '#cfc6bc'], field: '#fffdfb', edge: '#d8c8bc', back: .6, front: .85, air: .42, fire: .6, blend: 'multiply', mask: '' },
+}
+const k = 2.42, X = 1020, Y = 262, END = 1240
+const stands = (t, vein) => ({ ...act('work', t), vein, mood: {}, lid: 1, eyes: 'open', bits: [], end: [(END - X) / k, 30 / k], look: [-1.3, .1] })
+for (const [theme, c] of Object.entries(LOOK)) {
   const file = at(`.github/assets/banner-${theme}.svg`), was = readFileSync(file, 'utf8')
-  // Kept from spec 0021's banner: the ground, the words, the frame. New: what stands at the right.
-  const base = was.slice(0, was.indexOf('<style>')), defs = /<defs>.*?<\/defs><g clip-path="url\(#c\)">(?:<rect [^>]*fill="url\(#[bpe]\)"\/>){3}/s.exec(was)[0], words = was.slice(was.indexOf('<g transform="translate(88 '))
-  const art = `<g class="n"><rect x="800" y="246" width="392" height="54" rx="19" fill="${field}" stroke="${edge}"/><path d="M828 266v14M821 273h14M1163 281v-15M1157 272l6-6 6 6" fill="none" stroke="${sign}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${him(cold, theme, 1062, 246, 1.95)}<g class="h">${him(warm, theme, 1062, 246, 1.95)}</g></g>`
-  writeFileSync(file, base + MOVE + defs + art + words)
+  // Kept from the banner before: the ground (its gradient and its dots), the name and the frame.
+  const [, defs, ground] = /<defs>(.*?)(?:<radialGradient id="G".*?)?<\/defs><g clip-path="url\(#c\)">((?:<rect [^>]*fill="url\(#[bp]\)"\/>){2})/s.exec(was)
+  const [, name] = /<g transform="translate\(88 [\d.]+\) scale\([\d.]+\)">(.*?<\/g><\/g>)<\/g>/s.exec(was), frame = was.slice(was.lastIndexOf('</g><rect x=".5"'))
+  const back = roll(c.smoke, 't', { n: 34, from: 730, to: 1370, y: 318, lift: x => 60 + near(x, 1240, 110, 96) + near(x, 800, 90, 40), r: 48, life: 9, go: 70, seed: 3 })
+  // It stays low under the name and before his feet.
+  const front = roll(c.smoke, 's', { n: 72, from: -10, to: 1370, y: 334, lift: x => x > 800 && x < 1225 ? -34 : 14 + near(x, 1275, 50, 56) + near(x, 715, 70, 46), r: 37, life: 6.5, go: 80, seed: 21, calm: x => x < 680 || (x > 830 && x < 1200) ? .35 : 1 })
+  const css = `@keyframes heat{from{opacity:0}to{opacity:1}}.h{animation:heat 3.6s ease-in-out infinite alternate}${back.css}${front.css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}`
+  const more = glow('G', 1010, 230, 560, c.air, '#ff7a3c') + glow('F', 1000, 250, 330, c.fire, '#ff7d33')
+    + (c.mask && '<linearGradient id="MG"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity=".4"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient><mask id="M"><rect width="1280" height="320" fill="url(#MG)"/></mask>')
+    + `<linearGradient id="H" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c.smoke[1]}" stop-opacity="0"/><stop offset=".7" stop-color="${c.smoke[1]}" stop-opacity=".8"/></linearGradient>`
+  const art = `<rect width="1280" height="320" fill="url(#G)"/><g opacity="${c.back}">${back.art}</g><rect x="742" y="${Y}" width="${END - 742}" height="110" rx="30" fill="${c.field}" stroke="${c.edge}" stroke-width="1.5"/>${him(stands(3, [.6, .8]), theme, X, Y, k)}<g class="h">${him(stands(5.3, [1.08, 1]), theme, X, Y, k)}</g><g opacity="${c.front}"${c.mask}><rect y="${Y}" width="742" height="58" fill="url(#H)"/>${front.art}</g><rect class="h" width="1280" height="320" fill="url(#F)" style="mix-blend-mode:${c.blend}"/>`
+  writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320"><title>Hookah Harness</title><style>${css}</style><defs>${defs}${more}</defs><g clip-path="url(#c)">${ground}<g>${art}</g><g transform="translate(88 96) scale(4.5)">${name}</g>${frame}`)
 }

@@ -1,0 +1,15 @@
+# telltale: the log of spec 0021 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 21
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-26T20:42:26Z"
+  note: |-
+    Owner 2026-12-26 on the banner sketches: A, Mr. Coal in the smoke; the name only, no subtitle; smoke that moves more naturally and is more see-through; he must not sit in the air, so he stands on the input field. 'build it'.
+- n: 2
+  at: "2026-12-26T20:46:30Z"
+  note: |-
+    Fresh review of the banner: 6 low findings, all fixed (test, light file's unused mask, art.mjs, row 8, 0048 note). Not checked: GitHub and npm themselves.

@@ -43,7 +43,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The README opens with a 1280 x 320 banner in place of its title: a dot-matrix hookah with smoke at the right, the 'hookah' wordmark with its HARNESS badge and 'Neutral dark and light reskin of the dsh web client' at the left, all as paths, so it needs no font.
+    The README opens with a 1280 x 320 banner in place of its title: at the left the 'hookah' wordmark with its HARNESS badge, 4.5 times its size and with no line under it; at the right Mr. Coal, 2.42 times his size, on an input field that runs under the lower edge, with his shadow and his light on it. All as paths, so it needs no font. The picture's alt text is 'Hookah Harness'.
   history:
   - at: "2026-12-22T03:18:41Z"
     field: grade
@@ -64,6 +64,11 @@ decisions:
     field: text
     was: The README banner.
     why: "Owner 2026-12-22 on the P1 canvas: 2B"
+  - at: "2026-12-26T20:42:26Z"
+    field: text
+    was: |-
+      The README opens with a 1280 x 320 banner in place of its title: a dot-matrix hookah with smoke at the right, the 'hookah' wordmark with its HARNESS badge and 'Neutral dark and light reskin of the dsh web client' at the left, all as paths, so it needs no font.
+    why: "Owner 2026-12-26: A, only the name, and he must not sit in the air"
 - id: 5
   grade: ASSUMED
   text: |-
@@ -90,7 +95,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    The banner's smoke drifts (a 4.8 s opacity wave from the bowl up) and its coals glow (1.8 s each way), by CSS inside the SVG; both stop under prefers-reduced-motion: reduce.
+    In the banner see-through smoke rolls from right to left: each puff swells, rises, spreads and thins out in about 5 to 11 s, behind Mr. Coal and round the field's ends, low under the name and before his feet. He heats and cools in 3.6 s each way. It is CSS inside the SVG; all of it stops under prefers-reduced-motion: reduce.
   history:
   - at: "2026-12-22T03:18:41Z"
     field: grade
@@ -115,6 +120,12 @@ decisions:
     was: |-
       The banner's smoke drifts (a 4.8 s opacity wave up the smoke) and its coals glow (1.8 s), by CSS inside the SVG; both stop under prefers-reduced-motion: reduce.
     why: "P2 review: direction and period stated exactly."
+  - at: "2026-12-26T20:42:26Z"
+    field: text
+    was: |-
+      The banner's smoke drifts (a 4.8 s opacity wave from the bowl up) and its coals glow (1.8 s each way), by CSS inside the SVG; both stop under prefers-reduced-motion: reduce.
+    why: |-
+      Owner 2026-12-26: smoke more natural, slightly faster and more transparent
 - id: 7
   grade: ASSUMED
   text: |-
@@ -124,5 +135,11 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    art.py beside spec 0021 draws icon.svg and both banners from src/client/brand-art.js and locale/en.json; it runs by hand, not in the build.
+    art.mjs beside spec 0048 draws icon.svg, both banners and the home screen's icons from src/client/brand-art.js and src/coal/figure.js; it runs by hand, not in the build. It keeps the ground, the name and the frame of the banner before. art.py beside this spec is out of use.
   from: p2#3
+  history:
+  - at: "2026-12-26T20:46:17Z"
+    field: text
+    was: |-
+      art.py beside spec 0021 draws icon.svg and both banners from src/client/brand-art.js and locale/en.json; it runs by hand, not in the build.
+    why: "Stale since spec 0048 row 10; found in the banner's review"

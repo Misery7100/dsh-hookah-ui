@@ -2302,3 +2302,13 @@ entries:
     the ash on a reload and the heap's shadow stay in the start screen's own slot
   evidence: "`npm test` 323 passed"
   action: decided
+- n: 218
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T20:46:30Z"
+  attempt: 1
+  claim: |-
+    new README banners: only the owner's coal, smoke and the hookah wordmark; no Claude or Anthropic name, glyph or typeface
+  evidence: "`npm test` 324 passed"
+  action: decided

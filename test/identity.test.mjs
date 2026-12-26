@@ -28,6 +28,25 @@ test('the icon is a packaged SVG that follows the theme', () => {
   for (const part of [COAL, COAL_SMALL]) assert.ok(drawn.includes(part))
 })
 
+// Spec 0021 rows 4 to 6: an image on GitHub runs no script and loads nothing, and a reader may ask for no motion.
+test('the README has a banner for each theme that stands on its own', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  for (const theme of ['dark', 'light']) {
+    assert.ok(readme.includes(`/main/.github/assets/banner-${theme}.svg`))
+    const drawn = readFileSync(new URL(`../.github/assets/banner-${theme}.svg`, import.meta.url), 'utf8')
+    assert.match(drawn, /viewBox="0 0 1280 320"/)
+    assert.match(drawn, /@media \(prefers-reduced-motion:reduce\)\{\*\{animation:none!important\}\}/)
+    assert.doesNotMatch(drawn, /<text|<script|<image|<foreignObject|href=|src=|\son\w+=|@import|url\((?!#)/)
+    // Whole: a file cut short, or with a group left open, shows as a broken image.
+    assert.ok(drawn.trimEnd().endsWith('</svg>'))
+    for (const tag of ['g', 'defs', 'mask', 'linearGradient', 'radialGradient']) assert.equal(drawn.match(new RegExp(`<${tag}[ >]`, 'g'))?.length, drawn.match(new RegExp(`</${tag}>`, 'g'))?.length, tag)
+    // Every gradient, mask and clip it uses is in it, once.
+    const ids = [...drawn.matchAll(/ id="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(ids).size, ids.length)
+    for (const [, id] of drawn.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id), id)
+  }
+})
+
 // Spec 0042 row 29: what a phone or a desktop browser puts on its home screen.
 test('the page as an app has the plugin\'s icon and name, whoever asks', async () => {
   const { homeScreen } = await import('../index.js')

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Misery7100/dsh-hookah-ui/main/.github/assets/banner-dark.svg">
-    <img src="https://raw.githubusercontent.com/Misery7100/dsh-hookah-ui/main/.github/assets/banner-light.svg" alt="Hookah Harness: neutral dark and light reskin of the dsh web client">
+    <img src="https://raw.githubusercontent.com/Misery7100/dsh-hookah-ui/main/.github/assets/banner-light.svg" alt="Hookah Harness">
   </picture>
 </p>
 
