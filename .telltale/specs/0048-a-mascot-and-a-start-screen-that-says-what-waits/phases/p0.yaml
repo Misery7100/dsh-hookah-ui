@@ -152,3 +152,52 @@ entries:
   options:
   - "draw him 30 times a second in his sleep: a third of a core all day"
   lean: "the browser's animation"
+- n: 13
+  at: "2026-12-26T04:52:57Z"
+  note: |-
+    Owner 2026-12-26, tongs: sketch A, after a long sleep the tongs take the old coal away and set down a fresh one ('A good'). The first tongs looked like two halves of metal that are not joined; redrawn as one strip of spring steel bent over at the top, waiting for the owner's word. B (turned during long work) and C (at every arrival) were not picked.
+- n: 14
+  at: "2026-12-26T04:58:44Z"
+  note: |-
+    Owner 2026-12-26: the strip looked distorted in perspective; scissor tongs are used by nobody. The owner's photo sets the shape: one flat strip bent round at the end, broad blades that run to a point, a neck, three slanted cuts, bare steel inside the points; the artwork on it is to be ignored. Redrawn as a body in space, turned, without perspective. Waiting for the owner's word.
+- n: 15
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T05:05:22Z"
+  attempt: 1
+  claim: |-
+    the owner chose the tongs for a coal that has slept long; how and when they come had no rule yet
+  evidence: src/coal/tongs.js
+  action: departed
+  proposal: |-
+    ASSUMED: A coal that has slept for 30 minutes after a finish is not woken but exchanged: tongs take it away and set down a fresh one, 3.6 s, then they leave and he opens his eyes. It happens when somebody wakes him (writes, pastes, attaches, clicks, marks all as read), and when somebody comes back to the window after 5 minutes away; in a session the end then counts as seen. What is asked of him meanwhile comes right after. New work from elsewhere still flicks the ash off. The tongs have the shape of the owner's photo: one flat strip, broad blades that run to a point, a neck, three slanted cuts; grey on the dark page, black on the light one, without a bright spot. They come from the right, low, for the start screen's head is near, and take no clicks. Small coals have none; with reduced motion he is just fresh.
+  options:
+  - "on every arrival: tiresome, and slower than the jump"
+  - "turned during long work: not picked"
+  lean: after a long sleep
+- n: 16
+  at: "2026-12-26T05:10:20Z"
+  note: |-
+    Owner 2026-12-26, on the build of p0#15: the tongs appear from nowhere and go nowhere, while his other moves play with the interface. Three ways in and out are sketched: A from behind the field (points come up, pull him down, the fresh one jumps out), B from the window's right edge, C from its top edge. The build stays uncommitted until one is picked. Open from its review, for whichever way is built: scrolling away in the middle leaves tongs standing in the text; sleep time of the computer is charged to a later end; a second done keeps the old age; a lean survives the exchange; an old failure asked meanwhile appears at once.
+- n: 17
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T05:14:07Z"
+  attempt: 1
+  claim: |-
+    tongs that fade in beside him come from nowhere; the owner picked the way from behind the field, which replaces p0#15
+  evidence: src/coal/tongs.js
+  action: departed
+  proposal: |-
+    ASSUMED: A coal that has slept for 30 minutes after a finish is not woken but fetched: the points of tongs come up behind the field on both sides of him, close on him, his eyes fly open, and they pull him down with his ash; the next one jumps out there as he always does, 1.75 s after they set out. It happens when somebody wakes him (writes, pastes, attaches, clicks, marks all as read), and when somebody comes back to the window after 5 minutes away; in a session the end then counts as seen. The time the computer sleeps counts, but only for who slept then. What is asked of him meanwhile the next one does. New work from elsewhere still flicks the ash off. The tongs are grey on the dark page, black on the light one, without a bright spot, and only what shows above the field is drawn. They fade nowhere and take no clicks. Small coals have none; with reduced motion he is just fresh.
+  options:
+  - |-
+    from the window's right edge: a long way on a wide window, over the side panel
+  - "from its top edge: over the text in a session"
+  lean: "from behind the field, the owner's pick"
+- n: 18
+  at: "2026-12-26T05:19:26Z"
+  note: |-
+    Reviewed twice by fresh agents. Second review: 6 findings, all fixed but one that is noted in the code (an end's time is the host's clock). Added: whoever works in a frame of the page has not left it; nobody is exchanged while the page is scrolled up.

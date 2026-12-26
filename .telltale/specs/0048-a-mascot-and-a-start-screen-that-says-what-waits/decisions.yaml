@@ -301,6 +301,14 @@ decisions:
   - src/client/coal.js
   - src/coal/figure.js
   from: p0#12
+- id: 25
+  grade: ASSUMED
+  text: |-
+    A coal that has slept for 30 minutes after a finish is not woken but fetched: the points of tongs come up behind the field on both sides of him, close on him, his eyes fly open, and they pull him down with his ash; the next one jumps out there as he always does, 1.75 s after they set out. It happens when somebody wakes him (writes, pastes, attaches, clicks, marks all as read), and when somebody comes back to the window after 5 minutes away; in a session the end then counts as seen. The time the computer sleeps counts, but only for who slept then. What is asked of him meanwhile the next one does. New work from elsewhere still flicks the ash off. The tongs are grey on the dark page, black on the light one, without a bright spot, and only what shows above the field is drawn. They fade nowhere and take no clicks. Small coals have none; with reduced motion he is just fresh.
+  paths:
+  - src/coal/tongs.js
+  - src/client/coal.js
+  from: p0#17
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"
@@ -309,3 +317,6 @@ declined:
   at: "2026-12-26T01:37:22Z"
   why: |-
     The flames and the tongs by the minute belong to the earlier drawing; tongs are for a later phase.
+- from: p0#15
+  at: "2026-12-26T05:14:18Z"
+  why: "the owner picked another way in and out; p0#17 replaces it"

@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe } from '../src/coal/figure.js'
+import { blade } from '../src/coal/tongs.js'
 import { between, carry, enter, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
@@ -420,4 +421,54 @@ test('asleep he breathes, but his picture stays the same, so that it need not be
   assert.ok(act('cold', 13).breath && act('done', 400).breath)
   const flat = t => { const { past, ...rest } = act('cold', t); return rest }
   for (let t = 12; t < 30; t += .7) assert.deepEqual(flat(t), flat(12), `${t}`)
+})
+
+test('one who has slept for half an hour is fetched by tongs, the next one jumps out, and what is asked meanwhile comes after', () => {
+  const sleeper = (minutes, small) => { const him = life(small); him.ask('done', 0, minutes * 60); for (let now = 0; now < 5000; now += 16) him.at(now); return him }
+  const early = sleeper(20)
+  early.ask('cold', 5000)
+  assert.ok(early.at(5200).pose.shaken && !early.at(5200).pose.tongs)
+  for (const small of [false, true]) for (const next of ['cold', 'work', 'fail']) {
+    const him = sleeper(31, small)
+    assert.ok(him.spent(5000))
+    him.poke(5000)
+    assert.deepEqual([him.state, him.rests, him.spent(5100)], ['cold', false, false])
+    him.at(5500)
+    him.ask(next, 5600, next === 'fail' ? 900 : 0)
+    let was, gone = 0, tongs = 0, swept = 0
+    for (let now = 5600; now < 12000; now += 16) {
+      const { pose, behind } = him.at(now)
+      for (const side of [-1, 1]) if (pose.tongs) assert.doesNotMatch(blade(pose.tongs, side), BROKEN)
+      if (!pose.gone) assert.doesNotMatch(coal(pose), BROKEN)
+      gone += pose.gone ? 16 : 0
+      tongs += pose.tongs ? 16 : 0
+      if (pose.swept) swept++
+      // He goes and comes out of sight only: behind the field, and below its edge.
+      if (was && !pose.gone !== !was.gone) assert.ok((small || behind) && (pose.gone ? was : pose).y > 39, `${next} at ${now}`)
+      if (was && !pose.gone && !was.gone) for (const [key, most] of [['y', 28], ['lid', .25], ['rot', 3], ['squash', .12]]) { const [a, b] = [was, pose].map(one => one[key] ?? (key === 'lid' ? 1 : 0)); assert.ok(Math.abs(a - b) < most, `${next}, ${key} at ${now}: ${a} to ${b}`) }
+      was = pose
+    }
+    assert.ok(gone > 300 && gone < 600 && tongs > 700 && tongs < 1000, `${gone} ${tongs}`)
+    assert.equal(swept, 0, 'his ash went with him')
+    assert.ok(him.state === next && !was.cap && !was.tongs)
+  }
+})
+
+test('how long he has slept: the computer asleep counts, a newer end starts anew, and a paste is looked at by the next one', () => {
+  const sleeper = minutes => { const him = life(); him.ask('done', 0, minutes * 60); for (let now = 0; now < 5000; now += 16) him.at(now); return him }
+  const slept = sleeper(10)
+  slept.nap(25 * 60000)
+  assert.ok(slept.spent(5000))
+  slept.ask('done', 5000, 5)
+  assert.ok(!slept.spent(5000))
+  for (let now = 5000; now < 8000; now += 16) { const { pose } = slept.at(now); assert.ok(!pose.swept && pose.cap > .7, 'his ash stays') }
+  const same = sleeper(31)
+  same.ask('done', 5000, 31 * 60 + 5)
+  same.ask('done', 5000)
+  assert.ok(same.spent(5000))
+  same.type(5000, 2800)
+  same.ask('cold', 5010)
+  let near = 0
+  for (let now = 5010; now < 14000; now += 16) near = Math.max(near, -(same.at(now).pose.rot ?? 0))
+  assert.ok(near > 4.5, `${near}`)
 })

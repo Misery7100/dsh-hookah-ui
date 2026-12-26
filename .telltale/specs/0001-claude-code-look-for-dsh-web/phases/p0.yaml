@@ -2057,3 +2057,13 @@ entries:
     the click and the breath live on our own element; dsh's field and its events are left alone
   evidence: src/client/coal.js
   action: decided
+- n: 192
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T05:19:26Z"
+  attempt: 1
+  claim: |-
+    the tongs are drawn in our own element; dsh's field and its events are left alone
+  evidence: src/client/coal.js
+  action: decided

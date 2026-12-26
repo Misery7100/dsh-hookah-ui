@@ -1,6 +1,7 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
 import { FLICK, SWING, act, coal } from '../coal/figure.js'
 import { burn } from '../coal/fire.js'
+import { SWAP, blade, swap } from '../coal/tongs.js'
 
 /** The moment that stands for a state where nothing may move. */
 const STILL = { cold: 2.6, work: 6, wait: 3, done: 8, fail: 14 }
@@ -72,7 +73,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old
   const play = (next, now, at) => {
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
     if (last?.cap > 0.05 && last.swept === undefined && state !== 'sweep') swept = { at: now, cap: last.cap, shaken: next === 'cold' }
@@ -86,6 +87,10 @@ export function life(small = false) {
     get state() { return then ?? state },
     /** Nothing is asked of him, and nothing is on its way: a click may wake him. */
     get rests() { return then === undefined && (state === 'cold' || state === 'done') },
+    /** Whether he has slept so long that he is not woken, but exchanged for a fresh one. */
+    spent(now) { return last !== undefined && then === undefined && state === 'done' && now - out > SETTLED * 1000 && now - began >= SPENT },
+    /** The computer slept as well, and its clock with it: he has slept for `ms` more. */
+    nap(ms) { if (state === 'done') began -= ms },
     /** Somebody writes; he looks on for `hold` ms. */
     type(now, hold = 1600) { typed = Math.max(typed, now + hold) },
     /** Somebody clicked him: asleep after a finish he shakes his ash off, drowsy he opens his eyes; either way he starts. */
@@ -94,7 +99,7 @@ export function life(small = false) {
       if (state === 'done') {
         this.ask('cold', now)
         // Just finished, he has no ash to shake off yet.
-        if (!swept) poked = now
+        if (!swept && state === 'cold') poked = now
       } else if (!swept && now - out > SETTLED * 1000 && now - poked > HOP * 1000) {
         this.at(now)
         const t = (now - began) / 1000
@@ -104,18 +109,40 @@ export function life(small = false) {
       }
     },
     ask(next, now, since) {
-      if (next === (then ?? state)) return
+      if (next === (then ?? state)) {
+        // Another end came, of a turn nobody told him of: he has not slept since the former one.
+        // ponytail: an end's time is the host's, `began` the browser's; clocks more than 10 s apart can make a former end look new.
+        if (state === 'done' && then === undefined && now - since * 1000 > began + 10000) {
+          play(next, now, start(next, undefined, since))
+          // He goes on sleeping under the ash he has.
+          swept = undefined
+          if (before) before.pose = last
+        }
+        return
+      }
+      const spent = next === 'cold' && this.spent(now)
+      // He may have leaned to the writing when he was last drawn; that is long over.
+      if (spent) turned = 0
       // Out of sight he is not drawn, and the last picture may be old.
       if (last) this.at(now)
-      if (last && (state === 'fail' || then !== undefined)) {
+      if (spent) {
+        old = { ...last, breath: false }
+        then = next
+        age = since
+        state = 'swap'
+        began = now
+        before = warm = swept = undefined
+        // What is written meanwhile, the next one looks at.
+        if (typed > now) typed += (SWAP + SETTLED) * 1000
+      } else if (last && (state === 'fail' || then !== undefined)) {
         then = state === 'fail' && next === 'fail' ? undefined : next
         age = since
       } else {
-        const old = next === 'fail' && since > OLD
-        if (!last || old) out = now
+        const heap = next === 'fail' && since > OLD
+        if (!last || heap) out = now
         play(next, now, start(next, last && state, since, last?.heat))
         // Nothing of the one who stood there is left in an old heap.
-        if (old) before = warm = swept = undefined
+        if (heap) before = warm = swept = undefined
       }
     },
     /** @returns {{ pose: object, behind?: boolean, rate: number }} `rate`: frames a second this moment needs. */
@@ -124,16 +151,17 @@ export function life(small = false) {
       if (seen - out < SETTLED * 1000) out += Math.max(0, now - Math.max(seen, out) - 40)
       let t = (now - began) / 1000
       if (state === 'fail' && then !== undefined && t >= HEAP && now - out >= HEAPED * 1000) { last = act('fail', t); state = 'sweep'; began = now; before = warm = undefined; t = 0 }
-      if (state === 'sweep' && t >= FLICK) {
+      if (state === 'sweep' && t >= FLICK || state === 'swap' && t >= SWAP) {
         // A new one, and he goes straight on to what he should show.
         const next = then
-        then = undefined
+        then = old = undefined
         state = 'cold'
         last = act('cold', 1.4)
         out = now
         play(next, now, start(next, 'cold', age, 0))
         t = (now - began) / 1000
       }
+      if (state === 'swap') { seen = now; return { ...swap(t, old, { ...act('cold', 1.4), cap: old.cap }), rate: 60 } }
       const come = (now - out) / 1000
       const dt = Math.min(0.1, (now - seen) / 1000), writes = state === 'cold' && come > SETTLED && now < typed && !swept?.shaken
       seen = now
@@ -183,6 +211,10 @@ export function life(small = false) {
   }
 }
 
+/** So long he sleeps, in ms, before the tongs come for him. */
+const SPENT = 30 * 60000
+/** So long somebody was away, in ms, when his coming back brings the tongs. */
+const ABSENT = 5 * 60000
 /** Peek tells with this event that a file was attached. */
 export const ATTACH = 'hui-attach'
 /** What somebody does in the input field that he watches. The editor keeps a paste from becoming a `beforeinput`. */
@@ -277,7 +309,10 @@ export function stand(page, place, kid = false) {
     const { past, bits = [], ...rest } = last, still = last.still || !past && !bits.some(one => one.age >= 0 && one.age <= 1) || calm.matches, key = last.still ? `${theme} heap` : still ? theme + JSON.stringify(rest, (_, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v) : undefined
     if (key !== undefined && key === seen) return
     seen = key
-    svg.innerHTML = coal({ ...last, theme, ...detail })
+    const { tongs } = last
+    // They stand behind the field, whose top edge is at 0.6 here, while he still stands on it.
+    const hold = side => tongs ? `<g clip-path="url(#edge)">${blade(tongs, side, theme)}</g>` : ''
+    svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail })) + hold(1)
     if (!kid) burn(svg, { flame: last.flame, t: now / 1000 })
   }
   let breath
@@ -290,7 +325,16 @@ export function stand(page, place, kid = false) {
     breath = undefined
     svg.animate([{ transform }, { transform: 'none' }], { duration: 250, easing: 'ease-out' })
   }
+  // The clock of the pictures may stand while the computer sleeps. That time counts for who slept then, not for a later end.
+  let clock = Date.now() - performance.now()
+  const wake = () => {
+    const lost = Date.now() - performance.now() - clock
+    if (Math.abs(lost) < 1000) return
+    clock += lost
+    him.nap(Math.max(0, lost))
+  }
   const go = (next, since) => {
+    wake()
     him.ask(next, performance.now(), since)
     box.dataset.huiCoal = next
     rate = 60
@@ -298,12 +342,25 @@ export function stand(page, place, kid = false) {
   const write = event => { him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
   // At the press: a moment later the picture under the pointer is another one, and no click would come.
   const poke = () => {
+    wake()
     if (!him.rests) return
     him.poke(performance.now())
     box.dataset.huiCoal = him.state
     rate = 60
     box.dispatchEvent(new CustomEvent(POKE, { bubbles: true }))
   }
+  // He is exchanged for whoever comes back after a while, too.
+  let gone
+  const watch = event => {
+    wake()
+    // Whoever works in a frame of the page has not left it.
+    if (document.hidden || event.type === 'blur' && !document.hasFocus()) { gone ??= Date.now(); return }
+    if (gone === undefined || event.type === 'blur') return
+    const long = Date.now() - gone
+    gone = undefined
+    if (long >= ABSENT && !box.closest('[data-hui-away]') && him.spent(performance.now())) poke()
+  }
+  if (!kid) { addEventListener('blur', watch); addEventListener('focus', watch); document.addEventListener('visibilitychange', watch) }
   svg.addEventListener('pointerdown', event => {
     if (event.button !== 0) return
     // A finger may be about to scroll: then no `pointerup` comes.
@@ -321,6 +378,9 @@ export function stand(page, place, kid = false) {
     theme(name) { theme = name; seen = undefined },
     dispose() {
       cancelAnimationFrame(frame)
+      removeEventListener('blur', watch)
+      removeEventListener('focus', watch)
+      document.removeEventListener('visibilitychange', watch)
       for (const name of SAID) page.removeEventListener(name, write, true)
       box.remove()
     },
