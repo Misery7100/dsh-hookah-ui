@@ -42,7 +42,8 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   here and what comes next, and takes the answer to a simple question.
 - Mr. Coal, a block of hookah coal: the logo, and the one on the input field who
   shows how your sessions are. In a session its subagents sit beside him as small
-  coals. Working animations that follow what the turn is doing.
+  coals. Hookah smoke shows what the turn is doing, and water in a small glass
+  how full the context is.
 
 Windows under 768 px get the same look with the sidebar as a drawer; phones, under 480 px, have a layout of their own.
 Added to a phone's home screen, dsh opens as an app with Mr. Coal as its icon.

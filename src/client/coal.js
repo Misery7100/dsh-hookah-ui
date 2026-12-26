@@ -79,7 +79,7 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}, nice, jolted = -Infinity, inhaled = -Infinity, deep = 1, worked = -Infinity
   const play = (next, now, at) => {
     cleared = undefined
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
@@ -104,6 +104,15 @@ export function life(small = false) {
     clean(now) { return cleared !== undefined && now - cleared < AGAIN * 1000 },
     /** Somebody writes; he looks on for `hold` ms. */
     type(now, hold = 1850) { typed = Math.max(typed, now + hold) },
+    /** A message went out, a pull on the hookah: he breathes in, deeper when he has long been cold. */
+    breathe(now) {
+      if (last) this.at(now)
+      if (state === 'work') worked = now
+      // A quick second message goes on with the breath he is taking; and he has none while he falls apart, is swept off or exchanged.
+      if (now - inhaled < BREATHES * 1000 || state === 'fail' || then !== undefined) return
+      inhaled = now
+      deep = now - worked > COOLED * 1000 ? 1 : 0.55
+    },
     /** A file came: he looks at it, and is pleased. */
     file(now) { this.type(now, GLANCE); nice ??= now },
     /**
@@ -128,6 +137,8 @@ export function life(small = false) {
       return false
     },
     ask(next, now, since) {
+      if (state === 'work') worked = now
+      if (since !== undefined && (next === 'done' || next === 'fail')) worked = Math.max(worked, now - since * 1000)
       if (next === (then ?? state)) {
         // Another end came, of a turn nobody told him of: he has not slept since the former one.
         // ponytail: an end's time is the host's, `began` the browser's; clocks more than 10 s apart can make a former end look new.
@@ -248,10 +259,19 @@ export function life(small = false) {
         pose = { ...pose, lid: lidOf(pose) * (1 + 0.15 * oh) * (1 - 0.9 * blink(joy, 0.72, 2.6)), y: (pose.y ?? 0) - 2.5 * Math.abs(Math.sin((joy - 0.95) * 5.2)) * near * pulse(joy, 0.95, 2.15, 0.1), mood: feels(pose.mood, { under: 0.9 * yes, left: big, right: big }, ease(joy / 0.15)) }
       }
       last = pose
+      const breath = (now - inhaled) / 1000, inhales = breath < BREATHES
+      // Over the finished pose, so that nothing goes on from it.
+      if (inhales) pose = breathed(pose, breath, deep, small)
       if (come < SETTLED) return { ...enter(pose, come, small), rate: 60 }
-      return { pose, rate: u < 1 || startled || hop < 1 || nice !== undefined || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
+      return { pose, rate: u < 1 || inhales || startled || hop < 1 || nice !== undefined || swept || near > 0 && near < 1 ? 60 : (small ? sparing : pace)(state, t) }
     },
   }
+}
+
+/** A pose with a breath over it, `s` seconds after it began: he swells, shuts his eyes, and his embers brighten, last. */
+export function breathed(pose, s, deep, small) {
+  const full = deep * ease(s / 0.45) * (1 - ease((s - 0.6) / 0.9)), glow = q => 0.8 * deep * ease((q - 0.1) / 0.4) * (1 - ease((q - 0.7) / (BREATHES - 0.7))), past = pose.past ?? (() => pose.heat ?? 0)
+  return { ...pose, heat: Math.max(pose.heat ?? 0, glow(s)), past: d => Math.max(past(d), glow(s - d * 0.25)), y: (pose.y ?? 0) - (small ? 16 : 5) * full, squash: (pose.squash ?? 0) - 0.07 * full, lid: lidOf(pose) * (1 - 0.85 * Math.min(1, full * 1.4)) }
 }
 
 /** So long he sleeps, in ms, before the tongs come for him. */
@@ -262,6 +282,10 @@ const ABSENT = 5 * 60000
 export const ATTACH = 'hui-attach'
 /** What somebody does in the input field that he watches. The editor keeps a paste from becoming a `beforeinput`. */
 export const SAID = ['beforeinput', 'paste', ATTACH]
+/** Peek tells with this event that a message went out. */
+export const SENT = 'hui-sent'
+/** How long he breathes in when a message is sent, in seconds, and after how long without work he does so deeply. */
+const BREATHES = 1.6, COOLED = 600
 /** He sends this when he is clicked. */
 export const POKE = 'hui-poke'
 /** How long he starts when he is clicked, in seconds. */
@@ -399,6 +423,7 @@ export function stand(page, place, kid = false) {
     rate = 60
   }
   const write = event => { if (event.type === ATTACH) him.file(performance.now()); else him.type(performance.now(), event.type === 'beforeinput' ? undefined : GLANCE); rate = 60 }
+  const inhale = () => { him.breathe(performance.now()); rate = 60 }
   // At the press: a moment later the picture under the pointer is another one, and no click would come.
   const poke = () => {
     wake()
@@ -431,6 +456,7 @@ export function stand(page, place, kid = false) {
   box.addEventListener('click', event => { event.stopPropagation() })
   // On the way down: the editor lets no typing event past itself.
   for (const name of SAID) page.addEventListener(name, write, true)
+  if (!kid) page.addEventListener(SENT, inhale, true)
   frame = requestAnimationFrame(draw)
   return {
     set: go,
@@ -442,6 +468,7 @@ export function stand(page, place, kid = false) {
       removeEventListener('focus', watch)
       document.removeEventListener('visibilitychange', watch)
       for (const name of SAID) page.removeEventListener(name, write, true)
+      page.removeEventListener(SENT, inhale, true)
       box.remove()
     },
   }

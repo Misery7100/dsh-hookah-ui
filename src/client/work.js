@@ -1,8 +1,7 @@
-// Spec 0032 rows 1-2 and spec 0013 row 10: the working animation follows what the turn is doing, in five groups.
+// Spec 0032 row 2, spec 0013 row 10 and spec 0049: the working sign follows what the turn is doing, in five groups.
 // The client entry watches each transcript and writes its group to data-hui-work on it, holding each
-// one at least a second; styles.css draws the group's animation as a mask on the places that showed
-// the working dots, and the one before it (data-hui-work-was) shrinking out for 0.2 s.
-import { MARK } from './brand-art.js'
+// one at least a second; smoke.js draws it in the places that showed the working dots.
+import { smoke } from './smoke.js'
 
 const GROUPS = {
   thinking: 'think', plan: 'think',
@@ -18,7 +17,7 @@ export const groupOf = activity => GROUPS[activity] ?? 'do'
 /**
  * Show each group for at least `hold` ms, then only the latest one asked for (row 10).
  * Leaving or entering idle (undefined) is not held.
- * @param {(group: string | undefined, was: string | undefined) => void} show
+ * @param {(group: string | undefined) => void} show
  * @returns {(group: string | undefined) => void}
  */
 export function holder(show, hold = 1000, clock = { now: () => performance.now(), set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) }) {
@@ -26,7 +25,7 @@ export function holder(show, hold = 1000, clock = { now: () => performance.now()
   const flush = () => {
     timer = undefined
     if (wanted === shown) return
-    show(wanted, shown)
+    show(wanted)
     shown = wanted
     at = clock.now()
   }
@@ -99,12 +98,28 @@ export function waiting(scroll) {
         : place.querySelector('[data-hui-review], [data-hui-continued]') ? 'answer' : 'question'
 }
 
+// Where the smoke stands: a running group's icon, but not of one that asks something, the running row, and the button
+// back to the end.
+const PLACES = 'button[data-process-activity][data-hui-live]:not([data-process-activity="questions"]) [data-step-process-icon], [data-chat-running] [data-hui-sign], [data-chat-running]:not([data-hui-phase]) > span:last-child'
+/** The places in a transcript that show its sign now, all among its last rows. */
+export function placesIn(scroll) {
+  const flow = kept(flows, scroll, FLOW), found = []
+  let row = flow?.lastElementChild
+  for (let i = 0; row && i < TAIL; i++, row = row.previousElementSibling) found.push(...row.querySelectorAll(PLACES))
+  // The button comes and goes beside one of the boxes around the transcript; looked for there, no row is searched.
+  for (let box = flow; box && box !== scroll; box = box.parentElement) {
+    const button = [...box.parentElement.children].find(one => one.hasAttribute('data-hui-bottom-slot'))?.firstElementChild
+    if (button) { found.push(button); break }
+  }
+  return found
+}
+
 const runningIn = scroll => last(scroll, LIVE_GROUP) ? 'group' : last(scroll, RUNNING_ROW) ? 'turn' : undefined
 
 /**
  * Keep each conversation's state on its own element until disposed, since a subagent's can stand beside the main
  * one, so the stylesheet reads it there instead of searching the transcript with :has() on every restyle (spec
- * 0022 row 3): the working group (data-hui-work, and data-hui-work-was for the one before), data-hui-running
+ * 0022 row 3): the working group (data-hui-work), data-hui-running
  * (group, turn) and data-hui-card (what waits). Its flow says with data-hui-footed that it ends with a turn's footer.
  */
 export function watchWork() {
@@ -116,29 +131,29 @@ export function watchWork() {
       else element.dataset[name] = value
     }
   }
-  const holders = new WeakMap() // conversation -> its own second of hold
-  const holderOf = scroll => {
-    let set = holders.get(scroll)
-    if (!set) {
-      let wasTimer
-      set = holder((group, was) => {
-        mark(scroll, { huiWork: group, huiWorkWas: was })
-        // Once it has shrunk out, the old group goes, so a row mounted later does not replay its exit.
-        clearTimeout(wasTimer)
-        wasTimer = setTimeout(() => mark(scroll, { huiWorkWas: undefined }), 250)
-      })
-      holders.set(scroll, set)
+  // By conversation: its own second of hold, and its own smoke.
+  const signs = new Map()
+  const signOf = scroll => {
+    let sign = signs.get(scroll)
+    if (!sign) {
+      const drawn = smoke()
+      sign = { drawn, hold: holder(group => { mark(scroll, { huiWork: group }); drawn.show(group, group && placesIn(scroll)) }) }
+      signs.set(scroll, sign)
     }
-    return set
+    return sign
   }
   const conversations = () => document.querySelectorAll('[data-conversation-scroll]')
   const update = () => {
+    for (const [scroll, { drawn }] of signs) if (!scroll.isConnected) { drawn.show(undefined); signs.delete(scroll) }
     for (const scroll of conversations()) {
       const card = waiting(scroll)
       mark(scroll, { huiRunning: runningIn(scroll), huiCard: card })
       const flow = kept(flows, scroll, FLOW), end = flow?.lastElementChild
       if (flow) mark(flow, { huiFooted: end?.matches('[data-chat-flow-kind="turn-tail"]') && end.querySelector('[data-clock]') ? '' : undefined })
-      holderOf(scroll)(groupIn(scroll, card))
+      const sign = signOf(scroll), shown = scroll.dataset.huiWork
+      sign.hold(groupIn(scroll, card))
+      // A row can come or go while the group stays.
+      if (shown !== undefined && scroll.dataset.huiWork === shown) sign.drawn.show(shown, placesIn(scroll))
     }
   }
   // The first change of a frame is applied before that frame paints; the rest of it, once, in the next.
@@ -147,107 +162,30 @@ export function watchWork() {
     update()
     frame = requestAnimationFrame(() => { frame = 0; update() })
   })
-  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-process-activity', 'data-hui-live', 'data-hui-continued', 'data-shimmer', 'data-holding', 'data-hui-phase', 'data-hui-review'] })
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ds-dark-theme', 'data-process-activity', 'data-hui-live', 'data-hui-continued', 'data-shimmer', 'data-holding', 'data-hui-phase', 'data-hui-review'] })
   update()
   return () => {
     observer.disconnect()
     cancelAnimationFrame(frame)
     for (const scroll of conversations()) {
-      holders.get(scroll)?.(undefined)
-      mark(scroll, { huiRunning: undefined, huiCard: undefined, huiWork: undefined, huiWorkWas: undefined })
+      signs.get(scroll)?.hold(undefined)
+      mark(scroll, { huiRunning: undefined, huiCard: undefined, huiWork: undefined })
     }
+    for (const { drawn } of signs.values()) drawn.show(undefined)
   }
 }
 
-// The drawings (canvas page '0032 · P1 Working animations'), on a 16-unit grid that is also their box, 16px beside
-// text. Used as masks, so the ink is black. `still` is the frame shown under Reduce Motion where the first is empty.
-const WAVE = 'M1.2 9.6C3 5.2 4.6 5.2 5.6 8.4S8 12.6 9.6 8.6S12.8 5.6 14.8 8'
-const ART = {
-  // 1A Ember: a coal and its halo, glowing in place.
-  think: {
-    body: '<circle class="h" cx="8" cy="8" r="6"/><circle class="e" cx="8" cy="8" r="3.4"/>',
-    style: '.e{animation:e 2.6s ease-in-out infinite}.h{animation:h 2.6s ease-in-out infinite}'
-      + '@keyframes e{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.05);opacity:1}}'
-      + '@keyframes h{0%,100%{transform:scale(.66);opacity:.08}50%{transform:scale(1.15);opacity:.24}}',
-    still: '*{animation-delay:-1.3s!important}',
-  },
-  // Smoke rings: they rise and widen to the box's edges.
-  look: {
-    body: [0, -0.8, -1.6].map(d => `<ellipse style="animation-delay:${d}s" cx="8" cy="13.4" rx="2" ry="1" fill="none" stroke="#000" stroke-width="1.3"/>`).join(''),
-    style: 'ellipse{animation:ring 2.4s ease-out infinite}'
-      + '@keyframes ring{0%{cy:14px;rx:1.2px;ry:.5px;opacity:0}15%{opacity:1}100%{cy:2.6px;rx:7px;ry:2.3px;opacity:0}}',
-    still: '',
-  },
-  // A wave that writes itself and leaves the way it came.
-  write: {
-    body: `<path pathLength="100" d="${WAVE}" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>`,
-    style: 'path{stroke-dasharray:100 100;animation:wr 2.4s cubic-bezier(.45,0,.4,1) infinite}'
-      + '@keyframes wr{0%{stroke-dashoffset:100}55%,70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:.7}}',
-    still: '*{animation-delay:-1.5s!important}',
-  },
-  // Bubbles: three rise, swaying, and pop at the top.
-  do: {
-    body: [[4.6, 0], [11, -0.8], [7.8, -1.6]].map(([x, d]) => `<circle style="animation-delay:${d}s" cx="${x}" cy="14" r="1.7" fill="none" stroke="#000" stroke-width="1.1"/>`).join(''),
-    style: 'circle{animation:bub 2.4s cubic-bezier(.4,0,.7,1) infinite}'
-      + '@keyframes bub{0%{transform:translate(0,0) scale(.45);opacity:0}12%{opacity:1}35%{transform:translate(.8px,-3.6px) scale(.8)}65%{transform:translate(-.8px,-8px) scale(1)}88%{transform:translate(0,-11px) scale(1.1);opacity:1}100%{transform:translate(0,-11.8px) scale(1.5);opacity:0}}',
-    still: '',
-  },
-  // Hop: the hookah mark hops once and rests.
-  delegate: {
-    body: `<g class="m"><path transform="translate(1.4 1.4) scale(.6)" d="${MARK}"/></g>`,
-    style: '.m{transform-origin:50% 100%;animation:hop 1.5s cubic-bezier(.3,0,.4,1) infinite}'
-      + '@keyframes hop{0%,55%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.08,.88)}28%{transform:translateY(-1.2px) scale(.95,1.05)}42%{transform:translateY(0) scale(1.02,.98)}}',
-    still: '',
-  },
-  // 5A Ripple, in amber: the user's turn (row 6). No group: styles.css draws it where something waits.
-  wait: {
-    body: '<circle cx="8" cy="8" r="3.2"/><circle class="r" cx="8" cy="8" r="6.6" fill="none" stroke="#000" stroke-width="1.3"/>',
-    style: '.r{animation:r 2.6s ease-out infinite}'
-      + '@keyframes r{0%,20%{transform:scale(.5);opacity:0}38%{opacity:.85}100%{transform:scale(1.08);opacity:0}}',
-    still: '.r{animation-delay:-1.3s!important}',
-  },
-}
+// 5A Ripple, in amber: the user's turn (spec 0032 row 6). On a 16-unit grid that is also its box, 16px beside text. Used as
+// a mask, so the ink is black.
+const BODY = '<circle cx="8" cy="8" r="3.2"/><circle class="r" cx="8" cy="8" r="6.6" fill="none" stroke="#000" stroke-width="1.3"/>'
+const STYLE = 'circle{transform-box:fill-box;transform-origin:center}.r{animation:r 2.6s ease-out infinite}'
+  + '@keyframes r{0%,20%{transform:scale(.5);opacity:0}38%{opacity:.85}100%{transform:scale(1.08);opacity:0}}'
+/** The sign as an SVG document; `still` freezes it on one frame (an SVG mask ignores Reduce Motion). */
+export const ripple = still => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>${STYLE}${still ? '*{animation-play-state:paused!important}.r{animation-delay:-1.3s!important}' : ''}</style>${BODY}</svg>`
 
-/** One animation as an SVG document; `still` freezes it on one frame (an SVG mask ignores Reduce Motion). */
-export function svg(name, still = false) {
-  const { body, style, still: pose } = ART[name]
-  const freeze = still ? `*{animation-play-state:paused!important}${pose}` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>circle,ellipse,.m{transform-box:fill-box;transform-origin:center}${style}${freeze}</style>${body}</svg>`
-}
-
-const url = text => `url("data:image/svg+xml,${encodeURIComponent(text)}")`
-const masks = still => Object.keys(ART).map(name => `--hui-mask-${name}: ${url(svg(name, still))};`).join('\n')
-const each = f => Object.keys(ART).filter(name => name !== 'wait').map(f).join('\n')
-
-// Spec 0036 row 6: only what draws the animation gets the group's variables. On the conversation, every element in it
-// would inherit them and be restyled with each change of group.
-const SIGNS = ['[data-step-process-icon]', '[data-hui-sign]', '[data-chat-running]:not([data-hui-phase]) > span:last-child', '[data-hui-bottom]']
-const signs = state => SIGNS.map(sign => `html[data-hookah-ui] ${state} ${sign}`).join(',\n')
-
-/**
- * The masks as custom properties and, per group, which mask and which entry and exit keyframes apply.
- * Each group has its own keyframe names, so a change of group restarts the 0.2 s swap.
- */
-export const workCss = `html[data-hookah-ui] {
-${masks(false)}
-}
+const mask = still => `--hui-mask-wait: url("data:image/svg+xml,${encodeURIComponent(ripple(still))}");`
+export const workCss = `html[data-hookah-ui] { ${mask(false)} }
 @media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] {
-${masks(true)}
-  }
+  html[data-hookah-ui] { ${mask(true)} }
 }
-html[data-hookah-ui] {
-  --hui-work-mask: var(--hui-mask-think);
-  --hui-work-in: hookah-ui-in-think;
-}
-${each(g => `${signs(`[data-hui-work="${g}"]`)} {
-  --hui-work-mask: var(--hui-mask-${g});
-  --hui-work-in: hookah-ui-in-${g};
-}
-${signs(`[data-hui-work-was="${g}"]`)} {
-  --hui-was-mask: var(--hui-mask-${g});
-  --hui-work-out: hookah-ui-out-${g};
-}
-@keyframes hookah-ui-in-${g} { from { opacity: 0; scale: 0.55 } }
-@keyframes hookah-ui-out-${g} { from { opacity: 1 } to { opacity: 0; scale: 0.55 } }`)}
 `

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- What the agent does is hookah smoke beside its words: slow puffs while it thinks, thick rings while it reads, one long exhale while a command runs, three small rings for subagents, a wave while it writes. The old smoke drifts off as the new one starts.
+
+- Sending a message is a pull: Mr. Coal shuts his eyes and breathes in, his embers brighten and the water bubbles. He does so deeply only after ten minutes without work.
+
 - A small grey dot beside Plugins says that an installed plugin has an update. It goes away once you open that page, and comes back only for a still newer version. The registry is asked once a day.
 
 - The start screen lists what waits for you, what ended since you were here, and what comes next: change requests that need you and the automation of the next 24 hours. A session that ended unread stays there while it goes on, marked "still working".
@@ -34,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Subagents sit beside him in a session as small coals, one each, three at most and then a number. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
+
+- How full the context is shows as water in a small round glass instead of a bar. It is still, and bubbles while a tool or a subagent runs. Amber from 60 % and red from 85 %, as before.
 
 - The logo is Mr. Coal in one colour, in the sidebar, the browser tab, the list of plugins and the first frame while dsh loads.
 

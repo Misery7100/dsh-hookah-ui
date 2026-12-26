@@ -1,6 +1,6 @@
 // Spec 0048 row 11: in a session Mr. Coal looks over the input field's edge, and climbs up when he has something for you.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ATTACH, POKE, SAID, stand } from './coal.js'
+import { ATTACH, POKE, SAID, SENT, stand } from './coal.js'
 import { crew } from './crew.js'
 import { crewOf, sessionCoal, upFor } from './desk.js'
 import { useHeld } from './held.js'
@@ -11,7 +11,7 @@ const written = new Map()
 const AWAY = 48
 
 export function Peek({ sessionId, useSession, useSessions, useSessionStatus, useChat, useInput, useTheme }) {
-  const spot = useRef(null), clip = useRef(null), row = useRef(null), kids = useRef(undefined), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined)
+  const spot = useRef(null), clip = useRef(null), row = useRef(null), kids = useRef(undefined), him = useRef(undefined), shown = useRef(undefined), timer = useRef(undefined), bubbles = useRef(undefined)
   const blank = useSession(one => one.blank), open = useSession(one => one.openState === 'open'), running = useSession(one => one.running)
   const byId = useSessions(all => all.byId), status = useSessionStatus(all => all)
   const turn = useChat(({ timeline: { turnOrder, turns } }) => turns.get(turnOrder.at(-1)))
@@ -102,6 +102,18 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     had.current = { sessionId, files }
     if (was.sessionId === sessionId && files > was.files) (spot.current ?? clip.current)?.dispatchEvent(new CustomEvent(ATTACH, { bubbles: true }))
   }, [files, sessionId])
+  // Spec 0049 rows 4 and 5: a message on its way is a pull. He breathes in, and the water in the context's glass bubbles.
+  const sending = useInput(input => input.phase === 'sending')
+  useEffect(() => {
+    if (!sending) return
+    const here = spot.current ?? clip.current, card = here?.closest('[data-composer-card]')
+    here?.dispatchEvent(new CustomEvent(SENT, { bubbles: true }))
+    const seat = card?.closest('[data-composer-seat]')
+    if (!seat) return
+    seat.dataset.huiSent = ''
+    clearTimeout(bubbles.current)
+    bubbles.current = setTimeout(() => { delete seat.dataset.huiSent }, 1100)
+  }, [sending])
   // The start screen has him already; from here he only hears of files.
   return blank ? <i ref={spot} hidden /> : <div ref={clip} data-hui-peek="" aria-hidden="true"><div ref={row} data-hui-kids="" /></div>
 }

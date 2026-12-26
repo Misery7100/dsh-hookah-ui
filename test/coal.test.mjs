@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe, nods } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { between, carry, enter, kidRate, life, start } from '../src/client/coal.js'
+import { between, breathed, carry, enter, kidRate, life, start } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -760,4 +760,40 @@ test('whatever comes at an awkward moment, his eyes go on from where they are', 
   for (const gap of [100, 300, 700]) run(`a file ${gap} ms after a click`, 'cold', 0, 3000, [[0, 'poke'], [gap, 'file']])
   run('clicked while glad, then written', 'done', 0, 3000, [[0, 'poke'], [300, 'ask', 'cold']])
   for (const to of ['done', 'wait', 'cold']) run(`nodding, then ${to}`, 'work', 0, 305000, [[0, 'ask', to]])
+})
+
+test('a sent message makes him breathe in: deep when long cold, short while warm, never while he falls apart (spec 0049)', () => {
+  // He is drawn all the while, or he would still be on his way up.
+  const live = (him, from, to) => { let one; for (let ms = from; ms <= to; ms += 20) one = him.at(ms); return one }
+  const most = (him, from) => { const { y = 0 } = him.at(from).pose; let high = 0, lid = 1; him.breathe(from); for (let ms = from; ms < from + 1600; ms += 20) { const { pose, rate } = him.at(ms); high = Math.max(high, y - (pose.y ?? 0)); lid = Math.min(lid, pose.lid ?? 1); assert.equal(rate, 60) } return { high, lid } }
+  const cold = life(true)
+  cold.ask('cold', 0); live(cold, 0, 5000)
+  const deep = most(cold, 5000)
+  assert.ok(deep.high > 14 && deep.high < 18 && deep.lid < 0.3, JSON.stringify(deep))
+  cold.ask('work', 6600); live(cold, 6600, 14000)
+  const busy = most(cold, 14000)
+  assert.ok(busy.high > 6 && busy.high < 12, `one more message while he works: ${JSON.stringify(busy)}`)
+  cold.ask('cold', 16000); live(cold, 16000, 26000)
+  const short = most(cold, 26000)
+  assert.ok(short.high > 6 && short.high < 12, `he is warm: ${JSON.stringify(short)}`)
+  const late = life(true)
+  late.ask('done', 0, 30); live(late, 0, 5000); late.ask('cold', 5000); live(late, 5000, 9000)
+  assert.ok(most(late, 9000).high < 12, 'work that ended half a minute before he was shown counts')
+
+  const [broken, same] = [life(true), life(true)]
+  for (const one of [broken, same]) { one.ask('fail', 0); live(one, 0, 9000) }
+  broken.breathe(9000)
+  assert.equal(broken.at(9500).pose.y, same.at(9500).pose.y)
+  const quick = life(true)
+  quick.ask('cold', 0); live(quick, 0, 5000); quick.breathe(5000)
+  let y = live(quick, 5000, 5600).pose.y
+  quick.ask('fail', 5620)
+  for (let ms = 5620; ms < 7400; ms += 20) { const next = quick.at(ms).pose.y ?? 0; assert.ok(Math.abs(next - y) < 2.5, `a turn that fails at once: ${y} to ${next}`); y = next }
+})
+
+test('a breath begins and ends without a jump, over any pose', () => {
+  for (const state of ['cold', 'work', 'done', 'wait']) for (const s of [0, 1.6]) {
+    const pose = act(state, 7), one = breathed(pose, s, 1, true)
+    assert.ok(Math.abs((one.y ?? 0) - (pose.y ?? 0)) < 0.2 && Math.abs((one.heat ?? 0) - (pose.heat ?? 0)) < 0.02, `${state} at ${s}`)
+  }
 })

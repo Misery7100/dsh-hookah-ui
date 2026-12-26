@@ -1,0 +1,248 @@
+// Spec 0049 rows 1-3: what the agent does is hookah smoke beside its words. A small fluid on a grid, lit from the upper
+// left; each kind of work breathes out into the same air in another way. Lengths are in widths of the picture, y upwards.
+import { clamp, ease } from '../coal/figure.js'
+
+/** The grid, and the picture's own pixels: two for each of the page's. */
+export const W = 60, H = 68
+const N = W * H, TAU = Math.PI * 2
+/** The shapes were found on a grid of 88. */
+const FINE = 88 / W, DEEP = 0.9 ** FINE
+const RANDOM = Float32Array.from({ length: 4096 }, (_, i) => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s) })
+const hash = (i, j) => RANDOM[(i * 1619 + j * 3119) & 4095]
+const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j)
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
+}
+const field = () => new Float32Array(N)
+
+/**
+ * By working group (work.js). `air`: how smoke rises, swirls and is roughed up, seconds it lasts, how fast it thins; `wind`
+ * to the right, and the height `lie` it is drawn to, `hold` as strongly. `play` is called for each step.
+ */
+export const SMOKES = {
+  // Deep puffs, one slow breath at a time.
+  think: {
+    air: { rise: 0.3, curl: 4, life: 1.5, rough: 3.2, thin: 0.2 },
+    play(s) {
+      const g = s.breath(3, 1.25)
+      if (g) s.puff(0.5 + 0.05 * Math.sin(s.t * 2.3), 0.14, 0.085, 11 * g, 0.16 * Math.sin(s.t * 1.7), 0.5 * g, 4 * g)
+    },
+  },
+  // Thick rings, left and right in turn.
+  look: {
+    air: { rise: 0.1, curl: 5, life: 0.8, rough: 5, thin: 0.1 },
+    play(s) {
+      if (!s.beat(1.5)) return
+      const n = Math.floor(s.t / 1.5) % 2
+      s.ring({ x: 0.44 + 0.12 * n, y: 0.2, vx: n ? 0.13 : -0.1, vy: 0.56, r1: 0.21, turn: n ? -0.5 : 0.35, flat: 0.82 })
+    },
+  },
+  // One long exhale.
+  do: {
+    air: { rise: 0.45, curl: 7, life: 1.3, rough: 8, thin: 0.1 },
+    play(s) {
+      const way = 0.86 + 0.1 * Math.sin(s.t * 2.2), g = 0.75 + 0.25 * Math.sin(s.t * 3.7)
+      s.puff(0.13, 0.13, 0.058, 18 * g, 0.95 * Math.cos(way), 0.95 * Math.sin(way), 9)
+    },
+  },
+  // Three small rings, thrown one after another.
+  delegate: {
+    air: { rise: 0.1, curl: 4, life: 0.5, rough: 5, thin: 0.1 },
+    play(s) {
+      for (let n = 0; n < 3; n++) if (s.beat(2.1, n * 0.16)) s.ring({ x: 0.5 + (n - 1) * 0.1, y: 0.14, vx: (n - 1) * 0.25, vy: n === 1 ? 0.85 : 0.6, r0: 0.04, r1: 0.115, thick: 0.042, turn: (1 - n) * 0.5, flat: 0.8, life: 2, trail: 0.5 })
+    },
+  },
+  // A hand that writes: the wave settles into a line.
+  write: {
+    air: { rise: 0, curl: 1, life: 2.2, rough: 0.7, thin: 0.05, wind: 0.52, lie: 0.45, hold: 1.9 },
+    play(s) { s.puff(0.11, 0.45 + 0.17 * Math.sin(s.t * 5.2), 0.05, 13, 0, 0) },
+  },
+}
+/** Lit and shaded smoke by theme: on a light page it has to be darker than the page. */
+const TONES = { dark: [[238, 234, 228], [112, 107, 102]], light: [[190, 185, 178], [92, 87, 82]] }
+
+const across = one => one.r0 + (one.r1 - one.r0) * (1 - Math.exp(-one.age * 1.3))
+
+/** The air in one picture. `seed` makes it the same every time. */
+export function air(seed = Math.random() * 99) {
+  let u = field(), v = field(), d = field(), a = field(), b = field(), c = field(), w = field()
+  const p = field(), swell = field(), lump = field(), all = field(), shade = field()
+  let kind, t = 0, began = 0, dt = 1 / 30, count = 0, blow = 0, hold = 0, level = 0, rings = []
+  const sample = (f, x, y) => {
+    x = x < 0 ? 0 : x > W - 1.001 ? W - 1.001 : x
+    y = y < 0 ? 0 : y > H - 1.001 ? H - 1.001 : y
+    const i = x | 0, j = y | 0, s = x - i, r = y - j, k = j * W + i
+    return (f[k] * (1 - s) + f[k + 1] * s) * (1 - r) + (f[k + W] * (1 - s) + f[k + W + 1] * s) * r
+  }
+  const hand = {
+    /** Seconds since this kind of work began: the first puff or ring comes at once. */
+    get t() { return t - began },
+    /** Whether the moment `at` of each `every` seconds has just come. */
+    beat: (every, at = 0) => Math.floor((t - began - at) / every) !== Math.floor((t - began - dt - at) / every),
+    /** How hard a breath of `long` seconds blows now, one in `every` seconds. */
+    breath(every, long) { const q = (t - began) % every; return q < long ? Math.sin(q / long * Math.PI) : 0 },
+    ring(one) { rings.push({ age: 0, life: 2.6, r0: 0.07, r1: 0.2, thick: 0.055, flat: 0.8, vx: 0, vy: 0.4, turn: 0, trail: 1, seed: seed + t * 7, ...one }) },
+    /** `much` smoke a second breathed out at x, y, moving as vx, vy; `grow` spreads it from within. */
+    puff(x, y, r, much, vx, vy, grow = 0) {
+      const cx = x * W, cy = H - y * W, R = r * W, far = Math.ceil(R * 2)
+      for (let j = Math.max(1, Math.floor(cy - far)); j < Math.min(H - 1, cy + far); j++) for (let i = Math.max(1, Math.floor(cx - far)); i < Math.min(W - 1, cx + far); i++) {
+        const g = Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (R * R)), k = j * W + i, pull = Math.min(1, g * 0.7)
+        // No breath is even: denser here, thinner there.
+        d[k] += much * g * dt * (0.35 + 1.3 * noise(i * 0.27 * FINE + seed, j * 0.27 * FINE + t * 7))
+        if (vx || vy) { u[k] += (vx * W - u[k]) * pull; v[k] += (-vy * W - v[k]) * pull }
+        swell[k] += grow * g
+      }
+    },
+  }
+  const flows = ({ rise, curl, rough }) => {
+    for (let j = 1; j < H - 1; j++) for (let k = j * W + 1, end = k + W - 2; k < end; k++) w[k] = (v[k + 1] - v[k - 1] - u[k + W] + u[k - W]) * 0.5
+    for (let j = 2; j < H - 2; j++) for (let k = j * W + 2, end = k + W - 4; k < end; k++) {
+      const gx = Math.abs(w[k + 1]) - Math.abs(w[k - 1]), gy = Math.abs(w[k + W]) - Math.abs(w[k - W]), long = Math.sqrt(gx * gx + gy * gy) + 1e-3, m = d[k]
+      if (m > 0.03) {
+        const wild = rough * W * dt * Math.min(1, m * 2) / FINE
+        u[k] += (lump[k + W] - lump[k - W]) * wild
+        v[k] -= (lump[k + 1] - lump[k - 1]) * wild
+      }
+      // The swirls a coarse grid loses, put back.
+      u[k] += curl * dt * gy / long * w[k] / FINE
+      v[k] -= curl * dt * gx / long * w[k] / FINE + rise * W * Math.min(1.5, m) * dt
+    }
+    // Air neither piles up nor leaves holes, but for where a breath swells.
+    for (let k = W; k < N - W; k++) a[k] = swell[k] - (u[k + 1] - u[k - 1] + v[k + W] - v[k - W]) * 0.5
+    for (let n = 0; n < 11; n++) for (let j = 1; j < H - 1; j++) for (let k = j * W + 1, end = k + W - 2; k < end; k++) p[k] += 1.5 * ((a[k] + p[k - 1] + p[k + 1] + p[k - W] + p[k + W]) * 0.25 - p[k])
+    for (let j = 1; j < H - 1; j++) for (let k = j * W + 1, end = k + W - 2; k < end; k++) { u[k] -= (p[k + 1] - p[k - 1]) * 0.5; v[k] -= (p[k + W] - p[k - W]) * 0.5 }
+  }
+  const carries = ({ life, thin }) => {
+    const fade = Math.exp(-dt / life), calm = Math.exp(-dt * 0.35)
+    const right = k => (u[k] + blow) * dt, down = (i, j, k) => (v[k] - (j - level) * hold * ease(i / W * 1.6 - 0.2)) * dt
+    for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) { const x = i - right(k), y = j - down(i, j, k); b[k] = sample(u, x, y) * calm; c[k] = sample(v, x, y) * calm; a[k] = sample(d, x, y) }
+    // Forth and back again: what does not come back the same was smeared, and is put right.
+    for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
+      const dx = right(k), dy = down(i, j, k), back = sample(a, i + dx, j + dy), q = clamp(j - dy | 0, 0, H - 2) * W + clamp(i - dx | 0, 0, W - 2)
+      const least = Math.min(d[q], d[q + 1], d[q + W], d[q + W + 1]), most = Math.max(d[q], d[q + 1], d[q + W], d[q + W + 1])
+      w[k] = Math.max(0, Math.min(most, Math.max(least, a[k] + (d[k] - back) * 0.5)) * fade - thin * dt)
+    }
+    ;[u, b] = [b, u]
+    ;[v, c] = [c, v]
+    ;[d, w] = [w, d]
+  }
+  const drawRing = one => {
+    const R = across(one) * W, thick = one.thick * W * (1 + one.age * 0.25), cx = one.x * W, cy = H - one.y * W, far = R + thick * 2.6, cos = Math.cos(one.turn), sin = Math.sin(one.turn), e = one.age
+    const much = 1.7 * ease(e / 0.2) * (1 - ease((e / one.life - 0.35) / 0.65))
+    for (let j = Math.max(0, Math.floor(cy - far)); j < Math.min(H, cy + far); j++) for (let i = Math.max(0, Math.floor(cx - far)); i < Math.min(W, cx + far); i++) {
+      const dx = i - cx, dy = j - cy, x = dx * cos + dy * sin, y = (dy * cos - dx * sin) / one.flat, rho = Math.sqrt(x * x + y * y)
+      // Lumps that roll through it from its inside out, and a rim that frays with age.
+      const roll = 1 - e * 5 / FINE / (rho + 1e-3), rolled = 0.6 * noise(x * roll * 0.2 * FINE + one.seed, y * roll * 0.2 * FINE) + 0.4 * noise(dx * 0.42 * FINE - one.seed, dy * 0.42 * FINE + e * 2)
+      const q = (rho - R) / thick + (noise(dx * 0.12 * FINE + one.seed, dy * 0.12 * FINE - e * 0.6) - 0.5) * (0.5 + e * 0.55)
+      all[j * W + i] += much * Math.max(Math.exp(-q * q * 1.4) * (0.45 + 1.05 * rolled), rho < R ? 0.3 * rolled * rolled : 0)
+    }
+  }
+  return {
+    /** What is breathed out from now on; what is in the air stays there. */
+    // A hair later than now, so that the moment 0 is still to come.
+    set(next) { kind = next; began = t + 1e-6 },
+    step(seconds = 1 / 30) {
+      const { air: now, play } = SMOKES[kind], { wind = 0, lie, hold: held = 0 } = now
+      dt = seconds
+      t += dt
+      const turn = 1 - Math.exp(-dt * 3.8)
+      blow += (wind * W - blow) * turn
+      hold += (held - hold) * turn
+      if (lie) level = H - lie * W
+      swell.fill(0)
+      if (count++ % 2 === 0) for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) lump[k] = noise(i * 0.13 * FINE + seed, j * 0.13 * FINE + t * 0.55) + 0.6 * noise(i * 0.29 * FINE - seed, j * 0.29 * FINE + t * 0.9)
+      play(hand)
+      for (const one of rings) {
+        one.age += dt
+        const slow = Math.exp(-one.age * 0.55)
+        one.x += one.vx * slow * dt
+        one.y += one.vy * slow * dt
+        // It loses a little smoke behind it, which the air plays with.
+        if (one.age < one.life * 0.6) { const q = one.seed + one.age * 5, r = across(one) * 0.8; hand.puff(one.x + r * Math.cos(q * 2.1), one.y + r * one.flat * Math.sin(q * 2.1) - 0.03, 0.02, 5 * one.trail, one.vx * 0.5 + 0.25 * Math.cos(q * 3), one.vy * 0.5 * slow + 0.2 * Math.sin(q * 4)) }
+      }
+      rings = rings.filter(one => one.age < one.life)
+      flows(now)
+      carries(now)
+    },
+    /** Puts the picture into `pixels`, W by H of red, green, blue and alpha. */
+    paint(pixels, theme) {
+      for (let j = 1; j < H - 1; j++) for (let k = j * W + 1, end = k + W - 2; k < end; k++) all[k] = d[k] * 0.5 + (d[k - 1] + d[k + 1] + d[k - W] + d[k + W]) * 0.125
+      rings.forEach(drawRing)
+      const [lit, dim] = TONES[theme]
+      for (let j = 0, k = 0; j < H; j++) {
+        const edge = ease(j / (H * 0.14)) * ease((H - 1 - j) / 3)
+        for (let i = 0; i < W; i++, k++) {
+          const m = all[k], n = k * 4
+          shade[k] = ((j ? shade[k - W] : 0) * 0.45 + (j && i ? shade[k - W - 1] : 0) * 0.55) * DEEP + m * 0.115 * FINE
+          const light = Math.exp((m * 0.1 - shade[k]) * 1.15)
+          for (let q = 0; q < 3; q++) pixels[n + q] = dim[q] + (lit[q] - dim[q]) * light
+          pixels[n + 3] = 250 * (1 - Math.exp(-2.9 * m * (m / (m + 0.22)))) * edge * ease(i / 4) * ease((W - 1 - i) / 4)
+        }
+      }
+    },
+  }
+}
+
+/** A step may take so long, in ms; where it takes longer the smoke moves in half as many. */
+const SLOW = 4
+
+/**
+ * One conversation's smoke, drawn into every place that shows its sign.
+ * @returns {{ show(kind: string | undefined, places?: Element[]): void }} Without a kind the smoke is gone.
+ */
+export function smoke() {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), pictures = new Map(), seen = new Set()
+  let kind, one, image, frame, last = 0, cost = 0, drawn
+  const eye = new IntersectionObserver(all => {
+    for (const { target, isIntersecting } of all) if (isIntersecting) seen.add(target); else seen.delete(target)
+    run()
+  })
+  const theme = () => document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light'
+  const put = () => { for (const canvas of pictures.values()) canvas.getContext('2d').putImageData(image, 0, 0) }
+  /** Under Reduce Motion: the same moment of each kind of work. */
+  const still = () => {
+    const key = `${kind} ${theme()}`
+    if (key === drawn) return
+    drawn = key
+    one = air(7)
+    one.set(kind)
+    for (let i = 0; i < 40; i++) one.step(1 / 15)
+    one.paint(image.data, theme())
+    put()
+  }
+  const draw = now => {
+    frame = undefined
+    if (kind === undefined || !seen.size) return
+    if (calm.matches) { still(); return }
+    drawn = undefined
+    frame = requestAnimationFrame(draw)
+    const pause = cost > SLOW ? 1 / 15 : 1 / 30
+    if (now - last < pause * 1000 - 4) return
+    last = now
+    const from = performance.now()
+    one.step(pause)
+    one.paint(image.data, theme())
+    put()
+    cost += (performance.now() - from - cost) * 0.05
+  }
+  const run = () => { frame ??= requestAnimationFrame(draw) }
+  const leave = place => { const canvas = pictures.get(place); eye.unobserve(canvas); seen.delete(canvas); canvas.remove(); delete place.dataset.huiSmoking; pictures.delete(place) }
+  return {
+    show(next, places = []) {
+      for (const place of [...pictures.keys()]) if (next === undefined || !place.isConnected || !places.includes(place)) leave(place)
+      if (next === undefined) { kind = one = drawn = undefined; calm.removeEventListener('change', run); return }
+      if (one === undefined) { one = air(); image ??= new ImageData(W, H); calm.addEventListener('change', run) }
+      if (next !== kind) one.set(kind = next)
+      for (const place of places) {
+        // React may have emptied a place it has kept.
+        const had = pictures.get(place)
+        if (had?.parentNode === place) continue
+        const canvas = had ?? document.createElement('canvas')
+        if (!had) { canvas.width = W; canvas.height = H; canvas.dataset.huiSmoke = ''; canvas.setAttribute('aria-hidden', 'true'); pictures.set(place, canvas); eye.observe(canvas); drawn = undefined }
+        place.dataset.huiSmoking = ''
+        place.append(canvas)
+      }
+      run()
+    },
+  }
+}

@@ -1,0 +1,63 @@
+# telltale: the graded decision rows of spec 0049. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 49
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The working sign is grey hookah smoke, simulated, lit from the upper left (owner 2026-12-26: 1A 2A 3A 4A 5A): Think = slow deep puffs, one every 3 s; Look = thick rings, one every 1.5 s, left and right in turn; Do = a long exhale without a pause; Delegate = three small rings thrown one after another; Write = a wave that settles into a line. Supersedes the drawings and the colour of spec 0032 row 1; its groups, its hold of a second and the amber sign for waiting stay.
+  paths:
+  - src/client/smoke.js
+  - src/client/work.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The smoke is a picture of 30 by 34 px over the middle of the 16px slot of spec 0032 row 3, its foot 3px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it is 24 by 27 px.
+  paths:
+  - src/client/styles.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    When the work changes, the smoke that is there drifts off and the new begins at once; no picture is swapped. When work ends or something waits for the user the smoke goes at once with its line. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 4 ms; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+  paths:
+  - src/client/smoke.js
+  history:
+  - at: "2026-12-26T12:14:18Z"
+    field: text
+    was: |-
+      When the work changes, the smoke that is there drifts off and the new begins; no picture is swapped. One simulation for a conversation, 30 steps a second, 15 on a device where a step takes over 4 ms; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture.
+    why: says how the smoke ends
+    from: p1#4
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The context reading is a round glass of 18px with water up to the share in use, at least 24 % of its height (the exact share is in the tooltip): blue-grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. The water is still; while a tool or a subagent runs, reading and writing files included but not plain thinking, and for 1.1 s after a message is sent, it moves and bubbles rise. Under Reduce Motion it stands still and no bubbles rise. Its name, tooltip and card stay (spec 0028).
+  paths:
+  - patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-26T12:14:17Z"
+    field: text
+    was: |-
+      The context reading is a round glass of 18px with water up to the share in use, at least 8 %: blue-grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. The water is still; while a tool or a subagent runs, and for 1.1 s after a message is sent, it moves and bubbles rise. Its name, tooltip and card stay (spec 0028).
+    why: "a sliver of a circle at 8 % is not seen"
+    from: p1#2
+- id: 5
+  grade: ASSUMED
+  text: |-
+    When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm or at work. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged, nor under Reduce Motion.
+  paths:
+  - src/client/coal.js
+  - src/client/peek.jsx
+  history:
+  - at: "2026-12-26T12:14:18Z"
+    field: text
+    was: |-
+      When a message is sent Mr. Coal breathes in for 1.6 s (owner 2026-12-26: 6A): he swells and rises a little, shuts his eyes, and his embers brighten, more after ten minutes without work than while he is warm. Nothing lights up on the field. He does not while he is falling apart, swept off or exchanged.
+    why: says when a message counts as sent
+    from: p1#3
+declined:
+- from: p1#5
+  at: "2026-12-26T12:14:17Z"
+  why: taken into row 4 with the amendment from p1#2

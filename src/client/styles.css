@@ -1104,10 +1104,8 @@ html[data-hookah-ui] button[data-process-activity][aria-expanded="true"] [data-s
   transform: rotate(180deg);
 }
 /* Spec 0032 rows 1-3: a running group shows the working animation in place of
-   its icon, in the group of what the turn is doing (data-hui-work on the
-   conversation, set by work.js, which also defines the masks and the swap keyframes). It fills its
-   16px slot, 10px before the words, as in the running row. ::after holds the group before it, which shrinks out while the new one
-   grows in. Both share one grid cell. */
+   its icon, in the group of what the turn is doing: smoke (spec 0049), which
+   smoke.js puts into the 16px slot, 10px before the words, as in the running row. */
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] > svg {
   display: none;
 }
@@ -1124,36 +1122,26 @@ html[data-hookah-ui] [data-chat-running] > [class*="_runningDivider"] {
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon],
 html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child,
 html[data-hookah-ui] [data-chat-running] [data-hui-sign] {
+  position: relative;
   display: inline-grid;
   flex: none;
   align-content: center;
   width: 16px;
   height: 16px;
 }
+/* Spec 0049 row 2: wider and higher than its slot, over whose middle it stands. */
+html[data-hookah-ui] [data-hui-smoke] {
+  position: absolute;
+  left: -7px;
+  bottom: -3px;
+  width: 30px;
+  height: 34px;
+  max-width: none;
+  pointer-events: none;
+}
 /* 10px to the words; the chevron keeps the header's 8px. */
 html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon] {
   margin-right: 2px;
-}
-html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
-html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
-html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::before,
-html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::after,
-html[data-hookah-ui] [data-chat-running] [data-hui-sign]::before,
-html[data-hookah-ui] [data-chat-running] [data-hui-sign]::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 16px;
-  height: 16px;
-  background: var(--dsw-alias-brand-primary);
-  mask: var(--hui-work-mask) center / contain no-repeat;
-  animation: var(--hui-work-in) 0.2s ease-out;
-}
-html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
-html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::after,
-html[data-hookah-ui] [data-chat-running] [data-hui-sign]::after {
-  opacity: 0;
-  mask-image: var(--hui-was-mask, none);
-  animation: var(--hui-work-out, none) 0.2s ease-in;
 }
 
 /* Spec 0011: dsh's jump-to-latest button (ChatView in the chat copy, which
@@ -1182,24 +1170,19 @@ html[data-hookah-ui] [data-hui-bottom]::before {
 html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom] {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent), var(--dsw-elevation-panel);
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover) {
-  display: grid;
-  place-items: center;
+/* Its smoke stands in the arrow's place. */
+html[data-hookah-ui] [data-hui-bottom] {
+  position: relative;
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::before,
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 20px;
-  height: 20px;
-  background: var(--dsw-alias-brand-primary);
-  mask: var(--hui-work-mask) center / 20px 20px no-repeat;
-  animation: var(--hui-work-in) 0.2s ease-out;
+html[data-hookah-ui] [data-hui-bottom] > [data-hui-smoke] {
+  left: calc(50% - 12px);
+  bottom: calc(50% - 13px);
+  width: 24px;
+  height: 27px;
 }
-html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
-  opacity: 0;
-  mask-image: var(--hui-was-mask, none);
-  animation: var(--hui-work-out, none) 0.2s ease-in;
+html[data-hookah-ui] [data-hui-bottom][data-hui-smoking]:not(:hover)::before,
+html[data-hookah-ui] [data-hui-bottom]:hover > [data-hui-smoke] {
+  visibility: hidden;
 }
 /* Row 4: while a question, a plan review or an approval waits, the button is the pill that
    replaced the 'Needs your input' chip (row 5). On a
@@ -1225,13 +1208,11 @@ html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-
    animation while its conversation waits for the user. */
 html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [data-step-process-icon]::before,
 html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) button[data-process-activity][data-hui-live] [data-step-process-icon]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
   background: var(--hui-amber);
-  mask-image: var(--hui-mask-wait);
-  animation: none;
-}
-html[data-hookah-ui] button[data-process-activity="questions"][data-hui-live] [data-step-process-icon]::after,
-html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) button[data-process-activity][data-hui-live] [data-step-process-icon]::after {
-  content: none;
+  mask: var(--hui-mask-wait) center / contain no-repeat;
 }
 /* Nothing works in that group meanwhile, so its rows stand still too. */
 html[data-hookah-ui] [data-conversation-scroll][data-hui-card]:not([data-hui-card="answer"]) [data-hui-live] [data-shimmer] > [aria-hidden="true"] {
@@ -2182,21 +2163,6 @@ html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]::before {
 }
 html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover, [aria-current], [data-selected])::before {
   background: var(--dsw-alias-label-secondary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::before,
-  html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::before,
-  html[data-hookah-ui] [data-chat-running] [data-hui-sign]::before,
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::before {
-    animation: none;
-  }
-  html[data-hookah-ui] button[data-process-activity][data-hui-live] [data-step-process-icon]::after,
-  html[data-hookah-ui] [data-chat-running]:not([data-hui-phase]) > span:last-child::after,
-  html[data-hookah-ui] [data-chat-running] [data-hui-sign]::after,
-  html[data-hookah-ui] [data-conversation-scroll][data-hui-running]:not([data-hui-card]) [data-hui-bottom]:not(:hover)::after {
-    content: none;
-  }
 }
 
 /* ---- Spec 0036 rows 12-14: what loads shows its shape. One element is the
@@ -4535,5 +4501,29 @@ html[data-hookah-ui] [data-message-bubble] {
   /* Shortcuts are for a keyboard; dsh hides them so in its menus. */
   html[data-hookah-ui]:not([data-input-modality="keyboard"]) [data-sidebar-right-panel] [class*="_keys"] {
     display: none;
+  }
+}
+
+/* ---- Spec 0049 row 4: water in the context's glass. It is still, unless a tool or a subagent runs, or a message has
+   just gone out. ---- */
+html[data-hookah-ui] body {
+  --hui-water: #9db3bf;
+}
+html[data-hookah-ui] body[data-ds-dark-theme] {
+  --hui-water: #6f8794;
+}
+@keyframes hookah-ui-water { to { transform: translateX(12px) } }
+@keyframes hookah-ui-bubble {
+  0% { transform: none; opacity: 0 }
+  20% { opacity: 0.9 }
+  80% { opacity: 0.9 }
+  100% { transform: translateY(var(--hui-rise)); opacity: 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"]), [data-hui-sent]) [data-hui-water] {
+    animation: hookah-ui-water 1.1s linear infinite;
+  }
+  html[data-hookah-ui] :is([data-hui-running="group"][data-hui-work]:not([data-hui-work="think"]), [data-hui-sent]) [data-hui-bubble] {
+    animation: hookah-ui-bubble 1.5s ease-in infinite;
   }
 }

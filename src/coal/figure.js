@@ -304,7 +304,7 @@ const pieces = groups => {
 }
 const RIGHT = [[[67, 24], [79, 28]], [[66, 50], [79, 54], [61, 72], [74, 73]]]
 const PIECES = pieces([[[9, 13], [29, 10], [49, 14], [10, 38], [31, 37], [52, 36], [20, 60], [43, 58], [11, 78], [31, 78], [49, 77]], ...RIGHT])
-export { PIECES }
+export { PIECES, clamp, ease }
 // The new cracks as far as they have come, thin at the tip; from the edge they run on over the top and the side.
 // We look from the right and from above, so each shows its lit left or lower wall, going dark inwards, as the old crack does.
 function growing(k, thin, dark, wall) {

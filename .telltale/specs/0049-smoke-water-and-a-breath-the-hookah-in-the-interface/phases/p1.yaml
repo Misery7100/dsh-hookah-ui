@@ -1,0 +1,83 @@
+# telltale: the log of phase 1 of spec 0049: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 49
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-26T11:59:55Z"
+  plan: |-
+    New src/client/smoke.js: the fluid, five shapes, and a drawer for one conversation. work.js: watchWork finds the places among the last rows and on the jump button, puts one canvas in each and starts or stops the smoke; the five masks, their swap and data-hui-work-was go, the amber mask stays. styles.css: slot, jump button, reduced motion. SessionMeter.tsx and .module.css: glass for the bar. peek.jsx: dsh's input phase turning to sending sends hui-sent on the card, marks it for 1.1 s. coal.js: life.breathe laid over the pose. Tests: smoke stays finite and moves into the next shape, holder, breath, glass. Then live in the test session, wide and as a phone, cost measured, review by a fresh agent. Not settled by the spec: how a place that is out of view is known (IntersectionObserver per canvas).
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T12:04:30Z"
+  attempt: 1
+  claim: |-
+    at 4 % of a context of a million, 8 % of the glass's height is a sliver of a circle nobody sees, and bubbles have no room
+  evidence: |-
+    .forks/dsh-client-ui-conversation/src/client/skeleton/SessionMeter.tsx:60-66
+  action: departed
+  proposal: |-
+    ASSUMED: the glass shows at least 24 % of its height; the exact share is in its tooltip
+  options:
+  - "8 %: truer, but looks empty"
+  - "24 %: always reads as water, low values look alike"
+  lean: "24 %"
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T12:13:14Z"
+  attempt: 1
+  claim: |-
+    row 5 does not say when a message counts as sent, nor what a second one, or Reduce Motion, does
+  evidence: src/client/peek.jsx:105-117
+  action: departed
+  proposal: |-
+    ASSUMED: a message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second one within the breath goes on with it. Under Reduce Motion there is no breath, the water stands still and no bubbles rise.
+  options:
+  - "after the host has taken it: never for a refused message, but late"
+  - "at once: answers the press"
+  lean: at once
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T12:13:14Z"
+  attempt: 1
+  claim: |-
+    row 3 does not say what becomes of the smoke when work ends or something waits for the user
+  evidence: src/client/smoke.js:232-236
+  action: departed
+  proposal: |-
+    ASSUMED: when work ends or something waits for the user the smoke goes at once with its line
+  options:
+  - "let it drift off: the line it stands beside is gone"
+  - at once
+  lean: at once
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-26T12:13:39Z"
+  attempt: 1
+  claim: |-
+    reading, searching and writing files are tools too, but have groups of their own; plain thinking is a group as well
+  evidence: src/client/styles.css:4515-4529
+  action: departed
+  proposal: |-
+    ASSUMED: the water moves while any tool group but Think runs, reading and writing files included
+  options:
+  - "commands and subagents only: quieter, but not what the row says"
+  - every tool
+  lean: every tool
+- n: 6
+  at: "2026-12-26T12:14:05Z"
+  note: |-
+    The hookah drawing's path data and its test (spec 0030) are gone: the smoke replaced its last use, the working line's sign. The background line of spec 0020 ('3 subagents working') has words only, as before; no smoke there.
+- n: 7
+  at: "2026-12-26T12:14:05Z"
+  review: |-
+    24 findings (18 departures, 6 bugs): 16 fixed (blank sign and stale still picture under Reduce Motion, arrow under the smoke, empty jump button, deep breath while he works, a jump when a turn fails at once, first ring late, water still while files are read, tests for the drawer, the glass and the breath, changelog), 7 logged (p1#2-5 and the note), 1 needs nothing (the observer watches the viewport)

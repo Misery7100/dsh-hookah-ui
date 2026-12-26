@@ -1,7 +1,7 @@
 // Spec 0032 rows 1-2, spec 0013 row 10: activity groups, and each group held a second before the latest shows.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupIn, groupOf, holder, svg, waiting, workCss } from '../src/client/work.js'
+import { groupIn, groupOf, holder, placesIn, ripple, waiting, workCss } from '../src/client/work.js'
 import { BADGE_SHIFT, GLYPHS } from '../src/client/brand-art.js'
 
 test('activities fall into the five groups and Wait', () => {
@@ -35,20 +35,20 @@ test('a group stays a second, then the latest asked for shows', () => {
   let now = 0, pending
   const clock = { now: () => now, set: (fn, ms) => { pending = { fn, at: now + ms }; return 1 }, clear: () => { pending = undefined } }
   const shown = []
-  const set = holder((g, was) => shown.push(`${was ?? '-'}>${g ?? '-'}`), 1000, clock)
+  const set = holder(g => shown.push(g ?? '-'), 1000, clock)
   set('think')                       // from idle: at once
   now = 300; set('look'); set('do')  // within the second: waits, and only the latest counts
-  assert.deepEqual(shown, ['->think'])
+  assert.deepEqual(shown, ['think'])
   assert.equal(pending.at, 1000)
   now = 1000; pending.fn()
-  assert.deepEqual(shown, ['->think', 'think>do'])
+  assert.deepEqual(shown, ['think', 'do'])
   now = 1200; set('think'); set('do') // back to the shown group before the timer: nothing changes
   now = 2000; pending.fn()
-  assert.deepEqual(shown, ['->think', 'think>do'])
+  assert.deepEqual(shown, ['think', 'do'])
   now = 2500; set(undefined)          // idle: at once
-  assert.deepEqual(shown, ['->think', 'think>do', 'do>-'])
+  assert.deepEqual(shown, ['think', 'do', '-'])
   set('look'); now = 2600; set('think'); set(undefined)  // idle while a hold waits: at once, and the hold is dropped
-  assert.deepEqual(shown, ['->think', 'think>do', 'do>-', '->look', 'look>-'])
+  assert.deepEqual(shown, ['think', 'do', '-', 'look', '-'])
   assert.equal(pending, undefined)
 })
 
@@ -70,15 +70,22 @@ test('the default clock calls setTimeout unbound, as a browser requires', async 
   }
 })
 
-test('each group has a mask, a still copy and its own swap keyframes, all in one 16px box', () => {
-  for (const g of ['think', 'look', 'write', 'do', 'delegate', 'wait']) {
-    assert.match(svg(g), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16">/)
-    assert.match(svg(g, true), /animation-play-state:paused/)
-    assert.equal(workCss.match(new RegExp(`--hui-mask-${g}: url`, 'g')).length, 2)
-    assert.equal(workCss.includes(`@keyframes hookah-ui-in-${g} `), g !== 'wait', 'waiting is no group')
-  }
-  // What is empty in its first frame needs another one to stand still in.
-  for (const g of ['think', 'write', 'wait']) assert.match(svg(g, true), /animation-delay:-[\d.]+s!important/)
+test('only what waits for the user is still a mask, with a still copy', () => {
+  assert.match(ripple(false), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16">/)
+  assert.match(ripple(true), /animation-play-state:paused.*animation-delay:-[\d.]+s!important/)
+  assert.equal(workCss.match(/--hui-mask-wait: url/g).length, 2)
+})
+
+test('the smoke stands in the last rows and on the button back to the end', () => {
+  const row = (...signs) => ({ querySelectorAll: () => signs })
+  const rows = [row('far'), ...Array.from({ length: 22 }, () => row()), row('group'), row('running')]
+  rows.forEach((one, i) => { one.previousElementSibling = rows[i - 1] })
+  const flow = { isConnected: true, lastElementChild: rows.at(-1) }, box = { children: [flow] }, view = { children: [box] }, scroll = { children: [view], querySelector: () => flow }
+  Object.assign(flow, { parentElement: box }); Object.assign(box, { parentElement: view }); Object.assign(view, { parentElement: scroll })
+  for (const one of [flow, box, view]) one.hasAttribute = () => false
+  assert.deepEqual(placesIn(scroll), ['running', 'group'], 'the 25th row from the end is not searched')
+  view.children.push({ hasAttribute: name => name === 'data-hui-bottom-slot', firstElementChild: 'button' })
+  assert.deepEqual(placesIn(scroll), ['running', 'group', 'button'])
 })
 
 // Spec 0013 row 2: h o o k a h on a 12.03 advance from x 26.96, 10.4 wide (k is BrandWordmark's own, which
