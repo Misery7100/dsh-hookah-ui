@@ -201,3 +201,56 @@ entries:
   at: "2026-12-26T05:19:26Z"
   note: |-
     Reviewed twice by fresh agents. Second review: 6 findings, all fixed but one that is noted in the code (an end's time is the host's clock). Added: whoever works in a frame of the page has not left it; nobody is exchanged while the page is scrolled up.
+- n: 19
+  decision: 23
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-26T05:59:32Z"
+  attempt: 1
+  claim: |-
+    a click right after a finish threw away his smile and his heat; the owner wants it to take the ash only
+  evidence: src/client/coal.js
+  action: departed
+  proposal: |-
+    ASSUMED: A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again within 3 minutes. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
+  options:
+  - "every click wakes him: he loses his face and heat"
+  lean: "the owner's word"
+- n: 20
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T05:59:32Z"
+  attempt: 1
+  claim: how ash looks on his head and how his shadow moves had no rule
+  evidence: src/coal/figure.js
+  action: decided
+  proposal: |-
+    ASSUMED: The ash on his head is a soft layer with a thickness of its own on both steps, rounded over the edges and hanging down at the front in uneven lobes; it grows with the time since the finish. His shadow follows his height: at 26 units, the top of his jump, it is less than two thirds as wide and less than half as dark as on the ground.
+  options:
+  - "fine flakes: hard to see in a session"
+  - "a pale skin that thins out down his sides: reads as another colour"
+  lean: "the soft layer, the owner's pick"
+- n: 21
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-26T06:04:33Z"
+  attempt: 1
+  claim: |-
+    one light line of the same strength ran along the top, left and right edges of his front, whatever lay beside them
+  evidence: src/coal/figure.js
+  action: decided
+  proposal: |-
+    ASSUMED: The light comes from above. The top edges of his front and of its lower step carry a thin highlight; along the upright edges it fades out on the way down. The right edge is a worn corner: a narrow strip between the tone of the front and that of the darker side, which goes as he heats up. Ash lies over the edges, never under their highlight.
+  options:
+  - "the same line on every edge: the owner found it inconsistent"
+  lean: light by where an edge faces
+- n: 22
+  at: "2026-12-26T06:04:33Z"
+  note: |-
+    Review of the click, the ash and the shadow by a fresh agent: 6 findings, all fixed (a click and typing within half a second added the swing or the hop twice; reduced motion ignored the click; a newer end or the computer's sleep handled the shaken-off ash wrongly; the glow on the ground faded with the shadow).
+- n: 23
+  at: "2026-12-26T06:07:21Z"
+  note: |-
+    Owner 2026-12-26, on the click, the soft ash, the shadow and the edges in the dev dsh: 'All good'.

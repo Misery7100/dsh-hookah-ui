@@ -64,16 +64,20 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
   body += face('top', top, linear('b', -15, 1, mixc(carbon, pale, .34), mixc(carbon, pale, .62)), 23, .8)
   body += face('floor', floor, mixc(carbon, pale, .5), 0, .95) + face('wall', wall, mixc(carbon, '#141111', .3), 0, .95)
   body += face('front', OUT, linear('c', 0, 82, mixc(carbon, pale, .1), mixc(carbon, '#141111', .2), 0, 30), 5, 1)
+  const line = (p, c2, w, o = 1) => `<path d="${d(p, false)}" fill="none" stroke="${c2}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round" opacity="${f(o)}"/>`
+  // The light comes from above: the top edges catch it, the upright ones lose it on the way down. The right one is no
+  // outline but a worn corner, so between the front and the darker side lies a strip that is half of each.
+  const lightDown = (n, y1, y2, o) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y1}" y2="${y2}"><stop stop-color="#ffe9d6" stop-opacity="${o}"/><stop offset="1" stop-color="#ffe9d6" stop-opacity="0"/></linearGradient>`; return `url(#${id}${n})` }
+  body += line([[83.3, 15], [85.2, 44], [83.2, 70], [77, 80]], mixc(carbon, '#141111', .3), 2.6, .55 * (1 - h) * (1 - clamp(blaze / 60)))
+    + line([OUT[12], OUT[0], OUT[1], OUT[2]], '#ffe9d6', .8, .26) + line([OUT[3], OUT[4]], '#ffe9d6', .8, .26) + line([OUT[12], OUT[11], OUT[10]], lightDown('el', 11, 58, .26), .8) + line([OUT[4], OUT[5], OUT[6]], lightDown('er', 14, 46, .2), .8)
   if (cap > .01) {
-    const fringe = (a, b, n, seed, deep3) => { const out = [a]; for (let i = 0; i <= n; i++) { const u = i / n, px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u; out.push([px, py + (i % 2 ? .35 : 1) * deep3 * (.45 + .75 * rnd(seed + i)) * Math.min(1, u * 6, (1 - u) * 6)]) } return smooth([...out, b]) + 'Z' }
-    const dust = mixc(ASH, '#ffffff', .22), o = f(shaken ? cap * (1 - ease((swept - .08) / .5)) : cap)
     let hold = ''
     if (swept !== undefined && !shaken) {
       const front = -40 + 190 * swept / SWEEP
       defs += `<linearGradient id="${id}u" gradientUnits="userSpaceOnUse" x1="${f(front)}" x2="${f(front + 20)}" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}v" maskUnits="userSpaceOnUse" x="-20" y="-40" width="180" height="140"><rect x="-20" y="-40" width="180" height="140" fill="url(#${id}u)"/></mask>`
       hold = ` mask="url(#${id}v)"`
     }
-    body += `<g opacity="${o}"${hold}><path d="${d(top)}" fill="${dust}"/><path d="${d(floor)}" fill="${mixc(dust, '#48423f', .16)}"/><path d="${fringe([3, .5], [61, -.4], 13, 31, 7 * cap)}" fill="${mixc(dust, '#48423f', .2)}"/><path d="${fringe([64.5, 10], [83, 13.6], 6, 57, 4.5 * cap)}" fill="${mixc(dust, '#48423f', .28)}"/></g>`
+    body += `<g opacity="${f(shaken ? 1 - ease((swept - .08) / .5) : 1)}"${hold}>${layer(cap, id, ASH, linear)}</g>`
   }
   if (blaze > 0) {
     const tone = w => [ink(clamp(w * blazing) * deep), veil(w * blazing)], bands = [...Array.from({ length: 12 }, (_, i) => [blaze - 14 * (i + 1) / 12, .2 + .66 * (i + 1) / 12]), ...Array.from({ length: 5 }, (_, i) => [blaze - 14 - 24 * (i + 1), .86 + .028 * (i + 1)])]
@@ -90,8 +94,6 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     burnt = { side: cover('side', side, up('side')) + (blaze > 0 ? `<path d="${d(side)}" fill="#2a1210" opacity="${f(.2 * blazing * clamp(blaze / 60))}"/>` : ''), top: cover('top', top, ring), floor: spot('floor', floor, 62), wall: spot('wall', wall, 66), front: cover('front', OUT, up('front')) }
   }
   for (const n of ['side', 'top', 'floor', 'wall', 'front']) body = body.replace(`@${n}!`, burnt[n] ?? '')
-  const line = (p, c2, w, o = 1) => `<path d="${d(p, false)}" fill="none" stroke="${c2}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round" opacity="${f(o)}"/>`
-  body += line([OUT[11], OUT[12], OUT[0], OUT[1], OUT[2]], '#ffe9d6', .8, .26) + line([OUT[3], OUT[4], OUT[5], OUT[6]], '#ffe9d6', .8, .16)
   // The crack is a gap with depth. We look at him from the right and from above, so its left wall shows; the rest is the dark behind it.
   // It runs on over the floor of the lost corner, and its branch goes round to the side.
   const onFloor = ([x, z]) => [x + z * SX, 10 + (x - 63) * .2 + z * SY], onSide = ([z, yy]) => [85 + z * SX, yy + z * SY]
@@ -144,7 +146,9 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
     const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
     whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
   }
-  // Behind the field there is no ground under him.
+  // Behind the field there is no ground under him. The higher he is above it, the smaller and fainter his shadow; pressed
+  // together he is wider, and so is it.
+  const up = clamp(-y / 30), wide = (46 - 22 * up) * (1 + squash * .8)
   let ground = clamp(1 - y / 12), gust = ''
   if (flick !== undefined) {
     [whole, gust] = blown(whole, flick, 33 * pile, id, ASH)
@@ -152,7 +156,21 @@ export function coal({ heat = 0, eyes = 'open', look = [0, 0], flame = 0, y = 0,
   }
   // From anywhere on his head: as the flick gets there, or, shaken off, to either side with each swing.
   if (swept !== undefined && cap > .01) gust += grains(Math.round((shaken ? 84 : 56) * Math.min(1, cap / .5)), swept, i => { const a = 82 * rnd(i * 2.7), v = rnd(i * 5.1), x0 = a + BACK[0] * v, swing = i % 4; return [x0 - 51 + x, (a > 62 ? 11 : 0) + BACK[1] * v - 84 + y, shaken ? .05 + SWING * swing + .06 * rnd(i * 9.1) : (x0 + 30) / 190 * SWEEP, shaken && swing % 2 ? -1 : 1] }, ASH)
-  return `<defs>${defs}</defs><g opacity="${f(ground)}"><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="3" cy="0" rx="${f(46 - Math.min(14, -y * .3))}" ry="3.2" fill="#000" opacity="${theme === 'dark' ? .42 : .2}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+  return `<defs>${defs}</defs><g opacity="${f(ground)}"><ellipse cx="4" cy="1" rx="70" ry="8" fill="url(#${id}s)"/><ellipse cx="${f(3 + x)}" cy="0" rx="${f(wide)}" ry="${f(3.2 - 1.2 * up)}" fill="#000" opacity="${f((theme === 'dark' ? .42 : .2) * (1 - .7 * up))}"/></g><g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => scatter(b, i, ASH)).join('')}`
+}
+// The ash on his head, `c` from 0 to 1 of it: a soft layer with a thickness of its own on both steps. It is rounded over the
+// edges and hangs down at the front in uneven lobes.
+const blob = p => { const m = p.map((q, i) => { const v = p[(i + 1) % p.length]; return [(q[0] + v[0]) / 2, (q[1] + v[1]) / 2] }); return `M${m.at(-1).map(f).join(' ')}` + p.map((q, i) => `Q${q.map(f).join(' ')} ${m[i].map(f).join(' ')}`).join('') + 'Z' }
+const layer = (c, id, ASH, linear) => {
+  const t = 6 * c, k = 8.5 * c, tone = (to, u) => mixc(ASH, to, u), light = '#ffffff', dark = '#48423f'
+  const upper = [[5, 2], [9, -3.5 - t * .5], [18, -10 - t * .8], [28, -15 - t * .75], [40, -15.5 - t], [52, -16.5 - t * .7], [66, -15.5 - t * 1.05], [79, -15.5 - t * .8], [83, -13.5], [76, -8], [68, -2.6], [62.6, 1.5],
+    [60.5, 1 + k * .55], [57, 1 + k * .95], [53, 1 + k * .7], [49, k * .45], [45, k * .75], [40, k * 1.25], [35, k * 1.05], [31, k * .5], [27, k * .55], [23, k * .95], [18.5, 1 + k * .9], [14.5, 1 + k * .45], [10.5, 1.5 + k * .7], [6.5, 2 + k * .75], [4, 2.5 + k * .3]]
+  const lower = [[63.6, 11], [68, 4], [76, -2.5 - t * .3], [84, -5.5 - t * .45], [95, -3.5 - t * .55], [104, -2 - t * .2], [105, .8], [97, 6], [90, 10.5], [85, 14.6],
+    [82.5, 14 + k * .5], [79, 13.5 + k * .75], [75, 13 + k * .4], [71, 12 + k * .55], [67, 11.5 + k * .6], [64, 11 + k * .2]]
+  // Each lies flat on top, and what hangs over the front edge turns away from the light.
+  const heap = (n, p, y1, y2, front, y3, y4, pale, more = '') => `<path d="${blob(p)}" fill="${linear('u' + n, y1, y2, tone(dark, .1), tone(light, .34))}"/><clipPath id="${id}uc${n}"><path d="${blob(p)}"/></clipPath><g clip-path="url(#${id}uc${n})"><path d="${front}" fill="${linear('uf' + n, y3, y4, tone(light, pale), tone(dark, .5))}"/>${more}</g>`
+  const fold = (path, w, o) => `<path d="${path}" fill="none" stroke="${tone(dark, .3)}" stroke-width="${w}" stroke-linecap="round" opacity="${f(o * c)}"/>`
+  return `<g opacity="${f(Math.min(1, c * 2.4))}">${heap(0, lower, -8, 11, 'M62 11.5Q73 13 85 15.2L106 0V40H62Z', 11, 14 + k * .8, .1)}${heap(1, upper, -16 - t, 0, 'M0 2.2Q8 1.2 33 .2T63 1.6L84-13V30H0Z', 0, 1 + k * 1.15, .2, fold('M12-2.5Q22-8 34-6T56-8', 2.4, .28) + fold('M36-12Q46-10 60-12.5', 2, .25))}</g>`
 }
 /** How long a flick takes to clear what is left of him, in seconds. */
 export const FLICK = 1

@@ -309,6 +309,27 @@ decisions:
   - src/coal/tongs.js
   - src/client/coal.js
   from: p0#17
+- id: 26
+  grade: ASSUMED
+  text: |-
+    A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again within 3 minutes. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
+  paths:
+  - src/client/coal.js
+  from: p0#19
+- id: 27
+  grade: ASSUMED
+  text: |-
+    The ash on his head is a soft layer with a thickness of its own on both steps, rounded over the edges and hanging down at the front in uneven lobes; it grows with the time since the finish. His shadow follows his height: at 26 units, the top of his jump, it is less than two thirds as wide and less than half as dark as on the ground.
+  paths:
+  - src/coal/figure.js
+  from: p0#20
+- id: 28
+  grade: ASSUMED
+  text: |-
+    The light comes from above. The top edges of his front and of its lower step carry a thin highlight; along the upright edges it fades out on the way down. The right edge is a worn corner: a narrow strip between the tone of the front and that of the darker side, which goes as he heats up. Ash lies over the edges, never under their highlight.
+  paths:
+  - src/coal/figure.js
+  from: p0#21
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

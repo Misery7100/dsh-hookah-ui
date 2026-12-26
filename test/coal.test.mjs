@@ -373,7 +373,7 @@ test('woken by a paste or a file, all at once, he shakes himself and then still 
   assert.ok(leans > 900, `${leans}`)
 })
 
-test('a click wakes him: drowsy he opens his eyes with a start, after a finish he shakes the ash off', () => {
+test('a click wakes him: drowsy he opens his eyes with a start, asleep after a finish he shakes the ash off', () => {
   const him = life()
   him.ask('cold', 0)
   for (let now = 0; now < 15000; now += 16) him.at(now)
@@ -391,7 +391,7 @@ test('a click wakes him: drowsy he opens his eyes with a start, after a finish h
   assert.ok(high < -7 && (last.lid ?? 1) > .9)
   for (let now = 16000; now < 22000; now += 16) assert.ok((him.at(now).pose.lid ?? 1) > .9, 'and stays awake')
   const done = life()
-  done.ask('done', 0, 60)
+  done.ask('done', 0, 280)
   for (let now = 0; now < 15000; now += 16) done.at(now)
   done.poke(15000)
   assert.equal(done.state, 'cold')
@@ -400,9 +400,9 @@ test('a click wakes him: drowsy he opens his eyes with a start, after a finish h
   fresh.ask('work', 0)
   fresh.at(9000)
   fresh.ask('done', 9000)
-  for (let now = 9000; now < 10500; now += 16) fresh.at(now)
-  fresh.poke(10500)
-  assert.ok(fresh.at(10600).pose.y < -3, 'no ash yet: he hops')
+  for (let now = 9000; now < 11000; now += 16) fresh.at(now)
+  fresh.poke(11000)
+  assert.ok(fresh.at(11100).pose.y < -3 && fresh.state === 'done', 'no ash yet: he hops')
   const broken = life()
   broken.ask('fail', 0)
   broken.at(2000)
@@ -414,6 +414,60 @@ test('a click wakes him: drowsy he opens his eyes with a start, after a finish h
   busy.at(9000)
   busy.poke(9000)
   assert.equal(busy.state, 'work')
+})
+
+test('a click just after a finish takes only his ash: he stays glad, and cools as if nobody had touched him', () => {
+  for (const at of [6000, 20000, 90000]) {
+    const [him, twin] = [life(), life()]
+    for (const one of [him, twin]) { one.ask('work', 0); one.at(9000); one.ask('done', 9000) }
+    for (let now = 9000; now < 9000 + at; now += 16) { him.at(now); twin.at(now) }
+    assert.equal(him.poke(9000 + at), false, 'the end is not seen by that')
+    let was, swings = 0
+    for (let now = 9000 + at; now < 14000 + at; now += 16) {
+      const [a, b] = [him, twin].map(one => one.at(now).pose)
+      for (const key of ['heat', 'ember', 'glad', 'sleep', 'lid', 'eyes', 'flame']) assert.equal(a[key], b[key], `${key} at ${now}`)
+      swings = Math.max(swings, Math.abs(a.rot ?? 0))
+      if (was) assert.ok(Math.abs((a.rot ?? 0) - (was.rot ?? 0)) < 5, `${now}`)
+      was = a
+    }
+    assert.ok(him.state === 'done' && swings > 5 && !was.swept && was.cap < .02 && !was.rot)
+    assert.ok(him.at(14000 + at + 200000).pose.cap > .8, 'it gathers again')
+  }
+})
+
+test('a click, and something else within its half second: no jerk', () => {
+  for (const [ends, gap] of [[8000, 100], [8000, 192], [8000, 320], [8000, 640], [1900, 100], [1900, 250]]) for (const next of ['cold', 'work', 'done', 'wait']) {
+    const him = life()
+    him.ask('work', 0)
+    him.at(9000)
+    him.ask('done', 9000)
+    let now = 9000, was
+    for (; now < 9000 + ends; now += 16) him.at(now)
+    him.poke(now)
+    const asked = now + gap
+    for (; now < asked + 2000; now += 16) {
+      if (now >= asked && now < asked + 16) him.ask(next, now, 0)
+      const { pose } = him.at(now)
+      if (was) for (const [key, most] of [['rot', 5], ['y', 3], ['squash', .05], ['lid', was.glad > .5 === pose.glad > .5 ? .3 : 2]]) { const [a, b] = [was, pose].map(one => one[key] ?? (key === 'lid' ? 1 : 0)); assert.ok(Math.abs(a - b) < most, `${next} ${gap} after ${ends}, ${key} at ${now}: ${a} to ${b}`) }
+      was = pose
+    }
+  }
+  const clean = life()
+  clean.ask('done', 0, 30)
+  for (let now = 0; now < 5000; now += 16) clean.at(now)
+  clean.poke(5000)
+  for (let now = 5000; now < 20000; now += 16) clean.at(now)
+  clean.ask('done', 20000, 5)
+  assert.ok(clean.at(20016).pose.cap < .05 && clean.clean(20016), 'a newer end brings no ash at once')
+  clean.nap(3600000)
+  assert.ok(clean.at(23000).pose.cap > .9 && !clean.clean(23000), 'but an hour does')
+})
+
+test('his shadow goes with the jump: smaller and fainter the higher he is', () => {
+  const shadow = y => { const [, rx, o] = /<ellipse cx="[^"]*" cy="0" rx="([\d.]+)"[^>]* fill="#000" opacity="([\d.]+)"/.exec(coal({ y })); return [Number(o), Number(rx)] }
+  let [o, rx] = shadow(0)
+  for (const y of [-5, -10, -20, -26]) { const next = shadow(y); assert.ok(next[0] < o && next[1] < rx); [o, rx] = next }
+  assert.ok(o < .21 && rx < 30)
 })
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {

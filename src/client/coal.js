@@ -73,11 +73,14 @@ export function enter(pose, t, small) {
 
 /** What he does over time, without a page: times are in milliseconds. `small`: he is there all day, so he takes less. */
 export function life(small = false) {
-  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old
+  let state, then, age, began = 0, before, warm, last, out = -Infinity, typed = -Infinity, poked = -Infinity, turned = 0, swept, seen = 0, old, cleared, added = {}
   const play = (next, now, at) => {
+    cleared = undefined
     // The ash on his head does not fade: woken by somebody he shakes it off himself, and new work flicks it off.
     if (last?.cap > 0.05 && last.swept === undefined && state !== 'sweep') swept = { at: now, cap: last.cap, shaken: next === 'cold' }
-    before = last && state !== 'sweep' ? { pose: { ...last, cap: 0 }, t: at, long: blendOf(next) } : undefined
+    // Where a shake or a start goes on in the next state, it is added there again.
+    const goes = next === 'cold' || next === 'done' ? added : {}, less = key => (last[key] ?? 0) - (goes[key] ?? 0)
+    before = last && state !== 'sweep' ? { pose: { ...last, cap: 0, rot: less('rot'), y: less('y'), squash: less('squash') }, t: at, long: blendOf(next) } : undefined
     // Only what comes live goes on from his heat; an old end is long cold.
     warm = before && next !== 'work' && at < 5 ? { was: last, t: at } : undefined
     state = next
@@ -90,16 +93,23 @@ export function life(small = false) {
     /** Whether he has slept so long that he is not woken, but exchanged for a fresh one. */
     spent(now) { return last !== undefined && then === undefined && state === 'done' && now - out > SETTLED * 1000 && now - began >= SPENT },
     /** The computer slept as well, and its clock with it: he has slept for `ms` more. */
-    nap(ms) { if (state === 'done') began -= ms },
+    nap(ms) { if (state === 'done') { began -= ms; if (cleared !== undefined) cleared -= ms } },
+    /** Whether he has shaken his ash off a short while ago. */
+    clean(now) { return cleared !== undefined && now - cleared < AGAIN * 1000 },
     /** Somebody writes; he looks on for `hold` ms. */
     type(now, hold = 1600) { typed = Math.max(typed, now + hold) },
-    /** Somebody clicked him: asleep after a finish he shakes his ash off, drowsy he opens his eyes; either way he starts. */
+    /**
+     * Somebody clicked him. Just finished he only shakes his ash off, and is glad and cools as before; asleep after a finish
+     * he wakes, drowsy he opens his eyes. Without ash he starts.
+     * @returns {boolean} Whether that woke him from a finish.
+     */
     poke(now) {
-      if (!this.rests) return
+      if (!this.rests) return false
       if (state === 'done') {
-        this.ask('cold', now)
-        // Just finished, he has no ash to shake off yet.
-        if (!swept && state === 'cold') poked = now
+        this.at(now)
+        if (last.sleep > 0.1) { this.ask('cold', now); return true }
+        if (swept || now - out <= SETTLED * 1000 || now - poked <= HOP * 1000) return false
+        if (last.cap > 0.05) { swept = { at: now, cap: last.cap, shaken: true }; cleared = now } else poked = now
       } else if (!swept && now - out > SETTLED * 1000 && now - poked > HOP * 1000) {
         this.at(now)
         const t = (now - began) / 1000
@@ -107,15 +117,18 @@ export function life(small = false) {
         if (warm) warm.t -= t
         began = poked = now
       }
+      return false
     },
     ask(next, now, since) {
       if (next === (then ?? state)) {
         // Another end came, of a turn nobody told him of: he has not slept since the former one.
         // ponytail: an end's time is the host's, `began` the browser's; clocks more than 10 s apart can make a former end look new.
         if (state === 'done' && then === undefined && now - since * 1000 > began + 10000) {
+          const [was, wiped] = [cleared, swept?.shaken ? swept : undefined]
           play(next, now, start(next, undefined, since))
-          // He goes on sleeping under the ash he has.
-          swept = undefined
+          // He goes on under the ash he has, or without the ash he has shaken off.
+          cleared = was
+          swept = wiped
           if (before) before.pose = last
         }
         return
@@ -178,8 +191,7 @@ export function life(small = false) {
       if (u < 1) {
         const was = before.pose, mixed = between(was, pose, ease(u))
         if (state === 'cold' && swept?.shaken) {
-          const s = (now - swept.at) / 1000
-          Object.assign(mixed, { rot: mixed.rot + 9 * Math.sin(s / SWING * Math.PI) * ease(s / 0.1) * (1 - ease((s - 0.3) / 0.45)), pivot: [4, 0] })
+          const s = t - before.t
           if (s < 0.3) Object.assign(mixed, { glad: was.glad, sleep: was.sleep }); else mixed.lid = 0.16 + 0.84 * ease((s - 0.3) / 0.3)
         }
         else {
@@ -189,12 +201,19 @@ export function life(small = false) {
         }
         pose = mixed
       }
+      added = {}
+      // What he shook off gathers again, slowly.
+      if (cleared !== undefined) pose = { ...pose, cap: pose.cap * ease((now - cleared) / 1000 / AGAIN) }
       if (swept) {
         const s = (now - swept.at) / 1000
+        if (swept.shaken && (state === 'done' || state === 'cold')) { added.rot = shaking(s); pose = { ...pose, rot: (pose.rot ?? 0) + added.rot, pivot: [4, 0] } }
         if (s < (swept.shaken ? SHAKEN : FLICK)) pose = { ...pose, cap: swept.cap, swept: s, shaken: swept.shaken }; else swept = undefined
       }
       const hop = (now - poked) / 1000 / HOP
-      if (hop < 1 && state === 'cold') pose = { ...pose, y: (pose.y ?? 0) - 9 * Math.sin(clamp(hop / 0.6) * Math.PI), squash: (pose.squash ?? 0) + (hop < 0.6 ? -0.05 * Math.sin(hop / 0.6 * Math.PI) : 0.07 * Math.sin((hop - 0.6) / 0.4 * Math.PI)) }
+      if (hop < 1 && (state === 'cold' || state === 'done')) {
+        added = { ...added, y: -9 * Math.sin(clamp(hop / 0.6) * Math.PI), squash: hop < 0.6 ? -0.05 * Math.sin(hop / 0.6 * Math.PI) : 0.07 * Math.sin((hop - 0.6) / 0.4 * Math.PI) }
+        pose = { ...pose, y: (pose.y ?? 0) + added.y, squash: (pose.squash ?? 0) + added.squash }
+      }
       // He was woken: back from the writing he looks about again before he gets drowsy.
       if (state === 'cold' && near === 1 && u >= 1 && !warm && t > 6) { before = undefined; began = now - t % 6 * 1000 }
       if (near > 0) {
@@ -229,6 +248,10 @@ const GLANCE = 2800
 const lidOf = pose => pose.lid ?? (pose.eyes === 'low' ? 0.16 : pose.eyes === 'wide' ? 1.1 : 1)
 /** Until the last grain he has shaken off is gone, in seconds. */
 const SHAKEN = 1.15
+/** How far he swings to a side, `s` seconds after he began to shake himself. */
+const shaking = s => 9 * Math.sin(s / SWING * Math.PI) * ease(s / 0.1) * (1 - ease((s - 0.3) / 0.45))
+/** Seconds until ash he has shaken off lies on him again. */
+const AGAIN = 180
 /** Seconds he takes to lean over to the writing, and to go back. */
 const LEAN = 0.5, BACK = 1.3
 
@@ -298,7 +321,7 @@ export function stand(page, place, kid = false) {
     svg.classList.toggle('idle', !kid && him.rests)
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
     drawn = now
-    const one = calm.matches ? { pose: act(him.state, STILL[him.state]), rate: 12 } : him.at(now), last = one.pose
+    const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now), last = one.pose
     // Three of them at work cost more than he does otherwise.
     rate = kid && one.rate === 12 ? 8 : one.rate
     mark('data-hui-behind', one.behind)
@@ -344,9 +367,9 @@ export function stand(page, place, kid = false) {
   const poke = () => {
     wake()
     if (!him.rests) return
-    him.poke(performance.now())
-    box.dataset.huiCoal = him.state
     rate = 60
+    if (!him.poke(performance.now())) return
+    box.dataset.huiCoal = him.state
     box.dispatchEvent(new CustomEvent(POKE, { bubbles: true }))
   }
   // He is exchanged for whoever comes back after a while, too.

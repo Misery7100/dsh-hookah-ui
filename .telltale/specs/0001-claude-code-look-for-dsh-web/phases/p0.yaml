@@ -2067,3 +2067,13 @@ entries:
     the tongs are drawn in our own element; dsh's field and its events are left alone
   evidence: src/client/coal.js
   action: decided
+- n: 193
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T06:07:21Z"
+  attempt: 1
+  claim: |-
+    the click, the ash, the edges and the shadow live in our own element; dsh's field and its events are left alone
+  evidence: src/client/coal.js
+  action: decided
