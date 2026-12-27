@@ -112,7 +112,7 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    README.md is written for users, at most about 80 lines: what the theme is (neutral dark and light), described on its own terms with no other vendor's product name (spec 0001 row 6), with 'Unofficial; not made by or affiliated with DeepSeek.' in its first paragraph, under the banner and badges (spec 0021); install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the copies only on 0.3.0-rc.2); the update warning; turning it off; the dsh-dream-skin conflict (spec 0001 row 7); a Licence section pointing to THIRD_PARTY_NOTICES.md. It has no development section.
+    README.md is written for users and short, about 50 lines with the banner: what the theme is, with 'Unofficial; not made by or affiliated with DeepSeek.' in its first paragraph, under the banner and badges (spec 0021), on its own terms with no other vendor's product name (spec 0001 row 6); at most four points on what it brings, Mr. Coal first; install into a dsh profile, turning it off and the dsh-dream-skin conflict (spec 0001 row 7); compatibility in one paragraph (dsh >=0.3.0-rc.2 <0.4.0, the copies only on 0.3.0-rc.2); a Licence section pointing to THIRD_PARTY_NOTICES.md. How to open artifacts under a domain is in docs/artifacts.md. It has no development section. Links to files of the repository are whole addresses, since npm shows the README too.
   paths:
   - README.md
   history:
@@ -128,6 +128,12 @@ decisions:
       README.md is rewritten for users, at most about 80 lines: what the theme is (neutral dark and light), described on its own terms with no other vendor's product name (spec 0001 row 6), opening with 'Unofficial; not made by or affiliated with DeepSeek.'; install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the four copies only on 0.3.0-rc.2); the update warning; turning it off; the dsh-dream-skin conflict (spec 0001 row 7); a short development section (npm run build, patches, npm test); a Licence section pointing to THIRD_PARTY_NOTICES.md.
     why: |-
       Owner 2026-12-22: remove the README's Develop section; found stale by the 0021 P2 review.
+  - at: "2026-12-27T06:41:34Z"
+    field: text
+    was: |-
+      README.md is written for users, at most about 80 lines: what the theme is (neutral dark and light), described on its own terms with no other vendor's product name (spec 0001 row 6), with 'Unofficial; not made by or affiliated with DeepSeek.' in its first paragraph, under the banner and badges (spec 0021); install into a dsh profile; compatibility (dsh >=0.3.0-rc.2 <0.4.0, the copies only on 0.3.0-rc.2); the update warning; turning it off; the dsh-dream-skin conflict (spec 0001 row 7); a Licence section pointing to THIRD_PARTY_NOTICES.md. It has no development section.
+    why: |-
+      Owner 2026-12-27: 'cleanup readme pls to make is clean, without insanely long unordered list of claims'
 - id: 8
   grade: ASSUMED
   text: |-
