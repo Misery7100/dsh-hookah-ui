@@ -1,0 +1,76 @@
+# telltale: the log of phase 3 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-27T12:39:36Z"
+  plan: |-
+    Files: plugins/core/{cordis.patch.yml,host/index.js,client/index.jsx,client/settings.jsx,client/settings.css,build.mjs,test} new, takes the package's own row (0001#2, 51#1, 51#3); plugins/ui/package.json new, row name ./host/index.js (0001#2); root package.json exports and patch list; copies.cjs uiOn and the 21 guards (51#4); Interactive replies and projects' defaults register in hookah.settings.module (51#3); tests, README, CHANGELOG. Not settled by the spec: where a plugin's title, line and off-text stand (a hookah field in its package.json, read by the build); whether kit/ comes now (no: core uses dsh's Switch and icons, nothing is shared yet); saved settings of the row hookah-ui carry the old module name in a profile's patch file and would no longer match (an install step, tried first).
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-27T12:43:28Z"
+  attempt: 1
+  claim: |-
+    Switching the look needs no restart where dsh reloads its profile live (its default for a web profile): the guards are asked again and the stock packages run at once. But the packages that draw the page itself are swapped with them, so an open page goes blank until it is loaded again.
+  evidence: plugins/ui/host/copies.cjs:62
+  action: departed
+  options:
+  - |-
+    say that a restart is needed, as the row does: untrue, and the page would still go blank
+  - "leave the reload to the reader: a blank page after a press"
+  lean: every open page loads itself again once the look was switched
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T12:46:44Z"
+  attempt: 1
+  claim: |-
+    The spec has core know the plugins from a list the build writes, but not where a plugin says its title, its line, what is so while it is off, its icon and its place.
+  evidence: plugins/core/build.mjs:7
+  action: decided
+  proposal: |-
+    ASSUMED: A plugin's package.json has a field hookah with title, about, off, icon (a Lucide name), order, and reloads: true when an open page has to load again after its switch; the build puts them into core.
+  options:
+  - "a list in core: a new plugin would change core"
+  - "locale files: the look and its settings are in English only"
+  lean: "a field in the plugin's package.json"
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-27T12:46:44Z"
+  attempt: 1
+  claim: |-
+    kit/ is not made in this phase: the settings page uses dsh's Switch and icons and shares nothing with another plugin yet, so a folder would hold one user's code. It comes with P5, when Projects is drawn from the same controls as the look.
+  evidence: plugins/core/client/settings.jsx:4
+  action: departed
+  options:
+  - make it now with one user
+  lean: with P5
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-27T12:55:43Z"
+  attempt: 1
+  claim: |-
+    The guards read whether hookah-ui is off from the rows dsh has composed, on the entry's own tree, not from the profile's patch file as section 5.3 says: dsh writes that file in more than one YAML form and has further patch files that count.
+  evidence: plugins/ui/host/copies.cjs:57
+  action: departed
+  options:
+  - "read the file as text: misses the form dsh writes into a fresh profile"
+  - "parse it with dsh's yaml: still misses the other patch files"
+  lean: the composed rows
+- n: 6
+  at: "2026-12-27T12:55:43Z"
+  note: |-
+    Left as they are: a restart that waits (a dsh without live reload) is not shown after the page is loaded again, as dsh does not list it; a reader who may not manage plugins has to load a blank page again by hand when the look is switched on, not when it is switched off; the row worktree stays mounted with Projects off, as it does nothing by itself; the package's description still names only the look, to be put to the owner before the release.
+- n: 7
+  at: "2026-12-27T12:55:44Z"
+  review: |-
+    21 findings: 14 fixed (guards, styles that reached Projects, restart state, focus, screen reader, blank pages, readers without access, texts, tests), 7 logged or amended (p3#2 to p3#6, rows 2, 3, 4, 13)

@@ -18,7 +18,7 @@ for (const pkg of readdirSync('plugins/ui/forks')) {
     assert.equal(upstream.version, manifest.version)
     const row = pkg.replace(/^dsh-client-/, '')
     assert.deepEqual(Object.keys(upstream), ['version', 'imports'], 'no build-machine path in upstream.json')
-    const guard = `('./copies.cjs'); return c.matches('${pkg}')`
+    const guard = `('./copies.cjs'); return c.uiOn(ctx) && c.matches('${pkg}')`
     const stockRow = patch.slice(patch.indexOf(`- id: ${row}\n`)).split('\n- ')[0]
     const copyRow = patch.slice(patch.indexOf(`- id: ${row}-copy\n`)).split('\n- ')[0]
     // dsh's own row for the Browser tab is off on the web and stays so; the copy comes with Open Artifacts (spec 0040 row 1).

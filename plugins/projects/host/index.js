@@ -1378,7 +1378,7 @@ function start(ctx, cfg, lock) {
 
   /** The rung after the failed thread's, or the first that differs from what it ran on (0120 row 7). */
   function nextRung(catalog, ladder, failed) {
-    if (ladder.length === 0) throw new Error('the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Projects')
+    if (ladder.length === 0) throw new Error('the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Hookah Harness › Projects')
     const at = failed.rung !== undefined ? failed.rung + 1
       : ladder.findIndex((r) => failed.selection === undefined || !onRung(catalog, r, failed.selection))
     const rung = ladder[at]
@@ -4411,7 +4411,7 @@ function start(ctx, cfg, lock) {
   }
 
   /**
-   * Whose row each session belongs under in the sidebar, for dsh-hookah-ui's `sessionOwners` (0144 rows 1-2): DSH's own
+   * Whose row each session belongs under in the sidebar, for the look's `sessionOwners` (0144 rows 1-2): DSH's own
    * parent only says who created a session, so it is wrong after a rollover and missing for a thread the panel started.
    */
   function sessionOwners() {

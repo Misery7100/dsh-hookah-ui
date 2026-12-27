@@ -32,9 +32,10 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
 dsh plugin --profile <profile> add hookah-harness
 ```
 
-Restart dsh for that profile. To turn it off, use its switch on dsh's Plugins page, or
-run the same command with `remove`. Use one theme per profile: it does not combine with
-others, such as dsh-dream-skin.
+Restart dsh for that profile. The look and Projects each have a switch and their settings
+in Settings, Hookah Harness. To turn off everything, use the switch on dsh's Plugins page,
+or run the same command with `remove`. Use one theme per profile: it does not combine
+with others, such as dsh-dream-skin.
 
 To open artifacts from another device under a domain of yours, see
 [Artifacts from another device](https://github.com/Misery7100/hookah-harness/blob/main/docs/artifacts.md).

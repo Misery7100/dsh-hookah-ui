@@ -23,5 +23,12 @@
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
+  },
+  "hookah": {
+    "title": "Projects",
+    "about": "A session per project that hands work to threads.",
+    "off": "The Projects page is gone and no thread starts. Projects, threads and costs are kept.",
+    "icon": "folder-kanban",
+    "order": 2
   }
 }

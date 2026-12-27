@@ -1135,7 +1135,7 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
   assert.match(String(twice.find((r) => r.status === 'rejected').reason), /^Error: thread threads\/dot-5 is already being escalated$/)
   // An empty ladder is refused, naming what to do.
   assert.equal(await post('/hookah/projects/defaults', { changes: { ladder: [] } }), 200)
-  await assert.rejects(spawn({ escalates: 'threads/dot-6' }), /^Error: the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Projects$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-6' }), /^Error: the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Hookah Harness › Projects$/)
 
   // The panel links both ends by branch (row 10).
   const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()

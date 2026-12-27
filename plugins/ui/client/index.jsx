@@ -60,6 +60,9 @@ export function apply(ctx) {
     return () => {
       style.remove()
       delete root.dataset.hookahUi
+      // Switched off or removed, the look takes the packages that draw the page with it: a page that is open would stay
+      // blank (spec 0051 row 4). One that is only built anew is back by then.
+      setTimeout(() => { if (root.dataset.hookahUi === undefined) location.reload() }, 1000)
     }
   }, 'hookah-ui scope')
   ctx.inject(['theme'], installIcons)
@@ -81,11 +84,12 @@ export function apply(ctx) {
     c.slots.inject('conversation.chat.markdown.fence', () => c.slots.register(
       { name: 'conversation.chat.markdown.fence', key: 'hookah-ui', id: 'hookah-ui-reply' }, props => <Reply {...props} send={send} />))
   })
-  // The host half's own entry (cordis.patch.yml) holds the setting; the row shows while the host serves it.
+  // The host half's own entry (cordis.patch.yml) holds the setting; the row shows while the host serves it, on the
+  // package's settings page (spec 0051 row 3).
   ctx.inject(['configForms'], c => {
-    const form = c.configForms.get('hookah-ui'), name = 'settings.general.group.display.item'
+    const form = c.configForms.get('hookah-ui'), name = 'hookah.settings.module'
     c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
-      { name, id: 'hookah-ui-replies', order: 13.5, inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
+      { name, id: 'hookah-ui', inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
   })
   // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
   ctx.inject(['locale', 'connection'], c => {

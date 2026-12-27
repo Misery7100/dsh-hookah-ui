@@ -19,14 +19,18 @@
   "icon": "./icon.svg",
   "type": "module",
   "exports": {
-    ".": "./plugins/ui/host/index.js",
-    "./client": "./plugins/ui/lib/client.js",
+    ".": "./plugins/core/host/index.js",
+    "./client": "./plugins/core/lib/client.js",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "icon.svg",
     "locale/",
+    "plugins/core/cordis.patch.yml",
+    "plugins/core/host/",
+    "plugins/core/lib/",
+    "plugins/ui/package.json",
     "plugins/ui/cordis.patch.yml",
     "plugins/ui/host/",
     "plugins/ui/home/",
@@ -46,6 +50,7 @@
   "dsh": {
     "bundle": {
       "patch": [
+        "./plugins/core/cordis.patch.yml",
         "./plugins/ui/cordis.patch.yml",
         "./plugins/projects/cordis.patch.yml"
       ]

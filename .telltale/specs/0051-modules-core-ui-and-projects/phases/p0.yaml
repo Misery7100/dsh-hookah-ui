@@ -9,3 +9,7 @@ entries:
   at: "2026-12-27T09:52:10Z"
   note: |-
     P0 done outside a phase: notes in the ignored research/, local paths out of 17 spec files. One commit of 2026-12-19 still has the owner's home path in spec 0001's log; the history before 0.6.0 was left alone.
+- n: 2
+  at: "2026-12-27T12:38:00Z"
+  note: |-
+    Owner picked layout A for the settings page on 2026-12-27: a list of parts with switches, and a page for each part.

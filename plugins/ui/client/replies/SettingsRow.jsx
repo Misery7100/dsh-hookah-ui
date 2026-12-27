@@ -1,4 +1,4 @@
-// Spec 0031 row 6: the setting 'Interactive replies', a row like dsh's own in Settings, General, Chat experience.
+// Spec 0031 row 6: the setting 'Interactive replies', a row like dsh's own in Settings, on this package's page.
 import { useRef, useState } from 'react'
 import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
 

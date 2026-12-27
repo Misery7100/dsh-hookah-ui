@@ -19,9 +19,22 @@ test('one package brings every plugin, each with what it runs and nothing else o
     'client/index.js', 'cordis.patch.yml', 'host/index.js', 'host/lock.js', 'host/store.js', 'icon.svg', 'locale/en.json', 'package.json',
   ].map(f => `plugins/projects/${f}`))
   assert.deepEqual([...new Set(paths.filter(f => f.startsWith('plugins/ui/')).map(f => f.split('/')[2]))].sort(),
-    ['cordis.patch.yml', 'forks', 'home', 'host', 'lib'])
+    ['cordis.patch.yml', 'forks', 'home', 'host', 'lib', 'package.json'])
+  assert.deepEqual(paths.filter(f => f.startsWith('plugins/core/')).sort(), ['cordis.patch.yml', 'host/index.js', 'lib/client.js'].map(f => `plugins/core/${f}`))
   assert.deepEqual(paths.filter(f => !f.startsWith('plugins/')).sort(),
     ['LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md', 'icon.svg', 'locale/en.json', 'package.json'])
+})
+
+test('core has the package\'s own row, always on; every other plugin has one of its own name (0051 rows 1, 4)', async () => {
+  const rows = name => [...readFileSync(`plugins/${name}/cordis.patch.yml`, 'utf8').matchAll(/^ {4}- id: (.+)\n {6}name: (.+)$/gm)].map(m => m.slice(1))
+  assert.deepEqual(rows('core'), [['hookah-harness', 'hookah-harness']])
+  assert.equal(manifest.exports['.'], './plugins/core/host/index.js')
+  assert.equal(manifest.exports['./client'], './plugins/core/lib/client.js')
+  const switched = readdirSync('plugins').filter(name => name !== 'core')
+  for (const name of switched) assert.deepEqual(rows(name)[0], [JSON.parse(readFileSync(`plugins/${name}/package.json`, 'utf8')).name, './host/index.js'])
+  const { plugins } = await import('../plugins/core/build.mjs')
+  assert.equal(plugins().length, switched.length, 'the settings page knows each of them')
+  for (const { id, title, about, off, icon } of plugins()) assert.ok(title && about && off && icon.startsWith('<'), id)
 })
 
 test("the manifest of projects names its browser half and is not a package of its own", () => {

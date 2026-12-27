@@ -149,7 +149,7 @@ Apart from a form, a block does not ask. When the user has to choose, confirm or
 // setting and the default holds.
 const z = await (async () => (await import(copies.dshImport('@deepseek-ai/schemastery'))).default)().catch(() => undefined)
 
-/** The setting 'Interactive replies' in Settings, General; read at every turn. Another value counts as none. */
+/** The setting 'Interactive replies' in Settings, Hookah Harness, Look; read at every turn. Another value counts as none. */
 export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
   /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; client/pins.js). */
@@ -226,6 +226,6 @@ export function apply(ctx, config) {
     void outside(async () => { await c.loader.await(); await share.start(); started = true })
     c.on('settings/document-updated', (id) => { if (started) void outside(() => share.changed(id)) })
   })
-  // The setting has its own row in General, so no page of its own.
+  // The setting has its row on the package's page, so no page of its own.
   ctx.inject(['settings'], c => c.effect(() => c.settings.configure({ auto: false }, ctx.fiber)))
 }

@@ -43,7 +43,7 @@ test('bundle registers, scopes, and cleans up', () => {
   const timers = { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
   vm.runInNewContext(readFileSync('plugins/ui/lib/client.js', 'utf8'), { window, document, MutationObserver, ...timers })
 
-  assert.equal(entry.id, 'hookah-harness')
+  assert.equal(entry.id, 'hookah-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
   Object.assign(shared.react, { memo: component => component, createContext: () => ({}) })
   shared['@deepseek-ai/dsh-client-ui-primitives/client'] = {}
@@ -75,7 +75,7 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
-    'settings.general.group.display.item function',
+    'hookah.settings.module function',
     'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function', 'sidebar.panellist.trailing function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.input.overlay function', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')

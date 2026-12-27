@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const { dshPackage, installed, matches, beside, dshImport } = createRequire(import.meta.url)('../host/copies.cjs')
+const { dshPackage, installed, matches, beside, uiOn, dshImport } = createRequire(import.meta.url)('../host/copies.cjs')
 
 // A dsh install: <root>/dsh/lib/bin.js with its packages nested in <root>/dsh/node_modules.
 const root = mkdtempSync(join(tmpdir(), 'hookah-ui-'))
@@ -55,4 +55,16 @@ test('matches needs the version and every host import in dsh', () => {
   mkdirSync(join(bare, '../../node_modules/@deepseek-ai/dsh-client-ui-workspace'), { recursive: true })
   writeFileSync(join(bare, '../../node_modules/@deepseek-ai/dsh-client-ui-workspace/package.json'), JSON.stringify({ version: built.version }))
   assert.equal(matches('dsh-client-ui-workspace', bare), false)
+})
+
+test('no copy runs while the look is switched off, whichever patch file says so (0051 row 4)', () => {
+  const on = data => uiOn({ [Symbol.for('cordis.entry')]: { parent: { tree: { root: { data } } } } })
+  assert.equal(on([{ id: 'ui-chat' }, { id: 'hookah-ui', name: 'x' }]), true)
+  assert.equal(on([{ id: 'ui-chat' }, { id: 'hookah-ui', disabled: false }]), true)
+  assert.equal(on([{ id: 'ui-chat' }, { id: 'hookah-ui', disabled: true }]), false)
+  assert.equal(on([{ id: 'g', group: true, config: [{ id: 'hookah-ui', disabled: true }] }, { id: 'hookah-projects' }]), false, 'inside a group')
+  assert.equal(on([{ id: 'hookah-projects', disabled: true }]), true)
+  assert.equal(uiOn({}), true, 'a dsh that keeps its rows elsewhere')
+  const guards = readFileSync('plugins/ui/cordis.patch.yml', 'utf8').split('\n').filter(line => line.includes('c.matches('))
+  assert.ok(guards.length > 0 && guards.every(line => line.includes('return c.uiOn(ctx) && c.matches(')), 'every guard asks')
 })

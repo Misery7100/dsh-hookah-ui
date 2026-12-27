@@ -37,11 +37,10 @@ test('client module: one lazy factory registering the sidebar entry and the main
   })
   assert.equal(registered['sidebar.panellist'].options.id, 'hookah-projects')
   assert.equal(registered['sidebar.panellist'].options.label(), 'title')
-  assert.equal(dictionary.en.title, 'Projects', 'the sidebar label reads Hookah')
+  assert.equal(dictionary.en.title, 'Projects', 'the sidebar label')
   assert.equal(registered.main.options.key, 'hookah-projects')
-  const section = registered['settings.section'].options
-  assert.deepEqual([section.id, section.label(), section.order > 25], ['hookah-projects', 'title', true], 'a DSH Settings page after the built-in ones')
-  assert.equal(registered['settings.section.icon'].options.id, 'hookah-projects')
+  assert.equal(registered['hookah.settings.module'].options.id, 'hookah-projects', 'its part of the package\'s settings page (0051 row 3)')
+  assert.equal(registered['settings.section'], undefined, 'and no page of its own')
 
   const render = (node) => {
     if (node === null || node === undefined || node === false) return ''
@@ -439,9 +438,9 @@ test('Settings › Projects saves only the defaults that changed', async () => {
     runtime.render(Page, { t })
     await settle()
     let tree = runtime.render(Page, { t })
-    // The defaults live in DSH Settings › Projects: no header button and no caption about them.
+    // The defaults live in Settings › Hookah Harness › Projects: no header button and no caption about them.
     assert.ok(!textOf(tree).includes('globalSettings') && !textOf(tree).includes('defaultsWhere'))
-    const Section = registered['settings.section'].component
+    const Section = registered['hookah.settings.module'].component
     runtime.render(Section, { t })
     await settle()
     tree = runtime.render(Section, { t })

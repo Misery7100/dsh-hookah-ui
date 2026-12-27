@@ -48,6 +48,17 @@ function beside(baseUrl, name) {
   try { return existsSync(new URL(`node_modules/${name}/package.json`, baseUrl)) } catch { return false }
 }
 
+/**
+ * Whether the row hookah-ui is on, for a guard of another row in the same tree. Asked of the rows as dsh has put them
+ * together from every patch file, which stand in the tree before the first of them starts; whether the row itself runs
+ * could not be told then. The entry of a row is on its context under dsh's own symbol.
+ * @param {object} ctx - what a `!!js` expression is evaluated with.
+ */
+function uiOn(ctx) {
+  const find = rows => rows.reduce((found, row) => row?.id === 'hookah-ui' ? row : found ?? (row?.group && Array.isArray(row.config) ? find(row.config) : undefined), undefined)
+  return find(ctx[Symbol.for('cordis.entry')]?.parent?.tree?.root?.data ?? [])?.disabled !== true
+}
+
 /** File URL of the ESM entry of a package in the running dsh's tree, for a copy's host half. */
 function dshImport(name) {
   const folder = dshPackage(name)
@@ -58,4 +69,4 @@ function dshImport(name) {
   return pathToFileURL(join(folder, entry ?? manifest.module ?? manifest.main ?? 'index.js')).href
 }
 
-module.exports = { dshPackage, installed, built, matches, beside, dshImport }
+module.exports = { dshPackage, installed, built, matches, beside, uiOn, dshImport }

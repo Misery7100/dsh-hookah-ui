@@ -60,11 +60,11 @@ window.__ModuleLoader__.load({
       start: 'Start',
       starting: 'Starting…',
       addProject: 'Add project',
-      addProjectHint: 'A new project copies the defaults in Settings › Projects.',
+      addProjectHint: 'A new project copies the defaults in Settings › Hookah Harness › Projects.',
       nameLabel: 'Name',
       add: 'Add',
       adding: 'Adding…',
-      unpriced: 'No price for this thread\'s model; add one under Settings › Prices',
+      unpriced: 'No price for this thread\'s model; add one in Settings › Hookah Harness › Projects',
       pricesTitle: 'Prices',
       pricesHint: 'USD per 1M tokens, for the usage figures in the panel. A cache write costs a cache miss; the multiplier applies inside the hours.',
       noPrices: 'No prices yet: the panel shows tokens only.',
@@ -133,7 +133,7 @@ window.__ModuleLoader__.load({
       runawayLabel: 'Runaway alert (USD)',
       runawayHint: 'Tell a thread\'s coordinator once when the thread spends more than this without reporting. 0 turns it off.',
       budgetLabel: 'Budget',
-      budgetHint: 'Spend of the coordinator and all threads, priced with Settings › Projects › Prices. At the cap the coordinator can start no new threads.',
+      budgetHint: 'Spend of the coordinator and all threads, priced with Settings › Hookah Harness › Projects. At the cap the coordinator can start no new threads.',
       budgetDaily: 'Daily budget (USD)',
       budgetWeekly: 'Weekly budget (USD)',
       budgetNone: 'None',
@@ -573,14 +573,13 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
 
 /* Settings pages: GeneralSection.module.css (section, group, card) and PermissionRow.module.css (row). */
 .hui-section { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0; color: var(--dsw-alias-label-primary); }
-.hui-section-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
 .hui-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .hui-group-title { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; color: var(--dsw-alias-label-primary); }
 .hui-card { min-width: 0; padding: 0 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }
 .hui-srow { display: flex; align-items: center; gap: 8px; padding: 16px 0; }
 .hui-srow + .hui-srow { border-top: 0.5px solid var(--dsw-alias-border-l2); }
 .hui-price-add { padding: 12px 0; }
-.hui-srow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-right: 16px; }
+.hui-srow-text { flex: 1; min-width: 40%; display: flex; flex-direction: column; gap: 4px; padding-right: 16px; }
 .hui-srow-title { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
 .hui-srow-desc, .hui-hint { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 .hui-footer { display: flex; align-items: center; gap: 8px; }
@@ -590,6 +589,10 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
 .hui-selector { display: inline-flex; flex: none; align-items: center; gap: 12px; max-width: 280px; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 22px; cursor: pointer; }
 .hui-selector > span, .hui-menu-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .hui-selector > svg, .hui-menu-item > svg { flex: none; }
+.hui-srow > .hui-selector { flex: 0 1 auto; min-width: 0; }
+/* On the package's settings page the rows stand on the page itself, in line with its title. */
+.hui-section .hui-card { padding: 0; border: 0; background: none; }
+.hui-section .hui-srow > .hui-selector { padding-right: 0; background: none; }
 @media (hover: hover) { .hui-selector:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); } }
 .hui-menu { position: fixed; z-index: 1100; box-sizing: border-box; display: flex; flex-direction: column; min-width: 144px; max-width: min(360px, calc(100vw - 24px)); overflow: auto; padding: 4px; border-radius: var(--dsw-radius-lg); background: var(--dsw-menu-surface-fill); backdrop-filter: var(--dsw-menu-backdrop-filter); box-shadow: var(--dsw-elevation-prominent); }
 .hui-menu-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 6px 8px; border: none; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
@@ -1305,7 +1308,7 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
         h(DirsGroup, { dirs, min: 0, onChange: setDirs, t }))
     }
 
-    /** DSH Settings › Projects: the values new projects copy; existing projects keep theirs. */
+    /** Settings › Hookah Harness › Projects: the values new projects copy; existing projects keep theirs. */
     function DefaultsSection({ t }) {
       const [loaded, setLoaded] = React.useState({})
       const [form, setForm] = React.useState(undefined)
@@ -1344,7 +1347,6 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
       }
       return h('div', { className: 'hui-section' },
         h('style', null, CSS),
-        h('h2', { className: 'hui-section-title' }, t('title')),
         loaded.error !== undefined && h('p', { className: 'hui-failed', role: 'alert' }, fill(t('loadFailed'), { reason: loaded.error })),
         loaded.error === undefined && form === undefined && h('p', { className: 'hui-hint' }, t('loading')),
         form !== undefined && h(Group, { title: t('defaults'), hint: t('defaultsHint') },
@@ -2422,7 +2424,6 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
           // Opening a session ends any archive hold, so the panel does not pull the owner back (0128 row 29).
           name: 'main', key: NS, locale: NS, inject: () => ({ t, openSession: (sessionId) => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) } }),
         }, Page))
-        // After the built-in pages (account -10 to remote-connection 25).
         // The way back from a session Hookah owns: its project's page, a thread's row opened there (0129 rows 1, 5).
         const back = ({ projectId, kind, sessionId }) => {
           kept.view = { view: 'project', projectId }
@@ -2433,11 +2434,11 @@ textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height
         ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
           name: 'conversation.session.header.actions', id: NS, order: -20, locale: NS, inject: (sessionId) => ({ sessionId, t, back }),
         }, SessionBack))
-        ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: NS, order: 50, label: () => t('title'), locale: NS, inject: () => ({ t }),
+        // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).
+        ctx.slots.inject('hookah.settings.module', () => ctx.slots.register({
+          name: 'hookah.settings.module', id: NS, locale: NS, inject: () => ({ t }),
         }, DefaultsSection))
-        ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: NS }, Icon))
-        // dsh-hookah-ui's optional service: its sidebar nests each thread under its project's current coordinator. Read
+        // The look's optional service: its sidebar nests each thread under its project's current coordinator. Read
         // here and not in the page, which is mounted only while the panel is open (0144 rows 3-4).
         ctx.inject(['sessionOwners'], (scope) => scope.effect(() => {
           let clear

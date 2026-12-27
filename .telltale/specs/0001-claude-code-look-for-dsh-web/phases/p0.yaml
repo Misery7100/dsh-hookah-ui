@@ -2444,3 +2444,25 @@ entries:
     The brand art moved; art.mjs run from its new paths writes the same icons and banner.
   evidence: "`node .telltale/specs/0048*/art.mjs; git status` no image changed"
   action: decided
+- n: 232
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T12:46:44Z"
+  attempt: 1
+  claim: |-
+    Spec 0051 P3: core has the package's row and exports, the look its own row beside it with the same dsh.client; the swap rows ask uiOn first; no dsh function or file is changed.
+  evidence: |-
+    `node --test test/plugins.test.mjs plugins/ui/test/copies.test.mjs plugins/ui/test/forks.test.mjs` all passed
+  action: decided
+- n: 233
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T12:46:44Z"
+  attempt: 1
+  claim: |-
+    Spec 0051 P3 touched plugins/ui/client (where the Interactive replies row registers and its padding); every rule of the look stays under html[data-hookah-ui].
+  evidence: |-
+    `node --test plugins/ui/test/css.test.mjs plugins/ui/test/client.test.mjs` all passed
+  action: decided

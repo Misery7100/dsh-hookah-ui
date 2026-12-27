@@ -1,0 +1,27 @@
+{
+  "name": "hookah-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The look: colours, layout, Mr. Coal and the start screen.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./host/index.js",
+    "./client": "./lib/client.js"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "immediately": false
+    }
+  },
+  "hookah": {
+    "title": "Look",
+    "about": "Colours, layout, Mr. Coal and the start screen.",
+    "off": "dsh shows its own look.",
+    "reloads": true,
+    "icon": "palette",
+    "order": 1
+  }
+}

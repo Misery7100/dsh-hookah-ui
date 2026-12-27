@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Two dsh on different profiles do not write to the same projects: the second one says on the page who has them, and opens them once that one stops. To use projects in both, set `root` of the row `hookah-projects` in one profile's `cordis.patch.yml`.
 
+- Settings have one page for the package, Hookah Harness. The look and Projects each have a switch there and a page with their own settings. Switched off, the look gives way to dsh's own at once, and Projects keeps its data.
+
+### Changed
+
+- **Breaking:** the look is a plugin of its own inside the package. Settings saved for it before are not read until the line `name: hookah-harness` is removed from the row `hookah-ui` in the profile's `cordis.patch.yml`.
+
+- The setting "Interactive replies" moved from General to Hookah Harness, Look.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

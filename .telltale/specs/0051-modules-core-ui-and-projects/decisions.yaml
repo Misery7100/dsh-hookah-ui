@@ -11,15 +11,33 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    Shared colours, controls, icons and settings rows are source in kit/, built into each plugin's browser file; dsh's shared controls come first, own ones only where dsh has none.
+    Shared colours, controls, icons and settings rows are source in kit/, built into each plugin's browser file; dsh's shared controls come first, own ones only where dsh has none. kit/ comes with P5, when a second plugin needs it.
+  history:
+  - at: "2026-12-27T12:55:44Z"
+    field: text
+    was: |-
+      Shared colours, controls, icons and settings rows are source in kit/, built into each plugin's browser file; dsh's shared controls come first, own ones only where dsh has none.
+    why: Spec 0051 P3, p3#4
 - id: 3
   grade: ASSUMED
   text: |-
-    core registers one settings page, Hookah Harness, and declares the child slot hookah.settings.module, in which ui and projects register their settings. Interactive replies moves there from General, and projects has no page of its own any more.
+    core registers one settings page, Hookah Harness, for readers who may manage plugins: a list of the plugins with a switch each, and a page per plugin (layout A, the owner's pick). It declares the child slot hookah.settings.module, in which ui and projects register their settings. Interactive replies moves there from General, and projects has no page of its own any more.
+  history:
+  - at: "2026-12-27T12:55:44Z"
+    field: text
+    was: |-
+      core registers one settings page, Hookah Harness, and declares the child slot hookah.settings.module, in which ui and projects register their settings. Interactive replies moves there from General, and projects has no page of its own any more.
+    why: "Spec 0051 P3, the owner's pick of 2026-12-27"
 - id: 4
   grade: ASSUMED
   text: |-
-    Each of ui and projects has a switch on that page, written through dsh's plugin manager. With ui off every stock dsh package runs and no copy does; the page says that this needs a restart.
+    Each of ui and projects has a switch on that page, written through dsh's plugin manager. With ui off every stock dsh package runs and no copy does; that needs no restart, and every open page loads itself again. Only where dsh cannot reload its profile live does the page say that a restart is needed.
+  history:
+  - at: "2026-12-27T12:55:44Z"
+    field: text
+    was: |-
+      Each of ui and projects has a switch on that page, written through dsh's plugin manager. With ui off every stock dsh package runs and no copy does; the page says that this needs a restart.
+    why: Spec 0051 P3, p3#2 and p3#5
 - id: 5
   grade: ASSUMED
   text: |-
@@ -129,8 +147,7 @@ decisions:
     why: "Owner 2026-12-27: agreed with all four picks"
 - id: 13
   grade: ASSUMED
-  text: |-
-    Two releases: 0.7.0 after P3 with names, switches and settings, 0.8.0 after P5 with the redrawn Projects page.
+  text: One release, 0.7.0, after P6, with everything in it.
   history:
   - at: "2026-12-27T09:52:09Z"
     field: grade
@@ -153,8 +170,19 @@ decisions:
     field: text
     was: When the first release goes out.
     why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T12:55:44Z"
+    field: text
+    was: |-
+      Two releases: 0.7.0 after P3 with names, switches and settings, 0.8.0 after P5 with the redrawn Projects page.
+    why: |-
+      The owner, 2026-12-27: "Let's not release and continue with the plan - we can release everything at once"
 - id: 14
   grade: ASSUMED
   text: |-
     Where a text to a person or a model names projects as the one who acts, it says Hookah; a pull request's body says Hookah Harness; log lines and errors start with hookah-projects:.
   from: p2#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A plugin's package.json has a field hookah with title, about, off, icon (a Lucide name), order, and reloads: true when an open page has to load again after its switch; the build puts them into core.
+  from: p3#3
