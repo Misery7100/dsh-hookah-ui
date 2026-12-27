@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, hued, probe, nods, wet } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { looksOver, risen, SAID, stand, striker, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
+import { looksOver, risen, SAID, stand, striker, between, breathed, carry, dreams, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -26,10 +26,13 @@ test('the crack is colder than the surface while he heats, and the warmer part w
   for (let t = 2; t < 6; t += .25) { const [skin, crack] = probe(60, 80, act('done', t).past); assert.ok(crack > skin, `at ${t}`) }
 })
 
-// Spec 0048 row 11: behind the field his foot is hidden, and his heat starts at the edge instead.
+// Spec 0048 row 11: behind the field his foot is hidden, and his heat starts higher than there.
 test('while he looks over the edge his glow is seen above it, and more of it than a small one has', () => {
   const past = act('work', 9).past, edge = 62, [foot] = probe(42, 84, past), glow = rise => probe(42, edge, past, rise)[0]
-  assert.ok(glow(risen(undefined, true, false)) >= foot * .8, 'as hot at the edge as at his foot')
+  assert.ok(glow(risen(undefined, true, false)) >= foot * .5, 'it is seen')
+  // It stays below his eyes, but for about a fifth of the time, on each draw.
+  const long = Array.from({ length: 130 }, (_, i) => act('work', 11.5 + i / 10).past), eyes = long.map(one => probe(33, 47, one, risen(undefined, true, false))[0])
+  assert.ok(eyes.filter(warm => warm > .3).length < 33 && Math.max(...eyes) < .45, `${Math.max(...eyes)}`)
   assert.ok(glow(risen(undefined, true, false)) > glow(risen(undefined, true, true)) && glow(risen(undefined, true, true)) > glow(0))
   // Once he has climbed up it is his foot again, in no jump on the way.
   let rise = risen(undefined, true, false)
@@ -66,7 +69,7 @@ test('once nothing heats him any more no part of him gets hotter, or cold at onc
   }
   for (const kid of [false, true]) for (let end = .5; end < 16; end += .7) {
     const [first, last] = over([['done', end]], kid)
-    if (end > 7) assert.ok(first[8] > .6 && last[8] < .3)
+    if (end > 7) assert.ok(first[8] > .5 && last[8] < .3)
     over([['cold', end]], kid)
     over([['done', end], ['cold', end + .4]], kid)
     over([['wait', end], ['cold', end + 5]], kid)
@@ -781,6 +784,42 @@ test('his shadow goes with the jump: fainter the higher he is, but nearly as wid
   // A heap lies flat, and more to the left than he stood.
   const heap = shadow({ ...act('fail', 14) }), low = pose => Math.max(...[...coal({ end: [90, 20], ...pose }).matchAll(/<path d="M[-\d.]+ 0C[-\d.]+ [\d.]+ [-\d.]+ ([\d.]+) /g)].map(one => +one[1]))
   assert.ok(Math.abs((heap.l + heap.r) / 2 + 6) < 1 && heap.o < rest.o && low(act('fail', 14)) < low({}) / 2, JSON.stringify(heap))
+})
+
+test('asleep he sends up three letters, one after another, and none once he is awake', t => {
+  const way = dreams(1), high = way.map(one => +/, (-[\d.]+)px/.exec(one.transform)[1])
+  assert.ok(way.every((one, i) => one.opacity <= .5 && (!i || one.offset > way[i - 1].offset)) && way[0].opacity === 0 && way.at(-1).opacity === 0)
+  assert.ok(high.every((y, i) => !i || y <= high[i - 1]) && high[0] - high.at(-1) > 40, 'only upwards')
+  // Side by side none touches the next, in a session either: what one has climbed when the next sets out is more than its height.
+  for (const big of [.8, .9]) { const [first, ...others] = dreams(big).map(one => [one.offset * 7500, +/, (-[\d.]+)px/.exec(one.transform)[1], +/scale\(([\d.]+)/.exec(one.transform)[1]]), then = others.find(([at]) => at > 1150); assert.ok(first[1] - then[1] > first[2], `${big}: ${first} then ${then}`) }
+  // Three of them are apart, and then there is a rest.
+  assert.ok(way.findLast(one => one.opacity > 0).offset * 7500 + 2 * 1150 < 7500 - 1000)
+  const real = Object.fromEntries(['document', 'matchMedia', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'addEventListener'].map(name => [name, globalThis[name]]))
+  t.after(() => Object.assign(globalThis, real))
+  const film = (kid, calm) => {
+    let clock = 20000, next
+    t.mock.method(performance, 'now', () => clock)
+    const element = () => { const on = new Set(), kids = []; return { dataset: {}, style: {}, kids, classList: { toggle() {}, add(name) { this.name = name } }, isConnected: true, append(...all) { kids.push(...all) }, remove() { this.gone = true }, setAttribute() {}, addEventListener() {}, attachShadow: () => ({ append() {} }), closest: () => null, hasAttribute: name => on.has(name), toggleAttribute: name => on.has(name) ? on.delete(name) : on.add(name), children: [0, 1, 2].map(() => ({ animate: (way, how) => runs.push({ ...how, way }) })), animate: () => { const one = { cancel() {} }; ends.push(one); return one } } }
+    const runs = [], ends = [], made = [], seat = element()
+    Object.assign(globalThis, { addEventListener() {}, getComputedStyle: () => ({ transform: 'none' }), document: { addEventListener() {}, createElement: () => ({ ...element(), parentElement: seat }), createElementNS: () => { const one = element(); made.push(one); return one }, getElementById: () => null }, matchMedia: () => ({ matches: calm }), ResizeObserver: class { observe() {} }, requestAnimationFrame: fn => { next = fn; return 1 }, cancelAnimationFrame() {} })
+    const him = stand(element(), () => seat, kid), run = ms => { for (const end = clock + ms; clock < end; clock += 17) next(clock) }
+    him.set('cold')
+    run(8000)
+    const early = runs.length
+    run(16000)
+    const asleep = runs.length
+    him.set('work')
+    run(1500)
+    for (const one of ends) one.onfinish?.()
+    return { early, asleep, big: runs[0] && Math.max(...runs[0].way.map(one => +/scale\(([\d.]+)/.exec(one.transform)[1])), delays: runs.map(one => one.delay), left: made.filter(one => one.classList.name === 'dream' && !one.gone).length }
+  }
+  const one = film(false, false)
+  assert.deepEqual([one.early, one.asleep, one.left], [0, 3, 0])
+  assert.ok(one.delays[0] < one.delays[1] && one.delays[1] < one.delays[2])
+  // Small to him: at most a ninth of his 118.
+  assert.ok(one.big > 11 && one.big < 14, `${one.big}`)
+  assert.equal(film(false, true).asleep, 0, 'none under Reduce Motion')
+  assert.equal(film(true, false).asleep, 0, 'nor on a small coal')
 })
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {

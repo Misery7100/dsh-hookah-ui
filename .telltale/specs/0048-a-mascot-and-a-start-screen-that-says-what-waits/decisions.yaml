@@ -239,7 +239,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts at the edge instead of at his hidden foot; once his work is finished or stopped it stays on him where it is, though he climbs or sinks, no part of him gets hotter, and the crack keeps its heat longer than the skin; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts higher than his hidden foot, so that it is seen, but stays below his eyes except for a moment on each draw; once his work is finished or stopped it stays on him where it is, though he climbs or sinks, no part of him gets hotter, and the crack keeps its heat longer than the skin; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
   paths:
   - src/client/peek.jsx
   - src/client/desk.js
@@ -276,6 +276,12 @@ decisions:
       In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts at the edge instead of at his hidden foot; when his work is over it stays on him where it is while he climbs, and no part of him gets hotter; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
     why: |-
       Review 2026-12-27: the first version left the crack dark for 1.5 s after a finish, and a stopped turn still got hotter
+  - at: "2026-12-27T06:14:06Z"
+    field: text
+    was: |-
+      In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts at the edge instead of at his hidden foot; once his work is finished or stopped it stays on him where it is, though he climbs or sinks, no part of him gets hotter, and the crack keeps its heat longer than the skin; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    why: |-
+      Owner 2026-12-27, page 'Calmer coal and signs': 1A lower heat, 2A three thin letters
 - id: 12
   grade: ASSUMED
   text: |-
@@ -445,11 +451,30 @@ decisions:
 - id: 24
   grade: ASSUMED
   text: |-
-    Asleep he breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, 4 to 9 px high on the start screen and 3 to 6 in a session, at half strength, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
   paths:
   - src/client/coal.js
   - src/coal/figure.js
   from: p0#12
+  history:
+  - at: "2026-12-27T06:14:06Z"
+    field: text
+    was: |-
+      Asleep he breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    why: |-
+      Owner 2026-12-27, page 'Calmer coal and signs': 1A lower heat, 2A three thin letters
+  - at: "2026-12-27T06:21:53Z"
+    field: text
+    was: |-
+      Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, half as big again in a session, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    why: |-
+      Review 2026-12-27: the sign was empty for 0.6 s of a round; letters rose over the lists of a phone
+  - at: "2026-12-27T06:22:39Z"
+    field: text
+    was: |-
+      Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, half as big again in a session, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    why: |-
+      Owner 2026-12-27 on 'Subagent coals and sleep letters': B for the letters; the coals squeeze and go to the centre
 - id: 25
   grade: ASSUMED
   text: |-

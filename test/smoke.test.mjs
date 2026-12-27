@@ -31,7 +31,7 @@ const alone = (kind, t, theme = 'dark') => { const one = air(3), seen = recorder
 
 test('every group has its picture, and it is one: smoke or a thing', () => {
   for (const kind of ['thinking', 'read', 'write', 'commands', 'subagents', 'questions']) assert.ok(!SMOKES[groupOf(kind)] !== !THINGS[groupOf(kind)], kind)
-  assert.deepEqual(Object.keys(THINGS).sort(), ['delegate', 'look', 'write'])
+  assert.deepEqual(Object.keys(THINGS), ['delegate'])
 })
 
 test('a thing stays in the picture at every moment, in both themes, and leaves the brush as it was', () => {
@@ -42,19 +42,40 @@ test('a thing stays in the picture at every moment, in both themes, and leaves t
   }
 })
 
-test('things move all the time, and come round again', () => {
-  const at = (kind, t) => JSON.stringify(alone(kind, t).told)
-  for (const [kind, round] of [['write', 5], ['look', 4.8], ['delegate', 2.4]]) {
-    const many = new Set(Array.from({ length: 40 }, (_, i) => at(kind, .5 + i * round / 40)))
-    assert.ok(many.size > 20, `${kind}: ${many.size}`)
-  }
-  // The bowl fills up: more and more shreds, all of them before it is emptied for the next.
-  const shreds = t => alone('write', t).told.filter(([name]) => name === 'closePath').length
-  assert.ok(shreds(.1) < 8 && shreds(1.6) > shreds(.8) && shreds(3.6) === 92 && shreds(5.1) < 8)
-  // The tins open, and two kinds of tobacco take turns.
-  const leaves = t => new Set(alone('look', t).told.filter(([name, tone]) => name === 'fillStyle' && /^#(c2602b|e58a48|9a4720|3b2a22|573b2c|2a1e19)$/.test(tone)).map(([, tone]) => tone))
-  assert.equal(leaves(2.3).size, 1, 'shut: only its badge')
-  assert.ok(leaves(1).has('#573b2c') && !leaves(1).has('#e58a48') && leaves(3.4).has('#e58a48') && !leaves(3.4).has('#573b2c'))
+test('subagents: one coal comes at the left, one at the right, a third jumps onto both, and it begins anew', () => {
+  // Every coal has one crack: where the crack ends is where the coal stands.
+  const feet = t => { const all = [], { told } = alone('delegate', t); let at; for (const [name, x, y] of told) { if (name === 'lineTo') at = [x, y]; if (name === 'stroke') all.push(at) } return all.sort((a, b) => a[0] - b[0]) }
+  assert.deepEqual([.4, .9, 2.5, 4.4, 5].map(t => feet(t).length), [1, 2, 3, 1, 2])
+  assert.ok(feet(.4)[0][0] < 10 && feet(.9)[1][0] > 18)
+  const [left, top, right] = feet(2.5)
+  assert.ok(top[1] < left[1] - 8 && left[1] === right[1] && top[0] > left[0] && top[0] < right[0])
+  // It comes from the floor and flies higher than where it lands, without a leap.
+  let last, high = 99
+  for (let t = 1.3; t < 2.4; t += 1 / 30) { const all = feet(t); if (all.length < 3) continue; const [, [, y]] = all; high = Math.min(high, y); assert.ok(last === undefined || Math.abs(y - last) < 3, `${t}: ${last} to ${y}`); last = y }
+  assert.ok(high < top[1] - 2, `${high} over ${top[1]}`)
+  // It jumps up from behind them: at first it is drawn before they are, above them after.
+  const order = t => { const { told } = alone('delegate', t), all = []; let x; for (const [name, a] of told) { if (name === 'lineTo') x = a; if (name === 'stroke') all.push(x) } return all.findIndex(x => x > 12 && x < 18) }
+  assert.deepEqual([order(1.3), order(1.6)], [0, 2])
+  // One round goes over into the next: there is always a good piece of a coal.
+  const wide = t => { let most = 0, x0 = 99, x1 = 0; for (const [name, x] of alone('delegate', t).told) { if (name === 'beginPath') { x0 = 99; x1 = 0 } if (name === 'moveTo' || name === 'lineTo') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); most = Math.max(most, x1 - x0) } } return most }
+  for (let t = .3; t < 12; t += .02) assert.ok(wide(t) > 2, `${t.toFixed(2)}: ${wide(t)}`)
+  // They go into the middle, not each where it stands.
+  const [a, b, c] = feet(3.95)
+  assert.ok(c[0] - a[0] < 5 && a[0] > 8 && Math.abs(a[1] - b[1]) < 4, `${[a, b, c]}`)
+  // They stand still while they stand, and nothing on them glows.
+  const seen = t => JSON.stringify(alone('delegate', t).told, (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v)
+  assert.equal(seen(3.2), seen(3.69))
+  for (const [name, tone] of alone('delegate', 3).told) if (name === 'fillStyle') { const [r, , b] = [1, 3, 5].map(i => parseInt(tone.slice(i, i + 2), 16)); assert.ok(r - b < 24, tone) }
+})
+
+test('reading runs along lines, one below the other; writing draws loops from left to right', () => {
+  // The youngest puff is where the smoke is being drawn.
+  const tip = (kind, t) => { const now = SMOKES[kind](t, Infinity, 3), before = SMOKES[kind](t, t - .06, 3); return now.length > before.length ? now[now.length - 1] : undefined }
+  const lines = [0, 1, 2].map(m => [.3, .6, .9].map(a => tip('look', 1.2 * m + a)))
+  for (const line of lines) assert.ok(line[0].x < line[1].x && line[1].x < line[2].x && Math.abs(line[0].y - line[2].y) < .05)
+  assert.ok(lines[0][1].y > lines[1][1].y + .15 && lines[1][1].y > lines[2][1].y + .15)
+  const pen = Array.from({ length: 22 }, (_, i) => tip('write', 3.1 + i / 10)).filter(Boolean), turns = pen.slice(2).filter((p, i) => (p.y - pen[i + 1].y) * (pen[i + 1].y - pen[i].y) < 0).length
+  assert.ok(pen.at(-1).x > pen[0].x + .4 && turns >= 4, `${turns} turns`)
 })
 
 test('no puff leaves the picture, and there is always some smoke', () => {

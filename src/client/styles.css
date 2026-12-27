@@ -1132,10 +1132,10 @@ html[data-hookah-ui] [data-chat-running] [data-hui-sign] {
 /* Spec 0049 row 2: wider and higher than its slot, over whose middle it stands. */
 html[data-hookah-ui] [data-hui-smoke] {
   position: absolute;
-  left: -7px;
-  bottom: -3px;
-  width: 30px;
-  height: 34px;
+  left: -4px;
+  bottom: -1px;
+  width: 24px;
+  height: 27px;
   max-width: none;
   pointer-events: none;
 }
@@ -1177,8 +1177,6 @@ html[data-hookah-ui] [data-hui-bottom] {
 html[data-hookah-ui] [data-hui-bottom] > [data-hui-smoke] {
   left: calc(50% - 12px);
   bottom: calc(50% - 13px);
-  width: 24px;
-  height: 27px;
 }
 html[data-hookah-ui] [data-hui-bottom][data-hui-smoking]:not(:hover)::before,
 html[data-hookah-ui] [data-hui-bottom]:hover > [data-hui-smoke] {
@@ -3707,6 +3705,8 @@ html[data-hookah-ui] [data-hui-coal][data-hui-behind]:not([data-hui-peek] *) {
   html[data-hookah-ui][data-hui-desk] [data-hui-coal] {
     right: 16px;
     --hui-sunk: 3px;
+    /* Nor do the letters of his sleep. */
+    --hui-dream: 0;
     width: 45px;
     height: 40px;
   }
@@ -3752,6 +3752,7 @@ html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-fell] {
 html[data-hookah-ui] [data-hui-peek][data-hui-away] > [data-hui-coal]:not([data-hui-fell]) {
   transform: translateY(60px);
   transition: transform 0.2s ease-in;
+  --hui-dream: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-hookah-ui] body [data-hui-peek][data-hui-peek],

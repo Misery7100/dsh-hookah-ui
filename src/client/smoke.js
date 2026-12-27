@@ -1,10 +1,10 @@
 // Spec 0049 rows 1-3 and 6: what the agent does is a small moving picture beside its words. Here is the smoke, drawn as
 // Mr. Coal is: round puffs under one light from the upper left, in the warm greys of his ash, or in amber where it asks
-// something; lengths are in widths of the picture, y upwards. The other kinds of work are things (things.js).
+// something; lengths are in widths of the picture, y upwards. Subagents are a thing, not smoke (things.js).
 import { clamp, ease } from '../coal/figure.js'
 import { THINGS } from './things.js'
 
-/** The picture's own pixels: three for each of the page's. */
+/** The picture's own pixels, nearly four for each of the page's. */
 export const W = 90, H = 102
 const HIGH = H / W, TAU = Math.PI * 2, S = Math.sin, C = Math.cos
 const rnd = n => { const v = S(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
@@ -41,6 +41,18 @@ const breath = ({ rate, life, blows = () => true, from, path, size = () => 1 }) 
   return out
 }
 
+/** Strokes of `n` puffs, one begun every `every` seconds and drawn in `takes`: `at` is where the puff at `s` of the `m`th is, `a` seconds old. */
+const strokes = (t, until, { every, n, takes, life, r, stays, grows }, at) => {
+  const out = []
+  for (let m = Math.max(0, Math.floor((t - takes - life) / every)); m * every <= Math.min(t, until); m++) for (let i = 0; i < n; i++) {
+    const s = i / (n - 1), born = m * every + s * takes, a = t - born
+    if (a <= 0 || a >= life || born > until) continue
+    const [x, y] = at(s, a, m)
+    out.push({ x, y, r: r * (1 + grows * a + 0.12 * S(i * 1.9 + m)) * ease(a / 0.13) * (1 - ease((a - stays) / (life - stays))) })
+  }
+  return out
+}
+
 /** The line of a question mark, and its dot. */
 const MARK = [[0.36, 0.5], [0.375, 0.565], [0.43, 0.615], [0.5, 0.63], [0.57, 0.61], [0.615, 0.555], [0.61, 0.49], [0.565, 0.435], [0.515, 0.385], [0.5, 0.33], [0.5, 0.17]]
 
@@ -60,6 +72,10 @@ export const SMOKES = {
     every: 1.6, life: 2.3, n: 24,
     at: g => ({ x: g % 2 ? 0.55 : 0.45, y: 0.22, vx: g % 2 ? 0.07 : -0.07, vy: 0.46, r0: 0.07, r1: 0.18, thick: 0.05, flat: 0.78, turn: g % 2 ? -0.5 : 0.35 }),
   }),
+  // It reads: a wisp runs along three lines, one after another.
+  look: (t, until) => strokes(t, until, { every: 1.2, n: 24, takes: 1.1, life: 2.1, r: 0.062, stays: 0.7, grows: 0 }, (s, a, m) => [0.14 + 0.7 * s + 0.02 * a, [0.6, 0.39, 0.18][m % 3] + 0.014 * S(s * 8 + m)]),
+  // It writes: a thread draws loops from left to right, as a pen does.
+  write: (t, until) => strokes(t, until, { every: 3, n: 70, takes: 2.4, life: 2.4, r: 0.039, stays: 1.3, grows: 0.15 }, (s, a) => [0.15 + 0.66 * s - 0.1 * S(s * TAU * 3), 0.4 - 0.17 * C(s * TAU * 3) + 0.02 * a * a]),
   // It asks: a question mark that stays and sways a little.
   wait: (t, until) => MARK.map(([x, y], i) => ({
     ask: true, x: x + 0.008 * S(t * 1.6 + i * 0.7), y: y + 0.008 * C(t * 1.3 + i * 0.6),
@@ -67,7 +83,7 @@ export const SMOKES = {
   })),
 }
 /** What Reduce Motion shows of each: the seconds after it began. */
-const STILL = { think: 1.5, look: 0.9, do: 2.3, delegate: 1.1, write: 3.9, wait: 2 }
+const STILL = { think: 1.5, look: 3.4, do: 2.3, delegate: 2.6, write: 2.6, wait: 2 }
 
 /** The smoke of one conversation. `seed` makes it the same every time. */
 export function air(seed = Math.random() * 99) {

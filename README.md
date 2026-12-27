@@ -42,9 +42,9 @@ web client. Unofficial; not made by or affiliated with DeepSeek.
   here and what comes next, and takes the answer to a simple question.
 - Mr. Coal, a block of hookah coal: the logo, and the one on the input field who
   shows how your sessions are. In a session its subagents sit beside him as small
-  coals. A small moving picture shows what the turn is doing: smoke while it thinks
-  or runs a command, tobacco tins while it reads, a bowl being packed while it writes,
-  three coals for subagents and a question mark while it waits for you.
+  coals. A small moving picture shows what the turn is doing: a breath of smoke
+  while it thinks, rings while a command runs, lines while it reads, loops while it
+  writes, small coals for subagents and a question mark while it waits for you.
 
 Windows under 768 px get the same look with the sidebar as a drawer; phones, under 480 px, have a layout of their own.
 Added to a phone's home screen, dsh opens as an app with Mr. Coal as its icon.

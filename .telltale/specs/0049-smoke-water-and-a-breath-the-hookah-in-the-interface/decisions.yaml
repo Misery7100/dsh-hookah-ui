@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Working signs: tins, rings and a packed bowl'). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Things (things.js): Look = a tobacco tin that is opened, looked into and shut in 2.4 s, then turns and is the next one, two badges and two kinds of tobacco in turn, its badge and its lid plain; Write = a bowl from above, packed in 3.3 s in four parts of two kinds and emptied for the next after 5 s; Delegate = three coals without faces, glowing in turn in 2.4 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Calmer coal and signs': C for reading and writing). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Look = a wisp that runs along three lines, one after another, 1.2 s each; Write = a thread that draws three loops from left to right in 2.4 s, every 3 s. A thing (things.js): Delegate = three small coals in greys, without heat, faces or colour: one comes at the left, 0.55 s later one at the right, then a third jumps up from behind onto both; they stay for 2 s, press together and shrink into the middle of their pile in 0.5 s, and the next one comes at the left before they are gone, every 3.95 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
   paths:
   - src/client/smoke.js
   - src/client/work.js
@@ -59,12 +59,42 @@ decisions:
     was:
     - src/client/things.js
     why: All three draw or place the signs
+  - at: "2026-12-27T06:14:05Z"
+    field: text
+    was: |-
+      The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Working signs: tins, rings and a packed bowl'). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Things (things.js): Look = a tobacco tin that is opened, looked into and shut in 2.4 s, then turns and is the next one, two badges and two kinds of tobacco in turn, its badge and its lid plain; Write = a bowl from above, packed in 3.3 s in four parts of two kinds and emptied for the next after 5 s; Delegate = three coals without faces, glowing in turn in 2.4 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      Owner 2026-12-27: tins and bowl distract; smoke for both, 80 %, and the coals come one after another instead of glowing
+  - at: "2026-12-27T06:21:53Z"
+    field: text
+    was: |-
+      The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Calmer coal and signs': C for reading and writing). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Look = a wisp that runs along three lines, one after another, 1.2 s each; Write = a thread that draws three loops from left to right in 2.4 s, every 3 s. A thing (things.js): Delegate = three small coals in greys, without heat, faces or colour: one comes at the left, 0.55 s later one at the right, then a third jumps up from behind onto both; they stay for 2 s and go, every 4.6 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      Review 2026-12-27: the sign was empty for 0.6 s of a round; letters rose over the lists of a phone
+  - at: "2026-12-27T06:22:39Z"
+    field: text
+    was: |-
+      The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Calmer coal and signs': C for reading and writing). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Look = a wisp that runs along three lines, one after another, 1.2 s each; Write = a thread that draws three loops from left to right in 2.4 s, every 3 s. A thing (things.js): Delegate = three small coals in greys, without heat, faces or colour: one comes at the left, 0.55 s later one at the right, then a third jumps up from behind onto both; they stay for 2 s and go, and the next one comes at the left while they do, every 3.95 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      Owner 2026-12-27 on 'Subagent coals and sleep letters': B for the letters; the coals squeeze and go to the centre
+  - at: "2026-12-27T06:23:13Z"
+    field: text
+    was: |-
+      The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Calmer coal and signs': C for reading and writing). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Look = a wisp that runs along three lines, one after another, 1.2 s each; Write = a thread that draws three loops from left to right in 2.4 s, every 3 s. A thing (things.js): Delegate = three small coals in greys, without heat, faces or colour: one comes at the left, 0.55 s later one at the right, then a third jumps up from behind onto both; they stay for 2 s, press together and shrink into the middle of their pile in 0.5 s, and the next one comes at the left before they are gone, every 4.05 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: The next coal comes a little sooner, so that the sign is never empty
 - id: 2
   grade: ASSUMED
   text: |-
-    The smoke is a picture of 30 by 34 px over the middle of the 16px slot of spec 0032 row 3, its foot 3px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it is 24 by 27 px.
+    The sign is a picture of 24 by 27 px (80 % of what it was) over the middle of the 16px slot of spec 0032 row 3, its foot 1px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it has the same size.
   paths:
   - src/client/styles.css
+  history:
+  - at: "2026-12-27T06:14:06Z"
+    field: text
+    was: |-
+      The smoke is a picture of 30 by 34 px over the middle of the 16px slot of spec 0032 row 3, its foot 3px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it is 24 by 27 px.
+    why: |-
+      Owner 2026-12-27: tins and bowl distract; smoke for both, 80 %, and the coals come one after another instead of glowing
 - id: 3
   grade: ASSUMED
   text: |-

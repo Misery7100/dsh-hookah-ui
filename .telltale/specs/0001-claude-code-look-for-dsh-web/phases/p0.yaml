@@ -2342,3 +2342,13 @@ entries:
     working signs as things, the crack's light and the blue heat live in our own drawing and one line of the chat copy; dsh's packages stay as installed
   evidence: "`npm test` 336 passed"
   action: decided
+- n: 222
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:24:56Z"
+  attempt: 1
+  claim: |-
+    smoke for reading and writing, coals that pile up, letters in his sleep, lower heat: all in the plugin's own client files and styles, nothing of dsh's changed
+  evidence: "`npm test` 338 passed"
+  action: decided

@@ -122,7 +122,7 @@ const runningIn = scroll => last(scroll, LIVE_GROUP) ? 'group' : last(scroll, RU
  * (group, turn) and data-hui-card (what waits). Its flow says with data-hui-footed that it ends with a turn's footer.
  */
 export function watchWork() {
-  // An agent turns between thinking and reading every second or two; a tin is open for one, a ring takes one and a half.
+  // An agent turns between thinking and reading every second or two; a line of smoke takes one, a ring one and a half.
   const HOLD = 2000
   let frame = 0
   const mark = (element, state) => {

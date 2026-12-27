@@ -398,8 +398,8 @@ export const striker = kid => {
 /** A small coal has no sparks at work, and two of them at work cost more than he does. */
 export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
 
-/** How far above his foot his heat starts while he only looks over the edge: at the edge. A small coal's is weaker, so that he leads. */
-const EDGE = 24, KID_EDGE = 13
+/** How far above his foot his heat starts while he only looks over the edge: so high that it is seen, and stays below his eyes but on a draw. A small coal's is weaker, so that he leads. */
+const EDGE = 8, KID_EDGE = 3
 /** Whether he only looks over the edge: a small one at work alone. What has broken lies on it, whatever comes next. */
 export const looksOver = (state, pose, kid, up) => !pose.broken && (kid ? state === 'work' : !up)
 /**
@@ -416,6 +416,15 @@ export const risen = (was, low, kid, ms, state) => {
  * picture by itself, smoothly, where drawing him anew that often would cost far more.
  */
 const BREATH = [1, 1 - 0.013, 1, 1 + 0.013, 1].map((high, i) => ({ transform: `scale(${1 + (1 - high) / 2}, ${high})`, easing: i % 2 ? 'cubic-bezier(0.12, 0, 0.39, 0)' : 'cubic-bezier(0.61, 1, 0.88, 1)' }))
+/**
+ * Asleep he sends up three letters, one after another, and then rests: each one's way as the browser moves it, in his own
+ * units; `big` is their size. They are a picture of their own beside his, which stays as it is.
+ */
+const DREAM = { every: 7500, apart: 1150, takes: 3100 }
+export const dreams = big => [...Array.from({ length: 9 }, (_, i) => {
+  const a = i / 8
+  return { offset: a * DREAM.takes / DREAM.every, opacity: 0.5 * ease(a / 0.18) * (1 - ease((a - 0.55) / 0.45)), transform: `translate(${34 + (34 * a + 4 * Math.sin(a * 7)) * big}px, ${-88 - 50 * a * big}px) scale(${(7 + 8 * a) * big})` }
+}), { offset: 1, opacity: 0, transform: `translate(${34 + 34 * big}px, ${-88 - 50 * big}px) scale(${15 * big})` }]
 /** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, breaks(): boolean | undefined, remains(told: () => void): boolean, theme(name: string): void, dispose(): void }} */
 export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -425,7 +434,7 @@ export function stand(page, place, kid = false) {
   // In a root of its own: drawn in the page itself, every picture would have the browser go through the page's whole
   // stylesheet again, 0.4 s of every second.
   const style = document.createElement('style')
-  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 91.5%}.idle>g:nth-of-type(2){pointer-events:auto;cursor:pointer}'
+  style.textContent = 'div{position:relative;width:100%;height:100%}svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 91.5%}.idle>g:nth-of-type(2){pointer-events:auto;cursor:pointer}.dream{position:absolute;inset:0;opacity:var(--hui-dream,1);transition:opacity .2s;fill:none;stroke:#8f867e;stroke-width:.15;stroke-linecap:round;stroke-linejoin:round}.dark{stroke:#a9a099}'
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -503,10 +512,26 @@ export function stand(page, place, kid = false) {
     const hold = side => tongs ? `<g clip-path="url(#edge)">${blade(tongs, side, theme)}</g>` : ''
     svg.innerHTML = (tongs ? '<clipPath id="edge"><path d="M-300-300H300V.6H-300Z"/></clipPath>' : '') + hold(-1) + (last.gone ? '' : coal({ ...last, theme, ...detail })) + hold(1)
   }
-  let breath
+  let breath, dream
   const breathe = on => {
     if (on === (breath !== undefined)) return
-    if (on) { breath = svg.animate(BREATH, { duration: 4400, iterations: Infinity }); return }
+    if (on) {
+      breath = svg.animate(BREATH, { duration: 4400, iterations: Infinity })
+      if (kid) return
+      dream = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      dream.setAttribute('viewBox', '-66 -108 132 118')
+      dream.classList.add('dream')
+      dream.classList.toggle('dark', theme === 'dark')
+      dream.innerHTML = '<path d="M0 0H1L0 1H1" opacity="0"/>'.repeat(3)
+      inner.append(dream)
+      for (const [i, letter] of [...dream.children].entries()) letter.animate(dreams(small ? 0.9 : 0.8), { duration: DREAM.every, delay: 1200 + i * DREAM.apart, iterations: Infinity })
+      return
+    }
+    // Awake he has none left in the air. Where they were not to be seen, they do not come up to go.
+    const last = dream
+    dream = undefined
+    if (last && getComputedStyle(last).opacity < 0.5) last.remove()
+    else if (last) last.animate([{ opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = () => last.remove()
     // From where he is just now, not in one step.
     const { transform } = getComputedStyle(svg)
     breath.cancel()
@@ -581,7 +606,7 @@ export function stand(page, place, kid = false) {
   frame = requestAnimationFrame(draw)
   return {
     set: go, breaks, remains,
-    theme(name) { theme = name; seen = undefined },
+    theme(name) { theme = name; seen = undefined; dream?.classList.toggle('dark', theme === 'dark') },
     dispose() {
       cancelAnimationFrame(frame)
       sized.disconnect()

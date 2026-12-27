@@ -49,7 +49,7 @@ export const inner = past => past.inner ?? past
 export const crackBehind = past => { if (past.behind) return { ...past.behind }; const c = ease((past(1.8) - past(0)) / .3); return { less: .2 * (1 - c), late: 1.1 + (HOLD - 1.1) * c } }
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
 export const probe = (x, y2, past, rise = 0) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side) + rise, b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, inner(past), b.late) - b.less)] }
-/** How blue his heat is at a distance, 0 to 1: `tide` is how far the blue has climbed, from his foot, or the edge that hides it, to the top of the glow. */
+/** How blue his heat is at a distance, 0 to 1: `tide` is how far the blue has climbed, from his foot, or `rise` above it, to the top of the glow. */
 export const wet = (dist, tide, rise = 0) => tide > 0 ? ease((dist + rise - (M.far + 24 - (M.far - 26) * clamp(tide))) / 34) : 0
 let count = 0
 export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, end, mood = {}, vein = [0, 0], rise = 0, tide = 0, glare = 0 }) { // `rise`: his heat starts that much above his foot, where something hides it
