@@ -9,13 +9,27 @@ decisions:
   text: |-
     GET /sensencajo/owners answers { refreshMs, owners }. owners maps every stored thread that has no removedAt and is not in DSH's archive set to its project's current coordinatorSessionId, whoever started it; a resolved thread is included. A project without a coordinator adds nothing, so its threads keep DSH's own parent.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     owners also names each project's current coordinator as its own owner, so a coordinator a chat session started stays at the sidebar's top level and its threads nest under it, not under the chat.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
@@ -48,5 +62,12 @@ decisions:
   text: |-
     In /sensencajo/owners a thread whose project record is gone is left out, like one whose project has no coordinator. Without DSH's workspace registry no thread counts as archived, as everywhere else in sensencajo.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
   from: p1#6
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

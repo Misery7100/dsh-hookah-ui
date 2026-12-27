@@ -9,25 +9,48 @@ decisions:
   text: |-
     sensencajo_spawn_thread accepts optional preset, provider and model beside dir and task; provider and model are given together, and one without the other is a usage error raised before any session is created.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     A spawn that names no routing argument resolves exactly as before the change: the project's threadDefaults for the model and the project's preset for the preset.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/models.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     A spawn's preset and model are resolved through the existing compose path: agentPresets.resolve for the preset and catalogRejects against modelController.catalog() for the model; no second validation path is added.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/models.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     The plugin caches the roster of non-broken presets from agentPresets.list() at start. A coordinator's spawn tool is registered at once from the cache, with the preset enum built from its ids; the roster is then read again, and if it differs the spawn tool is re-registered from the fresh one. Without a preset registry, or with an empty roster, the preset property is omitted, and a named preset is refused by compose with 'sensencajo_spawn_thread sets preset "<id>", but no preset registry is available'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-16T04:37:11Z"
     field: text
@@ -36,12 +59,18 @@ decisions:
     why: |-
       Owner: a woken coordinator must have the spawn tool on its first turn, so register from a cache and swap on change.
     from: p1#2
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     The spawn tool's description ends with 'Presets a thread can run on:' and one line per roster preset, '- <id> — <description>' from the description its config declares, or '- <id>' when it declares none; with no roster the section is left out. DSH's built-in presets are listed by id alone, since their copy lives in client-side locale files the host does not load.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-16T04:37:11Z"
     field: text
@@ -50,6 +79,12 @@ decisions:
     why: |-
       Owner: list every preset; descriptions come from each preset's own config.
     from: p2#4
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
@@ -69,22 +104,46 @@ decisions:
   text: |-
     A refused spawn leaves no session and no thread record: the thread reservation made before agents.create is released in the existing catch.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     A routed model that the catalog refuses reads 'sensencajo_spawn_thread model override rejected: <catalog reason>', and a routed preset the registry refuses reads 'sensencajo_spawn_thread preset rejected: <registry error>'. A project value used beside a routed one, and every unrouted spawn, fails with the wording it had before 0109.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/models.js
+  - plugins/projects/host/threads.js
   from: p1#6
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     An empty preset, provider or model argument is treated as unset, so provider: '' and model: '' fall back to the project model; a non-string value is refused with '<key> must be a string'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/models.js
+  - plugins/projects/host/threads.js
   - plugins/projects/host/store.js
   from: p1#3
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 declined:
 - from: p1#4
   at: "2026-12-16T04:37:11Z"

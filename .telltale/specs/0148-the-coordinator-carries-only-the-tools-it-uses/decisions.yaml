@@ -9,7 +9,7 @@ decisions:
   text: |-
     A global setting coordinatorHiddenTools in store.data.defaults: an array of tool names a coordinator does not get. Absent, it is the default list COORDINATOR_HIDDEN_TOOLS; an empty list is not stored and brings the default back, as the Settings hint's last words 'Empty: the default list.' say. Whoever wants nothing hidden leaves one name that no tool has. equip() denies them with agent.ctx.tools.restrict({ deny }) for each coordinator that starts and for a live one when sensencajo loads. Threads and subagents keep their own lists.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-25T15:33:18Z"
     field: text
@@ -18,12 +18,18 @@ decisions:
     why: |-
       Empty means the default, as in the fields around it; else the default could not be reached again once a list was saved.
     from: p1#3
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     COORDINATOR_HIDDEN_TOOLS holds, by exact name: Artifact, ArtifactComments, ArtifactData, plugin_manager, the dsh_daemon_ tools (install, logs, reinstall, restart, start, status, stop, uninstall, update), cordis_inspect, enter_worktree, exit_worktree, subagent_fork, summon_experts, create_goal, get_goal, update_goal, todo_write, present, read_image, list_mcp_resources, list_mcp_resource_templates, read_mcp_resource; and, with the prefix mcp__github__: actions_run_trigger, add_comment_to_pending_review, create_branch, create_or_update_file, create_repository, delete_file, fork_repository, get_label, get_latest_release, get_me, get_release_by_tag, get_tag, get_team_members, get_teams, list_branches, list_issue_fields, list_issue_types, list_releases, list_repository_collaborators, list_tags, merge_pull_request, push_files, search_repositories, search_users, sub_issue_write, ui_get, update_issue_status, update_pull_request_branch.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/common.js
   history:
   - at: "2026-12-25T15:33:18Z"
     field: text
@@ -32,12 +38,27 @@ decisions:
     why: |-
       The coordinator's rules let the owner ask it for the workflow tool, so it keeps the tool.
     from: p1#4
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     setDefaults takes coordinatorHiddenTools as an array of strings, trims each, drops blank and repeated ones and keeps the order; anything else is refused with 'coordinatorHiddenTools must be a list of tool names', and a name that starts with sensencajo_ with '<name> is one the coordinator needs'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/agents.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
@@ -49,5 +70,14 @@ decisions:
   text: |-
     When DSH refuses the list, the coordinator starts with every tool and 'sensencajo: no tool hidden from coordinator <id>: <error>' is logged.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/agents.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

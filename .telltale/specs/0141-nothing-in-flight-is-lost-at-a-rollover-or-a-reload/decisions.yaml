@@ -9,7 +9,7 @@ decisions:
   text: |-
     Supersedes 0115 row 10's hold. At a thread's turn end with no step cap, a report whose status is working or unknown is held (no report, lastReportedTurn unchanged) only while the thread has work in flight: ctx.get('subagents')?.capacityOf(agent).running plus the ctx.get('jobs')?.list(sessionId) entries whose owner is the thread's session id and whose status is running or stopping. A thread not loaded, a missing service, or a call that throws counts 0. Otherwise the turn is reported as any other, with its status. A round's end (0105 p2#10) uses the same test.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
   history:
   - at: "2026-12-21T23:44:29Z"
     field: text
@@ -18,18 +18,37 @@ decisions:
     why: |-
       Owner: count only the thread's own jobs; DSH's list also returns unowned ones, and one of those would hold every thread.
     from: p1#2
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     The thread's rules replace 'Use working when you stop mid-task, for example while subagents run.' with 'Use working only while a subagent or background job you started still runs; it starts your next turn when it ends. When you wait for the coordinator or the owner, use question or blocked.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/recovery.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     The coordinator's Reports rules gain, right after the line listing the statuses: '- A working report with no Stopped line means the thread ended its turn with nothing running that would wake it: answer what it waits for, or tell it to go on.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/recovery.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/routes.js
   history:
   - at: "2026-12-21T23:44:29Z"
     field: text
@@ -38,24 +57,44 @@ decisions:
     why: |-
       Owner: a step-capped turn reports working whatever runs, so the line leaves out reports with a Stopped line.
     from: p1#4
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     Supersedes 0131 row 10's reason test: a candidate subagent counts as stopped when its last turn/end reason is { kind: 'aborted' } with inner reason kind 'parent' or 'disposed'; the rest of 0131 rows 9-11 stands.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/recovery.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     The rollover brief's Project state adds, after the threads and before queued starts, one line per entry of project.prWaits, oldest first: '- Watching {url} since {HH:MM} UTC; sensencajo tells you when it settles'; and, when the old coordinator's running subagents (capacityOf) are more than 0 at the switch, '- {n} of the previous coordinator's subagents still run; their answers come to you', or '- 1 of the previous coordinator's subagents still runs; its answer comes to you'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     GET /sensencajo/state gives each project prWaits, the number of its pull request waits (0 when none); the Coordinator card adds 'Watching {n} pull requests' ('Watching 1 pull request') to the end of its bottom caption line, joined with ' · ', while it is more than 0; a project with no coordinator shows only 'No coordinator'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-21T23:44:29Z"
@@ -64,24 +103,61 @@ decisions:
       GET /sensencajo/state gives each project prWaits, the number of its pull request waits (0 when none); the Coordinator card shows the caption 'Watching {n} pull requests' ('Watching 1 pull request') while it is more than 0.
     why: "Owner: state the place, the end of the card's bottom caption."
     from: p1#5
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     0132's orphan pass also leaves to 0131's notice a coordinator's orphan whose last turn ended aborted with inner reason disposed; a thread's orphan ending so is still passed to its thread.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/recovery.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/routes.js
   from: p1#3
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     when sensencajo holds a thread's turn it stores thread.heldTurn = turn, cleared when a later turn reports; at start, a thread whose last turn is its heldTurn, which has nothing in flight and is not running, gets once (resumedTurn) the notice 'A reload stopped the subagents or background jobs your last turn waited on. Check what they finished, then go on.', which starts the turn that reports.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/recovery.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/routes.js
   from: p1#6
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     A thread's own background job holds a working or unknown turn for as long as it runs, with no time bound; the thread's rules tell it to use working only while what it started will end and start its next turn.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/recovery.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/routes.js
   from: p1#7
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

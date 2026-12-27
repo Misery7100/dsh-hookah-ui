@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
-import { COORDINATOR_HIDDEN_TOOLS, GITHUB_WRITE_TOOLS, apply } from '../host/index.js'
+import { COORDINATOR_HIDDEN_TOOLS, GITHUB_WRITE_TOOLS } from '../host/common.js'
+import { apply } from '../host/index.js'
 import { CRITERIA, tmp, wait, fakeCtx } from './helpers.js'
 // Threads lose session_send_message and rtk_run (0123 row 1) and GitHub's MCP write tools (0105 row 2).
 const THREAD_DENY = ['session_send_message', 'rtk_run', ...GITHUB_WRITE_TOOLS]

@@ -1733,3 +1733,23 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` 97 passed, the same tests as before but for names
   action: decided
+- n: 185
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:13:06Z"
+  attempt: 1
+  claim: |-
+    The server was cut into files (0051 P4) with every function kept as it was: no session event type was added
+  evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
+  action: decided
+- n: 186
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:13:06Z"
+  attempt: 1
+  claim: |-
+    The server was cut into files (0051 P4) with every function kept as it was: no model or provider name is in the code
+  evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
+  action: decided

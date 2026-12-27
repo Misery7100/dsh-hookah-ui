@@ -16,8 +16,9 @@ test('one package brings every plugin, each with what it runs and nothing else o
   const [{ files }] = Object.values(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' })))
   const paths = files.map(f => f.path)
   assert.deepEqual(paths.filter(f => f.startsWith('plugins/projects/')).sort(), [
-    'client/index.js', 'cordis.patch.yml', 'host/index.js', 'host/lock.js', 'host/store.js', 'icon.svg', 'locale/en.json', 'package.json',
-  ].map(f => `plugins/projects/${f}`))
+    'client/index.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'package.json',
+    ...'agents checkout checks common coordinator index lock memory models projects prompts pulls recovery reports reviews routes spend store threads'.split(' ').map(part => `host/${part}.js`),
+  ].map(f => `plugins/projects/${f}`).sort())
   assert.deepEqual([...new Set(paths.filter(f => f.startsWith('plugins/ui/')).map(f => f.split('/')[2]))].sort(),
     ['cordis.patch.yml', 'forks', 'home', 'host', 'lib', 'package.json'])
   assert.deepEqual(paths.filter(f => f.startsWith('plugins/core/')).sort(), ['cordis.patch.yml', 'host/index.js', 'lib/client.js'].map(f => `plugins/core/${f}`))

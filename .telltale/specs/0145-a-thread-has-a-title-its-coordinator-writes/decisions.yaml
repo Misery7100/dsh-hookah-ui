@@ -9,7 +9,7 @@ decisions:
   text: |-
     sensencajo_spawn_thread takes title, a string its schema requires beside task (this extends 0120 row 6), described as: "The thread's name, at most 60 characters: what changes, with the issue or pull request number if there is one, such as 'Keep errors when stop() retries (#1233)'. The owner sees it in the sidebar and the panel, and it titles the thread's pull request." A title that is not a string is refused with 'title must be a string'. store.js::prTitle makes it one line of at most 72 characters. A call with no title, or a blank one, is refused before any session exists, with 'title is required: name the thread in at most 60 characters, what changes, with the issue or pull request number if there is one'. A call with escalates set may leave it out and takes the title of the thread it replaces. It is stored as thread.title, and a queued start keeps it in its args.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-24T03:58:41Z"
@@ -19,62 +19,139 @@ decisions:
     why: |-
       Owner: refuse a start without a title. Seen live on 2026-12-24: the schema's required title did not stop forze's coordinator from leaving it out twice.
     from: p0#1
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     spawnThread sets a thread's title once, with ctx.get('sessionTitle')?.rename(agent.session, title), after its worktree exists and before its first message, so DSH never titles it from the task. When the service is missing nothing happens; when it throws, the thread goes on and the log says 'sensencajo: <session id> not titled: <error>'. A thread with no title keeps the one DSH gives it, and sensencajo never sets a title again, so one the owner changes in DSH stays.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     GET /sensencajo/state (each thread, each queued start, the threads of a proposed rule, and a thread quoted inside another text) and GET /sensencajo/pulls give the title as task when there is one, with ids replaced as 0128 row 55 says. The state route then also gives the thread's or queued start's whole task as fullTask, treated the same way, and the row's tooltip shows it. Without a title both read as before.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
   - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     A pull request sensencajo opens is titled with the thread's title, and with the task's first line as 0105 row 6 says when it has none. The rest of 0105 row 6 stands.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     In a rollover's brief each thread's line is '- <branch> (<session id>) "<title>": <state>, ...' when the thread has a title, and as 0127 row 11 says when it has none.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     In a rollover's brief a queued start's line gives its title in place of its task when it has one ('- Queued: <title> — starts <HH:MM> UTC, ...'), as its card does (0127 row 11).
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     openCoordinator titles each coordinator session it creates '<project name> coordinator', a rollover's successor included, as row 2 titles a thread: once, with ctx.get('sessionTitle')?.rename(agent.session, title), before its brief, so DSH never titles it from the brief. When the service is missing nothing happens; when it throws, 'sensencajo: <session id> not titled: <error>' is logged and the brief is still sent. Nothing retitles a coordinator that already exists, one the owner renamed, or one whose project is renamed later.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     sensencajo passes a coordinator's title to DSH whole. DSH cuts it at 80 bytes, so a project name over 68 bytes loses part or all of ' coordinator'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
   from: p2#4
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     sensencajo_spawn_thread checks the title after task, the contract, criteria, dir, the field types and the provider and model pair, and before start, the project's pause, its cap and budget, and the dir, preset and model themselves. A start without a title that is also past its cap or budget is told of the title first.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
   from: p3#2
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     Beside a set escalates a blank title counts as left out, so the thread takes the title of the thread it replaces, or none if that has none. An empty escalates counts as unset, so the start needs a title.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  - plugins/projects/host/threads.js
   from: p3#3
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

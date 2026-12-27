@@ -21,7 +21,14 @@ decisions:
   text: |-
     GET /sensencajo/session?id=<sessionId>, registered as /sensencajo/state is, read-only, through the same lookup as rootOwner: 200 { projectId, name, kind: 'thread' } for a thread not removed; 200 { projectId, name, kind: 'coordinator' } for a project's coordinator or previous coordinator; 404 { error: 'not a sensencajo session' } otherwise, a removed thread included. The header reads it once per mount, keeps no cache, and renders nothing on a 404 or a failed read.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-

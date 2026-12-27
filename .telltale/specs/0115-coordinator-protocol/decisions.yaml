@@ -9,7 +9,8 @@ decisions:
   text: |-
     Supersedes 0102 row 15's 'beyond that it has its tools' descriptions and the reports'. equip registers on each coordinator, inside the same agent.ctx.effect as its tools, agent.ctx.inject(['systemPrompt'], (scope) => scope.systemPrompt.section({ name: 'sensencajo-coordinator', order: 9500, text: () => coordinatorProtocol(project, cfg) })) and disposes that fiber with the tools, so a coordinator that already exists receives the section as one system update at its next step; without the systemPrompt service nothing is registered. The brief (0110 row 18) is unchanged.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/prompts.js
   history:
   - at: "2026-12-16T21:12:20Z"
     field: text
@@ -18,24 +19,52 @@ decisions:
     why: |-
       Owner accepted as built: sections register through the agent's own scope, as DSH's plugins do.
     from: p1#2
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     index.js::coordinatorProtocol(project, cfg) returns the text in 0115 design §5.1 with the project's name filled in. It tells the coordinator: threads write and it never edits the repositories itself; read-only work goes to spawned (never forked) subagents and a lookup of three tool calls or fewer it does itself; size work as no thread, one, or two to four, never more than the open-thread cap (until P2: four); write specs/<slug>.md in its working folder (goal, acceptance criteria, graded decisions, out of scope) and wait for the owner before writers start on anything bigger than a one-thread fix; brief a thread with goal, context, constraints, definition of done naming the command that must pass, and when to stop; review a done report with a fresh read-only reviewer subagent told to skip style; at most two rework rounds through sensencajo_message_thread, then the owner; a task that failed twice goes to the owner; never push, merge, release, run migrations or touch secrets or payments, nor tell a thread to; no Agent Teams or workflow tool unless the owner asks; memory holds decisions and conventions, not progress.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/prompts.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     equip registers on every recorded, not removed thread, when it is created or resumed, agent.ctx.get('systemPrompt')?.section({ name: 'sensencajo-thread', order: 9500, text: () => threadProtocol(project, thread) }) beside the session_send_message restriction (0102 row 12). threadProtocol returns the text in 0115 design §5.2 with the project name and the thread's branch: stay inside the task and ask rather than guess; read-only subagents spawned, never forked; commit on the branch, never push, merge, release or touch secrets; end every turn with the five-line report block; use working when stopping mid-task.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/agents.js
+  - plugins/projects/host/prompts.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     The report block a thread ends every turn with is these five lines, last, in this order: 'Status: done | blocked | question | working', 'Changed: the commits or files, or nothing', 'Deviations: where you departed from the task, or none', 'Questions: what you need answered, or none', 'Verified: the command you ran and its result, or not run'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/prompts.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -54,7 +83,7 @@ decisions:
   text: |-
     Coordinators, never threads, get the tool sensencajo_message_thread { thread: session id, text }, registered in equip with the other coordinator tools. It refuses, in this order: 'text must be a non-empty string'; '<thread> is not a thread of project <projectId>' for a thread not recorded for the coordinator's project or removed; 'thread <thread> is archived; unarchive it or start a new thread' for one in workspaceRegistry.archivedSessionIds; 'the sessionController service is unavailable to reach the thread' without that service; then the archive check again after resolving. It delivers through sessionController.resolveAgent(thread) and agent.steer(message), message being a user message with text 'Your coordinator sent a message:\n' + text.trim() and source { kind: 'agent-message', form: 'relay', senderSessionId: the calling coordinator's id, or the project's recorded coordinator when the call names no agent }, and replies 'message sent to thread <thread>'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-16T21:12:20Z"
     field: text
@@ -62,18 +91,32 @@ decisions:
       Coordinators, never threads, get the tool sensencajo_message_thread { thread: session id, text }, registered in equip with the other coordinator tools. It refuses, in this order: 'text must be a non-empty string'; '<thread> is not a thread of project <projectId>' for a thread not recorded for the coordinator's project or removed; 'thread <thread> is archived; unarchive it or start a new thread' for one in workspaceRegistry.archivedSessionIds, checked again after resolving. It delivers through sessionController.resolveAgent(thread) and agent.steer(message), message being a user message with text 'Your coordinator sent a message:\n' + text.trim() and source { kind: 'agent-message', form: 'relay', senderSessionId: <coordinator session id> }, and replies 'message sent to thread <thread>'.
     why: "Owner accepted as built: refuse rather than drop a message silently."
     from: p1#5
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     sensencajo_message_thread uses steer, not followup: a working thread takes the message at its next step, inside the current turn, and an idle one starts a turn, which reopens a resolved thread by the existing turn/start rule.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     Config gains maxOpenThreads, default 5, clamped to 1-8. An open thread is a recorded thread of the project that is not removed, not resolved and not in DSH's archive set. spawnThread refuses, before compose and before any session exists, on every path (coordinator tool, command, panel route), with 'project <id> has <n> open threads, its cap of <N>; resolve or archive one first', and checks again immediately before storing the new thread's record, with no await between, so concurrent spawns cannot exceed the cap. Threads the owner starts count, since they report to the same coordinator.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-16T21:12:20Z"
     field: text
@@ -82,12 +125,18 @@ decisions:
     why: |-
       Owner accepted as built: a second check at reservation stops concurrent spawns overshooting the cap.
     from: p2#2
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     GET /sensencajo/state carries maxOpenThreads on each project, the same global value, since a card reads only its own project; a project card's caption reads 'open <n>/<N> · <w> working · <i> idle', replacing the former '<n> threads' count, which was the same number; coordinatorProtocol's sizing clause reads 'never more than <maxOpenThreads> open at once'.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-16T21:12:20Z"
@@ -97,12 +146,19 @@ decisions:
     why: |-
       Owner accepted as built: the cap travels per project and the caption shows open n/N once.
     from: p2#3
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     At a thread's turn/end, sensencajo sends no report for that turn and leaves lastReportedTurn unchanged when reportStatus(summary) is working, or when it is unknown and the thread's running subagents, ctx.get('subagents')?.capacityOf(ctx.agents.get(sessionId)).running, are more than 0. A thread not loaded, a host without the subagents service, or a capacityOf that throws counts as 0 running, so the report is sent. The turn DSH starts when the children settle reports as usual.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
   history:
   - at: "2026-12-16T21:12:20Z"
     field: text
@@ -111,18 +167,31 @@ decisions:
     why: |-
       Owner accepted as built: an unloaded thread counts as no running subagents, so its report is sent.
     from: p3#3
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     A report reaching a working coordinator is queued by followup and read at its next turn (0102 row 4 unchanged); sensencajo neither steers a coordinator nor batches reports itself.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
     A report lost to a host crash is re-sent once. wake stores thread.pendingReport = { turn, id: 'sensencajo-report-<sessionId>-<turn>', text, at: epoch ms } in the same save that records lastReportedTurn, sends the report as a user message with that id, then deletes pendingReport and saves; a send that fails leaves it for the next start. Once DSH's sessionController and workspaceRegistry are mounted, sensencajo reads each pending report's coordinator log backward through sessionController.events, 50 messages a page, each record's event.data checked for the id as an exact JSON string, stopping at the first page whose oldest event is older than at. With no match it sends the report once. It sends nothing when the thread is removed, its project has no coordinator, or the coordinator is in DSH's archive set. Sent, found, skipped or failed (a warning is logged), it then deletes pendingReport, unless a newer one replaced it meanwhile, and flushes the store. 0102 row 2 (LOCKED) holds: lastReportedTurn is still recorded before the wake, and a report already in the coordinator's log is never sent again.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
   history:
   - at: "2026-12-16T17:39:13Z"
     field: text
@@ -155,6 +224,12 @@ decisions:
     why: |-
       Owner accepted p3#4: resend once, exact id match, dropped after a failed resend.
     from: p3#4
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 13
   grade: ASSUMED
   text: |-

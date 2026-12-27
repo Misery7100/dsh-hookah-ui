@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
-import { COORDINATOR_HIDDEN_TOOLS, apply } from '../host/index.js'
+import { COORDINATOR_HIDDEN_TOOLS } from '../host/common.js'
+import { apply } from '../host/index.js'
 import { CRITERIA, isNews, tmp, wait, fakeCtx } from './helpers.js'
 
 test('carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)', async () => {

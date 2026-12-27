@@ -9,25 +9,55 @@ decisions:
   text: |-
     After a thread with contract.scope has started, sensencajo lists the worktree's files (git ls-files -z) and compares its scope with the scope of each other thread of the same project and folder that is not removed, not archived in DSH, and either not resolved or resolved with a pull request of its branch still followed. Files both match, except those project.reviewSkip names, are the overlap. A failed listing says nothing and never fails the start.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     The start's reply gains, after 0146 row 5's sentence, one sentence for each of the three largest overlaps: 'Its scope shares <n> file(s) with <branch>, such as <path>: expect a conflict, or let one wait for the other.', '1 file' when it is one. A queued start and a start from the panel or the command add nothing.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     The message for a watched pull request that has settled with checks success, 0 unresolved review threads, and neither a conflict nor changes requested, gains as its last sentence: 'Nothing else is running. When an item is ready that shares no files with this pull request, start it now; otherwise tell the owner what waits for the merge.', only when no thread of the project works and no start is queued.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     coordinatorProtocol's 'Who does what' gains, after the line on size: '- A merge is the owner's and may take hours. Do not wait for it: start the next item whose files no open thread or pull request touches, and name in its task what is not merged yet. The reply when you start a thread says when its scope overlaps another.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -39,12 +69,28 @@ decisions:
   text: |-
     The sentence of row 3 begins 'No thread is running.' It is said only when every thread of the project has started, has reported its newest turn, has nothing in flight (0141 row 1) and is not under review, no start is queued and the project is not paused; and only for a pull request that is no draft.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  - plugins/projects/host/threads.js
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     A resolved thread also counts while its own pull request (thread.pr) is open. One whose watched pull request has not been polled yet, about a minute, is not named. The listing and the matching never fail a start, and git runs without the repository's fsmonitor.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  - plugins/projects/host/threads.js
   from: p1#3
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

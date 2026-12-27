@@ -9,13 +9,20 @@ decisions:
   text: |-
     When a followed pull request has settled with checksRollup failure, mergeability conflicting or unresolved review threads, and a thread of the project that is neither removed nor archived has its head branch, the message ends: ' Its thread is {branch} ({id}): pass this on to it now, unsorted, unless you have a reason to hold it.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:16Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     Supersedes 0131 row 1. The coordinator's pull request line under 'A thread's task' reads: '- When a pull request you follow has failed checks, a conflict or unresolved review threads, pass it to its thread in that same turn with sensencajo_message_thread: the pull request's URL and what the message to you says is open. Do not read, sort or judge the findings first, and start no subagent for them: the thread reads them itself and checks each against the code. Hold a round back only for a reason you already have, such as a redesign under way or a kind of defect that came back (Reports).'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-26T02:07:40Z"
     field: text
@@ -24,22 +31,49 @@ decisions:
     why: |-
       The owner chose to name a returning kind of defect as a reason to hold, so this rule and 0152 agree.
     from: p1#3
+  - at: "2026-12-27T13:13:16Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     The coordinator's line 'Keep long output out of your context' gains, before 'Read one yourself': 'What a thread is to fix on its pull request needs no subagent: pass it on as A thread's task says.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:16Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     Extends 0131 row 2. The thread's pull request line gains at its end: 'Fix what is right and within your task. Under Deviations, name each finding you left and why: wrong, already fixed, outside your task, or for the owner to decide.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:16Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     Row 1's sentence is left out when the project's pull requests are on and the pull request is the thread's own (thread.pr.url), since 0105's rounds bring it the same work.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:16Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

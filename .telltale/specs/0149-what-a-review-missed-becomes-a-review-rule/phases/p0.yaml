@@ -77,3 +77,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` 97 passed, the same tests as before but for names
   action: decided
+- n: 8
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:13:06Z"
+  attempt: 1
+  claim: |-
+    The server was cut into files (0051 P4) with every function kept as it was: a review rule still reaches the rules only by the owner
+  evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
+  action: decided

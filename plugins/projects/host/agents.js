@@ -1,0 +1,240 @@
+/** What each live session may do: its tools, its sandbox, and the steps it may take. */
+import { CHECKLIST_TOOL, STRING_OUTPUT, SUBAGENT_DENIED_TOOLS, THREAD_DENIED_TOOLS, promptSection } from './common.js'
+import { CHECKLISTS, coordinatorProtocol, threadProtocol } from './prompts.js'
+import { projectForCwd } from './store.js'
+
+export function agents(app) {
+  const { ctx, cfg, store } = app
+
+  /** The non-broken presets the spawn tool offers, as { id, description }; undefined without a preset registry. */
+  let roster
+  async function loadRoster() {
+    const presets = ctx.get('agentPresets')
+    roster = presets === undefined ? undefined
+      : (await presets.list()).filter((p) => p.broken === undefined).map((p) => ({ id: p.id, ...(p.description === undefined ? {} : { description: p.description }) }))
+    return roster
+  }
+
+  function readPresets() {
+    loadRoster().catch((error) => ctx.logger?.warn?.(`hookah-projects: the preset list failed: ${error?.message ?? error}`))
+  }
+
+  /** One kind of task's checklist, for the coordinator before it writes criteria (0122 row 20). */
+  function checklistTool() {
+    return {
+      name: CHECKLIST_TOOL,
+      description: "The checklist to read before you write the criteria for one kind of task. Read only the kind at hand; its words are for you, not for the thread's task.",
+      parameters: {
+        type: 'object',
+        properties: { type: { type: 'string', enum: Object.keys(CHECKLISTS), description: 'The kind of task.' } },
+        required: ['type'],
+        additionalProperties: false,
+      },
+      output: STRING_OUTPUT,
+      async execute(args) {
+        if (typeof args?.type !== 'string' || !Object.hasOwn(CHECKLISTS, args.type)) throw new Error(`type must be one of: ${Object.keys(CHECKLISTS).join(', ')}`)
+        return CHECKLISTS[args.type]
+      },
+    }
+  }
+
+  // Per-agent registrations live on agent.ctx; their disposers are also kept here, so unloading the plugin removes them.
+  const toolDisposers = new Map()
+  /** Coordinators get the spawn tool; threads lose session_send_message and rtk_run, so no thread reaches another session or works outside its worktree; a coordinator's subagents are read-only. */
+  function equip(agent) {
+    if (toolDisposers.has(agent.id) || ctx.get('tools') === undefined) return
+    const project = app.coordinatedProject(agent.id)
+    if (project !== undefined) {
+      toolDisposers.set(agent.id, agent.ctx.effect(() => {
+        let hidden = () => {}
+        try {
+          hidden = agent.ctx.tools.restrict({ deny: [...app.hiddenTools()] })
+        } catch (error) {
+          // DSH refuses some names outright; a coordinator that starts matters more than its tokens (0148 p1#2).
+          ctx.logger?.warn?.(`hookah-projects: no tool hidden from coordinator ${agent.id}: ${error?.message ?? error}`)
+        }
+        // Registered at once from the cached roster, so the first turn has the tool; swapped if a fresh read differs.
+        const built = JSON.stringify(roster)
+        let spawn = agent.ctx.tools.register(app.spawnTool(project, roster))
+        const memory = agent.ctx.tools.register(app.memoryTool(project))
+        const rewrite = agent.ctx.tools.register(app.memoryRewriteTool(project))
+        const message = agent.ctx.tools.register(app.messageTool(project))
+        const close = agent.ctx.tools.register(app.closeTool(project))
+        const checklist = agent.ctx.tools.register(checklistTool())
+        const brief = agent.ctx.tools.register(app.reviewBriefTool(project))
+        const record = agent.ctx.tools.register(app.reviewRecordTool(project))
+        const watch = agent.ctx.tools.register(app.watchTool(project))
+        const propose = agent.ctx.tools.register(app.proposeRuleTool(project))
+        const prompt = promptSection(agent, { name: 'projects-coordinator', order: 9500, text: () => coordinatorProtocol(project, cfg, app.pullsOn(project)) })
+        let live = true
+        loadRoster().then((fresh) => {
+          if (!live || JSON.stringify(fresh) === built) return
+          spawn()
+          spawn = agent.ctx.tools.register(app.spawnTool(project, fresh))
+        }).catch((error) => ctx.logger?.warn?.(`hookah-projects: the preset list failed: ${error?.message ?? error}`))
+        return () => {
+          live = false
+          spawn()
+          memory()
+          rewrite()
+          message()
+          close()
+          checklist()
+          brief()
+          record()
+          watch()
+          propose()
+          prompt()
+          hidden()
+        }
+      }, 'hookah-projects: coordinator tools'))
+    } else if (store.data.threads[agent.id] !== undefined) {
+      const thread = store.data.threads[agent.id]
+      toolDisposers.set(agent.id, agent.ctx.effect(() => {
+        const isolation = agent.ctx.tools.restrict({ deny: [...THREAD_DENIED_TOOLS] })
+        // A removed thread keeps its isolation but has no project left to work for (0115 row 3).
+        const project = thread.removedAt === undefined ? store.data.projects[thread.projectId] : undefined
+        const prompt = project === undefined ? () => {} : promptSection(agent, { name: 'projects-thread', order: 9500, text: () => threadProtocol(project, thread, app.pullsOn(project)) })
+        return () => {
+          isolation()
+          prompt()
+        }
+      }, 'hookah-projects: thread isolation'))
+    } else {
+      // A subagent is made in DSH's subagent context, outside its parent's scope, so it is restricted on its own.
+      const root = subagentRootOf(agent)
+      if (root?.kind === 'thread') {
+        // The thread's deny (0102 row 12, 0123 row 1).
+        toolDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.restrict({ deny: [...THREAD_DENIED_TOOLS] }), 'hookah-projects: thread isolation'))
+      } else if (root?.kind === 'coordinator') {
+        // The deny first: a sandbox that cannot be set only warns (0124 p1#3).
+        toolDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.restrict({ deny: [...SUBAGENT_DENIED_TOOLS] }), 'hookah-projects: read-only subagent'))
+        readOnlySandbox(agent)
+      }
+    }
+  }
+  /** Puts a coordinator's subagent in DSH's read-only sandbox, once: the event stays in its own log (0124 row 3). */
+  function readOnlySandbox(agent) {
+    const policy = ctx.get('sandboxPolicy')
+    let reason
+    try {
+      if (policy === undefined) reason = 'DSH has no sandbox policy'
+      else if (typeof agent.session?.append !== 'function') reason = 'its session takes no events'
+      else if (policy.overrideOf?.(agent.session) !== 'read-only') agent.session.append('sandbox/mode', { mode: 'read-only' })
+    } catch (error) {
+      reason = error?.message ?? String(error)
+    }
+    if (reason !== undefined) ctx.logger?.warn?.(`hookah-projects: subagent ${agent.id} of a coordinator has no read-only sandbox: ${reason}`)
+  }
+  /** The first recorded thread or project coordinator a subagent chain started from, walking parentSession while the origin is subagent. */
+  function subagentRootOf(agent) {
+    const seen = new Set([agent.id])
+    let header = agent.session?.header
+    while (header?.origin === 'subagent' && header.parentSession !== undefined && !seen.has(header.parentSession)) {
+      const id = header.parentSession
+      if (store.data.threads[id] !== undefined) return { kind: 'thread', id }
+      if (app.coordinatedProject(id) !== undefined) return { kind: 'coordinator', id }
+      seen.add(id)
+      header = ctx.agents.get?.(id)?.session?.header
+    }
+    return undefined
+  }
+  /** The project an agent belongs to: as its coordinator, as a thread not removed, or as a subagent of either. */
+  function projectOfAgent(agent) {
+    const own = (id) => {
+      const thread = store.data.threads[id]
+      return thread === undefined ? app.coordinatedProject(id) : thread.removedAt === undefined ? store.data.projects[thread.projectId] : undefined
+    }
+    if (store.data.threads[agent.id] !== undefined || app.coordinatedProject(agent.id) !== undefined) return own(agent.id)
+    const root = subagentRootOf(agent)
+    return root === undefined ? undefined : own(root.id)
+  }
+
+  /** The read tool goes to every session that receives the project's memory (0111 row 3). */
+  const readDisposers = new Map()
+  function equipRead(agent) {
+    if (readDisposers.has(agent.id) || ctx.get('tools') === undefined) return
+    // A coordinator or thread by its record, wherever its folder is; any other session by its folder, as memory goes.
+    const thread = store.data.threads[agent.id]
+    const project = app.coordinatedProject(agent.id) ?? (thread?.removedAt === undefined ? store.data.projects[thread?.projectId] : undefined)
+      ?? projectForCwd(store.data.projects, app.cwdOf(agent.session), app.homeOf)
+    if (project === undefined) return
+    readDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.register(app.memoryReadTool(project)), 'hookah-projects: memory read'))
+  }
+
+  function equipAll() {
+    ctx.effect(() => () => {
+      for (const dispose of toolDisposers.values()) dispose()
+      toolDisposers.clear()
+    }, 'hookah-projects: coordinator tools')
+    ctx.effect(() => () => {
+      for (const dispose of readDisposers.values()) dispose()
+      readDisposers.clear()
+    }, 'hookah-projects: memory read')
+    ctx.on('agent/created', ({ agent }) => {
+      equip(agent)
+      equipRead(agent)
+    })
+    ctx.on('agent/disposed', ({ agent }) => {
+      toolDisposers.delete(agent.id)
+      readDisposers.delete(agent.id)
+    })
+    for (const sessionId of [...Object.values(store.data.projects).map((p) => p.coordinatorSessionId), ...Object.keys(store.data.threads)]) {
+      const live = sessionId === undefined ? undefined : ctx.agents.get?.(sessionId)
+      if (live !== undefined) equip(live)
+    }
+    // Every live agent, so subagents that outlive a reload are restricted again (0124 p1#4).
+    for (const agent of ctx.agents?.list?.() ?? []) {
+      equip(agent)
+      equipRead(agent)
+    }
+  }
+
+  function guardSteps() {
+    // While a project is paused no step of its sessions runs, whatever woke them; the messages that would have entered
+    // the step are held for Resume, since DSH ends a rejected step's messages there (0126 row 3).
+    ctx.on('agent/pre-step', async (payload, next) => {
+      // Another turn, one the failure's own messages did not start, lets an automatic rollover try again (0127 p2#13).
+      if (app.autoFailed.size > 0) {
+        const hub = app.coordinatedProject(payload.agent.id)
+        const sent = hub === undefined ? undefined : app.autoFailed.get(hub.id)
+        if (sent !== undefined && (payload.messages ?? []).some((m) => !sent.has(m.id))) app.autoFailed.delete(hub.id)
+      }
+      const rolled = Object.values(store.data.projects)
+        .find((p) => p.rollover?.from === payload.agent.id || p.archiveOwed?.includes(payload.agent.id))
+      if (rolled !== undefined) return app.gateRollover(rolled, payload, next)
+      if (Object.values(store.data.projects).some((p) => p.pausedAt !== undefined)) {
+        const project = projectOfAgent(payload.agent)
+        if (project?.pausedAt !== undefined) {
+          for (const message of payload.messages ?? []) (project.held ??= []).push({ sessionId: payload.agent.id, message })
+          store.save()
+          store.flush()
+          return { kind: 'reject' }
+        }
+      }
+      // DSH numbers a turn's steps from 1 and asks again only when the turn goes on, so a turn that ends at the cap is
+      // never stopped. A thread and each of its subagents count their own turns; the coordinator's side is not capped (0126 row 9).
+      const cap = store.data.defaults.maxStepsPerTurn ?? 100
+      if (!(cap > 0) || !(payload.step > cap)) {
+        // A thread's own step the cap let through, for the panel; kept in memory only (0128 row 21, p1#8).
+        if (store.data.threads[payload.agent?.id] !== undefined) liveSteps.set(payload.agent.id, payload.step)
+        return next()
+      }
+      const { agent } = payload
+      const own = store.data.threads[agent.id]
+      const root = own === undefined ? subagentRootOf(agent) : undefined
+      const thread = own ?? (root?.kind === 'thread' ? store.data.threads[root.id] : undefined)
+      if (thread === undefined || thread.removedAt !== undefined) return next()
+      if (own !== undefined) stepCapped.set(agent.id, { turn: payload.turn, cap })
+      return { kind: 'reject' }
+    })
+  }
+  /** Per thread: the turn the step cap stopped and the cap, for its report (0126 row 10). */
+  const stepCapped = new Map()
+  /** Per thread session: its current turn's latest step, until the turn ends (0128 row 21). */
+  const liveSteps = new Map()
+
+  Object.assign(app, {
+    projectOfAgent, stepCapped, liveSteps, readPresets, equipAll, guardSteps,
+  })
+}

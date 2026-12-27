@@ -1,0 +1,18 @@
+# telltale: the log of phase 4 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-27T13:03:14Z"
+  plan: |-
+    Files: plugins/projects/host/index.js keeps Config, apply and start; new beside it projects, memory, models, threads, checkout, coordinator, recovery, reports, checks, reviews, spend, pulls, agents, routes (one part each), prompts and common; tests only where they read the source. Row 8 governs: no behaviour changes. A script moves the text, spells a name of another part app.name, and keeps the start-up statements in their order; a second script compares every declaration and statement with the original as syntax trees. Not settled by the spec: 14 parts and 2 shared files in place of 12 (checkout, recovery and the texts stand apart); one commit in place of one per part, since the comparison covers all of them at once.
+- n: 2
+  at: "2026-12-27T13:13:06Z"
+  note: |-
+    Review, not departures of behaviour: a part gets the shared object app and adds its names to it instead of returning them (5.4), since many parts call each other both ways. index.js also holds the order of the 21 start-up calls, which has to stay as it was. Four test files import the tool lists from common.js.
+- n: 3
+  at: "2026-12-27T13:13:07Z"
+  review: |-
+    8 findings: 3 comments fixed, 14 close-outs written (0101 to 0149 p0), the split's shape noted (p4 note), 2 already in the plan (14 parts, one commit); the rows' file names follow by row amend after the phase

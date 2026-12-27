@@ -9,4 +9,11 @@ decisions:
   text: |-
     coordinatorProtocol gains, right after the Reports line of 0152 row 3: "- When that kind is about state, the order of events or rollback, have a test look for its cases before that subagent starts. Ask the thread for a state-machine test: random sequences of the real operations, from as many actors as can overlap, each compared with a small model of what must be left. It uses the project's property-testing library, or a seeded random loop when there is none, must find the cases known so far, and runs thousands of sequences. Until the design comes the thread changes no other code and commits nothing; it ends with Status: blocked, the shortest failing sequence of each case, and each rule its model needed that nothing settles. Give the subagent the test's path and that report; the design settles those rules, and the round has a criterion that the test passes. When such a test exists already, have it extended with the new case instead."
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

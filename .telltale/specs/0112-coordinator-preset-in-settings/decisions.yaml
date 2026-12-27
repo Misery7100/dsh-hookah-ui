@@ -9,19 +9,33 @@ decisions:
   text: |-
     store.json defaults gains defaultCoordinatorPreset (a string, '' meaning DSH's configured default preset; absent reads as ''), store format 1. POST /sensencajo/defaults accepts it in { changes }, refused with 'defaultCoordinatorPreset must be a string' when not a string and with the registry's error when a non-empty id does not resolve, as defaultPreset is. GET /sensencajo/state carries it in defaults. This extends 0107 rows 24 and 25.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     project add copies defaultCoordinatorPreset into the new project's coordinatorDefaults.preset; coordinatorDefaults is stored when the default coordinator model or this preset is not empty, as { preset, provider, model, reasoningEffort: '' }. Existing projects keep their values. This supersedes 0107 row 27's 'a new project's coordinatorDefaults.preset starts empty'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     POST /sensencajo/project accepts coordinatorPreset (a string). A non-empty id is checked with the preset registry (with no registry it is stored unchecked, as the thread preset is); the value is stored in coordinatorDefaults.preset, keeping its provider, model and effort (empty when there were none). A project that has a coordinator, checked after every await and right before anything is written, refuses the whole request, whatever else it changes, with 'project <id> already has a coordinator; its preset is set when it starts', since DSH changes a session's preset only while it is blank. GET /sensencajo/state carries each project's coordinatorPreset (coordinatorDefaults.preset, '' when unset). '/sensencajo project edit' does not take it; '/sensencajo project coordinator <id> preset=<id>' still overrides it at creation.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T15:49:10Z"
     field: text
@@ -30,6 +44,12 @@ decisions:
     why: |-
       Owner: amend row 3 as built; a save that changes a running coordinator's preset is refused whole, checked last.
     from: p1#2
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-

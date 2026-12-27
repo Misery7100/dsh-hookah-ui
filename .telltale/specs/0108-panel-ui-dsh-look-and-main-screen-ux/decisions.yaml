@@ -154,14 +154,30 @@ decisions:
     Each card has a 'New thread' button opening a dialog (a dir dropdown only when the project has more than one dir, and a multi-line task); it posts { projectId, dir, task } to POST /sensencajo/thread, which calls spawnThread with the user as caller through jsonPost (owner only, JSON only, 64 KiB); a blank task is refused with 'task must not be empty'.
   paths:
   - plugins/projects/client/index.js
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     The page header has an 'Add project' button opening a dialog (name and dirs); it posts { name, dirs } to POST /sensencajo/projects, which calls addProject with no options through jsonPost (owner only, JSON only, 64 KiB), so the global defaults are copied as 0107 row 23 says.
   paths:
   - plugins/projects/client/index.js
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
@@ -174,9 +190,17 @@ decisions:
   text: |-
     A thread started from the panel (POST /sensencajo/thread) has no parentSession: it is a top-level session, not nested under the coordinator or any other session. The dialog's Start stays disabled while the task is blank, a started thread closes the dialog and refreshes the list, and the new session is not opened.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p2#3
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
@@ -189,9 +213,17 @@ decisions:
   text: |-
     For a one-dir project the New thread body leaves dir out and the host uses the project's only dir. POST /sensencajo/thread trims the task and refuses any other body shape with 'body must be { projectId, dir?, task }'; a dir outside the project is refused by spawnThread's own check.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p2#6
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 16
   grade: ASSUMED
   text: |-
@@ -204,9 +236,17 @@ decisions:
   text: |-
     The header's 'Add project' button shows whether or not the panel state has loaded. Its dialog carries the hint 'A new project copies the defaults in Settings › Sensencajo.' above the name row. POST /sensencajo/projects trims the name and refuses any other shape with 'body must be { name, dirs }'; addProject then checks the name, the id and each dir as project add does.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p2#7
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 18
   grade: ASSUMED
   text: |-

@@ -9,19 +9,36 @@ decisions:
   text: |-
     sensencajo runs a check command only from project.checks, which the owner sets through the owner-only project edit route (the project Settings modal); no tool a model can call sets, changes or supplies a check command, and no thread, coordinator or report text is ever passed to the shell.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 2
   grade: ASSUMED
   text: |-
     A project's checks are project.checks: { [dir]: string }, keyed by entries of project.dirs and absent by default. The project edit route accepts changes.checks as an object of strings (EDITABLE.checks: 'object'; otherwise 'checks must be an object of commands'); editProject merges it: a blank string deletes the key; a key that is not one of the project's folders after the edit is refused with '<dir> is not a dir of project <id>'; a folder removed from dirs loses its check.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     The gate runs on agent/turn-stopping when the agent is a recorded, not removed thread; reportStatus of the turn's last assistant text is done; project.checks[thread.dir] is not blank; and the turn has run the check at most checkRetries times so far, so a turn runs it at most checkRetries + 1 times (3 by default). A failed run steers the thread only while the turn's runs, this one included, are at most checkRetries; the last failure is reported, not sent back. In every other case it does nothing.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T21:01:22Z"
     field: text
@@ -30,18 +47,33 @@ decisions:
     why: |-
       Owner accepted as built: up to checkRetries + 1 runs a turn, as chosen when the spec was drafted.
     from: p1#2
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     The gate runs the command through ctx.get('shell'): execute(resolve({ command, workdir: thread.worktree, timeoutMs: cfg.checkTimeoutMs, signal: the turn's signal, sandboxPolicy: ctx.get('sandboxPolicy')?.resolve({ session: agent.session }) })), then result(); never node:child_process. Config gains checkTimeoutMs (default 600000) and checkRetries (default 2). It passes when exitCode is 0 and the run did not time out. Without the shell service the result is not-run with the reason 'no shell service'; an aborted run records and steers nothing.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     A failed check, while the turn's runs, this one included, are at most checkRetries, steers the thread with a user message, source { kind: 'sensencajo-check' }, whose lines are: 'sensencajo ran this project's check, and it failed, so the task is not done yet.', 'Command: <command>', 'In: <worktree>', the exit line ('[exit code: N]', '[timed out after N ms]' or '[killed by <signal>]'), the last 2000 characters of stdout, then, when stderr is not empty, '[stderr]' and the last 2000 characters of stderr, and 'Fix the cause, then end your turn with Status: done again.'. The count is per thread turn.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T21:01:22Z"
     field: text
@@ -50,19 +82,37 @@ decisions:
     why: |-
       Owner accepted p1#7: each stream keeps its last 2000 characters, so neither hides the other.
     from: p1#7
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     The turn's last gate result goes into the report: reportText puts check="passed" | "failed" | "not-run" after status, and no check attribute when no gate ran; a failed check appends after the summary 'Check failed: <command>', its exit line and the last 2000 characters of output; not-run appends 'Check not run: <reason>'.
   paths:
   - plugins/projects/host/store.js
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/store.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     The thread record keeps the last result as check: { at, passed, exitCode }; GET /sensencajo/state carries it, and each project's checks. The project Settings modal's Checks group has one row per saved folder still in the form: the folder path as title, a text input with its command (placeholder 'npm test'), and the hint 'Runs in a thread's worktree when the thread reports done. It must exit 0.'. A folder added in the same save gets its row once saved. Saving sends, trimmed, only the commands that differ from the stored ones, for folders the save keeps. The thread row shows 'Check passed' or 'Check failed' after its state, in the error colour when failed.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-16T21:01:23Z"
@@ -72,18 +122,36 @@ decisions:
     why: |-
       Owner accepted as built: rows for saved folders only, since only the host settles a new folder's path.
     from: p1#5
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     coordinatorProtocol (0115 row 2) gains, under Reports: 'A done report counts only with check="passed" or no check attribute; a failed check goes back to the thread like rework.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     The owner sets one check command per project folder; the coordinator neither chooses nor changes which check runs for a thread, and sensencajo_spawn_thread takes no check parameter.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checks.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T17:39:13Z"
     field: text
@@ -109,6 +177,12 @@ decisions:
     field: lean
     was: owner per folder only
     why: "Owner chose: one per repo."
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-

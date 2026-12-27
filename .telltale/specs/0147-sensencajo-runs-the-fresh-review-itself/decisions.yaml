@@ -9,25 +9,47 @@ decisions:
   text: |-
     At a done report for which wake() sets thread.reviewOwed, in a project not paused, sensencajo runs the review itself before it sends the report: pendingReport is stored first, as 0115 row 12 has it, then the review runs, then the report goes out once with a Review part. thread.lastReportedTurn is recorded before the review starts (0102 row 2). 0122 row 8 stands: a review is owed until one is recorded.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     The reviewer is started with ctx.get('subagents').startActivation({ provider: 'spawn', label: 'Review of <branch>', prompt: 'Read <brief path> and do what it says.', parent: the current coordinator's live agent (loaded through sessionController.resolveAgent when it is not live), delivery: 'caller', signal, agentOptions }). agentOptions is the project's reviewer model and effort, else Settings' (0131 row 17), left out when neither names a model. DSH's allowed-models list does not bind it, so 0131 row 23's fallback applies only to the brief tool.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     The brief and the record are the brief tool's and the record tool's own code, shared: same file <home>/reviews/<thread>.md, same thread.briefHead and thread.review, same counters. The reply is the text of the activation's result.output; it is also written to <home>/reviews/<thread>.reply.md.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     The report's Review part follows its other text, before the usage line, where a carried review's line goes. Line 1 counts: 'Review: <n> held (<ids>), <n> broken, <n> unproven, <n> departures, not named: <ids>.', each part left out when it is zero or empty. Then the reply's lines that give broken or unproven or a departure (contradicts, omits, adds, settles, weakens), as the reviewer wrote them, cut at 4000 characters with ' […]'. Last line: 'Full reply: <path>'.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-24T22:58:33Z"
@@ -35,24 +57,53 @@ decisions:
     was: |-
       The report's Review part follows its other text, before the usage line, where a carried review's line goes. Line 1: 'Review: <n> held (<ids>), <n> broken, <n> unproven, <n> departures, not named: <ids>.', leaving out what is zero or empty, 'Review: no departures.' never standing alone while criteria exist. Then the reply's lines that give broken or unproven or a departure (contradicts, omits, adds, settles, weakens), as written, cut at 4000 characters with ' […]'. Last line: 'Full reply: <path>'.
     why: The first wording held a clause nobody could follow.
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     When no verdict came, the Review part is 'Review: not run, <why>.' and the review stays owed. <why> is: 'DSH offers no subagents'; the error's message, when the start or the brief fails; 'the reviewer ended with <stopReason>'; 'its reply names no criterion as held, broken or unproven'; 'it took longer than 45 minutes'; or 'the thread started another turn'. There is no second try.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     A review is stopped, with the activation's dispose(), when its thread starts another turn, after 45 minutes, and when sensencajo unloads. After an unload nothing is sent or stored; the pending report goes out at the next start without a Review part (0115 row 12).
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     coordinatorProtocol's done line under Reports reads: '- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call sensencajo_review_brief for the thread and start the subagent it describes, with its prompt as it is; when it finishes, call sensencajo_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded.' Supersedes 0131 row 7 and 0137 row 7.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
@@ -64,43 +115,85 @@ decisions:
   text: |-
     After a reviewer that ended without completing, or a result that failed, sensencajo waits 2 seconds before it reports 'Review: not run, …'. If it is unloaded meanwhile, it sends nothing and the pending report goes out at the next start (row 6).
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     Supersedes row 6. A review does not start when a newer turn of its thread has already started, and is stopped when one starts, after 45 minutes, when its thread or project is archived with stop, and when its project is removed or sensencajo unloads. Its verdict is recorded for the turn it reviewed. After an unload, a removed project or a project archived with stop, nothing is sent or stored; the pending report goes out at the next start without a Review part (0115 row 12), or not at all when the project is gone.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#4
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     When neither the project nor Settings names a reviewer model, agentOptions is DSH's default subagent route, from ctx.get('subagentModelSelection').defaultRoute(), and is left out only when DSH has none. The rest of row 2 stands.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#5
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
     A review removes the earlier <thread>.reply.md when it starts and writes the reply there whenever the reviewer left any text, before it is read for verdicts; 'Review: not run, …' then ends with a line 'Full reply: <path>' too.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#6
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 13
   grade: ASSUMED
   text: |-
     A reviewer sensencajo starts is marked at once as already told of (usageCursors[id].stopNoticed), so 0131's notice never names it; the rollover brief does not count it, and says 'under review, its report comes to you' instead of 'review owed' on its thread's line.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#8
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
     While sensencajo reviews a thread, sensencajo_review_brief refuses with 'sensencajo is reviewing <branch>; its report brings the verdict', resolving it by the coordinator with 'thread <id> is under review; its report brings the verdict', and archiving it, or its project, without stop as a thread still working is refused, naming 'review'. With stop the reviewer is ended first.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#9
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 15
   grade: ASSUMED
   text: |-
@@ -113,29 +206,57 @@ decisions:
   text: |-
     A pause during a review ends it; the report says 'Review: not run, the reviewer ended with <reason>.', the pause holds it, and after Resume the coordinator starts the review itself.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#11
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 17
   grade: ASSUMED
   text: |-
     Supersedes row 5's reason 'the thread started another turn'. When its thread started another turn, a review is put off: the report says 'Review: put off, the thread started another turn; its next done report brings one.' The rule's 'Only when it says Review: not run' leaves it to sensencajo. After an unload that came before the review began, the report goes out at once with 'Review: not run, sensencajo was reloaded.', since nothing was stored.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#13
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 18
   grade: ASSUMED
   text: |-
     When a review ends and its project was removed or its coordinator is archived in DSH, the report is skipped, as any report is then; the verdict is kept on the thread. Archiving a project with stop leaves its reviews to DSH, which stops the coordinator's subagents, and drops their reports once the project is archived.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#15
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 19
   grade: ASSUMED
   text: |-
     sensencajo_review_record refuses while sensencajo reviews the thread, with the brief tool's words; a verdict is kept for the thread's last reported turn, as before. The reply file is written when the reviewer ended by itself; what a stopped one had said is dropped.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#16
+  history:
+  - at: "2026-12-27T13:13:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 declined:
 - from: p1#7
   at: "2026-12-25T15:12:49Z"

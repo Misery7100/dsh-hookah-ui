@@ -9,7 +9,7 @@ decisions:
   text: |-
     per-session state is derived through ctx.sessionProjections or the core projections, never by rescanning session.events; a one-shot capture read at turn/end, for thread sessions only, may be held in memory from session/event.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:58:05Z"
     field: text
@@ -18,24 +18,44 @@ decisions:
     why: |-
       Owner: the coordinator report needs the thread's last assistant text once, at turn end; a projection over every session is not worth it for that (0102 row 14).
     from: p0#4
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: LOCKED
   text: |-
     No new session event types: unknown non-ignorable types are rejected on reopen, so the plugin derives from existing events or keeps its data in its own store.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 3
   grade: ASSUMED
   text: |-
     Registrations are effects owned by a context: per-agent behavior registers on agent.ctx from an agent/created listener, and that disposer is also kept, keyed by agent, in the plugin's own effect.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     Weakest mechanism: prompt text via ctx.systemPrompt.section(); per-agent context via agent.inject() (logged as agent/inbox/spliced, does not wake; agent.followup() wakes). A message that must start a turn, a thread's task or a new coordinator's brief (0110 row 18), goes through agent.followup().
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T15:29:31Z"
     field: text
@@ -44,6 +64,12 @@ decisions:
     why: |-
       Owner: amend row 4; the coordinator brief must start a turn, so it goes through followup.
     from: p0#24
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: LOCKED
   text: |-
@@ -69,14 +95,29 @@ decisions:
   text: |-
     No hardcoded model/provider strings: an empty threadDefaults.model inherits agentDefaultModel.currentSelection(); an override is validated against the live model catalog at spawn and an unknown id is rejected with a clear error.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 8
   grade: ASSUMED
   text: |-
     Tunable values live in the plugin Config (the user's patch layer survives upgrades).
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/cordis.patch.yml
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/cordis.patch.yml
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: LOCKED
   text: |-
@@ -93,9 +134,17 @@ decisions:
   text: |-
     projects and threads are managed through one /sensencajo slash command: 'project add <name> <dir> [key=value...]', 'project list', 'project rm <id>', 'thread <projectId> <task>'; the panel stays read-only.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/host/store.js
   from: p1#3
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
@@ -108,76 +157,151 @@ decisions:
   text: |-
     threads live where ctx.worktrees puts them, <dir>/<worktree pool>/sensencajo/<projectId>-<n> (pool default .agents/worktrees), on branch sensencajo/<projectId>-<n>; store.json records the returned path.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#5
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
     thread state is not stored; the panel derives working when the thread's live agent status is running and idle otherwise. resolved is added with the surface that sets it.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#6
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 15
   grade: ASSUMED
   text: |-
     the host serves GET /sensencajo/state as a webServer resource route (required auth); the client fetches it on mount and every refreshMs (Config refreshMs, default 5000) while the page is open.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p1#9
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 16
   grade: ASSUMED
   text: |-
     the panel shows each live thread's context tokens as pressureTokens / contextWindow from ctx.tokenMeter.contextPressure; a rate is added when a measurement over time is specified.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p1#10
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 17
   grade: ASSUMED
   text: |-
     a thread's preset is resolved with ctx.agentPresets.resolve(project.preset, or the configured default when empty) before the session is created, recorded as meta.agentPreset, and mounted with agentPresets.mount() in the agents.create setup; a preset the registry cannot resolve rejects the spawn.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#17
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 18
   grade: ASSUMED
   text: |-
     the panel shows model and tokens for loaded threads only and marks the rest not loaded; reading cold sessions through sessionQuery is added when the panel needs history for them.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   from: p1#18
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 19
   grade: ASSUMED
   text: |-
     a session gets a project's memory when its cwd equals or lies under one of the project's registered dirs (longest dir wins); dirs are expected to be repository roots, so no .git lookup is made.
   paths:
   - plugins/projects/host/store.js
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#19
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/store.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 20
   grade: ASSUMED
   text: |-
     project memory is injected with agent.inject() once per fresh context (agent/created with source startup, clear, or compact), wrapped in <project-memory project="<name>">, cut at memoryMaxChars (default 8000); resume injects nothing because the log already holds it.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#20
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 21
   grade: ASSUMED
   text: |-
     a thread's preset and model come from its project (preset, threadDefaults); an empty preset resolves to the configured default preset; per-thread overrides are added when a surface asks for them.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/host/store.js
   from: p1#21
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 22
   grade: ASSUMED
   text: |-
     project rm removes the registry entry only; thread records, sessions, worktrees, branches, and the memory file stay, so nothing a user wrote is deleted.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#22
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 23
   grade: ASSUMED
   text: |-

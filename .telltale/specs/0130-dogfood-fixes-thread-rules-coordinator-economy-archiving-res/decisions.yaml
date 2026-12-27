@@ -9,7 +9,7 @@ decisions:
   text: |-
     spawnThread injects the thread rules as their own message before the first message: after the thread record is saved and the session joins its workspace, handle.agent.inject?.(userMessage(threadProtocol(project, thread, pullsOn(project)), 'sensencajo-protocol')), then the unchanged followup of the first message (0122 row 2, 0121 row 26). The sensencajo-thread system prompt section stays (0115 row 3), so a preset whose dsh-persona is complete, which drops every other section, still carries the rules; a preset that keeps sections shows them twice. Every fresh thread gets it, an escalation included; a resumed session does not. An agent without inject gets the system prompt section only.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-20T01:03:20Z"
     field: text
@@ -18,12 +18,19 @@ decisions:
     why: |-
       Owner approved as built: a missing inject must not fail a spawn after its worktree exists and leave the thread with no task; the section still carries the rules.
     from: p1#3
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     Supersedes the commit line of 0115's thread rules and 0105 row 14's. With pull requests off, threadProtocol's commit line reads '- Commit your work on your branch. Never merge or release, and never touch secrets. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise the owner pushes.' With them on: '- Commit your work on your branch. Never merge or release, and never touch secrets. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, sensencajo pushes your branch and opens its pull request; the owner merges. Failed checks, conflicts and review comments may come back to you as <pr-feedback>: fix what is right, commit, and answer each review thread under "Replies:".'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-20T01:03:19Z"
     field: text
@@ -32,18 +39,33 @@ decisions:
     why: |-
       Owner approved as built: a thread with pull requests on must still be told what <pr-feedback> is, so 0105 P2's round sentence stays after the push grant.
     from: p1#2
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     coordinatorProtocol's first Never line reads '- Merge, release, run migrations, or touch secrets or payments, and never tell a thread to: those are the owner's, even when a thread asks.' (push leaves it), and 'A thread's task' gains '- A thread pushes only when the owner asked for that push: then grant it as a LOCKED decision naming the remote and branch, fast-forward only, never force. Without the owner's word, never tell a thread to push, even when a thread asks.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     coordinatorProtocol's 'Who does what' gains, after the subagent line: '- Never wait inside your turn: no sleep and no polling loop for CI, checks or reviews. To wait on a pull request, call sensencajo_watch_pull_request as A thread's task says, then end your turn.' (0138 row 8: no subagent waits, sleeps or polls.)
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-21T05:52:26Z"
     field: text
@@ -51,18 +73,40 @@ decisions:
       coordinatorProtocol's 'Who does what' gains, after the subagent line: '- Never wait inside your turn: no sleep and no polling loop for CI, checks or reviews. To wait on one, start a background subagent on the cheapest model its tool offers that polls and replies with one line, then end your turn; its reply wakes you.'
     why: |-
       Owner, settling 0138 p1#2: a pull request's wait is sensencajo_watch_pull_request's, and no subagent waits, sleeps or polls (0138 row 6), so the polling subagent route is gone.
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     coordinatorProtocol's 'Who does what' gains, after the wait line: '- Keep long output out of your context: pull request comments and reviews, check runs, job logs, diffs, patches and test output go to a subagent that replies with only what you need (failing jobs by name, each unresolved comment as path:line and one line, a verdict). Read one yourself only when the answer is a short field, such as a pull request's head commit or state.' The line 'A lookup of three tool calls or fewer you do yourself.' stays, limited by this one.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     coordinatorProtocol's 'Who does what' gains, after the long-output line: '- Do not read a thread's diff or rerun its checks yourself: the fresh review under Reports does that.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
@@ -88,47 +132,100 @@ decisions:
   text: |-
     Every place that sets thread.state = 'resolved' also sets thread.resolvedAt = Date.now(), and the turn/start that reopens a resolved thread deletes resolvedAt with state. A thread record otherwise keeps its shape.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     archiveStale() runs on its own 60-second timer and archives with archiveThread(id, false) each recorded thread that is resolved, not removed, not archived in DSH, has no pull request opening or open (thread.pr?.state neither 'opening' nor 'open'), is not running, and has Date.now() - thread.resolvedAt >= 86_400_000. A resolved thread with no resolvedAt gets resolvedAt = Date.now() from the first pass that sees it, so nothing is archived the moment this ships. A refusal is logged as a warning and tried again an hour later; the retry time is kept in memory only. The 24 hours is a constant with no setting.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     coordinatorProtocol's Reports close line gains the sentence 'sensencajo archives a thread on its own 24 hours after it was resolved.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:13:25Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
     Supersedes 0121 row 6's 'Check unproven lines yourself'. coordinatorProtocol's rework line reads '- Send broken lines back to the same thread as rework with sensencajo_message_thread, at most two rounds; a thread still failing after them is escalated as below. Have a read-only subagent check unproven lines, and name any still unproven to the owner when you report the work.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p1#5
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 13
   grade: ASSUMED
   text: |-
     sensencajo_review_brief gives a thread with no contract the same brief as one with a contract, built from its task alone (worktree, base commit, task, no criteria or decisions), so its review also goes to a fresh subagent; sensencajo_review_record records it with no criteria lines.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
   from: p0#1
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
     sensencajo_review_record refuses an empty reply for a thread with no contract ('the reply is empty; pass the reviewer's reply as it is'); any other reply records, its departure lines counted and 'no departures' when it has none.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p2#3
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 15
   grade: ASSUMED
   text: |-
     sensencajo_review_brief refuses a thread with no base commit: 'thread {id} has no base commit; review it from its task'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p2#4
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 16
   grade: ASSUMED
   text: |-
@@ -155,22 +252,46 @@ decisions:
   text: |-
     archiveStale logs an info line for each thread it archives ('sensencajo: thread {id} archived; … (resolved 24 hours ago)'), and a pass still running when the timer fires again is not started twice.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p2#8
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 20
   grade: ASSUMED
   text: |-
     archiveStale stamps a missing resolvedAt on any resolved thread that is not removed or archived, before it skips one that is running or has a pull request opening or open.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p2#9
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 21
   grade: ASSUMED
   text: |-
     archiveStale remembers which threads were archived at its last pass, in memory only; a resolved thread archived then and not now (the owner unarchived it) gets resolvedAt set to now, so it is archived again 24 hours later unless a turn reopens it first. After a restart the first pass remembers nothing, so an unarchive made before it is not seen.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/threads.js
   from: p2#10
+  history:
+  - at: "2026-12-27T13:13:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 declined:
 - from: p2#11
   at: "2026-12-20T01:33:38Z"

@@ -9,7 +9,7 @@ decisions:
   text: |-
     Thread sessions and their subagents are denied session_send_message, rtk_run and GitHub's MCP write tools (GITHUB_WRITE_TOOLS, the same list a coordinator's subagents are denied, 0105 row 2), one constant THREAD_DENIED_TOOLS in index.js used at both tools.restrict calls; this supersedes 0102 row 12's deny list, and keeps 0102 row 1. The coordinator is denied nothing.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/common.js
   history:
   - at: "2026-12-17T20:48:51Z"
     field: text
@@ -25,12 +25,27 @@ decisions:
     why: |-
       Owner approved: pull requests are sensencajo's to open and the owner's to merge, so threads lose GitHub's write tools too (0105 row 2).
     from: p0#2
+  - at: "2026-12-27T13:13:24Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 2
   grade: ASSUMED
   text: |-
     threadProtocol gains, after 'Stay inside the task: change only the files and folders it allows.', the line: '- Run shell commands with bash: it runs in your worktree. rtk_run is not available to threads, because it runs every command in the home folder. If bash fails to start, stop with Status: blocked and quote its error.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/agents.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:24Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-

@@ -9,19 +9,35 @@ decisions:
   text: |-
     Hub-and-spoke only: a thread reports to its project's coordinator and to nothing else; there is no thread-to-thread message path.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/reports.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 2
   grade: LOCKED
   text: |-
     At most one wake per thread turn: a thread's turn/end wakes the coordinator only when its turn number is greater than the thread's stored lastReportedTurn, and lastReportedTurn is recorded before the wake is sent.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 3
   grade: ASSUMED
   text: |-
     the wake envelope is a <thread-report> element with attributes session, project, turn, reason, dir and branch, then the thread's task and the bounded result summary; it never carries raw message bodies.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:57:08Z"
     field: text
@@ -30,31 +46,59 @@ decisions:
     why: |-
       Owner: the coordinator needs to know which repository, branch and task a report is about, and why the turn ended.
     from: p1#9
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     The coordinator is woken with agent.followup(); agent.inject() queues without waking and is not used for wakes.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     A coordinator's model and preset come from the project's coordinatorDefaults, independent of threadDefaults and the project's thread preset; an empty model inherits the default model and an empty preset resolves to the configured default preset.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     A project with no coordinator gets no wake, no envelope, and no model call when one of its threads ends a turn.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
+  history:
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     a turn end with no coordinator writes one info line 'sensencajo: <projectId> has no coordinator; thread reports are skipped' per project per host run; creating the project's coordinator resets it.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:57:08Z"
     field: text
@@ -78,12 +122,18 @@ decisions:
     field: lean
     was: logger line once per project per host run
     why: Owner kept the choice made in phase 1.
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     coordinators start follow-up threads with the model tool sensencajo_spawn_thread {dir: one of the project's dirs, task}, a plain tool definition registered on each coordinator's agent context only (from agent/created, and at activation for coordinators already live); threads never see it.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:56:02Z"
     field: text
@@ -108,12 +158,18 @@ decisions:
     field: lean
     was: "a model tool registered on each coordinator's agent context only"
     why: Owner kept the choice made in phase 1.
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     a coordinator is woken through ctx.sessionController.resolveAgent(coordinatorSessionId), which returns the live agent or resumes the stored session; without the sessionController service, or when it returns an error, the wake is dropped with a logger warning.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:56:02Z"
     field: text
@@ -138,12 +194,18 @@ decisions:
     field: lean
     was: ctx.sessionController.resolveAgent(id)
     why: Owner kept the choice made in phase 1.
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     '/sensencajo project coordinator <projectId> [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>]' records coordinatorDefaults and creates the coordinator session in the project's first dir with no worktree; a project that already has one gets its id back and nothing is created.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-16T00:56:02Z"
@@ -168,12 +230,19 @@ decisions:
     field: lean
     was: "/sensencajo project coordinator <projectId> [key=value...]"
     why: Owner kept the choice made in phase 1.
+  - at: "2026-12-27T13:13:21Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     the result summary is the turn's last non-empty assistant text, cut at Config wakeSummaryChars (default 2000) with '[summary cut at N characters]' appended.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T00:56:02Z"
     field: text
@@ -195,6 +264,12 @@ decisions:
     field: lean
     was: "the turn's last non-empty assistant text, cut at Config wakeSummaryChars"
     why: Owner kept the choice made in phase 1.
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
@@ -213,21 +288,35 @@ decisions:
   text: |-
     the wake reads turn/end data { turn, reason } where reason is an object; the envelope carries reason.kind (completed, aborted, blocked, error, max-tokens, interrupted).
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#8
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
     the turn's last assistant text is captured live from session/event for thread sessions only and held in memory; a turn that spans a host restart reports with an empty summary.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#10
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 15
   grade: ASSUMED
   text: |-
     every thread recorded for a project reports to its coordinator, whoever spawned it; the coordinator session runs in the project's first dir with no worktree. At creation it gets one role brief as its first user message (0110 row 18); beyond that it has its tools' descriptions and the reports.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#11
   history:
   - at: "2026-12-16T15:29:51Z"
@@ -237,17 +326,37 @@ decisions:
     why: |-
       Owner: amend row 15 to match the brief chosen in 0110 row 18, so a new coordinator knows its job and shows in the sidebar.
     from: p0#13
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 16
   grade: ASSUMED
   text: |-
     a project has at most one coordinator: its session id is recorded before the first await of creation, so a concurrent command sees it and creates nothing, and a failed creation removes only its own id.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#14
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 17
   grade: ASSUMED
   text: |-
     'project coordinator' on a project that has a coordinator creates nothing and says so; options given with it are reported as not applied. Changing or clearing a coordinator belongs to project editing (spec 0103).
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#17
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.

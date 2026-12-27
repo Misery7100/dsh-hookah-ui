@@ -9,13 +9,21 @@ decisions:
   text: |-
     sensencajo never deletes, retitles or reorders a DSH workspace and never calls workspaceRegistry.archiveAllSessions: a workspace may hold the owner's own sessions. It only creates or reuses workspaces with workspaceRegistry.create(dir) and attaches sessions it created.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 2
   grade: ASSUMED
   text: |-
     project add calls workspaceRegistry.create(dir) for each of the project's folders after storing it, and project edit (command or Settings modal) does so for each folder it adds. A failure is logged as a warning and named in the reply's text and in its warning ('DSH workspace for <dir> not created: <reason>'); the project is stored either way. The Add project dialog then stays open on 'Saved, but <warning>.' with Add disabled, as the Settings modal does with its warnings. Without the workspaceRegistry service nothing is attempted.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T13:18:33Z"
     field: text
@@ -24,12 +32,18 @@ decisions:
     why: |-
       Owner: amend row 2 as built, so the panel shows a folder left without a workspace.
     from: p1#6
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 3
   grade: ASSUMED
   text: |-
     When a coordinator or thread is created and no workspace exists at its creation folder (a project added before 0110, or a workspace the owner removed in DSH), sensencajo creates or reuses it with workspaceRegistry.create(folder) and attaches the session, so the session always lands in the sidebar; a workspace the owner removed comes back on the next spawn.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T04:48:10Z"
     field: text
@@ -52,12 +66,18 @@ decisions:
     field: lean
     was: create-or-reuse at spawn
     why: Owner chose create-or-reuse at spawn.
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     createCoordinator attaches a new coordinator to the workspace at project.dirs[0] right after agents.create returns; spawnThread attaches a new thread to the workspace at its source folder once its worktree exists and its record is stored, before its task is sent, so a failed spawn never reaches a workspace. Each uses workspaceRegistry.create(dir) (create or reuse) and Workspace.attachSession, as DSH's session controller does; an attach failure is logged as a warning and does not fail the spawn. On plugin start, once workspaceRegistry and sessionPersistence are up, each project's coordinator and each thread of an existing project that is in no workspace's sessionIds is attached at the cwd of its stored header (sessionPersistence.stat), the workspace created there if missing. A session with no stored header is skipped and gets no workspace. A failure is a warning; a failure of the start-up pass as a whole is one warning and stops nothing.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T13:18:33Z"
     field: text
@@ -66,19 +86,33 @@ decisions:
     why: |-
       Owner: amend row 4 as built; a failed spawn never reaches a workspace, and the start-up pass attaches at the stored header's cwd.
     from: p1#5
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     A stored project gains archivedAt (ISO time); archive sets it, unarchive deletes it. An archived project is listed in a collapsed 'Archived projects (<n>)' section at the end of the panel with only Unarchive and Settings, refuses new threads from the panel, the command and its coordinator's spawn tool with 'project <id> is archived; unarchive it first', refuses project coordinator the same way, and keeps its memory, settings and thread records.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     Archiving a project archives its threads not yet archived (not removed), in the order they were created, then its coordinator, each with workspaceRegistry.archiveSession (stopActivity when stop is given), never archiveAllSessions: they leave DSH's sidebar and clean worktrees are reclaimed by DSH. A working session is refused as in 0104 row 5: the archive stops there with 'project <id> not archived: <thread <sessionId>|its coordinator> is still working (<kinds>); add stop to stop it and archive', plus '; <n> of its sessions were archived before it' when some were; those stay archived, the project stays unarchived, a retry skips them, and the archive dialog offers Stop and archive. A session DSH no longer knows (WorkspaceUnknownSessionError) is skipped and counted. The project is archived once every session is; the reply reads 'project <id> archived; <n> sessions archived in DSH', plus '; <m> no longer in DSH' when any were skipped. Any other error stops the archive and is shown as DSH gave it. Without workspaceRegistry, archiving is refused only for a project with sessions to archive. Archiving an archived project replies 'project <id> was already archived'.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T04:48:10Z"
     field: text
@@ -107,12 +141,18 @@ decisions:
     why: |-
       Owner: amend row 6 as built: threads first, coordinator last, stop at the first refusal; sessions deleted in DSH are skipped.
     from: p2#3
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     project rm and the panel's Delete call the same removeProject, which deletes the project record and marks each of its thread records removedAt (ISO time) instead of deleting it. A removed thread is left out of the panel, the start-up pass and project archive, and its turns report to no one, but it still counts in branch numbers and is still denied session_send_message. Sessions, worktrees, branches, the memory file and DSH workspaces are kept. The reply reads 'project <id> removed; its sessions, worktrees, branches, memory file and DSH workspaces are kept'. A project re-added under the same name gets the same id, no threads shown, branch numbers continuing after the old ones, and the same memory file. A spawn running when the delete lands keeps the mark.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   history:
   - at: "2026-12-16T13:18:33Z"
     field: text
@@ -121,19 +161,32 @@ decisions:
     why: |-
       Owner: amend row 7 as built; deleting the records would reuse kept branches and lift 0102 row 1's messaging deny from resumed threads.
     from: p2#8
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     Delete is allowed while a thread is working: the turn finishes and its report is dropped, since wake finds no project.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/reports.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     Commands: '/sensencajo project archive <projectId> [stop]' and '/sensencajo project unarchive <projectId>'; project rm stays. Routes: POST /sensencajo/project/archive takes { projectId, archived, stop? } with archived a boolean and stop, if present, a boolean, refused otherwise with 'body must be { projectId, archived, stop? }'; POST /sensencajo/project/delete takes { projectId }, refused otherwise with 'body must be { projectId }'. Both are owner-only JSON routes and ignore other keys.
   paths:
   - plugins/projects/host/store.js
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T13:19:13Z"
     field: text
@@ -141,6 +194,13 @@ decisions:
       Commands: '/sensencajo project archive <projectId>' and '/sensencajo project unarchive <projectId>'; project rm stays. Routes: POST /sensencajo/project/archive takes { projectId, archived } with archived a boolean, POST /sensencajo/project/delete takes { projectId }; both are owner-only JSON routes and ignore other keys.
     why: "Owner: amend row 9 as built; Stop and archive needs an optional stop."
     from: p2#2
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/store.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
@@ -152,8 +212,15 @@ decisions:
   text: |-
     Unarchiving a project deletes archivedAt and unarchives its coordinator if it is in DSH's archive set (reply 'project <id> unarchived, and its coordinator with it'); its threads stay archived. Unarchiving an open project replies 'project <id> is not archived'.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p2#4
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
@@ -179,7 +246,7 @@ decisions:
   text: |-
     POST /sensencajo/project/coordinator takes { projectId } (a string), refused otherwise with 'body must be { projectId }'; other keys are ignored; it is an owner-only JSON route like the others. It runs the same createCoordinator as '/sensencajo project coordinator <projectId>' with no options: the coordinator runs on the project's stored coordinatorDefaults (copied at project add from the Settings › Sensencajo coordinator default, edited in the Settings modal), and an empty model or preset there inherits DSH's default model and configured default preset, never the project's thread model or preset. Its reply text is the command's. A coordinator started from the panel has no parentSession: it is a top-level session, as a thread started from the panel is.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
   history:
   - at: "2026-12-16T14:55:05Z"
     field: text
@@ -188,25 +255,54 @@ decisions:
     why: |-
       Owner: amend row 15 as built, so the panel button and the command start the same coordinator.
     from: p3#4
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 16
   grade: ASSUMED
   text: |-
     Adding a project (command or panel) does not start a coordinator, and the Add project dialog has no option to: coordinators stay opt-in (0102 row 6), started with the card's Start coordinator button or '/sensencajo project coordinator'.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 17
   grade: ASSUMED
   text: |-
     A session sensencajo creates on an explicit model (a thread on its routed, project or default thread model, a coordinator on its coordinator model, whenever that model is not empty) records the model in its setup, before publication, with agent.model.select: the 'model/selection' event DSH's model picker reads, so the picker shows the model the session runs on, and a resumed session keeps it. It is never saved as DSH's default model. A session on an empty model records nothing and follows DSH's default.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/models.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 18
   grade: ASSUMED
   text: |-
     Once a new coordinator has joined its workspace, sensencajo sends it one brief as a user message (source kind 'user'), whose first turn runs on the coordinator's model and takes the session out of DSH's blank state, so it shows in the sidebar: 'You are the coordinator of the sensencajo project <name> (id <id>), in <dirs, comma-separated>. Threads do the project's work: each is its own session in a git worktree. Start one with the sensencajo_spawn_thread tool. When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. Save lasting facts about the project with sensencajo_memory_append. Now reply in one line that you are ready, and wait for the owner or a report.' It is sent once, at creation, from the panel and the command alike; a project that already has a coordinator gets none.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/coordinator.js
+  - plugins/projects/host/prompts.js
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 declined:
 - from: p1#2
   at: "2026-12-16T13:18:33Z"

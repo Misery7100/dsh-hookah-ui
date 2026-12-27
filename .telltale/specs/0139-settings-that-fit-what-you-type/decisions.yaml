@@ -28,7 +28,15 @@ decisions:
     The check command field is a monospace (--dsw-font-mono) textarea, 3 rows growing with its text to 12 then scrolling, long lines wrapped, spellcheck, autocorrect and autocapitalize off, placeholder 'npm test'; inner newlines are kept and sent; the route stores the command trimmed at both ends, newlines inside unchanged, and the shell runs it as written.
   paths:
   - plugins/projects/client/index.js
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -40,7 +48,14 @@ decisions:
   text: |-
     The project edit route splits checkFiles and reviewSkip text on commas and newlines, trims each glob and drops empty ones, so 'a\nb, c' stores ['a', 'b', 'c']; its refusals and the empty-removes rule are unchanged.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
+  history:
+  - at: "2026-12-27T13:13:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-

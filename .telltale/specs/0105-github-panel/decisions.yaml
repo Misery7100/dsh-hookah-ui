@@ -9,13 +9,23 @@ decisions:
   text: |-
     sensencajo never merges a pull request, never enables auto-merge, never closes a pull request and never force-pushes. It pushes only a thread's own branch (thread.branch), to the origin remote of the thread's worktree, with exactly 'git push origin <branch>:<branch>' (no --force, no leading +), and refuses to push when that branch is the repository's default branch. Merging is the owner's.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checkout.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 2
   grade: LOCKED
   text: |-
     sensencajo runs git and gh for pull requests with execFile and an argument array, never through a shell. Model-written text reaches gh only as the value of '--title=' and as the body on stdin ('--body-file -'), and reaches GitHub replies only through ctx.forge.writeReview. No model-callable tool takes a branch, remote, repository, refspec or command for this: a resolve (row 5) and a round's end (row 11) are the only model actions that lead to a push, and sensencajo picks every argument. Threads are also denied GitHub's MCP write tools, as the coordinator's subagents are; their bash is held only by the protocol. 0116 row 1 stays true.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/checkout.js
+  - plugins/projects/host/common.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T12:52:38Z"
     field: text
@@ -24,12 +34,18 @@ decisions:
     why: |-
       Owner's choice: resolving stays the hand-off, the coordinator's included, with sensencajo picking every argument; threads are also denied GitHub's MCP write tools.
     from: p1#13
+  - at: "2026-12-27T13:14:01Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
 - id: 3
   grade: ASSUMED
   text: |-
     store.json projects gain pullRequests, a boolean, false when absent, set only through the owner's project edit route: the Settings dialog's checkbox 'Open a pull request when a thread is resolved', or '/sensencajo project edit <id> pullRequests=on|off'. Rounds start only while it is on and DSH's forge is there (pullsOn), the same test as the protocol sentences; turning it off leaves open pull requests watched and archived on merge, with no more rounds.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/projects.js
   - plugins/projects/client/index.js
   - plugins/projects/host/store.js
   history:
@@ -40,12 +56,20 @@ decisions:
     why: |-
       Owner approved as built: a thread should not get <pr-feedback> its prompt no longer explains.
     from: p2#12
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    - plugins/projects/host/store.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 4
   grade: ASSUMED
   text: |-
     pull requests need DSH's forge (ctx.forge, the 'Change requests & worktrees' plugin on DSH's Plugins page) and the host's signed-in gh. Without the forge the Settings checkbox is disabled while unticked, with the note 'Needs Change requests & worktrees, on DSH's Plugins page', and stays enabled while ticked so it can be turned off; the edit route refuses pullRequests=on with 'pull requests need DSH's Change requests & worktrees plugin'; resolve says '; no pull request: DSH's Change requests & worktrees plugin is off' and the protocols leave their pull request lines out. Without ctx.forgeSession, or when the thread's session cannot be resolved, the pull request is not bound to DSH's session panel and a warning is logged.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-19T13:31:59Z"
@@ -55,12 +79,20 @@ decisions:
     why: |-
       Owner approved as built: a setting left on can still be turned off, and the PR opens without DSH's session binding.
     from: p1#8
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 5
   grade: ASSUMED
   text: |-
     when a thread is resolved (owner's Resolve, the slash command, or the coordinator's close tool) and its project has pullRequests on, and the branch has commits after thread.baseCommit and the thread has no pr in state opening or open: sensencajo reads origin's repository with ctx.forge.repositoryFromRemote(<origin url>), pushes the branch (row 1), then runs 'gh pr create --repo=<host>/<owner>/<name> --head=<branch> --title=<title> --body-file -' in the thread's worktree, ready for review (not draft), against that repository's default branch; an origin the forge does not serve fails with 'origin <url> is not a repository DSH's forge serves'. Resolve returns at once, saying '; its pull request opens if its branch has new commits'; the push and gh run after it.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  - plugins/projects/host/threads.js
   history:
   - at: "2026-12-19T13:31:58Z"
     field: text
@@ -69,18 +101,31 @@ decisions:
     why: |-
       Owner approved as built: the pull request goes to the repository the branch was pushed to, not gh's pick.
     from: p1#10
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 6
   grade: ASSUMED
   text: |-
     The pull request's title is the task's first non-empty line with whitespace collapsed, cut to 72 characters ending in '…' when longer. Its body is the last report as the opened row shows it (0128 row 12), then, with a contract, a 'Criteria' list of '- [x] <text>' for each criterion named under Verified and '- [ ] <text>' for each not named, then the line 'Opened by sensencajo for thread <branch> of project <name>.'
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 7
   grade: ASSUMED
   text: |-
     store.json threads gain pr: { url, number, state, rounds, openedAt, error? }, state one of opening, open, merged, closed or failed. Any failure while opening (git rev-list, push, gh, or gh printing no pull request URL) stores state failed and error, the failure's first line; a pr found in state opening at start becomes failed with 'DSH restarted while it was being opened'. The row reads 'PR not opened: <error>' under Needs you with a Retry PR action. Nothing retries on its own.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-19T13:31:58Z"
@@ -90,18 +135,32 @@ decisions:
     why: |-
       Owner approved as built: an opening cut short by a restart becomes a failure the owner can retry.
     from: p1#6
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 8
   grade: ASSUMED
   text: |-
     Once opened, sensencajo calls ctx.forgeSession.track(<thread session>, url), so DSH's session panel lists the pull request, and watches it with ctx.forge.watch while pr.state is open. At startup it watches again every thread whose pr.state is open.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 9
   grade: ASSUMED
   text: |-
     A round starts when the pull request is open, no check at its head is pending (checksRollup is not pending), the thread is resolved and not working, the project is not paused or archived, and 5 minutes have passed since the pull request's updatedAt, so since its last comment, review or push; and at least one holds: a check at the head failed (checksRollup failure), GitHub reports a merge conflict (mergeability conflicting), or a review thread is unanswered. A review thread is unanswered when it is unresolved and its last comment, pending ones left out, does not start with 'sensencajo (thread '. It is checked at each of the forge's polls; a poll whose updatedAt, head, checksRollup, mergeability and unresolved count match the last look that started no round reads nothing again. A thread its coordinator or the owner reopened gets no round until it is resolved again.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T14:12:45Z"
     field: text
@@ -117,12 +176,18 @@ decisions:
     why: |-
       Owner approved as built: a round sent to a thread its coordinator reopened would talk over the coordinator.
     from: p2#8
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 10
   grade: ASSUMED
   text: |-
     A round is one message to the thread: '<pr-feedback pr="<url>" round="<k>" of="<limit>">'; then 'Failed checks:' with one '- <name> (<workflow>): <state>, <url>' per check in state failure or cancelled (from the snapshot, or ctx.forge.fetchChecks when the snapshot's list is empty or truncated), or '- checks: failure, <pr url>/checks' when the forge lists none; on a conflict, 'Merge conflict with <base>: merge origin/<base> into your branch and resolve it.' after sensencajo runs 'git fetch origin <base>' in the worktree; then 'Review threads:' with each unanswered thread as '[R<n>] <path>:<line>' and each posted comment as '  <author>: <body>', each body cut to 1,500 characters; then 'Fix what is right and commit on your branch; do not push.', followed, when review threads are listed, by ' In your report, under "Replies:", give one line per review thread: [R<n>] what you changed, or why not.'; then '</pr-feedback>'. sensencajo keeps R<n> to review thread id in pr.round.threads. It is sent as a follow-up of source kind sensencajo-pr-feedback with no frame, as sensencajo's own messages are, reopening a resolved thread; while the project is paused it is not sent, and the first poll after Resume sends it. The round in flight ends at the thread's next turn end that is not held, whoever started that turn.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T14:12:45Z"
     field: text
@@ -145,12 +210,18 @@ decisions:
     why: |-
       Owner approved as built: the coordinator did not send the feedback, so it carries no coordinator frame.
     from: p2#15
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 11
   grade: ASSUMED
   text: |-
     a round ends at its turn's first end that is not held (held as for any thread: Status working, or no Status line while its subagents run). A done end with no failed check pushes the branch while the pull request is open, posts the replies, resolves the thread again, counts toward none of the project's quality figures, owes no review and wakes nobody. Any other end (question, blocked, a step cap, a failed check) ends the round with nothing pushed or posted, and its report goes to the coordinator as any thread's does, counted as any report; the thread stays open, and the next round waits until it is resolved again. Resolving a thread ends a round in flight; a merge or close mid-round keeps it, so its done end resolves without pushing. At start, a round in flight is dropped and its thread resolved, so the next poll starts the next round. A round's done end records lastStatus, lastReport and lastReportedTurn, and leaves lastReportAt and lastNamed as the thread's last report outside a round set them.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T14:12:45Z"
     field: text
@@ -166,12 +237,18 @@ decisions:
     why: |-
       Owner approved as built: a fix round is not a new done report for done today or the Quality card.
     from: p3#9
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 12
   grade: ASSUMED
   text: |-
     At most pr.limit rounds per pull request, 3 unless Fix again raised it. When one more would start, pr.stuck is set to checks, conflict or review (a failed check first, then a conflict), and P3's row goes under Needs you reading 'CI failed after <n> rounds', 'Merge conflict after <n> rounds' or 'Review not settled after <n> rounds'; pr.stuck clears once nothing calls for a round. POST /sensencajo/thread/pr/again { sessionId } (owner only) sets pr.limit to rounds + 1 and clears pr.stuck; it is refused unless the pull request is open ('thread <id> has no open pull request') and stuck ('thread <id>'s pull request has rounds left'). /sensencajo/state sends pr.rounds, pr.limit, pr.stuck, pr.error and pr.round { k, threads (R<n> to review thread id), at } as stored.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-19T14:12:46Z"
@@ -188,12 +265,19 @@ decisions:
     why: |-
       Owner approved as built: a limit raised before it is reached would let more rounds run unasked.
     from: p2#13
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 13
   grade: ASSUMED
   text: |-
     when a thread's pull request merges, sensencajo archives the thread with archiveThread (DSH keeps the branch, 0104 row 1); a refused archive is tried again every minute, and at start for every thread whose pr.state is merged and that DSH has not archived. When it closes unmerged, the thread stays resolved and pr.state becomes closed.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T13:31:58Z"
     field: text
@@ -202,12 +286,18 @@ decisions:
     why: |-
       Owner approved as built: a merged thread is archived even when DSH first refuses.
     from: p1#5
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 14
   grade: ASSUMED
   text: |-
     With pullRequests on and DSH's forge there, threadProtocol's commit line reads '- Commit your work on your branch. Never push, merge or release, and never touch secrets. When the coordinator accepts your work, sensencajo pushes your branch and opens its pull request; the owner merges.', and coordinatorProtocol gains 'In this project, resolving a thread opens its pull request from the thread's branch.' With P2's rounds, threadProtocol also gains 'Failed checks, conflicts and review comments may come back to you as <pr-feedback>: fix what is right, commit, and answer each review thread under "Replies:".', and coordinatorProtocol 'sensencajo sends failed checks and review comments back to the thread itself.'
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-19T13:34:36Z"
     field: text
@@ -216,6 +306,12 @@ decisions:
     why: |-
       Owner approved as built: one line names one pusher, and each sentence arrives with the phase that makes it true.
     from: p1#11
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 15
   grade: ASSUMED
   text: |-
@@ -242,7 +338,7 @@ decisions:
   text: |-
     The project page has a Pull requests card below Threads, shown only while DSH's forge is there: the open pull requests of the project's repositories that the signed-in GitHub user authored or is asked to review. The card reads GET /sensencajo/pulls?project=<id> itself, on mount and every 60 s while shown; /sensencajo/state carries no pulls. The route returns { items: [{ number, url, title, author, draft, checks, review, thread? { sessionId, task } }], errors? }, newest update first: for each repository (project.repos entries as github.com/<owner>/<name>, malformed ones skipped, or when none parses each folder's origin through forge.repositoryFromRemote, duplicates dropped), two forge.listForViewer reads, authored and review-requested, open, 20 each, merged by url, each timing out at 30 s; a read that fails is left out and its first line returned in errors. It answers 503 without the forge and 404 'unknown project <id>', and is registered as /sensencajo/state is. Each row shows '#<n> <title>', then 'by <author>', 'Draft', 'Checks passed|failed|running' (nothing for none), 'Approved|Changes requested|Review required' (nothing for none) and the thread's task, with Open PR; 'Not read: <reason>' per failed read; 'Reading pull requests…' before the first answer; 'No open pull requests.' when empty.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/routes.js
   - plugins/projects/client/index.js
   history:
   - at: "2026-12-19T14:39:23Z"
@@ -259,12 +355,19 @@ decisions:
     why: |-
       Owner approved as built: forge reads only for the project being viewed, not for every project on every state poll.
     from: p3#8
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 17
   grade: ASSUMED
   text: |-
     the push goes out with git's own credentials for origin, and the pull request and replies as the host's signed-in gh user, both the owner's; the body's last line and the reply prefix mark what came from sensencajo.
   paths:
-  - plugins/projects/host/index.js
+  - plugins/projects/host/pulls.js
   history:
   - at: "2026-12-19T13:34:36Z"
     field: text
@@ -273,12 +376,18 @@ decisions:
     why: |-
       Owner approved as built: both logins are the owner's, and sensencajo marks what it posted.
     from: p1#9
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 18
   grade: ASSUMED
   text: |-
     A round does not wait for a free open-thread slot: it is a message, and messages never wait on the cap. It reopens a resolved thread like any message, so while it works the thread counts as open under the cap.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-19T14:14:54Z"
     field: grade
@@ -302,12 +411,18 @@ decisions:
     field: text
     was: "Whether a round counts against the project's open-thread cap."
     why: "Owner kept the lean (p2#2): the row states its value."
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 19
   grade: ASSUMED
   text: |-
     Reviewers must be quiet for 5 minutes, fixed (QUIET_MS in index.js), before a round starts: 5 minutes since the pull request's updatedAt.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-19T14:14:54Z"
     field: grade
@@ -327,27 +442,54 @@ decisions:
     field: text
     was: How long reviewers must be quiet before a round starts.
     why: "Owner kept the lean (p2#3): the row states its value."
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 20
   grade: ASSUMED
   text: |-
     POST /sensencajo/thread/pr { sessionId } (owner only) opens a thread's pull request again when its pr.state is failed, or when it is resolved with no pr, and returns what happened; it is refused while the project has pullRequests off or the forge is absent, while the thread is not resolved, while its pr is opening or open ('thread <id> already has pull request <url>'), and once it merged or closed ('thread <id>'s pull request <url> is merged|closed').
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#2
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 21
   grade: ASSUMED
   text: |-
     when gh pr create fails with a message naming an existing pull request URL for the branch, sensencajo records that pull request as the thread's (state open) and tracks and watches it as if it had opened it.
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#3
+  history:
+  - at: "2026-12-27T13:13:22Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 22
   grade: ASSUMED
   text: |-
     /sensencajo/state carries forge, true while DSH's forge service is there, and each thread's pr with, while sensencajo watches it, the forge's latest checks (checksRollup), review (reviewDecision), mergeability, mergeReady and unresolved (unresolvedThreads).
   paths:
-  - plugins/projects/host/index.js
+  - "plugins/projects/host/*.js"
   from: p1#7
+  history:
+  - at: "2026-12-27T13:13:23Z"
+    field: paths
+    was:
+    - plugins/projects/host/index.js
+    why: |-
+      0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
 - id: 23
   grade: ASSUMED
   text: |-
