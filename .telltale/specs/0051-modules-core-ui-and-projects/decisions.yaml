@@ -1,0 +1,143 @@
+# telltale: the graded decision rows of spec 0051. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 51
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    One npm package, hookah-harness, holds three plugins: core (always on), ui and projects. Each is a folder in plugins/ with host/, client/, test/ and cordis.patch.yml.
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Shared colours, controls, icons and settings rows are source in kit/, built into each plugin's browser file; dsh's shared controls come first, own ones only where dsh has none.
+- id: 3
+  grade: ASSUMED
+  text: |-
+    core registers one settings page, Hookah Harness, and declares the child slot hookah.settings.module, in which ui and projects register their settings. Interactive replies moves there from General, and projects has no page of its own any more.
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Each of ui and projects has a switch on that page, written through dsh's plugin manager. With ui off every stock dsh package runs and no copy does; the page says that this needs a restart.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The name sensencajo is in no code, screen, tool, address, branch, message or stored name after P2, and the product reads no old name or folder.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    projects keeps its data in ~/.dsh/hookah-harness/projects, with a lock that keeps a second dsh from writing to it. A script outside the package copies the owner's old folder once; the old one stays.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The coordinator's specs become 0101 to 0157 in the one .telltale folder; citations and the file names in rows follow by script, and hashes of the old repository are removed.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Splitting the server code of projects changes no behaviour: its tests pass unchanged but for names.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Reports and research notes live in research/, which git ignores; no path of the owner's machine is in a tracked file.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The commit that brought the coordinator was replaced on the public main by one without the research notes and without paths of the owner's machine (2026-12-27).
+  history:
+  - at: "2026-12-27T09:52:09Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: options
+    was:
+    - |-
+      replace that commit by a clean one and force-push main: they are gone from this repository's history
+    - "only delete the files: they stay readable in the history"
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: lean
+    was: |-
+      replace that commit by a clean one and force-push main: they are gone from this repository's history
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: text
+    was: |-
+      Whether the public history of main is replaced to take out the notes that commit ec0c066 made public.
+    why: "Owner 2026-12-27: agreed with all four picks"
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The models' tools of projects are called projects_spawn_thread and so on: the plugin's name first.
+  history:
+  - at: "2026-12-27T09:52:09Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: options
+    was:
+    - "projects_spawn_thread and so on: the plugin's name first, as today"
+    - |-
+      spawn_thread and so on: shorter, but may meet a tool of dsh or another plugin
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: lean
+    was: "projects_spawn_thread and so on: the plugin's name first, as today"
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: text
+    was: "What the models' tools are called."
+    why: "Owner 2026-12-27: agreed with all four picks"
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Everything comes along from the old data, corrected in a copy: memory, rules, settings, prices, costs and past threads.
+  history:
+  - at: "2026-12-27T09:52:09Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: options
+    was:
+    - |-
+      everything, corrected in a copy: memory, rules, settings, prices, costs and past threads
+    - "only memory, rules and settings: clean lists, costs start at zero"
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: lean
+    was: |-
+      everything, corrected in a copy: memory, rules, settings, prices, costs and past threads
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:10Z"
+    field: text
+    was: What comes along from the old data.
+    why: "Owner 2026-12-27: agreed with all four picks"
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Two releases: 0.7.0 after P3 with names, switches and settings, 0.8.0 after P5 with the redrawn Projects page.
+  history:
+  - at: "2026-12-27T09:52:09Z"
+    field: grade
+    was: OPEN
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: options
+    was:
+    - |-
+      0.7.0 after P3 with names, switches and settings, 0.8.0 with the redrawn Projects page
+    - |-
+      one release after P5: nothing half-done is seen, but nothing is used for longer
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:09Z"
+    field: lean
+    was: |-
+      0.7.0 after P3 with names, switches and settings, 0.8.0 with the redrawn Projects page
+    why: "Owner 2026-12-27: agreed with all four picks"
+  - at: "2026-12-27T09:52:10Z"
+    field: text
+    was: When the first release goes out.
+    why: "Owner 2026-12-27: agreed with all four picks"
