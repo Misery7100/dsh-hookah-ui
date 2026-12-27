@@ -78,7 +78,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's line at fold time, else offPeak; a model with no line or no hours folds as offPeak. A line without hours, stored before this row or posted without the field, takes the old global defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset; the state route serves each line with its hours, so the next save stores them. A POST carrying peakHours is refused as an unknown change.
+    Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's price in force at the call's time (0158 row 7), else offPeak; a model with no line or no hours folds as offPeak. A line without hours in a store of before Providers takes that store's defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset.
   paths:
   - plugins/projects/host/projects.js
   - plugins/projects/host/spend.js
@@ -103,6 +103,11 @@ decisions:
     - plugins/projects/host/store.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's line at fold time, else offPeak; a model with no line or no hours folds as offPeak. A line without hours, stored before this row or posted without the field, takes the old global defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset; the state route serves each line with its hours, so the next save stores them. A POST carrying peakHours is refused as an unknown change.
+    why: "spec 0158: the prices moved to Providers"
 - id: 6
   grade: ASSUMED
   text: |-
@@ -134,7 +139,7 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, hours, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor the multiplier inside hours (1 only when absent; an emptied field is refused), hours per row 5, one entry per provider/model; the host does not check the model against the live catalog. Settings › Sensencajo shows a Prices group: one line per price, its title "<provider> / <model>", its description "$<hit> hit · $<miss> miss · $<output> out" then " · ×<peakFactor> <hours>" when it has hours, and Edit and Remove buttons with text labels; then an Add price button. Add price and Edit open a dialog with stacked labeled fields: Model (a dropdown from the live catalog; a provider/model text field while the catalog is unavailable), Cache hit, Cache miss, Output, Hours (UTC), and × inside hours; its Save posts the whole list to POST /sensencajo/defaults as { changes: { prices } } and shows a refusal in the dialog; Remove posts the list without that line. Refusals: "prices must be a list of { provider, model, hit, miss, output, hours, peakFactor }", "each price names a provider and a model", "two prices for <provider>/<model>", "price for <provider>/<model>: <field> must be a number >= 0", "price for <provider>/<model>: hours must look like Mon-Fri 01:00-04:00, 06:00-10:00". No price or model id is written in code (0101 row 7).
+    Prices come from Providers through its service (0158 rows 6, 7) and live in store.json prices: a history of { provider, model, miss, hit, output, hours, peakFactor, from? }, USD per 1M tokens. The defaults of Projects neither hold nor take prices; its settings page says where they are.
   paths:
   - plugins/projects/host/projects.js
   - "plugins/projects/client/**"
@@ -168,10 +173,15 @@ decisions:
     - plugins/projects/client/index.js
     - plugins/projects/host/store.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, hours, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor the multiplier inside hours (1 only when absent; an emptied field is refused), hours per row 5, one entry per provider/model; the host does not check the model against the live catalog. Settings › Sensencajo shows a Prices group: one line per price, its title "<provider> / <model>", its description "$<hit> hit · $<miss> miss · $<output> out" then " · ×<peakFactor> <hours>" when it has hours, and Edit and Remove buttons with text labels; then an Add price button. Add price and Edit open a dialog with stacked labeled fields: Model (a dropdown from the live catalog; a provider/model text field while the catalog is unavailable), Cache hit, Cache miss, Output, Hours (UTC), and × inside hours; its Save posts the whole list to POST /sensencajo/defaults as { changes: { prices } } and shows a refusal in the dialog; Remove posts the list without that line. Refusals: "prices must be a list of { provider, model, hit, miss, output, hours, peakFactor }", "each price names a provider and a model", "two prices for <provider>/<model>", "price for <provider>/<model>: <field> must be a number >= 0", "price for <provider>/<model>: hours must look like Mon-Fri 01:00-04:00, 06:00-10:00". No price or model id is written in code (0101 row 7).
+    why: "spec 0158: the prices moved to Providers"
 - id: 8
   grade: ASSUMED
   text: |-
-    Cost is worked out at each read of GET /sensencajo/state from the prices stored then, so editing a price or multiplier reprices all past usage. Cost of one bucket set = (miss * price.miss + write * price.miss + hit * price.hit + out * price.output) / 1e6, times peakFactor for the peak set; a ledger's cost is the sum over its models and periods; a project's covers its coordinator and every thread not removed, as its token figure does (row 6). Each usage carries cost (USD, unrounded) when every model in it is priced, else unpriced: the sorted '<provider>/<model>' names without a price.
+    Cost is worked out at each read of GET /hookah/projects/state from the history of prices, each bucket at the price it was counted under, so a new price leaves past usage alone (0158 row 7). Cost of one bucket set = (miss * price.miss + write * price.miss + hit * price.hit + out * price.output) / 1e6, times peakFactor for a peak set; a ledger's cost is the sum over its models and periods; a project's covers its coordinator and every thread not removed, as its token figure does (row 6). Each usage carries cost (USD, unrounded) when every model in it is priced, else unpriced: the sorted '<provider>/<model>' names without a price.
   paths:
   - plugins/projects/host/routes.js
   history:
@@ -188,6 +198,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      Cost is worked out at each read of GET /sensencajo/state from the prices stored then, so editing a price or multiplier reprices all past usage. Cost of one bucket set = (miss * price.miss + write * price.miss + hit * price.hit + out * price.output) / 1e6, times peakFactor for the peak set; a ledger's cost is the sum over its models and periods; a project's covers its coordinator and every thread not removed, as its token figure does (row 6). Each usage carries cost (USD, unrounded) when every model in it is priced, else unpriced: the sorted '<provider>/<model>' names without a price.
+    why: "spec 0158: the prices moved to Providers"
 - id: 9
   grade: ASSUMED
   text: |-
@@ -239,7 +254,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    A save whose price lines differ from the stored ones in any '<provider>/<model> <hours>' (a line added or removed, or its hours changed) recounts all usage: every ledger is cleared, every usage cursor's seq is set back to -1 keeping its root and parent, and every tracked session is caught up again one after another, in the background after the save answers; meanwhile the panel shows partial figures. A fold already reading when a recount starts drops what it read and leaves its cursor. A save that changes only prices or multipliers recounts nothing (row 8). A replaced coordinator's usage is not refolded, since its session no longer resolves to the project.
+    Only a model's first price, when it has hours and the model has calls, recounts all usage (0158 row 7): every ledger is cleared, every usage cursor's seq is set back to -1 keeping its root and parent, and every tracked session is caught up again one after another; meanwhile the panel shows partial figures. A fold already reading when a recount starts drops what it read and leaves its cursor. Any other new price recounts nothing. A replaced coordinator's usage is not refolded, since its session no longer resolves to the project.
   paths:
   - plugins/projects/host/spend.js
   history:
@@ -256,6 +271,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      A save whose price lines differ from the stored ones in any '<provider>/<model> <hours>' (a line added or removed, or its hours changed) recounts all usage: every ledger is cleared, every usage cursor's seq is set back to -1 keeping its root and parent, and every tracked session is caught up again one after another, in the background after the save answers; meanwhile the panel shows partial figures. A fold already reading when a recount starts drops what it read and leaves its cursor. A save that changes only prices or multipliers recounts nothing (row 8). A replaced coordinator's usage is not refolded, since its session no longer resolves to the project.
+    why: "spec 0158: the prices moved to Providers"
 declined:
 - from: p1#3
   at: "2026-12-16T22:38:19Z"

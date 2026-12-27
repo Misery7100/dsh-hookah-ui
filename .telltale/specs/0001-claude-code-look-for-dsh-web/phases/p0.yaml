@@ -2488,3 +2488,13 @@ entries:
   evidence: |-
     `sha256sum -c` over plugins/ui/lib and plugins/ui/forks before and after the cut: every file the same
   action: decided
+- n: 236
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:39Z"
+  attempt: 1
+  claim: |-
+    0158 adds a plugin row and its files to package.json; the package is still one for dsh 0.3.0-rc.2, with nothing of it needed at run time but dsh
+  evidence: "`node --test plugins/core/test/ test/` in 0158 P2: 15 tests, 0 fail"
+  action: decided

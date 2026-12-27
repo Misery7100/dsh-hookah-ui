@@ -1,0 +1,51 @@
+// What the server half says, read when the page asks and kept for the page and the model menu.
+
+const URL = '/hookah/providers/'
+
+async function call(path, body) {
+  const response = await fetch(URL + path, { credentials: 'same-origin', ...body !== undefined && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } })
+  const reply = await response.json().catch(() => ({}))
+  if (!response.ok) throw Object.assign(new Error(reply.error ?? `HTTP ${response.status}`), { status: response.status })
+  return reply
+}
+
+/** How often an open page asks; the server half reads anew what is older than ten minutes (0158 row 9). */
+const AGAIN_MS = 5 * 60_000, BUSY_MS = 1500
+
+export function openSource(page = document) {
+  let state, timer, over = false, guest = false, turn = 0, sending = 0
+  const listeners = new Set()
+  const take = next => { state = next; for (const listener of [...listeners]) listener(next); wait(next.busy ? BUSY_MS : AGAIN_MS) }
+  const wait = ms => { clearTimeout(timer); if (!over) timer = setTimeout(load, ms) }
+  /** An answer to an earlier question than the last one says nothing new. */
+  async function ask(path, body) {
+    const mine = ++turn, next = await call(path, body)
+    if (!over && mine === turn) take(next)
+  }
+  async function load() {
+    // What is being sent answers with the state too; a question beside it would only make its answer an old one.
+    if (page.hidden || guest || sending > 0) return
+    try { await ask('state') } catch (error) {
+      // A guest of a shared session: there is nothing here for them.
+      guest = error.status === 403
+      if (!guest) wait(AGAIN_MS)
+      if (state === undefined && !over) for (const listener of [...listeners]) listener({ error: error.message })
+    }
+  }
+  /** Ask the server half to do something; rejects with why not. */
+  async function send(path, body) {
+    sending++
+    // Refused, it has made an answer on its way an old one: ask again soon.
+    try { await ask(path, body) } catch (error) { wait(BUSY_MS); throw error } finally { sending-- }
+  }
+  const seen = () => { if (!page.hidden) load() }
+  page.addEventListener('visibilitychange', seen)
+  load()
+  return {
+    get: () => state,
+    watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+    load,
+    send,
+    stop() { over = true; clearTimeout(timer); page.removeEventListener('visibilitychange', seen); listeners.clear() },
+  }
+}

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
 import { apply } from '../host/index.js'
-import { CRITERIA, isNews, tmp, wait, fakeCtx } from './helpers.js'
+import { CRITERIA, isNews, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
 
 test('done gate: the owner\'s check runs in the worktree when a thread reports done, a failure goes back into the same turn, and the report carries the verdict', async () => {
   const root = tmp()
@@ -949,6 +949,7 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
       },
       sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }) },
       tools: {},
+      hookahProviders: pricesStub(),
       agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm', reasoningEffort: '' }) },
       worktrees: {
         create: async (_a, { name }) => {
@@ -970,7 +971,8 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
     assert.equal((await run('project coordinator dot')).kind, 'success')
     const hubId = [...live.keys()][0]
     const price = { hit: 0.003, miss: 0.15, output: 0.6 }
-    assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'p', model: 'm', ...price, hours: 'Mon-Fri 01:00-04:00, 06:00-10:00', peakFactor: 2 }] } })).ok, true)
+    const priced = (hours) => services.hookahProviders.give({ provider: 'p', model: 'm', ...price, hours, peakFactor: 2 })
+    await priced('Mon-Fri 01:00-04:00, 06:00-10:00')
     const spawn = tools.find(([id, t]) => id === hubId && t.name === 'projects_spawn_thread')[1]
     const queued = () => JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).queued ?? {}
     const give = (fields) => spawn.execute({ dir: repo, title: 'sweep deps', task: 'sweep deps', criteria: CRITERIA, ...fields }, { agent: live.get(hubId) })
@@ -1004,7 +1006,6 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
     const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
     const shown = (startsAt) => [[first, { task: 'Sweep', fullTask: 'sweep deps' }], [viaPanel, { task: 'By panel', fullTask: 'by panel' }]].map(([id, task]) => ({ id, ...task, startsAt, model: 'p/m', factor: 1 }))
     assert.deepEqual((await state()).queued, shown('2026-12-21T04:00:00.000Z'))
-    const priced = (hours) => post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'p', model: 'm', ...price, hours, peakFactor: 2 }] } })
     await priced('Mon-Fri 01:00-04:30, 06:00-10:00')
     mock.timers.tick(60000)
     for (let i = 0; i < 20; i++) await wait(0)

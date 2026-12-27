@@ -5,7 +5,7 @@ import {
   CLOSE_TOOL, MESSAGE_TOOL, REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, SPAWN_TOOL, STRING_OUTPUT, openThreadCap, userMessage,
 } from './common.js'
 import { threadProtocol } from './prompts.js'
-import { cheapestStart, checkContract, contractText, nextThreadName, prTitle, priceFactor } from './store.js'
+import { cheapestStart, checkContract, contractText, nextThreadName, priceAt, prTitle, priceFactor } from './store.js'
 
 export function threads(app) {
   const { ctx, cfg, store } = app
@@ -120,7 +120,7 @@ export function threads(app) {
   /** When a spawn would start at its model's lowest price, after every check a spawn makes but the cap and budget. */
   async function queuedStart(args, now = Date.now()) {
     const { selection } = await spawnThread(undefined, { ...args, dryRun: true })
-    const price = selection === undefined ? undefined : app.storedPrices().find((p) => p.provider === selection.provider && p.model === selection.model)
+    const price = selection === undefined ? undefined : priceAt(store.data.prices, `${selection.provider}/${selection.model}`, now)
     return { at: cheapestStart(price, now), price, selection }
   }
 

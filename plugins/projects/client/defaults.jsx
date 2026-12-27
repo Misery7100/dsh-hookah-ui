@@ -1,60 +1,13 @@
-// Settings › Hookah Harness › Projects: what new projects copy, the alerts, the ladder and the prices.
+// Settings › Hookah Harness › Projects: what new projects copy, the alerts and the ladder.
 import { useEffect, useState } from 'react'
 import { Area, Button, Dialog, Failed, Field, Group, Row, Select } from '../../../kit/kit.jsx'
 import { getJson, useChoices, useSave } from './api.js'
-import { PRICE_FIELDS, defaultChanges, modelKey, priceName, rungName } from './changes.js'
+import { defaultChanges, modelKey, rungName } from './changes.js'
 import { Footer } from './dialogs.jsx'
 import { ModelChoice, ModelField, PresetField, ReviewerWarning } from './fields.jsx'
 import { fill } from './words.js'
 
 const URL = '/hookah/projects/defaults'
-
-/** One price: model, three prices, hours and their multiplier; Save posts the whole list (0106 row 7). */
-function PriceDialog({ prices, index, models, onClose, onSaved, t }) {
-  const stored = prices[index], keys = Object.keys(PRICE_FIELDS)
-  const [price, setPrice] = useState(() => stored === undefined ? { provider: '', model: '', hit: '', miss: '', output: '', hours: '', peakFactor: '1' }
-    : { ...stored, ...Object.fromEntries(keys.map(key => [key, String(stored[key])])) })
-  const [state, save] = useSave(URL), set = patch => setPrice(previous => ({ ...previous, ...patch }))
-  const onSave = async () => {
-    // Fields edit as text; an empty one goes as null, for the host to refuse.
-    const own = { ...price, ...Object.fromEntries(keys.map(key => [key, price[key].trim() === '' ? null : Number(price[key])])) }
-    const next = index === undefined ? [...prices, own] : prices.map((p, i) => i === index ? own : p)
-    if (await save({ changes: { prices: next } }) === undefined) return
-    onSaved(next)
-    onClose()
-  }
-  const number = key => <Row title={t(PRICE_FIELDS[key])}><Field label={t(PRICE_FIELDS[key])} className="hui-pj-short" type="number" min="0" step="any" inputMode="decimal" value={price[key]} onChange={text => set({ [key]: text })} /></Row>
-  return <Dialog title={t('priceDialog')} close={t('close')} onClose={onClose}
-    footer={<Footer state={state} onClose={onClose} onSubmit={onSave} idle={t('save')} busy={t('saving')} disabled={price.model === ''} t={t} />}>
-    <Group hint={t('pricesHint')}>
-      <Row title={t('priceModel')}><ModelChoice label={t('priceModel')} value={price} models={models} first={t('priceChoose')} onChange={set} t={t} /></Row>
-      {number('hit')}{number('miss')}{number('output')}
-      <Row tall title={t('priceHours')} hint={t('priceHoursHint')}><Field label={t('priceHours')} className="hui-pj-full" placeholder="Mon-Fri 01:00-04:00, 06:00-10:00" value={price.hours} onChange={hours => set({ hours })} /></Row>
-      {number('peakFactor')}
-    </Group>
-  </Dialog>
-}
-
-/** A line per price with Edit and Remove, then Add price (0106 row 7). */
-function Prices({ initial, models, t }) {
-  const [prices, setPrices] = useState(initial), [editing, setEditing] = useState(undefined), [state, save] = useSave(URL)
-  const remove = async index => {
-    const next = prices.filter((_, i) => i !== index)
-    if (await save({ changes: { prices: next } }) !== undefined) setPrices(next)
-  }
-  const summary = p => {
-    const base = fill(t('priceSummary'), p)
-    return p.hours ? fill(t('priceWindow'), { summary: base, factor: p.peakFactor, hours: p.hours }) : base
-  }
-  return <Group title={t('pricesTitle')} hint={t('pricesHint')}>
-    {prices.length === 0 && <Row title={t('noPrices')} />}
-    {prices.map((p, i) => <Row key={priceName(p)} title={priceName(p)} hint={summary(p)}>
-      <Button kind="quiet" aria-label={fill(t('editPriceOf'), { name: priceName(p) })} aria-haspopup="dialog" onClick={() => setEditing({ index: i })}>{t('edit')}</Button>
-      <Button kind="quiet" aria-label={fill(t('removePriceOf'), { name: priceName(p) })} disabled={state.saving} onClick={() => remove(i)}>{t('remove')}</Button></Row>)}
-    <Row><Button aria-haspopup="dialog" onClick={() => setEditing({ index: undefined })}>{t('addPrice')}</Button>{state.error !== undefined && <Failed>{fill(t('saveFailed'), { reason: state.error })}</Failed>}</Row>
-    {editing !== undefined && <PriceDialog prices={prices} index={editing.index} models={models} onClose={() => setEditing(undefined)} onSaved={setPrices} t={t} />}
-  </Group>
-}
 
 /** One new rung: a model and one of its efforts, or its default; Save posts the whole ladder (0120 row 5). */
 function RungDialog({ ladder, models, onClose, onSaved, t }) {
@@ -69,7 +22,7 @@ function RungDialog({ ladder, models, onClose, onSaved, t }) {
   return <Dialog title={t('rungDialog')} close={t('close')} onClose={onClose}
     footer={<Footer state={state} onClose={onClose} onSubmit={onSave} idle={t('save')} busy={t('saving')} disabled={rung.model === ''} t={t} />}>
     <Group hint={t('ladderHint')}>
-      <Row title={t('rungModel')}><ModelChoice label={t('rungModel')} value={rung} models={models} first={t('priceChoose')} onChange={model => setRung({ ...model, effort: '' })} t={t} /></Row>
+      <Row title={t('rungModel')}><ModelChoice label={t('rungModel')} value={rung} models={models} first={t('chooseModel')} onChange={model => setRung({ ...model, effort: '' })} t={t} /></Row>
       <Row title={t('rungEffort')}><Select label={t('rungEffort')} value={rung.effort} options={[{ id: '', label: t('effortDefault') }, ...efforts.map(id => ({ id, label: id }))]} onChange={effort => setRung({ ...rung, effort })} /></Row>
     </Group>
   </Dialog>
@@ -102,10 +55,10 @@ export function Defaults({ t }) {
   const [loaded, setLoaded] = useState({}), [form, setForm] = useState(undefined), { models, presets } = useChoices(), [state, save] = useSave(URL)
   useEffect(() => {
     getJson('/hookah/projects/state').then(data => {
-      // Prices and the ladder save on their own (0106 row 7), so the form leaves them out. Numbers edit as text (0119 row 8).
-      const { prices, ladder, coordinatorHiddenTools, ...rest } = data.defaults
+      // The ladder saves on its own (0120 row 5), so the form leaves it out. Numbers edit as text (0119 row 8).
+      const { ladder, coordinatorHiddenTools, ...rest } = data.defaults
       const defaults = { ...rest, ...Object.fromEntries(Object.entries(NUMBERS).map(([key, usual]) => [key, String(rest[key] ?? usual)])), coordinatorHiddenTools: (coordinatorHiddenTools ?? []).join('\n') }
-      setLoaded({ defaults, prices: prices ?? [], ladder: ladder ?? [], subagentModels: data.subagentModels })
+      setLoaded({ defaults, ladder: ladder ?? [], subagentModels: data.subagentModels })
       setForm(defaults)
     }, error => setLoaded({ error: String(error?.message ?? error) }))
   }, [])
@@ -143,13 +96,14 @@ export function Defaults({ t }) {
       {/* The same problem for threads, solved by dsh's summary (0135 row 1). */}
       {number('threadCompactTokens', 'compactLabel', 'compactHint')}
     </Group>
-    {/* Save belongs to what stands above it: the ladder and the prices save by themselves. */}
+    {/* Save belongs to what stands above it: the ladder saves by itself. */}
     <Row>
       <Button kind="main" disabled={!dirty || state.saving} onClick={onSave}>{state.saving ? t('saving') : t('save')}</Button>
       {state.error !== undefined && <Failed>{fill(t('saveFailed'), { reason: state.error })}</Failed>}
       {state.done && !dirty && <p className="hui-kit-hint" role="status">{t('saved')}</p>}
     </Row>
     <Ladder initial={loaded.ladder} models={models} t={t} />
-    <Prices initial={loaded.prices} models={models} t={t} />
+    {/* Providers has them (0158 row 7). */}
+    <Group title={t('pricesTitle')} hint={t('pricesHint')} />
   </div>
 }

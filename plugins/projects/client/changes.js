@@ -61,8 +61,4 @@ export function changesOf(project, form) {
 export const defaultChanges = (before, form) => Object.fromEntries(Object.entries(form).filter(([key, value]) =>
   (typeof value === 'string' ? value !== (before[key] ?? '') : !sameModel(value, before[key]))))
 
-export const PRICE_FIELDS = { hit: 'priceHit', miss: 'priceMiss', output: 'priceOutput', peakFactor: 'pricePeak' }
-
-export const priceName = (price) => `${price.model} · ${price.provider}`
-
 export const rungName = (rung, t) => `${rung.model} · ${rung.provider} · ${rung.effort || t('rungDefault')}`

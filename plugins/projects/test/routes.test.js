@@ -240,17 +240,11 @@ test('global defaults: checked like a project, copied into new projects only, ne
   const state = async () => (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(routes['/hookah/projects/defaults'].auth, 'required')
   assert.deepEqual((({ coordinatorHiddenTools, ...rest }) => rest)((await state()).defaults),
-    { defaultThreadModel: { provider: '', model: '', effort: '' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: '', defaultCoordinatorPreset: '', prices: [], runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [] })
-  // Prices and peak hours (0106 row 7): each refusal names what is wrong, and leaves the store alone.
-  const price = { provider: 'p', model: 'flash', hit: 0.003, miss: 0.15, output: 0.6 }
+    { defaultThreadModel: { provider: '', model: '', effort: '' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: '', defaultCoordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [] })
+  // Each refusal names what is wrong, and leaves the store alone.
   for (const [changes, message] of [
-    [{ prices: 'cheap' }, /prices must be a list/],
-    [{ prices: [{ ...price, model: '' }] }, /each price names a provider and a model/],
-    [{ prices: [price, price] }, /two prices for p\/flash/],
-    [{ prices: [{ ...price, hit: -1 }] }, /price for p\/flash: hit must be a number >= 0/],
-    [{ prices: [{ ...price, output: null }] }, /output must be a number >= 0/],
-    [{ prices: [{ ...price, peakFactor: null }] }, /peakFactor must be a number >= 0/],
-    [{ prices: [{ ...price, hours: 'whenever' }] }, /price for p\/flash: hours must look like Mon-Fri 01:00-04:00, 06:00-10:00/],
+    // Prices live in Providers (0158 row 7).
+    [{ prices: [] }, /unknown change prices/],
     [{ peakHours: 'Mon 01:00-02:00' }, /unknown change peakHours/],
     [{ runawayUsd: -1 }, /^runawayUsd must be a number >= 0, 0 for off$/],
     [{ runawayUsd: '2' }, /^runawayUsd must be a number >= 0, 0 for off$/],
@@ -299,11 +293,6 @@ test('global defaults: checked like a project, copied into new projects only, ne
   assert.equal((await post({ ladder: [] }))[0], 200)
   ctx.get = get
   assert.equal((await post({ ladder: [rung('flash', 'high'), rung('flash', 'max'), rung('m1')] }))[0], 200)
-  // A line without hours, as saved before per-line hours, keeps the old global window (0106 row 5).
-  assert.equal((await post({ prices: [price] }))[0], 200)
-  assert.deepEqual((await state()).defaults.prices, [{ ...price, hours: 'Sat 01:00-02:00', peakFactor: 1 }], 'peakFactor defaults to 1; hours default to the old window')
-  assert.equal((await post({ prices: [{ ...price, hours: ' 22:00-08:00 ' }] }))[0], 200)
-  assert.equal((await state()).defaults.prices[0].hours, '22:00-08:00', 'hours are stored trimmed')
   await run(`project add Old ${repo}`)
 
   assert.match((await post({ defaultThreadModel: { provider: 'p', model: 'nope' } }))[1].error, /default thread model model override rejected: unknown model "nope"/)
@@ -333,7 +322,7 @@ test('global defaults: checked like a project, copied into new projects only, ne
   await run(`project add Bare ${repo}`)
   ctx.dispose()
   const stored = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  assert.deepEqual(stored.defaults, { peakHours: 'Sat 01:00-02:00', prices: [{ provider: 'p', model: 'flash', hours: '22:00-08:00', hit: 0.003, miss: 0.15, output: 0.6, peakFactor: 1 }], defaultThreadModel: { provider: 'p', model: 'flash', effort: 'high' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: 'plan', defaultCoordinatorPreset: 'plan', runawayUsd: 0.5, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [{ provider: 'p', model: 'flash', effort: 'high' }, { provider: 'p', model: 'flash', effort: 'max' }, { provider: 'p', model: 'm1', effort: '' }] })
+  assert.deepEqual(stored.defaults, { peakHours: 'Sat 01:00-02:00', defaultThreadModel: { provider: 'p', model: 'flash', effort: 'high' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: 'plan', defaultCoordinatorPreset: 'plan', runawayUsd: 0.5, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [{ provider: 'p', model: 'flash', effort: 'high' }, { provider: 'p', model: 'flash', effort: 'max' }, { provider: 'p', model: 'm1', effort: '' }] })
   const { old, new: fresh, own, bare } = stored.projects
   assert.deepEqual([old.threadDefaults.model, old.preset, old.coordinatorDefaults], ['', '', undefined], 'an existing project keeps its values')
   assert.deepEqual([fresh.threadDefaults, fresh.preset, fresh.coordinatorDefaults],

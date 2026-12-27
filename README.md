@@ -25,6 +25,8 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
 - **Projects**: register one, and a session of its own hands work to threads in git
   worktrees, reads their reports and keeps the project's memory. The page does nothing
   until you add a project.
+- **Providers**: what is left at DeepSeek and in a Qwen token plan, also in the model
+  menu, and what each model costs. Off until you switch it on.
 
 ## Install
 
@@ -32,8 +34,8 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
 dsh plugin --profile <profile> add hookah-harness
 ```
 
-Restart dsh for that profile. The look and Projects each have a switch and their settings
-in Settings, Hookah Harness. To turn off everything, use the switch on dsh's Plugins page,
+Restart dsh for that profile. The look, Projects and Providers each have a switch and
+their settings in Settings, Hookah Harness. To turn off everything, use the switch on dsh's Plugins page,
 or run the same command with `remove`. Use one theme per profile: it does not combine
 with others, such as dsh-dream-skin.
 

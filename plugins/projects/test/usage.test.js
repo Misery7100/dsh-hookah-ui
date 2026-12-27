@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { apply } from '../host/index.js'
 import { localDay, openStore } from '../host/store.js'
-import { CRITERIA, tmp, wait, fakeCtx } from './helpers.js'
+import { CRITERIA, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
 
 test('budgets: spend per local day, the coordinator refused at a budget, the owner warned past it (0119 P1)', async () => {
   const root = tmp()
@@ -16,7 +16,9 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   const logs = {}
   const now = Date.now()
   const call = (seq, time, tokens) => ({ type: 'event', event: { type: 'assistant/message', seq, time, data: { message: { source: { provider: 'ds', model: 'pro' } }, usage: { inputTokens: tokens, outputTokens: 0 } } } })
+  const providers = pricesStub()
   const ctx = fakeCtx({
+    hookahProviders: providers,
     commands: { register: (def) => { command = def; return () => {} } },
     webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
     tools: {},
@@ -50,8 +52,8 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1)
   // ds/pro at $1000 per 1M uncached: 3000 tokens today cost $3; a call 20 days ago is outside every period and pruned.
-  const price = { provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }
-  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [price] } }))[0], 200)
+  const price = { provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0 }
+  await providers.give(price)
   const today = new Date(now)
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12).getTime()
   // Yesterday's call costs nothing, so the figures below hold on any weekday; it only adds a day key.
@@ -89,15 +91,26 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   assert.match((await run('thread dot three')).text, /; over budget: \$3\.00 of \$2\.00 today; over budget: \$3\.00 of \$1\.00 this week$/)
   assert.equal(created.length, before + 2)
 
-  // A recount rebuilds the days (row 1); an unpriced model counts $0 and is named (row 2).
-  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [{ ...price, hours: 'Sat 00:00-01:00' }] } }))[0], 200)
-  await wait(20)
+  // A new price counts for later calls only (0158 rows 6, 7): today's $3 stays, the next 1000 tokens cost $2.
+  await providers.give({ ...price, miss: 2000 })
   assert.equal((await state()).spend.today.cost, 3)
-  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [] } }))[0], 200)
+  // Two calls of one turn, a new price between them and another after: both are counted only at its end, each at its own.
+  logs[hub].push(call(4, Date.now() + 1, 1000))
+  await wait(10)
+  await providers.give({ ...price, miss: 0 })
+  await ctx.listeners['session/event']({ id: hub }, { type: 'turn/end', data: { turn: 2 } })
   await wait(20)
-  assert.deepEqual((await state()).spend.today, { cost: 0, unpriced: ['ds/pro'] })
+  assert.equal((await state()).spend.today.cost, 5)
+  // A model without a price any more counts nothing from then on.
+  await wait(5)
+  await providers.give({ provider: 'ds', model: 'pro' })
+  logs[hub].push(call(5, Date.now() + 1, 1000))
+  await ctx.listeners['session/event']({ id: hub }, { type: 'turn/end', data: { turn: 3 } })
+  await wait(20)
+  assert.deepEqual((await state()).spend.today, { cost: 5, unpriced: ['ds/pro'] })
+  assert.equal((await budget({ daily: 100, weekly: 100 }))[0], 200)
   await spawn.execute({ dir: realpathSync(repo), title: 'four', task: 'four', criteria: CRITERIA }, {})
-  assert.equal(created.length, before + 3, 'nothing priced, nothing reached')
+  assert.equal(created.length, before + 3, 'under its budgets again')
   ctx.dispose()
   await wait(50)
   const file = join(root, 'store.json')
@@ -135,7 +148,9 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   let seq = 0
   const call = (time, tokens) => ({ type: 'event', event: { type: 'assistant/message', seq: ++seq, time, data: { message: { source: { provider: 'ds', model: 'pro' } }, usage: { inputTokens: tokens, outputTokens: 0 } } } })
   let jobs = []
+  const providers = pricesStub()
   const services = () => ({
+    hookahProviders: providers,
     // 0141 row 1: a background job in flight holds a working turn.
     jobs: { list: (caller) => jobs.map((job) => ({ owner: caller, ...job })) },
     commands: { register: (def) => { command = def; return () => {} } },
@@ -179,7 +194,8 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   assert.equal((await run('project coordinator dot')).kind, 'success')
   let hub
   hub = created.at(-1)
-  assert.equal(await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }], runawayUsd: 2 } }), 200)
+  await providers.give({ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0 })
+  assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 2 } }), 200)
   assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { daily: 5 } } }), 200)
 
   // Daily: nothing under 80%; one message at 80%, none more until the cap, one at the cap (row 7).
@@ -191,8 +207,8 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   assert.deepEqual(told(), [])
   await spend(hub, 1000)
   assert.deepEqual(told(), ['Budget: project Dot has reached its $5.00 daily budget ($5.10). New threads are refused until tomorrow; running threads go on. Tell the owner.'])
-  // A recount and a restart send nothing twice.
-  assert.equal(await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: 'Sat 00:00-00:01' }] } }), 200)
+  // A new price and a restart send nothing twice.
+  await providers.give({ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: 'Sat 00:00-00:01' })
   await wait(50)
   ctx.dispose()
   await wait(20)
@@ -286,7 +302,9 @@ test('usage ledger: each call counted once per model and period, subagents into 
       done: { projectId: 'dot', dir: repo, branch: 'd', worktree: '/w/done', task: 'd', createdAt: 2, state: 'resolved' },
       gone: { projectId: 'dot', dir: repo, branch: 'g', worktree: '/w/g', task: 'g', createdAt: 0, removedAt: 5 },
     } }))
+  const providers = pricesStub()
   const ctx = fakeCtx({
+    hookahProviders: providers,
     commands: { register: () => () => {} },
     webServer: { register: (r) => { routes[r.path] = r; if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: { get: () => undefined },
@@ -347,7 +365,7 @@ test('usage ledger: each call counted once per model and period, subagents into 
   const scouted = (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].coordinator
   assert.deepEqual([scouted.context, scouted.usage.total], [100, 107])
 
-  // New hours for ds/pro recount every log from the start (0106 row 11): the Monday call moves to peak, none doubles.
+  // A first price with hours reads every log again from the start (0106 row 11): the Monday call moves to peak, none doubles.
   const post = async (changes) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ changes })) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
@@ -355,10 +373,10 @@ test('usage ledger: each call counted once per model and period, subagents into 
     return res.status
   }
   const pro = { provider: 'ds', model: 'pro', hit: 0, miss: 1, output: 1, hours: 'Mon 00:00-24:00', peakFactor: 2 }
-  assert.equal(await post({ prices: [qwen, pro] }), 200)
+  await providers.give(qwen, pro)
   await wait(50)
   const readsBefore = addresses.length
-  assert.equal(await post({ prices: [qwen, { ...pro, miss: 2 }] }), 200)
+  await providers.give(qwen, { ...pro, miss: 2 })
   await wait(50)
   assert.equal(addresses.length, readsBefore, 'a price change alone recounts nothing')
 
@@ -369,7 +387,7 @@ test('usage ledger: each call counted once per model and period, subagents into 
   logs.th.push(call(4, sat, 'qw', 'max', { inputTokens: 7000, outputTokens: 3000 }))
   await ctx.listeners['subagent/end']({ id: 'th' })
   await wait(20)
-  assert.equal(await post({ prices: [{ ...qwen, hours: '' }, { ...pro, miss: 2 }] }), 200)
+  await providers.give({ ...qwen, hours: '' }, { ...pro, miss: 2 })
   await ctx.listeners['session/event']({ id: 'th' }, { type: 'turn/end', data: { turn: 2 } })
   await wait(50)
   assert.equal(reports[1], 'Usage since the last report: 7000 uncached, 0 cached, 3000 out, $0.0100')
@@ -387,7 +405,9 @@ test('usage ledger: each call counted once per model and period, subagents into 
   assert.deepEqual(data.threads.th.usage['ds/pro'], { offPeak: { miss: 100, hit: 900, write: 0, out: 10, calls: 1 } }, 'the Saturday call stays off-peak')
   assert.deepEqual(data.projects.dot.coordinatorUsage, { 'ds/pro': { peak: { miss: 10, hit: 90, write: 0, out: 1, calls: 1 } }, 'ds/flash': { offPeak: { miss: 5, hit: 0, write: 0, out: 1, calls: 1 } } }, 'the Monday call is peak now; the scout\'s call counted once')
   assert.equal(data.projects.dot.coordinatorContext, 100, 'a recount keeps the coordinator\'s own figure')
-  assert.deepEqual(data.threads.th.usage['qw/max'], { offPeak: { miss: 7050, hit: 0, write: 0, out: 3005, calls: 2 } }, 'no hours now: both calls off-peak')
+  assert.deepEqual(data.threads.th.usage['qw/max'], { offPeak: { miss: 7000, hit: 0, write: 0, out: 3000, calls: 1 }, peak: { miss: 50, hit: 0, write: 0, out: 5, calls: 1 } }, 'both calls came before the hours went')
+  assert.deepEqual(providers.adopted, [qwen], 'what was typed into Projects went to Providers')
+  assert.deepEqual([data.defaults.prices, data.prices.map((p) => [p.model, p.miss, p.hours, p.from === undefined])], [undefined, [['max', 1, qwen.hours, true], ['pro', 1, pro.hours, true], ['pro', 2, pro.hours, false], ['max', 1, '', false]]], 'the history')
   assert.equal(data.threads.th.unreported, undefined, 'a report spends what it counted')
 })
 
@@ -410,7 +430,7 @@ test('usage cost reaches the panel state from the stored prices (0106 rows 8-9)'
   })
   apply(ctx, { root })
   const body = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
-  assert.equal(body.defaults.prices[0].hours, 'Mon-Fri 01:00-04:00, 06:00-10:00', 'a line stored without hours keeps the old global window (0106 row 5)')
+  assert.equal(openStore(root).data.prices[0].hours, 'Mon-Fri 01:00-04:00, 06:00-10:00', 'a line stored without hours keeps the old global window (0106 row 5)')
   const [project] = body.projects
   const byId = Object.fromEntries(project.threads.map((t) => [t.sessionId, t.usage]))
   assert.ok(Math.abs(byId.a.cost - 2.6) < 1e-9, 'off-peak: 1M * 0.6 + 1M * 2')
@@ -431,7 +451,9 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   const told = []
   const now = Date.now()
   const call = (seq, tokens) => ({ type: 'event', event: { type: 'assistant/message', seq, time: now, data: { message: { source: { provider: 'ds', model: 'pro' } }, usage: { inputTokens: tokens, outputTokens: 0 } } } })
+  const providers = pricesStub()
   const ctx = fakeCtx({
+    hookahProviders: providers,
     commands: { register: (def) => { command = def; return () => {} } },
     webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
     tools: {},
@@ -463,7 +485,7 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
   const edit = (changes) => post('/hookah/projects/project', { id: 'dot', changes })
   await run(`project add Dot ${repo}`)
-  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }] } }))[0], 200)
+  await providers.give({ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0 })
   assert.equal((await edit({ budget: { daily: 2 } }))[0], 200)
   // The owner's thread, with no coordinator to report to: its $3 call folds into the project's day (0119 row 1).
   await post('/hookah/projects/thread', { projectId: 'dot', task: 'one' })
@@ -591,4 +613,18 @@ test("coordinators' past spend by day: counted once from their logs up to each c
   second.dispose()
   await wait(50)
   assert.deepEqual(misses(), { ...expected, [localDay(daysAgo(1))]: 999, [localDay(now)]: 140 }, 'counted once')
+})
+
+test('price history: an entry no ledger was counted under goes once a turn can no longer need it (0158 row 7)', async () => {
+  const root = tmp(), day = 864e5, now = Date.now()
+  const price = (miss, from) => ({ provider: 'p', model: 'm', miss, hit: 0, output: 0, hours: '', peakFactor: 1, ...(from === undefined ? {} : { from }) })
+  const bucket = { miss: 1e6, hit: 0, write: 0, out: 0, calls: 1 }
+  writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, defaults: {}, prices: [price(1), price(2, now - 40 * day), price(3, now - 30 * day), price(4, now - day)], spendCounted: true, coordinatorSpendCounted: true, threads: {},
+    projects: { dot: { id: 'dot', name: 'Dot', dirs: ['/r'], preset: '', threadDefaults: { provider: '', model: '' }, coordinatorUsage: { 'p/m': { [`offPeak@${now - 40 * day}`]: bucket } } } } }))
+  const providers = pricesStub(price(5))
+  const ctx = fakeCtx({ hookahProviders: providers, commands: { register: () => () => {} }, webServer: { register: () => () => {} }, agents: { get: () => undefined } })
+  apply(ctx, { root })
+  await wait(20)
+  ctx.dispose()
+  assert.deepEqual(openStore(root).data.prices.map((p) => p.miss), [2, 3, 4, 5], 'the first is not needed; the second is counted; a turn may still be under the third and fourth')
 })

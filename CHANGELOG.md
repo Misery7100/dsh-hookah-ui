@@ -13,7 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Two dsh on different profiles do not write to the same projects: the second one says on the page who has them, and opens them once that one stops. To use projects in both, set `root` of the row `hookah-projects` in one profile's `cordis.patch.yml`.
 
-- Settings have one page for the package, Hookah Harness. The look and Projects each have a switch there and a page with their own settings. Switched off, the look gives way to dsh's own at once, and Projects keeps its data.
+- Providers, off until you switch it on in Settings, Hookah Harness: what is left at DeepSeek and in a Qwen token plan, on its page and beside the provider's name in the model menu. For other providers it says that it cannot tell.
+
+- Providers keeps the prices Projects counts spend with, from models.dev once a day or typed in by you. A plan's models have their list price. A new price leaves earlier spend as it was; the first price of a model counts for its earlier calls too.
+
+- To see what is left of a Qwen token plan, you paste a request copied from Qwen Cloud's page. Its sign-in part stays with dsh's keys, where dsh runs, and goes to qwencloud.com only. Qwen has no official way to ask, so this can stop working.
+
+- Settings have one page for the package, Hookah Harness. The look, Projects and Providers each have a switch there and a page with their own settings. Switched off, the look gives way to dsh's own at once, and Projects keeps its data.
 
 ### Changed
 

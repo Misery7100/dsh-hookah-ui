@@ -1,0 +1,7 @@
+# Off until the owner switches it on in Settings, Hookah Harness: it asks model providers over the network.
+- insert:
+    - id: hookah-providers
+      name: ./host/index.js
+      disabled: true
+      config:
+        root: !!js dshHomePath('hookah-harness', 'providers')

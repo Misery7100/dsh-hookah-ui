@@ -3,7 +3,7 @@ import { existsSync, realpathSync, statSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join, sep } from 'node:path'
 import { COORDINATOR_HIDDEN_TOOLS, REVIEW_RULES_MAX } from './common.js'
-import { checkPrices, memoryPath, projectHome, slugify } from './store.js'
+import { memoryPath, projectHome, slugify } from './store.js'
 
 export function projects(app) {
   const { ctx, cfg, store } = app
@@ -111,8 +111,6 @@ export function projects(app) {
       reviewerModel: stored.reviewerModel ?? app.NO_MODEL,
       defaultPreset: stored.defaultPreset ?? '',
       defaultCoordinatorPreset: stored.defaultCoordinatorPreset ?? '',
-      // What the usage figures are priced with, each line with its hours (0106 rows 5, 7).
-      prices: app.storedPrices(),
       // Tell a thread's coordinator once past this much spend without a report; 0 is off (0119 row 8).
       runawayUsd: stored.runawayUsd ?? 1,
       // A thread's turn stops after this many model calls; 0 is off (0126 row 9).
@@ -136,10 +134,6 @@ export function projects(app) {
     // Keys this edit does not know are kept.
     const next = { ...store.data.defaults, ...globalDefaults() }
     for (const [key, value] of Object.entries(changes)) {
-      if (key === 'prices') {
-        next.prices = checkPrices(value, app.legacyHours())
-        continue
-      }
       if (key === 'ladder') {
         next.ladder = await app.checkLadder(value)
         continue
@@ -180,11 +174,8 @@ export function projects(app) {
       next[key] = pair
     }
     if (store.data.defaults !== before) throw new Error('the defaults changed while this edit was checked; save again')
-    const hours = (prices) => JSON.stringify([...app.windowsKeys(prices)].sort())
-    const recount = hours(app.storedPrices()) !== hours(next.prices)
     store.data.defaults = next
     store.save()
-    if (recount) app.recountUsage()
     return `defaults updated: ${Object.keys(changes).join(', ') || 'nothing'}; existing projects keep their values`
   }
 

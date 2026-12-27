@@ -118,7 +118,7 @@ export function reports(app) {
     const used = thread.unreported
     const say = (reviewLine) => reportText({
       sessionId, projectId: project.id, turn, reason: reason?.kind ?? String(reason), dir: thread.dir, branch: thread.branch, task: thread.title ?? thread.task, check, contract: thread.contract,
-      outside, usage: used, prices: app.storedPrices(), stepCap, reviewLine,
+      outside, usage: used, prices: store.data.prices, stepCap, reviewLine,
     }, summary, cfg.wakeSummaryChars)
     const text = say(carried)
     // Counted once, when the report is recorded, as a review is owed (0122 rows 8, 16): a re-send never counts again.

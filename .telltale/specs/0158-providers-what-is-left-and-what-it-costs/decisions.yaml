@@ -1,0 +1,136 @@
+# telltale: the graded decision rows of spec 0158. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 158
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Providers is a plugin of its own, hookah-providers, order 3, icon wallet, off until the owner switches it on. While it is off nothing of it runs and nothing is asked over the network.
+  paths:
+  - plugins/providers/package.json
+  - plugins/providers/cordis.patch.yml
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A). A Qwen account that is signed out or could not be read also has Sign in again.
+  paths:
+  - "plugins/providers/client/**"
+  history:
+  - at: "2026-12-27T17:22:00Z"
+    field: text
+    was: |-
+      The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A).
+    why: p2#6
+- id: 3
+  grade: ASSUMED
+  text: |-
+    In a chat what is left shows only in the model menu, beside the provider's name in the list of models; the input field stays as it is (sketch 2B). A switch on the page hides it. A number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
+  paths:
+  - "plugins/providers/client/**"
+  history:
+  - at: "2026-12-27T17:22:00Z"
+    field: text
+    was: |-
+      In a chat what is left shows only in the model menu, beside the provider's name in the list of models; the input field stays as it is (sketch 2B). A switch on the page hides it.
+    why: p2#5
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. A source without a cached price counts cached tokens as input; a seller without one is left out of the cached median. The page names the source.
+  paths:
+  - plugins/providers/host/prices.js
+  history:
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model id at alibaba, then at alibaba-cn; for a plan the price of the model's maker; the median over all sellers of the same model that ask more than 0. Input, cached and output come from one source, the median taken field by field. A source without a cached price counts cached tokens as input. The page names the source.
+    why: p1#5
+- id: 5
+  grade: ASSUMED
+  text: |-
+    List prices are read from https://models.dev/api.json when the kept ones are older than 24 hours, while the switch Update prices once a day is on (it is on at first). The request names no model and nothing about the user. A failed or malformed answer keeps the last list; the next try is an hour later.
+  paths:
+  - plugins/providers/host/list.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4). A comma counts as the decimal point. An own price of a model on no list is taken away with No price; there the dialog says that a first price counts for earlier calls too.
+  paths:
+  - "plugins/providers/client/**"
+  - plugins/providers/host/prices.js
+  history:
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment it is saved; earlier spend stays as it was (sketch 4).
+    why: p1#3
+  - at: "2026-12-27T17:22:01Z"
+    field: text
+    was: |-
+      A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4).
+    why: p2#4
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Projects keeps its own history of the prices it was given, so costs, budgets and cheap starts go on with the last ones while Providers is off. A call counts under the price in force at its time. A model's first price counts for its earlier calls too, which are read again if it has hours. An entry no ledger was counted under goes 14 days after the next one began. The prices typed into Projects before are given to Providers once, as the owner's own, for models that have none there.
+  paths:
+  - plugins/projects/host/spend.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      Projects keeps its own history of the prices it was given, so costs, budgets and cheap starts go on with the last ones while Providers is off. A model's first price counts for its earlier calls too. The prices typed into Projects before are given to Providers once, as the owner's own, for models that have none there.
+    why: p1#4 and the review
+- id: 8
+  grade: ASSUMED
+  text: |-
+    DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own; a refused key shows as signed out. Amounts keep their currency. Another provider's line, and a route without a key or to another server, says that what is left is not known.
+  paths:
+  - plugins/providers/host/left.js
+  history:
+  - at: "2026-12-27T17:12:02Z"
+    field: text
+    was: |-
+      DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own. Amounts keep their currency. Another provider's line says that what is left is not known.
+    why: p1#6
+- id: 9
+  grade: ASSUMED
+  text: |-
+    What is left is read when an open page of dsh asks and the reading is older than 10 minutes, or when the owner presses Refresh. With no page open nothing is read. A failed reading keeps the last number with its age and says what failed.
+  paths:
+  - plugins/providers/host/index.js
+  - "plugins/providers/client/**"
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Every route of Providers answers the owner of dsh only, reads included: a guest of a shared session sees no amounts.
+  paths:
+  - plugins/providers/host/index.js
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Qwen Cloud is connected by a pasted cURL request (sketch 3A). Of it only the cookies login_qwencloud_ticket, login_aliyunid_ticket, qwen_sso_ticket, login_aliyunid_pk, login_aliyunid_csrf, csrf, cna and isg are kept, in dsh's key store. They go to home.qwencloud.com and cs-data.qwencloud.com over https and nowhere else, and never into a log, an error text, our own files or a page. Disconnect removes them. The plan's API key is never used for this.
+  from: p1#2
+- id: 12
+  grade: ASSUMED
+  text: |-
+    A Qwen Cloud sign-in that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there.
+  from: p1#7
+- id: 13
+  grade: ASSUMED
+  text: |-
+    hookahProviders.prices() gives every model dsh lists and every one the owner priced; one without a price comes without numbers and counts as unpriced from then on, and one of a provider that did not answer is left out and keeps its price.
+  from: p1#8
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The browser half asks for the state at the start, when the page is seen again, every 5 minutes while it is seen and every 1.5 seconds while a reading runs; a hidden page asks nothing, and a guest of a shared session is not asked for again.
+  from: p2#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A plan's bar turns amber under 15 percent left; a plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
+  from: p2#3

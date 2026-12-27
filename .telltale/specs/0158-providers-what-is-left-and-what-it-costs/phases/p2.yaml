@@ -1,0 +1,83 @@
+# telltale: the log of phase 2 of spec 0158: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 158
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-27T17:12:02Z"
+  plan: |-
+    Files: plugins/providers/client/{index,Settings}.jsx, say.js, source.js, page.css and lib/; test/client.test.js; test helpers of Projects get useId and a path for the built file; CHANGELOG, README, docs/plugins.md, THIRD_PARTY_NOTICES if owed; package description stays for the owner. Rows: the page (2), the model menu by a style on dsh's marked groups (3), the price dialog (6), the paste dialog (11), reading while a page is seen (9), owner only (10). Not settled: the letter in place of a provider's logo; the page asks every 5 minutes.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T17:15:43Z"
+  attempt: 1
+  claim: |-
+    The page asks the server half when it opens, when it is seen again, every 5 minutes and every 1.5 s while something is being read.
+  evidence: plugins/providers/client/source.js
+  action: decided
+  proposal: |-
+    ASSUMED: The browser half asks for the state at the start, when the page is seen again, every 5 minutes while it is seen and every 1.5 seconds while a reading runs; a hidden page asks nothing, and a guest of a shared session is not asked for again.
+  options:
+  - "ask only when the model menu opens: the amount would come late"
+  lean: every 5 minutes
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T17:15:43Z"
+  attempt: 1
+  claim: |-
+    No row says what an amount turns amber at, nor what stands for a provider's logo.
+  evidence: plugins/providers/client/Settings.jsx
+  action: decided
+  proposal: |-
+    ASSUMED: A plan's bar turns amber under 15 percent left; a plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
+  options:
+  - "logos of the providers: other people's marks in this package"
+  lean: letters
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:21:39Z"
+  attempt: 1
+  claim: |-
+    A comma typed in a price is read as the decimal point, since phones offer one; an own price of a model on no list is taken away by choosing No price; the dialog says that a first price counts for earlier calls too.
+  evidence: plugins/providers/client/Settings.jsx
+  action: departed
+  options:
+  - "refuse a comma: a phone keypad may have no point"
+  lean: decimal point
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:21:39Z"
+  attempt: 1
+  claim: |-
+    In the model menu a number that could not be read again shows its age in place of its end date, and an empty balance says Nothing left.
+  evidence: plugins/providers/client/say.js
+  action: departed
+  options:
+  - "hide a number that is old: row 9 keeps it"
+  lean: show the age
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:21:39Z"
+  attempt: 1
+  claim: |-
+    A Qwen account that is signed out or could not be read has a button Sign in again beside Disconnect.
+  evidence: plugins/providers/client/Settings.jsx
+  action: departed
+  options:
+  - "Disconnect, then Connect: two steps for one thing"
+  lean: Sign in again
+- n: 7
+  at: "2026-12-27T17:21:39Z"
+  review: |-
+    23 findings: 18 fixed (order of answers, polling after a refusal, texts in the menu's style, buttons per state, taking a price away, source named, guest, past resets, focus, cancel, tests), 3 logged (p2#4-6), 2 already logged (p2#2-3)

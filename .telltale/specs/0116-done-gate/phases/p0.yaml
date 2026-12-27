@@ -593,3 +593,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` in 0051 P6: 96 tests, 0 fail; with comments stripped the server files differ from cd6f35d only in contextHistory, coordinatorToday and worktreeKept
   action: decided
+- n: 69
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:40Z"
+  attempt: 1
+  claim: |-
+    0158 took the prices out of Projects' defaults and put a history of them into its store; the behaviour this row decides is as it was
+  evidence: "`node --test plugins/projects/test/` in 0158 P2: 98 tests, 0 fail"
+  action: decided

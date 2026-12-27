@@ -9,6 +9,7 @@ root `package.json` have to name it, and a test says so if they do not.
 | `plugins/core` | the settings page with the switches; always on |
 | `plugins/ui` | the look |
 | `plugins/projects` | Projects |
+| `plugins/providers` | Providers: what is left, and the prices Projects counts with |
 | `kit/` | what the plugins' pages share: buttons, dialogs, rows of settings |
 | `build/` | the build of all of them |
 
@@ -34,12 +35,13 @@ the list. With `"reloads": true` the page loads again when the plugin is switche
     "about": "Says hello.",
     "off": "Nobody says hello.",
     "icon": "hand",
-    "order": 3
+    "order": 4
   }
 }
 ```
 
 `plugins/hello/cordis.patch.yml`. The row has the plugin's name as its id: the switch goes by it.
+With `disabled: true` in the row, as in Providers, the plugin is off until it is switched on.
 
 ```yaml
 - insert:
@@ -87,7 +89,7 @@ export function apply(ctx) {
   light and dark.
 - Give classes a prefix of the plugin's own, such as `hui-hello-`.
 - Neither half imports from another plugin. It asks dsh for a service and does without it
-  when it is not there.
+  when it is not there, as Projects does with the prices of Providers.
 - What only this plugin needs from the build goes into `plugins/hello/build.mjs`.
 
 ## 4. Put it into the package

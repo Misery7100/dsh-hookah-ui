@@ -33,6 +33,19 @@ export function fakeCtx(services = {}) {
   return ctx
 }
 
+/** Providers' service with the prices a test gives it; give() waits until those who watch have been told. */
+export function pricesStub(...given) {
+  const watchers = new Set()
+  const full = (list) => list.map((price) => (price.miss === undefined ? price : { hours: '', peakFactor: 1, ...price }))
+  return {
+    adopted: [],
+    prices: async () => full(given),
+    async adopt(list) { this.adopted.push(...list); given = [...given, ...list] },
+    watch: (fn) => { watchers.add(fn); return () => watchers.delete(fn) },
+    give: async (...next) => { given = next; await Promise.all([...watchers].map((fn) => fn())) },
+  }
+}
+
 /** React hooks per component position, enough to click through the modals; effects run once, cleanups on unmount. */
 export function hookRuntime() {
   const states = new Map()
@@ -64,6 +77,7 @@ export function hookRuntime() {
         if (typeof cleanup === 'function') cleanups.set(`${id}#${k}`, cleanup)
       }
     },
+    useId: () => { const id = current.id; return `${id}#${slot(() => 0)}` },
     useRef: (initial = null) => current.slots[slot(() => ({ current: initial }))],
     // A context holds the last Provider value: the tree has one Provider, expanded depth first.
     createContext: (value) => {
@@ -143,11 +157,11 @@ const controls = (h) => new Proxy({
 }, { get: (own, name) => own[name] ?? (String(name).startsWith('Icon') ? () => h('svg', {}) : undefined) })
 
 /** The built browser half, evaluated anew, over `React`; `required` lists what it asked the module table for. */
-export function loadClient(React, required = []) {
+export function loadClient(React, required = [], built = new URL('../lib/client.js', import.meta.url)) {
   // apply() puts the stylesheet on the page.
   globalThis.document ??= { querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   let mod
-  new Function('window', readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8'))({ __ModuleLoader__: { load: (m) => { mod = m } } })
+  new Function('window', readFileSync(built, 'utf8'))({ __ModuleLoader__: { load: (m) => { mod = m } } })
   const jsx = (type, props, key) => ({ type, props: key === undefined ? props : { ...props, key }, children: [props.children].flat() })
   const table = { react: React, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: React.Fragment }, '@deepseek-ai/dsh-client-ui-primitives/client': controls(React.createElement) }
   return { id: mod.id, api: mod.factory((name) => { required.push(name); return table[name] }) }

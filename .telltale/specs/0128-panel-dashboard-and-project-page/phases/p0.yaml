@@ -1023,3 +1023,43 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` in 0051 P6: 15 tests, 0 fail
   action: decided
+- n: 96
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:40Z"
+  attempt: 1
+  claim: |-
+    0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
+  evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
+  action: decided
+- n: 97
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:40Z"
+  attempt: 1
+  claim: |-
+    0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
+  evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
+  action: decided
+- n: 98
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:40Z"
+  attempt: 1
+  claim: |-
+    0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
+  evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
+  action: decided
+- n: 99
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T17:21:40Z"
+  attempt: 1
+  claim: |-
+    0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
+  evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
+  action: decided

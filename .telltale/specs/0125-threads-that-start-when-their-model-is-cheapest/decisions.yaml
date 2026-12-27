@@ -34,7 +34,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    A cheap spawn resolves the model the thread would start on by the spawn's rule (named provider/model, else the project's threadDefaults, an empty model meaning agentDefaultModel.currentSelection()) and finds its entry in defaults.prices; when cheapestStart is the current minute it spawns at once, otherwise it checks the project, dir, contract and routed preset and model, stores the spawn, and replies 'queued <id>: starts at <YYYY-MM-DD HH:MM> UTC, when <provider>/<model> costs <factor>× (<hours>); now <current factor>×'. The open-thread cap and budget are checked at start.
+    A cheap spawn resolves the model the thread would start on by the spawn's rule (named provider/model, else the project's threadDefaults, an empty model meaning agentDefaultModel.currentSelection()) and takes its price in force from the history of prices (0158 row 7); when cheapestStart is the current minute it spawns at once, otherwise it checks the project, dir, contract and routed preset and model, stores the spawn, and replies 'queued <id>: starts at <YYYY-MM-DD HH:MM> UTC, when <provider>/<model> costs <factor>× (<hours>); now <current factor>×'. The open-thread cap and budget are checked at start.
   paths:
   - plugins/projects/host/threads.js
   history:
@@ -44,6 +44,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T17:21:39Z"
+    field: text
+    was: |-
+      A cheap spawn resolves the model the thread would start on by the spawn's rule (named provider/model, else the project's threadDefaults, an empty model meaning agentDefaultModel.currentSelection()) and finds its entry in defaults.prices; when cheapestStart is the current minute it spawns at once, otherwise it checks the project, dir, contract and routed preset and model, stores the spawn, and replies 'queued <id>: starts at <YYYY-MM-DD HH:MM> UTC, when <provider>/<model> costs <factor>× (<hours>); now <current factor>×'. The open-thread cap and budget are checked at start.
+    why: "spec 0158: the prices moved to Providers"
 - id: 4
   grade: ASSUMED
   text: |-

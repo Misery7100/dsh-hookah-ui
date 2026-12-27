@@ -42,6 +42,10 @@
     "plugins/projects/lib/",
     "plugins/projects/icon.svg",
     "plugins/projects/locale/",
+    "plugins/providers/package.json",
+    "plugins/providers/cordis.patch.yml",
+    "plugins/providers/host/",
+    "plugins/providers/lib/",
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
@@ -52,7 +56,8 @@
       "patch": [
         "./plugins/core/cordis.patch.yml",
         "./plugins/ui/cordis.patch.yml",
-        "./plugins/projects/cordis.patch.yml"
+        "./plugins/projects/cordis.patch.yml",
+        "./plugins/providers/cordis.patch.yml"
       ]
     },
     "client": {

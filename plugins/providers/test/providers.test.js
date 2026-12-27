@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { apply } from '../host/index.js'
+import { accountLeft, keyLeft } from '../host/left.js'
+import { LIST_URL, cut } from '../host/list.js'
+import { checkOwn, listPrice, priceOf } from '../host/prices.js'
+import { quotaLeft, signInOf } from '../host/qwen.js'
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const model = (input, output, cached, maker) => ({ cost: { input, output, ...cached !== undefined && { cache_read: cached } }, ...maker && { canonical_model_id: maker } })
+/** A list as models.dev has it: ten sellers at least, or it is no list. */
+const LIST = {
+  deepseek: { name: 'DeepSeek', models: { 'deepseek-flash': model(0.15, 0.6, 0.003, 'deepseek/flash'), 'deepseek-v9': model(5, 6, 1, 'deepseek/v9') } },
+  'alibaba-token-plan': { name: 'Alibaba Token Plan', models: { 'qwen4-max': model(0, 0, 0, 'alibaba/qwen4-max'), 'only-cn': model(0, 0), 'deepseek-v9': model(0, 0, 0, 'deepseek/v9') } },
+  alibaba: { name: 'Alibaba', models: { 'qwen4-max': model(1.413, 4.24, 0.071, 'alibaba/qwen4-max') } },
+  'alibaba-cn': { name: 'Alibaba (China)', models: { 'vanchin/only-cn': model(2, 3), 'qwen4-max': model(9, 9) } },
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`s${n}`, { name: `Seller ${n}`, models: { [n % 2 ? 'moon/Kimi-k3' : 'kimi-k3']: n === 6 ? model(0, 0) : model(n, 10 * n, n === 1 ? undefined : n / 10) } }])),
+}
+const providers = cut(LIST)
+
+test('a price is the owner\'s, the provider\'s, the plan\'s seller, the maker\'s, or the middle of all sellers, in that order (0158 row 4)', () => {
+  assert.deepEqual(listPrice(providers, 'deepseek-account', 'deepseek-flash'), { miss: 0.15, hit: 0.003, output: 0.6, source: { kind: 'provider', name: 'DeepSeek' } })
+  assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'qwen4-max'), { miss: 1.413, hit: 0.071, output: 4.24, source: { kind: 'seller', name: 'Alibaba' } })
+  assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'only-cn'), { miss: 2, hit: 2, output: 3, source: { kind: 'seller', name: 'Alibaba (China)' } }, 'no cached price: cached tokens are input')
+  assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'deepseek-v9').source, { kind: 'maker', name: 'DeepSeek' })
+  assert.deepEqual(listPrice(providers, 'my-gateway', 'kimi-k3'), { miss: 3, hit: 0.35, output: 30, source: { kind: 'median', count: 5 } }, 'one at 0 is no seller')
+  assert.equal(listPrice(providers, 'my-gateway', 'my-own-model'), undefined)
+  const own = [checkOwn({ provider: 'my-gateway', model: 'kimi-k3', miss: 0, hit: 0, output: 0 }), checkOwn({ provider: 'deepseek-account', model: 'deepseek-flash', hours: ' Mon-Fri 01:00-04:00, 06:00-10:00 ', peakFactor: 2 })]
+  assert.deepEqual(priceOf(providers, own, 'my-gateway', 'kimi-k3'), { miss: 0, hit: 0, output: 0, hours: '', peakFactor: 1, source: { kind: 'own' } }, 'an own 0 is a price')
+  assert.deepEqual(priceOf(providers, own, 'deepseek-account', 'deepseek-flash'), { miss: 0.15, hit: 0.003, output: 0.6, hours: 'Mon-Fri 01:00-04:00, 06:00-10:00', peakFactor: 2, source: { kind: 'provider', name: 'DeepSeek' } }, 'own hours over the list\'s price')
+  assert.equal(priceOf(providers, [], 'my-gateway', 'my-own-model'), undefined)
+})
+
+test('a typed price is checked field by field (0158 row 6)', () => {
+  const good = { provider: 'p', model: 'm', miss: 1, hit: 1, output: 1 }
+  for (const [entry, says] of [[{ model: 'm' }, /names a provider and a model/], [{ ...good, miss: null }, /^Error: Input must be a number, 0 or more$/], [{ ...good, output: -1 }, /^Error: Output/],
+    [{ provider: 'p', model: 'm', miss: 1 }, /^Error: Cached/], [{ ...good, hours: 'whenever' }, /^Error: Hours look like/], [{ ...good, hours: '25:00-26:00' }, /^Error: Hours/], [{ ...good, hours: 'Sat 01:00-02:00', peakFactor: null }, /^Error: The multiplier/]]) assert.throws(() => checkOwn(entry), says)
+  assert.deepEqual(checkOwn({ ...good, hours: 'Sat 22:00-24:00', peakFactor: 0.5, extra: 1 }), { ...good, hours: 'Sat 22:00-24:00', peakFactor: 0.5 })
+})
+
+test('an answer that is no price list is refused (0158 row 5)', () => {
+  for (const answer of [undefined, {}, { error: 'x' }, { a: { models: { m: { cost: { input: '1', output: 2 } } } } }]) assert.throws(() => cut(answer), /no price list/)
+})
+
+test('DeepSeek: the account through dsh, the key only for DeepSeek\'s own address (0158 row 8)', async () => {
+  const ctx = (services) => ({ get: (name) => services[name] })
+  const account = (answer) => ctx({ deepseekAccount: { getBalance: async () => answer } })
+  assert.deepEqual(await accountLeft(account({ status: 'ready', value: [{ currency: 'USD', balance: '12.50' }, { currency: 'CNY', balance: '1' }], bonusWallets: [{ currency: 'USD', balance: '2.32' }] })),
+    { state: 'ready', wallets: [{ currency: 'USD', paid: 12.5, bonus: 2.32 }, { currency: 'CNY', paid: 1, bonus: 0 }] })
+  assert.deepEqual([await accountLeft(account(null)), await accountLeft(ctx({}))], [{ state: 'signed-out' }, { state: 'signed-out' }])
+  await assert.rejects(accountLeft(account({ status: 'failed' })), /did not say/)
+  await assert.rejects(accountLeft(account({ status: 'ready', value: [{ currency: 'USD', balance: 'lots' }], bonusWallets: [] })), /amount that is none/)
+
+  const asked = []
+  const auth = ctx({ deepseekAuth: { authorize: async (request) => { asked.push(request); return { headers: { authorization: 'Bearer k' } } } } })
+  const answer = (status, body) => async (url, init) => { asked.push([url, init.headers, init.redirect]); return Response.json(body, { status }) }
+  assert.deepEqual(await keyLeft(auth, answer(200, { is_available: true, balance_infos: [{ currency: 'USD', total_balance: '3', granted_balance: '1', topped_up_balance: '2' }] })),
+    { state: 'ready', wallets: [{ currency: 'USD', paid: 2, bonus: 1 }] })
+  assert.deepEqual([asked[0].destination.url, asked[0].accepts, asked[1]], ['https://api.deepseek.com/user/balance', ['api-key'], ['https://api.deepseek.com/user/balance', { authorization: 'Bearer k' }, 'error']])
+  assert.deepEqual(await keyLeft(auth, answer(401, {})), { state: 'signed-out' })
+  assert.deepEqual(await keyLeft(ctx({ deepseekAuth: { authorize: async () => undefined } }), () => assert.fail('not asked')), { state: 'unknown' }, 'the route goes to another server')
+})
+
+const SECRET = 'tick%2Bet*~=', COOKIES = `cna=c1; other=private; login_qwencloud_ticket=${SECRET}; isg=i.1_x; login_aliyunid_csrf=t0k; aliyun_lang=en`
+const CURL = `curl 'https://cs-data.qwencloud.com/data/api.json?product=sfm_bailian' \\\n  -H 'accept: */*' \\\n  -b '${COOKIES}' \\\n  --data-raw 'sec_token=abc&csrf=no'`
+
+test('of a pasted request only the named cookies are kept, and none of it is ever repeated (0158 p1#2)', () => {
+  const kept = { login_qwencloud_ticket: SECRET, login_aliyunid_csrf: 't0k', cna: 'c1', isg: 'i.1_x' }
+  assert.deepEqual(signInOf(CURL), kept)
+  assert.deepEqual(signInOf(CURL.replace(`-b '${COOKIES}'`, `-H 'Cookie: ${COOKIES}'`)), kept, 'as a header')
+  assert.deepEqual(signInOf(`curl ^"https://home.qwencloud.com/x^" ^\n -b ^"${COOKIES.replace('%', '^%')}^"`), kept, 'from Windows')
+  for (const [text, says] of [['curl https://example.com -b "login_qwencloud_ticket=s3cret"', /not a request to Qwen Cloud/], [`curl https://home.qwencloud.com -b 'cna=s3cret'`, /no sign-in/]]) {
+    assert.throws(() => signInOf(text), (error) => says.test(error.message) && !error.message.includes('s3cret'))
+  }
+})
+
+/** Qwen Cloud as its console answers; `usage` is what stands inside, or a whole Response. */
+const qwen = (usage, seen = []) => async (url, init) => {
+  seen.push([String(url), init])
+  if (usage instanceof Response) return usage.clone()
+  return String(url).includes('/tool/user/info.json') ? Response.json({ data: { secToken: 'st' } }) : Response.json({ data: { DataV2: { data: { data: usage } } } })
+}
+
+test('Qwen Cloud: used parts of 1 become what is left; signed out and unknown answers are told apart (0158 p1#2)', async () => {
+  const cookies = signInOf(CURL), seen = [], resets = Date.UTC(2027, 0, 12)
+  assert.deepEqual(await quotaLeft(cookies, qwen({ per1MonthPercentage: 0.73, per1MonthResetTime: resets, per5HourPercentage: 0 }, seen)),
+    { state: 'ready', windows: [{ name: 'Month', left: 27, resetsAt: resets }, { name: '5 hours', left: 100 }] })
+  assert.deepEqual(seen.map(([url]) => new URL(url).origin), ['https://home.qwencloud.com', 'https://cs-data.qwencloud.com'])
+  assert.ok(seen.every(([, init]) => init.redirect === 'manual' && !init.headers.cookie.includes('private') && init.headers['x-csrf-token'] === 't0k'))
+  assert.equal(seen[1][1].body.get('sec_token'), 'st')
+  for (const out of [new Response('<html>login', { status: 200 }), new Response('', { status: 302 }), new Response('', { status: 401 }), Response.json({ code: 'ConsoleNeedLogin' })]) assert.deepEqual(await quotaLeft(cookies, qwen(out)), { state: 'signed-out' })
+  for (const odd of [undefined, {}, { per1MonthPercentage: 27 }, { per1MonthPercentage: '0.2' }]) await assert.rejects(quotaLeft(cookies, qwen(odd)), /does not know/)
+  await assert.rejects(quotaLeft(cookies, qwen(new Response('', { status: 500 }))), /answered 500/)
+  await assert.rejects(quotaLeft(cookies, qwen(Response.json({ surprise: 1 }))), /did not take the sign-in, or/)
+})
+
+/** The plugin over stand-ins for dsh; `web` answers fetch by address. */
+function bench({ web = {}, root = mkdtempSync(join(tmpdir(), 'hui-')), ...services } = {}) {
+  const routes = {}, secrets = {}, warnings = [], disposers = [], asked = [], events = {}
+  let service
+  const all = {
+    webServer: { register: (route) => { routes[route.path] = route; return () => {} } },
+    credentials: { resolve: async (key) => secrets[key] && { value: secrets[key] }, set: async (key, value) => { secrets[key] = value }, unset: async (key) => { delete secrets[key] } },
+    modelController: { catalog: async () => ({ groups: [
+      { id: 'deepseek-account', name: 'DeepSeek', models: [{ id: 'deepseek-flash', name: 'DeepSeek Flash' }] },
+      { id: 'qwen-token-plan-individual', name: 'Qwen Token Plan', models: [{ id: 'qwen4-max', name: 'Qwen4 Max' }] },
+      { id: 'my-gateway', name: 'My gateway', models: [{ id: 'my-own-model', name: 'Mine' }] }], failures: [] }) },
+    ...services,
+  }
+  const ctx = {
+    logger: { warn: (text) => warnings.push(text) }, get: (name) => all[name], effect: (fn) => disposers.push(fn()), on: (name, fn) => { events[name] = fn },
+    provide: (name, value) => { assert.equal(name, 'hookahProviders'); service = value }, inject: (names, fn) => { if (names.every((name) => all[name])) fn({ ...ctx, ...all }) },
+  }
+  const fetch = async (url, init) => { asked.push(String(url)); const answer = Object.entries(web).find(([part]) => String(url).includes(part))?.[1]; if (!answer) throw new Error('offline'); return answer(url, init) }
+  apply(ctx, { root, fetch })
+  const call = async (path, body, peer = { principal: { kind: 'owner' } }) => {
+    const res = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
+    const req = { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)) } }
+    await routes[`/hookah/providers/${path}`].handler(req, res, peer)
+    return [res.status, res.body]
+  }
+  return { root, routes, secrets, warnings, asked, events, call, service, stop: () => disposers.forEach((dispose) => dispose?.()) }
+}
+const line = ([, body], id) => body.providers.find((one) => one.id === id)
+
+test('prices: read once a day, own ones win, and who watches is told of a change only (0158 rows 4-7)', async () => {
+  const b = bench({ web: { [LIST_URL]: () => Response.json(LIST) } })
+  let told = 0
+  const stop = b.service.watch(() => { told++ })
+  await wait(20)
+  assert.deepEqual(b.asked, [LIST_URL], 'without a page open')
+  assert.deepEqual((await b.service.prices()).map((p) => [p.model, p.miss, p.peakFactor]), [['deepseek-flash', 0.15, 1], ['qwen4-max', 1.413, 1], ['my-own-model', undefined, undefined]], 'a model without a price has no numbers')
+  const before = told
+  await b.call('state')
+  await wait(5)
+  assert.deepEqual([b.asked.filter((url) => url === LIST_URL).length, told], [1, before])
+  assert.equal((await b.call('price', { provider: 'my-gateway', model: 'my-own-model', miss: 1, hit: 0.1, output: 2 }))[0], 200)
+  assert.equal(told, before + 1)
+  assert.deepEqual(await b.call('price', { provider: 'my-gateway', model: 'my-own-model', miss: 'x' }), [400, { error: 'Input must be a number, 0 or more' }])
+  await b.service.adopt([{ provider: 'my-gateway', model: 'my-own-model', miss: 7, hit: 7, output: 7, hours: '', peakFactor: 1 }, { provider: 'gone', model: 'old', miss: 3, hit: 3, output: 3, hours: '', peakFactor: 1 }])
+  assert.deepEqual((await b.service.prices()).slice(2).map((p) => [p.model, p.miss]), [['my-own-model', 1], ['old', 3]], 'what is set here stays; a model dsh no longer lists keeps its price')
+  // Back to the list: an entry without numbers.
+  const [, state] = await b.call('price', { provider: 'my-gateway', model: 'my-own-model' })
+  assert.equal(state.providers[2].models[0].price, undefined)
+  stop()
+  b.stop()
+  // Another start reads what was kept and asks for nothing.
+  const again = bench({ root: b.root })
+  await wait(20)
+  assert.deepEqual([again.asked, (await again.service.prices()).find((p) => p.model === 'qwen4-max').miss], [[], 1.413])
+  again.stop()
+  // Off: nothing is asked. A failure keeps the page alive and is said.
+  const failing = bench()
+  await wait(20)
+  const [, { listError }] = await failing.call('state')
+  assert.equal(listError, 'offline')
+  assert.equal(failing.asked.filter((url) => url === LIST_URL).length, 1, 'the next try is an hour away')
+  failing.stop()
+  const root = mkdtempSync(join(tmpdir(), 'hui-'))
+  writeFileSync(join(root, 'store.json'), JSON.stringify({ update: false }))
+  const off = bench({ root })
+  await wait(20)
+  assert.deepEqual(off.asked, [])
+  off.stop()
+})
+
+test('what is left: read when a page asks and it is old, kept with its age after a failure, forgotten with the account (0158 row 9)', async () => {
+  let balance = async () => ({ status: 'ready', value: [{ currency: 'USD', balance: '5' }], bonusWallets: [] }), reads = 0
+  const b = bench({ deepseekAccount: { getBalance: (client) => { reads++; assert.match(client.version, /^\d/); return balance() } } })
+  await wait(20)
+  assert.equal(reads, 0, 'no page has asked')
+  assert.deepEqual(line(await b.call('state'), 'deepseek-account').left, { state: 'reading' })
+  await wait(10)
+  const { at, ...left } = line(await b.call('state'), 'deepseek-account').left
+  assert.deepEqual([left, reads, Date.now() - at < 5000], [{ state: 'ready', wallets: [{ currency: 'USD', paid: 5, bonus: 0 }] }, 1, true])
+  assert.equal(line(await b.call('state'), 'my-gateway').left.state, 'unknown')
+  balance = async () => { throw new Error('no line') }
+  assert.deepEqual(line(await b.call('refresh', { provider: 'deepseek-account' }), 'deepseek-account').left, { ...left, at, error: 'no line' })
+  balance = async () => null
+  assert.equal(line(await b.call('refresh', { provider: 'deepseek-account' }), 'deepseek-account').left.state, 'signed-out')
+  // An answer on its way for an account that has gone is dropped.
+  let answer
+  balance = () => new Promise((resolve) => { answer = resolve })
+  const pending = b.call('refresh', { provider: 'deepseek-account' })
+  await wait(5)
+  b.events['deepseek-account/signed-out']()
+  answer({ status: 'ready', value: [{ currency: 'USD', balance: '99' }], bonusWallets: [] })
+  await pending
+  assert.notEqual(line(await b.call('state'), 'deepseek-account').left.wallets?.[0]?.paid, 99)
+  b.stop()
+})
+
+test('Qwen Cloud: connected by a pasted request, kept in dsh\'s key store only, and gone after Disconnect (0158 p1#2)', async () => {
+  let usage = { per1MonthPercentage: 0.5 }
+  const b = bench({ web: { qwencloud: (url, init) => qwen(usage)(url, init) } })
+  assert.equal(line(await b.call('state'), 'qwen-token-plan-individual').left.state, 'reading')
+  await wait(10)
+  assert.equal(line(await b.call('state'), 'qwen-token-plan-individual').left.state, 'not-connected')
+  const connected = await b.call('connect', { request: CURL })
+  assert.deepEqual(line(connected, 'qwen-token-plan-individual').left.windows, [{ name: 'Month', left: 50 }])
+  assert.deepEqual(Object.keys(b.secrets), ['HOOKAH_QWEN_CLOUD_SIGN_IN'])
+  usage = Response.json({ code: 'ConsoleNeedLogin' })
+  assert.equal(line(await b.call('refresh', { provider: 'qwen-token-plan-individual' }), 'qwen-token-plan-individual').left.state, 'signed-out')
+  const times = b.asked.length
+  await b.call('state')
+  await wait(10)
+  await b.call('refresh', { provider: 'qwen-token-plan-individual' })
+  assert.equal(b.asked.length, times, 'signed out: the same sign-in is not sent again')
+  b.secrets.HOOKAH_QWEN_CLOUD_SIGN_IN = 's3cret'
+  assert.match(line(await b.call('refresh', { provider: 'qwen-token-plan-individual' }), 'qwen-token-plan-individual').left.error, /damaged; connect again$/)
+  const refused = await b.call('connect', { request: CURL })
+  assert.equal(refused[0], 400)
+  const broken = await b.call('connect', `{"request": "${SECRET}`)
+  for (const text of [JSON.stringify([connected, refused, broken]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('tick%2B'), 'never repeated')
+  await b.call('disconnect', {})
+  assert.deepEqual(b.secrets, {})
+  b.stop()
+})
+
+test('routes: for the owner of dsh only, and the files for this user only (0158 row 10)', async () => {
+  const b = bench()
+  for (const [path, route] of Object.entries(b.routes)) {
+    assert.equal(route.auth, 'required')
+    assert.equal((await b.call(path.split('/').at(-1), path.endsWith('state') ? undefined : {}, { principal: { kind: 'guest' } }))[0], 403, path)
+  }
+  await b.call('settings', { menu: false })
+  assert.equal((await b.call('state'))[1].menu, false)
+  assert.equal((await b.call('settings', { menu: 'no' }))[0], 400)
+  assert.equal(statSync(join(b.root, 'store.json')).mode & 0o077, 0)
+  b.stop()
+})

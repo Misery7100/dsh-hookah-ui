@@ -1,0 +1,87 @@
+/** Which price a model has, and the check of one the owner typed (0158 rows 4, 6). No input or output of its own. */
+
+/** dsh's providers that models.dev lists under another name. */
+const LISTED = {
+  'deepseek-account': 'deepseek', 'deepseek-official': 'deepseek',
+  'qwen-token-plan': 'alibaba-token-plan', 'qwen-token-plan-cn': 'alibaba-token-plan-cn',
+  'qwen-token-plan-individual': 'alibaba-token-plan', 'qwen-token-plan-individual-cn': 'alibaba-token-plan-cn',
+}
+const listed = (provider) => LISTED[provider] ?? provider
+/** A plan is paid by the month: its tokens have no price of their own. */
+export const isPlan = (provider) => /token-plan|coding/.test(listed(provider))
+
+/** A model's name without who sells it: 'moonshotai/kimi-k3' is 'kimi-k3'. */
+const bare = (model) => model.slice(model.lastIndexOf('/') + 1).toLowerCase()
+const indexes = new WeakMap()
+/** Everyone who lists a model, by its bare name: worked out once per list, which has some 10,000 rows. */
+function sellersOf(providers) {
+  if (!indexes.has(providers)) {
+    const rows = Object.entries(providers).flatMap(([id, { models }]) => Object.entries(models).map(([name, row]) => ({ id, name: bare(name), row })))
+    indexes.set(providers, Map.groupBy(rows, ({ name }) => name))
+  }
+  return indexes.get(providers)
+}
+const costs = (row) => row !== undefined && row[0] + row[2] > 0
+/** A list's row as a price; a source that names no cached price counts cached tokens as input. */
+const priced = ([miss, hit, output], source) => ({ miss, hit: hit ?? miss, output, source })
+const median = (numbers) => {
+  const sorted = numbers.toSorted((a, b) => a - b), half = sorted.length >> 1
+  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
+}
+
+/**
+ * The list price of a model, or undefined when no one sells it by the token.
+ * @param providers - { [id]: { name, models: { [id]: [input, cached | null, output, maker | null] } } }, from list.js.
+ * @returns {{ miss, hit, output, source: { kind: 'provider' | 'seller' | 'maker', name } | { kind: 'median', count } }}
+ */
+export function listPrice(providers, provider, model) {
+  const own = providers[listed(provider)]?.models[model]
+  if (costs(own)) return priced(own, { kind: 'provider', name: providers[listed(provider)].name })
+  const same = sellersOf(providers).get(bare(model)) ?? []
+  // The maker's own name for the model is the one most sellers give it.
+  const makers = Map.groupBy(same.map(({ row }) => row[3]).filter(Boolean), (maker) => maker)
+  const maker = own?.[3] ?? [...makers].sort((a, b) => b[1].length - a[1].length)[0]?.[0]
+  if (isPlan(provider)) {
+    if (listed(provider).startsWith('alibaba')) {
+      for (const id of ['alibaba', 'alibaba-cn']) {
+        const found = same.find((one) => one.id === id && costs(one.row))
+        if (found) return priced(found.row, { kind: 'seller', name: providers[id].name })
+      }
+    }
+    const [id] = maker?.split('/') ?? [], found = Object.values(providers[id]?.models ?? {}).find((row) => row[3] === maker && costs(row))
+    if (found) return priced(found, { kind: 'maker', name: providers[id].name })
+  }
+  const sellers = same.map(({ row }) => row).filter((row) => costs(row) && (!maker || !row[3] || row[3] === maker))
+  if (sellers.length === 0) return undefined
+  const cached = sellers.map((row) => row[1]).filter((n) => n !== null)
+  return priced([median(sellers.map((row) => row[0])), cached.length ? median(cached) : null, median(sellers.map((row) => row[2]))], { kind: 'median', count: sellers.length })
+}
+
+const TIME = '(?:[01]\\d|2[0-3]):[0-5]\\d', RANGE = `${TIME}-(?:${TIME}|24:00)`, DAY = '(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)'
+/** The hours Projects reads: 'Mon-Fri 01:00-04:00, 06:00-10:00', in UTC. */
+const HOURS = new RegExp(`^(?:${DAY}(?:-${DAY})?\\s+)?${RANGE}(?:\\s*,\\s*${RANGE})*$`)
+
+/**
+ * What the owner says about a model's price: { provider, model, hours, peakFactor }, with { miss, hit, output } in USD per
+ * million tokens when they are their own and without them when the list's count. Throws with what is wrong.
+ */
+export function checkOwn(entry) {
+  const { provider, model } = entry ?? {}
+  if (typeof provider !== 'string' || !provider || typeof model !== 'string' || !model) throw new Error('a price names a provider and a model')
+  const hours = String(entry.hours ?? '').trim()
+  if (hours !== '' && !HOURS.test(hours)) throw new Error('Hours look like Mon-Fri 01:00-04:00, 06:00-10:00')
+  const number = (field, what) => {
+    if (typeof entry[field] !== 'number' || !Number.isFinite(entry[field]) || entry[field] < 0) throw new Error(`${what} must be a number, 0 or more`)
+    return entry[field]
+  }
+  const price = { provider, model, hours, peakFactor: hours === '' ? 1 : number('peakFactor', 'The multiplier') }
+  return ['miss', 'hit', 'output'].every((field) => entry[field] === undefined) ? price
+    : { ...price, miss: number('miss', 'Input'), hit: number('hit', 'Cached'), output: number('output', 'Output') }
+}
+
+/** The price in force: { miss, hit, output, hours, peakFactor, source }, or undefined when none is known. */
+export function priceOf(providers, own, provider, model) {
+  const said = own.find((one) => one.provider === provider && one.model === model)
+  const { miss, hit, output, source } = said?.miss === undefined ? listPrice(providers, provider, model) ?? {} : { ...said, source: { kind: 'own' } }
+  return miss === undefined ? undefined : { miss, hit, output, hours: said?.hours ?? '', peakFactor: said?.peakFactor ?? 1, source }
+}

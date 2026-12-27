@@ -1,0 +1,248 @@
+/** Server half of Providers: what is left at each provider, the price of every model, and the service Projects asks. */
+import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { accountLeft, keyLeft } from './left.js'
+import { readList } from './list.js'
+import { checkOwn, isPlan, priceOf } from './prices.js'
+import { quotaLeft, signInOf } from './qwen.js'
+
+export const name = 'hookah-providers'
+
+const HOUR = 3600_000, DAY = 24 * HOUR
+/** A reading older than this is taken again when a page asks (0158 row 9). */
+const FRESH_MS = 10 * 60_000
+/** Where dsh keeps the Qwen Cloud sign-in, beside its other keys. */
+const QWEN_KEY = 'HOOKAH_QWEN_CLOUD_SIGN_IN'
+const BODY_LIMIT = 256 * 1024
+
+/** The version of dsh this package is built for, which DeepSeek is told. */
+const version = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).config.dsh
+
+/** One JSON file, read again only when it changed: two dsh may share the folder, and neither keeps an old copy. */
+function file(path, empty) {
+  let seen, value
+  return {
+    read() {
+      try {
+        const { mtimeMs, size } = statSync(path), stamp = `${mtimeMs} ${size}`
+        if (stamp !== seen) { value = { ...empty, ...JSON.parse(readFileSync(path, 'utf8')) }; seen = stamp }
+        return value
+      } catch (error) {
+        if (error?.code === 'ENOENT') return empty
+        throw error
+      }
+    },
+    write(next) {
+      const beside = `${path}.${process.pid}.tmp`
+      writeFileSync(beside, JSON.stringify(next))
+      chmodSync(beside, 0o600)
+      renameSync(beside, path)
+      seen = undefined
+    },
+  }
+}
+
+export function apply(ctx, config = {}) {
+  const root = config.root ?? join(homedir(), '.dsh', 'hookah-harness', 'providers'), fetch = config.fetch ?? globalThis.fetch
+  mkdirSync(root, { recursive: true })
+  // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page.
+  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [] })
+  const list = file(join(root, 'list.json'), { at: 0, providers: {} })
+  const warn = (what, error) => ctx.logger?.warn?.(`hookah-providers: ${what}: ${error?.message ?? error}`)
+
+  /** dsh's providers and models. One that did not answer this time keeps the models it had. */
+  let groups = new Map()
+  async function catalog() {
+    const answer = await ctx.get('modelController')?.catalog()
+    if (answer === undefined) return [...groups.values()]
+    const failed = new Set(answer.failures?.map(({ id }) => id))
+    const next = new Map([...groups].filter(([id]) => failed.has(id)))
+    for (const group of answer.groups) next.set(group.id, { id: group.id, name: group.name, models: group.models.map(({ id, name }) => ({ id, name })) })
+    groups = next
+    return [...groups.values()]
+  }
+
+  // ---- prices ----
+
+  /**
+   * The price in force of every model dsh lists, and of those the owner has priced themselves; a listed one without a
+   * price has no numbers. One of a provider that did not answer is left out: nothing is known of it now.
+   */
+  async function prices() {
+    const all = await catalog(), { own } = store.read(), { providers } = list.read()
+    const pairs = [...all.flatMap((group) => group.models.map((model) => [group.id, model.id])), ...own.map((one) => [one.provider, one.model])]
+    return [...new Map(pairs.map((pair) => [JSON.stringify(pair), pair])).values()].flatMap(([provider, model]) => {
+      const price = priceOf(providers, own, provider, model)
+      const { source, ...numbers } = price ?? {}
+      return [{ provider, model, ...numbers }]
+    })
+  }
+
+  const listeners = new Set()
+  let told
+  /** Tell those who watch, when a price is another one than they were told last. */
+  async function tell() {
+    if (listeners.size === 0) return
+    const now = JSON.stringify(await prices())
+    if (now === told) return
+    told = now
+    for (const listener of listeners) listener()
+  }
+
+  const change = (part) => store.write({ ...store.read(), ...part })
+  const setOwn = (entry) => change({ own: [...store.read().own.filter((one) => one.provider !== entry.provider || one.model !== entry.model), entry] })
+
+  ctx.provide('hookahProviders', {
+    prices,
+    /** `listener` is called, without anything, whenever a price has changed; returns what ends that. */
+    watch(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    /** Take prices typed elsewhere before as the owner's own, for models that have none here (0158 row 7). */
+    adopt(earlier) {
+      const { own } = store.read(), has = (entry) => own.some((one) => one.provider === entry.provider && one.model === entry.model)
+      const taken = earlier.map(checkOwn).filter((entry) => !has(entry))
+      if (taken.length > 0) change({ own: [...own, ...taken] })
+      return tell()
+    },
+  })
+
+  // ---- the list ----
+
+  let listError, tried = 0, updating
+  /** Read the list when it is a day old; after a failure not before an hour has passed (0158 row 5). */
+  function update() {
+    if (!store.read().update || Date.now() - list.read().at < DAY || Date.now() - tried < HOUR - 60_000) return updating
+    tried = Date.now()
+    updating = readList(fetch).then((providers) => { list.write({ at: Date.now(), providers }); listError = undefined }, (error) => { listError = error.message; warn('no new prices', error) })
+      .then(tell).catch((error) => warn('prices not told', error)).finally(() => { updating = undefined })
+    return updating
+  }
+
+  // ---- what is left ----
+
+  const credentials = () => ctx.get('credentials')
+  /** The sign-in Qwen refused last: it is not sent again, and another one is as soon as there is one. */
+  let refused
+  async function qwenLeft() {
+    const kept = await credentials()?.resolve(QWEN_KEY)
+    if (kept === undefined) return { state: 'not-connected' }
+    if (kept.value === refused) return { state: 'signed-out' }
+    let cookies
+    // The parser's own words would repeat a part of it.
+    try { cookies = JSON.parse(kept.value) } catch { throw new Error('the sign-in kept by dsh is damaged; connect again') }
+    const left = await quotaLeft(cookies, fetch)
+    refused = left.state === 'signed-out' ? kept.value : undefined
+    return left
+  }
+  /** How to learn what is left, by dsh's provider. */
+  const READERS = {
+    'deepseek-account': () => accountLeft(ctx, { version, locale: 'en', timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60 }),
+    'deepseek-official': () => keyLeft(ctx, fetch),
+    'qwen-token-plan-individual': qwenLeft,
+  }
+
+  /** By provider: { state, wallets | windows, at, error }; `at` is when the number was read, `asked` when it was last tried. */
+  const readings = new Map(), reading = new Map()
+  function read(provider, now = false) {
+    const last = readings.get(provider), reader = READERS[provider]
+    if (reader === undefined || reading.has(provider)) return reading.get(provider)
+    if (!now && last !== undefined && Date.now() - last.asked < FRESH_MS) return undefined
+    const mark = {}
+    const job = reader().then((left) => ({ ...left, at: Date.now() }), (error) => ({ ...(last ?? { state: 'failed' }), error: String(error?.message ?? error) }))
+      .then((left) => { if (reading.get(provider)?.mark === mark) readings.set(provider, { ...left, asked: Date.now() }) })
+      .finally(() => { if (reading.get(provider)?.mark === mark) reading.delete(provider) })
+    reading.set(provider, Object.assign(job, { mark }))
+    return job
+  }
+  /** Another account, or none: neither the number nor an answer on its way is of use. */
+  const forget = (provider) => { readings.delete(provider); reading.delete(provider) }
+  ctx.on('deepseek-account/signed-out', () => forget('deepseek-account'))
+  ctx.on('deepseek-account/session-expired', () => forget('deepseek-account'))
+
+  // ---- routes ----
+
+  async function state() {
+    update()
+    const { update: updates, menu, own } = store.read(), { at, providers } = list.read(), all = await catalog()
+    for (const { id } of all) read(id)
+    tell().catch((error) => warn('prices not told', error))
+    return {
+      update: updates, menu, listAt: at || undefined, listError, busy: updating !== undefined || reading.size > 0,
+      providers: all.map(({ id, name, models }) => {
+        const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
+        return { id, name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(providers, own, id, model.id), list: priceOf(providers, [], id, model.id) })) }
+      }),
+    }
+  }
+
+  const ACTIONS = {
+    async settings(body) {
+      for (const key of ['update', 'menu']) if (body[key] !== undefined && typeof body[key] !== 'boolean') throw new Error(`${key} is on or off`)
+      change({ ...typeof body.update === 'boolean' && { update: body.update }, ...typeof body.menu === 'boolean' && { menu: body.menu } })
+    },
+    async price(body) {
+      setOwn(checkOwn(body))
+      await tell()
+    },
+    async refresh({ provider }) {
+      if (READERS[provider] === undefined) throw new Error('What is left there is not known')
+      await read(provider, true)
+    },
+    async connect({ request }) {
+      if (typeof request !== 'string') throw new Error('Paste the copied request')
+      const cookies = signInOf(request), left = await quotaLeft(cookies, fetch)
+      if (left.state === 'signed-out') throw new Error('Qwen Cloud does not take this sign-in. Load its page again and copy the line api.json anew.')
+      if (credentials() === undefined) throw new Error('dsh has no key store here')
+      await credentials().set(QWEN_KEY, JSON.stringify(cookies))
+      forget('qwen-token-plan-individual')
+      readings.set('qwen-token-plan-individual', { ...left, at: Date.now(), asked: Date.now() })
+    },
+    async disconnect() {
+      await credentials()?.unset(QWEN_KEY)
+      forget('qwen-token-plan-individual')
+    },
+  }
+
+  /** One route, for the owner of dsh only (0158 row 10). dsh has refused requests of other sites already. */
+  const route = (method, act) => async (req, res, peer) => {
+    const send = (status, body) => {
+      res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      res.end(JSON.stringify(body))
+    }
+    if (peer?.principal?.kind !== 'owner') return send(403, { error: 'owner access required' })
+    if (req.method !== method) return send(405, { error: `${method} only` })
+    try {
+      if (method === 'GET') return send(200, await act())
+      if (!/^application\/json\b/i.test(String(req.headers['content-type']))) return send(415, { error: 'content-type must be application/json' })
+      const chunks = []
+      let size = 0
+      for await (const chunk of req) {
+        size += chunk.length
+        if (size > BODY_LIMIT) return send(413, { error: 'That is too long' })
+        chunks.push(chunk)
+      }
+      let body
+      // The parser's own words would repeat a part of what was sent, which may be a sign-in.
+      try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { return send(400, { error: 'body must be JSON' }) }
+      await act(body ?? {})
+      return send(200, await state())
+    } catch (error) {
+      return send(400, { error: error?.message ?? String(error) })
+    }
+  }
+  ctx.inject(['webServer'], (ctx) => {
+    const serve = (path, method, act) => ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: `/hookah/providers/${path}`, auth: 'required', handler: route(method, act) }), `hookah-providers: ${path} route`)
+    serve('state', 'GET', state)
+    for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
+  })
+
+  // The list ages also while no page is open: Projects prices calls without one.
+  const hourly = async () => { try { update(); await tell() } catch (error) { warn('prices not told', error) } }
+  const timer = setInterval(hourly, HOUR)
+  timer.unref?.()
+  ctx.effect(() => () => { clearInterval(timer); listeners.clear() }, 'hookah-providers: timer')
+  ctx.inject(['modelController'], hourly)
+}

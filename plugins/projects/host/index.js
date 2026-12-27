@@ -90,6 +90,7 @@ function start(ctx, cfg, lock) {
   app.watchTurns()
   app.watchThreads()
   app.guardStops()
+  app.watchPrices()
   app.countCalls()
   app.watchCoordinators()
   app.countEarlier()

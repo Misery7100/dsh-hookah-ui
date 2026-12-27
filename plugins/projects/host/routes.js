@@ -70,7 +70,7 @@ export function routes(app) {
     /** { total, cachedShare } and { cost } or { unpriced } over ledgers; undefined while nothing was spent (0106 rows 6, 8). */
     const usageOf = (...ledgers) => {
       const summary = usageSummary(...ledgers)
-      return summary && { ...summary, ...usageCost(store.data.defaults.prices, ...ledgers) }
+      return summary && { ...summary, ...usageCost(store.data.prices, ...ledgers) }
     }
     const archived = app.archivedIds()
     const named = threadNames()

@@ -31,7 +31,7 @@ export function writeAtomic(file, text) {
  */
 export function openStore(root) {
   const file = join(root, 'store.json')
-  let data = { format: FORMAT, projects: {}, threads: {}, defaults: {}, usageCursors: {} }
+  let data = { format: FORMAT, projects: {}, threads: {}, defaults: {}, usageCursors: {}, prices: [] }
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8'))
     if (parsed?.format !== FORMAT) throw new Error(`hookah-projects: ${file} has format ${parsed?.format}, expected ${FORMAT}`)
@@ -43,6 +43,8 @@ export function openStore(root) {
       ...(parsed.coordinatorSpendCounted === true ? { coordinatorSpendCounted: true } : {}),
       // Starts waiting for their model's cheapest period, kept across restarts (0125 row 4).
       ...(parsed.queued && typeof parsed.queued === 'object' ? { queued: parsed.queued } : {}),
+      // Every price that counted, oldest first; those typed into Projects itself, before Providers, are the first (0158 row 7).
+      prices: parsed.prices ?? (parsed.defaults?.prices ?? []).map((price) => ({ ...price, hours: price.hours ?? parsed.defaults.peakHours ?? DEFAULT_PEAK_HOURS })),
     }
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error
@@ -143,7 +145,7 @@ export function cheapestStart(price, now) {
 const tokenCount = (n) => (Number.isFinite(n) && n > 0 ? n : 0)
 
 /**
- * Add one model call's DSH TokenUsage to a ledger { '<provider>/<model>': { offPeak, peak } }: inputTokens is the
+ * Add one model call's DSH TokenUsage to a ledger { '<provider>/<model>': { [periodOf] } }: inputTokens is the
  * uncached input, cache counts absent count 0 (0106 rows 1, 3).
  */
 export function foldUsage(ledger, model, period, usage) {
@@ -173,30 +175,19 @@ export function usageSummary(...ledgers) {
 }
 
 /**
- * Check a price list from Settings: [{ provider, model, hit, miss, output, hours, peakFactor }], USD per 1M tokens, every
- * number >= 0, peakFactor 1 when absent, hours '' (no window) or parseable and `legacyHours` when absent, one entry per
- * provider/model (0106 rows 5, 7). Returns the stored list.
+ * The price that counts for a call at `time`: the model's latest entry that had begun by then, else its first. Entries are
+ * { provider, model, miss, hit, output, hours, peakFactor, from? }, oldest first; the first of a model has no `from`, and one
+ * without numbers says that the model has no price since then.
  */
-export function checkPrices(list, legacyHours = DEFAULT_PEAK_HOURS) {
-  if (!Array.isArray(list)) throw new Error('prices must be a list of { provider, model, hit, miss, output, hours, peakFactor }')
-  const seen = new Set()
-  return list.map((entry) => {
-    const { provider, model } = entry ?? {}
-    if (typeof provider !== 'string' || provider === '' || typeof model !== 'string' || model === '') throw new Error('each price names a provider and a model')
-    const name = `${provider}/${model}`
-    if (seen.has(name)) throw new Error(`two prices for ${name}`)
-    seen.add(name)
-    const hours = entry.hours === undefined ? legacyHours : entry.hours
-    if (typeof hours !== 'string' || (hours.trim() !== '' && parsePeakHours(hours) === undefined)) throw new Error(`price for ${name}: hours must look like ${DEFAULT_PEAK_HOURS}`)
-    const price = { provider, model, hours: hours.trim() }
-    for (const field of ['hit', 'miss', 'output', 'peakFactor']) {
-      // Only an absent multiplier means 1; an emptied field arrives as null and is refused like the others.
-      const value = entry[field] === undefined && field === 'peakFactor' ? 1 : entry[field]
-      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error(`price for ${name}: ${field} must be a number >= 0`)
-      price[field] = value
-    }
-    return price
-  })
+export const priceAt = (prices, name, time) => {
+  const own = prices.filter((price) => `${price.provider}/${price.model}` === name)
+  return own.findLast((price) => (price.from ?? 0) <= time) ?? own[0]
+}
+
+/** The ledger's key for calls at `time` under `price`: 'peak' or 'offPeak', with when the price began (0158 design 5.3). */
+export function periodOf(price, time) {
+  const period = price?.hours && isPeak(time, parsePeakHours(price.hours)) ? 'peak' : 'offPeak'
+  return price?.from === undefined ? period : `${period}@${price.from}`
 }
 
 /**
@@ -210,17 +201,18 @@ export function usageCost(prices, ...ledgers) {
 
 /** The cost of the priced models alone, and the sorted names of the others: a budget counts those as $0 (0119 row 2). */
 export function pricedCost(prices, ...ledgers) {
-  const byName = new Map((prices ?? []).map((price) => [`${price.provider}/${price.model}`, price]))
+  const byKey = new Map((prices ?? []).map((price) => [`${price.provider}/${price.model}@${price.from ?? ''}`, price]))
   const unpriced = new Set()
   let cost = 0
   for (const ledger of ledgers) {
     for (const [name, periods] of Object.entries(ledger ?? {})) {
-      const price = byName.get(name)
-      if (price === undefined) {
-        unpriced.add(name)
-        continue
-      }
-      for (const [period, b] of Object.entries(periods)) {
+      for (const [key, b] of Object.entries(periods)) {
+        const [period, from = ''] = key.split('@')
+        const price = byKey.get(`${name}@${from}`)
+        if (price?.miss === undefined) {
+          unpriced.add(name)
+          continue
+        }
         const usd = ((b.miss + b.write) * price.miss + b.hit * price.hit + b.out * price.output) / 1e6
         cost += period === 'peak' ? usd * price.peakFactor : usd
       }

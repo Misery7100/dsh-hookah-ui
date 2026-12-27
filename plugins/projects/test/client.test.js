@@ -328,12 +328,11 @@ test('project settings: six pages, prefilled, models from the catalog, a text fi
   })
 })
 
-test('Settings › Hookah Harness › Projects saves only the defaults that changed; the ladder and the prices save by themselves', async () => {
+test('Settings › Hookah Harness › Projects saves only the defaults that changed; the ladder saves by itself', async () => {
   const defaults = { defaultThreadModel: none, defaultCoordinatorModel: { provider: 'p', model: 'm1' }, defaultPreset: '', threadCompactTokens: 120000, coordinatorHiddenTools: ['Artifact', 'workflow'] }
   const state = { defaults, subagentModels: null, projects: [] }
   const page = await mount(state, {
     slot: 'hookah.settings.module', models: [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }], presets: [{ id: 'plan', name: 'Plan' }],
-    onPost: (_url, { changes }) => changes.prices?.some((p) => p.hit === null) ? 'price for p/flash: hit must be a number >= 0' : undefined,
   })
   const sent = () => page.posted.splice(0).map(([url, { changes }]) => { assert.equal(url, '/hookah/projects/defaults'); return changes })
   const save = () => buttonsIn(page.tree).find((n) => n.props['data-variant'] === 'primary' && !buttonsIn(page.footer() ?? null).includes(n))
@@ -388,25 +387,9 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
     await page.press(save())
     assert.deepEqual(sent(), [{ coordinatorHiddenTools: ['Artifact', 'b', 'c'] }])
 
-    // Prices (0106 row 7): the dialog's Save posts the whole list, numbers as numbers; a refusal keeps it open.
-    assert.ok(textOf(page.tree).includes('noPrices'))
-    await page.click('addPrice')
-    page.pick('priceModel', 'flash · p')
-    for (const [label, value] of [['priceHit', '0.003'], ['priceMiss', '0.15'], ['priceOutput', '0.6'], ['priceHours', '22:00-08:00'], ['pricePeak', '0.6']]) page.type(label, value)
-    await page.confirm('save')
-    assert.deepEqual(sent(), [{ prices: [{ provider: 'p', model: 'flash', hit: 0.003, miss: 0.15, output: 0.6, hours: '22:00-08:00', peakFactor: 0.6 }] }])
-    assert.equal(page.dialog(), undefined, 'the dialog closed')
-    assert.ok(textOf(page.tree).includes('flash · p') && textOf(page.tree).includes('priceWindow'), 'the list shows the line and its window')
-    await page.click('editPriceOf')
-    assert.equal(page.field('priceHit').props.value, '0.003')
-    page.type('priceHit', '')
-    await page.confirm('save')
-    assert.deepEqual(page.alerts(), ['saveFailed'])
-    assert.equal(sent()[0].prices[0].hit, null, 'an emptied field goes as null')
-    await page.confirm('cancel')
-    await page.click('removePriceOf')
-    assert.deepEqual(sent(), [{ prices: [] }], 'Remove posts the list without the line')
-    assert.ok(textOf(page.tree).includes('noPrices'))
+    // The prices are Providers' (0158 row 7).
+    assert.ok(textOf(page.tree).includes('pricesHint'))
+    assert.equal(textOf(page.tree).includes('addPrice'), false)
 
     // Escalation ladder (0120 row 5): Add rung picks a model and one of its efforts; Up, Down and Remove post the list.
     assert.ok(textOf(page.tree).includes('noRungs'))

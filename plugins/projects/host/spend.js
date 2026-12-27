@@ -1,20 +1,73 @@
 /** Tokens and money: counting every call once, the budgets, and their alerts. */
 import { MESSAGE_TOOL } from './common.js'
-import { DEFAULT_PEAK_HOURS, foldUsage, isPeak, localDay, parsePeakHours, periodDays, pricedCost } from './store.js'
+import { foldUsage, localDay, periodDays, periodOf, priceAt, pricedCost } from './store.js'
 
 export function spend(app) {
   const { ctx, store } = app
 
-  /** The stored prices, a line saved before per-line hours taking the old global window (0106 row 5). */
-  const storedPrices = () => (store.data.defaults.prices ?? []).map((price) => ({ ...price, hours: price.hours ?? legacyHours() }))
-  const legacyHours = () => store.data.defaults.peakHours ?? DEFAULT_PEAK_HOURS
-  /** '<provider>/<model>' to its parsed hours, for the lines that have any. */
-  const windowsOf = (prices) => new Map(prices.filter((p) => p.hours !== '').map((p) => [`${p.provider}/${p.model}`, parsePeakHours(p.hours)]))
+  const nameOf = (price) => `${price.provider}/${price.model}`
+  const SAID = ['miss', 'hit', 'output', 'hours', 'peakFactor']
+
+  /** What the ledgers were counted under, as '<provider>/<model>@<from>', the key pricedCost looks up. */
+  function counted() {
+    const { threads, projects } = store.data
+    const ledgers = [...Object.values(threads).flatMap((thread) => [thread.usage, thread.unreported]),
+      ...Object.values(projects).flatMap((p) => [p.coordinatorUsage, ...Object.values(p.spend ?? {}), ...Object.values(p.coordinatorSpend ?? {})])]
+    return new Set(ledgers.flatMap((ledger) => Object.entries(ledger ?? {}).flatMap(([name, periods]) => Object.keys(periods).map((key) => `${name}@${key.split('@')[1] ?? ''}`))))
+  }
+
+  /** A call is counted at its turn's end, so an entry stays this long after the next one began. */
+  const KEEP_MS = 14 * 86400000
+
   /**
-   * Every line as '<provider>/<model> <hours>': what decides the buckets, so a change of it recounts. A line added or
-   * removed counts even without hours, so buckets folded under the old global window never meet a new multiplier.
+   * Put the prices Providers has now into the history (0158 row 7); one without numbers says that a model has none any
+   * more. A changed price counts from now on and leaves earlier calls alone; a model's first price counts for its earlier
+   * calls too, which are read again if it has hours.
    */
-  const windowsKeys = (prices) => prices.map((p) => `${p.provider}/${p.model} ${p.hours}`)
+  function takePrices(given) {
+    const now = Date.now(), keys = counted()
+    let { prices } = store.data, changed = false, recount = false
+    for (const { provider, model, ...said } of given) {
+      const name = nameOf({ provider, model }), last = prices.findLast((one) => nameOf(one) === name)
+      if (SAID.every((key) => last?.[key] === said[key])) continue
+      changed = true
+      prices.push({ provider, model, ...Object.fromEntries(SAID.filter((key) => said[key] !== undefined).map((key) => [key, said[key]])), ...(last === undefined ? {} : { from: now }) })
+      recount ||= last === undefined && said.hours !== '' && keys.has(`${name}@`)
+    }
+    if (!changed) return
+    // What no ledger needs any more goes, once nothing can still be on its way to it.
+    store.data.prices = prices = prices.filter((price, i) => {
+      const next = prices.find((one, k) => k > i && nameOf(one) === nameOf(price))
+      return next === undefined || next.from > now - KEEP_MS || keys.has(`${nameOf(price)}@${price.from ?? ''}`)
+    })
+    store.save()
+    if (recount) recountUsage()
+  }
+
+  /** While Providers runs, its prices; without it the last ones it gave go on counting. */
+  function watchPrices() {
+    ctx.inject(['hookahProviders'], (ctx) => {
+      const providers = ctx.get('hookahProviders')
+      let turn = 0
+      const take = async () => {
+        const mine = ++turn
+        try {
+          // Those typed here before go to Providers once, as the owner's own.
+          if (store.data.defaults.prices !== undefined) {
+            await providers.adopt(store.data.prices)
+            const { prices, peakHours, ...rest } = store.data.defaults
+            store.data.defaults = rest
+            store.save()
+          }
+          const given = await providers.prices()
+          // A later question has the later answer.
+          if (mine === turn) takePrices(given)
+        } catch (error) { ctx.logger?.warn?.(`hookah-projects: no new prices: ${error?.message ?? error}`) }
+      }
+      ctx.effect(() => providers.watch(take), 'hookah-projects: prices')
+      take()
+    })
+  }
 
   /**
    * The usage ledger (0106). A root is a thread not removed, or a project's coordinator; its ledger is the thread's
@@ -62,12 +115,12 @@ export function spend(app) {
   }
 
   /** A model call's { model, period, usage }, or undefined for any other log entry. */
-  function callOf(event, windows) {
+  function callOf(event) {
     if (event.type !== 'assistant/message' || event.data?.usage === undefined) return undefined
     const source = event.data.message?.source ?? {}
     const model = `${source.provider}/${source.model}`
-    const hours = windows.get(model)
-    return { model, period: hours !== undefined && isPeak(event.time, hours) ? 'peak' : 'offPeak', usage: event.data.usage }
+    const price = priceAt(store.data.prices, model, event.time)
+    return { model, period: periodOf(price, event.time), usage: event.data.usage }
   }
 
   /** Fold the session's log entries past its cursor into its root's ledger, newest page first (0106 rows 1, 4, 5). */
@@ -82,7 +135,6 @@ export function spend(app) {
     if (fresh.length === 0 || owner === undefined) return
     // A recount started while the log was read: it reads this session again from the start.
     if (app.generation !== started) return
-    const windows = windowsOf(storedPrices())
     const ledger = (owner[0][owner[1]] ??= {})
     // A thread also keeps what its next report has yet to count: calls past where its last report left each log (0106 row 10).
     const unreported = owner[1] === 'usage' ? (owner[0].unreported ??= {}) : undefined
@@ -92,7 +144,7 @@ export function spend(app) {
     // Its coordinators' part by day, for today's split (0128 p1#6).
     const coordinatorSpend = owner[1] === 'coordinatorUsage' ? (owner[0].coordinatorSpend ??= {}) : undefined
     for (const event of fresh) {
-      const call = callOf(event, windows)
+      const call = callOf(event)
       if (call === undefined) continue
       const { model, period } = call
       foldUsage(ledger, model, period, event.data.usage)
@@ -148,7 +200,7 @@ export function spend(app) {
     const limit = store.data.defaults.runawayUsd ?? 1
     const project = store.data.projects[thread.projectId]
     if (!(limit > 0) || thread.runawayAlerted || app.liveCoordinator(project) === undefined) return
-    const { cost } = pricedCost(storedPrices(), thread.unreported)
+    const { cost } = pricedCost(store.data.prices, thread.unreported)
     if (cost <= limit) return
     thread.runawayAlerted = true
     store.save()
@@ -196,9 +248,8 @@ export function spend(app) {
         const owner = rootOwner(cursor.root)
         // A recount since rebuilds coordinatorSpend itself.
         if (app.generation !== started || owner?.[1] !== 'coordinatorUsage') return
-        const windows = windowsOf(storedPrices())
         for (const event of events) {
-          const call = callOf(event, windows)
+          const call = callOf(event)
           if (call !== undefined) foldUsage((owner[0].coordinatorSpend ??= {})[localDay(event.time)] ??= {}, call.model, call.period, call.usage)
         }
       }).map((count) => count.catch((error) => ctx.logger?.warn?.(`hookah-projects: a coordinator's past spend not counted: ${error?.message ?? error}`)))
@@ -256,7 +307,7 @@ export function spend(app) {
    */
   function lastDays(project, now = Date.now()) {
     const date = new Date(now)
-    const prices = storedPrices()
+    const { prices } = store.data
     return Array.from({ length: 7 }, (_, i) => {
       const day = localDay(new Date(date.getFullYear(), date.getMonth(), date.getDate() + i - 6))
       const buckets = Object.values(project.spend?.[day] ?? {}).flatMap((periods) => Object.values(periods))
@@ -270,7 +321,7 @@ export function spend(app) {
   /** Today's and this week's spend, each { cost, unpriced } with unpriced models at $0 (0119 row 2). */
   function projectSpend(project, now = Date.now()) {
     const { today, week } = periodDays(now)
-    const prices = storedPrices()
+    const { prices } = store.data
     return { today: pricedCost(prices, project.spend?.[today]), week: pricedCost(prices, ...week.map((day) => project.spend?.[day])) }
   }
 
@@ -322,7 +373,7 @@ export function spend(app) {
   }
 
   Object.assign(app, {
-    storedPrices, legacyHours, windowsKeys, rootOwner, catching, catchUp, alertRunaway, recountUsage, lastDays, projectSpend, usd,
+    watchPrices, rootOwner, catching, catchUp, alertRunaway, recountUsage, lastDays, projectSpend, usd,
     checkBudgets, checkThreadCap, budgetWarning, countCalls, countEarlier,
   })
 }

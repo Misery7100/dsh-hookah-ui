@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceFactor, checkContract, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, reportStatus, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
+import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, reportStatus, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -223,6 +223,16 @@ test('usage cost: priced per bucket with the peak multiplier, or the unpriced mo
   assert.ok(Math.abs(usageCost(prices, ledger).cost - 4.6) < 1e-9, JSON.stringify(usageCost(prices, ledger)))
   assert.deepEqual(usageCost(prices, ledger, { 'qw/max': { offPeak: { miss: 1, hit: 0, write: 0, out: 0, calls: 1 } } }), { unpriced: ['qw/max'] })
   assert.deepEqual(usageCost([], {}), { cost: 0 })
+})
+
+test('price history: a call counts under the price in force at its time, and keeps it (0158 row 7)', () => {
+  const one = { provider: 'ds', model: 'pro', hit: 0, miss: 1, output: 0, hours: '', peakFactor: 1 }
+  const prices = [one, { ...one, miss: 3, hours: '00:00-24:00', peakFactor: 2, from: 1000 }, { ...one, model: 'flash', miss: 9 }]
+  assert.deepEqual([0, 999, 1000, 5000].map((time) => priceAt(prices, 'ds/pro', time).miss), [1, 1, 3, 3])
+  assert.equal(priceAt(prices, 'qw/max', 5), undefined)
+  assert.deepEqual([periodOf(prices[0], 5), periodOf(prices[1], 1000), periodOf(undefined, 5)], ['offPeak', 'peak@1000', 'offPeak'])
+  const bucket = { miss: 1e6, hit: 0, write: 0, out: 0, calls: 1 }
+  assert.equal(usageCost(prices, { 'ds/pro': { offPeak: bucket, 'peak@1000': bucket } }).cost, 1 + 3 * 2)
 })
 
 test('contract: checked field by field, rendered criteria last, counted under Verified (0122 rows 1, 2, 4)', () => {

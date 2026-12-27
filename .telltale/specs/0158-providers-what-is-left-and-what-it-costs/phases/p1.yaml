@@ -1,0 +1,116 @@
+# telltale: the log of phase 1 of spec 0158: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 158
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-27T16:59:13Z"
+  plan: |-
+    Files: plugins/providers/{package.json,cordis.patch.yml}, host/{index,prices,list,left,qwen}.js, test/; plugins/projects/host/{store,spend,projects,index}.js and their tests; root package.json (patch and files). Rows: off at first (1), price rule (4), daily list (5), own prices and hours (6), Projects' history and handover (7), DeepSeek (8), when it is read (9), owner only (10). Not settled by a row: what of the Qwen sign-in is kept and where it goes (logged as an entry, since the owner picked 3A); the names of the routes and the service, which are in design 5.1 and 5.2; how Projects refuses prices posted to its old route (it no longer knows the key).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T16:59:14Z"
+  attempt: 1
+  claim: |-
+    The owner picked the pasted sign-in (3A), and no row says which part of it is kept and where it may go.
+  evidence: ".telltale/specs/0158-providers-what-is-left-and-what-it-costs/design.md"
+  action: decided
+  proposal: |-
+    ASSUMED: Qwen Cloud is connected by a pasted cURL request (sketch 3A). Of it only the cookies login_qwencloud_ticket, login_aliyunid_ticket, qwen_sso_ticket, login_aliyunid_pk, login_aliyunid_csrf, csrf, cna and isg are kept, in dsh's key store. They go to home.qwencloud.com and cs-data.qwencloud.com over https and nowhere else, and never into a log, an error text, our own files or a page. Disconnect removes them. The plan's API key is never used for this.
+  options:
+  - |-
+    keep the whole cookie header: works if Qwen needs another cookie, but keeps more than needed
+  lean: only the named cookies
+- n: 3
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    A price counts from when Projects learns of it, which is at once in the same dsh; saved in another dsh, or while Projects is off, it is up to an hour later or at Projects' next start.
+  evidence: plugins/projects/host/spend.js
+  action: departed
+  options:
+  - |-
+    carry the time of saving with the price: calls already counted would still keep the old one
+  lean: the moment Projects learns of it
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    Design 5.3 says no log is read again; a model's first price that has hours still reads them again, because its earlier calls were counted without knowing the hours.
+  evidence: plugins/projects/host/spend.js
+  action: departed
+  options:
+  - |-
+    count earlier calls as outside the hours: wrong for a model used at the dear hours
+  lean: read again in that one case
+- n: 5
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    The same model id means the name after the last slash, in any case; a seller without a cached price is left out of the cached median; a plan is a provider whose name on either side has token-plan or coding in it.
+  evidence: plugins/providers/host/prices.js
+  action: departed
+  options:
+  - |-
+    exact ids only: vanchin/deepseek-v4-pro-0813 at alibaba-cn would not be found
+  lean: names without the seller
+- n: 6
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    A DeepSeek key that is refused shows as signed out; no key, or a route to another server, shows as not known.
+  evidence: plugins/providers/host/left.js
+  action: departed
+  options:
+  - "a state of its own for each: more words for the same next step"
+  lean: two states
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    Once Qwen refuses a sign-in the same one is not sent again, by Refresh neither; it is kept in memory only, so a restart of dsh tries it once.
+  evidence: plugins/providers/host/index.js
+  action: decided
+  proposal: |-
+    ASSUMED: A Qwen Cloud sign-in that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there.
+  options:
+  - "mark it in the key store: one more thing written about the sign-in"
+  lean: in memory
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T17:11:33Z"
+  attempt: 1
+  claim: |-
+    prices() also names what has no price: a listed model without one comes without numbers, so that Projects stops counting at a price that is gone; models dsh does not list come too if the owner priced them.
+  evidence: plugins/providers/host/index.js
+  action: decided
+  proposal: |-
+    ASSUMED: hookahProviders.prices() gives every model dsh lists and every one the owner priced; one without a price comes without numbers and counts as unpriced from then on, and one of a provider that did not answer is left out and keeps its price.
+  options:
+  - |-
+    leave it out: Projects cannot tell it from a provider that did not answer
+  lean: say it
+- n: 9
+  at: "2026-12-27T17:11:33Z"
+  review: |-
+    17 findings: 10 fixed (calls of an open turn, order of answers, a price that is gone, answers of another shape, DeepSeek signed out, sign-in refused, the hourly try, coding plans, history without end, a damaged sign-in), 6 logged (p1#3-8), 1 for the rows of 0106, amended after this phase

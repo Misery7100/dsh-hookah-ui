@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { mock, test } from 'node:test'
 import { COORDINATOR_HIDDEN_TOOLS } from '../host/common.js'
 import { apply } from '../host/index.js'
-import { CRITERIA, isNews, tmp, wait, fakeCtx } from './helpers.js'
+import { CRITERIA, isNews, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
 
 test('carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)', async () => {
   const root = tmp()
@@ -392,6 +392,7 @@ async function reviewBench(more = {}) {
     },
   }
   const services = {
+    hookahProviders: pricesStub(),
     commands: { register: (def) => { command = def; return () => {} } },
     tools: {}, subagents,
     webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
@@ -787,7 +788,7 @@ test('a start names the open work whose scope shares files, and a pull request t
   await run('project resume dot')
   // A start that waits for its price counts as work to come.
   const hour = (h) => new Date(Date.now() + h * 3_600_000).toISOString().slice(11, 16)
-  await bench.post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'p', model: 'm', hours: `${hour(-2)}-${hour(2)}`, hit: 1, miss: 1, output: 1, peakFactor: 2 }] } })
+  await services.hookahProviders.give({ provider: 'p', model: 'm', hours: `${hour(-2)}-${hour(2)}`, hit: 1, miss: 1, output: 1, peakFactor: 2 })
   const queued = await toolOf('projects_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, start: 'cheap' }, { agent: hub })
   assert.match(queued, /^queued /)
   assert.equal(await says(), false)
