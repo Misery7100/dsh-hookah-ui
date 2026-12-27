@@ -6,7 +6,7 @@ import { SWAP, blade, swap } from '../coal/tongs.js'
 const STILL = { cold: 2.6, work: 6, wait: 3, done: 150, fail: 14 }
 /** How long one state runs into the next, in seconds: cooling down takes its time. */
 const blendOf = next => next === 'cold' ? 1.6 : 0.6
-const MIXED = ['heat', 'amber', 'blue', 'red', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
+const MIXED = ['heat', 'amber', 'blue', 'red', 'tide', 'y', 'rot', 'squash', 'cap', 'ember', 'sleep']
 const clamp = v => Math.min(1, Math.max(0, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v))
 
 /** Two moods, `u` from the one to the other. */
@@ -57,9 +57,11 @@ const KEEPS = { done: 2.1, cold: 1 }, stopped = t => t < 0 ? 1 : Math.exp(-((t /
 /**
  * The heat goes on from what it was, `t` seconds after `was`: work that ends early leaves him half warm, and he cools from
  * there. The states themselves begin with a hot coal. When nothing heats him any more no part of him gets hotter, not by
- * what was still on its way up in him either, and the crack keeps its heat longer than the skin.
+ * what was still on its way up in him either, and the crack keeps its heat longer than the skin. New work goes on by itself
+ * (start); only the light of a question goes out slowly in the crack.
  */
 export function carry(state, pose, was, t) {
+  if (state === 'work') return { ...pose, ember: (was.amber ?? 0) * (was.ember ?? 0) * (1 - ease(t / 3)) }
   const from = was.heat ?? 0, before = was.past ?? (() => from), own = pose.past ?? (() => pose.heat ?? 0), long = WARMING[state]
   let past
   if (state in KEEPS) {
@@ -69,8 +71,19 @@ export function carry(state, pose, was, t) {
     past.behind = crackBehind(before)
   } else past = s => { if (s >= t) return before(s - t); const u = ease((t - s) / long); return from * (1 - u) + own(s) * u }
   const next = { ...pose, past, heat: past(0) }
+  // The inside warms last: the crack is lit once he has been hot for three seconds. What still glows in it goes on.
+  if (state === 'wait') next.ember = Math.max(Math.min(was.ember ?? 0, pose.ember), pose.ember * ease((past(3) - 0.3) / 0.35))
+  // What is left of a finish stays blue, and the blue that has begun to climb goes on to the top.
+  if (state === 'cold' && was.tide > 0) next.tide = was.tide + (1 - was.tide) * ease(t / 1.2)
+  if (state === 'done') next.tide = Math.max(pose.tide, was.tide ?? 0)
+  // A glow that still climbs in his crack is gone before he forgets the colour.
+  if (state === 'cold') next.blue = (was.blue ?? 0) * (1 - ease((t - 0.8) / 0.8))
+  // The light of a question stays in the crack until the blue ember is there.
+  if (state === 'done') next.ember = Math.max(pose.ember, (was.ember ?? 0) * (1 - ease((t - 2.5) / 1.5)))
   // Work that was over at once leaves his crack dark: the blue climbs it from the foot, and the ember takes over from it.
-  if (state === 'done' && t < 4) next.vein = [Math.max(was.high ?? 0, 1.08 * ease((t - 0.2) / 1.3)), (1 - Math.min(1, from / 0.6)) * ease(t / 0.5) * (1 - ease((t - 2.2) / 1.8))]
+  const weak = 1 - Math.min(1, from / 0.6)
+  if (state === 'done') next.blue = Math.max(pose.blue, weak * ease(t / 0.9))
+  if (state === 'done' && t < 4) next.vein = [Math.max(was.high ?? 0, 1.08 * ease((t - 0.2) / 1.3)), weak * ease(t / 0.5) * (1 - ease((t - 2.2) / 1.8))]
   return next
 }
 
@@ -114,7 +127,7 @@ export function life(small = false) {
     // Only what comes live goes on from his heat; an old end is long cold.
     // The blue of a finish starts as high as a breath he is still taking is about to get.
     const breath = (now - inhaled) / 1000
-    warm = before && next !== 'work' && at < 5 ? { was: { ...last, high: breath < BREATHES ? climbs(breath + 0.2, deep) : 0 }, t: at } : undefined
+    warm = before && (next === 'work' || at < 5) ? { was: { ...last, high: breath < BREATHES ? climbs(breath + 0.2, deep) : 0 }, t: at } : undefined
     state = next
     began = now - at * 1000
   }
@@ -252,7 +265,7 @@ export function life(small = false) {
       if (near > 0) pose = { ...pose, mood: feels(pose.mood, {}, near) }
       if (warm) {
         pose = carry(state, pose, warm.was, t - warm.t)
-        if (t - warm.t > 30 || state === 'cold' && pose.heat < 0.004) warm = undefined
+        if (t - warm.t > 30 || state === 'cold' && pose.heat < 0.004 && !pose.blue) warm = undefined
       }
       const u = before ? (t - before.t) / before.long : 1
       if (u < 1) {
@@ -367,7 +380,22 @@ const pace = (state, t) => state === 'done' && t > 320 ? 1 : state === 'fail' &&
 /** The same in a session, where a picture shows him at half the size and his foot is hidden: 30 a second took a third of a core. At work he takes them only while sparks fly. */
 const sparing = (state, t) => state === 'work' ? nods(t) || t > 5 && (t - 5) % 6.5 > 0.1 && (t - 5) % 6.5 < 3.5 ? 30 : 12 : state === 'done' && t > 8 ? t > 120 ? 1 : 4 : Math.min(30, pace(state, t))
 
-/** A small coal has no sparks, and two of them at work cost more than he does. */
+/** He knocks on the field's edge so long after he began to climb onto it, in seconds (the climb is in the stylesheet). */
+const KNOCKS = 0.27
+/**
+ * The few sparks a hot one strikes as he comes to stand on the edge: it is no jump. Asked for every picture, `low` while
+ * he only looks over it. They fly where they flew in the last picture, whatever else is in the air (`seed`).
+ */
+export const striker = kid => {
+  let lay, climbed = -Infinity
+  return (low, heat, now) => {
+    if (lay && !low && heat > 0.3) climbed = now
+    lay = low
+    const age = (now - climbed) / 1000 - KNOCKS
+    return age < 0.85 ? [{ age, x: 0, n: kid ? 2 : 4, seed: 7 }] : []
+  }
+}
+/** A small coal has no sparks at work, and two of them at work cost more than he does. */
 export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
 
 /** How far above his foot his heat starts while he only looks over the edge: at the edge. A small coal's is weaker, so that he leads. */
@@ -411,6 +439,7 @@ export function stand(page, place, kid = false) {
   })
   if (!small) sized.observe(box)
   let frame, drawn = -Infinity, rate = 60, seen, rise, theme = 'dark'
+  const strikes = striker(kid)
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
   // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
@@ -450,15 +479,17 @@ export function stand(page, place, kid = false) {
     svg.classList.toggle('idle', !kid && him.rests)
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
     const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), bits: [], ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now)
+    let struck = []
     // On the start screen all of him is seen.
     if (small) {
       const low = looksOver(him.state, one.pose, kid, box.parentElement.hasAttribute('data-hui-up'))
       rise = risen(calm.matches ? undefined : rise, low, kid, now - drawn, him.state)
       if (kid) mark('data-hui-low', low)
+      if (!calm.matches) one.pose = { ...one.pose, bits: [...one.pose.bits ?? [], ...struck = strikes(low, one.pose.heat, now)] }
     }
     drawn = now
     const last = { ...one.pose, rise }
-    rate = kid ? kidRate(him.state, one.rate) : one.rate
+    rate = struck.length ? 60 : kid ? kidRate(him.state, one.rate) : one.rate
     mark('data-hui-behind', one.behind)
     breathe(last.breath === true && !calm.matches)
     // What is left of him, low once he has fallen, stays in sight until it is gone.

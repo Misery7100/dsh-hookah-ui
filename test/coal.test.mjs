@@ -1,9 +1,9 @@
 // Spec 0048 rows 1 and 2: Mr. Coal's drawing holds together in every state, and he shows the right one.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BREAK, PIECES, act, coal, probe, nods } from '../src/coal/figure.js'
+import { BREAK, PIECES, act, coal, hued, probe, nods, wet } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { looksOver, risen, SAID, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
+import { looksOver, risen, SAID, stand, striker, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -13,7 +13,7 @@ test('every state draws whole, in both themes', () => {
 })
 
 test('nothing jumps from one frame to the next', () => {
-  const most = { y: 7, rot: 14, x: 3.4, heat: .06, ash: .05, cap: .05, pile: .05, ember: .06, sleep: .05, cracks: .09, amber: 1, blue: .02, red: .04 }
+  const most = { y: 7, rot: 14, x: 3.4, heat: .06, ash: .05, cap: .05, pile: .05, ember: .06, sleep: .05, cracks: .09, glare: .06, amber: 1, blue: .02, red: .04 }
   for (const state of STATES) for (let t = 1 / 60, last = act(state, 0); t < 34; t += 1 / 60) {
     const pose = act(state, t)
     for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${state}: ${key} at ${t.toFixed(2)}`)
@@ -78,6 +78,105 @@ test('once nothing heats him any more no part of him gets hotter, or cold at onc
   assert.notEqual(fill(warmer, 'g0'), fill(past, 'g0'))
   // After work that had become even, the crack is the warmer part from the second second on.
   for (const t of [2, 3, 4]) { const him = life(true); him.ask('work', 0); for (let now = 0; now < 60000; now += 33) him.at(now); him.ask('done', 60000); let pose; for (let now = 60000; now <= 60000 + t * 1000; now += 33) pose = him.at(now).pose; const [skin, crack] = probe(55, 80, pose.past); assert.ok(crack > skin, `at ${t}: ${crack} on ${skin}`) }
+})
+
+test('once he has finished his heat turns blue from his foot up, and what is left of it stays blue', () => {
+  // The distances of his foot, his middle and the top of him, as `coal` measures them.
+  const at = [146, 110, 80], blue = (pose, rise) => at.map(dist => wet(dist, pose.tide ?? 0, rise))
+  for (const rise of [0, 24]) {
+    const him = life(true)
+    let was = [0, 0, 0]
+    him.ask('work', 0)
+    for (let now = 0; now < 14000; now += 33) assert.deepEqual(blue(him.at(now).pose, rise), [0, 0, 0], 'none at work')
+    him.ask('done', 14000)
+    for (let now = 14000; now < 18000; now += 33) {
+      const is = blue(him.at(now).pose, rise)
+      assert.ok(is[0] >= is[1] && is[1] >= is[2], 'the foot first')
+      is.forEach((one, i) => assert.ok(one >= was[i] && one - was[i] < .12, `${i} at ${now}: ${was[i]} then ${one}`))
+      was = is
+    }
+    assert.ok(was[0] === 1 && was[1] === 1)
+  }
+  // Somebody writes while he is still warm, and he finishes once more: no orange comes back, nor does any stay.
+  for (const gap of [.6, 1, 4]) {
+    const him = life(true)
+    let was = 0
+    him.ask('work', 0)
+    for (let now = 0; now < 14000; now += 33) him.at(now)
+    him.ask('done', 14000)
+    for (let now = 14000; now < 14000 + gap * 1000; now += 33) was = him.at(now).pose.tide
+    for (const [state, from] of [['cold', 14000 + gap * 1000], ['done', 16500 + gap * 1000]]) {
+      him.ask(state, from)
+      for (let now = from; now < from + 2500; now += 33) { const { tide } = him.at(now).pose; assert.ok(tide >= was - 1e-9, `${gap}, ${state}: ${was} then ${tide}`); was = tide }
+      assert.equal(was, 1)
+    }
+  }
+  // What is seen of it: his skin and his light, near and far, from the foot up.
+  const tones = (pose, name) => [...new RegExp(`id="hc\\d+${name}"[^>]*>(.*?)</radialGradient>`).exec(coal(pose))[1].matchAll(/#(..)(..)(..)" stop-opacity="([\d.]+)/g)].filter(m => m[4] > .05).map(m => parseInt(m[3], 16) - parseInt(m[1], 16))
+  const pose = tide => ({ ...act('work', 9), tide, end: [104, 27] })
+  for (const name of ['front', 's', 'o']) { assert.ok(tones(pose(0), name).every(one => one < 0), `${name} is orange`); assert.ok(tones(pose(1), name).length > 0 && tones(pose(1), name).every(one => one > 0), `${name} is blue`) }
+  const half = tones(pose(.5), 'front')
+  assert.ok(half.at(-1) > 0 && half[0] < 0, 'half way up')
+  const foot = (tide, rise) => tones({ ...pose(tide), rise }, 'front').at(-1)
+  assert.ok(foot(.15, 24) > foot(0, 24) + 30 && foot(.15, 0) === foot(0, 0), 'from the edge that hides his foot')
+  // Work too short to heat him: what climbs his crack is blue by the time it is up.
+  const short = life(true)
+  short.ask('cold', 0)
+  for (let now = 0; now < 3000; now += 33) short.at(now)
+  short.ask('work', 3000)
+  for (let now = 3000; now < 3500; now += 33) short.at(now)
+  short.ask('done', 3500)
+  let up
+  for (let now = 3500; now < 5000; now += 33) up = short.at(now).pose
+  assert.ok(up.vein[1] > .5 && up.blue > .95)
+})
+
+test('his crack is lit in each state that has something to say, in its own colour', () => {
+  const bare = one => coal(one).replace(/hc\d+/g, ''), light = (state, t, key) => { const pose = act(state, t); return pose[key] > .5 && bare(pose) !== bare({ ...pose, [key]: 0 }) }
+  for (let t = 3; t < 12; t += .5) assert.ok(light('wait', t, 'ember'), `waiting at ${t}`)
+  assert.ok(light('done', 6, 'ember') && light('fail', 1, 'glare'))
+  // In the colour of his eyes: the plain one of a failure, not the cream of work.
+  const red = coal(act('fail', 1.2)), eyes = hued('eyes', { red: 1 })[1]
+  assert.ok(red.split(`fill="${eyes}" opacity=`).length > 3, eyes)
+  // It has gone out before he breaks, and nothing glows in a cold one.
+  assert.ok(act('fail', BREAK).glare < .01)
+  assert.ok(!act('cold', 5).ember && !act('cold', 5).glare)
+})
+
+test('a hot one strikes a few sparks as he comes to stand on the edge, half as many as at the strongest knock at most', () => {
+  const most = Math.max(...Array.from({ length: 80 }, (_, i) => act('wait', i / 10).bits ?? []).flat().map(one => one.n))
+  const climb = (kid, heat, low = true) => { const strikes = striker(kid); strikes(low, heat, 0); return Array.from({ length: 60 }, (_, i) => strikes(false, heat, 33 + i * 33)) }
+  const [his] = climb(false, .8)[12], [small] = climb(true, .8)[12]
+  assert.ok(small.n > 0 && small.n < his.n && his.n <= most / 2)
+  assert.ok(climb(false, .8)[2][0].age < 0 && his.age > 0, 'not before he is there')
+  assert.deepEqual(climb(false, .8).at(-1), [])
+  assert.ok(climb(false, .1).flat().length === 0 && climb(false, .8, false).flat().length === 0, 'none for a cold one, none if he stood there')
+})
+
+test('in the page: the sparks fly on in one line, and Reduce Motion has none', t => {
+  const real = Object.fromEntries(['document', 'matchMedia', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame'].map(name => [name, globalThis[name]]))
+  t.after(() => Object.assign(globalThis, real))
+  const film = calm => {
+    let clock = 20000, next
+    t.mock.method(performance, 'now', () => clock)
+    const element = () => { const on = new Set(); return { dataset: {}, style: {}, classList: { toggle() {} }, isConnected: true, append() {}, setAttribute() {}, addEventListener() {}, attachShadow: () => ({ append() {} }), closest: () => null, hasAttribute: name => on.has(name), toggleAttribute: name => on.has(name) ? on.delete(name) : on.add(name) } }
+    const made = [], seat = element(), page = element()
+    Object.assign(globalThis, { document: { createElement: element, createElementNS: () => { const one = { ...element(), animate: () => ({ cancel() {} }) }; made.push(one); return one }, getElementById: () => null }, matchMedia: () => ({ matches: calm }), ResizeObserver: class { observe() {} }, requestAnimationFrame: fn => { next = fn; return 1 }, cancelAnimationFrame() {} })
+    const create = document.createElement
+    document.createElement = () => ({ ...create(), parentElement: seat })
+    const him = stand(page, () => seat, true), out = []
+    const run = ms => { for (const end = clock + ms; clock < end; clock += 17) { next(clock); out.push([...made[0].innerHTML?.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)"[^>]*rx=".5" transform/g) ?? []].map(m => [+m[1], +m[2]])) } }
+    him.set('work')
+    run(12000)
+    out.length = 0
+    him.set('done')
+    run(2500)
+    return out
+  }
+  const flown = film(false).filter(one => one.length)
+  assert.ok(flown.length > 30 && flown.every(one => one.length === 2), 'two, once')
+  for (let i = 1; i < flown.length; i++) flown[i].forEach(([x, y], k) => assert.ok(Math.hypot(x - flown[i - 1][k][0], y - flown[i - 1][k][1]) < 5, `picture ${i}`))
+  assert.ok(film(true).every(one => one.length === 0))
 })
 
 test('he breaks along cracks that grew from the old ones, into pieces that fill him', () => {
@@ -790,22 +889,64 @@ test('ash of a newer end that is old already grows on, without a jump', () => {
   }
 })
 
+/** The colours of his crack as they are drawn, from the middle of his heat outwards. */
+const crackOf = pose => { const g = /id="hc\d+g0"[^>]*>(.*?)<\/radialGradient>/.exec(coal({ ...pose, steps: 10 }))?.[1] ?? ''; return [...g.matchAll(/stop-color="rgb\(([^)]*)\)"|stop-color="#(\w{6})"/g)].map(m => m[1] ? m[1].split(',').map(Number) : [0, 2, 4].map(i => parseInt(m[2].slice(i, i + 2), 16))) }
+
+test('the drawn colour of his crack never jumps, and a question\'s light goes over into the blue one', () => {
+  for (const [first, rest, to] of [...[5, 12, 13.6, 14, 20].flatMap(rest => ['wait', 'work', 'fail', 'cold'].map(to => ['done', rest, to])), ['wait', 8, 'done'], ['wait', 8, 'work']]) {
+    const him = life(true), end = (14 + rest) * 1000
+    him.ask('work', 0)
+    for (let now = 0; now < end; now += 16) { if (now === 14000) him.ask(first, now); him.at(now) }
+    him.ask(to, end)
+    let was, blue
+    // Broken he has no crack any more.
+    for (let now = end; now < end + (to === 'fail' ? 2300 : 3000); now += 16) {
+      const { pose } = him.at(now), is = crackOf(pose), what = `${first} for ${rest} s, then ${to}, after ${now - end} ms`
+      assert.ok(is.length > 5, what)
+      was?.forEach((one, i) => one.forEach((v, k) => assert.ok(Math.abs(v - is[i][k]) <= 35, `${what}: ${one} to ${is[i]}`)))
+      assert.ok(blue === undefined || Math.abs((pose.blue ?? 0) - blue) < .06, `${what}: his eyes, ${blue} to ${pose.blue}`)
+      blue = pose.blue ?? 0
+      if (first === 'wait' && to === 'done') assert.ok(Math.max(...is[Math.round(is.length * .75)]) > 90, `${what} it is dark`)
+      was = is
+    }
+  }
+})
+
+test('the inside warms last: a question lights his crack once he is hot, and at once when he comes from work', () => {
+  const ember = (path, after) => { const him = life(true), end = path.at(-1)[1]; let i = 0, pose; for (let now = 0; now <= end + after; now += 16) { while (path[i] && now >= path[i][1]) him.ask(path[i++][0], now); pose = him.at(now).pose } return pose }
+  const cold = [['cold', 0], ['wait', 4000]]
+  assert.ok(ember(cold, 2500).ember < .02 && ember(cold, 2500).heat > .3, 'the skin first')
+  assert.ok(ember(cold, 7500).ember > .75)
+  assert.ok(ember([['work', 0], ['wait', 14000]], 900).ember > .75)
+  // New work lets it go out slowly.
+  const goes = after => ember([['work', 0], ['wait', 14000], ['work', 22000]], after).ember
+  assert.ok(goes(1000) > .5 && goes(2000) < goes(1000) && goes(3100) < .01, `${[1000, 2000, 3100].map(goes)}`)
+  // Stopped just after a finish: what still glows stays blue until it is out.
+  let glowed = 0
+  for (let after = 0; after < 1500; after += 100) {
+    const { vein: [high, strong] = [0, 0], blue } = ember([['cold', 0], ['work', 3000], ['done', 3700], ['cold', 4700]], after)
+    if (high * strong > .1) { glowed++; assert.ok(blue > .5, `${after}: ${high * strong}, ${blue}`) }
+  }
+  assert.ok(glowed > 3, `${glowed}`)
+})
+
 test('he glows evenly while he waits', () => {
   assert.equal(new Set(Array.from({ length: 200 }, (_, i) => act('wait', i / 7).heat)).size, 1)
 })
 
 test('heat and colours run from one state into the next: nothing flares up, drops out or switches', () => {
-  const most = { heat: .07, amber: .05, blue: .05, red: .05 }
-  for (const small of [false, true]) for (const from of ['cold', 'work', 'wait', 'done']) for (const to of STATES) for (const at of [2300, 5600, 8100, 9700]) {
+  const most = { heat: .07, amber: .05, blue: .05, tide: .05, red: .05 }
+  for (const small of [false, true]) for (const from of ['cold', 'work', 'wait', 'done']) for (const to of STATES) for (const at of [2300, 5600, 8100, 9700, 13500, 14000]) {
     if (from === to) continue
     const him = life(small)
     him.ask(from, 0)
     for (let now = 0; now < at; now += 16) him.at(now)
-    him.ask(to, at)
     let last = him.at(at).pose
+    him.ask(to, at)
     for (let now = at + 16; now < at + 2300; now += 16) {
       const { pose } = him.at(now)
-      for (const [key, step] of Object.entries(most)) assert.ok(Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${from} to ${to} at ${at}: ${key} after ${now - at}`)
+      // Which colour his heat has does not show once there is none.
+      for (const [key, step] of Object.entries(most)) assert.ok(key === 'tide' && last.heat < .02 || Math.abs((pose[key] ?? 0) - (last[key] ?? 0)) <= step, `${from} to ${to} at ${at}: ${key} after ${now - at}`)
       last = pose
     }
   }
