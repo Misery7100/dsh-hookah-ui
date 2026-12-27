@@ -145,7 +145,7 @@ decisions:
   text: |-
     GET /sensencajo/state carries each thread's reviewOwed (boolean) and review; the thread card shows a text chip 'review owed' while one is owed, otherwise after a record 'reviewed: <b> broken', or 'reviewed: all held' when none is broken.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-27T13:13:24Z"
@@ -155,6 +155,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-
@@ -291,7 +297,7 @@ decisions:
   text: |-
     GET /sensencajo/state carries each project's stats; the project card shows one text line under its threads: '<threads> threads · <firstTryPasses> of <doneReports> done passed first try · criteria named <criteriaNamed>/<criteriaTotal> · <reviews> reviews: <broken> broken · <escalations> escalations', leaving out a part while its first count (threads, doneReports, criteriaTotal, reviews, escalations) is 0, so '0 of 10 done passed first try' shows; every word stays plural ('1 escalations'); the line uses the card's caption style and shows nothing when every part is left out. The line ends with '<memoryRewrites> memory rewrites: <linesRetired> lines retired', left out while memoryRewrites is 0.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-17T20:52:08Z"
@@ -315,6 +321,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-

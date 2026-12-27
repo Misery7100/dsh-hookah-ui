@@ -9,25 +9,43 @@ decisions:
   text: |-
     The Modal component takes wide; a wide dialog is width: min(800px, 100%), every other dialog stays min(560px, 100%); only project Settings passes wide.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-
     Project Settings replaces the Checks group and the Reviews group with one group 'Checks and reviews', where Checks sits today, hint 'What sensencajo runs and skips in each folder. Only you set these.'; one card per saved folder still in the form, in the project's folder order, headed by the folder path in monospace; a folder added in this save gets its card once saved. Supersedes the layout parts of 0116 row 7, 0134 row 7 and 0137 rows 3 and 17.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-
     Each folder card holds, in order, Check command, Check files and Skip review, each with its label and hint above it and the field at the card's full width, aria-label '{label}: {dir}'. Hints: 'Runs in a thread's worktree when the thread reports done. It must exit 0; with several lines, the last line's exit code counts.'; 'Files the check depends on, one glob per line. A thread that changes one is sent back before its check runs, unless its scope names the file.'; 'Files whose changes alone owe no new review once a thread has had one, one glob per line.'
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
     The check command field is a monospace (--dsw-font-mono) textarea, 3 rows growing with its text to 12 then scrolling, long lines wrapped, spellcheck, autocorrect and autocapitalize off, placeholder 'npm test'; inner newlines are kept and sent; the route stores the command trimmed at both ends, newlines inside unchanged, and the shell runs it as written.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/projects.js
   history:
   - at: "2026-12-27T13:13:27Z"
@@ -37,12 +55,24 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/projects.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
     Check files and Skip review are monospace textareas, 2 rows growing to 8, showing the stored globs one per line, placeholders 'vitest.config.*\ntest/baseline/**' and 'CHANGELOG.md\ndocs/**'; the form splits the text on commas and newlines, trims, drops blanks, and sends the globs joined with ', ' only when they differ from the stored list.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
@@ -61,12 +91,24 @@ decisions:
   text: |-
     the check command and glob fields grow by CSS field-sizing: content between a minimum of 3 (globs 2) and a maximum of 12 (globs 8) lines, padding and borders included; where a browser lacks field-sizing the field keeps its rows and scrolls, and the owner can drag it taller (resize: vertical).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#2
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
     Check files and Skip review turn spellcheck, autocorrect and autocapitalize off too, as the check command does.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#3
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."

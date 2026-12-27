@@ -95,7 +95,7 @@ decisions:
     GET /sensencajo/state gives each project prWaits, the number of its pull request waits (0 when none); the Coordinator card adds 'Watching {n} pull requests' ('Watching 1 pull request') to the end of its bottom caption line, joined with ' · ', while it is more than 0; a project with no coordinator shows only 'No coordinator'.
   paths:
   - plugins/projects/host/routes.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-21T23:44:29Z"
     field: text
@@ -110,6 +110,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-

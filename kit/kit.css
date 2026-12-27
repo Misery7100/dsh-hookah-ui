@@ -1,0 +1,46 @@
+/* Styles of kit.jsx, in dsh's own colours, so it stands in either look. Doubled classes outweigh dsh's CSS modules. */
+/* What waits for the owner: the look's amber is legible as a text on white; dsh's own stands in without it. */
+.hui-kit { --hui-kit-ask: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+.hui-kit-button.hui-kit-button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; line-height: 20px }
+.hui-kit-quiet.hui-kit-quiet { color: var(--dsw-alias-label-secondary) }
+.hui-kit-danger.hui-kit-danger { color: var(--dsw-alias-state-error-primary) }
+.hui-kit-danger-main.hui-kit-danger-main { background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-bg-base) }
+.hui-kit-danger-main.hui-kit-danger-main:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-label-primary)) }
+.hui-kit-choice.hui-kit-choice { flex: 0 1 auto; min-width: 0; max-width: 60% }
+.hui-kit-select { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% + 8px); min-height: 32px; border: 0; border-radius: 8px; padding: 0 8px; margin-inline-end: -8px; background: none; color: inherit; font: inherit; cursor: pointer }
+.hui-kit-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-kit-select > svg { flex: none; color: var(--dsw-alias-label-tertiary) }
+.hui-kit-select:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover) }
+.hui-kit-select:disabled { color: var(--dsw-alias-label-tertiary); cursor: default }
+.hui-kit-select:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
+.hui-kit-menu.hui-kit-menu { max-width: min(360px, calc(100vw - 24px)) }
+.hui-kit-input.hui-kit-input { box-sizing: border-box; width: 200px; min-width: 0; height: 34px; padding: 0 12px; border-radius: 10px; background: none }
+.hui-kit-field { box-sizing: border-box; border: 1px solid var(--dsw-alias-border-l3); border-radius: 10px; background: none; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 20px }
+.hui-kit-field::placeholder { color: var(--dsw-alias-label-tertiary) }
+.hui-kit-field:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary) }
+textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize: vertical; field-sizing: content; min-height: calc(var(--rows, 2) * 1lh + 18px); max-height: 260px }
+.hui-kit-field[data-code] { font-family: var(--dsw-font-mono, monospace); font-size: 13px }
+.hui-kit-group { min-width: 0; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
+.hui-kit-group + .hui-kit-group { margin-top: 26px }
+.hui-kit-group-title.hui-kit-group-title { margin: 0 0 2px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
+.hui-kit-hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere }
+.hui-kit-row { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 10px 0 }
+.hui-kit-row + .hui-kit-row { border-top: .5px solid var(--dsw-alias-border-l2) }
+.hui-kit-row[data-tall] { flex-direction: column; align-items: stretch; gap: 8px }
+.hui-kit-text { flex: 1; min-width: 40%; display: flex; flex-direction: column; gap: 2px }
+.hui-kit-title { overflow-wrap: anywhere }
+.hui-kit-failed { flex: 1 1 220px; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-state-error-primary); overflow-wrap: anywhere }
+/* A dialog's buttons; a refusal takes the line above them. */
+.hui-kit-foot { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px }
+.hui-kit-foot > .hui-kit-failed { order: -1; flex: 1 0 100%; max-height: 25vh; overflow: auto }
+/* The dialog keeps to the window; what is too long scrolls inside, and the buttons stay in reach. */
+.hui-kit-dialog.hui-kit-dialog { width: min(480px, 100%); max-height: 100%; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
+.hui-kit-wide.hui-kit-wide { width: min(800px, 100%) }
+.hui-kit-dialog-body.hui-kit-dialog-body { min-height: 0; overflow: auto; scrollbar-width: thin }
+@media (width < 768px) {
+  .hui-kit-button.hui-kit-button { height: 36px }
+  .hui-kit-bare.hui-kit-bare { width: 36px; padding: 0 }
+  .hui-kit-bare .hui-kit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .hui-kit-select, .hui-kit-field, .hui-kit-input { min-height: 40px }
+  .hui-kit-field { font-size: 16px }
+}

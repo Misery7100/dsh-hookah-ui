@@ -92,7 +92,7 @@ decisions:
   text: |-
     The Proposed rules card shows 'For threads' or 'For reviews' before each rule, and its caption reads 'The coordinator learned these from your threads. Added rules reach every new session, or every review.' The project's Settings gain a field 'Review rules' under 'Standing rules', hint 'Every review brief in this project carries these. Only you write them; leave empty for none.', saved as changes.reviewRules through the project edit route.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/common.js
   - plugins/projects/host/memory.js
   history:
@@ -103,6 +103,13 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/common.js
+    - plugins/projects/host/memory.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-

@@ -82,7 +82,7 @@ decisions:
     Where a criterion with by is shown to the owner its text is followed by who settles it: ' · settled by CI' or ' · settled by the owner' in the opened row, whose criteria in /sensencajo/state carry by, and ' (settled by CI)' or ' (settled by the owner)' in the pull request body, always unticked.
   paths:
   - plugins/projects/host/store.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-27T13:13:27Z"
@@ -93,6 +93,13 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/store.js
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-
@@ -113,13 +120,26 @@ decisions:
     Supersedes 0122 row 4's line: it reads 'No result under Verified: <ids joined by ", ">'. The opened row and the pull request body leave out both this line and the old 'Not named under Verified: ' one, which stored reports keep (0128 row 12).
   paths:
   - plugins/projects/host/store.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/store.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 11
   grade: ASSUMED
   text: |-
     Changes 0128 row 17's label: the Quality card's 'Criteria named' reads 'Criteria shown'; the opened row's screen-reader words 'named' and 'not named' read 'shown' and 'not shown', and a criterion with by has neither. The store's names (lastNamed, criteriaNamed, criteriaTotal) and the state's named stay.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 12
   grade: ASSUMED
   text: |-

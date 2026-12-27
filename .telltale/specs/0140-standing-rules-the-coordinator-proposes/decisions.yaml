@@ -103,7 +103,13 @@ decisions:
   text: |-
     The project page shows a Proposed rules card between the Coordinator and Spend row and Threads, only while a proposal waits; each proposal shows its rule pre-wrapped, 'Why: {why}', and 'Seen in:' with each thread's task cut to 60 characters (no session id, branch or path, as 0128 row 13), and two buttons with icon and text, Add to rules and Dismiss.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-
@@ -122,7 +128,7 @@ decisions:
   text: |-
     the dashboard's Projects table shows '{n} rule proposed' or '{n} rules proposed' in the project's Threads cell after need you and in progress, and such projects sort with those that need the owner (needs plus rules); while a project is paused its paused text replaces the cell, as today.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-21T17:18:27Z"
     field: grade
@@ -148,6 +154,11 @@ decisions:
     why: |-
       Owner: the dashboard's project row tells the owner a rule waits, as confirmed in chat on 2026-12-21.
     from: p1#9
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 11
   grade: ASSUMED
   text: |-
@@ -214,8 +225,14 @@ decisions:
   text: |-
     the Proposed rules card's caption reads 'The coordinator saw these in two or more threads. Added rules reach every new session.'; 'Seen in:' joins the tasks with '; ', each cut to 59 characters and '…'; a refused Add or Dismiss shows 'Not saved: {reason}' beside the buttons.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#5
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-

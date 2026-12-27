@@ -10,7 +10,7 @@ decisions:
     A global setting threadCompactTokens in store.data.defaults: a whole number, default 150000, 0 for never; setDefaults refuses anything else as it does rolloverTokens. Settings › Sensencajo, Alerts group, under Roll over at: label 'Compact a thread at (tokens)', hint 'Before an idle thread past this many tokens of context gets a new message, DSH summarizes its history. 0 for never.'
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:26Z"
     field: paths
@@ -19,6 +19,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-

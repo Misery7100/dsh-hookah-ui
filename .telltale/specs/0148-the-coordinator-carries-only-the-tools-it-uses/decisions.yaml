@@ -64,7 +64,13 @@ decisions:
   text: |-
     Settings › Sensencajo, group Defaults, after the coordinator's model: a monospace textarea, 6 rows growing to 12, spellcheck, autocorrect and autocapitalize off, label 'Tools the coordinator does without', hint 'One name per line. Each tool costs tokens in every request. New coordinators follow this list.' It shows the stored or default list one per line and sends the names split on commas and newlines, only when they differ.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-

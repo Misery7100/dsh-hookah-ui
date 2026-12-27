@@ -45,7 +45,7 @@ decisions:
     Each new thread record stores selection: { provider, model, reasoningEffort }, what it starts on: the named or fixed selection, or agentDefaultModel.currentSelection() read at spawn when it follows the default; absent when that service is missing. Every model label the panel shows (a project's thread model, the coordinator, a thread) reads "provider/model · effort" when an effort is set, else "provider/model"; a thread row reads it from the live agent or else from selection.
   paths:
   - plugins/projects/host/threads.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T02:01:43Z"
     field: text
@@ -60,6 +60,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/threads.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
@@ -86,7 +92,7 @@ decisions:
   text: |-
     Settings › Sensencajo shows an "Escalation ladder" group after Alerts and before Prices, hint "When a thread fails, the coordinator restarts its task on the next rung. Empty: the coordinator names the model itself.", "No rungs" when empty, else one line per rung "<n>. provider/model · effort", the effort reading "default" when empty, with Up, Down and Remove buttons (Up disabled on the first, Down on the last). "Add rung", disabled at 6 rungs, opens the "Add a rung" dialog: a Model select of the catalog (a provider/model text field when the catalog fails) and an Effort select of "Default" then that model's catalog efforts, reset to Default when the model changes; Save is disabled until a model is chosen. Every change posts the whole list; a refusal shows under the group or in the dialog, which stays open. /sensencajo/models returns [{ provider, model, efforts: [<id>...] }], efforts [] for a model without reasoning.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/routes.js
   history:
   - at: "2026-12-17T02:12:20Z"
@@ -103,6 +109,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/routes.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
@@ -178,7 +190,7 @@ decisions:
   paths:
   - plugins/projects/host/routes.js
   - plugins/projects/host/threads.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:24Z"
     field: paths
@@ -187,6 +199,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/host/threads.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 11
   grade: ASSUMED
   text: |-
@@ -241,7 +260,7 @@ decisions:
     defaults.defaultThreadModel and defaults.defaultCoordinatorModel are { provider, model, effort }, effort "" meaning the model's default; setDefaults checks a non-empty effort with the model against the catalog, refusing as "the default <thread|coordinator> model model override rejected: <reason>", and an effort with an inherited (empty) model as "<key>: an effort needs a model". Settings › Sensencajo shows an Effort select after each default model field: "Default", then the chosen model's catalog efforts; it resets to Default when the model changes and is disabled while the model is inherited. project add copies the default thread effort into threadDefaults.reasoningEffort and the coordinator effort into coordinatorDefaults.reasoningEffort with their models. Supersedes 0107 row 24's "it carries no reasoning effort".
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:24Z"
     field: paths
@@ -250,12 +269,18 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 15
   grade: ASSUMED
   text: |-
     The project Settings modal and Settings › Sensencajo show, after each thread and coordinator model, an Effort select labelled "<model label> effort": "Default", then that model's catalog efforts, and a stored effort the catalog does not list as "<effort> (not in the list)". It is disabled, with the hint "Follows DSH's default model and its effort", while the model is the default; changing a model resets its effort to Default. Without a catalog the model is a text field and no Effort select shows, and the stored effort is kept. The modal posts effort and coordinatorEffort when model or effort changes, each with its model. Supersedes 0107 row 10.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T02:50:41Z"
     field: text
@@ -264,6 +289,11 @@ decisions:
     why: |-
       Owner accepted as built: the Effort select's label, hint and fallback without a catalog.
     from: p4#3
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-
@@ -312,7 +342,7 @@ decisions:
     In /sensencajo/state each project's threadModel and coordinatorModel are { provider, model, effort }, effort "" for the model's default.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p4#6
   history:
   - at: "2026-12-27T13:13:24Z"
@@ -322,6 +352,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p3#3
   at: "2026-12-17T02:30:52Z"

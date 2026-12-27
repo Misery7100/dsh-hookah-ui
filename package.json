@@ -39,7 +39,7 @@
     "plugins/projects/package.json",
     "plugins/projects/cordis.patch.yml",
     "plugins/projects/host/",
-    "plugins/projects/client/",
+    "plugins/projects/lib/",
     "plugins/projects/icon.svg",
     "plugins/projects/locale/",
     "THIRD_PARTY_NOTICES.md"

@@ -935,3 +935,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` 97 passed, the same tests as before but for names
   action: decided
+- n: 88
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:24:24Z"
+  attempt: 1
+  claim: |-
+    0051 P5 redrew the pages; still two views in one slot, a click on a project's row opens it, Projects leads back, and one gone from the poll shows the overview
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
+  action: decided
+- n: 89
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:24:24Z"
+  attempt: 1
+  claim: |-
+    0051 P5: one thread row open at a time over the whole page; tabs Open, Pull requests and History; Archived n switches the list of projects
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
+  action: decided
+- n: 90
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:24:24Z"
+  attempt: 1
+  claim: |-
+    0051 P5: the overview's header holds the title and Add project, no New thread and no project picker
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
+  action: decided
+- n: 91
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:24:24Z"
+  attempt: 1
+  claim: |-
+    0051 P5: no model, session id, branch, path or Message in a row; the three Copy buttons of an opened row are the way to them, and the dash for a missing price names no model
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
+  action: decided

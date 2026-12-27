@@ -108,7 +108,7 @@ decisions:
     The owner pauses and resumes from the project card (a 'Pause' button beside New thread, reading 'Resume' while paused, New thread hidden while paused, and a caption 'Paused since <HH:MM> UTC' marked for attention, with ' (<reason>)' when the reason is not owner), from the owner-only POST /sensencajo/project/pause { projectId, paused: boolean }, and from '/sensencajo project pause <id>' and 'project resume <id>'; /sensencajo/state carries pausedAt and pauseReason on a paused project.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:25Z"
     field: paths
@@ -117,6 +117,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: Archiving or removing a paused project clears its pause and drops held.
@@ -136,7 +142,7 @@ decisions:
   paths:
   - plugins/projects/host/agents.js
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T04:36:22Z"
     field: text
@@ -152,6 +158,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/agents.js
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-
@@ -187,7 +200,7 @@ decisions:
   paths:
   - plugins/projects/host/projects.js
   - plugins/projects/host/spend.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T04:36:01Z"
     field: text
@@ -209,6 +222,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/host/spend.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 12
   grade: ASSUMED
   text: |-
@@ -216,7 +236,7 @@ decisions:
   paths:
   - plugins/projects/host/projects.js
   - plugins/projects/host/spend.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T04:36:22Z"
     field: text
@@ -232,6 +252,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/host/spend.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 13
   grade: ASSUMED
   text: |-

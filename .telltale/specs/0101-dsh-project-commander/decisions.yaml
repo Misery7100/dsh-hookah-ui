@@ -73,9 +73,10 @@ decisions:
 - id: 5
   grade: LOCKED
   text: |-
-    The client module is a single lazy factory: React comes from the browser module table through the factory's require('react'), its only require, and ctx is the argument of apply(ctx). No import React, no JSX build, no Vite/bundler, no @deepseek-ai/dsh-client-ui-primitives or any other Harness Client package.
+    The browser half is one lazy factory, built by build/index.mjs from client/index.jsx into lib/client.js. React and dsh's shared controls (@deepseek-ai/dsh-client-ui-primitives/client) come from the browser module table through the factory's require; it requires nothing else and carries no copy of either.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  - build/index.mjs
   history:
   - at: "2026-12-22T16:48:33Z"
     field: text
@@ -84,12 +85,30 @@ decisions:
     why: |-
       Owner: the row's wording was wrong, not the code; DSH's own client template takes React from the module table the same way.
     from: p0#138
+  - at: "2026-12-27T13:14:44Z"
+    field: text
+    was: |-
+      The client module is a single lazy factory: React comes from the browser module table through the factory's require('react'), its only require, and ctx is the argument of apply(ctx). No import React, no JSX build, no Vite/bundler, no @deepseek-ai/dsh-client-ui-primitives or any other Harness Client package.
+    why: |-
+      Owner, 2026-12-27: accepted plan 0051 (5.1 and 5.4), the same build as ui and dsh's shared controls first.
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      Owner, 2026-12-27: accepted plan 0051 (5.1 and 5.4), the same build as ui and dsh's shared controls first.
 - id: 6
   grade: ASSUMED
   text: |-
     Theme tokens only: client styles use --dsw-alias-* tokens; literal colors only for artwork.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: LOCKED
   text: |-
@@ -186,7 +205,7 @@ decisions:
     the host serves GET /sensencajo/state as a webServer resource route (required auth); the client fetches it on mount and every refreshMs (Config refreshMs, default 5000) while the page is open.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#9
   history:
   - at: "2026-12-27T13:13:21Z"
@@ -196,13 +215,19 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-
     the panel shows each live thread's context tokens as pressureTokens / contextWindow from ctx.tokenMeter.contextPressure; a rate is added when a measurement over time is specified.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#10
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -212,6 +237,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 17
   grade: ASSUMED
   text: |-
@@ -232,7 +263,7 @@ decisions:
     the panel shows model and tokens for loaded threads only and marks the rest not loaded; reading cold sessions through sessionQuery is added when the panel needs history for them.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#18
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -242,6 +273,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 19
   grade: ASSUMED
   text: |-

@@ -9,7 +9,7 @@ decisions:
   text: |-
     Each project card has a 'Settings' button (the DSH settings-outline cog beside its text label) that opens a settings modal editing the coordinator model, thread model, preset, memory path, and dirs; saving goes through the host edit path with model validation.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-16T02:05:21Z"
@@ -26,6 +26,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-
@@ -55,7 +61,7 @@ decisions:
     the settings modal edits the coordinator model: it is validated like the thread model, stored in coordinatorDefaults (preset kept), and, when the project has a coordinator, selected on its session through sessionController.resolveAgent and agent.model.select; inherit selects the default model current at save time. 'project coordinator' then overlays its options on the stored coordinatorDefaults.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#2
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -65,13 +71,19 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-
     saving a coordinator model resumes a coordinator that is not loaded, through sessionController.resolveAgent, and selects the model on it; when that fails the store keeps the change, the reply carries a warning, and the modal stays open showing it.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#9
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -81,20 +93,32 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-
     when the modal changes a thread or coordinator model it sends an empty effort, clearing the stored one; the effort stays settable with '/sensencajo project edit <id> effort=<id>'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#4
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 11
   grade: ASSUMED
   text: |-
     GET /sensencajo/presets returns [{ id, name }] from agentPresets.list(), broken presets left out, for the preset dropdown; it answers 503 when no preset registry is mounted, and the modal then shows a text field.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#3
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -104,6 +128,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 12
   grade: ASSUMED
   text: |-
@@ -151,15 +181,21 @@ decisions:
   text: |-
     the settings modal sends only the fields that differ from the project as it was when the modal opened; a field edited elsewhere in the meantime is kept, unless the modal changed it too, and then the save wins.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#8
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-
     when the catalog is unavailable the modal's model fields are text fields whose typed models are refused by the host's catalog validation; only inherit (empty) saves until the catalog is back.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#10
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -169,19 +205,31 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 17
   grade: ASSUMED
   text: |-
     each model field is one dropdown of the catalog's 'provider / model' pairs, with an empty 'Default model' option first and a '(not listed)' option for a stored pair the catalog no longer lists.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#11
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-
     the modal's preset field edits the thread preset (project.preset), with an empty 'Default preset' option; the coordinator's preset is set only by 'project coordinator preset=', and an unknown preset id is refused at save.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   from: p1#13
   history:
@@ -192,6 +240,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 19
   grade: ASSUMED
   text: |-
@@ -225,15 +279,27 @@ decisions:
   text: |-
     the settings modal is a dialog (role dialog, aria-modal) that takes focus on open, keeps Tab inside, closes on Escape, a backdrop click or Cancel without saving, and returns focus to the gear.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#15
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 22
   grade: ASSUMED
   text: |-
     the sidebar label and the page heading both read client.js EN.title, 'Sensencajo'; locale/en.json keeps only the bundle meta.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#16
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 23
   grade: ASSUMED
   text: |-
@@ -325,14 +391,20 @@ decisions:
   text: |-
     the card's 'N threads · W working · I idle' counts only threads outside resolved and archived, which sit under their own collapsed 'Archived (n)' toggle; both lists start collapsed each time the panel opens (the open state is not stored); the coordinator row stays visible outside the thread list.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#5
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 30
   grade: ASSUMED
   text: |-
     Threads that are resolved (stored state) or archived (in DSH's archive set, per 0104 row 3) show under a collapsed 'Archived (n)' toggle and are never left out. A card whose threads are all closed shows the no-threads hint above that toggle.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   from: p2#9
   history:
@@ -350,9 +422,21 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 31
   grade: ASSUMED
   text: |-
     The page header has a 'Global settings' button (the DSH settings-outline cog beside its text label) that opens the global defaults modal of row 3.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."

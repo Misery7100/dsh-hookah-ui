@@ -1,0 +1,30 @@
+# telltale: the log of phase 5 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-27T13:14:44Z"
+  plan: |-
+    Browser half of projects from kit/ (row 9 of the kit) and the approved sketch (p0#3: 1A, 2A, 3A, 4). kit/kit.jsx and kit.css: button, dialog, menu choice, settings rows over dsh's controls. plugins/projects/client: words, api, state, changes keep today's logic unchanged; Overview, Project, rows, numbers, dialogs, fields, settings, defaults draw it; index.jsx registers the same slots. Built like ui (0101 row 5 as amended), CSS in the head once. The old client/index.js goes. Tests of the page are rewritten for the new markup; tests of logic keep their cases. Unsettled: what the sketch leaves out of today's page (coordinator curve, criteria and review counts, prices per project today, budget line) goes; paging of projects goes; queued and idle threads stand on the project's page; proposed rules stand above the threads.
+- n: 2
+  at: "2026-12-27T13:24:24Z"
+  note: |-
+    What today's page had and the approved sketch leaves out, so it is gone: the four stat cards, spend by project today, the two line charts, the budget lines, paging of projects, criteria and review counts under Quality, preset, models and Roll over at under Setup. An inherited model shows no effort row instead of a disabled one.
+- n: 3
+  at: "2026-12-27T13:24:24Z"
+  note: |-
+    Settled while building: the model stands before its provider in every choice, since the provider's long name cut the part that tells models apart; amber is the look's legible one, dsh's own without it; the sentence about a new coordinator is left out once the switch is due; two controls (menu choice and settings rows) are ours in kit/, everything else is dsh's. The settings page of core keeps its own few rows: it is one list, and kit would add more than it saves.
+- n: 4
+  at: "2026-12-27T13:33:00Z"
+  note: |-
+    Kept after the review. Own dots, tabs and pages, not dsh's StateDot and SegmentedTabs: a spinner per row and equal-width tabs are not what 2A draws. core and ui keep their own few rows until a page of theirs grows. The open-thread cap is one server setting, so Limits has no field for it and Setup only shows it. A reached budget is red like a failure: it stops new threads. Ready to merge stays green among what waits, as 1A draws it. dsh's menu does not tell a screen reader which row is chosen; the closed button does, and the menu starts on that row.
+- n: 5
+  at: "2026-12-27T13:33:00Z"
+  note: |-
+    Dropped with the old page, beside p5#2: the coordinator's context per project on the overview, its cost today as a figure (it stands in the day's bar), the number of rollovers, a project's week total, the counts in its header, open threads of archived projects on the overview. The host still sends coordinatorToday and contextHistory, which no page reads: P6 decides on them. The small dialogs without a drawing (Add project, archive, price, rung) follow New thread's.
+- n: 6
+  at: "2026-12-27T13:33:00Z"
+  review: |-
+    39 findings: 21 fixed (archived projects can be edited and deleted again, long refusals wrap, menus start on the chosen row, red Delete stays red, idle is only idle, rungs name the provider, typed model and folder kept, notices, README, tests), 16 logged (p5 notes), 2 rows to amend once the phase is closed

@@ -46,7 +46,7 @@ decisions:
     store.json projects gain pullRequests, a boolean, false when absent, set only through the owner's project edit route: the Settings dialog's checkbox 'Open a pull request when a thread is resolved', or '/sensencajo project edit <id> pullRequests=on|off'. Rounds start only while it is on and DSH's forge is there (pullsOn), the same test as the protocol sentences; turning it off leaves open pull requests watched and archived on merge, with no more rounds.
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-19T14:14:54Z"
@@ -64,13 +64,20 @@ decisions:
     - plugins/projects/host/store.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    - plugins/projects/host/store.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
     pull requests need DSH's forge (ctx.forge, the 'Change requests & worktrees' plugin on DSH's Plugins page) and the host's signed-in gh. Without the forge the Settings checkbox is disabled while unticked, with the note 'Needs Change requests & worktrees, on DSH's Plugins page', and stays enabled while ticked so it can be turned off; the edit route refuses pullRequests=on with 'pull requests need DSH's Change requests & worktrees plugin'; resolve says '; no pull request: DSH's Change requests & worktrees plugin is off' and the protocols leave their pull request lines out. Without ctx.forgeSession, or when the thread's session cannot be resolved, the pull request is not bound to DSH's session panel and a warning is logged.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T13:31:59Z"
     field: text
@@ -86,6 +93,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
@@ -126,7 +139,7 @@ decisions:
     store.json threads gain pr: { url, number, state, rounds, openedAt, error? }, state one of opening, open, merged, closed or failed. Any failure while opening (git rev-list, push, gh, or gh printing no pull request URL) stores state failed and error, the failure's first line; a pr found in state opening at start becomes failed with 'DSH restarted while it was being opened'. The row reads 'PR not opened: <error>' under Needs you with a Retry PR action. Nothing retries on its own.
   paths:
   - plugins/projects/host/pulls.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T13:31:58Z"
     field: text
@@ -142,6 +155,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/pulls.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
@@ -249,7 +268,7 @@ decisions:
     At most pr.limit rounds per pull request, 3 unless Fix again raised it. When one more would start, pr.stuck is set to checks, conflict or review (a failed check first, then a conflict), and P3's row goes under Needs you reading 'CI failed after <n> rounds', 'Merge conflict after <n> rounds' or 'Review not settled after <n> rounds'; pr.stuck clears once nothing calls for a round. POST /sensencajo/thread/pr/again { sessionId } (owner only) sets pr.limit to rounds + 1 and clears pr.stuck; it is refused unless the pull request is open ('thread <id> has no open pull request') and stuck ('thread <id>'s pull request has rounds left'). /sensencajo/state sends pr.rounds, pr.limit, pr.stuck, pr.error and pr.round { k, threads (R<n> to review thread id), at } as stored.
   paths:
   - plugins/projects/host/pulls.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T14:12:46Z"
     field: text
@@ -272,6 +291,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/pulls.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 13
   grade: ASSUMED
   text: |-
@@ -317,7 +342,7 @@ decisions:
   text: |-
     A thread with a pull request takes its row state from it while the thread is resolved, while it is archived and its pull request merged or closed, or while a round is in flight and the thread neither asks nor is blocked; an archived thread whose pull request is still open reads Archived, and a resolved thread whose pull request failed to open reads Resolved while the project's pullRequests is off. Needs you, after Review owed and in this order: Ready to merge (green; Open PR, primary); CI failed, Merge conflict or Review not settled (amber; from pr.stuck, or a failed check or conflict with no round to come; signal 'after <n> rounds' once the rounds are used up; Fix again once stuck, otherwise Open PR); PR not opened (red; signal its error; Retry PR). In progress, after Working and in this order: Fixing (blue; a round in flight, or a failed check or conflict whose round can still come while pullRequests is on; signal 'Round <k> of <limit>' or 'Round <k> of <limit> due'; Open PR), Opening PR (grey), Checks running (blue; checks pending; Open PR), Awaiting review (grey; any other open pull request; Open PR). History: Merged and PR closed (grey; Open PR). The state column shows the state; the task is followed by '#<number>' in the caption colour. An opened row shows Open PR in its actions when the row's own action is not Open PR, and 'Last push failed: <error>' when an open pull request has one. A Fixing row whose thread is working counts as working in the dashboard header and the Threads stat card.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T14:39:23Z"
     field: text
@@ -333,13 +358,18 @@ decisions:
     why: |-
       Owner approved as built: no row stays in Needs you with an action the route refuses, and no round shows as due when none can come.
     from: p3#6
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-
     The project page has a Pull requests card below Threads, shown only while DSH's forge is there: the open pull requests of the project's repositories that the signed-in GitHub user authored or is asked to review. The card reads GET /sensencajo/pulls?project=<id> itself, on mount and every 60 s while shown; /sensencajo/state carries no pulls. The route returns { items: [{ number, url, title, author, draft, checks, review, thread? { sessionId, task } }], errors? }, newest update first: for each repository (project.repos entries as github.com/<owner>/<name>, malformed ones skipped, or when none parses each folder's origin through forge.repositoryFromRemote, duplicates dropped), two forge.listForViewer reads, authored and review-requested, open, 20 each, merged by url, each timing out at 30 s; a read that fails is left out and its first line returned in errors. It answers 503 without the forge and 404 'unknown project <id>', and is registered as /sensencajo/state is. Each row shows '#<n> <title>', then 'by <author>', 'Draft', 'Checks passed|failed|running' (nothing for none), 'Approved|Changes requested|Review required' (nothing for none) and the thread's task, with Open PR; 'Not read: <reason>' per failed read; 'Reading pull requests…' before the first answer; 'No open pull requests.' when empty.
   paths:
   - plugins/projects/host/routes.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T14:39:23Z"
     field: text
@@ -362,6 +392,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 17
   grade: ASSUMED
   text: |-
@@ -495,22 +531,40 @@ decisions:
   text: |-
     Ready to merge is the forge's mergeReady with checks success or none, no round in flight and not stuck; an unanswered review thread on such a pull request starts a round within 5 minutes, and the row moves to Fixing. A failed check or conflict whose round has not started shows Fixing with 'Round <rounds+1> of <limit> due'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#3
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 24
   grade: ASSUMED
   text: |-
     Open PR carries the right-up-outline icon before its label, as Open session does, and opens the pull request's url in a new tab (window.open with noopener); Retry PR and Fix again carry no icon.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#5
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 25
   grade: ASSUMED
   text: |-
     wherever the panel shows a pull request's error (PR not opened's signal, Last push failed in an opened row), the thread's worktree path reads 'its worktree' and its branch 'its branch'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#7
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p1#4
   at: "2026-12-19T13:34:36Z"

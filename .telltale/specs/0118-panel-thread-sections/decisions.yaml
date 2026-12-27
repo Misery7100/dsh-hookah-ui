@@ -9,13 +9,19 @@ decisions:
   text: |-
     Supersedes 0107 rows 29-30's single 'Archived (n)' toggle. A project card lists, after its coordinator row: its open threads (neither resolved nor archived) in the existing collapsed thread list; then, when any, a collapsed 'Resolved (n)' toggle with the threads whose state is resolved, keeping their Archive button (0104 row 9); then, when any, a collapsed 'Kept worktrees (n)' toggle (row 2). Each list is newest first; every toggle starts collapsed each time the panel opens.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-
     Archived threads (state archived, from DSH's archive set) are left off the card, except those with worktreeKept true, which show under 'Kept worktrees (n)'; their meta reads 'archived', 'worktree kept', the worktree path, then the branch, model and, when the session is loaded, its tokens, as every row starts with its state. The 'worktree removed' label and string are gone: no card shows such a thread.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T21:59:20Z"
     field: text
@@ -24,12 +30,23 @@ decisions:
     why: |-
       Owner accepted as built: every thread row keeps one shape, its state first.
     from: p1#2
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-
     The card's empty hint reads 'No open threads. Start one with New thread.' (replacing 'No threads yet. Start one with New thread.') and shows only when the card has no open and no resolved thread.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-

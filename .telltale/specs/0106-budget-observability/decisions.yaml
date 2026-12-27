@@ -109,7 +109,7 @@ decisions:
     GET /sensencajo/state gives each thread and coordinator usage: { total, cachedShare }, absent while total is 0, and each project the same summed over its coordinator ledger and every thread not removed, archived ones included even where the card hides them, so archiving never lowers a project's spend; total = miss + hit + write + out, cachedShare = floor(100 * hit / (miss + hit + write)), 0 when no input. A row's meta shows '<total> tokens · <cachedShare>% cached', the total in k below 1M and in M from 1M (one decimal below 10M); the project head shows it after a 'Used' label; the context-pressure figure and its format stay.
   paths:
   - plugins/projects/host/routes.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T22:38:19Z"
     field: text
@@ -125,13 +125,19 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-
     Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, hours, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor the multiplier inside hours (1 only when absent; an emptied field is refused), hours per row 5, one entry per provider/model; the host does not check the model against the live catalog. Settings › Sensencajo shows a Prices group: one line per price, its title "<provider> / <model>", its description "$<hit> hit · $<miss> miss · $<output> out" then " · ×<peakFactor> <hours>" when it has hours, and Edit and Remove buttons with text labels; then an Add price button. Add price and Edit open a dialog with stacked labeled fields: Model (a dropdown from the live catalog; a provider/model text field while the catalog is unavailable), Cache hit, Cache miss, Output, Hours (UTC), and × inside hours; its Save posts the whole list to POST /sensencajo/defaults as { changes: { prices } } and shows a refusal in the dialog; Remove posts the list without that line. Refusals: "prices must be a list of { provider, model, hit, miss, output, hours, peakFactor }", "each price names a provider and a model", "two prices for <provider>/<model>", "price for <provider>/<model>: <field> must be a number >= 0", "price for <provider>/<model>: hours must look like Mon-Fri 01:00-04:00, 06:00-10:00". No price or model id is written in code (0101 row 7).
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-16T22:56:58Z"
@@ -155,6 +161,13 @@ decisions:
     - plugins/projects/host/store.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    - plugins/projects/host/store.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
@@ -180,7 +193,7 @@ decisions:
   text: |-
     A row or project head shows "$<cost>" (two decimals; "<$0.01" below a cent) after its tokens only when every model in its ledger has a price; otherwise it shows tokens only, and on a thread row the dash's title reads "No price for this thread's model; add one under Settings › Prices", naming no model (0128 row 13).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T22:38:19Z"
     field: text
@@ -195,6 +208,11 @@ decisions:
     why: |-
       Owner (settling 0128 row 13): keep models off thread rows; the cost dash's tooltip names no model and points to Settings › Prices.
     from: p0#5
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-

@@ -199,8 +199,14 @@ decisions:
   text: |-
     Supersedes 0131 row 24's texts. Under a reviewer model DSH does not let agents pick, both Settings show, as a caption and not as an error: 'DSH does not let an agent pick this model for a subagent. sensencajo\'s own reviews use it all the same; a review the coordinator has to start itself runs on DSH\'s default subagent model.', with DSH's switch on or off.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#10
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-

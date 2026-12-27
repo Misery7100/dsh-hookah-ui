@@ -1,0 +1,67 @@
+// What our plugins' pages share, built into each plugin's own browser file (spec 0051 row 8). dsh's controls come first:
+// this gives them our sizes and adds the rows of a settings page. A plugin that uses it puts kit.css on the page.
+import { useEffect, useState } from 'react'
+import { Button as DshButton, IconChevronDownOutlineRegular, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+
+/** One class list; what is not a text is left out. */
+export const classes = (...names) => names.filter(name => typeof name === 'string' && name).join(' ')
+
+/** dsh's button. `kind`: main (filled), line (default) or quiet; `danger` turns it red; `bare` hides its label on a phone. */
+export function Button({ kind = 'line', danger = false, bare = false, icon, children, className, ...rest }) {
+  return <DshButton variant={kind === 'main' ? 'primary' : kind === 'quiet' ? 'ghost' : 'outline'} size="sm" icon={icon}
+    className={classes('hui-kit-button', kind === 'quiet' && !danger && 'hui-kit-quiet', danger && (kind === 'main' ? 'hui-kit-danger-main' : 'hui-kit-danger'), bare && 'hui-kit-bare', className)} {...rest}>
+    {bare ? <span className="hui-kit-label">{children}</span> : children}
+  </DshButton>
+}
+
+/** dsh's dialog; `size` is small (default) or wide. A field with data-modal-autofocus gets the keyboard. */
+export const Dialog = ({ title, close, onClose, size = 'small', footer, children }) =>
+  <Modal open title={title} closeLabel={close} onClose={onClose} footer={<div className="hui-kit-foot">{footer}</div>} className={`hui-kit-dialog hui-kit-${size}`} contentClassName="hui-kit-dialog-body">{children}</Modal>
+
+/** A group of settings with an optional title and a line about it. */
+export const Group = ({ title, hint, children }) => <section className="hui-kit-group">
+  {title && <h3 className="hui-kit-group-title">{title}</h3>}
+  {hint && <p className="hui-kit-hint">{hint}</p>}
+  {children}
+</section>
+
+/** One setting: title and hint left, its control right; `tall` puts the control below them. */
+export const Row = ({ title, hint, tall = false, children }) => <div className="hui-kit-row" data-tall={tall ? '' : undefined}>
+  {title && <div className="hui-kit-text"><div className="hui-kit-title">{title}</div>{hint && <p className="hui-kit-hint">{hint}</p>}</div>}
+  {children}
+</div>
+
+/** A choice out of `options` ({ id, label, short, title }): dsh's menu under a button that shows the chosen one, by its short name if it has one. */
+export function Select({ label, value, options, onChange, disabled = false }) {
+  const [open, setOpen] = useState(false)
+  const at = options.findIndex(option => option.id === value), current = options[at]
+  // dsh's menu starts on its first row and Tab picks the row it is on, so start on the chosen one.
+  useEffect(() => { if (open && at > 0) document.querySelectorAll('.hui-kit-menu [role="menuitem"]')[at]?.focus() }, [open])
+  return <Menu portal autoFocus align="end" className="hui-kit-choice" open={open} onClose={() => setOpen(false)} selectedId={value} listClassName="hui-kit-menu"
+    items={options.map(({ id, label }) => ({ id, label }))}
+    onSelect={id => { setOpen(false); if (id !== value) onChange(id) }}
+    anchor={<button type="button" className="hui-kit-select" disabled={disabled} aria-haspopup="menu" aria-expanded={open}
+      aria-label={`${label}: ${current?.label ?? ''}`} title={current?.title ?? (current?.short && current.label)} onClick={() => setOpen(!open)}>
+      <span>{current?.short ?? current?.label}</span><IconChevronDownOutlineRegular size={14} aria-hidden="true" />
+    </button>} />
+}
+
+export const Field = ({ label, onChange, className, ...rest }) =>
+  <Input className={classes('hui-kit-input', className)} aria-label={label} onChange={event => onChange(event.target.value)} {...rest} />
+
+/** A text of several lines; `code` is for commands and globs. */
+export const Area = ({ label, onChange, code = false, rows, ...rest }) =>
+  <textarea className="hui-kit-field" data-code={code ? '' : undefined} rows={rows} style={{ '--rows': rows }} aria-label={label} onChange={event => onChange(event.target.value)}
+    {...code && { spellCheck: false, autoCorrect: 'off', autoCapitalize: 'off' }} {...rest} />
+
+/** What went wrong, read out at once. */
+export const Failed = ({ children }) => <p className="hui-kit-failed" role="alert">{children}</p>
+
+/** Put a stylesheet on the page; returns what takes it away. */
+export function wear(name, css) {
+  const style = document.createElement('style')
+  style.dataset.plugin = name
+  style.textContent = css
+  document.head.appendChild(style)
+  return () => style.remove()
+}

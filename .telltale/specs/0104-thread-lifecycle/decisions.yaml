@@ -98,7 +98,7 @@ decisions:
   paths:
   - plugins/projects/host/routes.js
   - plugins/projects/host/threads.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T03:07:09Z"
     field: text
@@ -128,6 +128,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/host/threads.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
@@ -178,7 +185,7 @@ decisions:
   paths:
   - plugins/projects/host/routes.js
   - plugins/projects/host/threads.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T03:07:09Z"
     field: text
@@ -208,6 +215,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/host/threads.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
@@ -229,7 +243,7 @@ decisions:
   text: |-
     An open thread row has 'Resolve' and 'Archive' ghost buttons with text labels beside Copy ID, shown the same way (hover, keyboard focus, always on touch screens); a working row has Archive only, a resolved row in the collapsed section has Archive only, and archived and coordinator rows have neither. Archive opens a confirm dialog: 'Archive <task>? Its worktree is removed if it has no uncommitted changes; the branch <branch> is kept. Ignored files in the worktree, such as node_modules or .env, are deleted with it.' with Cancel and Archive, plus 'Stop and archive' as row 14 says. Resolved and archived rows sit in the card's collapsed section; an archived row's line 2 reads 'archived · worktree removed' or 'archived · worktree kept'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T03:36:54Z"
     field: text
@@ -238,6 +252,11 @@ decisions:
     why: |-
       Owner: a resolved thread must be archivable from the panel, and Resolve is not offered where the host would refuse it.
     from: p2#2
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-
@@ -306,8 +325,14 @@ decisions:
   text: |-
     The archive dialog offers 'Stop and archive' while the thread is working and after any refusal of Archive, since DSH also refuses for jobs, subagents and schedules the panel cannot see.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#5
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 15
   grade: ASSUMED
   text: |-
@@ -328,8 +353,14 @@ decisions:
   text: |-
     After a successful archive, the dialog stays open showing the host's reply (role status) with a single Close button, and the panel reloads behind it; a refusal shows as 'Not saved: <reason>' above Cancel and the archive buttons.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#3
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p1#3
   at: "2026-12-16T03:36:53Z"

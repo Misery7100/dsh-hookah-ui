@@ -102,7 +102,13 @@ decisions:
   text: |-
     P1: project Settings' Checks group shows under each folder's check an input labelled 'Check files', placeholder 'vitest.config.*, test/baseline/**', hint 'Files the check depends on, as globs separated by commas. A thread that changes one is sent back before its check runs, unless its scope names the file.', showing the stored globs joined with ', '.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
@@ -176,5 +182,11 @@ decisions:
   text: |-
     a value of only commas and blanks removes the folder's list like an empty one; the form sends its globs trimmed, blanks dropped and joined with ', ', and only when they differ from the stored ones.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#9
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."

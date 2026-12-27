@@ -2466,3 +2466,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/css.test.mjs plugins/ui/test/client.test.mjs` all passed
   action: decided
+- n: 234
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:34:17Z"
+  attempt: 1
+  claim: |-
+    0051 P5 changed only the files list of package.json: the Projects page's built file is packed in place of its source; how the package installs into dsh is as decided
+  evidence: |-
+    `node --test test/` in 0051 P5: 0 fail; the packed file installed and ran in a separate dsh 0.3.0-rc.2
+  action: decided

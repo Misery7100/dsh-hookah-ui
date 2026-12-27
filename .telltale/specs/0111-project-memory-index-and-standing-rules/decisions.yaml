@@ -114,7 +114,7 @@ decisions:
     A project's standing rules live in <root>/projects/<id>/rules.md. GET /sensencajo/state gives each project's rules text, trimmed, '' when there is none or it cannot be read, and the Settings modal shows it in a multi-line 'Standing rules' field, sending 'rules' (the trimmed text) only when it changed. POST /sensencajo/project takes rules as a string and writes it after every other check of the edit has passed and before any stored change, so a refused edit writes no rules and a failed rules write applies nothing; its reply adds the rules reply. No agent tool writes rules.md.
   paths:
   - plugins/projects/host/memory.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T04:48:10Z"
     field: text
@@ -152,6 +152,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/memory.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
@@ -181,7 +187,7 @@ decisions:
   paths:
   - plugins/projects/host/memory.js
   - plugins/projects/host/store.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T13:50:36Z"
     field: text
@@ -198,6 +204,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/host/memory.js
+    - plugins/projects/host/store.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-

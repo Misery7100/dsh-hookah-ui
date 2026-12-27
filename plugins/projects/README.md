@@ -111,8 +111,7 @@ model, else on the one in Settings, else on DSH's default subagent model.
 
 Every tool a session has is described in each request it makes. A coordinator starts
 without the ones its job never needs, such as DSH's artifact, workflow and daemon tools and
-the GitHub tools that write to a repository. The list is in Settings, under the coordinator
-model: take a name off it and new coordinators have that tool again, or empty it for the default list.
+the GitHub tools that write to a repository. The list is in Settings, under the presets: take a name off it and new coordinators have that tool again, or empty it for the default list.
 
 ## Work while a merge waits
 

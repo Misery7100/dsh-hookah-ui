@@ -7,9 +7,9 @@ decisions:
 - id: 1
   grade: LOCKED
   text: |-
-    The panel has two views inside DSH's one main slot: the dashboard and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Sensencajo' back link sets the dashboard, and a project gone from the poll returns to the dashboard. No sidebar, no second panel, no URL routing.
+    The panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. No sidebar, no second panel, no URL routing.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:35Z"
     field: text
@@ -17,36 +17,100 @@ decisions:
       The panel has two views inside DSH's one main slot: the dashboard and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in React state; a project's Open or name sets the project view, the page's 'Sensencajo' back link sets the dashboard, and a project gone from the poll returns to the dashboard. No sidebar, no second panel, no URL routing.
     why: |-
       Owner, after the P2 live check: a project's row and its Open button both opened the project page, so the row click stays and Open goes; and archiving a thread closed the panel (DSH clears an archived session it last showed), which should come back where it was.
+  - at: "2026-12-27T13:14:44Z"
+    field: text
+    was: |-
+      The panel has two views inside DSH's one main slot: the dashboard and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Sensencajo' back link sets the dashboard, and a project gone from the poll returns to the dashboard. No sidebar, no second panel, no URL routing.
+    why: |-
+      Words only: the tab is called Projects since 0051 P2, and the browser half is several files since P5.
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      Words only: the tab is called Projects since 0051 P2, and the browser half is several files since P5.
 - id: 2
   grade: LOCKED
   text: |-
-    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards, History is a filter (Open <n> | History <m>), and Archived <n> in the Projects footer switches the table to archived projects.
+    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>, and Archived <n> at the heading Projects switches the list to archived projects.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:14:44Z"
+    field: text
+    was: |-
+      The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards, History is a filter (Open <n> | History <m>), and Archived <n> in the Projects footer switches the table to archived projects.
+    why: |-
+      Owner, 2026-12-27, on the sketch Projects redesign: 1A, 2A, 3A, 4 agreed (0051 p0#3).
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      Owner, 2026-12-27, on the sketch Projects redesign: 1A, 2A, 3A, 4 agreed (0051 p0#3).
 - id: 3
   grade: LOCKED
   text: |-
-    The dashboard has no New thread button and no project picker; a thread is started from its project page's New thread. The dashboard's header holds only the title, the summary caption and Add project.
+    The overview has no New thread button and no project picker; a thread is started from its project page's New thread. The overview's header holds only the title and Add project.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:14:44Z"
+    field: text
+    was: |-
+      The dashboard has no New thread button and no project picker; a thread is started from its project page's New thread. The dashboard's header holds only the title, the summary caption and Add project.
+    why: |-
+      Owner, 2026-12-27, on the sketch Projects redesign: 1A agreed (0051 p0#3); the summary caption became the line of figures.
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      Owner, 2026-12-27, on the sketch Projects redesign: 1A agreed (0051 p0#3); the summary caption became the line of figures.
 - id: 4
   grade: ASSUMED
   text: |-
-    The dashboard, top to bottom: the header ('Sensencajo', 24px, and '<n> projects · <k> need you · <w> working', with '<k> need you' red and left out at 0); a row of four stat cards; the Threads card; the Projects card. Threads comes before Projects.
+    The overview, top to bottom: the header ('Projects', and Add project); one line of figures; Needs you; Projects; Working now. Needs you and Working now are left out when empty. No cards: space and hairlines part the sections.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: text
+    was: |-
+      The dashboard, top to bottom: the header ('Sensencajo', 24px, and '<n> projects · <k> need you · <w> working', with '<k> need you' red and left out at 0); a row of four stat cards; the Threads card; the Projects card. Threads comes before Projects.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 5
   grade: ASSUMED
   text: |-
-    The dashboard's four stat cards: (1) 'Spend, last 7 days': today's cost, '$<week> this week · dashed: $<sum> budget' (budget part left out when no project has a daily budget), a 7-day column chart summed over projects with a dashed line at the sum of daily budgets; (2) 'Spend by project, today': one bar per project with spend today, longest first, caption 'Coordinators $<c> · threads $<t>'; (3) 'Threads today': '<n> done' (lastStatus done and lastReportAt today), then Need you, Working and Queued counts; (4) 'Cache': today's cache share, 'of input tokens, today', a 7-day line, '7 days: <first>% to <today>%'.
+    The overview's figures: today's cost with seven small bars for the last 7 days, the week's cost, today's share read from the cache, and the threads done today (lastStatus done and lastReportAt today), each summed over all projects.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: text
+    was: |-
+      The dashboard's four stat cards: (1) 'Spend, last 7 days': today's cost, '$<week> this week · dashed: $<sum> budget' (budget part left out when no project has a daily budget), a 7-day column chart summed over projects with a dashed line at the sum of daily budgets; (2) 'Spend by project, today': one bar per project with spend today, longest first, caption 'Coordinators $<c> · threads $<t>'; (3) 'Threads today': '<n> done' (lastStatus done and lastReportAt today), then Need you, Working and Queued counts; (4) 'Cache': today's cache share, 'of input tokens, today', a 7-day line, '7 days: <first>% to <today>%'.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 6
   grade: ASSUMED
   text: |-
     Needs you is a band across the full width of its card, with no inset: a faint red tint (rgba(242,90,90,0.05)), hairlines above and below (rgba(242,90,90,0.2)), and a red count pill; its rows keep the card's 20px left edge. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:48Z"
     field: text
@@ -54,18 +118,29 @@ decisions:
       Needs you is a zone with a faint red tint (rgba(242,90,90,0.05)) and outline (rgba(242,90,90,0.2)) and a red count pill. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
     why: |-
       Owner, after the P2 live check: the inset zone pushed its rows off the left edge the other rows share.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-
     In progress follows Needs you under its own header with a grey count pill and 12px more space above: working threads, then open idle threads with nothing owed, then queued starts by startsAt.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
-    The Projects table: columns Project (name and its first folder's short name), Threads ('<k> need you · <w> in progress', or the pause reason in amber), Coordinator context (meter toward Roll over at, amber past it), Today (meter toward the daily budget, or 'no budget'), action (Resume when paused, Roll over when due, else a chevron-right hint that is not a button). A click anywhere on a row outside its buttons opens the project, and a row is highlighted on hover. Sorted by needs-you count, most first, then name; 4 rows a page with '<a>–<b> of <total>', Previous and Next.
+    A project's row on the overview: a folder icon, its name, below it who waits (amber: the pause reason, '<k> need you', proposed rules, Rollover due) and what goes on ('<n> working', 'queued', 'in progress', 'idle', or 'No open threads'), seven small bars, today's cost with 'of $<budget>' below it, and a chevron. A click anywhere on it opens the project. Sorted by what waits, most first, then by name; 'Archived <n>' switches the list. No pages.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:49Z"
     field: text
@@ -73,12 +148,24 @@ decisions:
       The Projects table: columns Project (name and its first folder's short name), Threads ('<k> need you · <w> in progress', or the pause reason in amber), Coordinator context (meter toward Roll over at, amber past it), Today (meter toward the daily budget, or 'no budget'), action (Resume when paused, Roll over when due, else Open). Sorted by needs-you count, most first, then name; 4 rows a page with '<a>–<b> of <total>', Previous and Next.
     why: |-
       Owner, after the P2 live check: the row and its Open button both opened the project page; the row click stays.
+  - at: "2026-12-27T13:33:27Z"
+    field: text
+    was: |-
+      The Projects table: columns Project (name and its first folder's short name), Threads ('<k> need you · <w> in progress', or the pause reason in amber), Coordinator context (meter toward Roll over at, amber past it), Today (meter toward the daily budget, or 'no budget'), action (Resume when paused, Roll over when due, else a chevron-right hint that is not a button). A click anywhere on a row outside its buttons opens the project, and a row is highlighted on hover. Sorted by needs-you count, most first, then name; 4 rows a page with '<a>–<b> of <total>', Previous and Next.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 9
   grade: ASSUMED
   text: |-
-    A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and inside each card, group labels, card heads, thread rows, project rows and the project page's card contents start at the card's 20px left edge; the page title and its caption sit at the page's own padding, outside the cards. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it. One exception: the Pull requests card's rows are a flex line, the title over its caption and Open PR at the end, padded 20px a side and at least 44px tall, so they start at the card's 20px edge as thread rows do.
+    A thread's row is a grid: a dot, the title over a line of state, project (where rows of several stand together) and signal, the cost right-aligned in tabular figures, and one action at least 112px wide and at most 240px, inside which a refusal wraps. Below 620px of page width the cost is hidden and the title takes two lines.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:49Z"
     field: text
@@ -107,24 +194,55 @@ decisions:
     why: |-
       Owner approved as built: the Pull requests card lists pull requests, not threads, and the thread grid's state and cost columns have nothing to hold.
     from: p0#17
+  - at: "2026-12-27T13:33:27Z"
+    field: text
+    was: |-
+      A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and inside each card, group labels, card heads, thread rows, project rows and the project page's card contents start at the card's 20px left edge; the page title and its caption sit at the page's own padding, outside the cards. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it. One exception: the Pull requests card's rows are a flex line, the title over its caption and Open PR at the end, padded 20px a side and at least 44px tall, so they start at the card's 20px edge as thread rows do.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 10
   grade: ASSUMED
   text: |-
-    A row's state is an 8px dot and a word: red for Review owed, Asks you, Blocked; amber for Check failed, Rollover due, Paused; blue for Working; grey for Idle and Queued (ringed dot). Its signal: 'Done <ago>'; 'Exit <code> · <ago>'; '<ago>' for Asks you and Blocked; 'Step <n>' for Working (nothing before its first step since start); 'Starts <HH:MM> · <factor>×'; 'Idle <ago>' for Rollover due; 'Since <HH:MM>' for Paused. <ago> is '<1 min ago', '<n> min ago', '<n> h ago' or '<n> d ago'.
+    A row's state is an 8px dot and a word: amber for Review owed, Asks you, Blocked, Rollover due and Paused; red for Check failed, CI failed, Merge conflict and PR not opened; the accent for Working, Fixing, Opening PR and Checks running; green for Ready to merge, Merged and Resolved; a hollow grey ring for the rest. The signal after it: 'done <ago>', 'exit <code> · <ago>', '<ago>', 'step <n>', 'starts <HH:MM> · <factor>×', the pull request's round.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: text
+    was: |-
+      A row's state is an 8px dot and a word: red for Review owed, Asks you, Blocked; amber for Check failed, Rollover due, Paused; blue for Working; grey for Idle and Queued (ringed dot). Its signal: 'Done <ago>'; 'Exit <code> · <ago>'; '<ago>' for Asks you and Blocked; 'Step <n>' for Working (nothing before its first step since start); 'Starts <HH:MM> · <factor>×'; 'Idle <ago>' for Rollover due; 'Since <HH:MM>' for Paused. <ago> is '<1 min ago', '<n> min ago', '<n> h ago' or '<n> d ago'.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 11
   grade: ASSUMED
   text: |-
     One action per row: Review (primary) for Review owed; See failure (opens the row) for Check failed; Open session for Asks you and Blocked; Roll over for Rollover due; Resume for Paused; Cancel (quiet) for Queued; none for Working and Idle.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 12
   grade: ASSUMED
   text: |-
-    An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover) while closed, and a click anywhere on a thread row outside its buttons and its opened part opens or closes it, so reading or selecting the report does not close it. An opened row has a bolder task and, under the task column: the last report's text without its <thread-report> tag lines, its first 'Task: ' line (the row shows the task), and its Status line in any form the host reads (store.js STATUS_LINE), without the 'Not named under Verified', 'Review: none owed' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    A click anywhere on a thread's row outside its buttons and its opened part opens or closes it; the title is the keyboard's way. An opened row keeps the hover background and shows below the title: the last report's text without its tag, task, status and appended lines; each criterion with a check when named or a dash; a line 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session (as a filled Review when a review is owed), the row's own action, Resolve, Archive, Copy branch, Copy path and Copy ID. Retry PR and Fix again stay on the row, so that a refusal beside them stays too.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:49Z"
     field: text
@@ -158,18 +276,36 @@ decisions:
     why: |-
       Owner: the opened row also hides 0137's carried-review line, which names the reviewed commit, so no row shows a commit hash (0136 row 11).
     from: p0#49
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover) while closed, and a click anywhere on a thread row outside its buttons and its opened part opens or closes it, so reading or selecting the report does not close it. An opened row has a bolder task and, under the task column: the last report's text without its <thread-report> tag lines, its first 'Task: ' line (the row shows the task), and its Status line in any form the host reads (store.js STATUS_LINE), without the 'Not named under Verified', 'Review: none owed' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 13
   grade: LOCKED
   text: |-
     No thread or coordinator row shows a model or effort, a session id, a branch or a worktree path, and there is no Message button anywhere in the panel; branch, path and session id are reached only by the Copy branch, Copy path and Copy ID buttons of an opened row.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "File name only: 0051 P5 builds the browser half from several files."
 - id: 14
   grade: ASSUMED
   text: |-
-    Buttons come in three weights: primary (filled) for New thread and Review, at most one per row; outline for most actions; quiet (no border) for Copy branch, Copy path, Copy ID, Cancel, Edit in Settings, Archived <n>, Previous and Next. Only six actions carry an icon, before their label, with paths copied from DSH's artwork as CloseIcon is: plus-outline (Add project, New thread), right-up-outline (Open session), refresh-outline (Roll over), play-outline (Resume), pause-outline (Pause), settings-outline (Settings); a project row ends in a chevron-right-outline hint.
+    Buttons are dsh's in three weights: main (filled) for New thread, Review, a ready pull request and a dialog's action; line for most actions; quiet for Cancel of a queued start, Copy, Edit, Archive and the like. Icons are dsh's own, imported from its shared controls, never copied.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:49Z"
     field: text
@@ -177,18 +313,43 @@ decisions:
       Buttons come in three weights: primary (filled) for New thread and Review, at most one per row; outline for most actions; quiet (no border) for Copy branch, Copy path, Copy ID, Cancel, Edit in Settings, Archived <n>, Previous and Next. Only six actions carry an icon, before their label, with paths copied from DSH's artwork as CloseIcon is: plus-outline (Add project, New thread), right-up-outline (Open session), refresh-outline (Roll over), play-outline (Resume), pause-outline (Pause), settings-outline (Settings); a project's Open ends in chevron-right-outline.
     why: |-
       Owner, after the P2 live check: the Open button is gone; the row opens the project.
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      Buttons come in three weights: primary (filled) for New thread and Review, at most one per row; outline for most actions; quiet (no border) for Copy branch, Copy path, Copy ID, Cancel, Edit in Settings, Archived <n>, Previous and Next. Only six actions carry an icon, before their label, with paths copied from DSH's artwork as CloseIcon is: plus-outline (Add project, New thread), right-up-outline (Open session), refresh-outline (Roll over), play-outline (Resume), pause-outline (Pause), settings-outline (Settings); a project row ends in a chevron-right-outline hint.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 15
   grade: ASSUMED
   text: |-
-    The project page, top to bottom: a 'Sensencajo' back link; the name (30px) with a red '<k> need you' and a grey '<w> in progress' pill (each left out at 0), and on the right Pause (Resume when paused), Settings and New thread (Unarchive alone when archived); a caption '<folder> · <preset> preset · <n> threads so far'; a Coordinator card and a Spend card side by side; the Threads card without the project column and without coordinator, rollover-due or paused rows; a Quality card and a Setup card side by side.
+    The project page: a 'Projects' back link; the name, and right of it Pause (Resume when paused), Settings and New thread, or Unarchive alone when archived; the pause reason in amber when paused. Left: proposed rules, then the tabs Open, Pull requests (with dsh's forge) and History. Right, or below them under 760px of page width: Coordinator, Spend, Quality and Setup.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      The project page, top to bottom: a 'Sensencajo' back link; the name (30px) with a red '<k> need you' and a grey '<w> in progress' pill (each left out at 0), and on the right Pause (Resume when paused), Settings and New thread (Unarchive alone when archived); a caption '<folder> · <preset> preset · <n> threads so far'; a Coordinator card and a Spend card side by side; the Threads card without the project column and without coordinator, rollover-due or paused rows; a Quality card and a Setup card side by side.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 16
   grade: ASSUMED
   text: |-
-    The project page's Coordinator card: its state, Open session, Roll over only when due; '<n>k' and 'of <limit>k context' ('context' when Roll over at is 0); the threshold is named again only by the dashed line's label; a line chart of contextHistory with a dashed line labelled 'Roll over at <limit>k'; caption 'Last <n> turns · rolled over <r> times · $<cost> today'. Its Spend card: today's cost (amber at 80% of the daily budget, red at it), 'of $<budget> today · dashed line: daily budget', '$<week> this week', the 7-day column chart with the budget line, each column stacked into the coordinator's cost (bottom, the first series colour) and the threads' (the rest of the day's cost, above it, the second), 2px apart with only the top segment rounded; a column's tooltip reads '<day> · $<cost>' over 'Coordinator $<c> · Threads $<t>', and a legend under it 'Coordinator $<c> Threads $<t>', each summed over the same 7 days. There is no bar of usage since the project began; unpriced calls count $0, as in every daily figure.
+    The project page's Coordinator section: Open; the context used 'of <limit>K context' over a meter, amber when the rollover is due; a line with its state, 'A new one takes over at <limit>K' until then, a running rollover and watched pull requests; Roll over only when due; without a coordinator Start coordinator. Its Spend section: today's cost 'of $<budget> today' over a meter, amber from 80% of the daily budget and red at it; the last 7 days as columns stacked into the threads' cost and the coordinator's, with a tooltip a day, and a legend with each one's sum over these days. Unpriced calls count $0.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T01:33:19Z"
     field: text
@@ -204,18 +365,56 @@ decisions:
     why: |-
       Owner's live-check change: one stacked chart reads more easily than the columns and a separate bar.
     from: p0#7
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      The project page's Coordinator card: its state, Open session, Roll over only when due; '<n>k' and 'of <limit>k context' ('context' when Roll over at is 0); the threshold is named again only by the dashed line's label; a line chart of contextHistory with a dashed line labelled 'Roll over at <limit>k'; caption 'Last <n> turns · rolled over <r> times · $<cost> today'. Its Spend card: today's cost (amber at 80% of the daily budget, red at it), 'of $<budget> today · dashed line: daily budget', '$<week> this week', the 7-day column chart with the budget line, each column stacked into the coordinator's cost (bottom, the first series colour) and the threads' (the rest of the day's cost, above it, the second), 2px apart with only the top segment rounded; a column's tooltip reads '<day> · $<cost>' over 'Coordinator $<c> · Threads $<t>', and a legend under it 'Coordinator $<c> Threads $<t>', each summed over the same 7 days. There is no bar of usage since the project began; unpriced calls count $0, as in every daily figure.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 17
   grade: ASSUMED
   text: |-
-    The Quality card ('last 8 done reports'): up to 8 squares for the newest threads with lastStatus done, green when check passed, amber when it failed, grey with no check, each with a tooltip; 'First-try pass <p> of <done>' (stats firstTryPasses, doneReports), followed by 'no check command is set, so no report could pass one. Set one in Settings to measure it.' when the project has none; then Criteria named '<named> of <total> criteria', Reviews owed (red when not 0), Reviews '<reviews> recorded · <broken> broken lines · <unproven> unproven'.
+    The Quality section: up to 8 squares for the newest threads with lastStatus done, green when the check passed, red when it failed, grey without one, each with a tooltip; then a sentence with 'passed at the first try' (stats firstTryPasses, doneReports), or that no check command is set, and the reviews owed.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      The Quality card ('last 8 done reports'): up to 8 squares for the newest threads with lastStatus done, green when check passed, amber when it failed, grey with no check, each with a tooltip; 'First-try pass <p> of <done>' (stats firstTryPasses, doneReports), followed by 'no check command is set, so no report could pass one. Set one in Settings to measure it.' when the project has none; then Criteria named '<named> of <total> criteria', Reviews owed (red when not 0), Reviews '<reviews> recorded · <broken> broken lines · <unproven> unproven'.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 18
   grade: ASSUMED
   text: |-
-    The Setup card, with Edit in Settings (opens the existing Settings dialog): Folders, Preset, Check command ('none' in grey), Daily budget with 'pause when reached: on' or 'off', Weekly budget, Open threads 'up to <n>', Roll over at, and Models '<thread model>, <effort> effort · coordinator <coordinator model>', each model name its catalog id without the provider.
+    The Setup section, with Edit, which opens the settings, also of an archived project (there without Archive): Folder, Check ('none' without one), Budget ('$<n> a day, $<n> a week, then pause') and Threads 'up to <n>', which is one server setting for all projects. Models and presets stand in the settings only.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      The Setup card, with Edit in Settings (opens the existing Settings dialog): Folders, Preset, Check command ('none' in grey), Daily budget with 'pause when reached: on' or 'off', Weekly budget, Open threads 'up to <n>', Roll over at, and Models '<thread model>, <effort> effort · coordinator <coordinator model>', each model name its catalog id without the provider.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 19
   grade: ASSUMED
   text: |-
@@ -317,9 +516,9 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    Charts use one hue: #338ced on dark and #257de0 on light, today's column #7AAAFF on dark and #5b9cf0 on light; the Spend split's second part is #e76624 on dark and #f47230 on light. Columns have 4px rounded tops on a baseline, lines are 2px ending in an 8px dot ringed in the card colour, budget and threshold lines are dashed, axis labels are day initials, no gridlines. Hovering a column or line chart highlights the nearest day's column or point and shows a tooltip above it with the day ('Mon 14 Dec') and its value; Spend by project's bars keep a native tooltip with the name and value.
+    The charts are small bars without axes or gridlines, in dsh's colours: today's bar and the threads' part in the accent, other days and the coordinator's part in the border grey. The day columns name their days by their initials and tell the day and its two costs in a tooltip; every chart reads its values out as one image.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T18:33:49Z"
     field: text
@@ -327,18 +526,43 @@ decisions:
       Charts use one hue: #338ced on dark and #257de0 on light, today's column #7AAAFF on dark and #5b9cf0 on light; the Spend split's second part is #e76624 on dark and #f47230 on light. Columns have 4px rounded tops on a baseline, lines are 2px ending in an 8px dot ringed in the card colour, budget and threshold lines are dashed, axis labels are day initials, no gridlines. Every column, point and segment has a native tooltip with its day or name and value.
     why: |-
       Owner, after the P2 live check: the charts were not interactive; a hover tooltip shows each value.
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      Charts use one hue: #338ced on dark and #257de0 on light, today's column #7AAAFF on dark and #5b9cf0 on light; the Spend split's second part is #e76624 on dark and #f47230 on light. Columns have 4px rounded tops on a baseline, lines are 2px ending in an 8px dot ringed in the card colour, budget and threshold lines are dashed, axis labels are day initials, no gridlines. Hovering a column or line chart highlights the nearest day's column or point and shows a tooltip above it with the day ('Mon 14 Dec') and its value; Spend by project's bars keep a native tooltip with the name and value.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 24
   grade: ASSUMED
   text: |-
-    Below 1000px panel width the stat cards wrap two to a row; below 720px the dashboard's project column and the table's Coordinator context column hide and the project page's side-by-side cards stack.
+    The page measures itself, not the window: below 760px the project page's side column goes under the threads; below 620px the figures stand two to a row, a row's cost and a project's bars are hidden, and titles take two lines.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: text
+    was: |-
+      Below 1000px panel width the stat cards wrap two to a row; below 720px the dashboard's project column and the table's Coordinator context column hide and the project page's side-by-side cards stack.
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: |-
+      0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 25
   grade: ASSUMED
   text: |-
     The Review button on a review-owed row opens the thread's session in DSH's main view (openSession), where its change can be read; it sends nothing and records nothing, and the review itself stays the coordinator's (0122).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T10:07:47Z"
     field: text
@@ -362,6 +586,11 @@ decisions:
     field: lean
     was: A
     why: "Owner chose A: open the thread's session."
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 26
   grade: ASSUMED
   text: |-
@@ -418,7 +647,7 @@ decisions:
   text: |-
     While an archive the panel started (a thread, or a project with its sessions) is in flight and for 3 s after, the panel selects itself again (ctx.layout.selectPanel('sensencajo')) when DSH's main view falls back to the conversation; the thread Archive dialog with its request and report, and the project Archive dialog with its request and refusal, live in the panel module, so they survive the page being unmounted and mounted again; Settings › Archive project closes Settings and opens it there.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-19T13:41:56Z"
     field: text
@@ -427,13 +656,24 @@ decisions:
     why: |-
       Owner approved: a refusal no longer vanishes when DSH reloads the page mid-archive.
     from: p0#11
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 30
   grade: ASSUMED
   text: |-
     P2 builds the project page's header (row 15) and its Threads card, with an interim coordinator line: its state and context, Open session, Roll over when due or 'Rolling over…', or 'No coordinator' with Start coordinator; P3 replaces that line with the Coordinator card and adds the Spend, Quality and Setup cards.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#2
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 31
   grade: ASSUMED
   text: |-
@@ -444,64 +684,118 @@ decisions:
   text: |-
     a thread's state is the first that holds of: archived, resolved, working, review owed, check failed (only while the check is newer than the last report), asks you, blocked, idle; so a working thread shows Working until its turn ends, and a question after a failed check shows Asks you.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#15
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 33
   grade: ASSUMED
   text: |-
     row 13 governs the dashboard and project page; the archive dialog keeps 0104's confirmation, which names the branch it keeps, and shows the host's reply as written.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#16
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 34
   grade: ASSUMED
   text: |-
     card 1's '$<week> this week' is the sum of the 7 days its chart shows, so the figure and the columns agree; the weekly budget's Monday week is shown nowhere on the dashboard.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#18
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 35
   grade: ASSUMED
   text: |-
     the dashboard's spend columns, Spend by project and the done count include archived projects' last 7 days; the dashed budget line sums only unarchived projects' daily budgets.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#21
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 36
   grade: ASSUMED
   text: |-
     History lists every resolved and archived thread of the view, newest report first; an archived row says nothing about its worktree, and Copy path in its opened row is how the owner reaches a kept one.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#9
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 37
   grade: ASSUMED
   text: |-
     the project page hides New thread while the project is paused, as 0126 row 7 did on the card; Resume takes its place in the Pause slot.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#8
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 38
   grade: ASSUMED
   text: |-
     every HH:MM the views show is the browser's local time, the zone the 7-day charts and 'today' already use.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#5
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 39
   grade: ASSUMED
   text: |-
     'Open <n>' counts every row under Open, queued starts and project rows included; Needs you or In progress is left out while empty; History rows read Resolved or Archived with a grey dot and '<ago>' from the last report; a queued start not checked yet reads 'Start not checked yet'; a rollover-due row is left out while its rollover runs.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#20
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 40
   grade: ASSUMED
   text: |-
     in the Projects table Threads reads 'no open threads' at 0; Coordinator context reads '<k> of <limit>', '<k> rollover due' (amber) or 'no coordinator'; Today reads '$x of $y' (amber from 80%, red at the budget) or '$x no budget'; Archived <n> retitles the card 'Archived projects' and turns into 'Active projects'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#22
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 41
   grade: ASSUMED
   text: |-
@@ -511,7 +805,7 @@ decisions:
   - plugins/projects/host/reports.js
   - plugins/projects/host/routes.js
   - plugins/projects/host/spend.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#3
   history:
   - at: "2026-12-27T13:13:25Z"
@@ -521,6 +815,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/host/agents.js
+    - plugins/projects/host/reports.js
+    - plugins/projects/host/routes.js
+    - plugins/projects/host/spend.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 42
   grade: ASSUMED
   text: |-
@@ -530,7 +833,7 @@ decisions:
   - plugins/projects/host/reports.js
   - plugins/projects/host/routes.js
   - plugins/projects/host/spend.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#4
   history:
   - at: "2026-12-27T13:13:25Z"
@@ -540,20 +843,41 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/host/agents.js
+    - plugins/projects/host/reports.js
+    - plugins/projects/host/routes.js
+    - plugins/projects/host/spend.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 43
   grade: ASSUMED
   text: |-
     row 14's six-icon rule covers the dashboard and project page; dialogs keep the host's own controls (close cross, dropdown chevron, Browse… folder icon) as their DSH primitives draw them.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#6
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 44
   grade: ASSUMED
   text: |-
     the rollover-due row's task reads 'Coordinator context <k>, past Roll over at <limit>' (both in k); the paused row's reads 'Paused by you', or 'Paused: <reason> reached' for a pause the project set itself; both rows show a dash for cost.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#7
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 45
   grade: ASSUMED
   text: |-
@@ -595,50 +919,92 @@ decisions:
   text: |-
     the project page's Spend card's '$<week> this week' is the sum of the 7 days its chart shows, as row 34 has the dashboard's card 1; the Monday week the weekly budget counts appears only as the budget itself in Setup.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#7
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 48
   grade: ASSUMED
   text: |-
     the Coordinator card's state reads 'Working', 'Idle <ago>' with the rows' own '12 min ago' wording, or a bare 'Idle' before its first turn end since DSH started; the '<n>k' figure turns amber at Roll over at, as the dashboard's context cell does, and is left out with its caption while no context is known; the caption leaves out 'Last <n> turns' while contextHistory is empty, and the chart is left out too.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#8
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 49
   grade: ASSUMED
   text: |-
     with no daily budget the Spend card reads '$<today> today · no daily budget' with no dashed line; in Setup an unset Daily or Weekly budget reads 'none' in grey ('pause when reached' shown only with a daily budget), an empty preset reads 'default', Roll over at 0 reads 'never', and Folders lists each folder's short name with every full path in its hover title.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#9
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 50
   grade: ASSUMED
   text: |-
     the Quality card's squares run oldest to newest, left to right, as the charts' days do; each tooltip reads '<task>: check passed|check failed|no check · turn <n>', with '?' for a turn not recorded.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#10
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 51
   grade: ASSUMED
   text: |-
     the Coordinator card's chart has no axis labels; a point's tooltip reads 'Turn <i> · <k>', turns numbered 1 to <n> oldest first; the chart is 80px tall with the dashed Roll over at line and the scale starting at 0.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#3
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 52
   grade: ASSUMED
   text: |-
     charts draw at their box's width, measured with ResizeObserver (298 and 240 until measured); columns are at most 26px wide, 60% of a day's slot when narrower.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#4
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 53
   grade: ASSUMED
   text: |-
     the Setup card's Check command lists '<folder short name>: <command>' per folder when the project has several, 'none' in grey for a folder without one; Models reads 'DSH default' for an empty model and leaves out ', <effort> effort' when the effort is the default.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p3#5
+  history:
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 54
   grade: ASSUMED
   text: |-
@@ -662,7 +1028,7 @@ decisions:
     GET /sensencajo/state gives each thread's task, each criterion's text, each queued start's task and each proposed rule's thread tasks, and GET /sensencajo/pulls gives its threads' tasks, with every other stored thread's worktree path, branch and session id replaced as row 54 replaces them in lastReport; the panel words a thread's own ids in its task and criteria as it does in its report ('its worktree', 'its branch', 'this thread'), once, where it takes the state in. An id inside a task quoted this way, here and in row 54, reads 'a thread', before the cut. The store, the coordinator and the thread keep the text as written.
   paths:
   - plugins/projects/host/routes.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p0#52
   history:
   - at: "2026-12-21T23:53:57Z"
@@ -678,6 +1044,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:29Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p1#3
   at: "2026-12-18T10:31:03Z"

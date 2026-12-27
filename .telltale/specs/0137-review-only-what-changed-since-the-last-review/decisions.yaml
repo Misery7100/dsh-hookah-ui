@@ -24,7 +24,7 @@ decisions:
   paths:
   - plugins/projects/host/projects.js
   - plugins/projects/host/reviews.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:14:01Z"
     field: paths
@@ -33,13 +33,20 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       File name only: 0051 P4 cut host/index.js into parts (plan 5.7, accepted by the owner).
+  - at: "2026-12-27T13:14:44Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/host/reviews.js
+    - plugins/projects/client/index.js
+    why: "File name only: 0051 P5 builds the browser half from several files."
 - id: 3
   grade: ASSUMED
   text: |-
     Skip review is per project folder: project.reviewSkip[dir], an array of trimmed non-empty globs, saved as changes.reviewSkip with EDITABLE type 'globs' and the same refusals and empty-removes rule as checkFiles; project Settings, Reviews group, one input per folder, label 'Skip review: {dir}', placeholder 'CHANGELOG.md, docs/**', hint 'Files whose changes alone owe no new review once a thread has had one, as globs separated by commas.' Empty by default.
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:26Z"
     field: paths
@@ -48,6 +55,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
@@ -243,8 +256,14 @@ decisions:
   text: |-
     the project Settings' Reviews group comes last, after Checks, with the hint on the group and one input per saved folder still in the form, as Checks has; a folder added in the same save gets its input once saved.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#11
+  history:
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-

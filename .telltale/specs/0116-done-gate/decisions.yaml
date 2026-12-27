@@ -113,7 +113,7 @@ decisions:
   - plugins/projects/host/checks.js
   - plugins/projects/host/common.js
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T21:01:23Z"
     field: text
@@ -129,6 +129,14 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/checks.js
+    - plugins/projects/host/common.js
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-

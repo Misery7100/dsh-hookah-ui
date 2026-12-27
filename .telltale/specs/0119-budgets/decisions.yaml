@@ -47,7 +47,7 @@ decisions:
     project.budget = { daily?, weekly? }, each a number above 0 in USD, absent for none; new projects start with none. The project Settings dialog has a Budget group with "Daily budget (USD)" and "Weekly budget (USD)", text fields (decimal keyboard, placeholder "None"), empty for none, hint "Spend of the coordinator and all threads, priced with Settings › Sensencajo › Prices. At the cap the coordinator can start no new threads.", saving only a changed field: a number, null when cleared, or the text as typed when it is no number, for the host to refuse. The owner-only project route takes budget: { daily?, weekly? } and refuses another shape with "budget must be { daily?, weekly? }"; editProject refuses "unknown budget <key>; it is daily or weekly" and "budget.daily must be a number above 0, or null to remove it" (the same for weekly); removing both deletes project.budget. This replaces p1#2.
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T01:23:00Z"
     field: text
@@ -63,12 +63,18 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
     A project card with a budget shows, after its Used figure, "Today $<today> of $<daily>" and/or "week $<week> of $<weekly>", joined by " · ", two decimals; a part is amber from 80% of its budget and red at or past 100%. When a model counted in the period has no price, the line's title reads "No price for <models>: not counted".
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/routes.js
   history:
   - at: "2026-12-27T13:13:23Z"
@@ -78,6 +84,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - plugins/projects/host/routes.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
@@ -139,7 +151,7 @@ decisions:
   - plugins/projects/host/projects.js
   - plugins/projects/host/reports.js
   - plugins/projects/host/spend.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T01:41:36Z"
     field: text
@@ -155,6 +167,14 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/host/reports.js
+    - plugins/projects/host/spend.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-

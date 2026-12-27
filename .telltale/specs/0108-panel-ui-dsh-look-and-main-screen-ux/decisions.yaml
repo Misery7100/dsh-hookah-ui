@@ -9,13 +9,19 @@ decisions:
   text: |-
     Panel controls copy the markup, CSS and keyboard behaviour of their DSH primitives from @deepseek-ai/dsh-client-ui-primitives/src/client (Modal, Button, Input, Menu/MenuSurface, settings-form) into sensencajo- classes that reference only --dsw-* tokens; no Harness Client package is loaded at runtime, so 0101 row 5 holds.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-
     Model and preset dropdowns copy the host Menu behind the host pill selector: a button with aria-haspopup=menu opens a role=menu list of menuitemradio rows (aria-checked, trailing check), placed position: fixed under the pill with right edges aligned, computed from the pill's rect when it opens; a click outside, a scroll outside the list or a resize closes it. Keys are row 21's.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T02:56:02Z"
     field: text
@@ -44,24 +50,41 @@ decisions:
     was: |-
       Model and preset dropdowns copy the host Menu behind the host pill selector: a button with aria-haspopup=menu opens a role=menu list of menuitemradio rows (aria-checked, trailing check), placed position: fixed under the pill with right edges aligned, computed from the pill's rect when it opens; a click outside, a scroll outside the list or a resize closes it. Keys are row 22's.
     why: "Cross-reference fix: the dropdown keys are row 21 (p1#7), not row 22."
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-
     Settings surfaces use the DSH row layout: label and an optional one-line hint on the left, the control on the right, rows in a bordered group card separated by dividers, groups under section headings; directories are a group of rows, each with a remove button, closed by an add row.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
     Global settings is a page in DSH Settings: the client registers settings.section id 'sensencajo' with label 'Sensencajo' and a settings.section.icon with the same id; the page edits the three defaults through POST /sensencajo/defaults, and replaces the defaults modal of 0107 row 31.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
     The panel header has no Global settings button and no caption about the defaults; they are reached through DSH Settings › Sensencajo only, since DSH gives plugins no way to open Settings at a section.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T02:55:02Z"
     field: text
@@ -85,12 +108,17 @@ decisions:
     was: |-
       open Settings at the section when an opener exists, otherwise remove the button
     why: "Owner settled row 5 as built: no button, no caption."
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
     A project card header has two lines: line 1 the name, the thread summary of 0107 row 29, then the 'New thread' and 'Settings' buttons; line 2, muted, reads 'Folders <names>', 'Preset <id or default>', 'Model <provider/model or default>', each label dimmer than its value. A dir is named by the shortest tail of its path no other dir of the project shares (/a/b/c and /a/d/c read b/c and d/c), with the full path as a tooltip.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T02:55:02Z"
     field: text
@@ -99,12 +127,17 @@ decisions:
     why: |-
       Owner: line 2 must say which value is a folder, the preset and the model.
     from: p0#3
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-
     A thread row has two lines: line 1 the status dot and the task on one line cut with an ellipsis (full text as a tooltip), or 'Coordinator' on the coordinator row; line 2, muted, starts with the state ('working' in the business-primary colour, 'idle'), then the branch, the model and the tokens. The session id is not shown as text. A session that is not loaded shows a hollow dot with the tooltip 'Not loaded'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T02:55:02Z"
     field: text
@@ -113,18 +146,29 @@ decisions:
     why: |-
       Owner: the state at the top right read as misaligned; it belongs under the task.
     from: p0#4
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
     The status dot is --dsw-alias-state-business-primary with a pulse while working (no pulse under prefers-reduced-motion), --dsw-alias-label-tertiary when idle, and a hollow ring when the session is not loaded.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-
     A thread or coordinator row is a button named by its task ('Coordinator' for the coordinator) that calls ctx.uiWorkspace.openSession(sessionId); the client module injects 'uiWorkspace' beside slots and locale. Whether a blank session the sidebar hides opens this way is checked in the live smoke (design 6).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-16T02:55:38Z"
     field: text
@@ -148,12 +192,17 @@ decisions:
     field: lean
     was: "the session-selection service; the URL if none is exposed"
     why: Owner settled row 9 as built.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-
     Each card has a 'New thread' button opening a dialog (a dir dropdown only when the project has more than one dir, and a multi-line task); it posts { projectId, dir, task } to POST /sensencajo/thread, which calls spawnThread with the user as caller through jsonPost (owner only, JSON only, 64 KiB); a blank task is refused with 'task must not be empty'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -163,12 +212,18 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 11
   grade: ASSUMED
   text: |-
     The page header has an 'Add project' button opening a dialog (name and dirs); it posts { name, dirs } to POST /sensencajo/projects, which calls addProject with no options through jsonPost (owner only, JSON only, 64 KiB), so the global defaults are copied as 0107 row 23 says.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -178,20 +233,32 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 12
   grade: ASSUMED
   text: |-
     Beside each thread or coordinator row's open button sits a small ghost 'Copy ID' button (accessible name 'Copy the session ID of <task>'), shown on hover or keyboard focus and always on touch screens; it writes the session id to the clipboard and reads 'Copied' for 1.5 s, or 'Copy failed' when the browser refuses or has no clipboard.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#4
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 13
   grade: ASSUMED
   text: |-
     A thread started from the panel (POST /sensencajo/thread) has no parentSession: it is a top-level session, not nested under the coordinator or any other session. The dialog's Start stays disabled while the task is blank, a started thread closes the dialog and refreshes the list, and the new session is not opened.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#3
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -201,20 +268,32 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 14
   grade: ASSUMED
   text: |-
     The New thread dialog has one untitled group: the Directory dropdown lists each dir by the shortest path tail no other dir of the project shares (full path as its tooltip), and the Task textarea spans the row under its label.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p0#5
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 15
   grade: ASSUMED
   text: |-
     For a one-dir project the New thread body leaves dir out and the host uses the project's only dir. POST /sensencajo/thread trims the task and refuses any other body shape with 'body must be { projectId, dir?, task }'; a dir outside the project is refused by spawnThread's own check.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#6
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -224,20 +303,32 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 16
   grade: ASSUMED
   text: |-
     Add project's Add button stays disabled until a name and at least one directory are entered; the host checks the rest (slug, existing id, absolute existing dirs) and its refusal shows in the dialog. The empty-state texts read 'No projects yet. Add one with Add project.' and 'No threads yet. Start one with New thread.'; the no-coordinator hint keeps its /sensencajo project coordinator command, since the panel has no button for it.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#5
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 17
   grade: ASSUMED
   text: |-
     The header's 'Add project' button shows whether or not the panel state has loaded. Its dialog carries the hint 'A new project copies the defaults in Settings › Sensencajo.' above the name row. POST /sensencajo/projects trims the name and refuses any other shape with 'body must be { name, dirs }'; addProject then checks the name, the id and each dir as project add does.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#7
   history:
   - at: "2026-12-27T13:13:22Z"
@@ -247,42 +338,79 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-
     package.json dsh.client.inject lists @deepseek-ai/dsh-client-ui-settings and @deepseek-ai/dsh-client-ui-workspace beside locale, layout and sidebar, as the host's own modules that use those services do. uiWorkspace is a required injection with no URL fallback: every DSH client mounts the workspace UI, so a missing service is not a case the panel serves.
   paths:
   - plugins/projects/package.json
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#8
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/package.json
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 19
   grade: ASSUMED
   text: |-
     The Sensencajo settings page (settings.section order 50, after the built-in pages) loads the defaults from GET /sensencajo/state, shows the three as rows in one group 'Defaults for new projects', and saves the changed ones with a Save button like the host SettingsForm (disabled until something changed, 'Saved.' after a save, 'Not saved: <reason>' on a refusal). Its settings.section.icon is the panel's own sidebar glyph, not the cog General already uses.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#3
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 20
   grade: ASSUMED
   text: |-
     The copied controls are: Button.module.css (primary, outline as secondary, ghost; md and sm; plus the host focus ring); the settings-form .input (34px, bg-layer-3, 240px wide in a row, growing in the add-dir row); Modal.module.css for mask, card, title row, close and footer, but 560px wide with a scrolling body; GeneralSection.module.css for the section, group and card and PermissionRow.module.css for the row and the pill, from @deepseek-ai/dsh-client-ui-settings-general and dsh-client-ui-permission-presets; the page Save is the copied primary Button. Host --dsh-* and --ds-* references are replaced by their literal values (0.15s, 0.5px, 24px), so only --dsw-* tokens remain.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#6
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 21
   grade: ASSUMED
   text: |-
     Opening a dropdown moves focus to its checked row (else the first row); arrows wrap, Home and End jump, Enter, a click or Tab picks the focused row, Escape or Shift+Tab closes back to the pill, Shift+Escape is left alone. A dialog focuses its first body control when it opens and returns focus to its opener; a plain Escape (no modifier, not mid-composition) closes it once, ignoring key repeat.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#7
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 22
   grade: ASSUMED
   text: |-
     The panel's tooltips (a dir's full path, a task's full text, 'Not loaded' on a hollow dot) are native title attributes, not a copy of the host Tooltip primitive.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#9
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p1#4
   at: "2026-12-16T02:55:02Z"

@@ -22,7 +22,13 @@ decisions:
   text: |-
     P1: supersedes 0127 row 2's hint, which reads 'Start a fresh coordinator session once its context passes this many tokens and it has been idle 10 minutes. 0 for never.'
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-

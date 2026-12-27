@@ -24,7 +24,7 @@ decisions:
     P1: a global setting rolloverTokens in Settings › Sensencajo, Alerts group, label 'Roll over at (tokens)', hint 'Start a fresh coordinator session once its context passes this many tokens and it has been idle 30 minutes. 0 for never.', a whole number, default 150000, 0 for off; setDefaults refuses anything else with 'rolloverTokens must be a whole number >= 0, 0 for off'.
   paths:
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:25Z"
     field: paths
@@ -33,12 +33,18 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-
     P1: the card's coordinator row shows one context figure: DSH's meter as '<used> / <window> tokens' while the session is loaded, else '<used> tokens' from coordinatorContext, in the caption style; nothing before the first call. It is amber (data-level 'soft') when rolloverTokens > 0 and coordinatorContext >= rolloverTokens, the figure row 5's automatic rollover tests; DSH's meter decides only while no call has been stored.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-18T07:30:04Z"
     field: text
@@ -54,13 +60,18 @@ decisions:
     why: |-
       Owner approved as built: amber follows the stored figure, so it always means a rollover would start once idle.
     from: p1#3
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-
     P2: the owner starts a rollover with a 'Roll over' button on the coordinator row, '/sensencajo project rollover <projectId>' or POST /sensencajo/project/rollover { projectId } (owner-only); each replies 'project <id> is rolling over to a fresh coordinator' and is refused for an unknown or archived project, a project with no coordinator ('project <id> has no coordinator'), a paused one ('project <id> is paused; resume it first') and one already rolling over ('project <id> is already rolling over').
   paths:
   - plugins/projects/host/coordinator.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - plugins/projects/host/store.js
   history:
   - at: "2026-12-27T13:13:25Z"
@@ -71,6 +82,13 @@ decisions:
     - plugins/projects/host/store.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/coordinator.js
+    - plugins/projects/client/index.js
+    - plugins/projects/host/store.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
@@ -317,7 +335,7 @@ decisions:
     P2: while project.rollover is set, the card's coordinator row shows 'Rolling over…' and hides Roll over; /sensencajo/state carries the project's rollover as { from, startedAt, by }.
   paths:
   - "plugins/projects/host/*.js"
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:25Z"
     field: paths
@@ -326,6 +344,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - "plugins/projects/host/*.js"
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-

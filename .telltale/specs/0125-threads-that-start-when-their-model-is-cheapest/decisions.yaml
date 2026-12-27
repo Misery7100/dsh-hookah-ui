@@ -129,7 +129,7 @@ decisions:
     GET /sensencajo/state carries each project's queued entries as { id, task, startsAt, model, factor }; the project card lists each under its threads as 'Queued: <task, one line> — starts <HH:MM> UTC, <provider>/<model> at <factor>×' with a Cancel button (text label) that posts to the owner-only route POST /sensencajo/queued/cancel { id } An entry not yet given a start (queued before P2, or whose model cannot be resolved yet) shows as 'Queued: <task> — start not checked yet', with its Cancel button, and sorts after those with a start.
   paths:
   - plugins/projects/host/coordinator.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-17T22:19:48Z"
     field: text
@@ -145,6 +145,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/coordinator.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 10
   grade: ASSUMED
   text: |-

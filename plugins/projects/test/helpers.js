@@ -1,5 +1,5 @@
 /** Shared stand-ins for the tests: a temp dir, a fake Cordis context, and a hook runtime for the client. */
-import { mkdtempSync, realpathSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -52,11 +52,14 @@ export function hookRuntime() {
       const k = slot(() => (typeof initial === 'function' ? initial() : initial))
       return [slots[k], (v) => { slots[k] = typeof v === 'function' ? v(slots[k]) : v }]
     },
-    useEffect: (fn) => {
+    // Runs at the mount and when a dependency changed; one without dependencies runs once.
+    useEffect: (fn, deps) => {
       const id = current.id
       const k = slot(() => ({ pending: true }))
-      if (current.slots[k].pending) {
-        current.slots[k].pending = false
+      if (current.slots[k].pending || deps?.some((dep, i) => !Object.is(dep, current.slots[k].deps[i]))) {
+        cleanups.get(`${id}#${k}`)?.()
+        cleanups.delete(`${id}#${k}`)
+        Object.assign(current.slots[k], { pending: false, deps })
         const cleanup = fn()
         if (typeof cleanup === 'function') cleanups.set(`${id}#${k}`, cleanup)
       }
@@ -121,7 +124,31 @@ export function layoutStub() {
   }
   return layout
 }
-/** A click on a dropdown pill: the menu opens under the pill's rect. */
-export const pillClick = { currentTarget: { getBoundingClientRect: () => ({ bottom: 40, right: 300 }) } }
 export const pills = (tree) => nodes(tree).filter((n) => n.props['aria-haspopup'] === 'menu')
-export const menuItems = (tree) => nodes(tree).filter((n) => n.props.role === 'menuitemradio')
+export const menuItems = (tree) => nodes(tree).filter((n) => n.props.role === 'menuitem')
+
+/** dsh's shared controls as the page sees them: plain elements with the same props, no portal and no keyboard handling. */
+const controls = (h) => new Proxy({
+  Button: function Button({ variant = 'primary', size: _size, icon, children, ...rest }) { return h('button', { ...rest, 'data-variant': variant }, icon, children) },
+  Input: function Input({ icon, className, ...rest }) { return h('span', { className }, icon, h('input', rest)) },
+  // As dsh's: true only when the browser took the text.
+  writeClipboard: async (text) => { try { await navigator.clipboard.writeText(text); return true } catch { return false } },
+  Switch: function Switch({ checked, onChange, label, ...rest }) { return h('button', { ...rest, role: 'switch', 'aria-label': label, 'aria-checked': checked, onClick: () => onChange(!checked) }) },
+  Menu: function Menu({ open, anchor, items, selectedId, onSelect }) {
+    return [anchor, open && h('div', { role: 'menu' }, items.map(({ id, label }) => h('div', { key: id, role: 'menuitem', 'data-selected': id === selectedId, onClick: () => onSelect(id) }, label)))]
+  },
+  Modal: function Modal({ title, closeLabel, onClose, footer, className, children }) {
+    return h('div', { role: 'dialog', className, 'aria-label': title }, title, h('button', { 'aria-label': closeLabel, onClick: onClose }), h('div', {}, children), h('footer', {}, footer))
+  },
+}, { get: (own, name) => own[name] ?? (String(name).startsWith('Icon') ? () => h('svg', {}) : undefined) })
+
+/** The built browser half, evaluated anew, over `React`; `required` lists what it asked the module table for. */
+export function loadClient(React, required = []) {
+  // apply() puts the stylesheet on the page.
+  globalThis.document ??= { querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
+  let mod
+  new Function('window', readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8'))({ __ModuleLoader__: { load: (m) => { mod = m } } })
+  const jsx = (type, props, key) => ({ type, props: key === undefined ? props : { ...props, key }, children: [props.children].flat() })
+  const table = { react: React, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: React.Fragment }, '@deepseek-ai/dsh-client-ui-primitives/client': controls(React.createElement) }
+  return { id: mod.id, api: mod.factory((name) => { required.push(name); return table[name] }) }
+}

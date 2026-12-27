@@ -233,3 +233,14 @@ entries:
     The server was cut into files (0051 P4) with every function kept as it was: a review is still skipped only by the owner's setting
   evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
   action: decided
+- n: 26
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:24:24Z"
+  attempt: 1
+  claim: |-
+    0051 P5: Skip review is still a field of the project's own settings (page Checks), sent only by the owner's Save
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
+  action: decided

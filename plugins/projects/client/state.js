@@ -1,0 +1,169 @@
+// What a thread, a pull request and a project owe the owner, as the rows say it (0128 rows 6-12, 0105 p3). No drawing here.
+import { fill } from './words.js'
+
+// The Needs you states in their order, then In progress (0128 rows 6-7, 0105 p3#2); each state's colour (row 10).
+export const NEEDS = ['reviewOwed', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'asks', 'blocked', 'rolloverDue', 'paused']
+
+export const PROGRESS = ['working', 'fixing', 'prOpening', 'checksRunning', 'awaitingReview', 'idle', 'queued']
+
+export const HISTORY = ['resolved', 'archived', 'merged', 'prClosed']
+
+export const stateLabel = (state, t) => t(`state${state[0].toUpperCase()}${state.slice(1)}`)
+
+export const STUCK = { checks: 'ciFailed', conflict: 'mergeConflict', review: 'reviewNotSettled' }
+
+export const roundsLeft = (pr) => (pr.rounds ?? 0) < (pr.limit ?? 3)
+
+/** The state a thread's pull request gives its row; a round is shown due only while one can come (0105 p3#2, p3#3, p3#6). */
+export const pullState = (pr, pulls) => (pr.state === 'merged' ? 'merged' : pr.state === 'closed' ? 'prClosed' : pr.state === 'failed' ? 'prFailed'
+  : pr.state === 'opening' ? 'prOpening'
+  : pr.stuck !== undefined ? STUCK[pr.stuck]
+  : pr.round !== undefined ? 'fixing'
+  : pr.checks === 'failure' || pr.mergeability === 'conflicting' ? (pulls && roundsLeft(pr) ? 'fixing' : pr.checks === 'failure' ? 'ciFailed' : 'mergeConflict')
+  : pr.checks === 'pending' ? 'checksRunning'
+  : pr.mergeReady === true ? 'readyToMerge' : 'awaitingReview')
+
+/** Whether a closed thread's row takes its pull request's state: an archived one only once it merged or closed (0105 p3#6). */
+export const pullShown = (thread, project) => thread.pr !== undefined && (thread.state === 'archived' ? ['merged', 'closed'].includes(thread.pr.state)
+  : thread.state === 'resolved' && (thread.pr.state !== 'failed' || project?.pullRequests === true))
+
+/** A thread's state on the views: closed, working, or what it owes the owner, in Needs you order. */
+export const threadState = (thread, project) => (pullShown(thread, project) ? pullState(thread.pr, project?.pullRequests === true)
+  : thread.state === 'archived' || thread.state === 'resolved' ? thread.state
+  // A round's turns are the pull request's, unless the thread asks or is blocked (0105 p3#2).
+  : thread.pr?.round !== undefined && thread.lastStatus !== 'question' && thread.lastStatus !== 'blocked' ? 'fixing'
+  : thread.state === 'working' ? 'working'
+  : thread.reviewOwed ? 'reviewOwed'
+  // A failed check counts until a newer report (a question, say) supersedes it.
+  : thread.check?.passed === false && thread.check.at >= (thread.lastReportAt ?? 0) ? 'checkFailed'
+  : thread.lastStatus === 'question' ? 'asks'
+  : thread.lastStatus === 'blocked' ? 'blocked' : 'idle')
+
+export const ago = (at, now, t) => {
+  const minutes = Math.floor((now - at) / 60000)
+  return minutes < 1 ? t('agoNow') : minutes < 60 ? fill(t('agoMin'), { n: minutes })
+    : minutes < 1440 ? fill(t('agoHour'), { n: Math.floor(minutes / 60) }) : fill(t('agoDay'), { n: Math.floor(minutes / 1440) })
+}
+
+// Local time, as the charts' days are (0128 p2#5).
+export const clock = (at) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+
+export const money = (n) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`)
+
+export const kilo = (n) => `${Math.round(n / 1000)}K`
+
+export const rolloverLimit = (defaults) => defaults?.rolloverTokens ?? 150000
+
+export const contextOf = (coordinator) => coordinator?.context ?? coordinator?.tokens?.used
+
+export const pausedText = (project, t) => (project.pauseReason === 'owner' ? t('pausedByYou') : fill(t('pausedFor'), { reason: project.pauseReason }))
+
+/** A row counted as working: a working thread, in a round or not (0105 p3#6). */
+export const isWorking = (row) => row.state === 'working' || (row.state === 'fixing' && row.thread?.state === 'working')
+
+/** The rows of a Threads card: open ones (with the project rows on the dashboard) or the closed ones (0128 rows 6-7). */
+export function threadRows(projects, { history, projectRows }) {
+  const rows = []
+  for (const project of projects) {
+    for (const thread of project.threads) {
+      const state = threadState(thread, project)
+      if (HISTORY.includes(state) !== history) continue
+      rows.push({ key: thread.sessionId, kind: 'thread', state, project, thread, at: (state === 'checkFailed' ? thread.check.at : thread.lastReportAt) ?? thread.createdAt ?? 0 })
+    }
+    if (history || project.archivedAt !== undefined) continue
+    for (const entry of project.queued ?? []) {
+      rows.push({ key: `queued:${entry.id}`, kind: 'queued', state: 'queued', project, entry, at: entry.startsAt ? Date.parse(entry.startsAt) : Infinity })
+    }
+    if (!projectRows) continue
+    if (project.coordinator?.contextHigh && project.rollover === undefined) {
+      rows.push({ key: `rollover:${project.id}`, kind: 'coordinator', state: 'rolloverDue', project, at: project.coordinator.lastTurnAt ?? 0 })
+    }
+    if (project.pausedAt !== undefined) rows.push({ key: `paused:${project.id}`, kind: 'paused', state: 'paused', project, at: Date.parse(project.pausedAt) })
+  }
+  if (history) return { history: rows.sort((a, b) => b.at - a.at) }
+  const order = (row, list) => list.indexOf(row.state)
+  return {
+    needs: rows.filter((row) => NEEDS.includes(row.state)).sort((a, b) => order(a, NEEDS) - order(b, NEEDS) || a.at - b.at),
+    progress: rows.filter((row) => PROGRESS.includes(row.state)).sort((a, b) => order(a, PROGRESS) - order(b, PROGRESS) || a.at - b.at),
+  }
+}
+
+/** What a row's signal column says (0128 row 10). */
+export function signalOf(row, now, t) {
+  const { state, thread, project, entry } = row
+  if (state === 'reviewOwed') return thread.lastReportAt === undefined ? '' : fill(t('doneAgo'), { ago: ago(thread.lastReportAt, now, t) })
+  if (state === 'checkFailed') return fill(t('exitAgo'), { code: thread.check.exitCode, ago: ago(thread.check.at, now, t) })
+  if (state === 'working') return thread.step === undefined ? '' : fill(t('stepN'), { n: thread.step })
+  if (state === 'queued') return entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor })
+  if (state === 'rolloverDue') return project.coordinator.lastTurnAt === undefined ? '' : fill(t('idleAgo'), { ago: ago(project.coordinator.lastTurnAt, now, t) })
+  if (state === 'paused') return fill(t('since'), { time: clock(project.pausedAt) })
+  const pr = thread?.pr
+  if (state === 'fixing') return fill(t(pr.round !== undefined ? 'roundOf' : 'roundDue'), { k: pr.round?.k ?? (pr.rounds ?? 0) + 1, limit: pr.limit ?? 3 })
+  if (Object.values(STUCK).includes(state)) return pr.rounds > 0 && !roundsLeft(pr) ? fill(t('afterRounds'), { n: pr.rounds }) : ''
+  if (state === 'prFailed') return scrub(pr.error, thread)
+  return thread?.lastReportAt === undefined || state === 'idle' ? '' : ago(thread.lastReportAt, now, t)
+}
+
+/** A row's pull request action: Retry PR, Fix again, or Open PR for any other pull request state (0105 rows 7, 12, 15). */
+export const PULL_STATES = new Set(['readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'fixing', 'prOpening', 'checksRunning', 'awaitingReview', 'merged', 'prClosed'])
+
+export const pullAction = ({ state, thread }) => (state === 'prFailed' ? 'retry' : thread?.pr?.stuck !== undefined && STUCK[thread.pr.stuck] === state ? 'again'
+  : PULL_STATES.has(state) && thread.pr.url !== undefined ? 'open' : undefined)
+
+/** A pull request's error as the panel shows it: no branch or worktree path (0128 row 13, 0105 p3#7). */
+// No row shows a worktree path, a branch or a session id (0128 row 13): the host's text names them in its own words.
+export const scrub = (text, thread) => (text ?? '').split(thread.worktree).join('its worktree').split(thread.branch).join('its branch')
+  .split(`thread ${thread.sessionId}`).join('this thread').split(thread.sessionId).join('this thread')
+
+/** Word each thread's own ids in its task and criteria, in the state just read, for every place that shows them (0128 row 55). */
+export const scrubOwn = (data) => {
+  for (const thread of (data.projects ?? []).flatMap((p) => p.threads ?? [])) {
+    thread.task = scrub(thread.task, thread)
+    if (thread.fullTask !== undefined) thread.fullTask = scrub(thread.fullTask, thread)
+    for (const c of thread.criteria ?? []) c.text = scrub(c.text, thread)
+  }
+  return data
+}
+
+// store.js STATUS_LINE: every form of the Status line the host reads.
+export const STATUS_LINE = /^[ \t]*(?:[-*>][ \t]+)?[*_]{0,2}Status:[*_]{0,2}[ \t]*[*_`]{0,2}(done|blocked|question|working)\b/i
+
+// store.js appends these to a report; the opened row shows the same as its criteria and caption.
+// 0137's carried-review line names a commit, which no row shows (0136 row 11).
+export const APPENDED = /^(No result under Verified: |Not named under Verified: |Usage since the last report: |Review: none owed, )/
+
+/**
+ * The last report as the owner reads it: no tag lines, not the header's Task line (the row shows it), no Status line,
+ * no lines Hookah appended, one blank line at most between paragraphs (0128 row 12).
+ */
+export const reportBody = (text) => {
+  const lines = (text ?? '').split('\n').filter((line) => !/^<\/?thread-report\b/.test(line) && !STATUS_LINE.test(line) && !APPENDED.test(line))
+  const task = lines.findIndex((line) => line.startsWith('Task: '))
+  return lines.filter((_, i) => i !== task).join('\n').replace(/\n\s*\n(\s*\n)+/g, '\n\n').trim()
+}
+
+// The states whose row action already opens the thread's session.
+export const OPENS_SESSION = new Set(['reviewOwed', 'asks', 'blocked'])
+
+/** Each dir by the shortest tail of its path that no other dir shares: /a/b/c and /a/d/c read b/c and d/c. */
+export const shortNames = (dirs) => {
+  const parts = dirs.map((dir) => dir.split('/').filter(Boolean))
+  const tail = (i, k) => parts[i].slice(-k).join('/')
+  return dirs.map((dir, i) => {
+    for (let k = 1; k <= parts[i].length; k++) {
+      if (!parts.some((_, j) => j !== i && tail(j, k) === tail(i, k))) return tail(i, k)
+    }
+    return dir
+  })
+}
+
+export const dateText = (day, options) => new Intl.DateTimeFormat(globalThis.document?.documentElement?.lang || 'en', options)
+  .format(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))))
+
+export const weekday = (day, style) => dateText(day, { weekday: style })
+
+/** 'Mon 14 Dec' for 2026-12-14. */
+export const dayLabel = (day) => `${weekday(day, 'short')} ${Number(day.slice(8, 10))} ${dateText(day, { month: 'short' })}`
+
+/** YYYY-MM-DD of an instant in local time, as the host's days are. */
+export const localDayOf = (at) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }

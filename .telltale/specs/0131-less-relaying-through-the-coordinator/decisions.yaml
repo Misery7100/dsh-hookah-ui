@@ -182,7 +182,13 @@ decisions:
   text: |-
     Settings gains a group 'Reviews' after the defaults group, holding one model field 'Reviewer model' (effort allowed) with the hint 'The model a thread's fresh review runs on, for every project. Empty: DSH's default subagent model.' It saves as the defaults change reviewerModel, checked as the default models are ({ provider, model, effort? }; an effort needs a model; the model must be one DSH offers). It is not copied into projects: sensencajo_review_brief reads it each time it makes a brief.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 13
   grade: ASSUMED
   text: |-
@@ -230,8 +236,14 @@ decisions:
   text: |-
     The hint 'The model a thread's fresh review runs on, for every project. Empty: DSH's default subagent model.' is the Reviews group's hint, under its title, as the defaults group carries its own.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#5
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 17
   grade: ASSUMED
   text: |-
@@ -239,7 +251,7 @@ decisions:
   paths:
   - plugins/projects/host/models.js
   - plugins/projects/host/projects.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:26Z"
     field: paths
@@ -248,6 +260,13 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/host/models.js
+    - plugins/projects/host/projects.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-
@@ -337,7 +356,7 @@ decisions:
   text: |-
     Under both Reviewer model fields (Settings and a project's Settings) a red line shows as soon as the chosen model is one DSH refuses for subagents, before saving, and saving still works: 'DSH does not let subagents run on this model, so reviews will use its default subagent model. Allow it in Plugins, Subagent.' With DSH's switch off it reads 'DSH lets agents choose no subagent model, so a review can run on this one only when it is the coordinator's own. Turn the choice on in Plugins, Subagent.' The state route sends subagentModels: the allowed models as 'provider/model', null with the switch off, left out when DSH has no such setting.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   - "plugins/projects/host/*.js"
   from: p0#4
   history:
@@ -348,3 +367,9 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    - "plugins/projects/host/*.js"
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."

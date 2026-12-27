@@ -45,7 +45,7 @@ decisions:
     GET /sensencajo/state (each thread, each queued start, the threads of a proposed rule, and a thread quoted inside another text) and GET /sensencajo/pulls give the title as task when there is one, with ids replaced as 0128 row 55 says. The state route then also gives the thread's or queued start's whole task as fullTask, treated the same way, and the row's tooltip shows it. Without a title both read as before.
   paths:
   - plugins/projects/host/routes.js
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-27T13:13:27Z"
     field: paths
@@ -54,6 +54,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:33:28Z"
+    field: paths
+    was:
+    - plugins/projects/host/routes.js
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 4
   grade: ASSUMED
   text: |-

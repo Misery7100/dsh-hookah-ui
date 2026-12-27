@@ -10,8 +10,8 @@
 `dsh-client-ui-sidebar-browser`,
 `dsh-client-ui-user-questions`, `dsh-client-ui-workspace`), version
 0.3.0-rc.2, each with its own `LICENSE`. In the repository, `plugins/ui/patches/` holds
-the changes made to them. `plugins/projects/client/index.js` draws a few of dsh's icons and
-copies the look of its controls. All are covered by dsh's licence:
+the changes made to them.
+All are covered by dsh's licence:
 
 ```text
 MIT License
@@ -114,7 +114,7 @@ SOFTWARE.
 
 ## Lucide icons
 
-`plugins/ui/lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `plugins/ui/client/icons.json`, and nine for kinds of files, written out in `plugins/ui/client/styles.css`. The copies of dsh's session panel and Browser tab in `plugins/ui/forks/` draw eight more.
+`plugins/ui/lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `plugins/ui/client/icons.json`, and nine for kinds of files, written out in `plugins/ui/client/styles.css`. `plugins/core/lib/client.js` and `plugins/projects/lib/client.js` contain the plugins' own icons from the same package, named in each plugin's `package.json`. The copies of dsh's session panel and Browser tab in `plugins/ui/forks/` draw eight more.
 
 ```text
 ISC License

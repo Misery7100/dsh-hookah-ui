@@ -112,7 +112,7 @@ decisions:
   text: |-
     Supersedes 0128 row 11 for resolved rows only: client.js::actionOf gives a row whose state is resolved one action, Archive (outline, no icon, aria-label 'Archive {task}'), calling the same onArchive(thread) as the opened row's Archive, so the same dialog opens (0128 row 29). Archived rows still have no action; merged and closed-PR rows keep Open PR (0105 row 15).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-20T01:32:16Z"
     field: text
@@ -121,12 +121,23 @@ decisions:
     why: |-
       Owner approved: merged and closed-PR rows keep Open PR as 0105 row 15 says; only archived rows have no action.
     from: p2#2
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 8
   grade: ASSUMED
   text: |-
     While History is selected and at least one History row reads Resolved, the Threads card head shows 'Archive resolved' (outline, no icon) at its right, after the switch, over the rows the card lists (every project's on the dashboard, one project's on its page). It opens a dialog titled 'Archive resolved threads' with 'Archive {n} resolved threads? Each worktree is removed if it has no uncommitted changes; every branch is kept. Ignored files in the worktrees, such as node_modules or .env, are deleted with them.' and Cancel and Archive (primary). Archive posts /sensencajo/thread/archive { sessionId, stop: false } for each, one at a time in the listed order, then shows 'Archived {k} of {n}.' and one '{task}: {reason}' line per refusal, the task cut to 80 characters. The run lives in the panel module (0128 row 29); no new route.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-
@@ -238,15 +249,27 @@ decisions:
   text: |-
     With one resolved thread the dialog reads 'Archive 1 resolved thread? Its worktree is removed if it has no uncommitted changes; its branch is kept. Ignored files in the worktree, such as node_modules or .env, are deleted with it.' (the panel's plural helper picks it).
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#6
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 18
   grade: ASSUMED
   text: |-
     While the archives run, Cancel and Archive are disabled and Archive reads 'Archiving…'; the outcome replaces them with one Close (primary), as the thread archive dialog does. Closing mid-run lets the posts finish and drops the outcome. Each refused task has its whitespace collapsed and is cut to 79 characters and '…' when longer than 80.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p2#7
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 19
   grade: ASSUMED
   text: |-

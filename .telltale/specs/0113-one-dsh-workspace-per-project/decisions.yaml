@@ -154,7 +154,13 @@ decisions:
   text: |-
     The project Settings modal's Project group shows 'Project folder' with the home folder's path as text, no control, and the hint 'Its DSH workspace holds the project's coordinator and threads.'; GET /sensencajo/state carries each project's home.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:26Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
   text: |-

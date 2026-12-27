@@ -9,13 +9,25 @@ decisions:
   text: |-
     The way back sits in DSH's conversation.session.header.actions list slot, registered with id 'sensencajo' and order -20 (left of agent-preset's -10); its inject receives the session id and gives the component { sessionId, t, back }. Not conversation.header.leading: that seat holds one plugin only and is root scope.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 2
   grade: ASSUMED
   text: |-
     The button shows on sessions sensencajo owns: a thread not removed, in any state; the project's coordinator; a previous coordinator. Subagent sessions get no button: DSH's breadcrumb leads to their parent session. Every other session renders nothing.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 3
   grade: ASSUMED
   text: |-
@@ -34,19 +46,31 @@ decisions:
   text: |-
     The button is a DSH Button, size sm, quiet (no border): DSH's chevron-left-outline icon, its path copied from DSH's artwork as CloseIcon's is, then the project's name and nothing else (no session id, model or branch, as 0128 row 13 keeps off rows), cut with an ellipsis past 160px; aria-label and title both read 'Back to <name> in Sensencajo'.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 5
   grade: ASSUMED
   text: |-
     Clicking it sets kept.view to { view: 'project', projectId }, sets kept.focus to the session id for a thread, and calls ctx.layout.selectPanel('sensencajo'). A coordinator lands at the top of the project page; a project gone from the state poll shows the dashboard.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 6
   grade: ASSUMED
   text: |-
     ThreadsCard checks kept.focus after every render; when it is set, the card clears it, and opens that row (on History when the row is there) only if the card lists it; on the next tick the one opened row's task button (.sensencajo-task[aria-expanded="true"]) is scrolled into view, centred. A focus naming no row the card lists is dropped. The card renders only once the state has loaded, so a thread the route named is listed.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   history:
   - at: "2026-12-20T01:12:34Z"
     field: text
@@ -55,13 +79,24 @@ decisions:
     why: |-
       Owner approved as built: a card already on screen must open the row too, and a stale request must not open a row later, unasked.
     from: p1#4
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 7
   grade: ASSUMED
   text: |-
     SessionBack renders the panel's CSS string in its own style element beside the button, so the button looks as the panel's quiet buttons do wherever DSH draws the header.
   paths:
-  - plugins/projects/client/index.js
+  - "plugins/projects/client/**"
   from: p1#2
+  history:
+  - at: "2026-12-27T13:33:27Z"
+    field: paths
+    was:
+    - plugins/projects/client/index.js
+    why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 declined:
 - from: p1#3
   at: "2026-12-20T01:12:34Z"
