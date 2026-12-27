@@ -2332,3 +2332,13 @@ entries:
     touched the mascot's cooling in src/client/coal.js; the restyle stays in the plugin's own client code
   evidence: "`npm test` 326 passed"
   action: decided
+- n: 221
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:55:12Z"
+  attempt: 1
+  claim: |-
+    working signs as things, the crack's light and the blue heat live in our own drawing and one line of the chat copy; dsh's packages stay as installed
+  evidence: "`npm test` 336 passed"
+  action: decided

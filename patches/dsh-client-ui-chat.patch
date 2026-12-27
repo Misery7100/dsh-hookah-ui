@@ -4711,6 +4711,20 @@ index e0baf26..426c2db 100644
    },
  }
  
+diff --git a/src/client/conversation-nodes/process-activity.ts b/src/client/conversation-nodes/process-activity.ts
+index bf2ef33..c393272 100644
+--- a/src/client/conversation-nodes/process-activity.ts
++++ b/src/client/conversation-nodes/process-activity.ts
+@@ -147,7 +147,8 @@ export function processActivity(nodes: readonly ChatNode[]): ProcessActivitySumm
+     if (call !== null) {
+       const kind = activity(call.name)
+       if (isRunningTool(tool) && tool.time >= runningTime) {
+-        running = kind
++        // Waiting for its subagents is their work; the count of a closed group stays a tool's.
++        running = call.name === 'wait_agent' ? 'subagents' : kind
+         preparing = tool.phase === 'preparing'
+         runningDetail = liveToolDetail(tool.name, tool.args)
+         runningTime = tool.time
 diff --git a/src/client/conversation-nodes/turn-error.ts b/src/client/conversation-nodes/turn-error.ts
 index 9023826..2ac9e86 100644
 --- a/src/client/conversation-nodes/turn-error.ts

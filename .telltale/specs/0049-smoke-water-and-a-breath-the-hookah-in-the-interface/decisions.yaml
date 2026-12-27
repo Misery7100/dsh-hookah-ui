@@ -7,10 +7,11 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The working sign is hookah smoke drawn in Mr. Coal's manner (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Look = rings, one every 1.6 s, left and right in turn; Do = an exhale without a pause that leaves thin and widens to the upper right; Delegate = three small rings thrown one after another, 0.18 s apart, every 2 s; Write = a low bank of fog that rolls by, with a few puffs rising off it. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Working signs: tins, rings and a packed bowl'). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Things (things.js): Look = a tobacco tin that is opened, looked into and shut in 2.4 s, then turns and is the next one, two badges and two kinds of tobacco in turn, its badge and its lid plain; Write = a bowl from above, packed in 3.3 s in four parts of two kinds and emptied for the next after 5 s; Delegate = three coals without faces, glowing in turn in 2.4 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
   paths:
   - src/client/smoke.js
   - src/client/work.js
+  - src/client/things.js
   history:
   - at: "2026-12-26T14:10:41Z"
     field: text
@@ -35,6 +36,29 @@ decisions:
       The working sign is hookah smoke drawn in Mr. Coal's manner (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Look = rings, one every 1.6 s, left and right in turn; Do = an exhale without a pause that leaves thin and widens to the upper right; Delegate = three small rings thrown one after another; Write = a low bank of fog that rolls by, with a few puffs rising off it. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
     why: |-
       keeps what the build chose (p2#3): the thin edge of the owner's pick D and the throw
+  - at: "2026-12-27T05:39:14Z"
+    field: text
+    was: |-
+      The working sign is hookah smoke drawn in Mr. Coal's manner (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Look = rings, one every 1.6 s, left and right in turn; Do = an exhale without a pause that leaves thin and widens to the upper right; Delegate = three small rings thrown one after another, 0.18 s apart, every 2 s; Write = a low bank of fog that rolls by, with a few puffs rising off it. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      Owner 2026-12-27: clumsy that every sign is smoke in another shape; picked tins, rings, the packed bowl and coals, 'Build it'
+  - at: "2026-12-27T05:44:00Z"
+    field: text
+    was: |-
+      The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Working signs: tins, rings and a packed bowl'). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Things (things.js): Look = a tobacco tin that is opened, looked into and shut in 2.4 s, then turns and is the next one, two badges and two kinds of tobacco in turn, its badge and its lid plain; Write = a bowl from above, packed in 3.3 s in four parts of two kinds and emptied for the next after 5 s; Delegate = three coals without faces, glowing in turn in 2.4 s. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
+    why: |-
+      Seen live 2026-12-27: while the agent waited for its subagents dsh called it tools, so the sign was the rings of a command
+  - at: "2026-12-27T05:51:57Z"
+    field: paths
+    was:
+    - src/client/smoke.js
+    - src/client/work.js
+    why: The things are drawn there
+  - at: "2026-12-27T05:52:09Z"
+    field: paths
+    was:
+    - src/client/things.js
+    why: All three draw or place the signs
 - id: 2
   grade: ASSUMED
   text: |-
@@ -44,7 +68,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends the smoke goes at once with its line; when something waits for the user row 6 takes over at once. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+    The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs and things that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends the smoke goes at once with its line; when something waits for the user row 6 takes over at once. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
   paths:
   - src/client/smoke.js
   history:
@@ -83,6 +107,11 @@ decisions:
     was: |-
       The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends or something waits for the user the smoke goes at once with its line. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
     why: what waits for the user is smoke too (row 6)
+  - at: "2026-12-27T05:39:14Z"
+    field: text
+    was: |-
+      The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends the smoke goes at once with its line; when something waits for the user row 6 takes over at once. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
+    why: The signs are smoke or things now
 - id: 4
   grade: ASSUMED
   text: |-

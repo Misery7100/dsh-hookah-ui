@@ -1,16 +1,60 @@
-// Spec 0049 rows 1 and 3: the smoke of each kind of work, and the change from one into the next.
+// Spec 0049 rows 1 and 3: the picture of each kind of work, smoke or a thing, and the change from one into the next.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { H, SMOKES, THIN, W, air, draw, drawer, quench, smoke } from '../src/client/smoke.js'
+import { THINGS } from '../src/client/things.js'
 import { groupOf } from '../src/client/work.js'
 
 const KINDS = Object.keys(SMOKES), SEEDS = [0, 3, 12.3, 48.7, 95.1]
+/** All of them, the smoke first. */
+const EVERY = [...KINDS, ...Object.keys(THINGS)]
 const area = puffs => puffs.reduce((sum, { r }) => sum + r * r, 0)
 /** The smoke of `kind` at each tenth of a second from 0.4 s on. */
 const seen = (kind, seed, long = 14) => Array.from({ length: (long - 0.4) * 10 }, (_, i) => SMOKES[kind](0.4 + i / 10, Infinity, seed))
 
-test('every group has its smoke', () => {
-  for (const kind of ['thinking', 'read', 'write', 'commands', 'subagents', 'questions']) assert.ok(SMOKES[groupOf(kind)], kind)
+/** What a brush is told, and how far on the picture it paints: [left, top, right, bottom] in its own pixels. */
+function recorder() {
+  const told = [], box = [Infinity, Infinity, -Infinity, -Infinity], kept = []
+  let m = [1, 0, 0, 1, 0, 0]
+  const by = n => { const [a, b, c, d, e, f] = m, [g, h, i, j, k, l] = n; m = [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f] }
+  const dot = (x, y) => { const X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5]; box[0] = Math.min(box[0], X); box[1] = Math.min(box[1], Y); box[2] = Math.max(box[2], X); box[3] = Math.max(box[3], Y) }
+  const own = {
+    save: () => kept.push(m), restore: () => { m = kept.pop() }, translate: (x, y) => by([1, 0, 0, 1, x, y]), scale: (x, y) => by([x, 0, 0, y, 0, 0]), rotate: a => by([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]),
+    moveTo: dot, lineTo: dot, arc: (x, y, r) => { dot(x - r, y - r); dot(x + r, y + r) }, ellipse: (x, y, a, b) => { dot(x - a, y - b); dot(x + a, y + b) },
+    createLinearGradient: () => ({ addColorStop: (at, tone) => { assert.ok(at >= 0 && at <= 1, at); told.push(tone) } }),
+  }
+  const brush = new Proxy({}, { get: (_, name) => (...given) => { told.push([name, ...given]); assert.ok(given.every(one => typeof one !== 'number' || Number.isFinite(one)), `${name} ${given}`); return own[name]?.(...given) }, set: (_, name, value) => { told.push([name, value]); assert.doesNotMatch(String(value), /NaN|undefined/); return true } })
+  return { brush, told, box, kept }
+}
+/** `kind` alone, `t` seconds after it began. */
+const alone = (kind, t, theme = 'dark') => { const one = air(3), seen = recorder(); one.set(kind); one.step(t); draw(seen.brush, one.puffs(), theme, one.things()); return seen }
+
+test('every group has its picture, and it is one: smoke or a thing', () => {
+  for (const kind of ['thinking', 'read', 'write', 'commands', 'subagents', 'questions']) assert.ok(!SMOKES[groupOf(kind)] !== !THINGS[groupOf(kind)], kind)
+  assert.deepEqual(Object.keys(THINGS).sort(), ['delegate', 'look', 'write'])
+})
+
+test('a thing stays in the picture at every moment, in both themes, and leaves the brush as it was', () => {
+  for (const kind of Object.keys(THINGS)) for (const theme of ['dark', 'light']) for (let t = .05; t < 11; t += .07) {
+    const { box, kept } = alone(kind, t, theme)
+    assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= W && box[3] <= H, `${kind} after ${t.toFixed(2)} s: ${box.map(v => v.toFixed(1))}`)
+    assert.equal(kept.length, 0)
+  }
+})
+
+test('things move all the time, and come round again', () => {
+  const at = (kind, t) => JSON.stringify(alone(kind, t).told)
+  for (const [kind, round] of [['write', 5], ['look', 4.8], ['delegate', 2.4]]) {
+    const many = new Set(Array.from({ length: 40 }, (_, i) => at(kind, .5 + i * round / 40)))
+    assert.ok(many.size > 20, `${kind}: ${many.size}`)
+  }
+  // The bowl fills up: more and more shreds, all of them before it is emptied for the next.
+  const shreds = t => alone('write', t).told.filter(([name]) => name === 'closePath').length
+  assert.ok(shreds(.1) < 8 && shreds(1.6) > shreds(.8) && shreds(3.6) === 92 && shreds(5.1) < 8)
+  // The tins open, and two kinds of tobacco take turns.
+  const leaves = t => new Set(alone('look', t).told.filter(([name, tone]) => name === 'fillStyle' && /^#(c2602b|e58a48|9a4720|3b2a22|573b2c|2a1e19)$/.test(tone)).map(([, tone]) => tone))
+  assert.equal(leaves(2.3).size, 1, 'shut: only its badge')
+  assert.ok(leaves(1).has('#573b2c') && !leaves(1).has('#e58a48') && leaves(3.4).has('#e58a48') && !leaves(3.4).has('#573b2c'))
 })
 
 test('no puff leaves the picture, and there is always some smoke', () => {
@@ -20,13 +64,10 @@ test('no puff leaves the picture, and there is always some smoke', () => {
   }
 })
 
-test('the shapes differ: writing lies low, running widens to the upper right, the rest rises', () => {
+test('smoke rises, but for the question mark', () => {
   const middle = puffs => puffs.reduce((sum, { y, r }) => sum + y * r * r, 0) / area(puffs)
-  for (const puffs of seen('write', 3).slice(20)) assert.ok(middle(puffs) > 0.3 && middle(puffs) < 0.45, `writing at ${middle(puffs)}`)
   const climb = kind => { const all = seen(kind, 3).slice(20).map(middle); return Math.max(...all) - Math.min(...all) }
-  for (const kind of ['think', 'look', 'delegate']) assert.ok(climb(kind) > 3 * climb('write'), `${kind} rises: ${climb(kind)}, writing ${climb('write')}`)
-  const all = seen('do', 3).slice(20).flat(), near = all.filter(p => p.x < 0.25), far = all.filter(p => p.x > 0.5), mean = (list, key) => list.reduce((sum, p) => sum + p[key], 0) / list.length
-  assert.ok(mean(far, 'r') > 2 * mean(near, 'r') && mean(far, 'y') > mean(near, 'y') + 0.1)
+  for (const kind of ['think', 'do']) assert.ok(climb(kind) > 5 * climb('wait'), `${kind} rises: ${climb(kind)}, waiting ${climb('wait')}`)
 })
 
 test('a change of work lets the old puffs shrink away while the new begin, at any moment and without a gap', () => {
@@ -48,16 +89,36 @@ test('a change of work lets the old puffs shrink away while the new begin, at an
 test('no ring is thrown after its work has ended', () => {
   for (const kind of KINDS) for (let until = 4; until < 8.2; until += 0.05) {
     const last = SMOKES[kind](until, until, 3).length
-    for (let t = until; t < until + 0.5; t += 0.05) assert.ok(SMOKES[kind](t, until, 3).length <= last + (kind === 'look' || kind === 'delegate' ? 0 : 1), `${kind}, ended at ${until}, ${t}`)
+    for (let t = until; t < until + 0.5; t += 0.05) assert.ok(SMOKES[kind](t, until, 3).length <= last + (kind === 'do' ? 0 : 1), `${kind}, ended at ${until}, ${t}`)
+  }
+})
+
+test('a thing grows where another shrinks away, and one of them is always there', () => {
+  for (const from of EVERY) for (const to of EVERY) if (from !== to && (THINGS[from] || THINGS[to])) {
+    const one = air(3), what = `${from} to ${to}`
+    one.set(from); one.step(2.5)
+    const old = one.things()
+    one.set(to)
+    assert.deepEqual(one.things().filter(thing => thing.kind === from), old, 'nothing changes at once')
+    let was = old[0]?.big ?? 0, came = 0
+    for (let i = 1; i < 30; i++) {
+      one.step()
+      const all = one.things(), goes = all.find(thing => thing.kind === from)?.big ?? 0, comes = all.find(thing => thing.kind === to)?.big ?? 0
+      if (THINGS[from]) assert.ok(goes <= was && was - goes < .15, what)
+      if (THINGS[to]) assert.ok(comes >= came && comes - came < .2, what)
+      if (THINGS[from] && THINGS[to]) assert.ok(Math.max(goes, comes) > .5, `${what}: ${goes} and ${comes} after ${i} pictures`)
+      if (i > 15) assert.ok(goes === 0 && (!THINGS[to] || comes === 1), what)
+      was = goes; came = comes
+    }
   }
 })
 
 test('work that changes twice at once is one change', () => {
   const one = air(3), two = air(3)
   for (const it of [one, two]) { it.set('do'); it.step(2) }
-  one.set('look'); two.set('think'); two.set('look')
+  one.set('think'); two.set('look'); two.set('think')
   one.step(0.7); two.step(0.7)
-  assert.deepEqual(one.puffs(), two.puffs())
+  assert.deepEqual([one.puffs(), one.things()], [two.puffs(), two.things()])
   assert.ok(one.puffs().length)
 })
 
@@ -93,9 +154,9 @@ test('the first puff and the first ring come at once', () => {
 
 /** A page as far as the smoke needs one. `worker`: what a worker made from the script does with a message. */
 function onPage(run, worker) {
-  const page = { calm: false, dark: true, hidden: false, frames: [], painted: 0, arcs: 0, heard: new Set(), watched: new Set(), workers: [], urls: 0 }
+  const page = { calm: false, dark: true, hidden: false, frames: [], painted: 0, fills: 0, heard: new Set(), watched: new Set(), workers: [], urls: 0 }
   const was = Object.fromEntries(['document', 'matchMedia', 'IntersectionObserver', 'requestAnimationFrame', 'HTMLCanvasElement', 'Worker', 'SMOKE_WORKER', 'URL'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
-  const brush = () => ({ clearRect() { page.painted++ }, beginPath() {}, moveTo() {}, arc() { page.arcs++ }, fill() {} })
+  const brush = () => new Proxy({}, { get: (_, name) => () => { if (name === 'clearRect') page.painted++; if (name === 'fill') page.fills++; if (name === 'createLinearGradient') return { addColorStop() {} } }, set: () => true })
   class HTMLCanvasElement {
     dataset = {}
     setAttribute() {}
@@ -159,7 +220,7 @@ test('one smoke in every place: only in view, still under Reduce Motion, and not
   assert.equal(play(3), 1, 'the same work again, in a new canvas')
   one.show('think', [a]); page.see(true)
   assert.equal(play(3), 1, 'another row in its place')
-  for (const kind of [...KINDS.slice(1), 'think']) { page.arcs = 0; one.show(kind, [a]); page.see(true); assert.equal(play(3), 1, `${kind} stands still`); assert.ok(page.arcs > 12, `${kind}: ${page.arcs}`) }
+  for (const kind of [...EVERY.slice(1), 'think']) { page.fills = 0; one.show(kind, [a]); page.see(true); assert.equal(play(3), 1, `${kind} stands still`); assert.ok(page.fills > 3, `${kind}: ${page.fills}`) }
   page.calm = false
   for (const fn of page.heard) fn()
   assert.ok(play(5) >= 4, 'and it moves again')

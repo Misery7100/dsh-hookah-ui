@@ -1,6 +1,8 @@
-// Spec 0049 rows 1-3 and 6: what the agent does is hookah smoke beside its words, drawn as Mr. Coal is: round puffs under
-// one light from the upper left, in the warm greys of his ash, or in amber where it asks something. Lengths are in widths of the picture, y upwards.
+// Spec 0049 rows 1-3 and 6: what the agent does is a small moving picture beside its words. Here is the smoke, drawn as
+// Mr. Coal is: round puffs under one light from the upper left, in the warm greys of his ash, or in amber where it asks
+// something; lengths are in widths of the picture, y upwards. The other kinds of work are things (things.js).
 import { clamp, ease } from '../coal/figure.js'
+import { THINGS } from './things.js'
 
 /** The picture's own pixels: three for each of the page's. */
 export const W = 90, H = 102
@@ -9,13 +11,13 @@ const rnd = n => { const v = S(n * 127.1 + 11.7) * 43758.5453; return v - Math.f
 /** Seconds the old puffs take to shrink away when the work changes. */
 const GONE = 0.5
 
-/** Rings of `n` puffs, `many` at a time, one every `every` seconds; `at` is how the ring `g` flies. */
-const rings = ({ every, life, n, many = 1, at }) => (t, until, seed) => {
+/** Rings of `n` puffs, one every `every` seconds; `at` is how the ring `g` flies. */
+const rings = ({ every, life, n, at }) => (t, until, seed) => {
   const out = []
-  for (let g = Math.max(0, Math.ceil((t - life - 1) / every)); g * every <= Math.min(t, until); g++) for (let m = 0; m < many; m++) {
-    const o = at(g, m), from = g * every + (o.wait ?? 0), a = t - from
+  for (let g = Math.max(0, Math.ceil((t - life - 1) / every)); g * every <= Math.min(t, until); g++) {
+    const o = at(g), from = g * every, a = t - from
     if (a <= 0 || a >= life || from >= until) continue
-    const far = (1 - Math.exp(-0.55 * a)) / 0.55, R = o.r0 + (o.r1 - o.r0) * (1 - Math.exp(-1.3 * a)), left = ease(a / 0.2) * (1 - ease((a / life - 0.5) / 0.5)), own = seed + g * 2.1 + m
+    const far = (1 - Math.exp(-0.55 * a)) / 0.55, R = o.r0 + (o.r1 - o.r0) * (1 - Math.exp(-1.3 * a)), left = ease(a / 0.2) * (1 - ease((a / life - 0.5) / 0.5)), own = seed + g * 2.1
     for (let i = 0; i < n; i++) {
       // Not every ring is as thick all round, and it breaks up at one side first.
       const w = i / n * TAU + a * 0.35, x = R * C(w), y = R * S(w) * o.flat
@@ -53,28 +55,10 @@ export const SMOKES = {
     from: (at, { q }) => ({ late: at % 3.2, r0: 0.05, r1: 0.15 + 0.07 * q }),
     path: (p, a) => [0.5 + p.h * 0.32 * ease(a / 1.2), 0.21 + 0.42 * (1 - Math.exp(-a * 1.1)) + p.q * 0.12 * ease(a) - p.late * 0.05],
   }),
-  // Rings, left and right in turn.
-  look: rings({
+  // Rings, left and right in turn: a steady beat while a command takes its time.
+  do: rings({
     every: 1.6, life: 2.3, n: 24,
     at: g => ({ x: g % 2 ? 0.55 : 0.45, y: 0.22, vx: g % 2 ? 0.07 : -0.07, vy: 0.46, r0: 0.07, r1: 0.18, thick: 0.05, flat: 0.78, turn: g % 2 ? -0.5 : 0.35 }),
-  }),
-  // One long exhale: it leaves thin and widens.
-  do: breath({
-    rate: 9, life: 2.1,
-    from: (at, { h, q }) => ({ way: 0.42 + 0.1 * S(at * 1.1) + h * 0.55, r0: 0.032, r1: 0.15 + 0.07 * q }),
-    path: (p, a) => { const far = 0.64 * (1 - Math.exp(-1.35 * a)) * (1 + 0.3 * p.q); return [0.1 + far * C(p.way), 0.24 + far * S(p.way) + 0.035 * a * a] },
-  }),
-  // Three small rings, thrown one after another.
-  delegate: rings({
-    every: 2, life: 2.1, n: 18, many: 3,
-    at: (g, m) => ({ wait: m * 0.18, x: 0.5 + (m - 1) * 0.1, y: 0.18, vx: (m - 1) * 0.19, vy: m === 1 ? 0.6 : 0.42, r0: 0.04, r1: 0.1, thick: 0.031, flat: 0.8, turn: (1 - m) * 0.5 }),
-  }),
-  // A low bank of fog that rolls by; now and then a puff rises off it.
-  write: breath({
-    rate: 12, life: 3,
-    from: (at, { n, q }) => { const x = n * 0.618 % 1; return { x: 0.15 + 0.4 * x, up: n % 6 === 4, r0: 0.03, r1: 0.075 + 0.06 * S(x * Math.PI) + 0.07 * q } },
-    path: (p, a) => p.up ? [p.x + 0.06 + 0.1 * a + 0.02 * S(a * 2.4 + p.n), 0.36 + 0.13 * a] : [p.x + 0.1 * a, 0.33 + 0.35 * (p.r1 - 0.075) + 0.05 * p.h + 0.014 * S(p.x * 9 + a * 2)],
-    size: (p, a) => p.up ? 0.7 * (1 - a / 3.6) : 1,
   }),
   // It asks: a question mark that stays and sways a little.
   wait: (t, until) => MARK.map(([x, y], i) => ({
@@ -83,7 +67,7 @@ export const SMOKES = {
   })),
 }
 /** What Reduce Motion shows of each: the seconds after it began. */
-const STILL = { think: 1.5, look: 2.3, do: 4, delegate: 1.1, write: 4, wait: 2 }
+const STILL = { think: 1.5, look: 0.9, do: 2.3, delegate: 1.1, write: 3.9, wait: 2 }
 
 /** The smoke of one conversation. `seed` makes it the same every time. */
 export function air(seed = Math.random() * 99) {
@@ -103,8 +87,10 @@ export function air(seed = Math.random() * 99) {
     /** All puffs there are, the oldest first. */
     puffs: () => runs.flatMap(({ kind, from, until = Infinity }) => {
       const left = 1 - ease((now - until) / GONE)
-      return SMOKES[kind](now - from, until - from, seed).map(p => ({ ...p, r: p.r * left }))
+      return SMOKES[kind]?.(now - from, until - from, seed).map(p => ({ ...p, r: p.r * left })) ?? []
     }).filter(p => p.r > 0.004),
+    /** The things there are, `t` seconds after each began and how `big` it is: one that goes shrinks as the smoke does. */
+    things: () => runs.filter(({ kind }) => THINGS[kind]).map(({ kind, from, until = Infinity }) => ({ kind, t: now - from, big: ease((now - from) / 0.35) * (1 - ease((now - until) / GONE)) })),
   }
 }
 
@@ -115,7 +101,7 @@ const TONES = { dark: ['#d3c7b9', '#b1a59a', '#8f837a', '#8f8882'], light: ['#cd
 /** The same of --hui-amber. */
 const ASK = { dark: ['#f0c777', '#d99f38', '#a97722', '#d99f38'], light: ['#d9a441', '#b67a12', '#8a5606', '#c08a2c'] }
 /** Each tone is one shape made of all puffs, a little smaller and nearer to the light than the one below it. */
-export function draw(brush, puffs, theme) {
+export function draw(brush, puffs, theme, things = []) {
   const layer = (some, tone, big, dx, dy, alpha = 1) => {
     brush.globalAlpha = alpha
     brush.fillStyle = tone
@@ -132,6 +118,16 @@ export function draw(brush, puffs, theme) {
     layer(some, body, 0.86, -0.08, -0.15)
     layer(some, lit, 0.55, -0.2, -0.36)
   }
+  brush.globalAlpha = 1
+  for (const { kind, t, big } of things) {
+    if (big < 0.02) continue
+    brush.save()
+    brush.scale(W / 30, W / 30)
+    // From the middle of its slot.
+    brush.translate(15, 23); brush.scale(big, big); brush.translate(-15, -23)
+    THINGS[kind](brush, t, theme)
+    brush.restore()
+  }
 }
 
 /**
@@ -140,7 +136,7 @@ export function draw(brush, puffs, theme) {
  */
 export function drawer() {
   const all = new Map()
-  const put = one => { const puffs = one.air.puffs(); for (const brush of one.brushes.values()) draw(brush, puffs, one.theme) }
+  const put = one => { const puffs = one.air.puffs(), things = one.air.things(); for (const brush of one.brushes.values()) draw(brush, puffs, one.theme, things) }
   /** Under Reduce Motion: the same moment of each kind of work. */
   const still = one => {
     const key = `${one.kind} ${one.theme}`

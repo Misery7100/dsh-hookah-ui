@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- What the agent does is hookah smoke beside its words, drawn in Mr. Coal's style: a slow breath while it thinks, rings while it reads, one long exhale while a command runs, three small rings for subagents, a bank of fog while it writes, an amber question mark while it asks you. It keeps moving while the page is busy.
+- A small moving picture from a hookah evening shows what the agent does, in Mr. Coal's style: a slow breath of smoke while it thinks, smoke rings while a command runs, an amber question mark while it asks you.
+
+- The rest are things: tobacco tins open one after the other while it reads, a bowl is packed while it writes, and three coals glow in turn while subagents work. All of it keeps moving while the page is busy.
 
 - Sending a message is a pull: Mr. Coal shuts his eyes and breathes in, and a thin bright glow climbs his crack. It goes all the way up only after ten minutes without work.
 
@@ -23,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a session fails while another one waits for you, Mr. Coal falls apart once, the ash is flicked away, and a fresh coal goes on asking. If the page is opened later, his ash lies there first.
 
-- His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field, wider and weaker the higher he jumps.
+- His glow, the light in his crack and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. After a finish blue climbs from his foot and pushes the orange out.
+
+- At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field, wider and weaker the higher he jumps. When he climbs onto the field hot, he strikes a few sparks.
 
 - In a session he looks over the input field's edge while the agent works or rests, his heat rising from that edge, and climbs up for a question, a finish or a failure. He hides while you read further up, only his ash stays, and on a phone a question takes his place with the field's.
 

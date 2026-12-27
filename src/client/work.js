@@ -96,7 +96,7 @@ export function waiting(scroll) {
         : place.querySelector('[data-hui-review], [data-hui-continued]') ? 'answer' : 'question'
 }
 
-// Where the smoke stands: a running group's icon, the running row, and the button back to the end.
+// Where the sign stands: a running group's icon, the running row, and the button back to the end.
 const PLACES = 'button[data-process-activity][data-hui-live] [data-step-process-icon], [data-chat-running] [data-hui-sign], [data-chat-running]:not([data-hui-phase]) > span:last-child'
 /** The places in a transcript that show the sign of `group` now, all among its last rows. */
 export function placesIn(scroll, group) {
@@ -122,7 +122,7 @@ const runningIn = scroll => last(scroll, LIVE_GROUP) ? 'group' : last(scroll, RU
  * (group, turn) and data-hui-card (what waits). Its flow says with data-hui-footed that it ends with a turn's footer.
  */
 export function watchWork() {
-  // An agent turns between thinking and reading every second or two; a puff takes one, a ring one and a half.
+  // An agent turns between thinking and reading every second or two; a tin is open for one, a ring takes one and a half.
   const HOLD = 2000
   let frame = 0
   const mark = (element, state) => {
@@ -132,7 +132,7 @@ export function watchWork() {
       else element.dataset[name] = value
     }
   }
-  // By conversation: its own hold, and its own smoke.
+  // By conversation: its own hold, and its own picture.
   const signs = new Map()
   const signOf = scroll => {
     let sign = signs.get(scroll)

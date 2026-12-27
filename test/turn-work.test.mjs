@@ -19,6 +19,7 @@ const load = async (entry) => {
 }
 const chat = '.forks/dsh-client-ui-chat/src/client'
 const { countedTitle, processTitle, stepRunsLive } = await load(`${chat}/chat/step-process.ts`)
+const { processActivity } = await load(`${chat}/conversation-nodes/process-activity.ts`)
 const { en, zh } = await load(`${chat}/locale.ts`)
 const { relativeClock, relativeClocks } = await load(`${chat}/chat/relative-clock.ts`)
 
@@ -34,6 +35,16 @@ test('closed group titles count up to three categories, then the rest', () => {
     'Ran 2 commands, searched a pattern, wrote a file, and 2 more')
   assert.equal(countedTitle(summary(['context', 3], ['webSearch', 2]), t), 'Injected context and searched the web')
   assert.equal(countedTitle(summary(), t), 'Analysis completed')
+})
+
+test('while it waits for its subagents that is their work, and in the closed title a tool\'s', () => {
+  const args = { has: () => false, value: () => undefined, closed: () => true }
+  const running = (name, time) => ({ callId: name, name, args, time, phase: 'running', subCalls: [] })
+  const of = (...tools) => processActivity(tools.map(root => ({ kind: 'tool-call', data: { root } })))
+  const waits = of(running('subagent', 1), running('wait_agent', 2))
+  assert.equal(waits.running, 'subagents')
+  assert.deepEqual(waits.counts.map(({ kind, count }) => [kind, count]), [['subagents', 1], ['tools', 1]])
+  assert.equal(of(running('send_message', 1)).running, 'tools')
 })
 
 test('other languages keep dsh\'s title', () => {
