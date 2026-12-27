@@ -101,10 +101,6 @@ export function threads(app) {
   const handoff = (failed) => `Escalated from thread ${failed.branch}, which ran on ${app.ranOn(failed)} and did not finish. `
     + `Your worktree starts at its last commit; anything it left uncommitted is not here. Its last report:\n${failed.lastReport ?? 'It sent no report.'}`
 
-  /**
-   * `caller` is the session that asked; a thread started from the panel has none and is a top-level session.
-   * `preset`, `provider` and `model` route this one thread (0109); unset, the project's values apply.
-   */
   /** A thread started now, or kept in store.json until its model is at its lowest price (0125 rows 2-4). */
   async function startThread(caller, args, start, by) {
     if (start === undefined || start === 'now') return spawnThread(caller, args)
@@ -128,7 +124,6 @@ export function threads(app) {
     return { at: cheapestStart(price, now), price, selection }
   }
 
-  /** Each queued entry whose time has come is spawned; one that fails is dropped and its coordinator told (0125 row 5). */
   /** What the card shows of a queued start, kept on its entry so a poll runs no dry spawn (0125 p2#2). */
   function nextStart(at, price, selection) {
     return { startsAt: new Date(at).toISOString(), model: `${selection.provider}/${selection.model}`, factor: priceFactor(price, at) }
@@ -138,6 +133,7 @@ export function threads(app) {
     store.save()
     return `queued ${id} cancelled; it never started`
   }
+  /** Each queued entry whose time has come is spawned; one that fails is dropped and its coordinator told (0125 row 5). */
   async function runQueue() {
     // At boot DSH mounts its services after this plugin: a pass waits until a spawn and its report can work (0125 p1#6).
     if (ctx.get('worktrees') === undefined || ctx.get('sessionController') === undefined) return
@@ -178,6 +174,10 @@ export function threads(app) {
     for (const [id, entry] of Object.entries(store.data.queued ?? {})) if (entry.projectId === projectId) delete store.data.queued[id]
   }
 
+  /**
+   * `caller` is the session that asked; a thread started from the panel has none and is a top-level session.
+   * `preset`, `provider` and `model` route this one thread (0109); unset, the project's values apply.
+   */
   async function spawnThread(caller, { projectId, dir, title: givenTitle, task, preset: routedPreset, provider, model, effort, escalates, contract: given, via = 'thread', dryRun = false }) {
     const project = store.data.projects[projectId]
     if (project === undefined) throw new Error(`unknown project ${projectId}`)
@@ -406,6 +406,7 @@ export function threads(app) {
 
   const threadParameter = { type: 'string', description: 'The thread\'s session id, as its <thread-report session="…"> gives it.' }
 
+  /** The coordinator's way to resolve or archive its own threads, through the owner's paths (0117 rows 1-6, 10). */
   function closeTool(project) {
     return {
       name: CLOSE_TOOL,
@@ -542,8 +543,10 @@ export function threads(app) {
     }, 'hookah-projects: archive resolved threads')
   }
 
-  /** Refuse a spawn past the project's open-thread cap; the owner's threads count too (0115 row 8). */
-  /** `except` is a thread an escalation is about to resolve, which does not count (0120 row 10). */
+  /**
+   * Refuse a spawn past the project's open-thread cap; the owner's threads count too (0115 row 8).
+   * `except` is a thread an escalation is about to resolve, which does not count (0120 row 10).
+   */
   function checkOpenThreads(project, except) {
     const archived = app.archivedIds()
     const open = Object.entries(store.data.threads).filter(([id, t]) => id !== except && t.projectId === project.id && t.removedAt === undefined && t.state !== 'resolved' && !archived.has(id)).length

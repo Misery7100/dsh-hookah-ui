@@ -9,7 +9,7 @@ decisions:
   text: |-
     Transcript rows more than 150% of a screen away sleep: data-hui-far with content-visibility: auto, never on a row that is hidden itself, and the measured height less its padding in --hui-far (chat/sleeping-rows.ts). A sleeping row is not measured again. The last 12 rows never sleep, and a change inside a row wakes it (its footer's age does not). Sleeping rows are watched for 1.5 s after the reader scrolls (while the end is followed: only upwards), a row folds or unfolds, or the column, the scrollport or the text size changes.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/sleeping-rows.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/sleeping-rows.ts
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -28,7 +28,7 @@ decisions:
   text: |-
     One 30 s timer moves on the age in every footer (chat/relative-clock.ts); no timer per row.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts
 - id: 4
   grade: ASSUMED
   text: |-
@@ -48,7 +48,8 @@ decisions:
   text: |-
     No rule asks the scrollport, the body, a View's area or the flow with :has() what is in it. scroll-marks.ts in the conversation copy writes data-hui-marks (moving, overscroll, anchor, overlay) on the scrollport and data-hui-overlay on the body and the View: before the View's own layout effects when the View changes, and from a MutationObserver on the body afterwards. work.js marks a flow that ends with a turn's footer with data-hui-footed.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/scroll-marks.ts"
+  - |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/scroll-marks.ts
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -62,7 +63,7 @@ decisions:
     workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom], which only the chat copy writes. On a dsh the copies were not built for it is dsh's own, as the sidebar rows are (spec 0022 row 6).
   paths:
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T08:11:27Z"
     field: text
@@ -70,12 +71,19 @@ decisions:
       workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom].
     why: found by the review of P1, before the commit
     from: p1#6
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 7
   grade: ASSUMED
   text: |-
     A session of more than 64 entries, opened at its end, draws its last 32 entries for the first paint and the rest in a transition after it (chat/last-rows-first.ts). A wheel, touch, press or key before that, or one second, draws the rest at once and keeps the distance from the end. A kept reading place, or rows that do not fill one and a half screens, draws all from the start.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -94,7 +102,7 @@ decisions:
   text: |-
     A left session leaves no element behind: the shared ResizeObserver's callback in chat/measure-batch.ts stands at module level, so its scope holds no row.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/measure-batch.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/measure-batch.ts
 - id: 10
   grade: ASSUMED
   text: |-
@@ -128,14 +136,15 @@ decisions:
   text: |-
     While a session's history is read, the shape of a conversation stands where its end will be (owner 2A, 2026-12-23): a message at the right, a line, four lines of text, a line, two lines of text, 48px above the input field.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx
 - id: 13
   grade: ASSUMED
   text: |-
     Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure. While that block is on the screen the next page is asked for by itself, also for a reader at the end, who stays there, until the messages fill the screen or there are no more. dsh's 'Load earlier' button is left for what stops that, after 400 ms. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css
+  - |-
+    plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -161,7 +170,7 @@ decisions:
   text: |-
     The file list, a file's changes and the balances of the account page show the same grey shapes instead of words (owner 4A, 2026-12-23): five rows with a square and a bar, one in a folder that opens; five numbered lines; one bar of 72px. The line under the name on the account page and the rest of dsh's loading texts keep their words.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -169,12 +178,25 @@ decisions:
       The file list, a file's changes and the balances of the account page show the same grey shapes instead of words (owner 4A, 2026-12-23): five rows with a square and a bar, one in a folder that opens; five numbered lines; one bar of 72px. The rest of dsh's loading texts stay.
     why: "Built: only the balances can be told apart by CSS."
     from: p2#2
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 15
   grade: ASSUMED
   text: |-
     A shape is one element: --dsw-alias-bg-skeleton (black 7%, white 5.6%; dsh's own shapes take it too) through an SVG mask, its words kept for screen readers. It comes after 200 ms and pulses to 45% in 1.8 s; under Reduce Motion it stands still.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 16
   grade: ASSUMED
   text: |-

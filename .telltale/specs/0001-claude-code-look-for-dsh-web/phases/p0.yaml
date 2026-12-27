@@ -2477,3 +2477,14 @@ entries:
   evidence: |-
     `node --test test/` in 0051 P5: 0 fail; the packed file installed and ran in a separate dsh 0.3.0-rc.2
   action: decided
+- n: 235
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:44:20Z"
+  attempt: 1
+  claim: |-
+    0051 P6 cut the look's stylesheet into files; every rule stands as it did, under the same attribute
+  evidence: |-
+    `sha256sum -c` over plugins/ui/lib and plugins/ui/forks before and after the cut: every file the same
+  action: decided

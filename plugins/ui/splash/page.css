@@ -1,4 +1,4 @@
-/* Colours: light-dark(name) becomes the token's light and dark value in client/styles.css (build/splash.mjs). dsh's head
+/* Colours: light-dark(name) becomes the token's light and dark value in client/styles/tokens.css (build/splash.mjs). dsh's head
    style sets color-scheme from the saved theme before anything is drawn. A browser without light-dark() shows dsh's own
    start screen through this one. */
 #hookah-ui-splash {

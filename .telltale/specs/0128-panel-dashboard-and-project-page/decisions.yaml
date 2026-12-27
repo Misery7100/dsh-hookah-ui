@@ -443,7 +443,7 @@ decisions:
 - id: 20
   grade: ASSUMED
   text: |-
-    After each turn/end of a project's current coordinator, once that turn's calls are folded, the project appends coordinatorContext to contextHistory, keeping the last 12 values, only when a fold since the last append set a new coordinatorContext, so a turn with no model call (one the pause refused) adds nothing. switchCoordinator empties contextHistory when it sends the new coordinator its brief; a rollover that fails keeps it, since the old coordinator stays.
+    After each of its turns a coordinator's context is kept as coordinatorContext, its newest call's whole prompt; there is no history of it.
   paths:
   - plugins/projects/host/spend.js
   history:
@@ -467,6 +467,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:44:00Z"
+    field: text
+    was: |-
+      After each turn/end of a project's current coordinator, once that turn's calls are folded, the project appends coordinatorContext to contextHistory, keeping the last 12 values, only when a fold since the last append set a new coordinatorContext, so a turn with no model call (one the pause refused) adds nothing. switchCoordinator empties contextHistory when it sends the new coordinator its brief; a rollover that fails keeps it, since the old coordinator stays.
+    why: |-
+      0051 P6 took contextHistory and coordinatorToday out (0051 p6#2): no page reads them.
 - id: 21
   grade: ASSUMED
   text: |-
@@ -489,7 +495,7 @@ decisions:
 - id: 22
   grade: ASSUMED
   text: |-
-    panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend, cost via pricedCost and cacheShare a whole percent, Math.floor(100 * hit / (miss + hit + write)) as usageSummary rounds, null on a day with no input tokens; todayCost; contextHistory (or []). Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget. days[].cost and todayCost count a model with no price line as $0, as spend.cost does; the names of unpriced models are read from usage.unpriced.
+    panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend, cost via pricedCost and cacheShare a whole percent, Math.floor(100 * hit / (miss + hit + write)) as usageSummary rounds, null on a day with no input tokens; todayCost. Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget. days[].cost and todayCost count a model with no price line as $0, as spend.cost does; the names of unpriced models are read from usage.unpriced.
   paths:
   - plugins/projects/host/routes.js
   - plugins/projects/host/spend.js
@@ -513,6 +519,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:44:00Z"
+    field: text
+    was: |-
+      panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend, cost via pricedCost and cacheShare a whole percent, Math.floor(100 * hit / (miss + hit + write)) as usageSummary rounds, null on a day with no input tokens; todayCost; contextHistory (or []). Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget. days[].cost and todayCost count a model with no price line as $0, as spend.cost does; the names of unpriced models are read from usage.unpriced.
+    why: |-
+      0051 P6 took contextHistory and coordinatorToday out (0051 p6#2): no page reads them.
 - id: 23
   grade: ASSUMED
   text: |-

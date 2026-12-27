@@ -3,7 +3,7 @@ import { transformSync } from 'esbuild'
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { compile } from './css.mjs'
+import { compile, readCss } from './css.mjs'
 
 /** `--check` writes nothing and names what is out of date. */
 export const check = process.argv.includes('--check')
@@ -29,5 +29,5 @@ const withFonts = (css, dir) => css.replace(/url\("?(\.\/fonts\/[\w-]+\.woff2)"?
 /** esbuild: a stylesheet as text, its rules filed (css.mjs) and its fonts inside. */
 export const css = {
   name: 'css',
-  setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: withFonts(compile(readFileSync(path, 'utf8')), dirname(path)), loader: 'text' })) },
+  setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: withFonts(compile(readCss(path)), dirname(path)), loader: 'text' })) },
 }

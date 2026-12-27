@@ -1,4 +1,5 @@
 // Spec 0042: where the window goes when its session is archived (row 2), and that the stylesheet still finds what dsh draws (rows 1, 7, 8).
+import { readCss } from '../../../build/css.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -48,7 +49,7 @@ test('an archived session leaves the window in its workspace', async (t) => {
 })
 
 test('the stylesheet names what dsh draws its files and code with', () => {
-  const css = readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8')
+  const css = readCss('plugins/ui/client/styles.css')
   const dsh = readFileSync(join(dshRoot, 'node_modules/@deepseek-ai/dsh-client-ui-primitives/lib/client.js'), 'utf8')
   const kinds = [...new Set([...css.matchAll(/0 0 28 28"\]\[class\*="_icon"\]\[class\*="_(\w+)"\]/g)].map(([, kind]) => kind))]
   assert.deepEqual(kinds.sort(), ['code', 'excel', 'folder', 'html', 'image', 'markdown', 'other', 'pdf', 'ppt', 'video', 'word'])
@@ -58,7 +59,7 @@ test('the stylesheet names what dsh draws its files and code with', () => {
 
 // Rows 18 to 20.
 test('the stylesheet names dsh\'s main button, its boxes and its corner shape', () => {
-  const css = readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8')
+  const css = readCss('plugins/ui/client/styles.css')
   const file = path => readFileSync(join(dshRoot, 'node_modules/@deepseek-ai', path), 'utf8')
   const built = file('dsh-client-ui-primitives/lib/client.js')
   for (const [name, end = ''] of [['button'], ['primary', ' '], ['checkbox'], ['keys']]) { assert.ok(css.includes(`[class*="_${name}${end}"]`), name); assert.match(built, new RegExp(`_${name}\\b`), name) }
@@ -76,7 +77,7 @@ const fills = text => [...bare(text).matchAll(/([^{};]*:hover[^{}]*)\{([^{}]*)\}
 const own = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
 test('under the pointer everything of ours takes the same step', () => {
-  const css = own('client/styles.css')
+  const css = readCss('plugins/ui/client/styles.css')
   assert.deepEqual([...css.matchAll(/--hui-step: #(\w\w)\w+ (\d+)%;\s*--hui-hover: rgb\((\d+) \3 \3 \/ (\d+)%\);/g)].map(([, ink, step, tone, hover]) => [parseInt(ink, 16) === +tone, step === hover]), [[true, true], [true, true]])
   const known = /^(?:none|transparent)$|^var\(--(?:hui-hover|dsw-alias-interactive-bg-(?:hover|active))\b|^linear-gradient\(var\(--hui-hover\b|--hui-amber|--dsw-alias-(?:button-info-hover|button-primary-hover|interactive-bg-hover-danger|state-warn-primary)\b/
   // A reply's table shows a faint arrow on a column that is not sorted, and its chosen answer keeps its fill.
@@ -90,7 +91,7 @@ test('under the pointer everything of ours takes the same step', () => {
 test('a control of dsh with a fill of its own keeps it under the pointer', () => {
   // dsh puts the bare step in place of the fill. Those our stylesheet leaves see-through at rest are right as they are.
   const clear = { 'agent-preset': ['card'], 'permission-presets': ['selector'], 'settings-general': ['selector'], locale: ['selector'], theme: ['themeCube'], shortcuts: ['button'], 'chat-import': ['rowAction'], subagent: ['clickarea'], forge: ['viewed'], 'office-frame-forwarding': ['headerCorner'] }
-  const css = own('client/styles.css'), root = join(dshRoot, 'node_modules/@deepseek-ai'), found = []
+  const css = readCss('plugins/ui/client/styles.css'), root = join(dshRoot, 'node_modules/@deepseek-ai'), found = []
   for (const name of readdirSync(root).filter(name => !/timeline|stats|liveshare|inspector/.test(name) && existsSync(join(root, name, 'src')))) {
     for (const path of readdirSync(join(root, name, 'src'), { recursive: true }).filter(path => path.endsWith('.module.css'))) {
       const text = bare(readFileSync(join(root, name, 'src', path), 'utf8')), rest = new Set([...text.matchAll(/^\.([\w-]+) \{([^{}]*)\}/gm)].filter(([, , body]) => /(?:^|[;\s])background(?:-color)?:(?!\s*(?:none|transparent)\s*;)/.test(body)).map(([, one]) => one))
@@ -106,7 +107,7 @@ test('a control of dsh with a fill of its own keeps it under the pointer', () =>
 })
 
 test('the change requests of the session panel are found by dsh\'s names (rows 26 and 27)', () => {
-  const css = own('client/styles.css'), forge = join(dshRoot, 'node_modules/@deepseek-ai/dsh-experimental-client-ui-forge/src/client'), read = name => readFileSync(join(forge, name), 'utf8')
+  const css = readCss('plugins/ui/client/styles.css'), forge = join(dshRoot, 'node_modules/@deepseek-ai/dsh-experimental-client-ui-forge/src/client'), read = name => readFileSync(join(forge, name), 'utf8')
   const styles = read('Forge.module.css'), used = new Set([...css.slice(css.indexOf('[data-session-panel-section="change-requests"]'), css.indexOf('/* ---- Spec 0013')).matchAll(/\[class\*="_(\w+)"\]/g)].map(([, name]) => name))
   assert.ok(used.size > 12, String(used.size))
   for (const name of used) if (name !== 'actions' && name !== 'issue') assert.match(styles, new RegExp(`\\.${name}\\b`), name)
@@ -121,14 +122,14 @@ test('the change requests of the session panel are found by dsh\'s names (rows 2
 test('the font is in the built stylesheet, before the system\'s', () => {
   const built = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.equal(built.match(/url\(\\?"?data:font\/woff2;base64,d09GMg/g)?.length, 1); assert.doesNotMatch(built, /\/fonts\/[\w-]+\.woff2/)
-  assert.match(readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8'), /--dsh-font-family-text-default: 'Hookah Text', ui-sans-serif/)
+  assert.match(readCss('plugins/ui/client/styles.css'), /--dsh-font-family-text-default: 'Hookah Text', ui-sans-serif/)
 })
 
 // Spec 0042 row 34: an inherited property that comes and goes on something that holds the chat restyles all of it.
 test('no tap on a phone restyles the whole page', () => {
   const layout = readFileSync(new URL('../forks/dsh-client-ui-layout/lib/client.js', import.meta.url), 'utf8')
   assert.match(layout, /\(hover: none\)"\)\.matches\?\{"aria-hidden":!0,onFocusCapture:/, 'the chat behind the drawer is not inert for a finger')
-  const plain = readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const plain = readCss('plugins/ui/client/styles.css').replace(/\/\*[\s\S]*?\*\//g, '')
   const rules = [...plain.matchAll(/([^{}]*\[data-hui-keyboard\][^{}]*)\{([^{}]*)\}/g)]
   assert.ok(rules.length > 0)
   for (const [, selector, body] of rules) assert.doesNotMatch(body, /(^|[;\s])--/, `a variable under the keyboard's mark: ${selector.trim()}`)
@@ -145,7 +146,7 @@ test('New Session is the first row of what scrolls in the open sidebar', () => {
   const built = readFileSync(new URL('../forks/dsh-client-ui-sidebar/lib/client.js', import.meta.url), 'utf8')
   assert.match(built, /"data-sidebar-scrollport":\w+\?"":void 0,children:\[\w+,/, 'open and as a rail')
   assert.equal(built.match(/newSessionRow,children/g)?.length, 1)
-  const css = readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8')
+  const css = readCss('plugins/ui/client/styles.css')
   assert.doesNotMatch(css, /\[data-window-drag\] \+ div/, 'below the header stands the scrolling part now')
   for (const sheet of [css, readFileSync(new URL('../.forks/dsh-client-ui-sidebar/src/client/SidebarRoot.module.css', import.meta.url), 'utf8')]) assert.match(sheet, /grid-template-rows: max-content max-content 2px/, 'its track is as high as the row')
   assert.match(css, /not \(container-type: scroll-state\)[\s\S]{0,600}hookah-ui-list-waits/, 'Safari moves the upper rows first too')

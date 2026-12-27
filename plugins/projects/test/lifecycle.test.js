@@ -264,8 +264,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     logs[hub] = [call(1, 139400)]
     await event(hub, 'turn/end', { turn: 1, reason: { kind: 'completed' } })
     await wait(50)
-    // 0128 row 20: the turn's own figure, once its calls are folded.
-    assert.deepEqual((await state()).contextHistory, [139400])
+    assert.equal((await state()).coordinator.context, 139400)
 
     // Row 4: the owner's refusals, in order.
     assert.equal(await run('project rollover nope'), 'hookah-projects: unknown project nope')
@@ -324,7 +323,6 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.deepEqual([dot.coordinatorSessionId, dot.previousCoordinators, dot.coordinatorContext, dot.rollover, dot.held, dot.stats.rollovers, dot.archiveOwed],
       [next, [hub], undefined, undefined, undefined, 1, [hub]], 'DSH refused the archive as active: owed')
     assert.deepEqual(unpinned, [hub], 'p0: refused, the old coordinator is unpinned all the same, so one coordinator stays pinned')
-    assert.equal(dot.contextHistory, undefined, '0128 row 20: the switch empties the history')
     assert.equal((await state()).coordinator.sessionId, next)
     assert.deepEqual(await owners(), { [next]: next, [busy]: next }, '0144 row 1: the old coordinator\'s thread belongs to the new one')
     // p2#15: while DSH has not archived the old session, a message that reaches it goes on to the new coordinator.

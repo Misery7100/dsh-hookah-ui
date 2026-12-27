@@ -94,8 +94,8 @@ export function models(app) {
   /**
    * Everything agents.create needs for a session on `wanted`'s model and `presetId` (empty: the configured default).
    * As the session controller composes a session: resolve the preset first, mount it before publication.
+   * `modelBy` and `presetBy` name who chose a routed model or preset (0109); unset, errors read as before.
    */
-  /** `modelBy` and `presetBy` name who chose a routed model or preset (0109); unset, errors read as before. */
   async function compose(project, wanted, presetId, { modelBy, presetBy } = {}) {
     const agentOptions = await modelOptions(project, wanted, modelBy)
     const presets = ctx.get('agentPresets')

@@ -1,0 +1,216 @@
+/* hookah-harness token layer (spec 0001, P1). Every rule is scoped under
+   html[data-hookah-ui] (row 3), so removing the attribute restores stock dsh. */
+
+/* Spec 0042 row 12: the text's font, Latin and Russian: Allo, cut and set by fonts/make.py (SIL OFL 1.1,
+   THIRD_PARTY_NOTICES.md), under a name of its own, since the original may be installed or chosen in the settings.
+   Other scripts come from the system's fonts behind it. build/tools.mjs puts the file in. */
+@font-face {
+  font-family: "Hookah Text";
+  font-weight: 300 700;
+  src: url("./fonts/allo.woff2") format("woff2");
+}
+
+/* Fonts: the -default stacks, so a font chosen in Settings still wins (p1#4). */
+html[data-hookah-ui] {
+  /* Spec 0042 row 20: corners are circles. dsh's superellipse(1.5) makes the same radius look a third smaller. */
+  --dsw-corner-shape: round;
+  --dsh-font-family-text-default: 'Hookah Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* Spec 0042 row 33, the lists of the sidebar and the session panel: what you open, a word about it, the second line
+     under a name. */
+  --hui-size-open: 14px;
+  --hui-size-note: 13px;
+  --hui-size-second: 12px;
+  /* No bare monospace tail: Windows CJK would fall back to SimSun (p1#17). */
+  --dsh-font-family-code-default: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei';
+  /* GitHub's Octicons for the states of a change request (spec 0027 row 2). */
+  --hui-pr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z'/%3E%3C/svg%3E");
+  --hui-pr-draft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z'/%3E%3C/svg%3E");
+  --hui-pr-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z'/%3E%3C/svg%3E");
+  --hui-pr-merged: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z'/%3E%3C/svg%3E");
+  --hui-pr-failed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.344 2.343h-.001a8 8 0 0 1 11.314 11.314A8.002 8.002 0 0 1 .234 10.089a8 8 0 0 1 2.11-7.746Zm1.06 10.253a6.5 6.5 0 1 0 9.108-9.275 6.5 6.5 0 0 0-9.108 9.275ZM6.03 4.97 8 6.94l1.97-1.97a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l1.97 1.97a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-1.97 1.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L6.94 8 4.97 6.03a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018Z'/%3E%3C/svg%3E");
+}
+
+/* Spec 0024 row 1: each kind of surface has its own fill, measured from the
+   reference. Lines are white (light: black) at a strength, so they take the
+   tone of the fill they lie on: the strength says what the line is.
+   Untinted ramp: dsh's greys carry a blue cast (p1#2). */
+html[data-hookah-ui] body {
+  --dsw-static-neutral-bluish-00: #ffffff;
+  --dsw-static-neutral-bluish-50: #f7f7f7;
+  --dsw-static-neutral-bluish-55: #f7f7f7;
+  --dsw-static-neutral-bluish-60: #f7f7f7;
+  --dsw-static-neutral-bluish-75: #f0f0f0;
+  --dsw-static-neutral-bluish-90: #f0f0f0;
+  --dsw-static-neutral-bluish-100: #f0f0f0;
+  --dsw-static-neutral-bluish-150: #e6e6e6;
+  --dsw-static-neutral-bluish-200: #e6e6e6;
+  --dsw-static-neutral-bluish-300: #d2d2d2;
+  --dsw-static-neutral-bluish-310: #d1d1d1;
+  --dsw-static-neutral-bluish-400: #b1b1b1;
+  --dsw-static-neutral-bluish-500: #9c9c9c;
+  --dsw-static-neutral-bluish-600: #858585;
+  --dsw-static-neutral-bluish-700: #656565;
+  --dsw-static-neutral-bluish-750: #454545;
+  --dsw-static-neutral-bluish-800: #363636;
+  --dsw-static-neutral-bluish-850: #2a2a2a;
+  --dsw-static-neutral-bluish-875: #252525;
+  --dsw-static-neutral-bluish-900: #1f1f1f;
+  --dsw-static-neutral-bluish-950: #191919;
+  --dsw-static-neutral-bluish-1000: #111111;
+
+  /* Light roles (P1 canvas, proposed set). */
+  --dsw-alias-bg-base: #ffffff;
+  /* dsh-context's pages: grey in light, meant for white cards; ours are flat. */
+  --lc-canvas: var(--dsw-alias-bg-base);
+  --dsw-specific-sidebar-fill: #f7f7f7;
+  --dsw-alias-bg-layer-2: #f0f0f0;
+  --dsw-specific-bubble: #f0f0f0;
+  --dsw-specific-input-major: #f5f5f5;
+  --dsw-specific-sidebar-nav-item-active: var(--hui-selected);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--hui-selected);
+  /* Lines. dsh's border-l1 is the divider; its l2 to l4 (buttons, inputs,
+     menus) are translucent already and stay. */
+  --dsw-alias-border-l1: rgb(0 0 0 / 7%);
+  --hui-line-card: rgb(0 0 0 / 7%);
+  /* Grey shapes while something loads, dsh's own too (spec 0036 row 15). */
+  --dsw-alias-bg-skeleton: rgb(0 0 0 / 7%);
+  --hui-line-bar: rgb(0 0 0 / 9%);
+  --hui-edge: #e6e6e6;
+  --hui-ring: #dedede;
+  --dsw-alias-label-primary: #1f1f1f;
+  --dsw-alias-label-secondary: #5f5f5f;
+  --dsw-alias-label-tertiary: #737373;
+  --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
+  --dsw-alias-brand-primary: #c4633f;
+  --dsw-alias-button-primary-fill: #2b2b2b;
+  --dsw-alias-button-primary-hover: #000000;
+  --dsw-alias-button-info-fill: #c6613f;
+  --dsw-alias-button-info-hover: #b05634;
+  --dsw-alias-file-diff-added-marker: #2b7d36;
+  --dsw-alias-file-diff-deleted-marker: var(--dsw-alias-state-error-primary);
+  --dsw-alias-state-success-primary: #2b7d36;
+  --dsw-alias-state-error-primary: #c0392b;
+  /* Lucide chevron-down, for an arrow dsh draws as a filled triangle. */
+  --hui-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* Outputs' icon of an artifact, for links and cards in replies (spec 0046). */
+  --hui-artifact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 14h7a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1M17 14h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1'/%3E%3C/svg%3E");
+  /* The wave of the 'New' line and of 'Inherited history above' (spec 0042 row 23). */
+  --hui-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+  /* Plugin-own roles (P2 canvas). */
+  /* Spec 0042 row 21: under the pointer everything takes one step to the ink
+     of its theme, over whatever fill it has. The see-through colour is for what
+     has no fill; dsh's other two are for floating buttons, which text runs
+     under. A control that is open or pressed takes two steps. */
+  --hui-step: #000000 6%;
+  --hui-hover: rgb(0 0 0 / 6%);
+  --dsw-alias-interactive-bg-hover: var(--hui-hover);
+  --dsw-alias-interactive-bg-active: rgb(0 0 0 / 12%);
+  --dsw-alias-interactive-bg-hover-solid: color-mix(in srgb, var(--hui-step), var(--dsw-alias-bg-base));
+  --dsw-alias-button-floating-hover: color-mix(in srgb, var(--hui-step), var(--dsw-alias-button-floating-fill));
+  --dsw-alias-card-fill-hover: color-mix(in srgb, var(--hui-step), var(--dsw-alias-card-fill));
+  /* dsh names this one without defining it, for the pointer and what is open. */
+  --dsw-alias-bg-layer-4: var(--hui-hover);
+  --hui-selected: #e4e4e4;
+  --hui-selected-meta: #555555;
+  --hui-amber: #a16207;
+  --hui-red: var(--dsw-alias-state-error-primary);
+  /* Spec 0005 row 5: unread dots and the Recommended tag; spec 0042 row 6: links. */
+  --hui-blue: #2563eb;
+  --hui-blue-tint: rgba(37, 99, 235, 0.10);
+  --hui-rail: rgb(0 0 0 / 9%);
+  /* Spec 0042 row 7: the inks of code, also in diffs and the file viewer. */
+  --shiki-token-function: var(--hui-blue);
+  --shiki-token-string: #3b7a1e;
+  --shiki-token-string-expression: #3b7a1e;
+  --shiki-token-keyword: #6d4bc3;
+  --shiki-token-constant: #955a00;
+  --shiki-token-comment: var(--dsw-alias-label-tertiary);
+  --shiki-token-parameter: var(--dsw-alias-label-primary);
+  --shiki-token-punctuation: var(--dsw-alias-label-primary);
+  --shiki-token-link: var(--hui-blue);
+  /* P6 overlays: one accent instead of DeepSeek blue, solid menus and toasts. */
+  --dsw-alias-link: var(--hui-blue);
+  --dsw-alias-state-business-primary: var(--dsw-alias-brand-primary);
+  --dsw-alias-toast-action: var(--dsw-alias-brand-primary);
+  --dsw-menu-surface-fill: #ffffff;
+  --dsw-menu-backdrop-filter: none;
+  --dsw-alias-menu-group-header-fill: #ffffff;
+  --dsw-alias-tooltip-bg: #1f1f1f;
+  --dsw-alias-tooltip-label: #ffffff;
+  --dsw-alias-toast-bg: #ffffff;
+  --dsw-alias-toast-label: var(--dsw-alias-label-primary);
+  --hui-menu-line: rgb(0 0 0 / 12%);
+  /* Hover cards follow the theme (spec 0027 row 5; dsh: dark in both). */
+  --dsw-alias-hovercard-bg: var(--dsw-menu-surface-fill);
+  --dsw-alias-hovercard-label-primary: var(--dsw-alias-label-primary);
+  --dsw-alias-hovercard-label-secondary: var(--dsw-alias-label-secondary);
+  --dsw-alias-hovercard-label-tertiary: var(--dsw-alias-label-tertiary);
+  --dsw-alias-hovercard-state-done: var(--dsw-alias-state-done-primary);
+  --dsw-alias-hovercard-state-error: var(--hui-red);
+  /* A segmented control's track and its chosen part. */
+  --hui-seg: rgb(0 0 0 / 5%);
+  --hui-seg-on: #ffffff;
+  --hui-dialog: #ffffff;
+  --hui-mark: var(--dsw-alias-label-tertiary);
+  --dsw-alias-markdown-code-block: #f7f7f7;
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
+  /* Lines of a code fence in the input field (spec 0001 row 73). */
+  --hui-fence: #e6e6e6;
+  /* Translucent: the same code background on the page, in messages and in the composer. */
+  --hui-icode: rgb(0 0 0 / 6%);
+  --dsw-alias-markdown-inline-code: var(--hui-icode);
+  --hui-qline: var(--hui-rail);
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-base));
+}
+
+/* Dark roles, measured from the reference (spec 0024 §3). */
+html[data-hookah-ui] body[data-ds-dark-theme] {
+  --dsw-static-neutral-bluish-60: #f7f7f7;
+  --dsw-alias-bg-base: #191919;
+  --dsw-specific-sidebar-fill: #1f1f1f;
+  --dsw-alias-bg-layer-2: #252525;
+  --dsw-specific-bubble: #252525;
+  --dsw-specific-input-major: #303030;
+  --dsw-alias-border-l1: rgb(255 255 255 / 5%);
+  --hui-line-card: rgb(255 255 255 / 4.5%);
+  --dsw-alias-bg-skeleton: rgb(255 255 255 / 5.6%);
+  --hui-line-bar: rgb(255 255 255 / 12%);
+  --hui-edge: #303030;
+  --hui-ring: #3d3d3d;
+  --hui-rail: rgb(255 255 255 / 9%);
+  --hui-menu-line: rgb(255 255 255 / 14%);
+  --hui-seg: rgb(255 255 255 / 5%);
+  --hui-seg-on: rgb(255 255 255 / 22%);
+  --dsw-alias-label-primary: #efefef;
+  --dsw-alias-label-secondary: #9c9c9c;
+  --dsw-alias-label-tertiary: #8e8e8e;
+  --dsw-alias-brand-primary: #d17b5f;
+  --dsw-alias-button-primary-fill: #e6e6e6;
+  --dsw-alias-button-primary-hover: #ffffff;
+  --dsw-alias-button-info-hover: #d97757;
+  --dsw-alias-file-diff-added-marker: #6ab472;
+  --dsw-alias-state-success-primary: #6ab472;
+  --dsw-alias-state-error-primary: #ee6560;
+  --hui-step: #ffffff 8%;
+  --hui-hover: rgb(255 255 255 / 8%);
+  --dsw-alias-interactive-bg-active: rgb(255 255 255 / 16%);
+  --hui-selected: #404040;
+  --hui-selected-meta: #adadad;
+  --hui-amber: #d99f38;
+  --hui-blue: #78a9ee;
+  --hui-blue-tint: rgba(120, 169, 238, 0.14);
+  --shiki-token-string: #a3d17c;
+  --shiki-token-string-expression: #a3d17c;
+  --shiki-token-keyword: #b9a5f0;
+  --shiki-token-constant: #dfb26a;
+  --dsw-menu-surface-fill: #252525;
+  --dsw-alias-menu-group-header-fill: #252525;
+  --dsw-alias-tooltip-bg: #000000;
+  --dsw-alias-tooltip-label: var(--dsw-alias-label-primary);
+  --dsw-alias-toast-bg: #252525;
+  --hui-dialog: #1f1f1f;
+  --dsw-alias-markdown-code-block: #1f1f1f;
+  --hui-fence: #1f1f1f;
+  --hui-icode: rgb(255 255 255 / 7.5%);
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, var(--dsw-alias-bg-base));
+}

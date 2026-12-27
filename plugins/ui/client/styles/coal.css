@@ -1,0 +1,136 @@
+/* ---- Spec 0013: hookah identity ---- */
+/* Row 4: no 'Preview' badge beside the home headline (ui-conversation's
+   EmptyHero, found by its CSS-module class). */
+html[data-hookah-ui] [class*="_previewBadge"] {
+  display: none;
+}
+/* The layer around the start screen takes no part in its layout. */
+html[data-hookah-ui] [data-hookah-ui-hero] {
+  display: contents;
+}
+/* Spec 0048 row 2: Mr. Coal stands on the end of the input field. */
+html[data-hookah-ui] [data-hui-coal] {
+  position: absolute;
+  right: 28px;
+  --hui-sunk: 7px;
+  bottom: calc(100% - var(--hui-sunk));
+  width: 98px;
+  height: 88px;
+  pointer-events: none;
+}
+/* On his way up from behind the field, its edge hides the rest of him. */
+html[data-hookah-ui] [data-hui-coal][data-hui-behind]:not([data-hui-peek] *) {
+  clip-path: inset(-99px -99px var(--hui-sunk));
+}
+@media (width < 480px) {
+  html[data-hookah-ui] [data-hui-coal] {
+    right: 14px;
+    --hui-sunk: 5px;
+    width: 76px;
+    height: 68px;
+    transition: right 0.5s, bottom 0.5s, width 0.5s, height 0.5s;
+  }
+  /* The lists scroll behind the field: no higher than the row over it, so he covers none of them. */
+  html[data-hookah-ui][data-hui-desk] [data-hui-coal] {
+    right: 16px;
+    --hui-sunk: 3px;
+    /* Nor do the letters of his sleep. */
+    --hui-dream: 0;
+    width: 45px;
+    height: 40px;
+  }
+}
+
+/* Spec 0048 row 11: in a session he looks over the field's edge, his eyes just above it. The box ends at the edge, so
+   what is below is not seen. */
+html[data-hookah-ui] [data-hui-peek] {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--hui-lift, 0px));
+  width: 250px;
+  height: 130px;
+  clip-path: inset(-40px -60px 0);
+  pointer-events: none;
+}
+/* The field stands before him, and his grey is close to its own: its shadow lies on what looks over the edge. It is a
+   fade into the page, which is darker than both; on a light page it would make him look see-through. At work his glow
+   outshines most of it. */
+@property --hui-shade { syntax: "<number>"; inherits: false; initial-value: 0.5 }
+html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-peek] {
+  mask: linear-gradient(to top, rgb(0 0 0 / var(--hui-shade)), rgb(0 0 0 / calc(0.72 + 0.28 * var(--hui-shade))) 4px, #000 8px) repeat-x;
+  mask-clip: no-clip;
+  transition: --hui-shade 0.5s;
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-lit] {
+  --hui-shade: 0.8;
+}
+html[data-hookah-ui] [data-hui-peek] > [data-hui-coal] {
+  right: 20px;
+  bottom: -4.4px;
+  width: 62px;
+  height: 56px;
+  transform: translateY(10px);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-up] > [data-hui-coal],
+html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-fell] {
+  transform: none;
+  transition: transform 0.34s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+/* Reading further up: the text runs behind the field there. What is left of a broken one is low, and stays. */
+html[data-hookah-ui] [data-hui-peek][data-hui-away] > [data-hui-coal]:not([data-hui-fell]) {
+  transform: translateY(60px);
+  transition: transform 0.2s ease-in;
+  --hui-dream: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] body [data-hui-peek][data-hui-peek],
+  html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-coal] {
+    transition: none;
+  }
+}
+/* Its subagents: small ones in a row beside him, the first next to him. At work they look over the edge as he does; for
+   all else they stand on it. */
+html[data-hookah-ui] [data-hui-kids] {
+  position: absolute;
+  right: 88px;
+  bottom: -2px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: end;
+  transition: transform 0.3s;
+}
+html[data-hookah-ui] [data-hui-slot] {
+  position: relative;
+  width: 33px;
+  height: 30px;
+  transition: width 0.45s;
+}
+html[data-hookah-ui] [data-hui-slot][data-hui-shut] {
+  width: 0;
+}
+html[data-hookah-ui] [data-hui-kid] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transition: transform 0.4s ease-in;
+}
+html[data-hookah-ui] [data-hui-kid][data-hui-gone] {
+  transform: translateY(36px);
+}
+html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-coal] {
+  position: static;
+  width: 33px;
+  height: 30px;
+  transition: transform 0.3s;
+}
+html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-low] {
+  transform: translateY(5.4px);
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-kids] {
+  transform: translateY(44px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] :is([data-hui-kids], [data-hui-slot], [data-hui-kid], [data-hui-kid] > [data-hui-coal][data-hui-coal]) {
+    transition: none;
+  }
+}

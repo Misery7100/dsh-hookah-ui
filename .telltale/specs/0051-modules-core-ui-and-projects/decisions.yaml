@@ -186,3 +186,8 @@ decisions:
   text: |-
     A plugin's package.json has a field hookah with title, about, off, icon (a Lucide name), order, and reloads: true when an open page has to load again after its switch; the build puts them into core.
   from: p3#3
+- id: 16
+  grade: ASSUMED
+  text: |-
+    a coordinator's context is kept as its last value only (coordinatorContext); there is no contextHistory, and the state route has no coordinatorToday: today's coordinator part is in days
+  from: p6#2

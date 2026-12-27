@@ -598,3 +598,25 @@ entries:
     The server was cut into files (0051 P4) with every function kept as it was: git and gh still run through execFile with an argument array
   evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
   action: decided
+- n: 65
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:44:21Z"
+  attempt: 1
+  claim: |-
+    0051 P6 put stray comments back to their functions and took out state no page reads; the behaviour this row decides is as it was
+  evidence: |-
+    `node --test plugins/projects/test/` in 0051 P6: 96 tests, 0 fail; with comments stripped the server files differ from cd6f35d only in contextHistory, coordinatorToday and worktreeKept
+  action: decided
+- n: 66
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:44:21Z"
+  attempt: 1
+  claim: |-
+    0051 P6 put stray comments back to their functions and took out state no page reads; the behaviour this row decides is as it was
+  evidence: |-
+    `node --test plugins/projects/test/` in 0051 P6: 96 tests, 0 fail; with comments stripped the server files differ from cd6f35d only in contextHistory, coordinatorToday and worktreeKept
+  action: decided

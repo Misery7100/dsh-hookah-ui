@@ -2,6 +2,15 @@
 // attribute or tag of the selector's last part, and tests a rule it cannot file on every element it restyles.
 // ':is(a, b)' there cannot be filed, ':is(a)' can, so 'x :is(a, b)' becomes 'x :is(a), x :is(b)'.
 import { transformSync } from 'esbuild'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
+/** A stylesheet with the files it imports, each `@import './file.css';` on a line of its own, in their place. */
+export function readCss(path) {
+  const css = readFileSync(path, 'utf8').replace(/^@import '(\.\/[^']+)';.*\n/gm, (_, file) => readCss(join(dirname(path), file)))
+  if (/^\s*@import/m.test(css)) throw new Error(`${path}: write an import as @import './file.css'; on a line of its own`)
+  return css
+}
 
 /** Split at `sep` outside brackets, parentheses and strings. */
 export function split(text, sep) {

@@ -1,4 +1,5 @@
 // Spec 0041: Open Artifacts through dsh's own port. A small server plays the artifact server.
+import { readCss } from '../../../build/css.mjs'
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer, request } from 'node:http'
@@ -201,7 +202,7 @@ test('the artifact server\'s port comes from its own file, where that server kee
 })
 
 test('the colours are the palette\'s', () => {
-  const css = readFileSync(new URL('../client/styles.css', import.meta.url), 'utf8'), theirs = readFileSync(new URL('../host/artifacts.css', import.meta.url), 'utf8')
+  const css = readCss('plugins/ui/client/styles.css'), theirs = readFileSync(new URL('../host/artifacts.css', import.meta.url), 'utf8')
   assert.match(theirs, /^[\x00-\x7f]*$/, 'it is put into bytes')
   const dark = css.indexOf('html[data-hookah-ui] body[data-ds-dark-theme] {')
   const value = (text, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(text)?.[1]

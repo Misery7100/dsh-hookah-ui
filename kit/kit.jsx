@@ -1,4 +1,4 @@
-// What our plugins' pages share, built into each plugin's own browser file (spec 0051 row 8). dsh's controls come first:
+// What our plugins' pages share, built into each plugin's own browser file (spec 0051 row 2). dsh's controls come first:
 // this gives them our sizes and adds the rows of a settings page. A plugin that uses it puts kit.css on the page.
 import { useEffect, useState } from 'react'
 import { Button as DshButton, IconChevronDownOutlineRegular, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'

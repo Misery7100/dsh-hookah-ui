@@ -9,7 +9,7 @@ decisions:
   text: |-
     A line about the conversation itself (a slash command, a compaction, a repeated model request, a failed or cut-off turn, a Continue or Retry receipt) is one component, chat/NoticeLine.tsx: words in the content size and secondary colour, no icon, the title before ' · ' and the detail after it, a 12px chevron 8px after the words only where there is more, red or amber on the title alone. It wraps, except where the rest opens below.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx
 - id: 2
   grade: ASSUMED
   text: |-
@@ -26,7 +26,7 @@ decisions:
   text: |-
     One line at a time says that the turn works: while the last record is a retry that waits or runs, or a compaction that runs, its own line has the working animation and the light over its words, and the running row is not drawn. A retry line is settled as soon as the retried answer shows anything, its thinking included, or the session stops.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/running-phase.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/running-phase.ts
   history:
   - at: "2026-12-23T13:58:34Z"
     field: text
@@ -39,7 +39,14 @@ decisions:
   text: |-
     These lines are trace lines: 24px before and after them (spec 0017 row 4), not inside a group's card. The chevron of 'Completed in' has the other lines' size and distance: 12px, 8px after the words.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -64,7 +71,7 @@ decisions:
   text: |-
     A turn cut off by the output limit has the button 'Continue' (owner 1A, 2026-12-23), which sends that word as a message; a failed turn has 'Try again' only when dsh's conversationContinuation names its end, and sends an empty prompt past the input field, as dsh's send button does. Offered only under the last turn while the session is open, idle, not removed, not a subagent's, with nothing sent or queued, and its input field allowed and not blocked (chat/next-step.ts). A draft in the field stays.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/NoticeLine.tsx
   history:
   - at: "2026-12-23T14:11:39Z"
     field: text
@@ -77,7 +84,7 @@ decisions:
   text: |-
     Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: in the corner where they fit beside the input field, else right above it (spec 0045 row 2; 92px in a browser without position-area). The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T14:11:39Z"
     field: text
@@ -90,12 +97,18 @@ decisions:
     was: |-
       Toasts stand at the bottom right (owner 2A, 2026-12-23), 16px from the right, from 480px up: 16px from the bottom, or 92px in an open session (html[data-hui-docked], from the conversation copy), over the input field's row. The next ones stand 8px above the one before. Below 480px at the top under the header, 12px from both sides.
     why: Spec 0045 row 2
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 11
   grade: ASSUMED
   text: |-
     A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, its actions as small buttons after the words. Its time stays dsh's. The archive toasts say 'Session archived' (or how many) with 'Undo' and 'Show archived', in the eight languages of the workspace copy.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T14:11:40Z"
     field: text
@@ -103,6 +116,12 @@ decisions:
       A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, an action as a small button at the end. Its time stays dsh's.
     why: "Built: dsh's archive toast is a sentence with two links."
     from: p2#2
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 declined:
 - from: p2#3
   at: "2026-12-23T14:11:40Z"

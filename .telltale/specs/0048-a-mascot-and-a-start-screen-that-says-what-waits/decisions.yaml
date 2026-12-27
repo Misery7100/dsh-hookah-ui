@@ -430,7 +430,7 @@ decisions:
   text: |-
     On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge, and while he works to 0.8. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p0#10
   history:
   - at: "2026-12-27T04:22:57Z"
@@ -439,6 +439,12 @@ decisions:
       On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
     why: |-
       Owner 2026-12-27: at work he is hardly seen and the small coals take the focus; sketch B
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 23
   grade: ASSUMED
   text: |-
@@ -594,13 +600,28 @@ decisions:
     A row that waits shows what it asks first, in the primary label's colour, under it the session's name and its workspace in the tertiary's, and the answers with Open at the right, in the middle of its height; under the words where these would have less than 320px. Once answered it keeps its height: a check in the dot's place, the question in the secondary's, and the chosen answer where the buttons were, before Open. A screen reader hears 'Answered: ...'.
   paths:
   - plugins/ui/client/desk.jsx
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/desk.jsx
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 34
   grade: ASSUMED
   text: |-
     On the start screen the input field is 640px wide at most (min(640px, the content's width + 32px), a phone's keeps the phone's), and the lists below are as wide; in a session it keeps the column's width. Mr. Coal keeps his size, a 98x88px box, at every width from 480px.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

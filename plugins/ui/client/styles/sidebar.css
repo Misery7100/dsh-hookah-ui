@@ -1,0 +1,691 @@
+/* ---- P2 sidebar. Wide sidebar only: the 56 px rail keeps its stock layout.
+   Hooks are data and aria attributes and child positions, never hashed
+   classes (row 8, p2#5). ---- */
+
+@keyframes hookah-ui-pulse { from { opacity: .35 } to { opacity: 1 } }
+
+
+/* New session: a plain nav row like Plugins, Automation tasks and More
+   (spec 0002 row 5: no Search row). */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [class*="_newSessionRow"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+/* Spec 0002 row 7: the sidebar's top row is the header's 44 px row, brand
+   and collapse button centred on it. */
+/* Web layout only: dsh desktop's macOS top strip (two drag rows) and Windows
+   titlebar keep their own top rows. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: -6px;
+  /* Owner, 2026-12-20: breathing room between the brand and the nav rows. */
+  margin-bottom: 12px;
+  padding-block: 0;
+  align-items: center;
+}
+/* Collapsed rail: the same 44 px top row, its toggle level with the header. */
+html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: -18px;
+  align-items: center;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  height: auto;
+  min-height: 32px;
+  /* Same box as the nav rows below (they sit 4 px further out). */
+  margin-inline: -4px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-weight: 400;
+  line-height: 20px;
+  cursor: pointer;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button svg {
+  width: 16px;
+  height: 16px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button span {
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.session.action"] button:hover,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div:hover {
+  background: var(--hui-hover);
+}
+
+/* Plugins, Automation tasks, More: same 2 px rhythm as the rows above. */
+/* The scrollport clips its content, so the nav must start inside it: move
+   the scrollport up instead of pulling the nav above its top edge, or the
+   first row's hover box loses its top 4 px. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
+  margin-top: -4px;
+}
+/* New Session stands above it, but for who may not start one. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] > nav:first-child {
+  margin-top: -8px;
+}
+/* The session list fills the sidebar below the nav instead of hugging its
+   rows. Hugging, the list box shrinks the moment a workspace or family
+   collapses, so rows still gliding up from below are clipped at its new edge
+   and the list turns scrollable for the glide: "Ungrouped" blinks out and back
+   (owner 2026-12-20). Past one viewport the section is still capped at 100cqh
+   and the nav scrolls away first, as stock. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
+  grid-template-rows: max-content max-content 2px minmax(max-content, 1fr);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport]::before {
+  min-height: 8px;
+}
+/* While the rows above can still scroll away, the session list does not scroll by itself: a finger on it moves them
+   first. dsh asks a scroll-state query for that, which Safari does not know; there the same comes from how far the upper
+   part has scrolled. Where nothing overflows its timeline is off, and so is this (spec 0042 row 36). */
+@supports (animation-timeline: scroll()) and (not (container-type: scroll-state)) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollport] {
+    scroll-timeline: --hui-side block;
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-browser] [class*="_listArea"] {
+    animation: hookah-ui-list-waits linear both;
+    animation-timeline: --hui-side;
+  }
+}
+@keyframes hookah-ui-list-waits {
+  0%, 98% { overflow-y: hidden }
+  99%, 100% { overflow-y: auto }
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-browser] {
+  flex-grow: 1;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) {
+  border-radius: 8px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child {
+  /* The button fills its 32 px row, so the label centres in the hover box
+     (spec 0002 p1#14, owner: shorter rows). */
+  min-height: 32px;
+  padding-block: 5px;
+  gap: 10px;
+  border-radius: 8px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div > button:first-child:hover {
+  background: transparent;
+}
+/* More fills its button and not the row around it, so that pointed at and open are one shape. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--hui-hover);
+}
+
+/* On a phone the pin's button is wider. */
+@media (width < 480px) and (not (hover: hover)) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > div > button:first-child:not(:last-child) .oau-mark-pill {
+    right: 38px;
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-update="row"] {
+    right: 19px;
+  }
+}
+/* The mark is a quiet word, in the grey of the times beside the sessions; one that failed stays red. That an update
+   waits is a grey dot, there and in the row of dsh's Plugins, where a screen reader hears it in words. */
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill {
+  padding: 0;
+  background: none;
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill:not([data-mark="mark.failed"]) {
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-pill[data-mark="mark.update"],
+html[data-hookah-ui] [data-hui-update] {
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-tertiary);
+  font-size: 0;
+}
+html[data-hookah-ui] [data-slot="sidebar.panellist"] .oau-mark-dot[data-mark="mark.update"] {
+  background: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-hui-update] {
+  position: relative;
+}
+/* In the middle of the pins' column, whose glyphs stand 14px from the row's end. */
+html[data-hookah-ui] [data-hui-update="row"] {
+  position: absolute;
+  top: calc(50% - 3px);
+  right: 11px;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-slot="sidebar"] nav .oau-mark-pill[data-mark="mark.update"] {
+    right: 11px;
+  }
+}
+/* Open Artifacts' own mark ("Update") in More's menu stands before the row's end, where dsh has the pin and the open page's
+   check. In the sidebar's rows the copy of ui-sidebar makes room. */
+html[data-hookah-ui] [class*="_sidebarEntry"] .oau-mark-pill {
+  right: 34px;
+}
+
+html[data-hookah-ui] [class*="_sidebarEntry"] [class*="_activeMark"] {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Workspaces label; its icons show on hover, keyboard focus or open search. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] {
+  margin-top: 16px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > span:first-child {
+  font-size: var(--hui-size-note);
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  margin-left: 1px; /* 20px, where workspace and session names start (spec 0023) */
+}
+@media (hover: hover) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > :is(div, span:not(:first-child)) {
+    opacity: 0;
+  }
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header]:is(:hover, :focus-within, [data-hui-open]) > :is(div, span) {
+  opacity: 1;
+}
+
+/* Workspace rows: grey group label, chevron after the name, no folder. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] {
+  height: auto;
+  min-height: 34px;
+  padding-top: 12px;
+  padding-bottom: 4px;
+  gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  background: transparent;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="folder"] {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"] {
+  display: inline-flex;
+  order: 2;
+  width: 12px;
+  color: inherit;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"] svg {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="chevron"]::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateX(-1px) rotate(-45deg);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"][aria-expanded="true"] > [data-hui-part="chevron"]::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"] {
+  order: 1;
+  flex: 0 1 auto;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"],
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="name"] span {
+  font-size: var(--hui-size-note);
+  line-height: 18px;
+  font-weight: 400;
+  color: inherit;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] > [data-hui-part="actions"] {
+  order: 3;
+  margin-left: auto;
+}
+
+/* Session rows: two lines (title + dot, status line); actions replace the dot. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "title req act" "meta meta meta";
+  align-items: center;
+  height: auto;
+  min-height: 34px;
+  padding: 7px 10px 7px 9px;
+  border-radius: 8px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:hover {
+  background: var(--hui-hover);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] {
+  background: var(--hui-selected);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="status"] {
+  /* The dot and the ··· button share the corner cell and swap in place
+     (owner 2026-12-20): the cell is the button's 24 px and, like the
+     button, reaches 4 px into the row's end padding. */
+  grid-area: act;
+  display: flex;
+  align-items: center;
+  width: 24px;
+  margin-right: -4px;
+  justify-content: center;
+  justify-self: end;
+}
+/* Spec 0044 row 4: the pin has one place, first on the second line. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hui-pin] {
+  display: flex;
+  width: 12px;
+  height: 18px;
+  margin: 0;
+  color: inherit;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hui-pin] > svg {
+  width: 12px;
+  height: 12px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([data-hui-dot]) > [data-hui-part="status"] {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"] {
+  grid-area: title;
+  /* 8px to the icon: its 24px cell already has about 6px of room around it. */
+  margin: 0 2px 0 0;
+  /* 14/12px (owner 2026-12-20): rows keep 20/18 lines. */
+  font-size: 14px;
+  line-height: 20px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] > [data-hui-part="meta"] {
+  color: var(--hui-selected-meta);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] > [data-hui-part="time"] {
+  display: none;
+}
+html[data-hookah-ui] [data-hookah-ui-status] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="menu"] {
+  grid-area: act;
+  justify-self: end;
+}
+/* Spec 0027 rows 1-2: a session's change request on the title line, in one
+   column left of the corner. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-request] {
+  /* The corner keeps its room when it is empty. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(20px, auto);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] {
+  grid-area: req;
+  display: flex;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-worktree],
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change]:not([data-hui-rolled] *) {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-change] {
+  width: 16px;
+  /* 6px from the title to the glyph, with the title's own 2px. */
+  margin-left: 3px;
+}
+/* An archived row is grey throughout. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][class*="_archived"] [data-forge-row-change] {
+  --hui-request-ink: var(--dsw-alias-label-tertiary);
+}
+/* P8 (owner): hover shows only the ··· menu, which holds Pin/Unpin and
+   Archive; dsh's own archive and pin hover buttons stay hidden, other
+   plugins' row actions still show. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-slot="sidebar.workspaces.session.row.action"] > [data-plugin="@deepseek-ai/dsh-client-ui-workspace"] > :is(span, div, button) {
+  display: none;
+}
+/* P8 (owner): titles stay still; dsh's hover marquee would slide the start of
+   the title out of view. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] {
+  text-overflow: ellipsis;
+  mask-image: none;
+  animation: none;
+}
+/* Owner 2026-12-22: a title or status that does not fit fades out instead of
+   ending in an ellipsis. Text that fits has nothing to scroll, so its timeline
+   is inactive and the fade does not apply. */
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"],
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee],
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] [data-hookah-ui-status],
+  html[data-hookah-ui] [data-hui-slides]:not([data-marquee]),
+  html[data-hookah-ui] [data-activity-text],
+  html[data-hookah-ui] [data-forge-change] [data-row-part="content"],
+  html[data-hookah-ui] [data-composer-dock] [class*="_huiWorkspace"] > span {
+    text-overflow: clip;
+    animation: hookah-ui-fade-out linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes hookah-ui-fade-out {
+  from, to { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent) }
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="title"][data-marquee] > span {
+  display: inline;
+  animation: none;
+  transform: none;
+}
+/* Without hover the ··· stands in the open session's row only (spec 0029):
+   it shares the corner with the dot, which other rows keep. */
+@media (hover: none) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is([aria-selected="true"], [data-hui-menu]) > [data-hui-part="status"],
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:not([aria-selected="true"], [data-hui-menu]) > [data-hui-part="menu"] {
+  display: none;
+}
+}
+@media (hover: hover) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:is(:hover, [aria-selected="true"], [data-hui-menu]) > [data-hui-part="status"],
+html[data-hookah-ui][data-hui-side][data-input-modality="keyboard"] [data-slot="sidebar"] [data-hui-row="session"]:focus-within > [data-hui-part="status"] {
+  display: none;
+}
+/* The open session's row always shows its ··· button (owner 2026-12-20). */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][aria-selected="true"] > [data-hui-part="menu"] {
+  display: inline-flex;
+}
+}
+
+/* Status dots (spec 0005 row 7): running pulses grey, unread blue, failed
+   red, waiting for the user amber (solid, like the others), and the row's
+   status line turns amber with it. */
+/* One solid 6px dot for every state (spec 0034 row 2, like the reference's),
+   in the rows, in their hover cards and in the search's results. */
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state],
+html[data-hookah-ui] [data-hui-row="session"] [data-state] {
+  width: 6px !important;
+  height: 6px !important;
+  margin: 0 2px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+html[data-hookah-ui] [data-hui-row="session"] [data-state] {
+  margin: 0;
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state]::after,
+html[data-hookah-ui] [data-hui-row="session"] [data-state]::after {
+  inset: 0;
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"],
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
+  background: var(--dsw-alias-label-secondary);
+  animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"] > span,
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] > span {
+  display: none;
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="warning"],
+html[data-hookah-ui] [data-hui-row="session"] [data-state="warning"] {
+  color: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-row="session"][data-hui-wait] [data-hookah-ui-status] {
+  color: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-row="session"] [data-hookah-ui-status][data-hui-failed] {
+  color: var(--hui-red);
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="done"],
+html[data-hookah-ui] [data-hui-row="session"] [data-state="done"] {
+  color: var(--hui-blue);
+}
+html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="error"],
+html[data-hookah-ui] [data-hui-row="session"] [data-state="error"] {
+  color: var(--hui-red);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] :is([data-hui-hover], [data-hui-dots]) [data-state="ongoing"],
+html[data-hookah-ui] [data-hui-row="session"] [data-state="ongoing"] {
+    animation: none;
+  }
+}
+
+/* Account bar (spec 0024 row 2): 44 px like the header and the composer, its
+   line from edge to edge. The 20px avatar is centred under the nav icons and
+   the name starts where their labels do; the chevron says it opens a menu. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] > div > div:last-child {
+  margin: 0 -8px -6px;
+  padding: 0 8px;
+  border-top: 0.5px solid var(--hui-line-bar);
+}
+html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] {
+  border-radius: 8px;
+}
+html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup] > span:first-child {
+  background: var(--hui-selected);
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup] {
+  position: relative;
+  height: 36px;
+  font-size: var(--hui-size-open);
+}
+/* The bar's room around the button is the button's too. */
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -4px -10px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--hui-hover);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] {
+  padding: 0 10px;
+}
+/* Signed out, dsh shows a 14px "More" icon in place of the avatar. */
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"][data-signed-out="true"] {
+  gap: 11px;
+  padding-left: 13px;
+  border-inline: 0;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] > span:first-child {
+  width: 20px;
+  height: 20px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] > span:first-child svg {
+  width: 12px;
+  height: 12px;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"]::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  background: var(--dsw-alias-label-tertiary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* Spec 0042 row 37: the row says which dsh this is, the computer and in grey the profile. dsh has the account's name
+   there; when DeepSeek does not tell it, a sentence that says nothing, which gives way. here.jsx sets the words. */
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2) {
+  display: flex;
+  align-items: baseline;
+  font-size: 0;
+  line-height: 0;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::before {
+  content: var(--hui-here);
+  font-size: var(--hui-size-open);
+  line-height: 20px;
+}
+/* A long name ends in an ellipsis, the profile's before the computer's. */
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::before,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  flex-shrink: 1000;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  content: var(--hui-profile, "");
+  margin-left: 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--hui-size-note);
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="named"] button[aria-haspopup="menu"] > span:nth-child(2)::after {
+  content: var(--hui-here) " " var(--hui-profile, "");
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:first-child > svg,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > svg:first-child {
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='14' x='2' y='3' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > span:first-child > svg > use,
+html[data-hookah-ui] [data-slot="sidebar"] [data-hui-here="here"] button[aria-haspopup="menu"] > svg:first-child > use {
+  display: none;
+}
+
+/* Row 38: while the connection is gone the row says so instead: dsh's badge stands in the place of its words
+   (here.jsx marks the row), in its look, up to the arrow, which still opens the menu. A press on it tries again. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-gone] [data-slot="settings.launcher"] button > span,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-gone] [data-slot="settings.launcher"] button > svg {
+  visibility: hidden;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% - 28px);
+  height: 100%;
+  z-index: 1;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding: 0 0 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: var(--hui-size-open);
+  font-weight: 400;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"]:is([data-phase], [role="status"]) > span:first-child {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hui-selected);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][role="status"] {
+  color: var(--dsw-alias-label-secondary);
+  /* Nothing to press: the row under it is. */
+  pointer-events: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][role="status"] > span:first-child {
+  color: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child > svg,
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child > [data-state] {
+  display: none;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child::before,
+html[data-hookah-ui] [data-hui-offline]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hui-amber);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase="connecting"] > span:first-child::before,
+html[data-hookah-ui] [data-hui-offline="connecting"]::before {
+  animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase="disconnected"]::after {
+  content: var(--hui-again);
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--hui-size-note);
+}
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase]:hover::after {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Row 39: the same above the input field, where no open sidebar says it: on a phone, and beside the rail. */
+html[data-hookah-ui] [data-hui-offline] {
+  display: none;
+  align-items: center;
+  align-self: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--dsh-composer-side-clearance), var(--dsh-composer-card-max-width));
+  height: 28px;
+  padding-inline: 16px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+html[data-hookah-ui] :is([data-sidebar-drawer], [data-sidebar-collapsed]) [data-hui-offline] {
+  display: flex;
+}
+html[data-hookah-ui] [data-hui-said] {
+  display: none;
+}
+html[data-hookah-ui] :is([data-sidebar-drawer], [data-sidebar-collapsed]) [data-hui-said] {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-hookah-ui] [data-hui-offline] > button {
+  position: relative;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html[data-hookah-ui] [data-hui-offline] > button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -16px;
+}
+html[data-hookah-ui] [data-hui-offline] > button:hover {
+  color: var(--dsw-alias-label-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] [data-hui-offline]::before,
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.launcher"] ~ [class*="_indicator"][data-phase] > span:first-child::before {
+    animation: none;
+  }
+}
+
+/* The open page is filled like the open session (spec 0023 row 2), in the rail
+   and the mobile drawer too. After the hover rule above, which it equals. */
+html[data-hookah-ui] [data-slot="sidebar"] nav > div:has(> [aria-current="page"][type="button"]) {
+  background: var(--hui-selected);
+}

@@ -124,7 +124,6 @@ export function coordinator(app) {
           return
         }
         delete project.coordinatorContext
-        delete project.contextHistory
         // The old coordinator's resumed turn says nothing of the successor's (0132 p1#10).
         delete project.coordinatorResumedTurn
         store.save()

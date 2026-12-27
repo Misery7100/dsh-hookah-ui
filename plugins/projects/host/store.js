@@ -794,7 +794,7 @@ const STATUS_LINE = /^[ \t]*(?:[-*>][ \t]+)?[*_]{0,2}Status:[*_]{0,2}[ \t]*[*_`]
 
 /**
  * A report as the owner reads it: no tag lines, not the header's Task line, no Status line, no lines Hookah
- * appended, one blank line at most between paragraphs (0128 row 12); client.js keeps the same for the opened row.
+ * appended, one blank line at most between paragraphs (0128 row 12); client/state.js keeps the same for the opened row.
  */
 export function reportBody(text) {
   const lines = String(text ?? '').split('\n')

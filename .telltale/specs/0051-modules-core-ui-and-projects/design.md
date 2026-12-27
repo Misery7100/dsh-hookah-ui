@@ -1,6 +1,6 @@
 # Spec 0051 — Modules: core, ui and projects
 
-- **Status:** 🚧 Accepted 2026-12-27 ("Go ahead mate"); P0 to P5 done. The owner, 2026-12-27: "refactor the plugin so everything will be clear and modular so we can add more parts in the future … a distinction between "ui" and "projects" plugins (no "sensencajo" anymore), add separate settings page for hookah harness which would carry per-module settings".
+- **Status:** 🚧 Accepted 2026-12-27 ("Go ahead mate"); P0 to P6 done; the release 0.7.0 waits for the owner. The owner, 2026-12-27: "refactor the plugin so everything will be clear and modular so we can add more parts in the future … a distinction between "ui" and "projects" plugins (no "sensencajo" anymore), add separate settings page for hookah harness which would carry per-module settings".
 - **Scope:** the whole repository: folders, build, names, the settings page, the Projects page, the data folder. The next release may break.
 - **Related:** 0001 (one npm package), 0050 (the coordinator joined), 0007 and 0040 (package copies and their guards), 0026 (settings screens).
 

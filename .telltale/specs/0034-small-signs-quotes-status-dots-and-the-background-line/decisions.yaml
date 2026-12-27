@@ -9,14 +9,22 @@ decisions:
   text: |-
     A quote's 4px bar stands on the text's left edge, 16px before its words, in replies, messages and the input field's preview; it is not moved in like the reference's (owner 2026-12-23: 1A).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    - plugins/ui/patches/dsh-client-ui-conversation.patch
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
     A session's status dot is 6px in every state, in the sidebar's rows, the hover cards and the search's results, like the reference's, in the colours of spec 0005 row 7 (owner 2026-12-23: 2A; was 7px).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T05:08:43Z"
     field: text
@@ -24,6 +32,12 @@ decisions:
       A session's status dot is 6px in every state, in the sidebar's rows and in the hover cards, like the reference's (owner 2026-12-23: 2A; was 7px, spec 0005 row 7).
     why: "Review: the search's results draw the same dots."
     from: p2#2
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 3
   grade: ASSUMED
   text: |-

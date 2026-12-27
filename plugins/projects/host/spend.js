@@ -103,7 +103,6 @@ export function spend(app) {
       if (owner[1] === 'coordinatorUsage' && sessionId === owner[0].coordinatorSessionId) {
         const usage = event.data.usage
         owner[0].coordinatorContext = (usage.inputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0)
-        contextFresh.add(owner[0].id)
       }
     }
     const { oldest } = periodDays(Date.now())
@@ -208,24 +207,11 @@ export function spend(app) {
       store.save()
     })
   }
-  /** Projects whose coordinatorContext a fold set since its last append: a turn with no call adds nothing (0128 p1#9). */
-  const contextFresh = new Set()
-  /** Append the current coordinator's context to its project's last 12 (0128 row 20). */
-  function noteContext(sessionId) {
-    const project = app.coordinatedProject(sessionId)
-    if (project?.coordinatorContext === undefined || !contextFresh.delete(project.id)) return
-    const history = (project.contextHistory ??= [])
-    history.push(project.coordinatorContext)
-    history.splice(0, history.length - 12)
-    store.save()
-  }
 
   function countCalls() {
     ctx.on('session/event', (session, event) => {
       if (event.type !== 'turn/end' || cursorOf(session.id) === undefined) return
-      const counted = catchUp(session.id)
-      // The coordinator's context after each of its turns, once that turn's calls are folded (0128 row 20).
-      if (app.coordinatedProject(session.id) !== undefined) counted.then(() => noteContext(session.id))
+      catchUp(session.id)
     })
     ctx.on('subagent/start', ({ id, parentSessionId }) => {
       const parent = cursorOf(parentSessionId)

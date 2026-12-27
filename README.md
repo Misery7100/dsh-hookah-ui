@@ -41,6 +41,8 @@ To open artifacts from another device under a domain of yours, see
 [Artifacts from another device](https://github.com/Misery7100/hookah-harness/blob/main/docs/artifacts.md).
 For a project's checks and two dsh at the same time, see
 [Projects](https://github.com/Misery7100/hookah-harness/blob/main/plugins/projects/README.md).
+For how the repository is built and how a part is added, see
+[Adding a plugin](https://github.com/Misery7100/hookah-harness/blob/main/docs/plugins.md).
 
 ## Compatibility
 

@@ -1,0 +1,501 @@
+/* Spec 0015 row 8: a notice line that carries its Turn's duration (the chat
+   copy marks it) replaces that Turn's own 'Completed in' line. Only the
+   button goes: the seat keeps dsh's role=status announcement. */
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-key] [data-turn-process] {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"][data-hui-line-state] {
+  margin-top: 0 !important;
+}
+html[data-hookah-ui] [data-hui-turn-duration] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spec 0016 row 5 (replaces spec 0015 row 12): Edited files as one grey line
+   in the group headers' style, no card: 'Edited {name}' or 'Edited N files',
+   the counts in the code font, a chevron after them. One file: a click opens
+   its comparison, and the header sits in a hover-card span. Several: the
+   header is the first button, and the deliverables copy opens the list of
+   files under it (aria-expanded); stock dsh opens the review, so its list and
+   toggle stay hidden. */
+html[data-hookah-ui] [data-changed-files] {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  overflow: visible;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button {
+  display: inline-flex;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  gap: 0;
+  height: 24px;
+  padding: 0;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 24px;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child::after,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  background: var(--dsw-alias-label-tertiary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child:hover::after,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button:hover::after {
+  background: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-changed-files] > button[aria-expanded="true"]::after {
+  transform: rotate(90deg);
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child > span:first-child,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child > span:first-child {
+  color: inherit;
+  font-size: 14px;
+  line-height: 24px;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child:hover,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button:hover {
+  background: none;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-changed-files] :is([class*="_statCounts"], [class*="_counts"]) {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 24px;
+}
+/* dsh swaps the counts for a preview hint on hover and focus; the counts
+   stay, the hint goes. */
+html[data-hookah-ui] [data-changed-files] button:is(:hover, :focus-visible) [class*="_statCounts"] {
+  display: inline-flex !important;
+}
+html[data-hookah-ui] [data-changed-files] [class*="_stat"] {
+  font-size: 12px;
+  line-height: 24px;
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child > span:first-child,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:first-child,
+html[data-hookah-ui] [data-changed-files] [class*="_previewHint"],
+html[data-hookah-ui] [data-changed-files] > button:first-child:not([aria-expanded="true"]) ~ ul,
+html[data-hookah-ui] [data-changed-files] > button:not(:first-child) {
+  display: none !important;
+}
+/* The opened list: a step group's card (8px under its line, 14px radius, 32px
+   rows, dsh's height cap); path and counts side by side. */
+html[data-hookah-ui] [data-changed-files] > ul {
+  max-height: min(400px, 50vh);
+  margin-top: 8px;
+  border: 1px solid var(--hui-line-card);
+  border-radius: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-hookah-ui] [data-changed-files] > ul button {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 16px;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-changed-files] > ul button:hover {
+  background: none;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-changed-files] > ul button > span:first-child {
+  font: 12px / 24px var(--ds-font-family-code);
+}
+html[data-hookah-ui] [data-changed-files] > button:first-child > span:last-child,
+html[data-hookah-ui] [data-changed-files] > span:first-child > button > span:last-child {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+/* Spec 0010 row 4: no bold. */
+html[data-hookah-ui] [data-changed-files] span {
+  font-weight: 400;
+}
+
+/* Spec 0015 row 11: message actions (user and turn footers, with the slot
+   buttons of other plugins): 14px icons in 24px buttons, 2px apart; the turn
+   footer's time 12px tertiary, 8px after the last button. */
+html[data-hookah-ui] [data-clock] {
+  gap: 2px;
+}
+html[data-hookah-ui] [data-turn-tail] [data-clock="end"] {
+  margin-left: -5px;
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button) {
+  width: calc(24px + var(--dsh-content-font-delta, 0px));
+  height: calc(24px + var(--dsh-content-font-delta, 0px));
+  padding: 5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button) svg {
+  width: calc(14px + var(--dsh-content-font-delta, 0px));
+  height: calc(14px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button):hover {
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child {
+  margin-left: 6px;
+}
+/* Spec 0029 rows 3 and 7: for a finger, the row's height with the room around
+   it, and 36px across. */
+@media (hover: none) {
+  html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button) {
+    position: relative;
+    width: 36px;
+  }
+  html[data-hookah-ui] :is([data-clock] > button, [data-clock] > [data-slot] button)::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  html[data-hookah-ui] [data-turn-tail] [data-clock="end"] {
+    margin-left: -11px;
+  }
+}
+/* Spec 0018 row 5: the Usage button matches the icon buttons beside it. */
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"] {
+  height: calc(24px + var(--dsh-content-font-delta, 0px));
+  padding: 0 6px;
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"] svg {
+  width: calc(14px + var(--dsh-content-font-delta, 0px));
+  height: calc(14px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child button[aria-haspopup="dialog"]:is(:hover, [aria-expanded="true"]) {
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-clock="end"] > span:last-child time {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Row 8, with spec 0017 row 4's values as the owner reset them on
+   2026-12-21 (p0#2): trace lines (a 'Completed in' or notice line, a group
+   header outside a card, an Edited line) sit 24px from what is before and
+   after them; text keeps dsh's 16px between paragraphs, also between two
+   replies and around an answered question card. 24px from a 'Completed in'
+   line (or a notice line, whose hidden turn line still holds a seat) to the
+   next seat that shows; from a tail to the next agent turn 16px, or 24px when
+   either side is a trace line. Around your messages the controls that show on
+   hover are part of the room (spec 0024 row 4): 12px from your message's to
+   its turn's first seat, 8px from a turn tail's to your next message. */
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden], [data-step-process-content] *),
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [data-chat-flow-key]:not([hidden]),
+/* The first seat that shows after a line through folded seats (hidden
+   seats keep their own formatting context, so margins do not collapse
+   through them): folded seats only follow a turn line, so the first shown
+   seat after a folded member or group is the first after the line, a
+   footer included (spec 0018). */
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state] + [data-chat-flow-key]:not([hidden]),
+html[data-hookah-ui] :is([data-turn-process-member], [data-step-process])[hidden] + [data-chat-flow-key]:not([hidden]) {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) + [data-chat-flow-key]:not([hidden], :empty, [data-hui-new], [data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]) {
+  margin-top: 12px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-submission-echo]):not([data-hui-new]) {
+  margin-top: 8px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]) {
+  margin-top: 16px !important;
+}
+/* Text 16px apart: dsh gives a reply and the seat after it a 12px flow gap
+   (ChatView.module.css), its paragraphs 16px. Running status and steering
+   rows keep their own gaps. */
+html[data-hookah-ui] [data-chat-flow-key][data-chat-group-part="response"],
+html[data-hookah-ui] [data-chat-group-part="response"]:not([hidden], :empty) + [data-chat-flow-key]:not([hidden], [class*="running"], :has([data-chat-steering-batch])) {
+  --dsh-chat-flow-gap: 16px;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-chat-flow-kind="turn-trigger"], [data-chat-flow-kind="turn-process"][data-hui-line-state], [data-step-process]):not([data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]) + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not([data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:has([data-changed-files]),
+html[data-hookah-ui] [data-step-process][data-chat-flow-key] + [data-chat-flow-kind="turn-tail"],
+html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([hidden]) + [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-hui-new]) {
+  margin-top: 24px !important;
+}
+/* Spec 0037 row 4: a line about the conversation itself (a command, a
+   compaction, a retry, a failure, the output limit; NoticeLine in the chat
+   copy; the receipt of Continue or Retry) is a trace line: 24px before and
+   after it. After a turn's footer the rule above says so. */
+html[data-hookah-ui] [data-chat-flow-key]:is([data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"]):not([hidden], [data-hui-new]),
+html[data-hookah-ui] [data-chat-flow-key]:is([data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-hui-line-state="receipt"]):not([hidden]) + [data-chat-flow-key]:not([hidden], [data-hui-new]) {
+  margin-top: 24px !important;
+}
+/* dsh's own row for an old /team command, from a package we do not copy, in the same type. */
+html[data-hookah-ui] [data-team-command] [data-disclosure-row] {
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-team-command] [data-disclosure-row] span {
+  font-size: var(--dsh-content-font-size, 14px);
+}
+html[data-hookah-ui] [data-team-command] [data-disclosure-row]:not([data-expandable]) > span:first-child {
+  display: none;
+}
+/* An Edited line 12px above the footer under it (8px gap plus the
+   footer's 4px); dsh's 16px stays for other tail content. */
+html[data-hookah-ui] [data-turn-tail]:has([data-changed-files]) {
+  gap: 8px;
+}
+
+/* Row 6: what an open turn line shows (its notice text, the seats the chat
+   copy marks data-hui-nested, outside any group card) sits 21px in behind a
+   hairline at 5px. The line is drawn from 24px above each box (spec 0017
+   row 4's gap), through the gap to the line or to the previous nested box,
+   so it runs unbroken. */
+html[data-hookah-ui] [data-hui-nested]:not([data-step-process] *) {
+  position: relative;
+  padding-left: 21px;
+}
+html[data-hookah-ui] [data-hui-turn-line] > button + div {
+  position: relative;
+  margin-left: 21px;
+}
+html[data-hookah-ui] [data-hui-nested]:not([data-step-process] *)::before,
+html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: -24px;
+  bottom: 0;
+  width: 1px;
+  background: var(--hui-rail);
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
+  left: -16px;
+  top: -8px;
+}
+/* Spec 0017 row 4: what an opened 'Completed in' line shows starts 8px
+   under it, the rail with it. Under a notice line the hidden turn line sits
+   between, and the first nested seat follows the notice's own card: 24px. */
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state][data-hui-line-state="open"] + [data-hui-nested] {
+  margin-top: 8px !important;
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-process"][data-hui-line-state][data-hui-line-state="open"] + [data-hui-nested]:not([data-step-process] *)::before {
+  top: -8px;
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"] + [data-hui-nested] {
+  margin-top: 24px !important;
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-chat-flow-kind="turn-process"] + [data-hui-nested]:not([data-step-process] *)::before {
+  top: -24px;
+}
+
+/* Row 10: an answered question card reads as part of the agent's turn: no
+   time, no copy button, 16px from the text around it, like a paragraph (a
+   group after it keeps spec 0017 row 4's 24px). */
+html[data-hookah-ui] [data-question-reply] > [class*="_actions"] {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"],
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [data-chat-flow-key]:not([hidden], [data-step-process]),
+html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [hidden] + [data-chat-flow-key]:not([hidden], [data-step-process]) {
+  margin-top: 16px !important;
+}
+/* Spec 0047 row 1: a message the agent takes in while it works stays where it waited, 52px (ChatView.module.css) under a
+   trace line or an answered question, not at their 24px and 16px. */
+html[data-hookah-ui] [data-chat-flow-key]:is([data-step-process], [data-chat-flow-kind="question-reply"], [data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-hui-line-state="receipt"]):not([hidden]) + [data-chat-flow-key][data-chat-flow-kind="steering"]:not([hidden], [data-hui-new]) {
+  margin-top: calc(52px + var(--dsh-content-font-delta, 0px)) !important;
+}
+
+/* Spec 0018 rows 2 and 7: one footer per exchange. A turn tail that shows
+   nothing (not its exchange's footer, no Edited line) takes no room; the
+   seat after it keeps the gap it has after a tail. The tail slot renders
+   empty plugin wrappers (display: contents), so 'nothing' is a tail holding
+   no element but those. Spec 0017's ··· in the margin and its unfolding bar
+   are gone. */
+/* But where the exchange ends with it, before your next message or the input field, as after a failure: there it keeps the
+   room a footer takes, so that as much is free as after a reply. */
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] {
+  min-height: calc(20px + var(--dsh-content-font-delta, 0px));
+}
+html[data-hookah-ui] [data-chat-flow-kind="turn-tail"]:not(:has([data-turn-tail] :not([data-slot], [data-slot-item]), + :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-submission-echo])), [data-chat-flow-kind="turn-error"] + :not(:has(+ [data-chat-flow-key]))) {
+  display: none;
+}
+
+/* Spec 0018 row 5: the exchange's usage panel lists its turns under a heading
+   like the panel's own; about 8 rows show, more scroll (its edges fade with
+   the scroll-fade rules below). A notice title after the turn number is
+   tertiary. */
+html[data-hookah-ui] [data-hui-usage-turns] {
+  margin-top: 16px;
+}
+html[data-hookah-ui] [data-hui-usage-turn-list] {
+  max-height: 200px;
+  margin-right: -8px;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-hookah-ui] [data-hui-usage-trigger] {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Spec 0016 row 4: boxes that scroll (a step group's card body, the notice
+   text, terminal and command output, context text) fade their top once
+   scrolled and their bottom while more is below, on their own scroll
+   timeline (hookah-ui-scroll-fade, defined with the dsh-context lists). The
+   fade covers the padding box; a border-box ring added to it keeps the
+   box's border whole. */
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui] [data-step-process][data-chat-flow-key]:not([data-group-expanded-mode]) > [data-step-process-body],
+  html[data-hookah-ui] [data-chat-flow-key] [data-changed-files] > ul,
+  html[data-hookah-ui] [data-chat-flow-key] [data-turn-trigger] [class*="_content"],
+  html[data-hookah-ui] [data-chat-flow-key] [data-terminal-output],
+  html[data-hookah-ui] [data-queue-dock] [data-hui-queue-text="open"],
+  html[data-hookah-ui] [data-hui-fades],
+  html[data-hookah-ui] [data-chat-flow-key] [data-variant="others"][data-state] pre,
+  html[data-hookah-ui] [data-chat-flow-key] [data-context-injection-body] {
+    mask:
+      linear-gradient(to bottom, transparent, #000 var(--hui-fade-top), #000 calc(100% - var(--hui-fade-end)), transparent) padding-box,
+      linear-gradient(#000 0 0) padding-box,
+      linear-gradient(#000 0 0) border-box;
+    mask-composite: add, exclude;
+    animation: hookah-ui-scroll-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* Spec 0033 row 3: the command an approval asks about, as a code block of its
+   own; a long script scrolls inside, and its length stands beside the card's
+   buttons. The block is the chat copy's, the card's place for it either copy's. */
+html[data-hookah-ui] [data-hui-command] {
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
+}
+html[data-hookah-ui] [data-hui-command] > [data-hui-fades] {
+  box-sizing: border-box;
+  max-height: min(220px, 36vh);
+  padding: 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+html[data-hookah-ui] [data-hui-command] .md-code-block {
+  --dsl-code-block-border-radius: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-hui-command] pre {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  font-family: var(--ds-font-family-code);
+  font-size: 12.5px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+html[data-hookah-ui] [data-hui-command] code {
+  font: inherit;
+  white-space: inherit;
+}
+html[data-hookah-ui] [data-hui-ask] [data-hui-lines] {
+  position: absolute;
+  bottom: 11px;
+  left: 16px;
+}
+@media (width >= 480px) and (hover: none) {
+  html[data-hookah-ui] [data-hui-ask] [data-hui-lines] { bottom: 17px }
+}
+html[data-hookah-ui] [data-hui-lines] {
+  display: block;
+  margin-top: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 20px;
+}
+/* The buttons take the whole row there, so the length stands under the block. */
+@media (width < 480px) {
+  html[data-hookah-ui] [data-hui-ask] [data-hui-lines] {
+    position: static;
+  }
+}
+
+/* Spec 0036 row 1: a transcript row far from the screen (sleeping-rows.ts in
+   the chat copy) keeps its measured height, and the browser skips the rest.
+   A folded row (hidden="until-found") is hidden by the same property. */
+html[data-hookah-ui] [data-hui-far]:not([hidden]) {
+  content-visibility: auto;
+  contain-intrinsic-height: var(--hui-far);
+}
+
+/* Spec 0010 row 10: 48px between the transcript's end and the composer
+   (dsh: 16px), on the chat's own scroll element, found by its flow slot. */
+html[data-hookah-ui] [data-hui-chat-scroll] {
+  padding-bottom: 48px;
+}
+/* A question card or plan review below the transcript takes the 48px
+   (spec 0010 p0#2): the transcript ends 16px above it, as in dsh. */
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card] [data-hui-chat-scroll] {
+  padding-bottom: 16px;
+}
+/* A short transcript does not take the free height then: the card follows it, and the height is left below the card. */
+html[data-hookah-ui] [data-conversation-scroll][data-hui-card] [data-hui-view]:not([data-hui-overlay]) {
+  flex-grow: 0;
+}
+/* What the input stands on ends a pixel before the panel: at a zoom of 110% it was drawn over the panel's line. */
+html[data-hookah-ui] [data-conversation-variant="main"] [data-composer-seat] {
+  background-repeat: no-repeat;
+  background-size: calc(100% - 1px) 100%;
+}
+
+/* Spec 0010 row 11: the 'New' divider above the first unread transcript item,
+   which the conversation copy marks (row 12): a wave in the accent (spec 0042 row 6) with the word in a
+   gap at its middle, 20px of space on each side. */
+html[data-hookah-ui] [data-hui-new] {
+  position: relative;
+  padding-top: 58px;
+}
+html[data-hookah-ui] [data-hui-new]::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: var(--dsw-alias-brand-primary);
+  opacity: 0.7;
+  mask: var(--hui-wave) left center / 12px 6px repeat-x,
+    linear-gradient(to right, #000 calc(50% - 26px), transparent calc(50% - 26px), transparent calc(50% + 26px), #000 calc(50% + 26px));
+  mask-composite: intersect;
+  pointer-events: none;
+}
+html[data-hookah-ui] [data-hui-new]::after {
+  content: "New";
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/* Turn outline at the left: quieter dashes. */
+html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]::before {
+  background: var(--hui-selected);
+}
+html[data-hookah-ui] [data-conversation-scroll] nav button[data-index]:is(:hover, [aria-current], [data-selected])::before {
+  background: var(--dsw-alias-label-secondary);
+}

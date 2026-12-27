@@ -1,6 +1,6 @@
 /* The Projects pages, in dsh's own colours, so they stand in either look. No boxes: space and hairlines part things.
    Amber waits for the owner, red has failed, the accent works. The page measures itself, not the window. */
-.hui-pj { height: 100%; overflow: auto; scrollbar-width: thin; container: hui-pj / inline-size; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px }
+.hui-pj { height: 100%; overflow: auto; container: hui-pj / inline-size; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px }
 .hui-pj-page { box-sizing: border-box; max-width: 1024px; margin: 0 auto; padding: 30px 32px 48px }
 .hui-pj-page h1, .hui-pj-page h2, .hui-pj-page h3, .hui-pj-page p { margin: 0 }
 .hui-pj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
@@ -13,7 +13,7 @@
 .hui-pj-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px }
 .hui-pj-end { justify-content: flex-end }
 .hui-pj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.hui-pj-page :is(.hui-pj-name, .hui-pj-back, .hui-pj-tabs button):focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; border-radius: 6px }
+button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-tabs button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; border-radius: 6px }
 
 .hui-pj-figures { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 22px }
 .hui-pj-figures b { display: block; font-size: 20px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums }
@@ -56,7 +56,7 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-folder { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--dsw-alias-interactive-bg-hover) }
 
 .hui-pj-more { grid-column: 2 / -1; padding: 10px 0 6px; cursor: auto }
-.hui-pj-report { margin: 0; max-height: 260px; overflow: auto; scrollbar-width: thin; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-report { margin: 0; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-criteria { margin: 10px 0; padding: 0; list-style: none; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-criteria li { display: flex; gap: 8px; padding: 2px 0 }
 .hui-pj-criteria li > svg { flex: none; margin-top: 3px; color: var(--dsw-alias-state-success-primary) }
@@ -108,7 +108,7 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-settings nav button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer }
 .hui-pj-settings nav button:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-settings nav button[aria-current] { background: var(--dsw-alias-interactive-bg-active) }
-.hui-pj-setpage { min-width: 0; overflow: auto; scrollbar-width: thin; padding-inline-end: 6px }
+.hui-pj-setpage { min-width: 0; overflow: auto; padding-inline-end: 6px }
 .hui-pj-start { display: flex; gap: 4px; margin-inline: -12px auto }
 .hui-pj-grow.hui-pj-grow { flex: 1; width: auto }
 .hui-pj-short.hui-pj-short { width: 110px }

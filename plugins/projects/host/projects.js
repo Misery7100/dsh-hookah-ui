@@ -325,13 +325,13 @@ export function projects(app) {
     return next
   }
 
+  /** Globs separated by commas or newlines, trimmed, blanks dropped (0139 row 6). */
+  const globList = (text) => text.split(/[,\n]/).map((glob) => glob.trim()).filter((glob) => glob !== '')
+
   /**
    * The project's checks, or check files (0134 row 2), after an edit (0116 row 2): `changes` merged in, a blank value
    * deleting its folder's entry; a folder no longer among `dirs` loses its entry, and a change naming one is refused.
    */
-  /** Globs separated by commas or newlines, trimmed, blanks dropped (0139 row 6). */
-  const globList = (text) => text.split(/[,\n]/).map((glob) => glob.trim()).filter((glob) => glob !== '')
-
   function nextChecks(project, dirs, changes = {}, field = 'checks', parse = (text) => text.trim()) {
     const next = Object.fromEntries(Object.entries(project[field] ?? {}).filter(([dir]) => dirs.includes(dir)))
     for (const [dir, text] of Object.entries(changes)) {

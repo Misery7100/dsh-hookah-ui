@@ -9,7 +9,7 @@ decisions:
   text: |-
     On screens 768px and wider (inside styles.css's wide-screen block, like every shape the stylesheet changes), dsh's jump-to-latest button ([class*="_toBottomSlot"] > button, dsh-client-ui-chat ChatView) is centred on the transcript column: the slot gets justify-content: center and padding-right: 0; size, fill, elevation and dsh's sticky offset (16px above the composer seat) stay as dsh draws them. Narrower screens keep dsh's button.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-20T23:01:36Z"
     field: text
@@ -17,18 +17,31 @@ decisions:
       On every width, dsh's jump-to-latest button ([class*="_toBottomSlot"] > button, dsh-client-ui-chat ChatView) is centred on the transcript column: the slot gets justify-content: center and padding-right: 0; size, fill, elevation and dsh's sticky offset (16px above the composer seat) stay as dsh draws them.
     why: The stylesheet changes shapes on wide screens only
     from: p2#7
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
     The jump button's chevron svg is hidden; its ::before draws the composer's send arrow (the 16x16 path in InputBar.tsx's primary button, spec 0010 row 7) turned 180 degrees, 16px, as a mask filled with currentColor.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 3
   grade: ASSUMED
   text: |-
     On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% and shows the working animation of the current group (spec 0013 rows 8 and 10) in place of its arrow; hover shows the arrow. Under prefers-reduced-motion the animation is a still frame.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-20T22:49:52Z"
     field: grade
@@ -66,12 +79,18 @@ decisions:
       On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% (box-shadow, before dsh's elevation) and, unless hovered, its ::before draws the orange working dots (spec 0005 row 8, keyframes hookah-ui-dots) in place of the arrow; hover shows the arrow; under prefers-reduced-motion the dots stand still.
     why: Spec 0013 rows 8 and 10 (owner 2026-12-21)
     from: p0#1
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 4
   grade: ASSUMED
   text: |-
     While the takeover ([data-hui-takeover], a direct child of [data-conversation-scroll]) holds an entry that is not a reopened answer ([data-hui-review]), the jump button becomes a pill: width auto, padding 0 14px 0 12px, gap 8px, the down arrow then 'Needs your input' (::after), 13px, colour --hui-amber, background --hui-amber at 14% over --dsw-alias-button-floating-fill (20% on hover). The running look (row 3) does not apply while the takeover holds any entry.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-20T22:49:52Z"
     field: grade
@@ -96,6 +115,12 @@ decisions:
     was: |-
       While the takeover holds a question card or plan review ([data-hui-takeover] with an entry, not a reopened answer), the jump button says that input is needed, and this wins over the running look.
     why: "Owner 2026-12-21 (p1#1): waiting B"
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -118,7 +143,7 @@ decisions:
   text: |-
     The button that goes to the end shows only while the end is more than 200px away, measured whenever the reading position is (every 500ms of scrolling, at its end, and when content grows). While a question or an approval waits it shows as soon as the view stops following, since it is then the 'Needs your input' sign of rows 4 and 5. Following the newest text still ends 24px from the end, as in dsh, so between 25 and 200px nothing follows and no button shows.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-reading.ts"
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-reading.ts
   history:
   - at: "2026-12-24T12:40:58Z"
     field: text

@@ -1,0 +1,42 @@
+# telltale: the log of phase 6 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 6
+entries:
+- n: 1
+  at: "2026-12-27T13:35:03Z"
+  plan: |-
+    1. client/styles.css becomes a list of @import lines over 14 files in client/styles/, cut at the section heads it has, order kept; build/css.mjs reads the imports in, for the build, the first frame and the tests; proof: every plugins/*/lib file stays byte for byte the same. 2. docs/plugins.md: the recipe for a new plugin (folder, package.json with hookah, patch file, host, client, settings part, kit, build, tests, package.json lists), checked by making a throwaway plugin with it outside the repo. 3. Leftovers out: the state route's coordinatorToday and contextHistory, which no page reads since P5, with the code that records the history (0128 row 20, ASSUMED: a departure). 4. Rows that name styles.css get plugins/ui/client/styles/** once the phase is closed. Unsettled by the spec: how the files are joined (@import, as plain CSS does); nothing else.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T13:35:39Z"
+  attempt: 1
+  claim: |-
+    Projects still records contextHistory and answers coordinatorToday, which no page reads since P5; the chart they fed is gone
+  evidence: plugins/projects/host/routes.js:152-153
+  action: decided
+  proposal: |-
+    ASSUMED: a coordinator's context is kept as its last value only (coordinatorContext); there is no contextHistory, and the state route has no coordinatorToday: today's coordinator part is in days
+  options:
+  - "keep recording it for a later chart: code and data nobody reads"
+  - "take both out: a later chart starts with an empty history"
+  lean: take both out
+- n: 3
+  at: "2026-12-27T13:38:04Z"
+  note: |-
+    Not cut further: client/ of the look keeps its single files beside styles/; they are one subject each already.
+- n: 4
+  at: "2026-12-27T13:38:15Z"
+  note: |-
+    The stylesheet's cut changed no built file: sha256 of every plugins/*/lib file and of all 143 files of the copies was the same before and after. The recipe was followed to the letter by a script in a copy of the repo: build, checks and tests passed, and in a separate dsh the plugin stood on the settings page with its switch and its line. Found on the way: page.css and kit.css asked for thin scrollbars, against spec 0045 row 1, and had one rule the browser cannot file, against 0022 row 2; both are out, and the stylesheet tests now read these two files as well.
+- n: 5
+  at: "2026-12-27T13:43:47Z"
+  note: |-
+    Kept after the review, for a later word of the owner: the state route still sends escalatedFrom and escalatedTo (the page has not shown them since 0128), spend beside todayCost, days[].cacheShare, and the project's stats counters, of which the page reads two; they cost nothing and are a record. The one-time counts and the fallback to defaults.peakHours stay until the owner's old data has moved with 0.7.0. The script that moves it now leaves contextHistory out. 14 files, not about ten: the conversation alone was 1,250 lines.
+- n: 6
+  at: "2026-12-27T13:43:47Z"
+  review: |-
+    25 findings: 16 fixed (recipe without a browser half and with what the build needs, notices, stray and stale comments, unused imports, worktreeKept, an import the build cannot read stops it), 6 logged (p6#2-5), 3 rows to amend once the phase is closed

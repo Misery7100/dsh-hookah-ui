@@ -1,12 +1,14 @@
 // The stylesheet stays cheap to match (spec 0022 rows 2-3), and css.mjs keeps what its rules match.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { transformSync } from 'esbuild'
-import { bucket, compile, file, preludes, specificity, split, touchable } from '../../../build/css.mjs'
+import { bucket, compile, file, preludes, readCss, specificity, split, touchable } from '../../../build/css.mjs'
 
-const own = ['plugins/ui/client/styles.css', 'plugins/ui/client/replies/reply.css']
-const selectors = own.flatMap(file => preludes(compile(readFileSync(file, 'utf8')))).flatMap(([text]) => split(text, ','))
+const own = ['plugins/ui/client/styles.css', 'plugins/ui/client/replies/reply.css', 'kit/kit.css', 'plugins/projects/client/page.css']
+const selectors = own.flatMap(file => preludes(compile(readCss(file)))).flatMap(([text]) => split(text, ','))
 
 test('the browser can file every rule under a class, attribute or tag', () => {
   // One it cannot file is tested on every element of the page, on every restyle.
@@ -24,11 +26,22 @@ test(':has() stays rare and never looks at classes', () => {
   assert.ok(has.length <= 21, `${has.length} selectors use :has(); put the state on an attribute instead`)
 })
 
+test('a stylesheet is read with its imports in place, and one written another way stops the build', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hookah-css-'))
+  writeFileSync(join(dir, 'b.css'), 'b {}\n')
+  writeFileSync(join(dir, 'a.css'), "/* a */\n@import './b.css'; /* b */\na {}\n")
+  assert.equal(readCss(join(dir, 'a.css')), '/* a */\nb {}\na {}\n')
+  writeFileSync(join(dir, 'a.css'), '@import "./b.css";\n')
+  assert.throws(() => readCss(join(dir, 'a.css')), /write an import as/)
+  const parts = readFileSync('plugins/ui/client/styles.css', 'utf8').match(/(?<=styles\/)[\w-]+\.css/g)
+  assert.deepEqual([...parts].sort(), readdirSync('plugins/ui/client/styles').sort(), 'no file of the look is left out')
+})
+
 test('every scrollbar is dsh\'s: a rule for a thin or coloured one would bring the browser\'s own back', () => {
   // Chromium and Safari drop ::-webkit-scrollbar for an element that has either property (spec 0045 row 1).
   const copies = readdirSync('plugins/ui/.forks', { recursive: true, encoding: 'utf8' }).filter(path => /\/src\/.*\.css$/.test(path)).map(path => `plugins/ui/.forks/${path}`)
   assert.ok(copies.length > 20)
-  for (const path of [...own, ...copies]) assert.doesNotMatch(readFileSync(path, 'utf8').replace(/\/\*[^]*?\*\//g, ''), /scrollbar-width:\s*thin|scrollbar-color:/, path)
+  for (const path of [...own, ...copies]) assert.doesNotMatch(readCss(path).replace(/\/\*[^]*?\*\//g, ''), /scrollbar-width:\s*thin|scrollbar-color:/, path)
 })
 
 test('a list at the end of a selector becomes one rule per option, with the list\'s specificity', () => {
@@ -49,7 +62,7 @@ test('specificity counts ids, classes and tags, and lists by their strongest opt
 
 test('every kind of surface, line and text has the value measured from the reference', () => {
   // Spec 0024 rows 1 and 5. A grey that is not listed here has no role: give it one, or use a listed role.
-  const css = readFileSync('plugins/ui/client/styles.css', 'utf8')
+  const css = readCss('plugins/ui/client/styles.css')
   const block = selector => { const start = css.indexOf(`${selector} {`); return Object.fromEntries([...css.slice(start, css.indexOf('\n}', start)).matchAll(/^ {2}(--[\w-]+): ([^;]+);/gm)].map(([, name, value]) => [name, value])) }
   const light = block('html[data-hookah-ui] body'), dark = { ...light, ...block('html[data-hookah-ui] body[data-ds-dark-theme]') }
   const roles = {
@@ -85,7 +98,7 @@ test('every kind of surface, line and text has the value measured from the refer
 test('one layout for every width: only named parts wait for a wider window', () => {
   // Spec 0029 row 1. 768px: the settings window, and the start screen's row in wide windows. 480px: the editor's live
   // Markdown (three places) and the question card's place in the transcript. A phone's own rules use (width < 480px).
-  const own = readFileSync('plugins/ui/client/styles.css', 'utf8')
+  const own = readCss('plugins/ui/client/styles.css')
   const added = readdirSync('plugins/ui/patches').flatMap(name => readFileSync(`plugins/ui/patches/${name}`, 'utf8').split('\n').filter(line => line.startsWith('+'))).join('\n')
   const count = (text, width) => text.match(new RegExp(`\\(min-width: ${width}px\\)`, 'g'))?.length ?? 0
   assert.deepEqual([count(own, 768), count(added, 768)], [1, 1])
@@ -109,7 +122,7 @@ test('nothing stays lit after a tap', () => {
 })
 
 test('a sheet that opens turns each of its shadows into the same one', () => {
-  const css = readFileSync('plugins/ui/client/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = readCss('plugins/ui/client/styles.css').replace(/\/\*[\s\S]*?\*\//g, '')
   const kinds = list => split(list, ',').map(shadow => shadow.replace(/ \S+$/, ''))
   const [, still] = /box-shadow: (0 -1px 0 0 var\(--hui-ring\), 0 0 0 100vmax var\([^;]+);/.exec(css)
   const moving = [...css.matchAll(/@keyframes hookah-ui-sheet(?:-out)? \{[^}]*box-shadow: ([^}]+?) \}/g)]
@@ -122,7 +135,7 @@ test('a rule cut in the wrong place stops the build', () => {
 })
 
 test('a phone keeps its account row, its hint and its presses', () => {
-  const css = readFileSync('plugins/ui/client/styles.css', 'utf8'), touch = css.slice(css.lastIndexOf('@media (hover: none)'))
+  const css = readCss('plugins/ui/client/styles.css'), touch = css.slice(css.lastIndexOf('@media (hover: none)'))
   assert.match(touch, /-webkit-tap-highlight-color: transparent/)
   assert.match(touch, /:is\(button, a\):active:not\(:disabled\) \{\s*opacity: 0\.6/)
   assert.match(css, /> div > div:last-child \{\s*padding-block: 8px var\(--hui-foot, 8px\)/)

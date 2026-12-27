@@ -1,7 +1,7 @@
 // Spec 0036 row 11: the page's first frame, from the server half's rows to where its parts stand.
+import { readCss } from '../../../build/css.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { place } from '../splash/place.js'
 import { tokenOf } from '../../../build/splash.mjs'
 import { apply } from '../host/index.js'
@@ -47,7 +47,7 @@ test('the server half puts it first into dsh\'s page, in the interface\'s colour
   apply({ inject() {}, get() {}, on: (name, f) => { on[name] = f } })
   on['webserver/index-inject'](table)
   assert.deepEqual(table.map(row => row.kind), ['style', 'html', 'script', 'script'], 'before dsh\'s scripts, which hold the page back')
-  const [style, html, script] = table, styles = readFileSync('plugins/ui/client/styles.css', 'utf8')
+  const [style, html, script] = table, styles = readCss('plugins/ui/client/styles.css')
   assert.ok(!style.text.includes('</style') && !script.text.includes('</script'))
   for (const name of ['--dsw-alias-bg-base', '--dsw-specific-sidebar-fill', '--dsw-specific-input-major', '--hui-ring']) {
     const { light, dark } = tokenOf(styles, name)

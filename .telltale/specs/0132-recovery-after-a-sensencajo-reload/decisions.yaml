@@ -197,7 +197,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    the rollover switch deletes project.coordinatorResumedTurn with coordinatorContext and contextHistory.
+    the rollover switch deletes project.coordinatorResumedTurn with coordinatorContext.
   paths:
   - plugins/projects/host/coordinator.js
   - plugins/projects/host/recovery.js
@@ -209,6 +209,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-27T13:44:00Z"
+    field: text
+    was: |-
+      the rollover switch deletes project.coordinatorResumedTurn with coordinatorContext and contextHistory.
+    why: |-
+      0051 P6 took contextHistory and coordinatorToday out (0051 p6#2): no page reads them.
 - id: 15
   grade: ASSUMED
   text: |-

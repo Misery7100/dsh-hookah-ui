@@ -1,5 +1,5 @@
 /* Open Artifacts' colours set to ours (spec 0041 row 4), for its page and its editors, never for an artifact.
-   The values are those of client/styles.css; test/gateway.test.mjs compares them. The last one is the ground of a
+   The values are those of client/styles/tokens.css; test/gateway.test.mjs compares them. The last one is the ground of a
    document, nearly black in the dark. */
 html:root:root {
   /* Grey, not dsh's white: white artboards lie on it. */

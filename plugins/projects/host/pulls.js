@@ -6,7 +6,6 @@ import { REPLY_PREFIX, prBody, prReplies, prTitle, roundText, unanswered } from 
 export function pulls(app) {
   const { ctx, store } = app
 
-  /** The coordinator's way to resolve or archive its own threads, through the owner's paths (0117 rows 1-6, 10). */
   /** The coordinator's wait on a pull request, kept by Hookah through DSH's forge with no model (0138 row 1). */
   function watchTool(project) {
     return {

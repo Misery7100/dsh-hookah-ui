@@ -40,8 +40,9 @@ decisions:
   paths:
   - |-
     plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
-  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/cui.tsx"
-  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - plugins/ui/.forks/dsh-client-ui-user-questions/src/client/cui.tsx
+  - |-
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx
   history:
   - at: "2026-12-20T14:50:00Z"
     field: text
@@ -59,7 +60,8 @@ decisions:
   text: |-
     Wide-screen question card: max-width 480 px and dsh's max-height min(60vh, 520px), left-aligned in the transcript column; the question leads (14px/24, weight 400, spec 0014 row 3) with no close button (spec 0014 row 6); no eyebrow and no minimize, and a card folded on a narrow screen shows open; the countdown, Take time and the status words (held, continued, Answered) sit in the footer before Skip. Supersedes spec 0003 row 4's width and header.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - |-
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx
   - |-
     plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
   history:
@@ -80,7 +82,8 @@ decisions:
   text: |-
     A live question card starts with nothing selected at every width; a settled or reopened card shows its recorded answers. Focus stays where it was when the card appears (the composer keeps the caret); Tab reaches the first option row. The footer follows spec 0003 row 7.
   paths:
-  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - |-
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx
   history:
   - at: "2026-12-20T14:50:00Z"
     field: text
@@ -94,15 +97,24 @@ decisions:
   text: |-
     Blue token --cui-blue: #78a9ee dark, #2563eb light. The Recommended tag is --cui-blue text on rgba(120,169,238,.14) (dark) or rgba(37,99,235,.10) (light), replacing the accent tag of spec 0003 row 5.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - |-
     plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    - |-
+      plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 6
   grade: ASSUMED
   text: |-
     Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay. Since 2026-12-23 the dot sends out a ring, and an approval shows it too (spec 0032 row 6).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-20T14:50:00Z"
     field: text
@@ -121,12 +133,18 @@ decisions:
       Waiting for the user is one solid --cui-amber dot, no ring: 8 px with corner-shape round on a live group whose activity is questions (every width) and on the live group while a plan review card waits (wide screens), in place of the working dots; dsh's own amber StateDot on the plan review card's strip. dsh's words stay.
     why: |-
       Owner 2026-12-23, canvas page '0032 · P1 Working animations': 1A, 2A, 3B, 4A, 5A.
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 7
   grade: ASSUMED
   text: |-
     Sidebar rows: every state is one solid 7 px dot (corner-shape round, its ::after inset 0) in a 24 px cell that reaches 4 px into the row's end padding, the cell the row's ··· button takes on hover, so dot and button share one centre: waiting (question, approval, plan review) --cui-amber with the status line in --cui-amber through :has([data-state=warning]); running --dsw-alias-label-secondary, pulsing; unread --cui-blue; failed --cui-red. The session hover card ([data-cui-hover], marked by the workspace copy) uses the same 7 px solid dots and colours.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/client/index.jsx
   history:
   - at: "2026-12-20T14:50:00Z"
@@ -146,12 +164,19 @@ decisions:
       Sidebar rows: every state is one solid 8 px dot (corner-shape round, its ::after inset 0) centred on the pin's column (margin 0 -4px 0 4px): waiting (question, approval, plan review) --cui-amber with the status line in --cui-amber through [data-row-key]:has([data-state=warning]); running --dsw-alias-label-secondary, pulsing; unread --cui-blue; failed --cui-red (#ef5350 dark, #d1242f light). Session panel dots keep their colours.
     why: "Owner 2026-12-20 fix round: dot a bit smaller; it shares the ··· cell"
     from: p0#1
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    - plugins/ui/client/index.jsx
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 8
   grade: ASSUMED
   text: |-
     Superseded 2026-12-21 by spec 0013 rows 7, 8 and 10: the working animation follows the activity group, and these dots and @keyframes hookah-ui-dots are gone. Was: Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-20T14:50:00Z"
     field: text
@@ -171,6 +196,12 @@ decisions:
       Working dots G (rolling wave), replacing spec 0001 row 76's chase: four 4 px dots on a 7 px grid drawn as box-shadows of one 4 px pseudo-element with a transparent fill, set 7 px left of the grid (margin 0 14px 7px -7px) so every dot is an offset shadow (a shadow never paints under its own element), and corner-shape round so dsh's global superellipse does not square them; each dot swells (spread -0.9px to +0.7px) and brightens (alpha .35 to 1) and back over 1.2 s, peak at 45 % with ease-in-out, a quarter cycle after the previous dot, clockwise from top-left; sampled every 5% of the cycle. Reduce Motion: four full dots, still.
     why: Superseded by spec 0013 rows 7, 8 and 10 (owner 2026-12-21)
     from: p0#3
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 9
   grade: ASSUMED
   text: |-

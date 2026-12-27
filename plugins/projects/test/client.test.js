@@ -463,7 +463,7 @@ test('the overview: figures, Needs you in its order, the projects that need you 
   const thread = (sessionId, task, extra = {}) => threadOf(sessionId, task, 'idle', { branch: `b/${sessionId}`, createdAt: now - 99 * min, ...extra })
   const projects = [
     base('alpha', {
-      days: weekOf(now, [2, 1, 0, 0, 0, 3, 4], [50, 60, null, null, null, 70, 80]), todayCost: 4, coordinatorToday: 1, budget: { daily: 5 },
+      days: weekOf(now, [2, 1, 0, 0, 0, 3, 4], [50, 60, null, null, null, 70, 80]), todayCost: 4, budget: { daily: 5 },
       coordinator: { sessionId: 'hub-a', state: 'idle', context: 152000, contextHigh: true, lastTurnAt: now - 40 * min },
       threads: [
         thread('r1', 'review me', { reviewOwed: true, lastStatus: 'done', lastReportAt: now - 4 * min, usage: { total: 117000, cachedShare: 67, cost: 0.01 }, model: 'p/m1' }),
@@ -569,7 +569,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
         criteria: [{ id: 'A1', text: 'it works', named: true }, { id: 'A2', text: 'it is fast', named: false }, { id: 'A3', text: 'is covered', named: false, by: 'ci' }, { id: 'A4', text: 'reads well', named: false, by: 'owner' }],
       }),
       threadOf('s3', 'done', 'resolved', { lastReportAt: now - 120000 }),
-      threadOf('s4', 'dirty', 'archived', { worktreeKept: true, lastReportAt: now - 180000 }),
+      threadOf('s4', 'dirty', 'archived', { lastReportAt: now - 180000 }),
     ],
     queued: [{ id: 'queued-0a1b2c3d', task: 'sweep\n  deps', startsAt: new Date(now + 3600000).toISOString(), model: 'q/flash', factor: 0.5 }, { id: 'queued-9f9f9f9f', task: 'new' }],
   })
@@ -897,7 +897,7 @@ test('the side column: Coordinator, Spend, Quality and Setup (0051 p0#3, 2A)', a
   const project = projectOf('dot', 'Dot', {
     dirs: ['/w/app', '/w/lib'], checks: { '/w/app': 'npm test' }, budget: { daily: 5, weekly: 20 }, pauseAtBudget: true, maxOpenThreads: 8,
     // Each day's coordinator part: none, all, a quarter, …, and today $1.25 of $4.50.
-    days: weekOf(now, [1, 1, 1, 1, 1, 1, 4.5]).map((d, i) => ({ ...d, coordinator: [0, 1, 0.25, 0, 0, 0, 1.25][i] })), todayCost: 4.5, coordinatorToday: 1.25,
+    days: weekOf(now, [1, 1, 1, 1, 1, 1, 4.5]).map((d, i) => ({ ...d, coordinator: [0, 1, 0.25, 0, 0, 0, 1.25][i] })), todayCost: 4.5,
     stats: { firstTryPasses: 3, doneReports: 5 }, coordinator: { sessionId: 'c1', state: 'idle', live: true, context: 152000, contextHigh: true, lastTurnAt: now - 12 * min },
     // Ten done reports: the newest 8 show, oldest first; d9 passed, d8 failed, d7 had no check. The working thread owes its review all the same.
     threads: [...Array.from({ length: 10 }, (_, i) => done(i, i === 7 ? undefined : i !== 8)), threadOf('r1', 'review me', 'working', { createdAt: now - 50 * min, reviewOwed: true })],

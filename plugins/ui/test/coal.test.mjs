@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, hued, probe, nods, wet } from '../coal/figure.js'
 import { blade } from '../coal/tongs.js'
-import { looksOver, risen, SAID, stand, striker, between, breathed, carry, dreams, enter, kidRate, life, slumbers, start, wrote } from '../client/coal.js'
+import { looksOver, risen, SAID, stand, striker, between, breathed, dreams, enter, kidRate, life, slumbers, start, wrote } from '../client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/

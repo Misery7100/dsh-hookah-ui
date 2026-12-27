@@ -1,7 +1,6 @@
 /** What the browser half and the /projects command reach. */
-import { existsSync } from 'node:fs'
 import { json, openThreadCap } from './common.js'
-import { parseCommand, periodDays, pricedCost, usageCost, usageSummary } from './store.js'
+import { parseCommand, usageCost, usageSummary } from './store.js'
 
 export function routes(app) {
   const { ctx, cfg, store } = app
@@ -102,8 +101,8 @@ export function routes(app) {
       ...(thread.escalatedFrom === undefined ? {} : { escalatedFrom: store.data.threads[thread.escalatedFrom]?.branch }),
       ...(thread.escalatedTo === undefined ? {} : { escalatedTo: store.data.threads[thread.escalatedTo]?.branch }),
       ...liveFields(sessionId, thread.selection),
-      // Archived is DSH's archive set (0104 row 3); resolved is stored. The disk says whether DSH kept the worktree.
-      ...(archived.has(sessionId) ? { state: 'archived', worktreeKept: existsSync(thread.worktree) }
+      // Archived is DSH's archive set (0104 row 3); resolved is stored.
+      ...(archived.has(sessionId) ? { state: 'archived' }
         : thread.state === 'resolved' ? { state: 'resolved' } : {}),
     }))
     const projects = Object.values(store.data.projects).map((p) => ({
@@ -149,8 +148,6 @@ export function routes(app) {
       // For the charts, priced with or without a budget (0128 row 22).
       days: app.lastDays(p),
       todayCost: app.projectSpend(p).today.cost,
-      coordinatorToday: pricedCost(app.storedPrices(), p.coordinatorSpend?.[periodDays(Date.now()).today]).cost,
-      contextHistory: p.contextHistory ?? [],
     }))
     // Left out of the JSON when undefined.
     return { refreshMs: cfg.refreshMs, defaults: { ...app.globalDefaults(), coordinatorHiddenTools: app.hiddenTools() }, forge: ctx.get('forge') !== undefined, subagentModels: app.subagentModels(), projects }
@@ -171,8 +168,6 @@ export function routes(app) {
     return owners
   }
 
-  /** Every model the live catalog lists, so the client never hardcodes provider or model ids. */
-  /** The open pull requests of a project's repositories that the signed-in user authored or is asked to review (0105 row 16). */
   /** Whose session this is, for the way back in DSH's session header (0129 row 3). */
   function sessionRoute(request) {
     const id = new URL(request.url).searchParams.get('id')
@@ -182,6 +177,7 @@ export function routes(app) {
     return json({ projectId: project.id, name: project.name, kind: key === 'usage' ? 'thread' : 'coordinator' })
   }
 
+  /** The open pull requests of a project's repositories that the signed-in user authored or is asked to review (0105 row 16). */
   async function pullsRoute(request) {
     const forge = ctx.get('forge')
     const id = new URL(request.url).searchParams.get('project')
@@ -223,6 +219,7 @@ export function routes(app) {
     })
   }
 
+  /** Every model the live catalog lists, so the client never hardcodes provider or model ids. */
   async function modelsRoute() {
     const controller = ctx.get('modelController')
     if (controller === undefined) return json({ error: 'no model catalog is available' }, 503)

@@ -189,7 +189,6 @@ export function reports(app) {
   /** Ids of reports a live wake is sending now: the start-up re-send leaves them alone, so none arrives twice. */
   const delivering = new Set()
 
-  /** Occupied subagent slots in a live session's tree; 0 when it is not loaded or DSH has no subagents. */
   /** What will start a thread's next turn: its running subagents and its DSH background jobs not yet settled (0141 row 1). */
   function inFlight(sessionId) {
     let jobs = 0
@@ -201,6 +200,7 @@ export function reports(app) {
     }
     return runningChildren(sessionId) + jobs
   }
+  /** Occupied subagent slots in a live session's tree; 0 when it is not loaded or DSH has no subagents. */
   function runningChildren(sessionId) {
     const agent = ctx.agents.get(sessionId)
     try {

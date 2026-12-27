@@ -10,21 +10,37 @@ decisions:
     The working animations, all drawn in one 16px box in --dsw-alias-brand-primary (owner 2026-12-23: 1A, 2A): Think = ember, a coal with a halo that glows and dims every 2.6s in place; Look = three smoke rings, 2.4s; Write = a wave that draws itself from left to right and leaves the same way, 2.4s; Do = three bubbles, 2.4s; Delegate = the hookah mark hopping, 1.5s. Supersedes spec 0013 row 7 and the sizes of spec 0025 row 3.
   paths:
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
     Groups: Think = thinking and plan, and the running row while it waits or finishes; Look = read, readImage, search, webSearch, webFetch; Write = write and edit, and the running row while the reply is written; Do = commands, code, tools and any kind dsh adds later; Delegate = subagents; Wait = questions. Supersedes the groups of spec 0013 row 9.
   paths:
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 3
   grade: ASSUMED
   text: |-
     Every line with a sign has it in a 16px slot, 10px before its words: a running tool group and the running row. The jump button keeps 20px.
   paths:
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-23T05:08:43Z"
@@ -32,6 +48,14 @@ decisions:
     was: |-
       Every line with a sign has it in a 16px slot, 10px before its words: a running tool group, the running row and the background line. The jump button keeps 20px.
     why: "Spec 0034 row 3: the background line has no sign any more."
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    - plugins/ui/patches/dsh-client-ui-session-panel.patch
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 4
   grade: ASSUMED
   text: |-
@@ -57,13 +81,20 @@ decisions:
     Waiting for the user is one sign in --hui-amber on a live group, in place of the working animation, while a question, a plan review or an approval waits; what it looks like is spec 0049 row 6. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
   paths:
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-26T16:27:09Z"
     field: text
     was: |-
       Waiting for the user is one sign (owner 2026-12-23: 5A), in --hui-amber: a dot that sends out a ring every 2.6s, in place of the working animation on a live group while a question, a plan review or an approval waits. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
     why: "owner 2026-12-26: smoke for this as well, C"
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 7
   grade: ASSUMED
   text: |-

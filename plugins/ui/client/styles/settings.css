@@ -1,0 +1,689 @@
+/* ---- Spec 0026: settings, and the screens that open from it. Hooks are dsh's
+   slots, plugin names, roles and data attributes, and the readable end of a
+   class name where a part has none. ---- */
+@media (min-width: 768px) {
+  /* Row 1: the window. A title bar, the menu on the page's fill, the section. */
+  html[data-hookah-ui] [data-shortcut-modal='settings'] {
+    --dsw-alias-settings-card-fill: transparent;
+    --dsw-alias-settings-card-stroke: transparent;
+    --dsw-alias-border-l2: var(--dsw-alias-border-l1);
+    --dsw-radius-xl: 12px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 1fr);
+    width: 960px;
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > div:first-child {
+    box-sizing: border-box;
+    padding: 12px 20px;
+    border-bottom: 0.5px solid var(--hui-line-bar);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > nav + div {
+    align-items: center;
+    height: 44px;
+    padding: 8px 10px 8px 0;
+    border-bottom: 0.5px solid var(--hui-line-bar);
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > nav {
+    /* 52px at the foot: the configuration file's row. */
+    padding: 12px 10px 52px;
+    background: var(--dsw-specific-sidebar-fill);
+  }
+  html[data-hookah-ui] body[data-ds-dark-theme] [data-shortcut-modal='settings'] > nav {
+    background: var(--dsw-alias-bg-base);
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > nav > div {
+    gap: 1px;
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > nav button {
+    gap: 10px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+  }
+  html[data-hookah-ui] [data-shortcut-modal='settings'] > div:last-child {
+    padding: 18px 28px 28px;
+  }
+  html[data-hookah-ui] [data-slot='settings.action'] > [data-plugin$='/dsh-client-ui-settings-general'] button {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    justify-content: space-between;
+    width: 200px;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    color: var(--dsw-alias-label-secondary);
+    font-size: 13px;
+  }
+  html[data-hookah-ui] [data-slot='settings.action'] > [data-plugin$='/dsh-client-ui-settings-general'] button::after {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12 12 4M6 4h6v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Spec 0029: under 768px dsh gives settings the whole window, with the pages in
+   a row under the title. Its rules name html twice, hence the :not() here. */
+@media (max-width: 767px) {
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [role='dialog'][data-shortcut-modal='settings'] {
+    --dsw-alias-settings-card-fill: transparent;
+    --dsw-alias-settings-card-stroke: transparent;
+    --dsw-alias-border-l2: var(--dsw-alias-border-l1);
+    --dsw-radius-xl: 12px;
+    grid-template-rows: 44px auto minmax(0, 1fr);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > div:first-child {
+    padding: 12px 20px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > nav + div {
+    align-items: center;
+    height: 44px;
+    padding: 8px 10px 8px 0;
+  }
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > nav > div {
+    padding: 4px 10px 10px;
+    border-bottom: 0.5px solid var(--hui-line-bar);
+  }
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > nav button {
+    gap: 8px;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+  }
+  html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > div:last-child {
+    padding: 18px 20px 28px;
+  }
+  html[data-hookah-ui] [data-slot='settings.action'] > [data-plugin$='/dsh-client-ui-settings-general'] button {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    color: var(--dsw-alias-label-secondary);
+    font-size: 13px;
+  }
+}
+/* Row 2: headings, rows and descriptions, the same on every page. */
+html[data-hookah-ui] [data-slot='settings.section'] :is(h2, h3) {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_intro"], [class*="_desc"], [class*="Desc"]) {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_sectionHeader"] {
+  gap: 4px;
+}
+/* General. The menu names the page, so its title is for screen readers only. */
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-general'] > div {
+  gap: 36px;
+  padding: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-general'] > div > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-general'] > div > section {
+  gap: 4px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-general'] > div > section > div {
+  padding: 0;
+  border: 0;
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] > [data-slot-item] > [data-slot] > [data-slot-item] > div,
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_group"] [class*="_row"]:not([class*="_rowText"]) {
+  box-sizing: border-box;
+  min-height: 52px;
+  padding-block: 13px;
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] :is([class*="_rowText"], [class*="_settingText"]) {
+  gap: 3px;
+}
+/* The theme and the font rows: a group without padding of its own. */
+html[data-hookah-ui] [data-slot='settings.general.group'] > [data-slot-item] > [data-slot] > [data-slot-item] > div[class*="_group"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0;
+}
+/* Providers. */
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-models'] {
+  --dsw-alias-bg-module-platform: #f7f7f7;
+  --dsw-alias-border-l4: var(--hui-menu-line);
+}
+html[data-hookah-ui] body[data-ds-dark-theme] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-models'] {
+  --dsw-alias-bg-module-platform: #252525;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > :is([data-plugin$='/dsh-client-ui-settings-models'], [data-plugin$='/dsh-client-ui-agent-preset']) > :is(div, section) {
+  gap: 10px;
+  max-width: none;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_section"] > ul[class*="_rows"] {
+  gap: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_rowCard"]:not([class*="_rowCardOpen"]) {
+  padding: 12px 0;
+  border-width: 0 0 0.5px;
+  border-color: var(--dsw-alias-border-l1);
+  border-radius: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_rowName"], [class*="_name"]) {
+  font-weight: 400;
+}
+/* Account. */
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] > [class*="_section"] {
+  gap: 0;
+  padding: 0;
+  font-size: 14px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] > [class*="_section"] > :is([class*="_card"], [class*="_balanceCard"]) {
+  padding: 0 0 14px;
+  border: 0;
+  border-radius: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] > [class*="_section"] > [class*="_balanceCard"] {
+  gap: 0;
+  padding: 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l1);
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] > [class*="_section"] > [class*="_actions"] {
+  padding-bottom: 14px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] [class*="_row"] {
+  min-height: 52px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] [class*="_amount"] {
+  font-size: 14px;
+  font-weight: 400;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-settings-account'] [class*="_status"] {
+  font-size: 13px;
+}
+/* Remote connection. */
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-remote-connection'] > div {
+  gap: 32px;
+  max-width: none;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] [class*="_section"] {
+  max-width: none;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] section section {
+  gap: 12px;
+  padding: 0 0 13px;
+  border-width: 0 0 0.5px;
+  border-color: var(--dsw-alias-border-l1);
+  border-radius: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] section section:last-child {
+  padding-bottom: 0;
+  border-width: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] section section > header:not(:last-child) {
+  margin-bottom: -9px;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] [class*="_request"] {
+  padding: 0;
+  border: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] section section h3 {
+  font-size: 14px;
+  font-weight: 400;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] > section > [class*="_caution"] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] > section > [class*="_caution"] [class*="_warning"] {
+  color: var(--dsw-alias-label-secondary);
+  line-height: 18px;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] [class*="_linkPreview"] {
+  padding: 0;
+  border: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] [class*="_cardSurface"] {
+  padding: 0;
+  border: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] ul > li {
+  padding-block: 13px;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] ul > li::before {
+  inset-inline: 0;
+}
+html[data-hookah-ui] [data-slot^='settings.remoteConnection'] [class*="_current"] {
+  background: var(--hui-icode);
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Row 3: controls. */
+html[data-hookah-ui] [data-slot='settings.section'] button[aria-haspopup='menu'] {
+  gap: 8px;
+  height: 30px;
+  margin-right: -8px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  background: transparent;
+}
+html[data-hookah-ui] [data-slot='settings.section'] button[aria-haspopup='menu'] svg {
+  width: 12px;
+  height: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_cubeRow"] {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hui-seg);
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_cubeRow"] > button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  /* The name stays for screen readers. */
+  font-size: 0;
+  line-height: 0;
+  gap: 0;
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_cubeRow"] > button[aria-pressed='true'] {
+  background: var(--hui-seg-on);
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_cubeRow"] > button > svg {
+  width: 15px;
+  height: 15px;
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_stepper"] {
+  min-width: 0;
+  height: 30px;
+  background: transparent;
+}
+/* Left of the number: dsh's 72px box had room for them inside. */
+html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_arrows"] {
+  right: calc(100% + 6px);
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']),
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_secondaryButton"], [class*="_linkButton"], [class*="_outline"]) {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hui-menu-line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']) {
+  background: transparent;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_outline"] {
+  box-shadow: none;
+}
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_primary"], [class*="_dangerButton"]) {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_linkButton"][class*="_primary"] {
+  border-color: transparent;
+}
+/* "Add …": a text row, not a dashed box. */
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_addButton"], [class*="_creatorButton"], [class*="_addModelButton"]) {
+  flex: none;
+  align-self: flex-start;
+  min-width: 0;
+  height: 32px;
+  margin-left: -8px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Row 4: presets as rows. */
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-agent-preset'] section > section {
+  gap: 0;
+  margin-top: 10px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-agent-preset'] h3 {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] > [data-plugin$='/dsh-client-ui-agent-preset'] ul {
+  display: block;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  position: relative;
+  isolation: isolate;
+  padding: 13px 0;
+  border-width: 0 0 0.5px;
+  border-color: var(--dsw-alias-border-l1);
+  border-radius: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id]:last-child {
+  border-width: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] > button {
+  gap: 3px;
+  padding: 0;
+  border-radius: 4px;
+  outline-offset: 4px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] > div {
+  padding: 0;
+  border: 0;
+}
+/* The icon ends the row, so its hint opens to the left: the page clips it. */
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] [data-tip]::after {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] code {
+  display: none;
+}
+html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] [class*="_cardName"] {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Row 5: the provider editor and the add form. */
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_rowCardOpen"], [class*="_addCard"], [class*="_setupCard"]) {
+  gap: 14px;
+  margin-block: 12px;
+  border: 0;
+  border-radius: 12px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_editorFooterSticky"] {
+  border-top: 0;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_input"] {
+  border-width: 1px;
+  border-radius: 8px;
+  background-color: transparent;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_field"] > [class*="_notice"] {
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelList"] {
+  --model-row-gap: 0px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelEntry"] {
+  /* Out by 8px, so the hover fill has air around the text and the grip. */
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelEntry"]:not([data-invalid]) {
+  border-width: 0 0 0.5px;
+  border-color: var(--dsw-alias-border-l1);
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_modelGrip"] {
+  left: 3px;
+}
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] {
+  --segmented-tabs-inset: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hui-seg);
+}
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] > span[aria-hidden] {
+  border: 0;
+  border-radius: 7px;
+  background: var(--hui-seg-on);
+}
+/* dsh's second segmented control writes its 4px inset into the indicator. */
+html[data-hookah-ui] :is([data-slot='settings.section'], .hui-r-tabs) [role='tablist'] > span[class*="_indicator"] {
+  top: 2px;
+  left: 2px;
+  width: calc((100% - 4px - 2px * (var(--dsh-segment-count) - 1)) / var(--dsh-segment-count));
+  height: calc(100% - 4px);
+  box-shadow: none;
+}
+html[data-hookah-ui] :is([data-shortcut-modal='settings'], [class*="_guideDialog"], .hui-r-tabs) [role='tablist'] > button {
+  height: 26px;
+  min-height: 0;
+  font-size: 13px;
+}
+/* The preset guide, a preset's configuration and the shortcuts: a 44px title bar. */
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideHeader"] {
+  padding: 0;
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideTitleRow"],
+html[data-hookah-ui] [role='dialog'][aria-modal='true']:has(> div > div > pre) > div > div:first-child,
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] header {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 10px 0 20px;
+  border-bottom: 0.5px solid var(--hui-line-bar);
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideTitleRow"] > h2,
+html[data-hookah-ui] [role='dialog'][aria-modal='true']:has(> div > div > pre) > div > div:first-child > h2,
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] header > h2 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideIntro"] {
+  margin: 0;
+  padding: 14px 20px;
+  font-size: 13px;
+  line-height: 18px;
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideTabs"] {
+  width: 260px;
+  margin: 0 20px 18px;
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guidePanel"] {
+  padding: 0 20px 20px;
+}
+html[data-hookah-ui] [class*="_guideDialog"] [class*="_guidePanel"] :is(h3, p) {
+  font-size: 14px;
+  line-height: 22px;
+}
+html[data-hookah-ui] [role='dialog'] [class*="_viewerCode"] {
+  margin: -8px -24px 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] header > button {
+  position: static;
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_searchRow"] {
+  padding: 10px 12px;
+  border-bottom: 0.5px solid var(--hui-line-bar);
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_searchField"] {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_list"] {
+  padding-inline: 12px;
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] li {
+  min-height: 36px;
+  padding-block: 5px;
+}
+html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_unbound"] {
+  padding-right: 0;
+  background: transparent;
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-slot='settings.section'] button[aria-haspopup='menu']:is(:hover, [aria-expanded='true']):not(:disabled),
+  html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']):hover:not(:disabled),
+  html[data-hookah-ui] [data-slot='settings.section'] [class*="_secondaryButton"]:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+  /* A preset is chosen by its text: the fill reaches past it on both sides. */
+  html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id]:hover:not([class*="_cardActive"])::before {
+    content: "";
+    position: absolute;
+    inset: 0 -10px;
+    z-index: -1;
+    border-radius: 8px;
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+  html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_cubeRow"] > button:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+/* Row 6: switches are blue. The accent marks running work and is close to the
+   error red. Every switch of dsh, at every width. */
+html[data-hookah-ui] [role='switch'] {
+  --dsw-alias-brand-primary: #2a7bdc;
+  --dsw-alias-label-primary-foreground: #ffffff;
+}
+html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'] {
+  --dsw-alias-switch-thumb: #d8d8d8;
+}
+
+/* Spec 0042 rows 21 and 22: the pointer on what dsh gives another colour, or
+   none. A fill of its own stays and takes the step over it. */
+html[data-hookah-ui] [data-composer-dock] button[aria-haspopup][aria-expanded='true'] {
+  background: var(--hui-hover);
+}
+/* The one accent mark that takes the send button's colour in dsh. */
+html[data-hookah-ui] [class*="_rowIconSelected"] {
+  color: var(--dsw-alias-brand-primary);
+}
+html[data-hookah-ui] [data-textpreview-state] {
+  --dsw-alias-bg-layer-3: color-mix(in srgb, var(--hui-step), var(--dsw-alias-bg-layer-2));
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [role='switch'][aria-checked='true']:hover:not(:disabled) {
+    --dsw-alias-brand-primary: #1f68bf;
+  }
+  html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'][aria-checked='true']:hover:not(:disabled) {
+    --dsw-alias-brand-primary: #4a90e4;
+  }
+  html[data-hookah-ui] [role='switch'][aria-checked='false']:hover:not(:disabled) {
+    background-image: linear-gradient(var(--hui-hover) 0 0);
+  }
+  html[data-hookah-ui] button:is([class*="_arrowLeft"], [class*="_arrowRight"]) {
+    --dsw-alias-interactive-bg-hover-solid: color-mix(in srgb, var(--hui-step), var(--dsw-specific-input-major));
+  }
+  html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] [class*="_iconButton"]:hover,
+  html[data-hookah-ui] button[class*="_wizardClose"]:hover {
+    background: var(--hui-hover);
+  }
+  /* dsh puts the bare step in place of these fills. */
+  html[data-hookah-ui] button:is([class*="_entry"], [class*="_historyLoadButton"]):hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-1);
+  }
+  html[data-hookah-ui] button[class*="_pill"][class*="_interactive"]:not([class*="_active"]):hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-2);
+  }
+  html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_select"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-3);
+  }
+  html[data-hookah-ui] button[class*="_workspaceButton"]:hover {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-button-elevated-fill);
+  }
+  html[data-hookah-ui] button[class*="_gap"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--forge-fill, transparent);
+  }
+  /* Open, and pointed at. */
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"][data-hui-menu]:not([aria-selected="true"]):hover,
+  html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"] nav button[aria-haspopup][aria-expanded="true"]:hover,
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button[aria-expanded="true"]:hover,
+  html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup][aria-expanded="true"]:hover,
+  html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_helpButton"][aria-expanded="true"]:hover,
+  html[data-hookah-ui] :is([data-composer-dock], [data-slot='settings.section']) button[aria-haspopup][aria-expanded='true']:hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+/* Spec 0042 row 18: a chosen box is as blue as a switch that is on. */
+html[data-hookah-ui] label[class*="_checkbox"] {
+  --dsw-alias-button-primary-fill: #2a7bdc;
+  --dsw-alias-label-primary-foreground: #ffffff;
+}
+
+/* The Save of a plugin's settings is a main button dsh draws by itself. */
+html[data-hookah-ui] button[class$="_save"] {
+  background: var(--dsw-alias-button-primary-fill);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] button[class$="_save"]:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+  }
+}
+
+/* Row 19: a main button that does nothing yet is a quiet grey, not a paler white. */
+html[data-hookah-ui] button[class*="_button"][class*="_primary "]:disabled,
+html[data-hookah-ui] button[class$="_save"]:disabled,
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_primaryButton"]:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* P8 (owner): the sidebar's edge in a line grey (dsh draws it in
+   rgba(255, 255, 255, 0.16), #434343 on the fill). */
+html[data-hookah-ui] [class*="_sidebarCol"] {
+  border-right-color: var(--hui-edge);
+}
+
+/* Model names (spec 0001, owner 2026-12-20): no provider badge chip, such as
+   DeepSeek's release tag, beside the name in the model menu or the
+   composer's model button. */
+html[data-hookah-ui] [data-model-id] [data-tone] {
+  display: none;
+}
+
+/* Spec 0023 row 4: tags on the Plugins page are grey, so the accent stays with
+   running work and links. Tags that warn or report a failure keep their colour. */
+html[data-hookah-ui] [class*="_statusTag"] {
+  font-size: 11px;
+}
+html[data-hookah-ui] [class*="_statusTag"]:not([data-tone="danger"], [data-tone="warning"]) {
+  border-color: transparent;
+  background: var(--hui-icode);
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Trajectory view (owner 2026-12-20): on the page's own background, like the
+   header and the chat, so it no longer reads as a raised layer. */
+html[data-hookah-ui] [data-slot="conversation.view"] > [data-plugin$="/dsh-client-ui-trajectory"] {
+  --dsw-alias-bg-layer-1: var(--dsw-alias-bg-base);
+  --dsw-alias-bg-layer-2: var(--dsw-alias-bg-base);
+  --dsw-specific-sidebar-fill: var(--dsw-alias-bg-base);
+}

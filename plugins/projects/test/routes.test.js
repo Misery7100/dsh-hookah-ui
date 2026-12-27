@@ -444,7 +444,6 @@ test('panel history: 7 days of cost and cache share without a budget, today\'s c
   writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, defaults: { prices: [price] },
     projects: {
       dot: { id: 'dot', name: 'Dot', dirs: ['/r'], ...blank, coordinatorSessionId: 'hub',
-        contextHistory: Array.from({ length: 12 }, (_, i) => i),
         spend: { [day(-9)]: { 'p/m': bucket(1e6, 0, 0) }, [day(-6)]: { 'p/m': bucket(1e6, 2e6, 0) }, [day(0)]: { 'p/m': bucket(5e5, 1e6, 5e5) } } },
       solo: { id: 'solo', name: 'Solo', dirs: ['/s'], ...blank },
     },
@@ -465,25 +464,20 @@ test('panel history: 7 days of cost and cache share without a budget, today\'s c
   assert.deepEqual([before.days[0], before.days[1], before.days[6]],
     [{ day: day(-6), cost: 4, coordinator: 0, cacheShare: 66, hit: 2e6, input: 3e6 }, { day: day(-5), cost: 0, coordinator: 0, cacheShare: null, hit: 0, input: 0 },
       { day: day(0), cost: 3, coordinator: 0, cacheShare: 50, hit: 1e6, input: 2e6 }])
-  assert.deepEqual([before.todayCost, before.coordinatorToday, before.spend, before.coordinator.lastTurnAt], [3, 0, undefined, undefined],
+  assert.deepEqual([before.todayCost, before.spend, before.coordinator.lastTurnAt], [3, undefined, undefined],
     'priced without a budget; the budget figure stays budget-only; no turn end seen yet')
 
-  // A coordinator turn with a call adds its figure, the oldest falling off past 12, and counts in today's coordinator part (p1#6).
+  // A coordinator turn with a call counts in today's coordinator part (p1#6).
   const call = { type: 'event', event: { type: 'assistant/message', seq: 1, time: Date.now(), data: { message: { source: { kind: 'model', provider: 'p', model: 'm' } }, usage: { inputTokens: 70, outputTokens: 1, cacheReadTokens: 900 } } } }
   logs.hub = [call]
   const end = (id, turn) => ctx.listeners['session/event']({ id }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } })
   await end('hub', 1)
   await wait(20)
   const [after] = await state()
-  assert.deepEqual(after.contextHistory, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 970])
-  assert.equal(after.coordinatorToday, (70 * 2 + 900) / 1e6)
-  assert.equal(after.days[6].coordinator, after.coordinatorToday, "today's column stacks the same coordinator part (0128 p0#8)")
+  assert.equal(after.days[6].coordinator, (70 * 2 + 900) / 1e6, "today's column stacks the coordinator's part (0128 p0#8)")
   assert.equal(typeof after.coordinator.lastTurnAt, 'number')
-  // A coordinator turn with no new call adds nothing (p1#9); nor does a thread's turn.
-  await end('hub', 2)
   await end('lone', 1)
   await wait(20)
-  assert.deepEqual((await state())[0].contextHistory, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 970])
 
   // p1#7: a project with no coordinator still keeps what its thread said.
   const say = (id, text) => ctx.listeners['session/event']({ id }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text }] } } })

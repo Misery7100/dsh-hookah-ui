@@ -94,7 +94,7 @@ decisions:
   text: |-
     Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-19T01:32:50Z"
     field: text
@@ -109,6 +109,12 @@ decisions:
       Dark palette, sampled from the reference screenshot: canvas and right panel #181818, sidebar #1f1f1f, selected row #404040, user bubble and secondary buttons #252525, composer fill #303030, hairlines #262626, primary text #e8e8e8, secondary text #9b9b9b, tertiary text #8b8b8b, placeholder (--dsw-alias-label-caption) #9b9b9b, accent #d17b5f, diff added #6ab472, diff removed #dd9d9a, usage meter #f7b316, send/stop #e8e8e8. Light palette (approved P1 canvas): canvas #ffffff, sidebar #f7f7f7, bubble #f0f0f0, composer #f4f4f4, selected row #e6e6e6, hairline #ebebeb, text #1f1f1f, secondary and placeholder #6b6b6b, accent #c4633f, diff added #2b7d36, diff removed #c0392b, meter #e0a100, send/stop #1f1f1f.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 6
   grade: LOCKED
   text: |-
@@ -230,7 +236,7 @@ decisions:
   text: |-
     Fonts are set through --dsh-font-family-text-default and --dsh-font-family-code-default on html[data-claude-ui], so a font the user picks in Settings still wins. Text stack: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif. Code stack: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei', with no bare monospace tail. Size stays on dsh's --dsh-content-font-size (default 14px), which the plugin does not set.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-19T01:32:44Z"
     field: text
@@ -246,6 +252,12 @@ decisions:
     why: |-
       P1 review: stock omits a bare monospace tail on purpose (Windows CJK falls back to SimSun) and keeps CJK fallbacks.
     from: p1#17
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 11
   grade: ASSUMED
   text: |-
@@ -282,14 +294,21 @@ decisions:
   text: |-
     The token layer also sets --dsw-specific-sidebar-fill, --dsw-specific-bubble, --dsw-specific-input-major, --dsw-specific-sidebar-nav-item-active and --dsw-specific-sidebar-nav-item-active-accent, the tokens behind the canvas's sidebar, bubble, composer and active-nav roles.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#16
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 14
   grade: ASSUMED
   text: |-
     In P1 --dsw-alias-button-info-fill takes an orange (since spec 0042 row 22 #c6613f in both themes) so no DeepSeek blue remains. At every width (spec 0029 row 1) every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-button-info-fill with --dsw-alias-label-on-color ink (disabled: spec 0010 row 7; under the pointer: spec 0042 row 22), drawn by the ui-conversation copy.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#5
   history:
   - at: "2026-12-19T13:54:42Z"
@@ -316,12 +335,18 @@ decisions:
       In P1 --dsw-alias-button-info-fill takes an orange (since spec 0042 row 22 #c6613f in both themes) so no DeepSeek blue remains. On screens 768 px and wider every composer card (docked and hero) has a 14px radius and no elevation, a transparent grey + and an 8px-radius send/stop square in --dsw-alias-button-info-fill with --dsw-alias-label-on-color ink (disabled: spec 0010 row 7; under the pointer: spec 0042 row 22), drawn by the ui-conversation copy; below 768 px the send stays dsh's round accent button.
     why: |-
       Review of spec 0042 rows 21 and 22: the round button below 768 px is gone since spec 0029
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 15
   grade: ASSUMED
   text: |-
     The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2. Since spec 0024 row 5 it is #404040 again (light #e4e4e4).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#8
   history:
   - at: "2026-12-22T14:40:32Z"
@@ -335,12 +360,18 @@ decisions:
     was: |-
       The selected session row's #404040 (light #e6e6e6) is set in P2 by structural CSS on the row's aria-selected='true' attribute, not by the P1 token layer; --dsw-alias-interactive-bg-hover keeps its stock value. The fill is #303030 in dark since spec 0023 row 2.
     why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 16
   grade: ASSUMED
   text: |-
     Superseded 2026-12-23 by spec 0028: the bar has no number and opens the session card. Was: On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#14
   history:
   - at: "2026-12-19T13:54:42Z"
@@ -361,12 +392,18 @@ decisions:
     was: |-
       On the wide docked composer the context meter is a 28 x 6 bar drawn by the ui-conversation copy (ContextMeter bar mode): fill --dsw-alias-label-tertiary below 60 %, --cui-amber (#f7b316 dark, #e0a100 light) from 60 %, --dsw-alias-state-error-primary from 85 %; the percent text and the breakdown popover stay stock. Narrow screens keep the ring; the home screen shows no meter, as stock.
     why: Spec 0028.
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 17
   grade: ASSUMED
   text: |-
     Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey. The dark red is #ee6560 since spec 0023 row 6.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#15
   history:
   - at: "2026-12-19T14:31:20Z"
@@ -380,12 +417,18 @@ decisions:
       Diff added/removed #6ab472/#dd9d9a (light #2b7d36/#c0392b) go on --dsw-alias-state-success-primary and --dsw-alias-state-error-primary as well as on --dsw-alias-file-diff-added-marker and -deleted-marker; other success and error states take the same colours, except the session panel's done glyph, which is --dsw-alias-label-secondary grey.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 18
   grade: ASSUMED
   text: |-
     DeepSeek-blue aliases: link is --hui-blue (spec 0042 row 6); state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p1#19
   history:
   - at: "2026-12-19T03:02:23Z"
@@ -406,6 +449,12 @@ decisions:
       DeepSeek-blue aliases: link, state-business-primary and toast-action take the accent (--dsw-alias-brand-primary) app-wide in both themes at every width (since P6), and state-business-tertiary an accent tint (color-mix 14% on #ffffff light, 22% on #181818 dark); on [data-conversation-content] label-deep-diving takes label-secondary and -shimmer label-primary (P3). chart-messages, trajectory-accent and bg-document-selection stay stock until a phase shows them.
     why: |-
       Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 19
   grade: ASSUMED
   text: |-
@@ -536,14 +585,21 @@ decisions:
   text: |-
     Transcript text size follows dsh Settings (default 14/24); the plugin does not override --dsh-content-font-size, and the owner can pick 15 px there to match the canvas.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p3#4
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 28
   grade: ASSUMED
   text: |-
     On screens 768 px and wider the header's views sit in the title row between the mode and the utilities. When the views actions menu has a provider they are one dropdown button (spec 0002 row 10); otherwise the stock strip takes the row's free width and right-aligns its views, dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p3#5
   history:
   - at: "2026-12-19T13:22:12Z"
@@ -558,12 +614,18 @@ decisions:
       On screens 768 px and wider the header's views strip sits in the title row between the mode and the utilities, takes the row's free width and right-aligns its views; dsh's own rule decides how many fit (floor((strip width - 48) / 120), at least one) and the rest stay in the views ··· menu.
     why: |-
       Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 10
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 29
   grade: ASSUMED
   text: |-
     On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The turn-tail actions stay stock; a code block's language is not shown (spec 0042 row 7).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p3#13
   history:
   - at: "2026-12-22T00:09:28Z"
@@ -579,12 +641,18 @@ decisions:
       On screens 768px and wider the owner's messages are at most 80% of the chat column, and their bubble has 12px padding above and below and 16px at the sides (dsh: 70.2% of the column's width setting, at most 82%; 10px 16px). The code-block language label and the turn-tail actions stay stock.
     why: |-
       Owner 2026-12-24, canvas page '0042 · P1 Polish before 0.5.0': 3A, 6A, 7A
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 30
   grade: ASSUMED
   text: |-
     Command output, and code in a turn's trace and in the file viewer, fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius. Code in replies, messages and other texts has no fill (spec 0042 rows 7 and 13).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p3#14
   history:
   - at: "2026-12-24T05:49:12Z"
@@ -598,12 +666,18 @@ decisions:
     was: |-
       Command output, and code in a turn's trace and in the file viewer, fill #1f1f1f dark / #f7f7f7 light through dsh's --dsw-alias-markdown-code-block and --dsw-alias-markdown-code-block-banner (banner same as block), with a 1px border-l1 hairline and 10px radius. Code in replies, messages and other texts has no fill (spec 0042 rows 7 and 11).
     why: the row is 13, not 11
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 31
   grade: ASSUMED
   text: |-
     The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; while the session panel docks, either narrows to what the panel's reserve leaves, never below 480px (spec 0002 row 11); the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p3#17
   history:
   - at: "2026-12-20T00:32:18Z"
@@ -612,6 +686,12 @@ decisions:
       The transcript defaults to min(760px, column width - 176px) via --dsh-chat-content-width-resolved on the main conversation body; a saved drag width wins; the first drag may jump once to dsh's adaptive width, accepted because the drag logic is private to dsh.
     why: |-
       Superseded in part by spec 0002 P2 (owner picks 2026-12-20): spec 0002 row 11
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 32
   grade: ASSUMED
   text: |-
@@ -937,7 +1017,7 @@ decisions:
   text: |-
     Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p6#4
   history:
   - at: "2026-12-22T14:40:33Z"
@@ -946,12 +1026,18 @@ decisions:
       Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff.
     why: |-
       Owner 2026-12-22 picked spec 0023 1A-6B; its rows hold the current values.
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 58
   grade: ASSUMED
   text: |-
     Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p6#5
   history:
   - at: "2026-12-19T16:18:26Z"
@@ -966,12 +1052,18 @@ decisions:
       Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched.
     why: "Owner 2026-12-22: the outline looked transparent."
     from: p0#95
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 59
   grade: ASSUMED
   text: |-
     Superseded 2026-12-22 by spec 0026 rows 1-5 (window, rows, controls, presets, inner screens). Was: Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p6#6
   history:
   - at: "2026-12-22T20:17:17Z"
@@ -979,6 +1071,12 @@ decisions:
     was: |-
       Settings is styled by plugin CSS, not a package copy: hairline under its title and header cells, 1px rule right of the nav, 32px nav rows of 8px radius, --dsw-alias-settings-card-fill transparent with --cui-menu-line stroke and --dsw-radius-xl 12px inside the dialog, dropdowns (button[aria-haspopup=menu]) and the three theme tiles outlined (selected tile ringed in label-primary), hover --cui-hover; controls without a stable hook (font-size stepper, row action buttons) keep dsh's fill.
     why: "Owner picked the flat settings: 1A, 2A (spec 0026)."
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 60
   grade: ASSUMED
   text: "The model chip's version tag keeps the model plugin's own styling."
@@ -992,7 +1090,7 @@ decisions:
   text: |-
     Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; where dsh puts none (the compact hover card) by the readable end of the class name, never by its hash.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p6#12
   history:
   - at: "2026-12-22T21:31:57Z"
@@ -1001,12 +1099,18 @@ decisions:
       Portalled overlays are hooked by the roles and data attributes dsh's primitives put on them (data-menu-material, role=alert under body, role=dialog aria-modal inside role=presentation, role=tooltip, data-shortcut-modal) and by element types and sibling structure inside them; never by hashed classes.
     why: "Spec 0027 row 5: the hover card shell has no role or attribute."
     from: p0#96
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 63
   grade: ASSUMED
   text: |-
     On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the status dot (the pin stands on the second line, spec 0044 row 4); dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p8#5
   history:
   - at: "2026-12-20T16:14:07Z"
@@ -1020,12 +1124,18 @@ decisions:
     was: |-
       On wide screens a session row's hover or keyboard focus, and always the open session's row (aria-selected), shows its ··· menu button and other plugins' sidebar.workspaces.session.row.action buttons in place of the pin and status dot; dsh-client-ui-workspace's own archive and pin buttons stay hidden (both are in the ··· menu). The title keeps its ellipsis with dsh's hover marquee switched off.
     why: "Spec 0044: the owner picked 1A, 3A, 4B"
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 64
   grade: ASSUMED
   text: |-
     On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1. Since spec 0024 row 1 both edges are #303030 (light #e6e6e6), half a pixel wide.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p8#9
   history:
   - at: "2026-12-22T14:40:33Z"
@@ -1039,6 +1149,12 @@ decisions:
     was: |-
       On screens 768 px and wider the sidebar column's end border and the docked session panel's start rule take --cui-menu-line (#333333 dark, #e6e6e6 light), the same grey as the header's bottom rule. The line grey is #383838 dark, #d9d9d9 light since spec 0023 row 1.
     why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 65
   grade: ASSUMED
   text: |-
@@ -1102,7 +1218,7 @@ decisions:
   text: |-
     Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey. Since spec 0024 row 1 inline code is white at 7.5% (light: black at 6%).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p10#11
   history:
   - at: "2026-12-20T04:51:00Z"
@@ -1122,6 +1238,12 @@ decisions:
     was: |-
       Live Markdown colour roles per theme, in the plugin's scoped token blocks: --cui-mark (dimmed markers) #7a7a7a dark / #a3a3a3 light, --cui-icode (inline code) #383838 / #e8e8e8, --cui-fence (code fence lines) #1f1f1f / #e6e6e6, --cui-qline (quote bar, also in the transcript) rgb(255 255 255 / 9%) dark / rgb(0 0 0 / 10%) light; the copy's CSS falls back to dsh tokens when they are absent. Since spec 0023 row 1 the marks are the third text grey, inline code #303030 / #e6e6e6 (in replies too) and the quote bar the outline grey.
     why: "Owner 2026-12-22 picked all A on canvas page '0024 · P1 Quiet lines'"
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 74
   grade: ASSUMED
   text: |-
@@ -1141,21 +1263,35 @@ decisions:
   text: |-
     model names show without the provider's badge chip, in the model menu and the composer's model button: html[data-claude-ui] [data-model-id] [data-tone] is display: none
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p0#14
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 76
   grade: ASSUMED
   text: |-
     on screens 768 px and wider a running step-process group swaps its icon for a 2x2 grid of 4px accent dots, 7px apart, that light one at a time clockwise from the top left (1.2s a lap, the lit dot full accent, the one before it 60%, the others 25%); with reduced motion all four stay full accent and still
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p0#18
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 77
   grade: ASSUMED
   text: |-
     on screens 768 px and wider ui-chat's turn clock row ([data-chat-running]) shows only the row 76 dots, in place of its whale and 'Deep diving for <time>' text (its screen-reader status stays), and the row is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   from: p0#19
   history:
   - at: "2026-12-20T04:44:15Z"
@@ -1164,14 +1300,28 @@ decisions:
       on screens 768 px and wider ui-chat's turn clock row ([data-chat-running], 'Deep diving for <time>') is hidden while the transcript has a running step-process group (a group title with [data-shimmer]), whose dots already show the turn working; it shows again while the model thinks or writes with no group running
     why: "Owner 2026-12-20: dots instead of Deep diving everywhere"
     from: p0#21
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 78
   grade: ASSUMED
   text: |-
     on screens 768 px and wider every quote in the transcript (replies and the owner's bubbles, [data-chat-flow] blockquote) and in the composer's live preview (p[data-cui-md='quote']) has a 4px left bar in --cui-qline, 16px padding before the text, and label-secondary text
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   from: p0#22
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    - plugins/ui/patches/dsh-client-ui-conversation.patch
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 79
   grade: ASSUMED
   text: |-

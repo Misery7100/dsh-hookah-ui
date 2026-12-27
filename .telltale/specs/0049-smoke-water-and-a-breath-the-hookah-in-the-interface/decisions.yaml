@@ -87,7 +87,7 @@ decisions:
   text: |-
     The sign is a picture of 24 by 27 px (80 % of what it was) over the middle of the 16px slot of spec 0032 row 3, its foot 1px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it has the same size.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-27T06:14:06Z"
     field: text
@@ -95,6 +95,12 @@ decisions:
       The smoke is a picture of 30 by 34 px over the middle of the 16px slot of spec 0032 row 3, its foot 3px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it is 24 by 27 px.
     why: |-
       Owner 2026-12-27: tins and bowl distract; smoke for both, 80 %, and the coals come one after another instead of glowing
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 3
   grade: ASSUMED
   text: |-
@@ -208,13 +214,21 @@ decisions:
   paths:
   - plugins/ui/client/smoke.js
   - plugins/ui/client/work.js
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-26T16:32:35Z"
     field: text
     was: |-
       Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. The water stands still meanwhile. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
     why: no water any more (row 4)
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/smoke.js
+    - plugins/ui/client/work.js
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 7
   grade: ASSUMED
   text: |-

@@ -244,3 +244,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` tests 15 pass 15 fail 0
   action: decided
+- n: 27
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T13:44:21Z"
+  attempt: 1
+  claim: |-
+    0051 P6 changed two things in the page's stylesheet: scrollbars are dsh's own again, and the focus ring's selector is one the browser can file; what this row decides is as it was
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` in 0051 P6: 15 tests, 0 fail
+  action: decided

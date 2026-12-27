@@ -1,0 +1,184 @@
+/* ---- Spec 0042 row 1: dsh's coloured file glyphs (ui-primitives FileTypeIcon,
+   drawn by a dozen packages) as one set of Lucide lines. The svg is a box in
+   its own colour behind a mask; its shapes are not drawn. Logos of languages
+   (CodeFileIcon) have no class: they alone have this box and no fill. ---- */
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"],
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3C/svg%3E");
+  background: currentColor;
+  mask: var(--hui-file) center / 90% no-repeat;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"] > g,
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"] > path,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > defs,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > ellipse,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > g,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > path,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > rect,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > svg,
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) > text {
+  display: none;
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_excel"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M8 13h2'/%3E%3Cpath d='M14 13h2'/%3E%3Cpath d='M8 17h2'/%3E%3Cpath d='M14 17h2'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_markdown"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_pdf"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_word"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_ppt"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h20'/%3E%3Cpath d='M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3'/%3E%3Cpath d='m7 21 5-5 5 5'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_image"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_video"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M7 3v18'/%3E%3Cpath d='M3 7.5h4'/%3E%3Cpath d='M3 12h18'/%3E%3Cpath d='M3 16.5h4'/%3E%3Cpath d='M17 3v18'/%3E%3Cpath d='M17 7.5h4'/%3E%3Cpath d='M17 16.5h4'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_folder"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");
+}
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_code"],
+html[data-hookah-ui] svg[viewBox="0 0 28 28"][class*="_icon"][class*="_html"],
+html[data-hookah-ui] svg[viewBox="0 0 20 20"][aria-hidden][xmlns]:not([fill]) {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 12.5 8 15l2 2.5'/%3E%3Cpath d='m14 12.5 2 2.5-2 2.5'/%3E%3C/svg%3E");
+}
+/* dsh knows no archives; the name of the file is a title beside the glyph. */
+html[data-hookah-ui] :is([title$=".zip" i], [title$=".gz" i], [title$=".tgz" i], [title$=".bz2" i], [title$=".xz" i], [title$=".zst" i], [title$=".7z" i], [title$=".rar" i], [title$=".tar" i], [title$=".jar" i]) svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"],
+html[data-hookah-ui] :is([data-files-path$=".zip" i], [data-files-path$=".gz" i], [data-files-path$=".tgz" i], [data-files-path$=".bz2" i], [data-files-path$=".xz" i], [data-files-path$=".zst" i], [data-files-path$=".7z" i], [data-files-path$=".rar" i], [data-files-path$=".tar" i], [data-files-path$=".jar" i]) svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"],
+html[data-hookah-ui] [data-presented-file] > :is([title$=".zip" i], [title$=".gz" i], [title$=".tgz" i], [title$=".bz2" i], [title$=".xz" i], [title$=".zst" i], [title$=".7z" i], [title$=".rar" i], [title$=".tar" i], [title$=".jar" i]) ~ span svg[viewBox="0 0 28 28"][class*="_icon"][class*="_other"] {
+  --hui-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M8 12v-1'/%3E%3Cpath d='M8 18v-2'/%3E%3Cpath d='M8 7V6'/%3E%3Ccircle cx='8' cy='20' r='2'/%3E%3C/svg%3E");
+}
+/* The pictures on the right sidebar's start page have their colours inside. */
+html[data-hookah-ui] [data-sidebar-right-guide-entry] [class*="_entryIcon"] {
+  filter: grayscale(1);
+}
+/* On a file in the input field: the quiet tile the other file cards have. */
+html[data-hookah-ui] [data-composer-card] [data-slot='conversation.input.attachments'] span[class*="_icon"] {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--hui-icode);
+}
+html[data-hookah-ui] [data-composer-card] [data-slot='conversation.input.attachments'] span[class*="_icon"] > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Spec 0042 row 6: links in replies and other texts. The icon before one
+   belongs to it, so the space is behind the word before, not in the link. ---- */
+html[data-hookah-ui] [class*="_markdown"] a,
+html[data-hookah-ui] [class*="_markdown"] [class*="_fileLink"] {
+  font-weight: inherit;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+}
+html[data-hookah-ui] [class*="_markdown"] a:hover,
+html[data-hookah-ui] [class*="_markdown"] [class*="_fileLink"]:hover {
+  text-decoration-color: currentColor;
+}
+html[data-hookah-ui] [class*="_markdown"] [class*="_linkIcon"] {
+  margin-inline: 0 0.35em;
+}
+/* Spec 0046 row 4: a link to an artifact has its icon, not the globe. */
+html[data-hookah-ui] [class*="_markdown"] a[href*="/a/art_"] > svg[class*="_linkIcon"] {
+  /* dsh's strokes under the mask have the same colour. */
+  background: currentColor;
+  mask: var(--hui-artifact) center / contain no-repeat;
+}
+
+/* ---- Spec 0042 rows 7 and 8: a code block is a thin line and its text. The
+   copy button floats over its corner, sticky inside the block; the toolbar's
+   other parts (language, wrapping) are not shown. Code in a turn's trace and in
+   the file viewer keeps the look of its card. ---- */
+/* What another plugin draws for a language of its own. */
+html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div:not([data-hui-reply], .md-code-block) {
+  border: 1px solid var(--hui-rail);
+  border-radius: 10px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) {
+  --dsl-code-block-border-radius: 10px;
+  --dsl-code-block-background: transparent;
+  --dsl-code-block-content-font: calc(12.5px + var(--dsh-code-font-delta, 0px)) / calc(20px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--hui-rail);
+  border-radius: 10px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > div,
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > pre {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"] {
+  top: 3px;
+  z-index: 2;
+  align-self: start;
+  justify-self: end;
+  background: none;
+  pointer-events: none;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] {
+  padding: 7px 7px 7px 0;
+  background: none;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] > [class*="_heading"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button[aria-pressed] {
+  display: none;
+}
+/* Its ground keeps a long line from running through it. */
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--hui-code-ground, var(--dsw-alias-bg-base));
+  pointer-events: auto;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *):not([class*="_diffFence"]) pre {
+  padding: 12px 48px 12px 18px;
+}
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *)[class*="_diffFence"] [class*="_diffLine"] {
+  padding-inline-end: 48px;
+}
+html[data-hookah-ui] [data-message-bubble] {
+  --hui-code-ground: var(--dsw-specific-bubble);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button:hover {
+    background-image: linear-gradient(var(--hui-hover) 0 0);
+  }
+}
+
+/* Spec 0042 row 35: iOS lays a grey box of its own over what is tapped, cut off where the page has something above it.
+   Instead a row lights up and any other control dims, like the rules css.mjs makes for :active; a moment after the
+   press, so a finger that only scrolls leaves no flash. */
+@media (hover: none) {
+  html[data-hookah-ui] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-hookah-ui] :is(button, a):active:not(:disabled) {
+    opacity: 0.6;
+  }
+  html[data-hookah-ui] :is([role^="menuitem"], [role="option"]):active:not(:disabled) {
+    background-color: var(--hui-hover);
+    opacity: 1;
+  }
+  html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) > button:first-child:active:not(:disabled),
+  html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup]:active:not(:disabled) {
+    opacity: 1;
+  }
+  html[data-hookah-ui] :is(button, a):active,
+  html[data-hookah-ui] :is([role^="menuitem"], [role="option"], [data-hui-row="session"]):active,
+  html[data-hookah-ui] [data-slot="sidebar"] nav > :is(div, span):active {
+    transition: opacity 0s 60ms, background-color 0s 60ms;
+  }
+  /* Shortcuts are for a keyboard; dsh hides them so in its menus. */
+  html[data-hookah-ui]:not([data-input-modality="keyboard"]) [data-sidebar-right-panel] [class*="_keys"] {
+    display: none;
+  }
+}

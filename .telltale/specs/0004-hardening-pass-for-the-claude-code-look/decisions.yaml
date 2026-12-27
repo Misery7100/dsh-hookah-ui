@@ -9,7 +9,14 @@ decisions:
   text: |-
     P1 checks the light theme at 1600x1000 on: home, a session with replies, the owner's bubbles, code blocks, quotes and tool groups, the composer and its meta row, the model, permission and preset menus, the sidebar (rows, menus, status dots), the docked session panel (status icons), the question card, and the settings dialog; dark is re-measured on the same elements after the fixes and must not change.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
@@ -19,7 +26,7 @@ decisions:
   text: |-
     A colour tuned for dark that also applies in light (a literal white tint such as rgb(255 255 255 / n) outside the dark token block) becomes a --cui-* token with a value in each theme block (html[data-claude-ui] body for light, html[data-claude-ui] body[data-ds-dark-theme] for dark). Light text keeps a readable floor on white: primary and secondary text 4.5:1, tertiary text, accent text (links, the Recommended tag) and status colours 3:1; the owner-approved P1 light palette stands wherever it meets that floor (secondary #6b6b6b 5.3:1, tertiary #858585 3.7:1, accent #c4633f 4.0:1).
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   - plugins/ui/patches/dsh-client-ui-session-panel.patch
   - plugins/ui/patches/dsh-client-ui-user-questions.patch
@@ -31,6 +38,15 @@ decisions:
     why: |-
       Review: an explicit readability floor instead of matching dsh's own light contrast
     from: p1#3
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    - plugins/ui/patches/dsh-client-ui-conversation.patch
+    - plugins/ui/patches/dsh-client-ui-session-panel.patch
+    - plugins/ui/patches/dsh-client-ui-user-questions.patch
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 4
   grade: ASSUMED
   text: |-

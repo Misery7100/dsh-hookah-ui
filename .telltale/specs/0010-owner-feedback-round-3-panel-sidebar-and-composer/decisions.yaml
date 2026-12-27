@@ -39,7 +39,14 @@ decisions:
   text: |-
     No bold in chrome: every span in dsh's changed-files card ([data-changed-files]) is weight 400; dsh-context's panel percentage .lc-psec-pct is weight 500 !important over its inline 600, matching its sibling figures (spec 0009 row 9). Markdown strong text keeps its weight.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:43:59Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 5
   grade: ASSUMED
   text: |-

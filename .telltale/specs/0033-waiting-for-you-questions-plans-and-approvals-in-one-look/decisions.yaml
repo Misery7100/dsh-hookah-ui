@@ -11,7 +11,16 @@ decisions:
   paths:
   - plugins/ui/patches/dsh-client-ui-user-questions.patch
   - plugins/ui/patches/dsh-client-ui-approval.patch
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/patches/dsh-client-ui-user-questions.patch
+    - plugins/ui/patches/dsh-client-ui-approval.patch
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
@@ -50,7 +59,14 @@ decisions:
   text: |-
     Every part of these cards that scrolls fades at the edge that has more behind it, as spec 0016 row 7's areas do.
   paths:
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 7
   grade: ASSUMED
   text: |-

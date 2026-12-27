@@ -483,10 +483,10 @@ test('thread lifecycle: resolve reopens on the next turn; archive goes through D
   // Archived is read from DSH's set, so DSH's own Unarchive reopens a thread; the disk says whether the worktree was kept.
   const shown = await state()
   const by = Object.fromEntries(shown.threads.map((t) => [t.sessionId, t]))
-  assert.deepEqual([by[a].state, by[a].worktreeKept, by[b].state, by[b].worktreeKept], ['archived', false, 'archived', true])
+  assert.deepEqual([by[a].state, by[b].state], ['archived', 'archived'])
   assert.equal(by[g].state, 'archived', 'archived wins over resolved')
   archived.splice(archived.indexOf(c), 1)
-  assert.deepEqual([(await threadState(c)).state, (await threadState(c)).worktreeKept], ['idle', undefined])
+  assert.equal((await threadState(c)).state, 'idle')
 
   // An archived coordinator is skipped like a missing one, logged once.
   archived.push(hub)

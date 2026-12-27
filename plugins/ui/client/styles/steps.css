@@ -1,0 +1,425 @@
+/* Spec 0015 (owner 2026-12-21, after the reference): a turn's work in three
+   text levels (row 1). Replies stay 14px in the text colour; inside an opened
+   step group everything is 13px grey, the kind lighter, code 12px.
+   Only grouped bodies: the Work details mode that renders rows flat keeps dsh's
+   look (§4). Row 2: the body is one outlined card; dsh's cap and scrolling
+   stay, its edge fades go (p2#2). dsh's expanded header already leaves 8px. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body] {
+  border-radius: 14px;
+  /* Spec 0016 row 4: a real border, so the edge fade's ring mask keeps it whole. */
+  border: 1px solid var(--hui-line-card);
+  mask-image: none;
+}
+/* dsh closes the body with hidden="until-found", which keeps it in layout:
+   its border would draw as a 2px line under the header. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body][hidden] {
+  border: 0;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] {
+  /* 12px where dsh has 11px, and larger or smaller with its code size setting. */
+  --dsw-font-markdown-code-block-small: calc(12px + var(--dsh-code-font-delta, 0px)) / calc(18px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  --dsw-font-markdown-code-block: var(--dsw-font-markdown-code-block-small);
+  margin-top: -1px;
+}
+/* Row 5: one row per member, a divider above each; dsh's 4px between members
+   goes (its collapse motion reads the computed margin, so 0 animates nothing). */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-key] {
+  margin-top: 0 !important;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-kind]:has([data-disclosure-row]) {
+  padding: var(--hui-step-pad, 6px 16px);
+  border-top: 1px solid var(--hui-step-line, transparent);
+}
+/* Spec 0017 row 19: on Compact ([data-hui-omit]) thoughts are left out of a
+   card that holds anything else. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content]:has([data-disclosure-row]:not([data-hui-omit] *)) [data-hui-omit],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content]:has([data-disclosure-row]:not([data-hui-omit] *)) > [data-chat-flow-key]:has([data-hui-omit]):not(:has([data-disclosure-row]:not([data-hui-omit] *))) {
+  display: none;
+}
+/* Spec 0015 row 21: in a running group's card a new row grows in, so the
+   conversation above moves up evenly instead of by a row at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hookah-ui] [data-step-process][data-hui-live]:not([data-group-expanded-mode]) [data-step-process-content] > [data-chat-flow-key] {
+    interpolate-size: allow-keywords;
+    animation: hookah-ui-row-in 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+@keyframes hookah-ui-row-in {
+  from { height: 0; padding-block: 0; opacity: 0; overflow: clip }
+  to { height: auto; overflow: clip }
+}
+/* Spec 0017 row 6 (owner 2026-12-21): no line between steps, opened or
+   not; the transparent border above keeps every row's height. */
+/* Spec 0017 row 7: what a step opens starts at the detail column; the kind
+   column stays an empty gutter. A margin, not padding: the context body is
+   itself the filled block. 6px under it, plus the seat's 6px. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-header]:not([data-disclosure-header] + * *) + :is(div, pre, section) {
+  margin-left: max(72px, var(--hui-kind-width, 72px));
+  margin-bottom: 6px;
+}
+/* Spec 0017 p2#3: dsh's Inspect pill (hidden until the step is hovered)
+   floats over the block's bottom-right corner instead of keeping 28px of
+   room under every opened tool. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"] {
+  position: relative;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_bodyWrap"] > button[class$="_button"] {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+}
+/* Spec 0017 row 8: blocks inside a step keep their fill and lose their
+   outline; the card is the only outline. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-terminal], [data-search], [data-diff], [data-inspect], [data-context-injection-body]) {
+  border-color: transparent;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] {
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:first-child {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child,
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] {
+  justify-content: flex-start;
+}
+/* The kind: a column in the lighter grey as wide as the card's widest kind
+   (spec 0016 row 3; the chat copy measures it into --hui-kind-width), at
+   least 72px. Both copies of the words, so a running row's shimmer stays
+   over them. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > span:first-child,
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > span:first-child {
+  flex: none;
+  width: var(--hui-kind-width, auto);
+  min-width: 72px;
+  padding-right: 12px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [class*="_sep"],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [class*="_sep"],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [data-shimmer-decoration],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-shimmer-decoration] {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > :is(span, button, a):nth-child(n+3),
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > :is(span, button, a):nth-child(n+3) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child > [data-context-summary],
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child [aria-hidden="true"] [class*="_highlight"] > [data-context-summary] {
+  margin-left: 8px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded]:hover > span:last-child > span:first-child > :is(span, button, a):nth-child(n+3) {
+  color: var(--dsw-alias-label-primary);
+}
+/* Spec 0017 row 5: edit counts in colour on every card row, opened or not;
+   paths without dsh's dotted underline until hovered. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffAdded"] {
+  color: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffRemoved"] {
+  color: var(--dsw-alias-state-error-primary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] :is([class*="_fileLink"], [class*="_fileTargetLink"]) {
+  text-decoration: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] :is([class*="_fileLink"], [class*="_fileTargetLink"]):hover {
+  text-decoration: underline solid 1px;
+  text-underline-offset: 3px;
+}
+/* The chevron right after the words, turned down when open. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] > span:last-child > span:first-child::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  /* Spec 0023 row 3: the trace lines' grey, not the row's. */
+  background: var(--dsw-alias-label-tertiary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / 12px no-repeat;
+  transition: transform 100ms ease;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:hover > span:last-child > span:first-child::after {
+  background: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row]:not([aria-expanded]) > span:last-child > span:first-child::after {
+  display: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row][aria-expanded="true"] > span:last-child > span:first-child::after {
+  transform: rotate(90deg);
+}
+/* Row 6: paths and patterns in the code font, 12px, grey (not the text colour). */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-tool="read"], [data-tool="read_image"], [data-tool="write"], [data-tool="edit"], [data-tool="apply_patch"], [data-tool="grep"], [data-tool="glob"]) [data-disclosure-row] > span:last-child :is(span:first-child, [class*="_highlight"]) > :is(span, button, a):nth-child(n+3) {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] [class*="_diffStat"] {
+  font-size: 12px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-disclosure-row] button {
+  color: inherit;
+}
+/* Row 7: an opened row's body inside the card at the row's 16px indent, every
+   block (terminal, IN/OUT, code, diff, read, search, web) with a 10px radius,
+   a 1px border and 12px/18px code text in grey (spec 0017 row 8: the border
+   stays for geometry but is transparent, so only the fill shows). dsh's 22px
+   indent under the row's title goes with the title's icon. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] :is([data-terminal], [class*="_ioCard"], [class*="_codeBody"], [class*="_diffBody"], [class*="_readBody"], [class*="_imageBody"], [class*="_searchBody"], [class*="_webBody"]) {
+  margin: 4px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--dsw-alias-label-secondary);
+}
+/* Spec 0047 row 3: a command over its output, from dsh's TerminalBlock as it is. '$' stands before the command, which has the
+   whole width; the output is under a hairline, and no output is no second part. How it ended says the row above, so the
+   dot and the second exit code go. The folder has a line of its own, only where it is not the session's; that and
+   'printed nothing' say the chat copy's [data-hui-command]. Copy and Inspect are icons in the top right corner. */
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] {
+  --dsl-terminal-gutter: 14px;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] {
+  padding-right: calc(var(--hui-command-button) + 10px);
+  border-bottom: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] :is([data-state], [class*="_status"]),
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [data-terminal-prompt],
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [class*="_empty"],
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="silent"] [data-inspect-scope] [data-terminal] > [data-terminal-output],
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="silent"] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+  display: none;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"] {
+  flex-wrap: wrap;
+  gap: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"]::before {
+  content: '$' / '';
+  flex: none;
+  margin-right: 10px;
+  color: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [class*="_promptLine"] ~ [class*="_promptLine"]::before {
+  visibility: hidden;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] [data-command-text] {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="elsewhere"] [data-inspect-scope] [data-terminal] div:first-of-type > [data-terminal-prompt] {
+  display: flex;
+  flex: 0 0 100%;
+  order: -1;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  font: 12px/18px var(--dsh-font-family-text-default);
+}
+html[data-hookah-ui] [data-chat-flow-key][data-hui-command~="elsewhere"] [data-inspect-scope] [data-terminal] [data-terminal-prompt]::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' /%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-output] {
+  margin-left: calc(-1 * var(--dsl-terminal-gutter));
+  padding: 9px 14px 10px var(--dsl-terminal-gutter);
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] {
+  --hui-command-button: 26px;
+  position: relative;
+}
+@media (pointer: coarse) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] {
+    --hui-command-button: 36px;
+  }
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button,
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--hui-command-button);
+  height: var(--hui-command-button);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 0;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+  /* Both icons centred on the block's first line, 18px high; also while a long command scrolls. */
+  top: calc(9px - var(--hui-command-button) / 2);
+  margin-block: calc(9px - var(--hui-command-button) / 2);
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] {
+  position: absolute;
+  top: calc(23px - var(--hui-command-button) / 2);
+  right: calc(21px - var(--hui-command-button) / 2);
+  bottom: auto;
+  z-index: 1;
+  gap: 0;
+  margin: 0;
+  background: var(--dsw-alias-markdown-code-block);
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"] > svg {
+  width: 14px;
+  height: 14px;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2' /%3E %3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' /%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button[data-hui-copied]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E");
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal-banner] > button:focus-visible,
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button[data-hui-copied] {
+  opacity: 1;
+}
+@media (hover: none) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope]:hover [data-terminal-banner] > button {
+    opacity: 1;
+  }
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-terminal] > [data-terminal-banner] > button:hover,
+  html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [class*="_bodyWrap"] > [data-terminal] ~ button[class$="_button"]:hover {
+    background: var(--dsw-alias-interactive-bg-hover-solid);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+/* The exit code in the row, red words and a dot instead of a grey capsule. */
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-disclosure-row] [class*="_badge"][class*="_tag"] {
+  flex: none !important;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  color: var(--dsw-alias-state-error-primary) !important;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-weight: 400;
+}
+html[data-hookah-ui] [data-chat-flow-key] [data-inspect-scope] [data-disclosure-row] [class*="_badge"] > [class*="_dot"] {
+  width: 6px;
+  height: 6px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [class*="_thinkBody"] {
+  padding-left: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+/* Spec 0017 row 16: an opened thought whose line was cut starts on that line.
+   The cut words keep their room, so the chevron stays; the text covers them
+   and stops short of the chevron. */
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-hui-cut] [class*="_summaryText"] {
+  visibility: hidden;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-hui-cut] [data-disclosure-header] {
+  background: none;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-hui-cut] [class*="_thinkBody"] {
+  position: relative;
+  z-index: 2;
+  margin-top: -26px;
+  margin-right: 18px;
+}
+html[data-hookah-ui] [data-step-process]:not([data-group-expanded-mode]) [data-step-process-content] [data-chat-flow-kind="context"] [class*="_body"]:not([data-disclosure-header] *) {
+  width: auto;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: 12px / 18px var(--ds-font-family-code);
+}
+/* Row 3: a closed group's header has no icon: words, then the chevron. */
+html[data-hookah-ui] button[data-process-activity]:not([data-hui-live]) [data-step-process-icon] {
+  display: none;
+}
+/* Row 9: an opened notice's text in a card; dsh's explanation line goes.
+   8px under its line, like a group's card under its header (spec 0017
+   row 4). */
+html[data-hookah-ui] [data-turn-trigger] > button + div {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--hui-line-card);
+}
+html[data-hookah-ui] [data-turn-trigger] > button + div > p {
+  display: none;
+}
+html[data-hookah-ui] [data-turn-trigger] > button + div > div,
+html[data-hookah-ui] [data-turn-trigger] > button + div pre {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+/* Row 15: durations in the body font, digits of even width. */
+html[data-hookah-ui] [data-turn-process] [class*="durationNumber"] {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* User message: at most 4/5 of the column (spec 0001 row 29). */
+html[data-hookah-ui] [class*="_userStack"] {
+  max-width: 80%;
+}
+html[data-hookah-ui] [data-message-bubble] {
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+
+/* Turn trigger: a grey line, not a card. */
+html[data-hookah-ui] [data-turn-trigger] {
+  border: 0;
+  background: none;
+}
+html[data-hookah-ui] [data-turn-trigger] > button {
+  justify-content: flex-start;
+  gap: 8px;
+  width: auto;
+  padding: 0;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-hookah-ui] [data-turn-trigger] > button:hover {
+  color: var(--dsw-alias-label-primary);
+}
+html[data-hookah-ui] [data-turn-trigger] > button > time {
+  margin: 0;
+}
+html[data-hookah-ui] [data-turn-trigger] > button > svg:last-child {
+  transform: rotate(-90deg);
+}
+html[data-hookah-ui] [data-turn-trigger] > button[aria-expanded="true"] > svg:last-child {
+  transform: rotate(0deg);
+}

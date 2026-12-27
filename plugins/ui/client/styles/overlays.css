@@ -1,0 +1,182 @@
+/* ---- P6 home and overlays (approved P6 canvas). Colours are in the token
+   blocks at every width; shapes follow. Hooks
+   are roles, data attributes, slots and child positions, never hashed
+   classes. ---- */
+/* What floats over the page has a solid ring: it lies outside the fill, and a
+   translucent one lets the text behind it through (owner 2026-12-22). */
+/* Menu cards (dsh's menu surface marks them data-menu-material): 12px
+   corners, a hairline, rows with 8px corners. Row heights stay dsh's. */
+html[data-hookah-ui] [data-menu-material] {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+/* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
+   30px and compact 24px rows keep theirs). Icons read grey through opacity,
+   so destructive rows keep their hue. */
+html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) {
+  border-radius: 8px;
+  min-height: min(32px, var(--dsh-menu-row-height, 32px));
+}
+
+/* Not the check of the open page in the sidebar's More: dsh hides it through its opacity where the pin shows. */
+html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) svg:not([class*="_activeMark"]) {
+  opacity: 0.62;
+}
+
+html[data-hookah-ui] [role='tooltip'] {
+  border-radius: 6px;
+}
+
+/* Spec 0037 rows 10-11: toasts, which dsh portals to body (inline role=alert
+   errors are not touched), as our menus look, at the bottom right; the next
+   ones stand above the first. In a session (data-hui-docked, from the
+   conversation copy) the corner may belong to the send button: there they
+   stand beside the composer's seat where they fit, else right above it (spec
+   0045 row 2). dsh sets how long they stay (--dsh-toast-hold), and `left` on
+   the element. */
+@keyframes hookah-ui-toast-in { from { opacity: 0; transform: translateY(8px) } }
+@keyframes hookah-ui-toast-out { to { opacity: 0; visibility: hidden } }
+html[data-hookah-ui] body > [role='alert'] {
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  left: auto !important;
+  box-sizing: border-box;
+  max-width: 360px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 12px;
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+  font-size: 13px;
+  line-height: 20px;
+  transform: none;
+  animation: hookah-ui-toast-in .16s ease-out, hookah-ui-toast-out 1s ease var(--dsh-toast-hold, 3s) forwards;
+}
+@media (width >= 480px) {
+  html[data-hookah-ui][data-hui-docked] body > [role='alert'] {
+    bottom: 92px;
+  }
+}
+html[data-hookah-ui] body > [role='alert']:nth-child(1 of [role='alert']) {
+  anchor-name: --hui-toast;
+}
+html[data-hookah-ui] body > [role='alert']:nth-child(2 of [role='alert']) {
+  anchor-name: --hui-toast-2;
+  bottom: 68px;
+  bottom: calc(anchor(--hui-toast top, 60px) + 8px);
+}
+html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
+  bottom: 120px;
+  bottom: calc(anchor(--hui-toast-2 top, 112px) + 8px);
+}
+/* The open chat's field, and that of a subagent's chat in the open right sidebar: the later one in the page counts. A
+   closed sidebar keeps its chat in the page, out of sight. */
+@supports (position-area: right span-all) {
+  @media (width >= 480px) {
+    html[data-hookah-ui] :is([data-conversation-variant="main"], [data-sidebar-right-open]) [data-composer-seat] {
+      anchor-name: --hui-seat;
+    }
+    /* The seat is as wide as the page, the field is what is seen of it. */
+    html[data-hookah-ui] :is([data-conversation-variant="main"], [data-sidebar-right-open]) [data-composer-seat] [data-composer-card] {
+      anchor-name: --hui-field;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert'] {
+      position-anchor: --hui-field;
+      position-area: right span-all;
+      position-visibility: always;
+      place-self: end;
+      margin-left: 16px;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(1 of [role='alert']) {
+      bottom: 16px;
+      position-try-fallbacks: --hui-over-seat;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(2 of [role='alert']) {
+      bottom: calc(anchor(--hui-toast top) + 8px);
+      position-try-fallbacks: --hui-over-seat-2;
+    }
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(3 of [role='alert']) {
+      bottom: calc(anchor(--hui-toast-2 top) + 8px);
+      position-try-fallbacks: --hui-over-seat-3;
+    }
+  }
+}
+/* No room beside the field: above it, and above the toasts before. */
+@position-try --hui-over-seat {
+  position-area: none;
+  bottom: calc(anchor(--hui-seat top) + 8px);
+}
+@position-try --hui-over-seat-2 {
+  position-area: none;
+  bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast top)) + 8px);
+}
+@position-try --hui-over-seat-3 {
+  position-area: none;
+  bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast-2 top)) + 8px);
+}
+html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) {
+  align-self: flex-start;
+  height: 20px;
+}
+html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) > svg {
+  width: 16px;
+  height: 16px;
+}
+/* The words, then their actions as buttons. */
+html[data-hookah-ui] body > [role='alert'] > span:last-child {
+  overflow-wrap: anywhere;
+}
+html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
+  display: inline-block;
+  margin: -2px -4px -2px 12px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--hui-rail);
+  color: var(--dsw-alias-label-primary);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] body > [role='alert'] > span:last-child > button:hover {
+    background-image: linear-gradient(var(--hui-hover) 0 0);
+    opacity: 1;
+  }
+}
+/* A finger needs more of it; the toast stays as high as its words. */
+@media (pointer: coarse) {
+  html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
+    margin-block: -8px;
+    padding: 8px 14px;
+  }
+}
+@media (width < 480px) {
+  html[data-hookah-ui] body > [role='alert'] {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    bottom: auto;
+    left: 12px !important;
+    width: auto;
+    max-width: none;
+  }
+  html[data-hookah-ui] body > [role='alert']:nth-child(2 of [role='alert']) {
+    top: calc(112px + env(safe-area-inset-top, 0px));
+    top: calc(anchor(--hui-toast bottom, 104px) + 8px);
+    bottom: auto;
+  }
+  html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
+    top: calc(164px + env(safe-area-inset-top, 0px));
+    top: calc(anchor(--hui-toast-2 bottom, 156px) + 8px);
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] body > [role='alert'] {
+    animation: hookah-ui-toast-out 1s ease var(--dsh-toast-hold, 3s) forwards;
+  }
+}
+
+/* Modal dialogs (dsh's Modal puts them in a role=presentation root; the
+   image lightbox is not one): 16px corners, the dialog fill, a hairline. */
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] {
+  border-radius: 16px;
+  background: var(--hui-dialog);
+  box-shadow: 0 0 0 1px var(--hui-ring), 0 16px 48px rgba(0, 0, 0, 0.32);
+}

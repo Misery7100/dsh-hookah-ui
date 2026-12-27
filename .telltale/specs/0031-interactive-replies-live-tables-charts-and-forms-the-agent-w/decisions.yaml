@@ -10,42 +10,82 @@ decisions:
     An interactive reply is a code block with the language hookah-ui in the agent's reply. The plugin draws it in dsh's slot conversation.chat.markdown.fence, keyed by that language, as one card with a 1px outline, 14px corners and no fill; its parts are parted by hairlines. (Owner 2026-12-23: 1A, 2B)
   paths:
   - "plugins/ui/client/replies/**"
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - "plugins/ui/client/replies/**"
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 2
   grade: ASSUMED
   text: |-
     The format is ours: plain lines, not JSON. Parts are separated by an empty line; a part's first line is its kind and an optional title; every other line is a row whose cells are split by ' | ' ('\|' is a bar inside a cell). Cells may hold `code`, **bold** and [links](https://...), nothing else, and never HTML. The kinds are numbers, line, columns, bars, table, compare, steps, facts, tabs, note, choice, choices, form and answer. It must read as text where nothing draws it.
   paths:
   - "plugins/ui/client/replies/**"
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   history:
   - at: "2026-12-23T03:02:58Z"
     field: text
     was: |-
       The format is ours: plain lines, not JSON. Parts are separated by an empty line; a part's first line is its kind and an optional title; every other line is a row whose cells are split by ' | ' ('\|' is a bar inside a cell). Cells may hold `code`, **bold** and [links](https://...), nothing else, and never HTML. The kinds are numbers, line, bars, table, compare, steps, facts, tabs, note, choice, choices, form and answer. It must read as text where nothing draws it.
     why: "Owner 2026-12-23: upright bars were missing."
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - "plugins/ui/client/replies/**"
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 3
   grade: ASSUMED
   text: |-
     A row that cannot be read is skipped and the rest is drawn; an unknown kind, or a part without one readable row, shows its own lines as text inside the card. While the reply is written, each finished line is drawn at once and the unfinished last line waits; a part with no row yet shows a grey shape.
   paths:
   - "plugins/ui/client/replies/**"
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - "plugins/ui/client/replies/**"
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 4
   grade: ASSUMED
   text: |-
     What the browser can do alone needs no request and no library: a click on a table heading sorts (largest first, smallest first, as written), a table of 10 rows or more has a filter, charts show their values on hover and on a tap, tabs switch. Charts are SVG drawn by the plugin: one value axis, up to four series, the first in blue, a second in dashed grey.
   paths:
   - "plugins/ui/client/replies/**"
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - "plugins/ui/client/replies/**"
+    - plugins/ui/client/styles.css
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 5
   grade: ASSUMED
   text: |-
     A press that needs the agent is sent at once as a message: a choice when it is tapped, several choices and a form by their button. The message is a hookah-ui block of the kind answer, one 'question | answer' row each; the chat shows it like an answered question, not as a bubble, and the part it answers keeps the choice marked and takes no more presses. (Owner 2026-12-23: 3A)
   paths:
   - "plugins/ui/client/replies/**"
-  - plugins/ui/client/styles.css
+  - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-chat.patch
+  history:
+  - at: "2026-12-27T13:44:00Z"
+    field: paths
+    was:
+    - "plugins/ui/client/replies/**"
+    - plugins/ui/client/styles.css
+    - plugins/ui/patches/dsh-client-ui-chat.patch
+    why: |-
+      0051 P6 cut client/styles.css into files; the row now names their folder.
 - id: 6
   grade: ASSUMED
   text: |-
