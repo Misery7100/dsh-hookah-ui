@@ -60,7 +60,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   await run(`project add Two ${realpathSync(tmp())}`)
   await run('project coordinator dot')
   hubId = [...live.keys()][0]
-  const spawn = tools.find(([id, t]) => id === hubId && t.name === 'sensencajo_spawn_thread')[1]
+  const spawn = tools.find(([id, t]) => id === hubId && t.name === 'projects_spawn_thread')[1]
   const give = (task) => spawn.execute({ dir: repo, title: task === 'busy' ? 'Busy thread' : task, task, criteria: CRITERIA }, { agent: live.get(hubId) })
   const [busy, quiet] = [(await give('busy')).split(' ')[1], (await give('quiet')).split(' ')[1]]
   const sub = newAgent('sub-1', { origin: 'subagent', parentSession: busy })
@@ -69,14 +69,14 @@ test('pause: stops the project\'s running turns, holds every message that would 
 
   // Rows 1-2: Pause stops the running turns of the coordinator, a thread and its subagent, not another session.
   assert.equal(await run('project pause dot'), 'project dot paused; 3 turns stopped')
-  const stop = [{ kind: 'hook', reason: 'sensencajo: project dot paused' }, { keepInbox: true }]
+  const stop = [{ kind: 'hook', reason: 'hookah-projects: project dot paused' }, { keepInbox: true }]
   assert.deepEqual([hubId, busy, 'sub-1', quiet, 'stranger'].map((id) => live.get(id).cancels), [[stop], [stop], [stop], [], []])
   assert.equal(await run('project pause dot'), 'project dot is already paused', 'p1#2')
   for (const agent of live.values()) agent.status = 'idle'
 
   // Row 3: every step of the project's sessions is refused and its messages held, in order; other sessions go on.
   const gate = (agent, messages) => ctx.handlers['agent/pre-step'][0]({ agent, messages, turn: 2, step: 1 }, async () => 'next')
-  const report = { id: 'r1', role: 'user', content: [{ type: 'text', text: 'a report' }], source: { kind: 'sensencajo-report' } }
+  const report = { id: 'r1', role: 'user', content: [{ type: 'text', text: 'a report' }], source: { kind: 'projects-report' } }
   const owner = { id: 'o1', role: 'user', content: [{ type: 'text', text: 'from the owner' }], source: { kind: 'user' } }
   const child = { id: 'c1', role: 'user', content: [{ type: 'text', text: 'subagent done' }], source: { kind: 'subagent' } }
   assert.deepEqual(await gate(sub, [child]), { kind: 'reject' })
@@ -88,11 +88,11 @@ test('pause: stops the project\'s running turns, holds every message that would 
   await ctx.listeners['session/event']({ id: quiet }, { type: 'turn/start', data: { turn: 1 } })
   await ctx.listeners['session/event']({ id: quiet }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'blocked' } } })
   await wait(50)
-  assert.deepEqual(live.get(hubId).followups.filter((m) => m.source.kind === 'sensencajo-report'), [])
+  assert.deepEqual(live.get(hubId).followups.filter((m) => m.source.kind === 'projects-report'), [])
 
   // Row 4: every spawn is refused, the owner's too.
   await assert.rejects(give('more'), /^Error: project dot is paused; resume it first$/)
-  assert.equal(await run('thread dot by hand'), 'sensencajo: project dot is paused; resume it first')
+  assert.equal(await run('thread dot by hand'), 'hookah-projects: project dot is paused; resume it first')
 
   // Row 1: the pause and what it holds are on disk and outlive a restart.
   await wait(300)
@@ -104,27 +104,27 @@ test('pause: stops the project\'s running turns, holds every message that would 
   ctx = fakeCtx(services)
   apply(ctx, { root })
   assert.deepEqual(await gate(live.get(busy), []), { kind: 'reject' }, 'still paused after a restart')
-  const state = (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects
+  const state = (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects
   assert.deepEqual([state[0].pausedAt, state[0].pauseReason, state[1].pausedAt], [paused.pausedAt, 'owner', undefined], 'row 7: the state carries the pause')
 
   // Row 6: Resume tells the coordinator first which turns stopped, then delivers the held messages in order.
   sent.length = 0
   assert.equal(await run('project resume dot'), 'project dot resumed; 3 held messages delivered')
   const at = new Date(paused.pausedAt).toISOString().slice(11, 16)
-  assert.match(sent[0][1].content[0].text, new RegExp(`^The owner resumed project Dot, paused ${at} to \\d\\d:\\d\\d UTC \\(owner\\)\\. Turns the pause stopped: sensencajo/dot-1, yours\\. Held messages follow; a stopped thread continues only when you message it\\.$`))
-  assert.equal(sent[0][1].source.kind, 'sensencajo-pause')
+  assert.match(sent[0][1].content[0].text, new RegExp(`^The owner resumed project Dot, paused ${at} to \\d\\d:\\d\\d UTC \\(owner\\)\\. Turns the pause stopped: threads/dot-1, yours\\. Held messages follow; a stopped thread continues only when you message it\\.$`))
+  assert.equal(sent[0][1].source.kind, 'projects-pause')
   assert.deepEqual(sent.slice(1), [['sub-1', child], [hubId, report], [hubId, owner]])
   assert.equal(await gate(live.get(busy), []), 'next')
   await wait(300)
   assert.deepEqual(['pausedAt', 'pauseReason', 'pauseStopped', 'held'].filter((key) => key in stored().projects.dot), [])
-  assert.equal(await run('project resume dot'), 'sensencajo: project dot is not paused')
+  assert.equal(await run('project resume dot'), 'hookah-projects: project dot is not paused')
 
   // 0126 P2, row 9: step 101 of a thread, or of its subagent in its own turn, is refused; the coordinator's side is not capped.
   const step = (agent, n) => ctx.handlers['agent/pre-step'][0]({ agent, messages: [], turn: 3, step: n }, async () => 'next')
   assert.deepEqual(await Promise.all([step(live.get(busy), 100), step(live.get(busy), 101), step(sub, 101), step(live.get(hubId), 500), step(stranger, 500)]),
     ['next', { kind: 'reject' }, { kind: 'reject' }, 'next', 'next'])
   // 0128 row 21, p1#8: the thread's latest step the cap let through reaches the panel while its turn runs.
-  const stepOf = async (id) => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json())
+  const stepOf = async (id) => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json())
     .projects.find((p) => p.id === 'dot').threads.find((t) => t.sessionId === id)?.step
   assert.equal(await stepOf(busy), 100)
   // Row 10: the turn it stopped reports with the Stopped line first, as working whatever its text said (p2#7), and counts.
@@ -133,7 +133,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   await event(busy, 'assistant/message', { message: { content: [{ type: 'text', text: `${'All set. '.repeat(700)}\nStatus: done` }] } })
   await event(busy, 'turn/end', { turn: 3, reason: { kind: 'blocked' } })
   await wait(50)
-  const reports = () => live.get(hubId).followups.filter((m) => m.source.kind === 'sensencajo-report').map((m) => m.content[0].text)
+  const reports = () => live.get(hubId).followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text)
   assert.match(reports().at(-1), /^<thread-report [^>]*turn="3" reason="blocked" status="working"[^>]*>\nStopped: the step cap of 100 model calls in one turn\nTask: Busy thread\n\nAll set\. /)
   assert.match(reports().at(-1), /\n\[summary cut at 5988 characters\]\nStatus: done\n/, 'the title, and 6000 characters of the text by default (0156 rows 1-2)')
   // 0128 rows 19, 21: the capped turn is stored as working, with its time; its step is gone once the turn ends.
@@ -149,22 +149,22 @@ test('pause: stops the project\'s running turns, holds every message that would 
   jobsOf = () => []
   assert.equal(reports().length, count)
   assert.equal(stored().threads[busy].lastStatus, 'working', '0128 p1#7: a held turn says it works on')
-  assert.equal((await post('/sensencajo/defaults', { changes: { maxStepsPerTurn: 0 } })).ok, true)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { maxStepsPerTurn: 0 } })).ok, true)
   assert.equal(await step(live.get(busy), 1000), 'next')
-  assert.equal((await post('/sensencajo/defaults', { changes: { maxStepsPerTurn: 3 } })).ok, true)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { maxStepsPerTurn: 3 } })).ok, true)
   assert.deepEqual([await step(live.get(quiet), 3), await step(live.get(quiet), 4)], ['next', { kind: 'reject' }])
   await wait(300)
   assert.deepEqual([stored().projects.dot.stats.stepCaps, stored().projects.dot.stats.doneReports], [1, undefined])
 
   // Row 7: the owner's route; row 8: archiving a paused project clears its pause and what it held.
-  assert.deepEqual(await post('/sensencajo/project/pause', { projectId: 'dot', paused: 'yes' }), { error: 'body must be { projectId, paused }' })
-  assert.deepEqual(await post('/sensencajo/project/pause', { projectId: 'dot', paused: true }), { ok: true, text: 'project dot paused; 0 turns stopped' })
+  assert.deepEqual(await post('/hookah/projects/project/pause', { projectId: 'dot', paused: 'yes' }), { error: 'body must be { projectId, paused }' })
+  assert.deepEqual(await post('/hookah/projects/project/pause', { projectId: 'dot', paused: true }), { ok: true, text: 'project dot paused; 0 turns stopped' })
   await gate(live.get(quiet), [owner])
   services.workspaceRegistry = { archivedSessionIds: [], pinnedSessionIds: [], archiveSession: async () => {} }
   assert.match(await run('project archive dot'), /^project dot archived/)
   await wait(300)
   assert.deepEqual(['pausedAt', 'pauseReason', 'pauseStopped', 'held'].filter((key) => key in stored().projects.dot), [])
-  assert.equal(await run('project pause dot'), 'sensencajo: project dot is archived; unarchive it first', 'p1#4')
+  assert.equal(await run('project pause dot'), 'hookah-projects: project dot is archived; unarchive it first', 'p1#4')
   // Removing a paused project takes what it held with it.
   await run('project pause two')
   await run('project rm two')
@@ -243,12 +243,12 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       return res.body
     }
     const stored = () => JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-    const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
-    const owners = async () => (await (await routes['/sensencajo/owners'].resource(new Request('http://x/sensencajo/owners'))).json()).owners
+    const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
+    const owners = async () => (await (await routes['/hookah/projects/owners'].resource(new Request('http://x/hookah/projects/owners'))).json()).owners
     const event = (id, type, data) => ctx.listeners['session/event']({ id }, { type, data })
     const said = (text) => ({ message: { content: [{ type: 'text', text }] } })
     const gate = (id, messages, turn, step = 1) => ctx.handlers['agent/pre-step'][0]({ agent: live.get(id), messages, turn, step }, async () => ({ kind: 'enter', messages }))
-    const message = (id, kind = 'sensencajo-report') => ({ id, role: 'user', content: [{ type: 'text', text: id }], source: { kind } })
+    const message = (id, kind = 'projects-report') => ({ id, role: 'user', content: [{ type: 'text', text: id }], source: { kind } })
     const call = (seq, inputTokens) => ({ type: 'event', event: { type: 'assistant/message', seq, time: Date.now(), data: { message: { source: { kind: 'model', provider: 'p', model: 'm' } }, usage: { inputTokens, outputTokens: 1 } } } })
     const minutes = async (n) => { for (let i = 0; i < n; i++) { mock.timers.tick(60000); await wait(5) } await wait(30) }
 
@@ -256,8 +256,8 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await run(`project add Two ${realpathSync(tmp())}`)
     await run('project coordinator dot')
     const hub = [...live.keys()][0]
-    assert.equal((await post('/sensencajo/project', { id: 'dot', changes: { budget: { daily: 5 } } })).ok, true)
-    const spawn = tools.find(([id, t]) => id === hub && t.name === 'sensencajo_spawn_thread')[1]
+    assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { budget: { daily: 5 } } })).ok, true)
+    const spawn = tools.find(([id, t]) => id === hub && t.name === 'projects_spawn_thread')[1]
     const busy = (await spawn.execute({ dir: repo, title: 'Busy', task: 'busy', criteria: CRITERIA }, { agent: live.get(hub) })).split(' ')[1]
     await event(busy, 'assistant/message', said('Did it.\nStatus: done'))
     await event(busy, 'turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -268,31 +268,31 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.deepEqual((await state()).contextHistory, [139400])
 
     // Row 4: the owner's refusals, in order.
-    assert.equal(await run('project rollover nope'), 'sensencajo: unknown project nope')
-    assert.equal(await run('project rollover two'), 'sensencajo: project two has no coordinator')
+    assert.equal(await run('project rollover nope'), 'hookah-projects: unknown project nope')
+    assert.equal(await run('project rollover two'), 'hookah-projects: project two has no coordinator')
     await run('project archive two')
-    assert.equal(await run('project rollover two'), 'sensencajo: project two is archived; unarchive it first')
+    assert.equal(await run('project rollover two'), 'hookah-projects: project two is archived; unarchive it first')
     await run('project pause dot')
-    assert.equal(await run('project rollover dot'), 'sensencajo: project dot is paused; resume it first')
+    assert.equal(await run('project rollover dot'), 'hookah-projects: project dot is paused; resume it first')
     await run('project resume dot')
-    assert.equal(await run('project rollover'), 'sensencajo: project rollover takes one project id\n' + (await run('help')).replace(/^sensencajo: [^\n]*\n/, ''))
+    assert.equal(await run('project rollover'), 'hookah-projects: project rollover takes one project id\n' + (await run('help')).replace(/^hookah-projects: [^\n]*\n/, ''))
 
     // Rows 4, 6, 16-17: the route starts it, the record is kept and shown, the request goes out; no second one, no pause.
     live.get(hub).followups.length = 0
-    assert.deepEqual(await post('/sensencajo/project/rollover', { projectId: 'dot' }), { ok: true, text: 'project dot is rolling over to a fresh coordinator' })
+    assert.deepEqual(await post('/hookah/projects/project/rollover', { projectId: 'dot' }), { ok: true, text: 'project dot is rolling over to a fresh coordinator' })
     const record = { from: hub, startedAt: '2026-12-21T10:00:00.000Z', by: 'owner' }
     assert.deepEqual((await state()).rollover, record)
     const [request] = live.get(hub).followups
-    assert.equal(request.source.kind, 'sensencajo-rollover')
-    assert.equal(request.content[0].text, 'sensencajo is moving project Dot to a fresh coordinator session: this one has grown to 139K tokens. Write a handoff for your successor and end your turn; call no tools.\n'
+    assert.equal(request.source.kind, 'projects-rollover')
+    assert.equal(request.content[0].text, 'Hookah is moving project Dot to a fresh coordinator session: this one has grown to 139K tokens. Write a handoff for your successor and end your turn; call no tools.\n'
       + 'In under 400 words: what the owner decided or asked that no spec, memory line or thread task holds yet; what you are waiting on, and from whom; what you meant to do next; '
       // 0140 row 7.
       + "rules worth proposing that you have not proposed, one line each with the threads: a standing rule two or more threads' reports support, or a review rule for a defect a review missed.\n"
       + 'Leave out what the project state shows: threads, their reports, reviews owed, queued starts, budget.')
-    assert.equal(await run('project rollover dot'), 'sensencajo: project dot is already rolling over')
-    assert.equal(await run('project pause dot'), 'sensencajo: project dot is rolling over; pause it when that is done')
-    assert.equal(await run('project archive dot'), 'sensencajo: project dot is rolling over; archive it when that is done', 'p2#14')
-    assert.equal(await run('project rm dot'), 'sensencajo: project dot is rolling over; remove it when that is done', 'p2#14')
+    assert.equal(await run('project rollover dot'), 'hookah-projects: project dot is already rolling over')
+    assert.equal(await run('project pause dot'), 'hookah-projects: project dot is rolling over; pause it when that is done')
+    assert.equal(await run('project archive dot'), 'hookah-projects: project dot is rolling over; archive it when that is done', 'p2#14')
+    assert.equal(await run('project rm dot'), 'hookah-projects: project dot is rolling over; remove it when that is done', 'p2#14')
 
     // Row 8: the request enters; a report in the same step is held, a first step left empty is refused, a later one goes on.
     const report = message('a report')
@@ -313,10 +313,10 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     const next = [...live.keys()].find((id) => ![hub, busy].includes(id))
     assert.deepEqual(titles, [[hub, 'Dot coordinator', 0], [busy, 'Busy', 0], [next, 'Dot coordinator', 0]], '0145 row 7')
     assert.deepEqual(live.get(next).followups.map((m) => m.content[0].text), [
-      `You take over as coordinator of the sensencajo project Dot (id dot) from session ${hub}, which grew to 139K tokens and was archived; the owner can still read it.\n\n`
+      `You take over as coordinator of the project Dot (id dot) from session ${hub}, which grew to 139K tokens and was archived; the owner can still read it.\n\n`
       + 'Its handoff:\nOwner wants X.\n\n'
-      + `Project state now:\n- sensencajo/dot-1 (${busy}) "Busy": idle, last report done on turn 1, review owed\n- Today $0.00 of $5.00\n\n`
-      + 'Propose with sensencajo_propose_rule each rule the handoff lists as worth proposing; then reply in one line that you are ready, and wait for the owner or a report.',
+      + `Project state now:\n- threads/dot-1 (${busy}) "Busy": idle, last report done on turn 1, review owed\n- Today $0.00 of $5.00\n\n`
+      + 'Propose with projects_propose_rule each rule the handoff lists as worth proposing; then reply in one line that you are ready, and wait for the owner or a report.',
       'a report', 'from the owner', 'mid-turn',
     ])
     await wait(300)
@@ -344,7 +344,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.deepEqual([(await state()).coordinator.usage.total, (await state()).coordinator.context], [139400 + 1 + 10 + 1, undefined])
 
     // Row 5, 0133 row 1: automatic once past Roll over at and idle 10 minutes, with no running turn (p2#5); subagents may run.
-    assert.equal((await post('/sensencajo/defaults', { changes: { rolloverTokens: 1000 } })).ok, true)
+    assert.equal((await post('/hookah/projects/defaults', { changes: { rolloverTokens: 1000 } })).ok, true)
     logs[next] = [call(1, 5000)]
     await event(next, 'turn/end', { turn: 1, reason: { kind: 'completed' } })
     await minutes(9)
@@ -352,7 +352,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     live.get(next).children = 1
     await minutes(1)
     assert.equal((await state()).rollover?.by, 'auto', '0133 row 1: at 10 idle minutes, a running subagent does not hold it back')
-    assert.match(live.get(next).followups.at(-1).content[0].text, /^sensencajo is moving project Dot to a fresh coordinator session: this one has grown to 5K tokens\./)
+    assert.match(live.get(next).followups.at(-1).content[0].text, /^Hookah is moving project Dot to a fresh coordinator session: this one has grown to 5K tokens\./)
 
     // Row 7: a request turn that ends in an error leaves no handoff, though it wrote text.
     const auto = live.get(next).followups.at(-1)
@@ -369,7 +369,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.equal(live.get(third).followups.at(-1).content[0].text, 'Background subagent ci finished')
     live.get(next).children = 0
     archived.push(busy)
-    assert.match(live.get(third).followups[0].content[0].text, /\n\nIts handoff:\n\(the previous coordinator wrote no handoff\)\n\nProject state now:\n- sensencajo\/dot-1/)
+    assert.match(live.get(third).followups[0].content[0].text, /\n\nIts handoff:\n\(the previous coordinator wrote no handoff\)\n\nProject state now:\n- threads\/dot-1/)
 
     // Rows 7, 15: no handoff within 10 minutes and no successor made: the coordinator stays, is told, gets its messages back.
     logs[third] = [call(1, 7000)]
@@ -381,7 +381,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await minutes(10)
     await wait(300)
     assert.deepEqual(live.get(third).followups.slice(-2).map((m) => m.content[0].text), [
-      'sensencajo could not start a fresh coordinator for project Dot: no model. You stay its coordinator; tell the owner. Held messages follow.', 'meanwhile'])
+      'Hookah could not start a fresh coordinator for project Dot: no model. You stay its coordinator; tell the owner. Held messages follow.', 'meanwhile'])
     dot = stored().projects.dot
     assert.deepEqual([dot.coordinatorSessionId, dot.previousCoordinators, dot.rollover, dot.held], [third, [hub, next], undefined, undefined])
     // p2#13: the turn the failure's own messages start does not count as another turn; the owner's does.
@@ -425,8 +425,8 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await minutes(1)
     const fifth = [...live.keys()].at(-1)
     assert.equal(live.get(fifth).followups[0].content[0].text.split('\n\n').slice(1, 3).join('\n\n'),
-      `Its handoff:\n(the previous coordinator wrote no handoff)\n\nProject state now:\n- sensencajo/dot-1 (${busy}): resolved, last report done on turn 1, check failed\n`
-      + '- Watching https://x/pull/1 since 22:40 UTC; sensencajo tells you of each change once it settles, and when it merges or closes\n- Watching https://x/pull/2 since 23:05 UTC; sensencajo tells you of each change once it settles, and when it merges or closes\n'
+      `Its handoff:\n(the previous coordinator wrote no handoff)\n\nProject state now:\n- threads/dot-1 (${busy}): resolved, last report done on turn 1, check failed\n`
+      + '- Watching https://x/pull/1 since 22:40 UTC; Hookah tells you of each change once it settles, and when it merges or closes\n- Watching https://x/pull/2 since 23:05 UTC; Hookah tells you of each change once it settles, and when it merges or closes\n'
       + "- 2 of the previous coordinator's subagents still run; their answers come to you\n"
       + '- Queued: later job — starts 22:00 UTC, p/m at 0.5×\n- Queued: Unchecked start — start not checked yet\n- Today $0.00 of $5.00')
     await wait(300)
@@ -533,12 +533,12 @@ test('a coordinator is told once which subagents a DSH reload stopped (0131 rows
   try {
     apply(ctx, { root })
     await wait(50)
-    const all = () => hubAgent.followups.filter((m) => m.source.kind === 'sensencajo-notice').map((m) => m.content[0].text)
+    const all = () => hubAgent.followups.filter((m) => m.source.kind === 'projects-notice').map((m) => m.content[0].text)
     const notices = () => all().filter((text) => !text.includes("previous coordinator's"))
-    assert.deepEqual(all().filter((text) => text.includes("previous coordinator's")), ['<sensencajo-notice project="Dot">\nDSH reloaded and stopped the previous coordinator\'s subagent ci (Watch CI) before it finished; nothing more will come from it. Start it again if you still need its answer.\n</sensencajo-notice>'])
+    assert.deepEqual(all().filter((text) => text.includes("previous coordinator's")), ['<projects-notice project="Dot">\nDSH reloaded and stopped the previous coordinator\'s subagent ci (Watch CI) before it finished; nothing more will come from it. Start it again if you still need its answer.\n</projects-notice>'])
     // At start: only the child its parent's stop aborted, started in the last 24 hours and not yet noticed, by its catalog name.
-    assert.deepEqual(notices(), ['<sensencajo-notice project="Dot">\nDSH reloaded and stopped your subagent rev (Review dot-1) before it finished; nothing more will come from it. Start it again if you still need its answer.\n</sensencajo-notice>'])
-    assert.ok(warned.some((line) => line.startsWith("sensencajo: subagent broken's log not read, tried again at the next check: log unreadable")), warned.join('\n'))
+    assert.deepEqual(notices(), ['<projects-notice project="Dot">\nDSH reloaded and stopped your subagent rev (Review dot-1) before it finished; nothing more will come from it. Start it again if you still need its answer.\n</projects-notice>'])
+    assert.ok(warned.some((line) => line.startsWith("hookah-projects: subagent broken's log not read, tried again at the next check: log unreadable")), warned.join('\n'))
     // A creation of the coordinator checks again: nothing new while the log stays unreadable.
     const created = () => ctx.listeners['agent/created']({ agent: hubAgent, source: 'resume' })
     await created()
@@ -556,11 +556,11 @@ test('a coordinator is told once which subagents a DSH reload stopped (0131 rows
     await created()
     await wait(20)
     assert.equal(notices().length, 1)
-    assert.ok(warned.some((line) => line.startsWith('sensencajo: stopped subagents of hub not reported, tried again at the next check: hub log unreadable')))
+    assert.ok(warned.some((line) => line.startsWith('hookah-projects: stopped subagents of hub not reported, tried again at the next check: hub log unreadable')))
     hubUnreadable = false
     await created()
     await wait(20)
-    assert.deepEqual(notices().slice(1), ['<sensencajo-notice project="Dot">\nDSH reloaded and stopped your subagents probe, late before they finished; nothing more will come from them. Start them again if you still need their answers.\n</sensencajo-notice>'])
+    assert.deepEqual(notices().slice(1), ['<projects-notice project="Dot">\nDSH reloaded and stopped your subagents probe, late before they finished; nothing more will come from them. Start them again if you still need their answers.\n</projects-notice>'])
     // Each is told once; archived coordinators are never checked, so nothing went to them.
     await created()
     await wait(20)
@@ -573,11 +573,11 @@ test('a coordinator is told once which subagents a DSH reload stopped (0131 rows
   }
 })
 
-test('after a sensencajo reload, cut-off turns are resumed and orphaned subagents have their results passed on (0132 P1)', async () => {
+test('after a reload of Hookah, cut-off turns are resumed and orphaned subagents have their results passed on (0132 P1)', async () => {
   mock.timers.enable({ apis: ['setInterval'] })
   const root = tmp()
   const repo = tmp()
-  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'sensencajo/dot', task: 't', ...extra })
+  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'threads/dot', task: 't', ...extra })
   writeFileSync(join(root, 'store.json'), JSON.stringify({
     format: 1, defaults: {}, usageCursors: {},
     projects: {
@@ -633,7 +633,7 @@ test('after a sensencajo reload, cut-off turns are resumed and orphaned subagent
   for (const [id, parent] of [['w1', 'old'], ['w2', 'hub'], ['w3', 'cut'], ['w4', 'hub'], ['w5', 'hub'], ['w7', 'stranger'], ['w8', 'hub'], ['w9', 'old'], ['w10', 'resolved'], ['w11', 'boxhub'], ['w12', 'hub'], ['w13', 'cut']]) agent(id, 'running', sub(parent))
   agent('w6', 'idle', sub('hub'))
   agent('busy', 'running')
-  // Loaded after a sensencajo-only reload, its subagent still running.
+  // Loaded after a projects-only reload, its subagent still running.
   agent('heldRuns')
   let unreadable = true
   let failHub = 0
@@ -658,9 +658,9 @@ test('after a sensencajo reload, cut-off turns are resumed and orphaned subagent
     },
   })
   ctx.logger.warn = (line) => warned.push(line)
-  const texts = (id) => (live.get(id)?.followups ?? []).filter((m) => m.source.kind === 'sensencajo-notice').map((m) => m.content[0].text)
+  const texts = (id) => (live.get(id)?.followups ?? []).filter((m) => m.source.kind === 'projects-notice').map((m) => m.content[0].text)
   const stored = () => JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  const resume = (name) => `<sensencajo-notice project="${name}">\nA reload stopped your turn before it finished. Pick up where you left off.\n</sensencajo-notice>`
+  const resume = (name) => `<projects-notice project="${name}">\nA reload stopped your turn before it finished. Pick up where you left off.\n</projects-notice>`
   try {
     apply(ctx, { root })
     await wait(80)
@@ -669,11 +669,11 @@ test('after a sensencajo reload, cut-off turns are resumed and orphaned subagent
     assert.deepEqual(['cut', 'hub', 'done', 'reported', 'again', 'resolved', 'gone', 'nap', 'nap-hub', 'rhub', 'boxhub'].map((id) => texts(id).length), [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     assert.deepEqual(texts('cut'), [resume('Dot')])
     // 0141 p1#6: only the held turn that is the last, with nothing in flight, is nudged.
-    assert.deepEqual(['held', 'heldRuns', 'heldPast'].map(texts), [['<sensencajo-notice project="Dot">\nA reload stopped the subagents or background jobs your last turn waited on. Check what they finished, then go on.\n</sensencajo-notice>'], [], []])
+    assert.deepEqual(['held', 'heldRuns', 'heldPast'].map(texts), [['<projects-notice project="Dot">\nA reload stopped the subagents or background jobs your last turn waited on. Check what they finished, then go on.\n</projects-notice>'], [], []])
     await wait(300)
     const saved = stored()
     assert.deepEqual([saved.threads.cut.resumedTurn, saved.projects.dot.coordinatorResumedTurn, saved.threads.failing.resumedTurn, saved.threads.killed.resumedTurn], [2, 5, undefined, 2])
-    assert.ok(warned.includes('sensencajo: failing not resumed after a reload: no failing'), warned.join('\n'))
+    assert.ok(warned.includes('hookah-projects: failing not resumed after a reload: no failing'), warned.join('\n'))
 
     // Rows 2-5: nothing is passed on while the orphans run.
     mock.timers.tick(60000)
@@ -682,27 +682,27 @@ test('after a sensencajo reload, cut-off turns are resumed and orphaned subagent
     for (const id of ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10', 'w11', 'w12', 'w13']) live.get(id).status = 'idle'
     mock.timers.tick(60000)
     await wait(80)
-    const pass = (text) => `<sensencajo-notice project="Dot">\n${text}\n</sensencajo-notice>`
+    const pass = (text) => `<projects-notice project="Dot">\n${text}\n</projects-notice>`
     assert.deepEqual(texts('hub').slice(1), [
-      pass("The previous coordinator's subagent ci (Watch CI) finished after a sensencajo reload, so DSH could not hand over its result. Its closing message:\nCI green"),
-      pass('Your subagent w2 ended (error) after a sensencajo reload, so DSH could not hand over its result. It left no closing message.'),
-    ], 'w4 delivered, w5 stopped with its parent, w6 idle at start, w7 not sensencajo\'s, w8 unreadable, w9 queued, w10 a resolved thread\'s, w11 an archived coordinator\'s')
+      pass("The previous coordinator's subagent ci (Watch CI) finished after a reload of Hookah, so DSH could not hand over its result. Its closing message:\nCI green"),
+      pass('Your subagent w2 ended (error) after a reload of Hookah, so DSH could not hand over its result. It left no closing message.'),
+    ], 'w4 delivered, w5 stopped with its parent, w6 idle at start, w7 not Hookah\'s, w8 unreadable, w9 queued, w10 a resolved thread\'s, w11 an archived coordinator\'s')
     assert.deepEqual([texts('resolved'), texts('boxhub')], [[], []])
-    assert.deepEqual(texts('cut').slice(1), [pass('Your subagent w3 finished after a sensencajo reload, so DSH could not hand over its result. Its closing message:\ndone'),
-      pass('Your subagent w13 ended (aborted) after a sensencajo reload, so DSH could not hand over its result. It left no closing message.')])
-    assert.ok(warned.includes('sensencajo: result of subagent w8 not passed on, tried again at the next check: log unreadable'), warned.join('\n'))
+    assert.deepEqual(texts('cut').slice(1), [pass('Your subagent w3 finished after a reload of Hookah, so DSH could not hand over its result. Its closing message:\ndone'),
+      pass('Your subagent w13 ended (aborted) after a reload of Hookah, so DSH could not hand over its result. It left no closing message.')])
+    assert.ok(warned.includes('hookah-projects: result of subagent w8 not passed on, tried again at the next check: log unreadable'), warned.join('\n'))
     // Row 5: kept while its log or the send fails, then passed on once.
     unreadable = false
     failHub = 1
     mock.timers.tick(60000)
     await wait(80)
-    assert.ok(warned.includes('sensencajo: result of subagent w8 not passed on, tried again at the next check: no hub'), warned.join('\n'))
+    assert.ok(warned.includes('hookah-projects: result of subagent w8 not passed on, tried again at the next check: no hub'), warned.join('\n'))
     assert.equal(texts('hub').length, 3)
     mock.timers.tick(60000)
     await wait(80)
     mock.timers.tick(60000)
     await wait(80)
-    assert.deepEqual(texts('hub').slice(3), [pass('Your subagent w8 finished after a sensencajo reload, so DSH could not hand over its result. Its closing message:\nlate')])
+    assert.deepEqual(texts('hub').slice(3), [pass('Your subagent w8 finished after a reload of Hookah, so DSH could not hand over its result. Its closing message:\nlate')])
     assert.equal(texts('cut').length, 3)
   } finally {
     ctx.dispose()

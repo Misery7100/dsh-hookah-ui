@@ -33,7 +33,7 @@ function repositories() {
   return { remote, mine, merge }
 }
 
-/** sensencajo on `dirs`, with a coordinator; each worktree is made at `from`, or at the folder's HEAD, as DSH does. */
+/** Hookah on `dirs`, with a coordinator; each worktree is made at `from`, or at the folder's HEAD, as DSH does. */
 async function project(dirs, { root = tmp(), ...more } = {}) {
   const made = []
   const tools = []
@@ -69,7 +69,7 @@ async function project(dirs, { root = tmp(), ...more } = {}) {
     worktrees: {
       create: async (_agent, options) => {
         made.push(options)
-        const baseCommit = existsSync(join(source, '.git')) && !options.from?.startsWith('sensencajo/') ? sh(source, 'rev-parse', options.from ?? 'HEAD') : 'e'.repeat(40)
+        const baseCommit = existsSync(join(source, '.git')) && !options.from?.startsWith('threads/') ? sh(source, 'rev-parse', options.from ?? 'HEAD') : 'e'.repeat(40)
         return { path: `/w/${options.name}`, branch: options.name, baseCommit, repositoryRoot: source }
       },
     },
@@ -84,7 +84,7 @@ async function project(dirs, { root = tmp(), ...more } = {}) {
   await run('project coordinator dot')
   const tool = (name) => tools.find(([id, t]) => id === hub && t.name === name)[1]
   const start = async (args = {}) => {
-    const reply = await tool('sensencajo_spawn_thread').execute({ dir: dirs[0], title: 'T', task: 't', criteria: CRITERIA, ...args }, { agent: { id: hub } })
+    const reply = await tool('projects_spawn_thread').execute({ dir: dirs[0], title: 'T', task: 't', criteria: CRITERIA, ...args }, { agent: { id: hub } })
     // Closed at once, so the project never reaches its cap of open threads.
     await run(`thread resolve ${reply.split(' ')[1]}`)
     return { reply, tail: /\(base [0-9a-f]{12}\) on p\/m · default(.*)$/s.exec(reply)[1], base: /\(base ([0-9a-f]{12})\)/.exec(reply)[1], from: made.at(-1).from }
@@ -110,7 +110,7 @@ test('checkout: before each new thread its folder is fetched and fast-forwarded,
     const { tail, base, from } = await start()
     const line = `${mine} stays behind origin/main: ${why}. New threads start from origin/main (${sha.slice(0, 7)}).`
     assert.deepEqual([tail, base, from, head(mine)], [`. ${line}`, sha.slice(0, 12), sha, at])
-    assert.equal(warns.at(-1), `sensencajo: ${line}`)
+    assert.equal(warns.at(-1), `hookah-projects: ${line}`)
   }
 
   await level(head(mine))
@@ -178,8 +178,8 @@ test('checkout: before each new thread its folder is fetched and fast-forwarded,
 
   // An escalation starts at the failed branch, and leaves the folder alone.
   sh(mine, 'reset', '-q', '--hard', seventh)
-  await start({ escalates: 'sensencajo/dot-1', provider: 'p', model: 'm' })
-  assert.deepEqual([made.at(-1).from, head(mine)], ['sensencajo/dot-1', seventh])
+  await start({ escalates: 'threads/dot-1', provider: 'p', model: 'm' })
+  assert.deepEqual([made.at(-1).from, head(mine)], ['threads/dot-1', seventh])
 
   // The owner switches to a branch of their own while it fetches: that branch stays where it is. The fetch waits here for
   // its upload-pack, which switches the checkout.
@@ -241,7 +241,7 @@ test('checkout: a merge brings every folder up to date before the coordinator he
   const root = tmp()
   const { ctx, tool, said, warns } = await project([api.mine, sub, web.mine, plain], { root, forge })
   const settle = async (n, state) => {
-    await tool('sensencajo_watch_pull_request').execute({ url: url(n) })
+    await tool('projects_watch_pull_request').execute({ url: url(n) })
     watched.get(n)({ snapshot: { state, checksRollup: 'success', checks: [], updatedAt: new Date().toISOString(), unresolvedThreads: 0, reviewDecision: 'approved', mergeability: 'unknown', headSha: 'abcdef1234567' } })
     for (let i = 0; i < 200 && watched.has(n); i++) await wait(10)
     return said.at(-1)[2]
@@ -270,13 +270,13 @@ test('checkout: a merge brings every folder up to date before the coordinator he
   sh(api.mine, 'checkout', '-q', '--', 'a.txt')
   const webNext = web.merge('c.txt')
   const file = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  file.threads = { t1: { projectId: 'dot', dir: web.mine, task: 't', branch: 'sensencajo/dot-1', worktree: join(web.mine, 'w1'), createdAt: 1, state: 'resolved', resolvedAt: Date.now(), pr: { state: 'open', url: url(4), number: 4 } } }
+  file.threads = { t1: { projectId: 'dot', dir: web.mine, task: 't', branch: 'threads/dot-1', worktree: join(web.mine, 'w1'), createdAt: 1, state: 'resolved', resolvedAt: Date.now(), pr: { state: 'open', url: url(4), number: 4 } } }
   const left = repositories()
   const leftAt = head(left.mine)
   left.merge('b.txt')
-  file.threads.t2 = { ...file.threads.t1, dir: left.mine, branch: 'sensencajo/dot-2', worktree: join(left.mine, 'w2'), pr: { state: 'open', url: url(5), number: 5 } }
+  file.threads.t2 = { ...file.threads.t1, dir: left.mine, branch: 'threads/dot-2', worktree: join(left.mine, 'w2'), pr: { state: 'open', url: url(5), number: 5 } }
   file.projects.old = { ...file.projects.dot, id: 'old', name: 'Old', dirs: [left.mine], archivedAt: 1 }
-  file.threads.t3 = { ...file.threads.t2, projectId: 'old', branch: 'sensencajo/old-1', pr: { state: 'open', url: url(6), number: 6 } }
+  file.threads.t3 = { ...file.threads.t2, projectId: 'old', branch: 'threads/old-1', pr: { state: 'open', url: url(6), number: 6 } }
   writeFileSync(join(root, 'store.json'), JSON.stringify(file))
   watched.clear()
   const again = fakeCtx({ commands: { register: () => () => {} }, tools: {}, agents: { get: () => undefined }, forge })

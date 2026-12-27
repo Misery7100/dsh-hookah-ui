@@ -27,11 +27,23 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    projects keeps its data in ~/.dsh/hookah-harness/projects, with a lock that keeps a second dsh from writing to it. A script outside the package copies the owner's old folder once; the old one stays.
+    projects keeps its data in ~/.dsh/hookah-harness/projects. The file lock there names the process that works with it and when that process started; another dsh runs nothing of projects, says on the page who has it, and opens projects by itself once that process is gone. A script outside the package copies the owner's old folder once; the old one stays.
+  history:
+  - at: "2026-12-27T10:20:56Z"
+    field: text
+    was: |-
+      projects keeps its data in ~/.dsh/hookah-harness/projects, with a lock that keeps a second dsh from writing to it. A script outside the package copies the owner's old folder once; the old one stays.
+    why: Spec 0051 P2, p2#3 and p2#4
 - id: 7
   grade: ASSUMED
   text: |-
-    The coordinator's specs become 0101 to 0157 in the one .telltale folder; citations and the file names in rows follow by script, and hashes of the old repository are removed.
+    The coordinator's specs become 0101 to 0157 in the one .telltale folder; citations and the file names in rows follow by script; hashes of the old repository are replaced by their dates.
+  history:
+  - at: "2026-12-27T10:20:56Z"
+    field: text
+    was: |-
+      The coordinator's specs become 0101 to 0157 in the one .telltale folder; citations and the file names in rows follow by script, and hashes of the old repository are removed.
+    why: p1#5
 - id: 8
   grade: ASSUMED
   text: |-
@@ -141,3 +153,8 @@ decisions:
     field: text
     was: When the first release goes out.
     why: "Owner 2026-12-27: agreed with all four picks"
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Where a text to a person or a model names projects as the one who acts, it says Hookah; a pull request's body says Hookah Harness; log lines and errors start with hookah-projects:.
+  from: p2#2

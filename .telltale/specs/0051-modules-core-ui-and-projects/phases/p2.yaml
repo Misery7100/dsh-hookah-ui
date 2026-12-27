@@ -1,0 +1,61 @@
+# telltale: the log of phase 2 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-27T10:13:56Z"
+  plan: |-
+    One table of names applied by script to plugins/projects and its tests; where a sentence names the plugin as the one who acts it is Hookah (the app's short name), in log lines hookah-projects. Lock in host/lock.js. Copy script in the ignored research/. Unsettled: the actor's name; what the second dsh shows.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-27T10:13:56Z"
+  attempt: 1
+  claim: |-
+    Sentences where the plugin acts need a name for it: 'Hookah runs this project's check'. The table names tabs, rows and tools only.
+  evidence: plugins/projects/host/index.js:118
+  action: decided
+  proposal: |-
+    ASSUMED: Where a text to a person or a model names projects as the one who acts, it says Hookah; a pull request's body says Hookah Harness; log lines and errors start with hookah-projects:.
+  options:
+  - "the plugin: unclear to a model which of many"
+  - "Hookah Harness: long in 60 sentences"
+  lean: Hookah
+- n: 3
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T10:13:56Z"
+  attempt: 1
+  claim: |-
+    Row 6 does not say what the second dsh does. It loads nothing of projects but one route, which gives the page the reason; the holder is the process in <root>/lock, taken over when that process is gone or has not touched it for a minute.
+  evidence: plugins/projects/host/lock.js:21
+  action: departed
+  options:
+  - |-
+    wait and take over by itself later: a coordinator that appears in the middle of a session
+  - "a lock of the operating system: no such call in node"
+  lean: off with a reason until restarted
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-27T10:20:38Z"
+  attempt: 1
+  claim: |-
+    Changed after the review, instead of p2#3: the lock names the process and its start, so no timer and no time limit can take it from a dsh that lives; a second dsh asks again every 5 s and opens projects by itself once the first is gone.
+  evidence: plugins/projects/host/lock.js:30
+  action: departed
+  options:
+  - |-
+    a timer that touches the lock: lost after the computer sleeps, then two writers
+  - |-
+    off until restarted: a dsh started while the old one shuts down would stay without projects
+  lean: process and start time, asked again
+- n: 5
+  at: "2026-12-27T10:20:38Z"
+  review: |-
+    18 findings: 14 fixed (lock, waiting dsh, copy script, docs, tests), 4 logged or amended (p2#2, p2#4, rows 0050 3 to 5; the install steps are printed by the copy script)

@@ -1293,3 +1293,25 @@ entries:
     0156 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; when a report is sent and when lastReportedTurn is recorded did not change, only what the report says.
   evidence: "`node --test test/` pass 92 fail 0"
   action: decided
+- n: 140
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T10:20:38Z"
+  attempt: 1
+  claim: |-
+    Spec 0051 P1 and P2 moved the files and changed the plugin's name in them (sensencajo is now Hookah in texts, projects in names); what this row settles did not change.
+  evidence: |-
+    `node --test plugins/projects/test/` 97 passed, the same tests as before but for names
+  action: decided
+- n: 141
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T10:20:38Z"
+  attempt: 1
+  claim: |-
+    Spec 0051 P1 and P2 moved the files and changed the plugin's name in them (sensencajo is now Hookah in texts, projects in names); what this row settles did not change.
+  evidence: |-
+    `node --test plugins/projects/test/` 97 passed, the same tests as before but for names
+  action: decided

@@ -1,9 +1,9 @@
-# sensencajo
+# Projects
 
 ## Checks
 
 A project can set one check command per folder, in the project's Settings. When a
-thread ends a turn with `Status: done`, sensencajo runs that folder's command in the
+thread ends a turn with `Status: done`, Hookah runs that folder's command in the
 thread's worktree, through DSH's shell and under the thread's sandbox. A failed check
 goes back into the same turn, up to `checkRetries` times. Each time, the thread gets
 the check's failing lines and last lines, at most 2000 characters. The last result
@@ -18,7 +18,7 @@ to finish within `checkTimeoutMs`.
 ### What the command gets
 
 - Its working directory is the thread's worktree.
-- `SENSENCAJO_BASE_COMMIT` holds the commit the worktree was made from. Compare
+- `HOOKAH_BASE_COMMIT` holds the commit the worktree was made from. Compare
   against it, not against `main`, which moves on while the thread works.
 - A new worktree has no installed dependencies: no `node_modules`, no `.venv`.
   Install them first, or call tools installed outside the worktree (`npx -y`, `uvx`,
@@ -34,7 +34,7 @@ to finish within `checkTimeoutMs`.
 Make the check fail when a thread changed the tests or the check's own configuration:
 
 ```
-git diff --quiet "$SENSENCAJO_BASE_COMMIT" -- tests/acceptance .dependency-cruiser.cjs .dependency-cruiser-known-violations.json && npm test
+git diff --quiet "$HOOKAH_BASE_COMMIT" -- tests/acceptance .dependency-cruiser.cjs .dependency-cruiser-known-violations.json && npm test
 ```
 
 Keep the files you guard out of files threads edit for their work. For example, keep
@@ -57,7 +57,7 @@ fails on debt it did not create.
   protected and `acyclic_siblings` contracts, and `ignored_imports` for today's
   exceptions.
 - **Coverage of changed lines:** after a test run that writes `coverage.xml`, run
-  `diff-cover coverage.xml --compare-branch="$SENSENCAJO_BASE_COMMIT" --fail-under=80`.
+  `diff-cover coverage.xml --compare-branch="$HOOKAH_BASE_COMMIT" --fail-under=80`.
 - **Duplication, optional:** `jscpd src --threshold <today's percentage>`.
 
 Not suggested:
@@ -68,13 +68,13 @@ Not suggested:
 For example, a JS/TS project:
 
 ```
-npm ci --prefer-offline --no-audit --fund=false && git diff --quiet "$SENSENCAJO_BASE_COMMIT" -- .dependency-cruiser.cjs .dependency-cruiser-known-violations.json && npx depcruise src --config .dependency-cruiser.cjs --ignore-known && npx vitest run
+npm ci --prefer-offline --no-audit --fund=false && git diff --quiet "$HOOKAH_BASE_COMMIT" -- .dependency-cruiser.cjs .dependency-cruiser-known-violations.json && npx depcruise src --config .dependency-cruiser.cjs --ignore-known && npx vitest run
 ```
 
 And a Python project with uv:
 
 ```
-uv sync --frozen -q && git diff --quiet "$SENSENCAJO_BASE_COMMIT" -- .importlinter && uv run lint-imports && uv run pytest -q --cov=src --cov-report=xml && uvx diff-cover coverage.xml --compare-branch="$SENSENCAJO_BASE_COMMIT" --fail-under=80
+uv sync --frozen -q && git diff --quiet "$HOOKAH_BASE_COMMIT" -- .importlinter && uv run lint-imports && uv run pytest -q --cov=src --cov-report=xml && uvx diff-cover coverage.xml --compare-branch="$HOOKAH_BASE_COMMIT" --fail-under=80
 ```
 
 ### telltale
@@ -83,12 +83,12 @@ A project that gates on telltale should name it by absolute path. DSH's `PATH` h
 telltale only while telltale's DSH plugin is loaded:
 
 ```
-~/.dsh/profiles/web/node_modules/@morzecrew/telltale/plugin/bin/telltale check --base "$SENSENCAJO_BASE_COMMIT"
+~/.dsh/profiles/web/node_modules/@morzecrew/telltale/plugin/bin/telltale check --base "$HOOKAH_BASE_COMMIT"
 ```
 
 ## Reviews
 
-When a thread with acceptance criteria reports done, sensencajo has a fresh reviewer read
+When a thread with acceptance criteria reports done, Hookah has a fresh reviewer read
 the change before the coordinator hears of it, unless the project's check failed. The
 reviewer is a read-only subagent of the coordinator. It runs on the project's Reviewer
 model, else on the one in Settings, else on DSH's default subagent model.
@@ -118,13 +118,13 @@ model: take a name off it and new coordinators have that tool again, or empty it
 
 The coordinator goes on with other work while a pull request waits for your merge, and is
 reminded when one is ready and nothing else runs. When it starts a thread whose scope
-shares files with other open work, sensencajo names that work, so it can wait instead.
+shares files with other open work, Hookah names that work, so it can wait instead.
 
 ## Your checkout
 
-sensencajo keeps each project folder's own checkout level with its remote branch, so
+Hookah keeps each project folder's own checkout level with its remote branch, so
 new threads start from the newest code. It does this before each new thread, and when a
-pull request merges that the coordinator follows or that sensencajo opened: it fetches the
+pull request merges that the coordinator follows or that Hookah opened: it fetches the
 branch the folder has checked out, then fast-forwards the checkout. A thread that takes over
 from a failed one starts from that thread's branch instead.
 
@@ -149,13 +149,14 @@ have no shell and stop as blocked.
 
 ## Two dsh at the same time
 
-The coordinator keeps everything in one file, `~/.dsh/sensencajo/store.json`, and expects
-to be its only writer. If you run two dsh with different profiles at once, give one of
-them a folder of its own in its profile's `cordis.patch.yml`, or their changes overwrite
-each other:
+Projects keeps everything in `~/.dsh/hookah-harness/projects`, and only one dsh at a time
+works with that folder. If you run two dsh with different profiles, the second one shows on
+its Projects page which process has it, and opens the projects once that one stops. To use
+projects in both, give one of them a folder of its own in its profile's `cordis.patch.yml`
+and restart it:
 
 ```yaml
-- id: sensencajo
+- id: hookah-projects
   config:
-    root: !!js dshHomePath('data', 'second-coordinator')
+    root: !!js dshHomePath('hookah-harness', 'projects-2')
 ```

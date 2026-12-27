@@ -6,7 +6,7 @@ import { hookRuntime, nodes, textOf, settle, pillClick, pills, menuItems, layout
 test('client module: one lazy factory registering the sidebar entry and the main page', () => {
   let mod
   new Function('window', readFileSync(new URL('../client/index.js', import.meta.url), 'utf8'))({ __ModuleLoader__: { load: (m) => { mod = m } } })
-  assert.equal(mod.id, 'sensencajo')
+  assert.equal(mod.id, 'hookah-projects')
   let panelState
   const React = {
     createElement: (type, props, ...children) => ({ type, props: { ...props, children: children.flat() }, children: children.flat() }),
@@ -35,13 +35,13 @@ test('client module: one lazy factory registering the sidebar entry and the main
     slots: { inject: (_owner, fn) => fn(), register: (options, component) => { registered[options.name] = { options, component } } },
     layout: layoutStub(),
   })
-  assert.equal(registered['sidebar.panellist'].options.id, 'sensencajo')
+  assert.equal(registered['sidebar.panellist'].options.id, 'hookah-projects')
   assert.equal(registered['sidebar.panellist'].options.label(), 'title')
-  assert.equal(dictionary.en.title, 'Sensencajo', 'the sidebar label reads Sensencajo')
-  assert.equal(registered.main.options.key, 'sensencajo')
+  assert.equal(dictionary.en.title, 'Projects', 'the sidebar label reads Hookah')
+  assert.equal(registered.main.options.key, 'hookah-projects')
   const section = registered['settings.section'].options
-  assert.deepEqual([section.id, section.label(), section.order > 25], ['sensencajo', 'title', true], 'a DSH Settings page after the built-in ones')
-  assert.equal(registered['settings.section.icon'].options.id, 'sensencajo')
+  assert.deepEqual([section.id, section.label(), section.order > 25], ['hookah-projects', 'title', true], 'a DSH Settings page after the built-in ones')
+  assert.equal(registered['settings.section.icon'].options.id, 'hookah-projects')
 
   const render = (node) => {
     if (node === null || node === undefined || node === false) return ''
@@ -55,7 +55,7 @@ test('client module: one lazy factory registering the sidebar entry and the main
   panelState = { data: { projects: [] } }
   assert.match(render(Page({ t })), /empty/)
   panelState = { data: { projects: [{ id: 'dot', name: 'Dot', dirs: ['/r'], preset: '', model: undefined, threads: [
-    { sessionId: 's1', branch: 'sensencajo/dot-1', worktree: '/w/s1', task: 'fix it', state: 'working', live: true, model: 'p/m1', tokens: { used: 1234, window: 128000 } },
+    { sessionId: 's1', branch: 'threads/dot-1', worktree: '/w/s1', task: 'fix it', state: 'working', live: true, model: 'p/m1', tokens: { used: 1234, window: 128000 } },
   ] }] } }
   const text = render(Page({ t }))
   // 0128: the dashboard lists every open thread with its project, and the project in the table.
@@ -63,7 +63,7 @@ test('client module: one lazy factory registering the sidebar entry and the main
   panelState.data.projects[0].coordinator = { sessionId: 'c1', state: 'idle', live: false }
   const withHub = render(Page({ t }))
   // Row 13: no session id, model, branch or path is printed.
-  for (const hidden of ['c1', 's1', 'p/m1', 'sensencajo/dot-1', '/w/s1']) assert.ok(!withHub.includes(hidden), hidden)
+  for (const hidden of ['c1', 's1', 'p/m1', 'threads/dot-1', '/w/s1']) assert.ok(!withHub.includes(hidden), hidden)
   panelState = { error: 'HTTP 503' }
   assert.match(render(Page({ t })), /loadFailed/)
 })
@@ -97,18 +97,18 @@ test('session owners: read only while the sidebar has the service, set at each r
     const said = []
     const stop = start({ set: (source, owners) => { said.push([source, owners]); return () => said.push('cleared') } })
     await settle()
-    assert.deepEqual([reads.map(([url]) => url), said], [['/sensencajo/owners'], [['sensencajo', { t1: 'c1', c1: 'c1' }]]], 'at once, with no panel open')
+    assert.deepEqual([reads.map(([url]) => url), said], [['/hookah/projects/owners'], [['hookah-projects', { t1: 'c1', c1: 'c1' }]]], 'at once, with no panel open')
 
     reply = async () => ({ ok: true, status: 200, json: async () => ({ refreshMs: 50, owners: { t1: 'c2', c2: 'c2' } }) })
     await next(49)
     assert.equal(reads.length, 1)
     await next(1)
-    assert.deepEqual(said.at(-1), ['sensencajo', { t1: 'c2', c2: 'c2' }], 'again every refreshMs')
+    assert.deepEqual(said.at(-1), ['hookah-projects', { t1: 'c2', c2: 'c2' }], 'again every refreshMs')
 
     reply = async () => ({ ok: false, status: 503, json: async () => ({}) })
     await next(50)
     assert.deepEqual([reads.length, said.length], [3, 2], 'a failed read keeps the last map')
-    assert.deepEqual(logged.mock.calls.map(({ arguments: [text, error] }) => [text, error.message]), [['sensencajo: session owners not set:', 'HTTP 503']])
+    assert.deepEqual(logged.mock.calls.map(({ arguments: [text, error] }) => [text, error.message]), [['hookah-projects: session owners not set:', 'HTTP 503']])
     await next(4999)
     assert.equal(reads.length, 3)
     let answer
@@ -186,11 +186,11 @@ test('settings modal: gear opens it prefilled, dropdowns from the catalog, text 
   globalThis.document = { activeElement: null }
   globalThis.fetch = async (url, init) => {
     const reply = (status, body) => ({ ok: status < 300, status, json: async () => body })
-    if (url === '/sensencajo/state') return reply(200, { refreshMs: 60000, forge: true, subagentModels: ['p/m1', 'q/flash'], projects: [project] })
-    if (url === '/sensencajo/models') return reply(200, [{ provider: 'p', model: 'm1' }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }])
-    if (url === '/sensencajo/presets') return reply(503, { error: 'no preset registry is available' })
-    if (url === '/sensencajo/pulls?project=dot') return reply(200, { items: [] })
-    if (url === '/sensencajo/project') {
+    if (url === '/hookah/projects/state') return reply(200, { refreshMs: 60000, forge: true, subagentModels: ['p/m1', 'q/flash'], projects: [project] })
+    if (url === '/hookah/projects/models') return reply(200, [{ provider: 'p', model: 'm1' }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }])
+    if (url === '/hookah/projects/presets') return reply(503, { error: 'no preset registry is available' })
+    if (url === '/hookah/projects/pulls?project=dot') return reply(200, { items: [] })
+    if (url === '/hookah/projects/project') {
       posted.push(JSON.parse(init.body))
       const body = { ok: true, text: 'updated', ...(warning === undefined ? {} : { warning }) }
       warning = undefined
@@ -221,7 +221,7 @@ test('settings modal: gear opens it prefilled, dropdowns from the catalog, text 
       assert.ok(text.includes(expected), expected)
     }
     assert.ok(text.includes('presetsUnavailable'), 'an unavailable preset list falls back to a text field')
-    const memoryRow = nodes(dialog).find((n) => n.props.className === 'sensencajo-srow' && textOf(n).includes('memoryPath'))
+    const memoryRow = nodes(dialog).find((n) => n.props.className === 'hui-srow' && textOf(n).includes('memoryPath'))
     assert.deepEqual([textOf(memoryRow).includes('memoryHint'), nodes(memoryRow).some((n) => n.type === 'input' && n.props.value === 'MEMORY.md')], [true, true],
       'a settings row holds its label, its hint and its control')
     assert.deepEqual(pills(dialog).map((n) => n.props['aria-label']), ['threadModel: p / m1', 'effortOf: effortDefault', 'coordinatorModel: inheritModel', 'effortOf: effortDefault', 'reviewerModel: inheritModel', 'effortOf: effortDefault'],
@@ -290,7 +290,7 @@ test('settings modal: gear opens it prefilled, dropdowns from the catalog, text 
     tree = runtime.render(Page, { t })
     menuItems(tree)[2].props.onClick()
     tree = runtime.render(Page, { t })
-    // A model DSH keeps from agents says so before it is saved, as a note: sensencajo's own reviews use it (0147 p1#10).
+    // A model DSH keeps from agents says so before it is saved, as a note: Hookah's own reviews use it (0147 p1#10).
     assert.equal(textOf(nodes(tree).find((n) => n.props.role === 'note')), 'reviewerRefused')
     assert.equal(nodes(tree).find((n) => n.props.role === 'alert'), undefined)
     pills(tree)[5].props.onClick(pillClick)
@@ -335,8 +335,8 @@ test('settings modal: gear opens it prefilled, dropdowns from the catalog, text 
     tree = runtime.render(Page, { t })
     // 0139 rows 1-3: a wide dialog; one card per folder, headed by its path, holding command, check files and skip review.
     assert.equal(nodes(tree).find((n) => n.props.role === 'dialog').props['data-wide'], '')
-    const cards = nodes(tree).filter((n) => n.props.className === 'sensencajo-card sensencajo-folder')
-    assert.deepEqual(cards.map((card) => [textOf(nodes(card).find((n) => n.props.className === 'sensencajo-folder-path')),
+    const cards = nodes(tree).filter((n) => n.props.className === 'hui-card hui-folder')
+    assert.deepEqual(cards.map((card) => [textOf(nodes(card).find((n) => n.props.className === 'hui-folder-path')),
       ...nodes(card).filter((n) => n.type === 'textarea').map((n) => [n.props['aria-label'], n.props['data-code'], n.props.rows, n.props.spellCheck])]), [
       ['/r', ['checkCommandLabel: /r', 'command', 3, false], ['checkFilesLabel: /r', 'globs', 2, false], ['reviewSkipLabel: /r', 'globs', 2, false]],
       ['/s', ['checkCommandLabel: /s', 'command', 3, false], ['checkFilesLabel: /s', 'globs', 2, false], ['reviewSkipLabel: /s', 'globs', 2, false]],
@@ -385,7 +385,7 @@ test('settings modal: gear opens it prefilled, dropdowns from the catalog, text 
   }
 })
 
-test('Settings › Sensencajo saves only the defaults that changed', async () => {
+test('Settings › Projects saves only the defaults that changed', async () => {
   const runtime = hookRuntime()
   let mod
   new Function('window', readFileSync(new URL('../client/index.js', import.meta.url), 'utf8'))({ __ModuleLoader__: { load: (m) => { mod = m } } })
@@ -397,13 +397,13 @@ test('Settings › Sensencajo saves only the defaults that changed', async () =>
     slots: { inject: (_owner, fn) => fn(), register: (options, component) => { registered[options.name] = { options, component } } },
     layout: layoutStub(),
   })
-  const thread = (sessionId, task, state) => ({ sessionId, task, state, branch: `sensencajo/${sessionId}`, live: true })
+  const thread = (sessionId, task, state) => ({ sessionId, task, state, branch: `threads/${sessionId}`, live: true })
   const project = {
     id: 'dot', name: 'Dot', dirs: ['/r'], preset: '', memory: 'MEMORY.md', threadModel: { provider: '', model: '' }, coordinatorModel: { provider: '', model: '' },
     maxOpenThreads: 5, usage: { total: 12345, cachedShare: 40, unpriced: ['q/x', 'q/y'] },
     stats: { threads: 12, doneReports: 10, firstTryPasses: 0, criteriaNamed: 41, criteriaTotal: 45, reviews: 7, broken: 2, escalations: 0, checkRetries: 3, memoryRewrites: 2, linesRetired: 5 },
     threads: [
-      { ...thread('dot-1', 'busy task', 'working'), model: 'p/m1', escalatedFrom: 'sensencajo/dot-0', tokens: { used: 1234, window: 128000 }, check: { at: 1, passed: false, exitCode: 1 }, reviewOwed: true, usage: { total: 2500000, cachedShare: 97, cost: 0.123 } },
+      { ...thread('dot-1', 'busy task', 'working'), model: 'p/m1', escalatedFrom: 'threads/dot-0', tokens: { used: 1234, window: 128000 }, check: { at: 1, passed: false, exitCode: 1 }, reviewOwed: true, usage: { total: 2500000, cachedShare: 97, cost: 0.123 } },
       { ...thread('dot-2', 'quiet task', 'idle'), check: { at: 1, passed: true, exitCode: 0 }, reviewOwed: false, review: { turn: 1, held: ['A1'], broken: ['A2', 'A3'], unproven: [], missing: [], departures: 0 }, usage: { total: 999600, cachedShare: 0, cost: 0.004 } }, thread('dot-3', 'idle too', 'idle'), thread('dot-4', 'old task', 'resolved'),
     ],
   }
@@ -415,12 +415,12 @@ test('Settings › Sensencajo saves only the defaults that changed', async () =>
   globalThis.document = { activeElement: null }
   globalThis.fetch = async (url, init) => {
     const reply = (status, body) => ({ ok: status < 300, status, json: async () => body })
-    if (url === '/sensencajo/state') return reply(200, { refreshMs: 60000, defaults, subagentModels, projects: [project] })
-    if (url === '/sensencajo/models') {
+    if (url === '/hookah/projects/state') return reply(200, { refreshMs: 60000, defaults, subagentModels, projects: [project] })
+    if (url === '/hookah/projects/models') {
       return modelsDown ? reply(503, { error: 'no model catalog' }) : reply(200, [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }])
     }
-    if (url === '/sensencajo/presets') return reply(200, [{ id: 'plan', name: 'Plan' }])
-    if (url === '/sensencajo/defaults') {
+    if (url === '/hookah/projects/presets') return reply(200, [{ id: 'plan', name: 'Plan' }])
+    if (url === '/hookah/projects/defaults') {
       const body = JSON.parse(init.body)
       posted.push(body)
       if (body.changes.prices?.some((p) => p.hit === null)) return reply(400, { error: 'price for p/flash: hit must be a number >= 0' })
@@ -439,7 +439,7 @@ test('Settings › Sensencajo saves only the defaults that changed', async () =>
     runtime.render(Page, { t })
     await settle()
     let tree = runtime.render(Page, { t })
-    // The defaults live in DSH Settings › Sensencajo: no header button and no caption about them.
+    // The defaults live in DSH Settings › Projects: no header button and no caption about them.
     assert.ok(!textOf(tree).includes('globalSettings') && !textOf(tree).includes('defaultsWhere'))
     const Section = registered['settings.section'].component
     runtime.render(Section, { t })
@@ -687,12 +687,12 @@ async function mountPage(state, { onPost, t = (key) => key, navigatorValue } = {
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: navigatorValue ?? { clipboard: { writeText: async (text) => { copied.push(text) } } } })
   globalThis.fetch = async (url, init) => {
     const reply = (status, body) => ({ ok: status < 300, status, json: async () => body })
-    if (url === '/sensencajo/state') return reply(200, { refreshMs: 60000, defaults: {}, ...state })
-    if (url === '/sensencajo/models' || url === '/sensencajo/presets') return reply(200, [])
-    if (url.startsWith('/sensencajo/pulls?')) return state.pulls === undefined ? reply(503, { error: 'no forge' }) : reply(200, state.pulls)
-    if (url.startsWith('/sensencajo/session?')) {
+    if (url === '/hookah/projects/state') return reply(200, { refreshMs: 60000, defaults: {}, ...state })
+    if (url === '/hookah/projects/models' || url === '/hookah/projects/presets') return reply(200, [])
+    if (url.startsWith('/hookah/projects/pulls?')) return state.pulls === undefined ? reply(503, { error: 'no forge' }) : reply(200, state.pulls)
+    if (url.startsWith('/hookah/projects/session?')) {
       const owner = state.sessions?.[new URL(url, 'http://x').searchParams.get('id')]
-      return owner === undefined ? reply(404, { error: 'not a sensencajo session' }) : reply(200, owner)
+      return owner === undefined ? reply(404, { error: 'not a session of a project' }) : reply(200, owner)
     }
     const body = JSON.parse(init.body)
     posted.push([url, body])
@@ -727,8 +727,8 @@ const weekOf = (now, costs, shares = []) => costs.map((cost, i) => {
   const input = shares[i] == null ? 0 : 1000
   return { day: localDay(now - (6 - i) * 86400000), cost, cacheShare: shares[i] ?? null, hit: shares[i] == null ? 0 : shares[i] * 10, input }
 })
-const stateOf = (row) => textOf(nodes(row).find((n) => n.props.className === 'sensencajo-state')).trim()
-const taskOf = (row) => textOf(nodes(row).find((n) => typeof n.props.className === 'string' && n.props.className.startsWith('sensencajo-task'))).trim()
+const stateOf = (row) => textOf(nodes(row).find((n) => n.props.className === 'hui-state')).trim()
+const taskOf = (row) => textOf(nodes(row).find((n) => typeof n.props.className === 'string' && n.props.className.startsWith('hui-task'))).trim()
 
 test('dashboard: stat cards, then Threads with Needs you in order, then Projects needing you first, 4 a page (0128 P2)', async () => {
   const now = Date.now()
@@ -770,15 +770,15 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
   }
   const page = await mountPage({ projects }, { t: (key) => texts[key] ?? key })
   try {
-    const caption = textOf(page.find((n) => n.props.className === 'sensencajo-header')).replace(/\s+/g, ' ')
+    const caption = textOf(page.find((n) => n.props.className === 'hui-header')).replace(/\s+/g, ' ')
     assert.match(caption, /5 projects · 7 need you · 1 working/, 'archived projects stay out; paused and rollover-due count as needing you')
     // Rows 3-4: the header has Add project only; the cards, then Threads, then Projects.
-    assert.deepEqual(page.all((n) => n.type === 'button' && nodes(page.find((m) => m.props.className === 'sensencajo-header')).includes(n)).map((n) => textOf(n).trim()), ['addProject'])
-    const order = nodes(page.tree).filter((n) => n.props.className === 'sensencajo-cards' || ['threadList', 'projectsTitle'].includes(n.props['aria-label'])).map((n) => n.props['aria-label'] ?? 'cards')
+    assert.deepEqual(page.all((n) => n.type === 'button' && nodes(page.find((m) => m.props.className === 'hui-header')).includes(n)).map((n) => textOf(n).trim()), ['addProject'])
+    const order = nodes(page.tree).filter((n) => n.props.className === 'hui-cards' || ['threadList', 'projectsTitle'].includes(n.props['aria-label'])).map((n) => n.props['aria-label'] ?? 'cards')
     assert.deepEqual(order, ['cards', 'threadList', 'projectsTitle'])
 
     // Row 5: today's spend, the week and the budgets summed; spend by project; threads today; cache.
-    const cards = page.find((n) => n.props.className === 'sensencajo-cards').children
+    const cards = page.find((n) => n.props.className === 'hui-cards').children
     const cardText = (k) => textOf(cards[k]).replace(/\s+/g, ' ').trim()
     assert.ok(cardText(0).startsWith('spend7 $6.00 today $18.00 this week · dashed: $8.00 budget'), cardText(0))
     assert.equal(cardText(1), 'spendByProject alpha $4.00 bravo $2.00 Coordinators $1.00 · threads $5.00', 'longest first; threads are today less coordinators')
@@ -791,10 +791,10 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
     assert.equal(columns.length, 7)
     assert.deepEqual([columns[6].props['data-today'], columns[0].props['data-today']], ['', undefined], 'today is the lighter column')
     // Row 23: hovering a day highlights it and shows its date and value; leaving clears it; a day with no input shows nothing.
-    const chart = (k) => nodes(page.find((n) => n.props.className === 'sensencajo-cards').children[k]).find((n) => n.type === 'svg')
-    const hover = (k, i) => { nodes(chart(k)).filter((n) => n.props.className === 'sensencajo-hit')[i].props.onMouseEnter(); page.render() }
-    const tipText = (k) => textOf(nodes(chart(k)).find((n) => n.props.className === 'sensencajo-tip')).trim()
-    assert.equal(nodes(chart(0)).filter((n) => n.props.className === 'sensencajo-hit').length, 7)
+    const chart = (k) => nodes(page.find((n) => n.props.className === 'hui-cards').children[k]).find((n) => n.type === 'svg')
+    const hover = (k, i) => { nodes(chart(k)).filter((n) => n.props.className === 'hui-hit')[i].props.onMouseEnter(); page.render() }
+    const tipText = (k) => textOf(nodes(chart(k)).find((n) => n.props.className === 'hui-tip')).trim()
+    assert.equal(nodes(chart(0)).filter((n) => n.props.className === 'hui-hit').length, 7)
     hover(0, 6)
     const dayName = (at, options) => new Intl.DateTimeFormat('en', options).format(new Date(at))
     const label = (at) => `${dayName(at, { weekday: 'short' })} ${new Date(at).getDate()} ${dayName(at, { month: 'short' })}`
@@ -808,33 +808,33 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
     hover(3, 2)
     assert.equal(tipText(3), '', 'no tooltip on a day without input')
     assert.ok(chart(0).props['aria-label'].endsWith(`${label(now)} $6.00`), 'the values are read out without hovering')
-    assert.equal(nodes(cards[0]).filter((n) => n.props.className === 'sensencajo-budget').length, 1, 'a dashed budget line')
+    assert.equal(nodes(cards[0]).filter((n) => n.props.className === 'hui-budget').length, 1, 'a dashed budget line')
 
     // Row 6: Needs you in its zone, in order, oldest first within a state; row 7: In progress after it.
-    const zone = page.find((n) => n.props.className === 'sensencajo-zone')
-    const rowsIn = (box) => nodes(box).filter((n) => n.props.className === 'sensencajo-trow')
+    const zone = page.find((n) => n.props.className === 'hui-zone')
+    const rowsIn = (box) => nodes(box).filter((n) => n.props.className === 'hui-trow')
     assert.deepEqual(rowsIn(zone).map((r) => [stateOf(r), taskOf(r)]), [
       ['stateReviewOwed', 'review me'], ['stateCheckFailed', 'failed check'], ['stateAsks', 'which branch'], ['stateAsks', 'which port'], ['stateBlocked', 'stuck'],
       ['stateRolloverDue', 'Coordinator context 152k, past Roll over at 150k'], ['statePaused', 'Paused: daily budget reached'],
     ])
-    assert.equal(textOf(nodes(zone).find((n) => n.props.className === 'sensencajo-count')), '7')
-    const progress = page.find((n) => n.props.className === 'sensencajo-progress')
+    assert.equal(textOf(nodes(zone).find((n) => n.props.className === 'hui-count')), '7')
+    const progress = page.find((n) => n.props.className === 'hui-progress')
     assert.deepEqual(rowsIn(progress).map((r) => [stateOf(r), taskOf(r)]), [['stateWorking', 'busy'], ['stateIdle', 'quiet'], ['stateQueued', 'later']])
     // Row 10: each state's colour and signal; the dashboard names the project.
-    const rowOf = (task) => page.all((n) => n.props.className === 'sensencajo-trow').find((r) => taskOf(r) === task)
+    const rowOf = (task) => page.all((n) => n.props.className === 'hui-trow').find((r) => taskOf(r) === task)
     const cell = (task, cls) => textOf(nodes(rowOf(task)).find((n) => n.props.className === cls)).trim()
-    assert.deepEqual(['review me', 'failed check', 'which port', 'busy', 'quiet'].map((task) => cell(task, 'sensencajo-signal')),
+    assert.deepEqual(['review me', 'failed check', 'which port', 'busy', 'quiet'].map((task) => cell(task, 'hui-signal')),
       ['Done 4 min ago', 'Exit 1 · 2 min ago', '9 min ago', 'Step 14', ''])
-    assert.equal(cell('Coordinator context 152k, past Roll over at 150k', 'sensencajo-signal'), 'Idle 40 min ago')
-    assert.match(cell('later', 'sensencajo-signal'), /^Starts \d\d:\d\d · 0\.5×$/)
-    assert.deepEqual([cell('review me', 'sensencajo-col-project'), cell('review me', 'sensencajo-cost'), cell('quiet', 'sensencajo-cost')], ['alpha', '$0.01', '—'])
+    assert.equal(cell('Coordinator context 152k, past Roll over at 150k', 'hui-signal'), 'Idle 40 min ago')
+    assert.match(cell('later', 'hui-signal'), /^Starts \d\d:\d\d · 0\.5×$/)
+    assert.deepEqual([cell('review me', 'hui-col-project'), cell('review me', 'hui-cost'), cell('quiet', 'hui-cost')], ['alpha', '$0.01', '—'])
     // Row 13: the dash's tooltip names no model.
-    assert.equal(nodes(rowOf('quiet')).find((n) => n.props.className === 'sensencajo-cost').props.title, 'unpriced')
-    assert.deepEqual(['review me', 'failed check', 'busy', 'later'].map((task) => nodes(rowOf(task)).find((n) => n.props.className === 'sensencajo-state').props['data-tone']),
+    assert.equal(nodes(rowOf('quiet')).find((n) => n.props.className === 'hui-cost').props.title, 'unpriced')
+    assert.deepEqual(['review me', 'failed check', 'busy', 'later'].map((task) => nodes(rowOf(task)).find((n) => n.props.className === 'hui-state').props['data-tone']),
       ['red', 'amber', 'blue', 'grey'])
-    assert.equal(nodes(rowOf('later')).find((n) => n.props.className === 'sensencajo-dot').props['data-ring'], '', 'a queued start has a ringed dot')
+    assert.equal(nodes(rowOf('later')).find((n) => n.props.className === 'hui-dot').props['data-ring'], '', 'a queued start has a ringed dot')
     // Row 11: one action per row, Review the only primary one.
-    const actionOf = (task) => nodes(nodes(rowOf(task)).find((n) => n.props.className === 'sensencajo-action')).filter((n) => n.type === 'button')
+    const actionOf = (task) => nodes(nodes(rowOf(task)).find((n) => n.props.className === 'hui-action')).filter((n) => n.type === 'button')
       .map((n) => [textOf(n).trim(), n.props['data-variant']])
     assert.deepEqual(['review me', 'failed check', 'which port', 'busy', 'quiet', 'later'].map(actionOf),
       [[['review', 'primary']], [['seeFailure', 'outline']], [['openSession', 'outline']], [], [], [['cancel', 'ghost']]])
@@ -848,18 +848,18 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
     assert.deepEqual([...new Set(iconed.map((n) => textOf(n).trim()))].sort(), ['addProject', 'openSession', 'resume', 'rollover'])
 
     // Row 2: opening one row closes the other; See failure opens its row.
-    const open = (task) => nodes(rowOf(task)).find((n) => n.type === 'button' && n.props.className === 'sensencajo-task')
+    const open = (task) => nodes(rowOf(task)).find((n) => n.type === 'button' && n.props.className === 'hui-task')
     open('review me').props.onClick()
     page.render()
     assert.equal(open('review me').props['aria-expanded'], 'true')
     // Row 12: Review already opens the session, so the opened row does not offer Open session again.
-    const detailOf = () => page.find((n) => n.props.className === 'sensencajo-detail')
+    const detailOf = () => page.find((n) => n.props.className === 'hui-detail')
     assert.equal(nodes(detailOf()).some((n) => textOf(n).trim() === 'openSession'), false)
     // A click anywhere on the row toggles it, but not one on its buttons or inside its opened part.
     // closest() as the DOM answers it for a click inside `selector`: a match only when the guard lists that selector.
     const inside = (selector) => ({ target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes(selector) ? {} : null) } })
     rowOf('review me').props.onClick(inside('button'))
-    rowOf('review me').props.onClick(inside('.sensencajo-detail'))
+    rowOf('review me').props.onClick(inside('.hui-detail'))
     page.render()
     assert.equal(open('review me').props['aria-expanded'], 'true')
     rowOf('review me').props.onClick({ target: { closest: () => null } })
@@ -872,20 +872,20 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
     page.render()
     assert.deepEqual([open('review me').props['aria-expanded'], open('failed check').props['aria-expanded']], ['false', 'true'])
     // History lists the closed threads.
-    assert.deepEqual(page.all((n) => n.props.className === 'sensencajo-switch-item').map((n) => [textOf(n), n.props['aria-pressed']]), [['Open 10', 'true'], ['History 2', 'false']])
-    page.all((n) => n.props.className === 'sensencajo-switch-item')[1].props.onClick()
+    assert.deepEqual(page.all((n) => n.props.className === 'hui-switch-item').map((n) => [textOf(n), n.props['aria-pressed']]), [['Open 10', 'true'], ['History 2', 'false']])
+    page.all((n) => n.props.className === 'hui-switch-item')[1].props.onClick()
     page.render()
-    assert.deepEqual(page.all((n) => n.props.className === 'sensencajo-trow').map((r) => [stateOf(r), taskOf(r)]), [['stateResolved', 'closed'], ['stateArchived', 'gone']],
+    assert.deepEqual(page.all((n) => n.props.className === 'hui-trow').map((r) => [stateOf(r), taskOf(r)]), [['stateResolved', 'closed'], ['stateArchived', 'gone']],
       'History covers archived projects too')
 
     // Row 8: needs you first, then by name; 4 a page; Archived switches the table.
-    const tableNames = () => page.all((n) => n.props.className === 'sensencajo-prow').map((r) => textOf(nodes(r).find((n) => n.props.className === 'sensencajo-link')))
+    const tableNames = () => page.all((n) => n.props.className === 'hui-prow').map((r) => textOf(nodes(r).find((n) => n.props.className === 'hui-link')))
     assert.deepEqual(tableNames(), ['bravo', 'alpha', 'charlie', 'delta'])
-    const prow = (name) => page.all((n) => n.props.className === 'sensencajo-prow').find((r) => textOf(r).includes(name))
+    const prow = (name) => page.all((n) => n.props.className === 'hui-prow').find((r) => textOf(r).includes(name))
     assert.ok(textOf(prow('bravo')).includes('Paused: daily budget reached'), 'a paused project shows why, in amber')
     assert.ok(textOf(prow('alpha')).includes('3 need you · 3 in progress') && textOf(prow('alpha')).includes('152k rollover due') && textOf(prow('alpha')).includes('$4.00 of $5.00'))
-    assert.deepEqual(['bravo', 'alpha', 'charlie'].map((name) => textOf(nodes(prow(name)).find((n) => n.props.className === 'sensencajo-action')).trim()), ['resume', 'rollover', ''])
-    assert.ok(nodes(prow('charlie')).find((n) => n.props.className === 'sensencajo-chevron'), 'no Open button: a chevron hint')
+    assert.deepEqual(['bravo', 'alpha', 'charlie'].map((name) => textOf(nodes(prow(name)).find((n) => n.props.className === 'hui-action')).trim()), ['resume', 'rollover', ''])
+    assert.ok(nodes(prow('charlie')).find((n) => n.props.className === 'hui-chevron'), 'no Open button: a chevron hint')
     assert.ok(page.find((n) => textOf(n) === '1–4 of 5'))
     assert.equal(page.button('previous').props.disabled, true)
     await page.click('next')
@@ -918,7 +918,7 @@ test('dashboard: stat cards, then Threads with Needs you in order, then Projects
 
 test('project page: no project rows or column; an opened row\'s report, criteria and copies; Resolve, Archive and its dialog; Cancel; History (0128 P2)', async () => {
   const now = Date.now()
-  const thread = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `sensencajo/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: now, ...extra })
+  const thread = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `threads/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: now, ...extra })
   const project = {
     id: 'dot', name: 'Dot', dirs: ['/w/dot'], preset: '', checks: {}, threadModel: { provider: '', model: '' }, coordinatorModel: { provider: '', model: '' },
     coordinator: { sessionId: 'c1', state: 'idle', live: true, context: 160000, contextHigh: true },
@@ -926,7 +926,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
       thread('s1', 'busy', 'working', { step: 3 }),
       thread('s2', 'quiet', 'idle', {
         turn: 4, lastStatus: 'done', lastReportAt: now - 60000, usage: { total: 117000, cachedShare: 67, cost: 0.01 }, tokens: { used: 40000, window: 128000 },
-        lastReport: '<thread-report session="s2" turn="4">\nTask: quiet\n- **Status:** done\nDid the thing in /w/s2/src on sensencajo/s2.\nTask: a line of its own\nVerified: A1\n\n \n\nMore.\n\nNot named under Verified: A2\n\nNo result under Verified: A2\n\nReview: none owed, nothing changed since the review of abcdef0.\nUsage since the last report: 1 uncached, 2 cached, 3 out\n</thread-report>',
+        lastReport: '<thread-report session="s2" turn="4">\nTask: quiet\n- **Status:** done\nDid the thing in /w/s2/src on threads/s2.\nTask: a line of its own\nVerified: A1\n\n \n\nMore.\n\nNot named under Verified: A2\n\nNo result under Verified: A2\n\nReview: none owed, nothing changed since the review of abcdef0.\nUsage since the last report: 1 uncached, 2 cached, 3 out\n</thread-report>',
         criteria: [{ id: 'A1', text: 'it works', named: true }, { id: 'A2', text: 'it is fast', named: false }, { id: 'A3', text: 'is covered', named: false, by: 'ci' }, { id: 'A4', text: 'reads well', named: false, by: 'owner' }],
       }),
       thread('s3', 'done', 'resolved', { lastReportAt: now - 120000 }),
@@ -950,8 +950,8 @@ test('project page: no project rows or column; an opened row\'s report, criteria
       // As DSH does when the archived session is the one it last showed: back to the conversation, the page unmounted.
       if (dropPanel) { page.layout.set(null); page.runtime.unmount() }
       if (cancelMidway) nodes(nodes(page.tree).find((n) => n.props.role === 'dialog')).find((n) => n.type === 'button' && textOf(n) === 'cancel').props.onClick()
-      if (url === '/sensencajo/thread/archive') project.threads.find((x) => x.sessionId === body.sessionId).state = 'archived'
-      if (url === '/sensencajo/queued/cancel') project.queued = project.queued.filter((q) => q.id !== body.id)
+      if (url === '/hookah/projects/thread/archive') project.threads.find((x) => x.sessionId === body.sessionId).state = 'archived'
+      if (url === '/hookah/projects/queued/cancel') project.queued = project.queued.filter((q) => q.id !== body.id)
     },
   })
   try {
@@ -959,41 +959,41 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     page.layout.set(null)
     await new Promise((resolve) => setTimeout(resolve))
     assert.deepEqual(page.layout.selected, [])
-    page.layout.set('sensencajo')
+    page.layout.set('hookah-projects')
     // The project's name opens its page (its table action is Roll over while due).
-    page.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'Dot').props.onClick()
+    page.find((n) => n.props.className === 'hui-link' && textOf(n) === 'Dot').props.onClick()
     await page.refresh()
     assert.equal(textOf(page.find((n) => n.type === 'h1')), 'Dot')
-    const rows = () => page.all((n) => n.props.className === 'sensencajo-trow')
+    const rows = () => page.all((n) => n.props.className === 'hui-trow')
     assert.deepEqual(rows().map(stateOf), ['stateWorking', 'stateIdle', 'stateQueued', 'stateQueued'], 'no rollover-due row on the project page (row 15)')
-    assert.equal(page.find((n) => n.props.className === 'sensencajo-col-project'), undefined, 'no project column')
-    assert.equal(page.find((n) => n.props.className === 'sensencajo-zone'), undefined, 'nothing needs the owner: no zone')
+    assert.equal(page.find((n) => n.props.className === 'hui-col-project'), undefined, 'no project column')
+    assert.equal(page.find((n) => n.props.className === 'hui-zone'), undefined, 'nothing needs the owner: no zone')
     // The coordinator line: Open session, and Roll over while due.
     await page.click('Open the session of coordinator')
     assert.deepEqual(page.opened, ['c1'])
     assert.ok(page.button('rolloverOf'))
 
     // Open a row: its report without tag, Task or Status lines, criteria named or not, the figures, then the copies.
-    const toggle = (task) => page.find((n) => n.type === 'button' && n.props.className === 'sensencajo-task' && textOf(n) === task)
+    const toggle = (task) => page.find((n) => n.type === 'button' && n.props.className === 'hui-task' && textOf(n) === task)
     toggle('quiet').props.onClick()
     page.render()
-    const detail = () => page.find((n) => n.props.className === 'sensencajo-detail')
+    const detail = () => page.find((n) => n.props.className === 'hui-detail')
     assert.equal(textOf(nodes(detail()).find((n) => n.type === 'pre')), 'Did the thing in its worktree/src on its branch.\nTask: a line of its own\nVerified: A1\n\nMore.',
-      'any Status form the host reads goes; only the header Task line; not the lines sensencajo appends; one blank line at most; no worktree path or branch (0128 row 13)')
+      'any Status form the host reads goes; only the header Task line; not the lines Hookah appends; one blank line at most; no worktree path or branch (0128 row 13)')
     assert.deepEqual(nodes(detail()).filter((n) => n.type === 'li').map((n) => [n.props['data-named'], textOf(n).trim()]),
       [['true', 'named A1 · it works'], ['false', '– notNamed A2 · it is fast'],
         // 0143 row 8.
         ['false', '–  A3 · is covered · settledByCi'], ['false', '–  A4 · reads well · settledByOwner']])
-    assert.equal(textOf(nodes(detail()).find((n) => n.props.className === 'sensencajo-caption')), 'Turn 4 · 117k tokens · 67% cached · context 40k · no check command set')
+    assert.equal(textOf(nodes(detail()).find((n) => n.props.className === 'hui-caption')), 'Turn 4 · 117k tokens · 67% cached · context 40k · no check command set')
     for (const label of ['Copy the branch of quiet', 'Copy the path of quiet', 'Copy the ID of quiet']) await page.click(label)
-    assert.deepEqual(page.copied, ['sensencajo/s2', '/w/s2', 's2'])
+    assert.deepEqual(page.copied, ['threads/s2', '/w/s2', 's2'])
     assert.equal(textOf(page.button('Copy the ID of quiet')).trim(), 'copied')
     await page.click('Open the session of quiet')
     assert.deepEqual(page.opened, ['c1', 's2'])
     // A folder with a check command set drops the caption's note.
     project.checks = { '/w/dot': 'npm test' }
     await page.click('Resolve quiet')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/thread/resolve', { sessionId: 's2' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/thread/resolve', { sessionId: 's2' }])
     assert.ok(!textOf(detail()).includes('no check command set'))
     refuse = 'thread s2 is working; resolve it once its turn ends'
     await page.click('Resolve quiet')
@@ -1009,13 +1009,13 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     // Archive a working thread: the confirm text, Stop and archive, then the host's report with a single button.
     await page.click('Archive busy')
     const dialog = () => page.find((n) => n.props.role === 'dialog')
-    assert.ok(textOf(dialog()).includes('Archive busy? branch sensencajo/s1 kept'))
+    assert.ok(textOf(dialog()).includes('Archive busy? branch threads/s1 kept'))
     assert.equal(dialog().props['data-wide'], undefined, '0139 row 1: the archive dialog keeps its width')
-    const buttons = () => nodes(dialog()).filter((n) => n.type === 'button' && n.props.className !== 'sensencajo-modal-close').map(textOf)
+    const buttons = () => nodes(dialog()).filter((n) => n.type === 'button' && n.props.className !== 'hui-modal-close').map(textOf)
     assert.deepEqual(buttons(), ['cancel', 'stopAndArchive', 'archive'])
     await nodes(dialog()).find((n) => n.type === 'button' && textOf(n) === 'stopAndArchive').props.onClick()
     await page.refresh()
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/thread/archive', { sessionId: 's1', stop: true }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/thread/archive', { sessionId: 's1', stop: true }])
     assert.ok(!rows().some((r) => taskOf(r) === 'busy'), 'the reload moves the archived thread to History')
     assert.equal(textOf(nodes(dialog()).find((n) => n.props.role === 'status')), 'thread archived; worktree kept at /w/x; it has uncommitted changes', 'the report outlives the row')
     assert.deepEqual(buttons(), ['done'])
@@ -1026,7 +1026,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     // A queued start's Cancel posts its id; a refusal shows beside it; the reload drops it.
     refuse = 'unknown queued start queued-0a1b2c3d'
     await page.click('Cancel queued sweep deps')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/queued/cancel', { id: 'queued-0a1b2c3d' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/queued/cancel', { id: 'queued-0a1b2c3d' }])
     const queuedAlert = page.find((n) => n.props.role === 'alert')
     assert.deepEqual([textOf(queuedAlert), queuedAlert.props.title], ['cancelFailedShort', 'unknown queued start queued-0a1b2c3d'])
     refuse = false
@@ -1034,7 +1034,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     assert.equal(page.button('Cancel queued sweep deps'), undefined)
 
     // History: closed threads newest first; an archived one offers no Resolve or Archive, a resolved one Archive on its row (0130 row 7).
-    page.all((n) => n.props.className === 'sensencajo-switch-item')[1].props.onClick()
+    page.all((n) => n.props.className === 'hui-switch-item')[1].props.onClick()
     page.render()
     assert.deepEqual(rows().map((r) => [stateOf(r), taskOf(r)]), [['stateArchived', 'busy'], ['stateResolved', 'done'], ['stateArchived', 'dirty']])
     toggle('dirty').props.onClick()
@@ -1044,7 +1044,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     page.render()
     assert.deepEqual(nodes(detail()).filter((n) => /^(Resolve|Archive) /.test(n.props['aria-label'] ?? '')).map((n) => n.props['aria-label']), ['Archive done'])
     // And the row's own action (0130 row 7).
-    assert.deepEqual(nodes(nodes(rows().find((r) => taskOf(r) === 'done')).find((n) => n.props.className === 'sensencajo-action')).filter((n) => n.type === 'button').map((n) => n.props['aria-label']), ['Archive done'])
+    assert.deepEqual(nodes(nodes(rows().find((r) => taskOf(r) === 'done')).find((n) => n.props.className === 'hui-action')).filter((n) => n.type === 'button').map((n) => n.props['aria-label']), ['Archive done'])
     toggle('done').props.onClick()
     page.render()
     assert.equal(detail(), undefined, 'a second click closes the open row')
@@ -1058,7 +1058,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     await nodes(dialog()).find((n) => n.type === 'button' && textOf(n) === 'archive').props.onClick()
     dropPanel = false
     await new Promise((resolve) => setTimeout(resolve))
-    assert.deepEqual(page.layout.selected, ['sensencajo'])
+    assert.deepEqual(page.layout.selected, ['hookah-projects'])
     page.runtime.render(page.Page, page.props)
     await page.refresh()
     assert.equal(textOf(page.find((n) => n.type === 'h1')), 'Dot')
@@ -1069,7 +1069,7 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     page.layout.selected.length = 0
     page.layout.set(null)
     await new Promise((resolve) => setTimeout(resolve))
-    assert.deepEqual(page.layout.selected, ['sensencajo'])
+    assert.deepEqual(page.layout.selected, ['hookah-projects'])
     const realNow = Date.now
     Date.now = () => realNow() + 3001
     try {
@@ -1078,17 +1078,17 @@ test('project page: no project rows or column; an opened row\'s report, criteria
     } finally {
       Date.now = realNow
     }
-    assert.deepEqual(page.layout.selected, ['sensencajo'], 'the hold ran out')
+    assert.deepEqual(page.layout.selected, ['hookah-projects'], 'the hold ran out')
     // Within the 3 s, opening a session from the panel ends the hold: DSH showing it is not undone.
-    page.layout.set('sensencajo')
+    page.layout.set('hookah-projects')
     await page.click('Open the session of coordinator')
     page.layout.set(null)
     await new Promise((resolve) => setTimeout(resolve))
-    assert.deepEqual(page.layout.selected, ['sensencajo'], 'no pull back after Open session')
-    page.layout.set('sensencajo')
+    assert.deepEqual(page.layout.selected, ['hookah-projects'], 'no pull back after Open session')
+    page.layout.set('hookah-projects')
 
     // A dialog closed while its archive runs stays closed when the reply lands.
-    page.all((n) => n.props.className === 'sensencajo-switch-item')[0].props.onClick()
+    page.all((n) => n.props.className === 'hui-switch-item')[0].props.onClick()
     page.render()
     toggle('quiet').props.onClick()
     page.render()
@@ -1112,11 +1112,11 @@ test('an opened row words which criteria are shown and who settles the others (0
   }
   const page = await mountPage({ projects: [project] }, { t: 'en' })
   try {
-    page.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'Dot').props.onClick()
+    page.find((n) => n.props.className === 'hui-link' && textOf(n) === 'Dot').props.onClick()
     await page.refresh()
-    page.find((n) => n.type === 'button' && n.props.className === 'sensencajo-task').props.onClick()
+    page.find((n) => n.type === 'button' && n.props.className === 'hui-task').props.onClick()
     page.render()
-    const detail = page.find((n) => n.props.className === 'sensencajo-detail')
+    const detail = page.find((n) => n.props.className === 'hui-detail')
     assert.deepEqual(nodes(detail).filter((n) => n.type === 'li').map((n) => textOf(n).replace(/\s+/g, ' ').trim()),
       ['shown A1 · works', '– not shown A2 · is fast', '– A3 · is covered · settled by CI', '– A4 · reads well · settled by the owner'])
   } finally {
@@ -1128,25 +1128,25 @@ test("a thread's own branch, path and id in its task and criteria are worded, as
   const project = {
     id: 'dot', name: 'Dot', dirs: ['/w/dot'], preset: '', checks: {}, threadModel: { provider: '', model: '' }, coordinatorModel: { provider: '', model: '' },
     threads: [{
-      sessionId: 's-own', task: 'push sensencajo/s-own', state: 'idle', live: true, branch: 'sensencajo/s-own', worktree: '/w/s-own', dir: '/w/dot', createdAt: Date.now(),
+      sessionId: 's-own', task: 'push threads/s-own', state: 'idle', live: true, branch: 'threads/s-own', worktree: '/w/s-own', dir: '/w/dot', createdAt: Date.now(),
       criteria: [{ id: 'A1', text: 'built in /w/s-own by thread s-own', named: false }],
     }, {
       // 0145 row 3: a titled row reads its title, with the whole task as its tooltip.
-      sessionId: 's-two', task: 'Push s-two', fullTask: 'push sensencajo/s-two, then stop', state: 'idle', live: true, branch: 'sensencajo/s-two', worktree: '/w/s-two', dir: '/w/dot', createdAt: Date.now() + 1000,
+      sessionId: 's-two', task: 'Push s-two', fullTask: 'push threads/s-two, then stop', state: 'idle', live: true, branch: 'threads/s-two', worktree: '/w/s-two', dir: '/w/dot', createdAt: Date.now() + 1000,
     }],
     queued: [{ id: 'queued-1', task: 'Sweep', fullTask: 'sweep the deps' }],
   }
   const page = await mountPage({ projects: [project] }, {})
   try {
-    page.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'Dot').props.onClick()
+    page.find((n) => n.props.className === 'hui-link' && textOf(n) === 'Dot').props.onClick()
     await page.refresh()
-    const task = page.find((n) => n.type === 'button' && n.props.className === 'sensencajo-task')
+    const task = page.find((n) => n.type === 'button' && n.props.className === 'hui-task')
     assert.deepEqual([textOf(task), task.props.title], ['push its branch', 'push its branch'])
-    assert.deepEqual(page.all((n) => n.props.className === 'sensencajo-task').map((n) => [textOf(n), n.props.title]).slice(1),
+    assert.deepEqual(page.all((n) => n.props.className === 'hui-task').map((n) => [textOf(n), n.props.title]).slice(1),
       [['Push this thread', 'push its branch, then stop'], ['Sweep', 'sweep the deps']])
     task.props.onClick()
     page.render()
-    const detail = page.find((n) => n.props.className === 'sensencajo-detail')
+    const detail = page.find((n) => n.props.className === 'hui-detail')
     assert.deepEqual(nodes(detail).filter((n) => n.type === 'li').map((n) => textOf(n).trim()), ['– notNamed A1 · built in its worktree by this thread'])
   } finally {
     page.unmount()
@@ -1177,24 +1177,24 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
       if (dropPanel) { page.layout.set(null); page.runtime.unmount() }
       if (refuse) return refuse
       const project = projects.find((p) => p.id === body.projectId)
-      if (url === '/sensencajo/project/pause') {
+      if (url === '/hookah/projects/project/pause') {
         if (body.paused) Object.assign(project, { pausedAt: '2026-12-18T22:40:00.000Z', pauseReason: 'owner' })
         else { delete project.pausedAt; delete project.pauseReason }
       }
-      if (url === '/sensencajo/thread' && warning) return { warning }
+      if (url === '/hookah/projects/thread' && warning) return { warning }
     },
   })
   const dialog = () => page.find((n) => n.props.role === 'dialog')
   const primary = () => nodes(dialog()).find((n) => n.props['data-variant'] === 'primary')
-  const header = () => page.find((n) => n.props.className === 'sensencajo-header')
-  const headerButtons = () => nodes(header()).filter((n) => n.type === 'button' && n.props.className === 'sensencajo-button').map((n) => textOf(n).trim())
+  const header = () => page.find((n) => n.props.className === 'hui-header')
+  const headerButtons = () => nodes(header()).filter((n) => n.type === 'button' && n.props.className === 'hui-button').map((n) => textOf(n).trim())
   try {
     // An archived project's page offers Unarchive alone (row 15).
     await page.click('Archived 1')
     await page.click('Open Old')
     assert.deepEqual(headerButtons(), ['unarchive'])
     await page.click('Unarchive Old')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/archive', { projectId: 'old', archived: false }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'old', archived: false }])
     await page.click('title')
 
     // Add project: name and dirs, Add disabled until both; Browse… opens DSH's folder picker when the host has one (0114).
@@ -1227,7 +1227,7 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     assert.ok(nodes(dialog()).some((n) => n.props.role === 'alert' && textOf(n) === 'pickFailed'), 'a failed picker says why')
     // Escape pressed in DSH's picker, portalled out of this dialog, is the picker's: this dialog stays open.
     const outside = { key: 'Escape', target: {}, currentTarget: { contains: () => false }, preventDefault() {}, stopPropagation() {} }
-    page.find((n) => n.props.className === 'sensencajo-modal-root').props.onKeyDown(outside)
+    page.find((n) => n.props.className === 'hui-modal-root').props.onKeyDown(outside)
     page.render()
     assert.ok(dialog(), 'the dialog stays open')
     // A host without a picker: the fallback renders, and Browse… goes away.
@@ -1236,7 +1236,7 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     page.render()
     assert.equal(browse(), undefined, 'no picker, no Browse…')
     await primary().props.onClick()
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/projects', { name: 'New', dirs: ['/w/new', '/w/picked'] }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/projects', { name: 'New', dirs: ['/w/new', '/w/picked'] }])
     page.props = { ...page.props, renderFactorySlot: undefined }
     await page.refresh()
 
@@ -1244,10 +1244,10 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     await page.click('Open Dot')
     assert.deepEqual(headerButtons(), ['pause', 'settings', 'newThread'])
     assert.ok(nodes(header()).filter((n) => n.type === 'button').every((n) => n.children.some((c) => c?.type === 'svg' || typeof c?.type === 'function')), 'each header action carries its icon')
-    assert.equal(textOf(page.find((n) => n.props.className === 'sensencajo-caption' && textOf(n).includes('preset'))), 'a/app, b/app · metaDefault preset · 1 threads so far')
+    assert.equal(textOf(page.find((n) => n.props.className === 'hui-caption' && textOf(n).includes('preset'))), 'a/app, b/app · metaDefault preset · 1 threads so far')
     // Pause posts at once; while paused Resume takes its place and New thread is hidden (0126 row 7).
     await page.click('Pause Dot')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/pause', { projectId: 'dot', paused: true }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/pause', { projectId: 'dot', paused: true }])
     assert.deepEqual(headerButtons(), ['resume', 'settings'])
     refuse = 'project dot is not paused'
     await page.click('Resume Dot')
@@ -1267,7 +1267,7 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     nodes(dialog()).find((n) => n.type === 'textarea').props.onChange({ target: { value: 'do it' } })
     page.render()
     await primary().props.onClick()
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/thread', { projectId: 'dot', dir: '/w/b/app', task: 'do it' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/thread', { projectId: 'dot', dir: '/w/b/app', task: 'do it' }])
     await page.refresh()
     assert.equal(dialog(), undefined, 'a started thread closes the dialog')
     // Started past a budget (0119 row 6): the dialog stays open on the warning, with Start spent.
@@ -1285,7 +1285,7 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
 
     // Settings › Archive project: the confirmation, a refusal, then Stop and archive.
     await page.click('Settings for Dot')
-    const footer = () => nodes(nodes(dialog()).find((n) => n.props.className === 'sensencajo-modal-footer')).filter((n) => n.type === 'button').map(textOf)
+    const footer = () => nodes(nodes(dialog()).find((n) => n.props.className === 'hui-modal-footer')).filter((n) => n.type === 'button').map(textOf)
     assert.deepEqual(footer(), ['archiveProject', 'deleteProject', 'cancel', 'save'])
     // Without DSH's forge the pull requests box cannot be ticked, and says why (0105 row 4).
     const pullsBox = page.find((n) => n.type === 'input' && n.props['aria-label'] === 'pullRequests')
@@ -1299,21 +1299,21 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     await page.click('archive')
     dropPanel = false
     await new Promise((resolve) => setTimeout(resolve))
-    assert.deepEqual(page.layout.selected, ['sensencajo'], 'the panel selects itself again')
+    assert.deepEqual(page.layout.selected, ['hookah-projects'], 'the panel selects itself again')
     page.runtime.render(page.Page, page.props)
     await page.refresh()
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/archive', { projectId: 'dot', archived: true, stop: false }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'dot', archived: true, stop: false }])
     assert.equal(textOf(page.find((n) => n.props.role === 'alert')), `Not saved: ${refuse}`)
     refuse = false
     await page.click('stopAndArchive')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/archive', { projectId: 'dot', archived: true, stop: true }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'dot', archived: true, stop: true }])
     assert.equal(dialog(), undefined)
     // Settings › Delete project.
     await page.click('Settings for Dot')
     await page.click('deleteProject')
     assert.ok(textOf(dialog()).includes('Delete Dot? all kept'))
     await page.click('delete')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/delete', { projectId: 'dot' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/delete', { projectId: 'dot' }])
     assert.equal(dialog(), undefined)
 
     // Start coordinator: Starting… while the post runs, a refusal beside it, then the coordinator line.
@@ -1337,14 +1337,14 @@ test('project page: Pause and Resume, New thread, Settings with Archive and Dele
     assert.deepEqual(page.opened, ['c1'])
     // Roll over while due posts at once; while it runs the line says so and offers no second one (0127 row 17).
     await page.click('Roll over Dot')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/project/rollover', { projectId: 'dot' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/rollover', { projectId: 'dot' }])
     projects[0].rollover = { from: 'c1', startedAt: '2026-12-18T10:00:00.000Z', by: 'owner' }
     await page.refresh()
     assert.equal(page.button('Roll over Dot'), undefined)
     assert.ok(page.find((n) => textOf(n) === 'rollingOver'))
     // With a coordinator, Settings shows its preset as text.
     await page.click('Settings for Dot')
-    const presetRow = nodes(dialog()).find((n) => n.props.className === 'sensencajo-srow' && textOf(n).includes('coordinatorPresetLabel'))
+    const presetRow = nodes(dialog()).find((n) => n.props.className === 'hui-srow' && textOf(n).includes('coordinatorPresetLabel'))
     assert.ok(textOf(presetRow).includes('coordinatorPresetLocked'))
   } finally {
     page.unmount()
@@ -1375,10 +1375,10 @@ test('project page cards: Coordinator, Spend, then Threads, then Quality and Set
   try {
     await page.click('Open Dot')
     const text = (node) => textOf(node).replace(/\s+/g, ' ').trim()
-    const pairs = () => page.all((n) => n.props.className === 'sensencajo-pair')
-    const card = (title) => page.all((n) => n.type === 'section').find((n) => textOf(nodes(n).find((c) => c.props.className === 'sensencajo-card-title')) === title)
+    const pairs = () => page.all((n) => n.props.className === 'hui-pair')
+    const card = (title) => page.all((n) => n.type === 'section').find((n) => textOf(nodes(n).find((c) => c.props.className === 'hui-card-title')) === title)
     // Row 15: Coordinator and Spend side by side, the Threads card, then Quality and Setup side by side.
-    const titles = (box) => nodes(box).filter((n) => n.props.className === 'sensencajo-card-title').map(textOf)
+    const titles = (box) => nodes(box).filter((n) => n.props.className === 'hui-card-title').map(textOf)
     assert.deepEqual(pairs().map(titles), [['Coordinator', 'Spend'], ['Quality', 'Setup']])
     assert.deepEqual(titles(page.tree), ['Coordinator', 'Spend', 'Threads', 'Quality', 'Setup'])
 
@@ -1386,17 +1386,17 @@ test('project page cards: Coordinator, Spend, then Threads, then Quality and Set
     const coordinator = card('Coordinator')
     assert.ok(text(coordinator).startsWith('Coordinator Idle 12 min ago'), text(coordinator))
     assert.ok(nodes(coordinator).some((n) => n.props['aria-label'] === 'Roll over the coordinator of Dot'))
-    const value = (box) => nodes(box).find((n) => n.props.className === 'sensencajo-figure-value')
+    const value = (box) => nodes(box).find((n) => n.props.className === 'hui-figure-value')
     assert.deepEqual([textOf(value(coordinator)), value(coordinator).props['data-level']], ['152k', 'soft'])
     assert.ok(text(coordinator).includes('152k of 150k context'), 'the threshold named once beside the figure')
-    const svg = nodes(coordinator).find((n) => n.props.className === 'sensencajo-chart')
-    assert.equal(nodes(svg).filter((n) => n.props.className === 'sensencajo-hit').length, 3, 'a point per turn')
-    assert.equal(textOf(nodes(svg).find((n) => n.props.className === 'sensencajo-line-label')), 'Roll over at 150k')
-    assert.ok(nodes(svg).find((n) => n.props.className === 'sensencajo-budget'), 'a dashed line at Roll over at')
+    const svg = nodes(coordinator).find((n) => n.props.className === 'hui-chart')
+    assert.equal(nodes(svg).filter((n) => n.props.className === 'hui-hit').length, 3, 'a point per turn')
+    assert.equal(textOf(nodes(svg).find((n) => n.props.className === 'hui-line-label')), 'Roll over at 150k')
+    assert.ok(nodes(svg).find((n) => n.props.className === 'hui-budget'), 'a dashed line at Roll over at')
     assert.equal(nodes(svg).filter((n) => n.type === 'text' && n.props.className === undefined).length, 0, 'no day axis')
-    nodes(svg).filter((n) => n.props.className === 'sensencajo-hit')[2].props.onMouseEnter()
+    nodes(svg).filter((n) => n.props.className === 'hui-hit')[2].props.onMouseEnter()
     page.render()
-    assert.equal(textOf(nodes(nodes(card('Coordinator')).find((n) => n.props.className === 'sensencajo-chart')).find((n) => n.props.className === 'sensencajo-tip')).trim(), 'Turn 3 · 152k')
+    assert.equal(textOf(nodes(nodes(card('Coordinator')).find((n) => n.props.className === 'hui-chart')).find((n) => n.props.className === 'hui-tip')).trim(), 'Turn 3 · 152k')
     assert.ok(text(card('Coordinator')).endsWith('Last 3 turns · rolled over 1 time · $1.25 today'), text(card('Coordinator')))
 
     // Row 16, Spend: today amber from 80% of the daily budget, the week, the budget line; p0#7: each day's column stacks
@@ -1410,17 +1410,17 @@ test('project page cards: Coordinator, Spend, then Threads, then Quality and Set
     const [lower, upper] = marks.slice(2, 4).map((n) => n.props.d)
     assert.deepEqual([lower.includes('Q'), upper.includes('Q')], [false, true], 'only the top segment rounded')
     assert.equal(Number(lower.match(/V([\d.]+)/)[1]) - Number(upper.match(/^M[\d.]+,([\d.]+)/)[1]), 2, 'a 2px gap between segments')
-    assert.ok(nodes(spend).find((n) => n.props.className === 'sensencajo-budget'))
-    assert.equal(nodes(spend).find((n) => n.props.className === 'sensencajo-split'), undefined, 'no bar since the project began')
+    assert.ok(nodes(spend).find((n) => n.props.className === 'hui-budget'))
+    assert.equal(nodes(spend).find((n) => n.props.className === 'hui-split'), undefined, 'no bar since the project began')
     assert.ok(text(spend).endsWith('Coordinator $2.50 Threads $8.00'), text(spend))
-    nodes(nodes(spend).find((n) => n.props.className === 'sensencajo-chart')).filter((n) => n.props.className === 'sensencajo-hit')[6].props.onMouseEnter()
+    nodes(nodes(spend).find((n) => n.props.className === 'hui-chart')).filter((n) => n.props.className === 'hui-hit')[6].props.onMouseEnter()
     page.render()
-    const lines = nodes(nodes(card('Spend')).find((n) => n.props.className === 'sensencajo-tip')).filter((n) => n.type === 'tspan').map(textOf)
+    const lines = nodes(nodes(card('Spend')).find((n) => n.props.className === 'hui-tip')).filter((n) => n.type === 'tspan').map(textOf)
     assert.deepEqual([lines.length, lines[0].endsWith(' · $4.50'), lines[1]], [2, true, 'Coordinator $1.25 · Threads $3.25'])
 
     // Row 17, Quality: the newest 8 done reports oldest first, coloured by their check; first-try passes; criteria and reviews.
     const quality = card('Quality')
-    const squares = nodes(quality).filter((n) => n.props.className === 'sensencajo-square')
+    const squares = nodes(quality).filter((n) => n.props.className === 'hui-square')
     assert.equal(squares.length, 8)
     assert.deepEqual(squares.map((n) => n.props.title.split(':')[0]), ['job 2', 'job 3', 'job 4', 'job 5', 'job 6', 'job 7', 'job 8', 'job 9'])
     assert.deepEqual(squares.slice(-3).map((n) => [n.props['data-check'], n.props.title]),
@@ -1440,7 +1440,7 @@ test('project page cards: Coordinator, Spend, then Threads, then Quality and Set
       ['Folders', 'app, lib'], ['Preset', 'implement'], ['Check command', 'app: npm test lib: none'], ['Daily budget', '$5.00 · pause when reached: on'],
       ['Weekly budget', '$20.00'], ['Open threads', 'up to 8'], ['Roll over at', '150k'], ['Models', 'm1, high effort · coordinator DSH default'],
     ])
-    assert.ok(nodes(setup).find((n) => n.props.className === 'sensencajo-muted' && textOf(n) === 'none'), "'none' in grey")
+    assert.ok(nodes(setup).find((n) => n.props.className === 'hui-muted' && textOf(n) === 'none'), "'none' in grey")
     const edit = nodes(setup).find((n) => n.type === 'button' && textOf(n).trim() === 'Edit in Settings')
     assert.equal(edit.props['data-variant'], 'ghost', 'a quiet button')
     // Row 14 on this page: icons on Settings, New thread, Pause, Open session and Roll over only, each before its label.
@@ -1452,9 +1452,9 @@ test('project page cards: Coordinator, Spend, then Threads, then Quality and Set
     // A coordinator with no turns recorded yet: no chart, and no 'Last 0 turns'.
     project.contextHistory = []
     await page.refresh()
-    assert.equal(nodes(card('Coordinator')).find((n) => n.props.className === 'sensencajo-chart'), undefined)
+    assert.equal(nodes(card('Coordinator')).find((n) => n.props.className === 'hui-chart'), undefined)
     assert.ok(text(card('Coordinator')).endsWith('152k of 150k context rolled over 1 time · $1.25 today'), text(card('Coordinator')))
-    // 0141 row 6: the pull requests sensencajo watches, as DSH lists no job for them.
+    // 0141 row 6: the pull requests Hookah watches, as DSH lists no job for them.
     project.prWaits = 1
     await page.refresh()
     assert.ok(text(card('Coordinator')).endsWith('rolled over 1 time · $1.25 today · Watching 1 pull request'), text(card('Coordinator')))
@@ -1479,7 +1479,7 @@ test('pull request rows: states in their groups, number, signals and actions; th
   const now = Date.now()
   const url = (n) => `https://github.com/o/r/pull/${n}`
   const thread = (sessionId, task, state, pr, extra = {}) => ({
-    sessionId, task, state, live: true, branch: `sensencajo/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: now, lastReportAt: now - 60000, pr, ...extra,
+    sessionId, task, state, live: true, branch: `threads/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: now, lastReportAt: now - 60000, pr, ...extra,
   })
   const project = {
     id: 'dot', name: 'Dot', dirs: ['/w/dot'], preset: '', checks: { '/w/dot': 'npm test' }, threadModel: { provider: '', model: '' }, coordinatorModel: { provider: '', model: '' }, pullRequests: true,
@@ -1487,7 +1487,7 @@ test('pull request rows: states in their groups, number, signals and actions; th
       thread('r1', 'ready', 'resolved', { url: url(1), number: 1, state: 'open', rounds: 0, checks: 'success', mergeReady: true, mergeability: 'mergeable' }),
       thread('r2', 'stuck', 'resolved', { url: url(2), number: 2, state: 'open', rounds: 3, stuck: 'checks', checks: 'failure' }),
       thread('r3', 'conflicted', 'resolved', { url: url(3), number: 3, state: 'open', rounds: 3, stuck: 'conflict' }),
-      thread('r4', 'failed', 'resolved', { state: 'failed', error: 'Command failed: git -C /w/r4 push origin sensencajo/r4:sensencajo/r4' }),
+      thread('r4', 'failed', 'resolved', { state: 'failed', error: 'Command failed: git -C /w/r4 push origin threads/r4:threads/r4' }),
       thread('r5', 'fixing', 'working', { url: url(5), number: 5, state: 'open', rounds: 1, round: { k: 1 }, checks: 'failure' }),
       thread('r6', 'due', 'resolved', { url: url(6), number: 6, state: 'open', rounds: 1, checks: 'failure' }),
       thread('r7', 'running', 'resolved', { url: url(7), number: 7, state: 'open', rounds: 0, checks: 'pending' }),
@@ -1510,20 +1510,20 @@ test('pull request rows: states in their groups, number, signals and actions; th
   const tabs = []
   const savedOpen = globalThis.open
   globalThis.open = (href, target, features) => tabs.push([href, target, features])
-  const page = await mountPage({ forge: true, projects: [project], pulls }, { t: 'en', onPost: (path) => (path === '/sensencajo/thread/pr' ? 'thread r4 is not resolved' : undefined) })
+  const page = await mountPage({ forge: true, projects: [project], pulls }, { t: 'en', onPost: (path) => (path === '/hookah/projects/thread/pr' ? 'thread r4 is not resolved' : undefined) })
   try {
     // p3#6: a thread working in a round counts as working.
-    assert.match(textOf(page.find((n) => n.props.className === 'sensencajo-header')), /1 working/)
-    page.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'Dot').props.onClick()
+    assert.match(textOf(page.find((n) => n.props.className === 'hui-header')), /1 working/)
+    page.find((n) => n.props.className === 'hui-link' && textOf(n) === 'Dot').props.onClick()
     await page.refresh()
-    const rows = () => page.all((n) => n.props.className === 'sensencajo-trow')
-    const row = (task) => rows().find((r) => nodes(r).some((n) => n.props.className === 'sensencajo-task' && textOf(n) === task))
-    const signal = (task) => textOf(nodes(row(task)).find((n) => n.props.className === 'sensencajo-signal'))
+    const rows = () => page.all((n) => n.props.className === 'hui-trow')
+    const row = (task) => rows().find((r) => nodes(r).some((n) => n.props.className === 'hui-task' && textOf(n) === task))
+    const signal = (task) => textOf(nodes(row(task)).find((n) => n.props.className === 'hui-signal'))
     // p3#2: Needs you, then In progress, each in its order.
     assert.deepEqual(rows().map(stateOf), ['Ready to merge', 'CI failed', 'CI failed', 'Merge conflict', 'PR not opened', 'Asks you', 'Fixing', 'Fixing', 'Opening PR', 'Checks running', 'Awaiting review'])
-    assert.equal(nodes(page.find((n) => n.props.className === 'sensencajo-zone')).filter((n) => n.props.className === 'sensencajo-trow').length, 6)
-    assert.equal(textOf(nodes(row('ready')).find((n) => n.props.className === 'sensencajo-prno')), '#1')
-    assert.equal(nodes(row('failed')).find((n) => n.props.className === 'sensencajo-prno'), undefined, 'no number before it opens')
+    assert.equal(nodes(page.find((n) => n.props.className === 'hui-zone')).filter((n) => n.props.className === 'hui-trow').length, 6)
+    assert.equal(textOf(nodes(row('ready')).find((n) => n.props.className === 'hui-prno')), '#1')
+    assert.equal(nodes(row('failed')).find((n) => n.props.className === 'hui-prno'), undefined, 'no number before it opens')
     // p3#6: rounds used up reads CI failed before the server marks it stuck; p3#7: no branch or worktree path in an error.
     assert.deepEqual(['stuck', 'spent', 'conflicted', 'failed', 'fixing', 'due'].map(signal),
       ['after 3 rounds', 'after 3 rounds', 'after 3 rounds', 'Command failed: git -C its worktree push origin its branch:its branch', 'Round 1 of 3', 'Round 2 of 3 due'])
@@ -1534,30 +1534,30 @@ test('pull request rows: states in their groups, number, signals and actions; th
     await page.click('Open the pull request of waiting')
     assert.deepEqual(tabs, [[url(1), '_blank', 'noopener'], [url(8), '_blank', 'noopener']])
     await page.click('Allow one more round for stuck')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/thread/pr/again', { sessionId: 'r2' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/thread/pr/again', { sessionId: 'r2' }])
     await page.click('Retry the pull request of failed')
-    assert.deepEqual(page.posted.at(-1), ['/sensencajo/thread/pr', { sessionId: 'r4' }])
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/thread/pr', { sessionId: 'r4' }])
     const failedAlert = nodes(row('failed')).find((n) => n.props.role === 'alert')
     assert.deepEqual([textOf(failedAlert), failedAlert.props.title], ['Not done: this thread is not resolved', 'this thread is not resolved'])
     assert.ok(nodes(row('asking')).some((n) => n.props['aria-label'] === 'Open the session of asking'))
     // An opened row: Open PR when the row's own action is not Open PR; a failed push's line.
-    const open = (task) => { nodes(row(task)).find((n) => n.type === 'button' && n.props.className === 'sensencajo-task').props.onClick(); page.render() }
+    const open = (task) => { nodes(row(task)).find((n) => n.type === 'button' && n.props.className === 'hui-task').props.onClick(); page.render() }
     open('asking')
     await page.click('Open the pull request of asking')
     assert.deepEqual(tabs.at(-1), [url(9), '_blank', 'noopener'])
     open('waiting')
-    const detail = page.find((n) => n.props.className === 'sensencajo-detail')
-    assert.match(textOf(nodes(detail).find((n) => n.props.className === 'sensencajo-caption')), /Last push failed: push refused/)
+    const detail = page.find((n) => n.props.className === 'hui-detail')
+    assert.match(textOf(nodes(detail).find((n) => n.props.className === 'hui-caption')), /Last push failed: push refused/)
     assert.equal(nodes(detail).filter((n) => n.props['aria-label'] === 'Open the pull request of waiting').length, 0, 'the row already has Open PR')
     // History: Merged and PR closed.
-    page.find((n) => n.props.className === 'sensencajo-switch-item' && textOf(n).startsWith('History')).props.onClick()
+    page.find((n) => n.props.className === 'hui-switch-item' && textOf(n).startsWith('History')).props.onClick()
     page.render()
     // p3#6: an archived thread whose pull request is still open reads Archived.
     assert.deepEqual(rows().map(stateOf), ['Merged', 'PR closed', 'Archived'])
     // p3#6: with the setting off, a failed opening is Resolved and a failed check is CI failed with nothing due.
     project.pullRequests = false
     await page.refresh()
-    page.find((n) => n.props.className === 'sensencajo-switch-item' && textOf(n).startsWith('Open')).props.onClick()
+    page.find((n) => n.props.className === 'hui-switch-item' && textOf(n).startsWith('Open')).props.onClick()
     page.render()
     assert.equal(row('failed'), undefined)
     assert.deepEqual([stateOf(row('due')), signal('due')], ['CI failed', ''])
@@ -1567,8 +1567,8 @@ test('pull request rows: states in their groups, number, signals and actions; th
     const card = () => page.find((n) => n.type === 'section' && n.props['aria-label'] === 'Pull requests')
     const sections = page.all((n) => n.type === 'section').map((n) => n.props['aria-label'])
     assert.equal(sections.indexOf('Pull requests'), sections.indexOf('Threads') + 1)
-    assert.deepEqual(nodes(card()).filter((n) => n.props.className === 'sensencajo-pull').map((n) => [
-      textOf(nodes(n).find((m) => m.props.className === 'sensencajo-pull-title')), textOf(nodes(n).find((m) => m.props.className === 'sensencajo-caption')),
+    assert.deepEqual(nodes(card()).filter((n) => n.props.className === 'hui-pull').map((n) => [
+      textOf(nodes(n).find((m) => m.props.className === 'hui-pull-title')), textOf(nodes(n).find((m) => m.props.className === 'hui-caption')),
     ]), [['#1 Ready thing', 'by me · Checks passed · Approved · ready now'], ['#20 Someone else', 'by bob · Draft · Review required']])
     assert.equal(textOf(nodes(card()).find((n) => n.props.role === 'alert')), 'Not read: o/x: not found')
     await page.click('Open pull request #20')
@@ -1580,7 +1580,7 @@ test('pull request rows: states in their groups, number, signals and actions; th
   // Without the forge there is no card.
   const bare = await mountPage({ forge: false, projects: [project] }, { t: 'en' })
   try {
-    bare.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'Dot').props.onClick()
+    bare.find((n) => n.props.className === 'hui-link' && textOf(n) === 'Dot').props.onClick()
     await bare.refresh()
     assert.equal(bare.find((n) => n.type === 'section' && n.props['aria-label'] === 'Pull requests'), undefined)
   } finally {
@@ -1588,7 +1588,7 @@ test('pull request rows: states in their groups, number, signals and actions; th
   }
 })
 
-test('way back: a session sensencajo owns shows its project in the header and leads to its page, a thread row opened (0129 P1)', async () => {
+test('way back: a session Hookah owns shows its project in the header and leads to its page, a thread row opened (0129 P1)', async () => {
   const now = Date.now()
   const thread = (sessionId, task, state) => ({ sessionId, task, state, live: true, branch: `b/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: now, lastReportAt: now })
   const project = {
@@ -1602,7 +1602,7 @@ test('way back: a session sensencajo owns shows its project in the header and le
   try {
     // Row 1: DSH's session header seat, left of agent-preset's -10, given the session id.
     const seat = page.registered['conversation.session.header.actions']
-    assert.deepEqual([seat.options.id, seat.options.order], ['sensencajo', -20])
+    assert.deepEqual([seat.options.id, seat.options.order], ['hookah-projects', -20])
     const t = (key) => page.dictionary.en[key] ?? key
     // DSH swaps the main view to the session: render the header alone, as the page goes away.
     const header = async (sessionId) => {
@@ -1614,20 +1614,20 @@ test('way back: a session sensencajo owns shows its project in the header and le
     // Rows 2 and 4: the project's name after DSH's chevron, named in full for screen readers.
     let tree = await header('w1')
     const back = nodes(tree).find((n) => n.type === 'button')
-    assert.equal(back.props['aria-label'], 'Back to Dot in Sensencajo')
-    assert.equal(back.props.title, 'Back to Dot in Sensencajo')
+    assert.equal(back.props['aria-label'], 'Back to Dot in Projects')
+    assert.equal(back.props.title, 'Back to Dot in Projects')
     assert.equal(back.props['data-variant'], 'ghost')
     assert.equal(textOf(back).trim(), 'Dot')
     assert.ok(nodes(back).some((n) => n.type === 'svg'), 'the chevron icon')
     // Row 5: back selects the panel on the project's page.
     back.props.onClick()
-    assert.deepEqual(page.layout.selected.at(-1), 'sensencajo')
+    assert.deepEqual(page.layout.selected.at(-1), 'hookah-projects')
     // Row 6: the thread's row is opened there, once the page has loaded and the card has mounted.
     const land = async () => { await page.refresh(); return page.refresh() }
     await land()
-    const expanded = () => page.all((n) => n.props.className === 'sensencajo-task' && n.props['aria-expanded'] === 'true').map((n) => textOf(n).trim())
+    const expanded = () => page.all((n) => n.props.className === 'hui-task' && n.props['aria-expanded'] === 'true').map((n) => textOf(n).trim())
     // The project page's own back link to the dashboard marks it.
-    const onProject = () => page.find((n) => n.type === 'button' && n.props.className === 'sensencajo-link sensencajo-back') !== undefined
+    const onProject = () => page.find((n) => n.type === 'button' && n.props.className === 'hui-link hui-back') !== undefined
     assert.ok(onProject(), 'the project page')
     assert.deepEqual(expanded(), ['working one'])
     // Used once: a later return through the sidebar shows the page as it was left.
@@ -1643,7 +1643,7 @@ test('way back: a session sensencajo owns shows its project in the header and le
     nodes(tree).find((n) => n.type === 'button').props.onClick()
     await land()
     assert.deepEqual(expanded(), ['done one'])
-    assert.equal(textOf(page.find((n) => n.props.className === 'sensencajo-switch-item' && n.props['aria-pressed'] === 'true')).trim().split(' ')[0], 'History')
+    assert.equal(textOf(page.find((n) => n.props.className === 'hui-switch-item' && n.props['aria-pressed'] === 'true')).trim().split(' ')[0], 'History')
 
     // p1#4: a focus no card lists is dropped, not kept for a later visit.
     sessions.ghost = { projectId: 'dot', name: 'Dot', kind: 'thread' }
@@ -1682,22 +1682,22 @@ test('archiving resolved threads: Archive on a resolved History row, and Archive
   const page = await mountPage({ projects }, {
     t: 'en',
     onPost: (url, body) => {
-      if (url !== '/sensencajo/thread/archive') return undefined
+      if (url !== '/hookah/projects/thread/archive') return undefined
       if (body.sessionId === 'r2') return 'thread r2 is still working (turn); add stop to stop it and archive'
       for (const p of projects) for (const x of p.threads) if (x.sessionId === body.sessionId) x.state = 'archived'
       return undefined
     },
   })
   try {
-    const head = () => page.find((n) => n.props.className === 'sensencajo-card-head' && nodes(n).some((m) => m.props.className === 'sensencajo-switch'))
+    const head = () => page.find((n) => n.props.className === 'hui-card-head' && nodes(n).some((m) => m.props.className === 'hui-switch'))
     const bulk = () => nodes(head()).find((n) => n.type === 'button' && textOf(n) === 'Archive resolved')
     const dialog = () => page.find((n) => n.props.role === 'dialog')
     assert.equal(bulk(), undefined, 'not on Open')
-    page.all((n) => n.props.className === 'sensencajo-switch-item')[1].props.onClick()
+    page.all((n) => n.props.className === 'hui-switch-item')[1].props.onClick()
     page.render()
     // Row 7: the resolved rows carry Archive (outline, no icon); the archived one carries nothing.
-    const rows = () => page.all((n) => n.props.className === 'sensencajo-trow')
-    const action = (task) => nodes(rows().find((r) => taskOf(r) === task)).find((n) => n.props.className === 'sensencajo-action')
+    const rows = () => page.all((n) => n.props.className === 'hui-trow')
+    const action = (task) => nodes(rows().find((r) => taskOf(r) === task)).find((n) => n.props.className === 'hui-action')
     const archive = nodes(action('alpha')).find((n) => n.type === 'button')
     assert.deepEqual([textOf(archive), archive.props['data-variant'], archive.props['aria-label'], nodes(archive).some((n) => n.type === 'svg')], ['Archive', 'outline', 'Archive alpha', false])
     assert.equal(nodes(action('gone')).some((n) => n.type === 'button'), false)
@@ -1716,7 +1716,7 @@ test('archiving resolved threads: Archive on a resolved History row, and Archive
     const before = page.posted.length
     await nodes(dialog()).find((n) => n.type === 'button' && textOf(n) === 'Archive').props.onClick()
     await page.refresh()
-    assert.deepEqual(page.posted.slice(before), [['/sensencajo/thread/archive', { sessionId: 'r1', stop: false }], ['/sensencajo/thread/archive', { sessionId: 'r2', stop: false }]], 'one at a time, in the listed order')
+    assert.deepEqual(page.posted.slice(before), [['/hookah/projects/thread/archive', { sessionId: 'r1', stop: false }], ['/hookah/projects/thread/archive', { sessionId: 'r2', stop: false }]], 'one at a time, in the listed order')
     const status = nodes(dialog()).find((n) => n.props.role === 'status')
     assert.ok(textOf(status).includes('Archived 1 of 2.'))
     assert.ok(textOf(status).includes(`${long.slice(0, 79)}…: thread r2 is still working (turn); add stop to stop it and archive`), 'the task cut to 80 characters')
@@ -1729,9 +1729,9 @@ test('archiving resolved threads: Archive on a resolved History row, and Archive
     assert.ok(textOf(dialog()).includes('Archive 1 resolved thread? Its worktree is removed'))
     nodes(dialog()).find((n) => n.type === 'button' && textOf(n) === 'Cancel').props.onClick()
     // On a project page, over that project's rows only; with none resolved, no button.
-    page.find((n) => n.props.className === 'sensencajo-link' && textOf(n) === 'dot').props.onClick()
+    page.find((n) => n.props.className === 'hui-link' && textOf(n) === 'dot').props.onClick()
     await page.refresh()
-    page.all((n) => n.props.className === 'sensencajo-switch-item')[1].props.onClick()
+    page.all((n) => n.props.className === 'hui-switch-item')[1].props.onClick()
     page.render()
     assert.equal(bulk(), undefined, 'dot has no resolved row left')
     projects[0].threads.push(thread('r3', 'beta', 'resolved'))
@@ -1755,16 +1755,16 @@ test('proposed rules: a card on the project page with Add to rules and Dismiss, 
   ]
   const page = await mountPage({ projects }, { t: 'en' })
   try {
-    const rows = () => page.all((n) => n.props.className === 'sensencajo-prow')
+    const rows = () => page.all((n) => n.props.className === 'hui-prow')
     const text = (node) => textOf(node).replace(/\s+/g, ' ').trim()
     // Row 10: '{n} rule(s) proposed' in the Threads cell, and those projects sort with what needs the owner.
     assert.deepEqual(rows().map((r) => text(nodes(r).filter((n) => n.props.role === 'cell')[1])), ['2 rules proposed', '1 rule proposed', 'no open threads'])
     await page.click('Open Dot')
     // Row 8: between Coordinator/Spend and Threads; the rule pre-wrapped, why, the tasks cut at 60, no session id.
-    const titles = page.all((n) => n.props.className === 'sensencajo-card-title').map(textOf)
+    const titles = page.all((n) => n.props.className === 'hui-card-title').map(textOf)
     assert.deepEqual(titles.slice(0, 4), ['Coordinator', 'Spend', 'Proposed rules', 'Threads'])
-    const rules = page.all((n) => n.props.className === 'sensencajo-rule')
-    assert.deepEqual(rules.map((r) => textOf(nodes(r).find((n) => n.props.className === 'sensencajo-rule-text'))), ['Unset every proxy variable\nbefore tests.', 'Copy _version.py.'])
+    const rules = page.all((n) => n.props.className === 'hui-rule')
+    assert.deepEqual(rules.map((r) => textOf(nodes(r).find((n) => n.props.className === 'hui-rule-text'))), ['Unset every proxy variable\nbefore tests.', 'Copy _version.py.'])
     assert.ok(text(rules[0]).includes(`Why: Both threads hit it. Seen in: fix the parser; ${'x'.repeat(59)}…`), text(rules[0]))
     // Who each is for (0149 row 6).
     assert.deepEqual(rules.map((r) => text(r).trim().split(' ').slice(0, 2).join(' ')), ['For threads', 'For reviews'])
@@ -1774,7 +1774,7 @@ test('proposed rules: a card on the project page with Add to rules and Dismiss, 
     assert.ok(nodes(button(rules[1], 'Dismiss')).some((n) => n.type === 'svg'))
     await button(rules[0], 'Add to rules').props.onClick()
     await button(rules[1], 'Dismiss').props.onClick()
-    assert.deepEqual(page.posted, [['/sensencajo/rule', { projectId: 'dot', id: 1, action: 'add' }], ['/sensencajo/rule', { projectId: 'dot', id: 2, action: 'dismiss' }]])
+    assert.deepEqual(page.posted, [['/hookah/projects/rule', { projectId: 'dot', id: 1, action: 'add' }], ['/hookah/projects/rule', { projectId: 'dot', id: 2, action: 'dismiss' }]])
   } finally {
     page.unmount()
   }

@@ -9,11 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The coordinator, until now the separate plugin sensencajo, comes with the package: projects with a memory, a session per project that hands work to threads in git worktrees, and a page with their state and costs. It does nothing until you add a project.
+- Projects, a new page: register a project, and a session of its own hands work to threads in git worktrees, reads their reports and keeps the project's memory. It does nothing until you add a project.
 
-- If you have the plugin sensencajo, remove it and restart dsh; projects, threads and costs stay where they are. Until then only one of the two runs.
-
-- Two dsh that run at the same time on different profiles would share one coordinator's data and overwrite each other's changes. Give one of them a `root` of its own, or switch its coordinator off.
+- Two dsh on different profiles do not write to the same projects: the second one says on the page who has them, and opens them once that one stops. To use projects in both, set `root` of the row `hookah-projects` in one profile's `cordis.patch.yml`.
 
 ## [0.6.0] - 2026-12-27
 

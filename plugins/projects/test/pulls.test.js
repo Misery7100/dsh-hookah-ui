@@ -132,11 +132,11 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
       await routes[path].handler(req, res, { principal: { kind: 'owner' } })
       return [res.status, res.body]
     }
-    const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json())
+    const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json())
     const pr = async (id) => (await state()).projects[0].threads.find((t) => t.sessionId === id).pr
     const until = async (check) => { for (let i = 0; i < 200 && !(await check()); i++) await wait(10) }
     const commit = (id, file) => {
-      const wt = join(pool, `sensencajo-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
+      const wt = join(pool, `threads-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
       writeFileSync(join(wt, file), 'x')
       sh(wt, 'add', file)
       sh(wt, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', file)
@@ -144,11 +144,11 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
 
     // Row 4: the setting needs DSH's forge, and the state says whether it is there.
     assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
-    assert.deepEqual(await run('project edit dot pullRequests=on'), { kind: 'error', text: "sensencajo: pull requests need DSH's Change requests & worktrees plugin" })
+    assert.deepEqual(await run('project edit dot pullRequests=on'), { kind: 'error', text: "hookah-projects: pull requests need DSH's Change requests & worktrees plugin" })
     assert.equal((await state()).forge, false)
     services.forge = forge
     assert.equal((await state()).forge, true)
-    assert.match((await post('/sensencajo/project', { id: 'dot', changes: { pullRequests: 'yes' } }))[1].error, /pullRequests must be true or false/)
+    assert.match((await post('/hookah/projects/project', { id: 'dot', changes: { pullRequests: 'yes' } }))[1].error, /pullRequests must be true or false/)
     assert.equal((await run('project edit dot pullRequests=on')).kind, 'success')
     assert.equal((await state()).projects[0].pullRequests, true)
 
@@ -156,11 +156,11 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     for (let i = 1; i <= 5; i++) assert.equal((await run(`thread dot Task ${i}\n  second line`)).kind, 'success')
     const [a, b, c, d, e] = created.map((o) => o.sessionId)
     // 0130 rows 1-2: the rules a thread is sent as a message carry the pull request form of the push line.
-    assert.match(injected.find(([id, m]) => id === a && m.source.kind === 'sensencajo-protocol')[1].content[0].text,
-      /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, sensencajo pushes your branch and opens its pull request; the owner merges\. Failed checks/)
+    assert.match(injected.find(([id, m]) => id === a && m.source.kind === 'projects-protocol')[1].content[0].text,
+      /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, Hookah pushes your branch and opens its pull request; the owner merges\. Failed checks/)
     // Row 2 as amended: threads are denied GitHub's MCP write tools.
     for (const tool of ['mcp__github__create_pull_request', 'mcp__github__merge_pull_request', 'mcp__github__push_files']) assert.ok(denied.find(([id]) => id === a)[1].includes(tool), tool)
-    const branch = (id) => `sensencajo/dot-${created.findIndex((o) => o.sessionId === id) + 1}`
+    const branch = (id) => `threads/dot-${created.findIndex((o) => o.sessionId === id) + 1}`
     // p1#8: with the forge gone, resolve says no pull request opens.
     delete services.forge
     assert.deepEqual(await run(`thread resolve ${a}`), { kind: 'success', text: `thread ${a} resolved; it reopens when it starts a new turn; no pull request: DSH's Change requests & worktrees plugin is off` })
@@ -176,12 +176,12 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     assert.equal((await run(`thread resolve ${a}`)).text.endsWith('its pull request opens if its branch has new commits'), true)
     await until(async () => (await pr(a))?.state === 'open')
     assert.equal(sh(origin, 'rev-parse', branch(a)), sh(repo, 'rev-parse', branch(a)), 'origin holds the thread branch')
-    assert.deepEqual(gh.pushes(), [`-C ${join(pool, 'sensencajo-dot-1')} push origin ${branch(a)}:${branch(a)}`], 'exactly this push, never forced')
+    assert.deepEqual(gh.pushes(), [`-C ${join(pool, 'threads-dot-1')} push origin ${branch(a)}:${branch(a)}`], 'exactly this push, never forced')
     const create = gh.calls().find((call) => call.args[0] === 'pr')
     assert.deepEqual(create.args, ['pr', 'create', '--repo=github.com/o/r', `--head=${branch(a)}`, '--title=Task 1', '--body-file', '-'])
     // p1#10: origin's repository, named for gh, not gh's own pick.
     assert.deepEqual(gh.calls()[0].args, ['repo', 'view', 'github.com/o/r', '--json', 'defaultBranchRef', '--jq', '.defaultBranchRef.name'])
-    assert.equal(create.input, `Opened by sensencajo for thread ${branch(a)} of project Dot.`)
+    assert.equal(create.input, `Opened by Hookah Harness for thread ${branch(a)} of project Dot.`)
     assert.deepEqual(tracked, [[a, 'https://github.com/o/r/pull/7']])
     assert.equal(watches.length, 1)
     assert.deepEqual(watches[0].ref.number, 7)
@@ -217,16 +217,16 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     await until(async () => (await pr(c))?.state === 'failed')
     assert.equal((await pr(c)).error, "GraphQL: Head sha can't be blank")
     gh.answer({})
-    assert.match((await post('/sensencajo/thread/pr', { sessionId: a }))[1].error, /already has pull request https:\/\/github\.com\/o\/r\/pull\/7/)
-    assert.match((await post('/sensencajo/thread/pr', { sessionId: d }))[1].error, /is not resolved/)
-    assert.deepEqual(await post('/sensencajo/thread/pr', { sessionId: c }), [200, { ok: true, text: 'pull request https://github.com/o/r/pull/7 opened' }])
+    assert.match((await post('/hookah/projects/thread/pr', { sessionId: a }))[1].error, /already has pull request https:\/\/github\.com\/o\/r\/pull\/7/)
+    assert.match((await post('/hookah/projects/thread/pr', { sessionId: d }))[1].error, /is not resolved/)
+    assert.deepEqual(await post('/hookah/projects/thread/pr', { sessionId: c }), [200, { ok: true, text: 'pull request https://github.com/o/r/pull/7 opened' }])
 
     // Row 1: never the default branch.
     commit(d, 'd.txt')
     gh.answer({ default: branch(d) })
     await run(`thread resolve ${d}`)
     await until(async () => (await pr(d))?.state === 'failed')
-    assert.equal((await pr(d)).error, `${branch(d)} is the repository's default branch; sensencajo pushes only a thread's own branch`)
+    assert.equal((await pr(d)).error, `${branch(d)} is the repository's default branch; Hookah pushes only a thread's own branch`)
     assert.throws(() => sh(origin, 'rev-parse', '--verify', '-q', branch(d)), 'not pushed')
     assert.ok(gh.pushes().every((line) => !line.includes(branch(d))))
 
@@ -257,7 +257,7 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     assert.ok(services.workspaceRegistry.archivedSessionIds.includes(a))
     assert.equal((await pr(a)).state, 'merged')
     assert.equal(watches[0].stopped, true)
-    assert.match((await post('/sensencajo/thread/pr', { sessionId: a }))[1].error, /pull request https:\/\/github\.com\/o\/r\/pull\/7 is merged/)
+    assert.match((await post('/hookah/projects/thread/pr', { sessionId: a }))[1].error, /pull request https:\/\/github\.com\/o\/r\/pull\/7 is merged/)
     const closing = watches.find((w) => w.ref.number === 9)
     closing.listener({ key: 'k', fetchedAt: 1, failure: { code: 'unavailable', message: 'x' } })
     closing.listener({ key: 'k', fetchedAt: 2, snapshot: { state: 'closed' } })
@@ -277,8 +277,8 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     // Equipped as a coordinator once the project names it, as after DSH reloads it.
     await ctx.listeners['agent/disposed']({ agent: agents.get(hub) })
     await ctx.listeners['agent/created']({ agent: agents.get(hub) })
-    assert.match(text(c), /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, sensencajo pushes your branch and opens its pull request; the owner merges\. Failed checks, conflicts and review comments may come back to you as <pr-feedback>: fix what is right, commit, and answer each review thread under "Replies:"\.\n- End every turn/)
-    assert.match(text(hub), /\nIn this project, resolving a thread opens its pull request from the thread's branch\. sensencajo sends failed checks and review comments back to the thread itself\.\n/)
+    assert.match(text(c), /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, Hookah pushes your branch and opens its pull request; the owner merges\. Failed checks, conflicts and review comments may come back to you as <pr-feedback>: fix what is right, commit, and answer each review thread under "Replies:"\.\n- End every turn/)
+    assert.match(text(hub), /\nIn this project, resolving a thread opens its pull request from the thread's branch\. Hookah sends failed checks and review comments back to the thread itself\.\n/)
     delete services.forge
     assert.match(text(c), /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise the owner pushes\.\n/)
     assert.ok(!text(hub).includes('opens its pull request'))
@@ -304,7 +304,7 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     assert.deepEqual((await pr(d)), { state: 'failed', openedAt: 1, error: 'DSH restarted while it was being opened' })
     // 0145 row 4: a thread's title is its pull request's, not its task's first line.
     gh.answer({})
-    assert.equal((await post('/sensencajo/thread/pr', { sessionId: d }))[0], 200)
+    assert.equal((await post('/hookah/projects/thread/pr', { sessionId: d }))[0], 200)
     assert.equal(gh.calls().at(-1).args[4], '--title=Keep the d file (#4)')
     await until(async () => services.workspaceRegistry.archivedSessionIds.includes(e))
     assert.deepEqual(archiveCalls.at(-1), [e, {}])
@@ -391,10 +391,10 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
       await routes[path].handler(req, res, { principal: { kind: 'owner' } })
       return [res.status, res.body]
     }
-    const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json())
+    const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json())
     const thread = async (id) => (await state()).projects[0].threads.find((t) => t.sessionId === id)
     const until = async (check) => { for (let i = 0; i < 200 && !(await check()); i++) await wait(10) }
-    const wt = join(pool, 'sensencajo-dot-1')
+    const wt = join(pool, 'threads-dot-1')
     const commit = (file) => {
       writeFileSync(join(wt, file), 'x')
       sh(wt, 'add', file)
@@ -405,7 +405,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
       state: 'open', headSha: 'h', baseBranch: 'main', updatedAt: old, checksRollup: 'success', mergeability: 'mergeable',
       checks: [], checksTruncated: false, unresolvedThreads: 0, ...over,
     })
-    const rounds = () => sent.filter(([, m]) => m.source.kind === 'sensencajo-pr-feedback')
+    const rounds = () => sent.filter(([, m]) => m.source.kind === 'projects-pr-feedback')
     const poll = async (over) => {
       watches.at(-1).listener({ key: 'k', fetchedAt: 1, snapshot: snap(over) })
       for (let i = 0; i < 10; i++) await settle()
@@ -423,7 +423,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     assert.equal((await run('project edit dot pullRequests=on')).kind, 'success')
     assert.equal((await run('thread dot Task 1')).kind, 'success')
     const a = created[0].sessionId
-    const branch = 'sensencajo/dot-1'
+    const branch = 'threads/dot-1'
     commit('a.txt')
     await run(`thread resolve ${a}`)
     await until(async () => (await thread(a)).pr?.state === 'open')
@@ -456,7 +456,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
         ] },
         { id: 'PRRT_answered', path: 'src/b.js', current: null, original: { startLine: 3 }, resolved: false, comments: [
           { author: { login: 'greptile' }, body: 'Why?', pending: false },
-          { author: { login: 'owner' }, body: 'sensencajo (thread sensencajo/dot-1): because', pending: false },
+          { author: { login: 'owner' }, body: 'Hookah (thread threads/dot-1): because', pending: false },
         ] },
         { id: 'PRRT_done', path: 'src/c.js', current: null, original: null, resolved: true, comments: [{ author: null, body: 'ok', pending: false }] },
       ],
@@ -469,7 +469,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     // Sent after git fetch returns.
     await until(async () => rounds().length === 1)
     assert.equal(rounds().length, 1)
-    assert.equal(sent[0][1].source.kind, 'sensencajo-pr-feedback')
+    assert.equal(sent[0][1].source.kind, 'projects-pr-feedback')
     assert.deepEqual(compacted, [[a, '/compact', 0]], 'compacted before the round was sent')
     pressure = undefined
     assert.equal(sent[0][1].content[0].text, [
@@ -515,7 +515,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     await until(async () => replies.length === 1)
     assert.equal(gh.pushes().length, pushed + 1)
     assert.equal(sh(origin, 'rev-parse', branch), sh(repo, 'rev-parse', branch))
-    assert.deepEqual(replies, [{ headSha: sh(repo, 'rev-parse', branch), kind: 'reply', thread: 'PRRT_long1', body: 'sensencajo (thread sensencajo/dot-1): renamed it', pending: false }])
+    assert.deepEqual(replies, [{ headSha: sh(repo, 'rev-parse', branch), kind: 'reply', thread: 'PRRT_long1', body: 'Hookah (thread threads/dot-1): renamed it', pending: false }])
     const after = await thread(a)
     assert.equal(after.pr.round, undefined)
     assert.equal(after.lastStatus, 'done')
@@ -547,10 +547,10 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     await say(a, 'Status: done')
     await until(async () => (await thread(a)).pr.error !== undefined)
     gh.answer({})
-    assert.equal((await thread(a)).pr.error, `${branch} is the repository's default branch; sensencajo pushes only a thread's own branch`)
+    assert.equal((await thread(a)).pr.error, `${branch} is the repository's default branch; Hookah pushes only a thread's own branch`)
     assert.deepEqual([(await thread(a)).state, (await thread(a)).pr.round], ['resolved', undefined])
     assert.equal(replies.length, 1)
-    assert.match((await post('/sensencajo/thread/pr/again', { sessionId: a }))[1].error, /has rounds left/)
+    assert.match((await post('/hookah/projects/thread/pr/again', { sessionId: a }))[1].error, /has rounds left/)
     await poll({ checksRollup: 'failure', checks: [], headSha: 'h4' })
     assert.equal(rounds().length, 3)
     assert.equal((await thread(a)).pr.stuck, 'checks')
@@ -560,7 +560,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     await poll({ checksRollup: 'failure', checks: [], headSha: 'h4' })
     assert.equal((await thread(a)).pr.stuck, 'checks')
     assert.equal(rounds().length, 3)
-    assert.deepEqual(await post('/sensencajo/thread/pr/again', { sessionId: a }), [200, { ok: true, text: `thread ${a}'s pull request gets one more round` }])
+    assert.deepEqual(await post('/hookah/projects/thread/pr/again', { sessionId: a }), [200, { ok: true, text: `thread ${a}'s pull request gets one more round` }])
     // p2#12: no rounds while the setting is off.
     assert.equal((await run('project edit dot pullRequests=off')).kind, 'success')
     await poll({ checksRollup: 'failure', checks: [], headSha: 'h4' })
@@ -602,7 +602,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
       return query.filter === 'authored' ? { viewer: 'me', items: [item(7, '2026-01-01T00:00:00Z'), item(20, '2026-01-03T00:00:00Z')], total: 2 }
         : refuse ? { code: 'unauthenticated', message: 'gh auth login first\nmore' } : { viewer: 'me', items: [item(7, '2026-01-01T00:00:00Z')], total: 1 }
     }
-    const pulls = async (id) => (await routes['/sensencajo/pulls'].resource(new Request(`http://x/sensencajo/pulls?project=${id}`))).json()
+    const pulls = async (id) => (await routes['/hookah/projects/pulls'].resource(new Request(`http://x/hookah/projects/pulls?project=${id}`))).json()
     assert.deepEqual(await pulls('dot'), {
       items: [
         { number: 20, url: 'https://github.com/o/r/pull/20', title: 'T20', author: 'me', draft: false, checks: 'success', review: 'approved', thread: { sessionId: 'titled', task: 'Tidy the logs' } },

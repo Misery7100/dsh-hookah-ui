@@ -22,7 +22,7 @@ test('panel state route reports projects, threads, and live state/model/tokens',
     agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'd1' }) },
     modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'd1', reasoning: { efforts: [{ id: 'max' }] } }, { id: 'd2', reasoning: { efforts: [{ id: 'deep' }], defaultEffort: 'deep' } }] }] }) },
     commands: { register: (def) => { command = def; return () => {} } },
-    webServer: { register: (r) => { if (r.path === '/sensencajo/state') route = r; return () => {} } },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: {
       create: async (o) => ({ agent: { ...live, id: o.sessionId }, dispose: async () => {} }),
       get: (id) => (id === liveId ? live : undefined),
@@ -36,8 +36,8 @@ test('panel state route reports projects, threads, and live state/model/tokens',
   liveId = (await command.handler({ agent: { id: 'c' }, rawInput: 'thread dot one' })).text.split(' ')[1]
   await command.handler({ agent: { id: 'c' }, rawInput: 'thread dot two' })
   await command.handler({ agent: { id: 'c' }, rawInput: 'thread dot effort=max three' })
-  assert.equal(route.path, '/sensencajo/state')
-  const body = await (await route.resource(new Request('http://x/sensencajo/state'))).json()
+  assert.equal(route.path, '/hookah/projects/state')
+  const body = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(body.refreshMs, 2000)
   const [project] = body.projects
   assert.equal(project.id, 'dot')
@@ -49,7 +49,7 @@ test('panel state route reports projects, threads, and live state/model/tokens',
   // Live on its model's default effort, which DSH reports empty: the stored selection names it (0120 row 13).
   liveId = (await command.handler({ agent: { id: 'c' }, rawInput: 'thread dot provider=p model=d2 four' })).text.split(' ')[1]
   liveModel = { provider: 'p', model: 'd2', reasoningEffort: '' }
-  const again = await (await route.resource(new Request('http://x/sensencajo/state'))).json()
+  const again = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(again.projects[0].threads.find((x) => x.task === 'four').model, 'p/d2 · deep')
   ctx.dispose()
 })
@@ -80,12 +80,12 @@ test('owners route: each open thread under its project\'s current coordinator, w
     workspaceRegistry: { archivedSessionIds: ['c1', 'archived'], pinnedSessionIds: [] },
   })
   apply(ctx, { root, refreshMs: 2000 })
-  const read = async () => { const r = await routes['/sensencajo/owners'].resource(new Request('http://x/sensencajo/owners')); return [r.status, await r.json()] }
+  const read = async () => { const r = await routes['/hookah/projects/owners'].resource(new Request('http://x/hookah/projects/owners')); return [r.status, await r.json()] }
   const owners = { c2: 'c2', c3: 'c3', open: 'c2', resolved: 'c2', other: 'c3' }
   assert.deepEqual(await read(), [200, { refreshMs: 2000, owners }])
   // A thread the owner starts from the panel has no parent in DSH, and belongs to the coordinator all the same.
   const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ projectId: 'dot', task: 'from the panel' })) } }
-  await routes['/sensencajo/thread'].handler(req, { setHeader() {}, writeHead() {}, end() {} }, { principal: { kind: 'owner' } })
+  await routes['/hookah/projects/thread'].handler(req, { setHeader() {}, writeHead() {}, end() {} }, { principal: { kind: 'owner' } })
   const [[panel, parent]] = created
   assert.equal(parent, undefined)
   assert.deepEqual(await read(), [200, { refreshMs: 2000, owners: { ...owners, [panel]: 'c2' } }])
@@ -100,8 +100,8 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const selected = []
   const coordinator = { id: 'c1', status: 'idle', model: { select: (s) => selected.push(s), current: () => selected.at(-1) } }
   const now = Date.now()
-  const thread = { projectId: 'dot', dir: repo, worktree: join(repo, '.agents/worktrees/sensencajo/dot-1'), branch: 'sensencajo/dot-1', task: 't', createdAt: 1 }
-  const closed = { ...thread, branch: 'sensencajo/dot-2', state: 'archived' }
+  const thread = { projectId: 'dot', dir: repo, worktree: join(repo, '.agents/worktrees/threads/dot-1'), branch: 'threads/dot-1', task: 't', createdAt: 1 }
+  const closed = { ...thread, branch: 'threads/dot-2', state: 'archived' }
   writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, threads: { s1: thread, s2: closed }, projects: { dot: {
     id: 'dot', name: 'Dot', dirs: [repo], repos: [], memory: 'MEMORY.md', preset: '',
     threadDefaults: { provider: 'p', model: 'flash', reasoningEffort: 'high' },
@@ -125,11 +125,11 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const ctx = fakeCtx(services)
   apply(ctx, { root })
   const read = async (path) => { const r = await routes[path].resource(new Request(`http://x${path}`)); return [r.status, await r.json()] }
-  assert.deepEqual(await read('/sensencajo/models'), [200, [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high'] }]], 'each model with its efforts (0120 row 5)')
-  assert.deepEqual(await read('/sensencajo/presets'), [200, [{ id: 'implement', name: 'Implement' }, { id: 'plan', name: 'plan' }]])
-  const project = (await read('/sensencajo/state'))[1].projects[0]
+  assert.deepEqual(await read('/hookah/projects/models'), [200, [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high'] }]], 'each model with its efforts (0120 row 5)')
+  assert.deepEqual(await read('/hookah/projects/presets'), [200, [{ id: 'implement', name: 'Implement' }, { id: 'plan', name: 'plan' }]])
+  const project = (await read('/hookah/projects/state'))[1].projects[0]
   assert.deepEqual([project.memory, project.threadModel, project.coordinatorModel, project.coordinatorPreset], ['MEMORY.md', { provider: 'p', model: 'flash', effort: 'high' }, { provider: '', model: '', effort: '' }, 'plan'], 'each model with its effort (0120 row 15)')
-  assert.equal((await read('/sensencajo/state'))[1].projects[1].coordinatorPreset, '', 'no coordinator defaults: the default preset')
+  assert.equal((await read('/hookah/projects/state'))[1].projects[1].coordinatorPreset, '', 'no coordinator defaults: the default preset')
   assert.deepEqual(project.threads.map((x) => x.state), ['idle', 'idle'], 'a stored archived state is ignored: DSH\'s archive set decides (0104 row 3)')
   assert.equal(project.coordinator.tokens, undefined, 'no token figure before the first turn')
 
@@ -137,10 +137,10 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
     const text = typeof body === 'string' ? body : JSON.stringify(body)
     const req = { method, headers: { 'content-type': type }, async *[Symbol.asyncIterator]() { yield Buffer.from(text) } }
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v }, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-    await routes['/sensencajo/project'].handler(req, res, { principal: { kind: owner ? 'owner' : 'guest' } })
+    await routes['/hookah/projects/project'].handler(req, res, { principal: { kind: owner ? 'owner' : 'guest' } })
     return [res.status, res.body]
   }
-  assert.equal(routes['/sensencajo/project'].auth, 'required')
+  assert.equal(routes['/hookah/projects/project'].auth, 'required')
   assert.equal((await post({}, { method: 'GET' }))[0], 405)
   assert.equal((await post({ id: 'dot', changes: { name: 'X' } }, { owner: false }))[0], 403)
   assert.equal((await post({ id: 'dot', changes: { name: 'X' } }, { type: 'text/plain' }))[0], 415)
@@ -161,26 +161,26 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const [ruleStatus, ruleBody] = await post({ id: 'dot', changes: { rules: 'Never push.' } })
   assert.equal(ruleStatus, 200, ruleBody.error)
   assert.match(ruleBody.text, /^project dot updated: rules; rules of dot saved at .*rules\.md$/)
-  assert.equal((await read('/sensencajo/state'))[1].projects[0].rules, 'Never push.', 'the modal reads them from the state')
+  assert.equal((await read('/hookah/projects/state'))[1].projects[0].rules, 'Never push.', 'the modal reads them from the state')
   // An edit by hand shows at the next poll: the route reads rules.md again once its mtime or size changes.
   writeFileSync(rulesFile, 'Never push.\nAsk first.\n')
-  assert.equal((await read('/sensencajo/state'))[1].projects[0].rules, 'Never push.\nAsk first.')
+  assert.equal((await read('/hookah/projects/state'))[1].projects[0].rules, 'Never push.\nAsk first.')
   assert.equal((await post({ id: 'dot', changes: { rules: '' } }))[0], 200)
   assert.equal(existsSync(rulesFile), false)
   // A rules write that fails leaves the rest of the edit unapplied.
-  const presetBefore = (await read('/sensencajo/state'))[1].projects[0].preset
+  const presetBefore = (await read('/hookah/projects/state'))[1].projects[0].preset
   mkdirSync(rulesFile)
   assert.equal((await post({ id: 'dot', changes: { rules: 'x', preset: presetBefore === 'plan' ? 'implement' : 'plan' } }))[0], 400)
-  assert.equal((await read('/sensencajo/state'))[1].projects[0].preset, presetBefore)
+  assert.equal((await read('/hookah/projects/state'))[1].projects[0].preset, presetBefore)
   rmSync(rulesFile, { recursive: true })
-  assert.equal((await read('/sensencajo/state'))[1].projects[0].rules, '')
+  assert.equal((await read('/hookah/projects/state'))[1].projects[0].rules, '')
   assert.deepEqual(selected, [], 'a refused model selects nothing')
   // A coordinator preset is set before the coordinator starts: DSH cannot change a running session's preset.
   assert.deepEqual(await post({ id: 'dot', changes: { coordinatorPreset: 'implement' } }), [400, { error: 'project dot already has a coordinator; its preset is set when it starts' }])
   assert.match((await post({ id: 'bare', changes: { coordinatorPreset: 'gone' } }))[1].error, /Unknown agent preset: gone/)
   assert.match((await post({ id: 'bare', changes: { coordinatorPreset: 7 } }))[1].error, /coordinatorPreset must be a string/)
   assert.equal((await post({ id: 'bare', changes: { coordinatorPreset: 'implement' } }))[0], 200)
-  const bare = (await read('/sensencajo/state'))[1].projects[1]
+  const bare = (await read('/hookah/projects/state'))[1].projects[1]
   assert.deepEqual([bare.coordinatorPreset, bare.coordinatorModel], ['implement', { provider: '', model: '', effort: '' }], 'stored with an empty model')
 
   // One save: a dir added through a link and a duplicate, the coordinator on flash, the thread model back to inherit.
@@ -210,7 +210,7 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const after = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
   assert.deepEqual([after.projects.dot.dirs, after.projects.dot.preset, after.threads.s1], [[other], 'implement', thread])
   delete services.modelController
-  assert.equal((await read('/sensencajo/models'))[0], 503, 'no catalog: the modal falls back to text fields')
+  assert.equal((await read('/hookah/projects/models'))[0], 503, 'no catalog: the modal falls back to text fields')
 })
 
 test('global defaults: checked like a project, copied into new projects only, never into existing ones', async () => {
@@ -233,11 +233,11 @@ test('global defaults: checked like a project, copied into new projects only, ne
   const post = async (changes) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ changes })) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-    await routes['/sensencajo/defaults'].handler(req, res, { principal: { kind: 'owner' } })
+    await routes['/hookah/projects/defaults'].handler(req, res, { principal: { kind: 'owner' } })
     return [res.status, res.body]
   }
-  const state = async () => (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
-  assert.equal(routes['/sensencajo/defaults'].auth, 'required')
+  const state = async () => (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
+  assert.equal(routes['/hookah/projects/defaults'].auth, 'required')
   assert.deepEqual((({ coordinatorHiddenTools, ...rest }) => rest)((await state()).defaults),
     { defaultThreadModel: { provider: '', model: '', effort: '' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: '', defaultCoordinatorPreset: '', prices: [], runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [] })
   // Prices and peak hours (0106 row 7): each refusal names what is wrong, and leaves the store alone.
@@ -270,7 +270,7 @@ test('global defaults: checked like a project, copied into new projects only, ne
   assert.equal(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).defaults.coordinatorHiddenTools, undefined)
   for (const [value, message] of [
     ['workflow', /^coordinatorHiddenTools must be a list of tool names$/], [['a', 1], /^coordinatorHiddenTools must be a list of tool names$/],
-    [['a', ' sensencajo_spawn_thread '], /^sensencajo_spawn_thread is one the coordinator needs$/],
+    [['a', ' projects_spawn_thread '], /^projects_spawn_thread is one the coordinator needs$/],
   ]) assert.match((await post({ coordinatorHiddenTools: value }))[1].error, message)
   assert.equal((await post({ coordinatorHiddenTools: [' b ', 'a', '', 'b'] }))[0], 200)
   assert.deepEqual(await hidden(), ['b', 'a'])
@@ -378,26 +378,26 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
     await routes[path].handler(req, res, { principal: { kind: owner ? 'owner' : 'guest' } })
     return [res.status, res.body]
   }
-  for (const path of ['/sensencajo/thread', '/sensencajo/projects']) {
+  for (const path of ['/hookah/projects/thread', '/hookah/projects/projects']) {
     assert.equal(routes[path].auth, 'required', path)
     assert.equal((await post(path, {}, true, 'text/plain'))[0], 415, path)
   }
 
-  assert.equal((await post('/sensencajo/projects', { name: 'Dot', dirs: [repo] }, false))[0], 403)
-  assert.match((await post('/sensencajo/projects', { name: 'Dot' }))[1].error, /body must be \{ name, dirs \}/)
-  assert.match((await post('/sensencajo/projects', { name: 'Dot', dirs: ['relative/dir'] }))[1].error, /absolute/, 'a bad dir is refused')
-  const [status, reply] = await post('/sensencajo/projects', { name: 'Dot', dirs: [repo, other] })
+  assert.equal((await post('/hookah/projects/projects', { name: 'Dot', dirs: [repo] }, false))[0], 403)
+  assert.match((await post('/hookah/projects/projects', { name: 'Dot' }))[1].error, /body must be \{ name, dirs \}/)
+  assert.match((await post('/hookah/projects/projects', { name: 'Dot', dirs: ['relative/dir'] }))[1].error, /absolute/, 'a bad dir is refused')
+  const [status, reply] = await post('/hookah/projects/projects', { name: 'Dot', dirs: [repo, other] })
   assert.equal(status, 200, reply.error)
-  const state = await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
+  const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.deepEqual([state.projects[0].id, state.projects[0].dirs, state.projects[0].threadModel, state.projects[0].preset],
     ['dot', [repo, other], { provider: 'p', model: 'm1', effort: '' }, 'plan'], 'the defaults are copied into a project added from the panel')
 
-  assert.equal((await post('/sensencajo/thread', { projectId: 'dot', task: 'x' }, false))[0], 403)
-  assert.deepEqual(await post('/sensencajo/thread', { projectId: 'dot', task: '  \n ' }), [400, { error: 'task must not be empty' }])
-  assert.match((await post('/sensencajo/thread', { projectId: 'dot', dir: root, task: 'x' }))[1].error, /is not a dir of project dot/)
+  assert.equal((await post('/hookah/projects/thread', { projectId: 'dot', task: 'x' }, false))[0], 403)
+  assert.deepEqual(await post('/hookah/projects/thread', { projectId: 'dot', task: '  \n ' }), [400, { error: 'task must not be empty' }])
+  assert.match((await post('/hookah/projects/thread', { projectId: 'dot', dir: root, task: 'x' }))[1].error, /is not a dir of project dot/)
   assert.equal(created.length, 0)
   assert.equal(state.projects[0].coordinator, undefined, 'adding a project starts no coordinator')
-  const started = await post('/sensencajo/thread', { projectId: 'dot', dir: other, task: ' fix it \n' })
+  const started = await post('/hookah/projects/thread', { projectId: 'dot', dir: other, task: ' fix it \n' })
   assert.equal(started[0], 200, started[1].error)
   assert.deepEqual(created[0].meta, { cwd: realpathSync(join(root, 'projects', 'dot')), agentPreset: 'plan' }, 'a thread started from the panel has no parent session')
   assert.deepEqual([created[0].recorded?.provider, created[0].recorded?.model], ['p', 'm1'], 'a thread on its project\'s own model records it')
@@ -405,8 +405,8 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
   assert.match(JSON.stringify(followups[0]), /fix it/)
 
   // Start coordinator: an owner-only route that runs the command's createCoordinator with no options.
-  assert.equal((await post('/sensencajo/project', { id: 'dot', changes: { coordinatorPreset: 'review' } }))[0], 200)
-  const coordinator = '/sensencajo/project/coordinator'
+  assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { coordinatorPreset: 'review' } }))[0], 200)
+  const coordinator = '/hookah/projects/project/coordinator'
   assert.equal(routes[coordinator].auth, 'required')
   assert.equal((await post(coordinator, { projectId: 'dot' }, false))[0], 403)
   assert.deepEqual(await post(coordinator, { projectId: 7 }), [400, { error: 'body must be { projectId }' }])
@@ -421,13 +421,13 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
   assert.deepEqual([created[1].agentOptions.provider, created[1].agentOptions.model], ['p', 'm1'], 'on the coordinator model the project stored')
   assert.deepEqual([created[1].recorded?.provider, created[1].recorded?.model], ['p', 'm1'], 'recorded in the session, so DSH\'s picker shows it')
   assert.equal(followups.length, 2)
-  assert.match(followups[1].content[0].text, /^You are the coordinator of the sensencajo project Dot \(id dot\)/, 'the brief starts its first turn')
-  const after = await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
+  assert.match(followups[1].content[0].text, /^You are the coordinator of the project Dot \(id dot\)/, 'the brief starts its first turn')
+  const after = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(after.projects[0].coordinator?.sessionId, made.text.split(' ')[1])
   assert.match((await post(coordinator, { projectId: 'dot' }))[1].text, /already has coordinator/, 'a second click creates nothing')
   assert.equal(created.length, 2)
-  assert.equal((await post('/sensencajo/projects', { name: 'Arc', dirs: [other] }))[0], 200)
-  assert.equal((await post('/sensencajo/project/archive', { projectId: 'arc', archived: true }))[0], 200)
+  assert.equal((await post('/hookah/projects/projects', { name: 'Arc', dirs: [other] }))[0], 200)
+  assert.equal((await post('/hookah/projects/project/archive', { projectId: 'arc', archived: true }))[0], 200)
   assert.deepEqual(await post(coordinator, { projectId: 'arc' }), [400, { error: 'project arc is archived; unarchive it first' }])
   assert.equal(created.length, 2)
 })
@@ -451,13 +451,13 @@ test('panel history: 7 days of cost and cache share without a budget, today\'s c
   const logs = { hub: [] }
   const ctx = fakeCtx({
     commands: { register: () => () => {} },
-    webServer: { register: (r) => { if (r.path === '/sensencajo/state') route = r; return () => {} } },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: { get: () => undefined },
     sessionController: { events: async ({ address }) => ({ records: logs[address.sessionId] ?? [], hasMore: false, cursor: 0 }) },
   })
   apply(ctx, { root })
   await wait(20)
-  const state = async () => (await (await route.resource(new Request('http://x/sensencajo/state'))).json()).projects
+  const state = async () => (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects
   const [before] = await state()
   // Oldest first; the day 9 back is out of the window; $2 per million missed or written, $1 per million read from cache.
   assert.deepEqual(before.days.map((d) => d.day), [day(-6), day(-5), day(-4), day(-3), day(-2), day(-1), day(0)])

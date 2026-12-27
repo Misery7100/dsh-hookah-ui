@@ -16,7 +16,7 @@ test('one package brings every plugin, each with what it runs and nothing else o
   const [{ files }] = Object.values(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' })))
   const paths = files.map(f => f.path)
   assert.deepEqual(paths.filter(f => f.startsWith('plugins/projects/')).sort(), [
-    'client/index.js', 'cordis.patch.yml', 'host/index.js', 'host/store.js', 'icon.svg', 'locale/en.json', 'package.json',
+    'client/index.js', 'cordis.patch.yml', 'host/index.js', 'host/lock.js', 'host/store.js', 'icon.svg', 'locale/en.json', 'package.json',
   ].map(f => `plugins/projects/${f}`))
   assert.deepEqual([...new Set(paths.filter(f => f.startsWith('plugins/ui/')).map(f => f.split('/')[2]))].sort(),
     ['cordis.patch.yml', 'forks', 'home', 'host', 'lib'])
@@ -24,15 +24,20 @@ test('one package brings every plugin, each with what it runs and nothing else o
     ['LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md', 'icon.svg', 'locale/en.json', 'package.json'])
 })
 
-test("the coordinator's manifest names its browser half and is not a package of its own", () => {
+test("the manifest of projects names its browser half and is not a package of its own", () => {
   assert.equal(inner.private, true)
   assert.equal(inner.dsh.bundle, undefined)
   assert.match(readFileSync('plugins/projects/client/index.js', 'utf8'), new RegExp(`id: '${inner.name}'`))
 })
 
-// dsh runs one row per id: with the former package beside this one, one coordinator still writes store.json (row 4).
-test('its rows keep the ids of the former package, and none is switched off', () => {
-  assert.deepEqual([...patch.matchAll(/^ +- id: (.+)$/gm)].map(m => m[1]), ['sensencajo', 'worktree'])
+test('projects has a row of its own and its data beside no other plugin\'s (0051 rows 5, 6)', () => {
+  assert.deepEqual([...patch.matchAll(/^ +- id: (.+)$/gm)].map(m => m[1]), ['hookah-projects', 'worktree'])
   assert.doesNotMatch(patch, /disabled/)
-  assert.match(patch, /root: !!js dshHomePath\('sensencajo'\)/)
+  assert.match(patch, /root: !!js dshHomePath\('hookah-harness', 'projects'\)/)
+})
+
+test('the former name is nowhere in what is published or tested (0051 row 5)', () => {
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'plugins', 'build', 'locale', 'package.json', 'README.md', 'CHANGELOG.md'], { encoding: 'utf8' }).trim().split('\n')
+  const former = new RegExp(['sensen', 'cajo'].join(''), 'i')
+  assert.deepEqual(files.filter(file => existsSync(file) && former.test(readFileSync(file, 'latin1'))), [])
 })

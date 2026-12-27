@@ -3,11 +3,11 @@ import { mkdtempSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-export const tmp = () => realpathSync(mkdtempSync(join(tmpdir(), 'sensencajo-')))
+export const tmp = () => realpathSync(mkdtempSync(join(tmpdir(), 'hui-')))
 /** One criterion, as every spawn by the tool must carry (0122 row 1). */
 export const CRITERIA = Object.freeze([{ id: 'A1', text: 'it works', check: 'npm test' }])
-/** What sensencajo steers to a coordinator (0153 row 1); the stand-ins file it with the other messages the coordinator got. */
-export const isNews = (m) => ['sensencajo-report', 'sensencajo-pr-wait'].includes(m.source.kind)
+/** What Hookah steers to a coordinator (0153 row 1); the stand-ins file it with the other messages the coordinator got. */
+export const isNews = (m) => ['projects-report', 'projects-pr-wait'].includes(m.source.kind)
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** A minimal stand-in for the Cordis context apply() receives. */
@@ -113,7 +113,7 @@ export const settle = () => new Promise((resolve) => setImmediate(resolve))
 export function layoutStub() {
   const listeners = new Set()
   const layout = {
-    active: 'sensencajo', selected: [],
+    active: 'hookah-projects', selected: [],
     panelInfo: { subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn) }, getSnapshot: () => ({ activePanelId: layout.active }) },
     selectPanel: (id) => { layout.selected.push(id); layout.active = id },
     // What DSH does on its own, such as clearing an archived session it last showed.

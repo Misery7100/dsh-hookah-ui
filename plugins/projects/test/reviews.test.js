@@ -51,19 +51,19 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   const edit = async (changes) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ id: 'dot', changes })) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-    await routes['/sensencajo/project'].handler(req, res, { principal: { kind: 'owner' } })
+    await routes['/hookah/projects/project'].handler(req, res, { principal: { kind: 'owner' } })
     return res.body
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
   const stored = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')) }
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = live.get([...live.keys()][0])
   const toolOf = (name) => tools.find(([id, t]) => id === hub.id && t.name === name)[1]
-  const id = (await toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: 'edit a', task: 'edit a', criteria: CRITERIA }, { agent: hub })).split(' ')[1]
+  const id = (await toolOf('projects_spawn_thread').execute({ dir: repo, title: 'edit a', task: 'edit a', criteria: CRITERIA }, { agent: hub })).split(' ')[1]
   const briefPath = join(realpathSync(join(root, 'projects', 'dot')), 'reviews', `${id}.md`)
-  const brief = async () => { await toolOf('sensencajo_review_brief').execute({ thread: id }); return readFileSync(briefPath, 'utf8') }
-  const record = (reply) => toolOf('sensencajo_review_record').execute({ thread: id, reply })
+  const brief = async () => { await toolOf('projects_review_brief').execute({ thread: id }); return readFileSync(briefPath, 'utf8') }
+  const record = (reply) => toolOf('projects_review_record').execute({ thread: id, reply })
   let turn = 0
   const report = async () => {
     turn += 1
@@ -151,10 +151,10 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   await brief()
   await record('A1: held — ok')
   assert.match(await report(), /Review: none owed, nothing changed since the review of/)
-  assert.match(await toolOf('sensencajo_close_thread').execute({ thread: id, action: 'resolve' }), /resolved/)
+  assert.match(await toolOf('projects_close_thread').execute({ thread: id, action: 'resolve' }), /resolved/)
   // 0143 rows 1, 5, 7: a criterion CI settles never keeps a review from carrying, nor counts; the panel reads who settles it.
   const before = (await stored()).projects.dot.stats
-  const ci = (await toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: 'edit b', task: 'edit b', criteria: [...CRITERIA, { id: 'A2', text: 'is covered', check: 'codecov/patch', by: 'ci' }] }, { agent: hub })).split(' ')[1]
+  const ci = (await toolOf('projects_spawn_thread').execute({ dir: repo, title: 'edit b', task: 'edit b', criteria: [...CRITERIA, { id: 'A2', text: 'is covered', check: 'codecov/patch', by: 'ci' }] }, { agent: hub })).split(' ')[1]
   const say = async (n) => {
     await ctx.listeners['session/event']({ id: ci }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'Status: done\nVerified: A1 passed' }] } } })
     await ctx.listeners['session/event']({ id: ci }, { type: 'turn/end', data: { turn: n, reason: { kind: 'completed' } } })
@@ -165,13 +165,13 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   assert.match(firstReport, / criteria="1\/1" [^]*\n\nNot settled yet: A2 \(CI\)\n/)
   assert.doesNotMatch(firstReport, /Review: none owed/)
   assert.equal((await state()).threads.find((t) => t.sessionId === ci).reviewOwed, true, 'a criterion CI settles skips no review')
-  await toolOf('sensencajo_review_brief').execute({ thread: ci })
-  assert.equal(await toolOf('sensencajo_review_record').execute({ thread: ci, reply: 'A1: held — ok\nA2: unproven — CI only' }), 'review of sensencajo/dot-2 recorded: 1 held')
+  await toolOf('projects_review_brief').execute({ thread: ci })
+  assert.equal(await toolOf('projects_review_record').execute({ thread: ci, reply: 'A1: held — ok\nA2: unproven — CI only' }), 'review of threads/dot-2 recorded: 1 held')
   assert.match(await say(2), /\n\nReview: none owed, nothing changed since the review of/)
   const after = (await stored()).projects.dot.stats
   assert.deepEqual([after.criteriaNamed - before.criteriaNamed, after.criteriaTotal - before.criteriaTotal, after.unproven ?? 0], [2, 2, before.unproven ?? 0])
   assert.deepEqual((await state()).threads.find((t) => t.sessionId === ci).criteria, [{ id: 'A1', text: 'it works', named: true }, { id: 'A2', text: 'is covered', named: false, by: 'ci' }])
-  const by = toolOf('sensencajo_spawn_thread').parameters.properties.criteria.items.properties.by
+  const by = toolOf('projects_spawn_thread').parameters.properties.criteria.items.properties.by
   assert.deepEqual([by.enum, by.description], [['reviewer', 'ci', 'owner'], 'Who settles it: reviewer, the default; ci, when only CI on the pull request can show it; owner, when only the owner can judge it.'])
 
   // 0139 row 6: newlines separate globs as commas do, for both lists.
@@ -219,22 +219,22 @@ test('proposed rules: the coordinator proposes from two threads, only the owner 
   const post = async (body, kind = 'owner') => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-    await routes['/sensencajo/rule'].handler(req, res, { principal: { kind } })
+    await routes['/hookah/projects/rule'].handler(req, res, { principal: { kind } })
     return res
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects.find((p) => p.id === 'dot')
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects.find((p) => p.id === 'dot')
   const stored = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot }
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = live.get([...live.keys()][0])
   const toolOf = (name) => tools.find(([id, t]) => id === hub.id && t.name === name)?.[1]
-  const spawn = async (task) => (await toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: task, task, criteria: CRITERIA }, { agent: hub })).split(' ')[1]
+  const spawn = async (task) => (await toolOf('projects_spawn_thread').execute({ dir: repo, title: task, task, criteria: CRITERIA }, { agent: hub })).split(' ')[1]
   const a = await spawn('fix the parser')
   // Started by the owner: untitled, so the whole task names it.
   const b = (await run(`thread dot tidy ${'the very long module name '.repeat(4)}`)).text.split(' ')[1]
   // Row 2: coordinators only.
-  assert.equal(tools.filter(([, t]) => t.name === 'sensencajo_propose_rule').map(([id]) => id).join(), hub.id)
-  const propose = (args) => toolOf('sensencajo_propose_rule').execute(args)
+  assert.equal(tools.filter(([, t]) => t.name === 'projects_propose_rule').map(([id]) => id).join(), hub.id)
+  const propose = (args) => toolOf('projects_propose_rule').execute(args)
   const rule = 'Unset every proxy variable before running tests.'
   const why = 'Both threads failed their first test run behind the proxy.'
   // Row 3: refusals, in order; a thread of another project is not one of this project's.
@@ -242,7 +242,7 @@ test('proposed rules: the coordinator proposes from two threads, only the owner 
   assert.equal((await run(`project add Other ${other}`)).kind, 'success')
   assert.equal((await run('project coordinator other')).kind, 'success')
   const otherHub = [...live.values()].find((agent) => ![hub.id, a, b].includes(agent.id))
-  const foreign = (await tools.find(([id, t]) => id === otherHub.id && t.name === 'sensencajo_spawn_thread')[1].execute({ dir: other, title: 'elsewhere', task: 'elsewhere', criteria: CRITERIA }, { agent: otherHub })).split(' ')[1]
+  const foreign = (await tools.find(([id, t]) => id === otherHub.id && t.name === 'projects_spawn_thread')[1].execute({ dir: other, title: 'elsewhere', task: 'elsewhere', criteria: CRITERIA }, { agent: otherHub })).split(' ')[1]
   await assert.rejects(propose({ rule, why, threads: [a, foreign] }), new RegExp(`^Error: ${foreign} is not a thread of project Dot$`))
   await assert.rejects(propose({ rule, why, threads: [a, 'nope'] }), /^Error: nope is not a thread of project Dot$/)
   await assert.rejects(propose({ rule, why, threads: [a, a] }), /^Error: a rule needs two or more threads that show it$/)
@@ -300,45 +300,45 @@ test('proposed rules: the coordinator proposes from two threads, only the owner 
   const del = async () => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ projectId: 'dot' })) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-    await routes['/sensencajo/project/delete'].handler(req, res, { principal: { kind: 'owner' } })
+    await routes['/hookah/projects/project/delete'].handler(req, res, { principal: { kind: 'owner' } })
     return res.body
   }
   assert.equal((await del()).ok, true)
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
-  await assert.rejects(toolOf('sensencajo_propose_rule').execute({ rule: 'A new rule.', why, threads: [a, b] }), new RegExp(`^Error: ${a} is not a thread of project Dot$`))
+  await assert.rejects(toolOf('projects_propose_rule').execute({ rule: 'A new rule.', why, threads: [a, b] }), new RegExp(`^Error: ${a} is not a thread of project Dot$`))
   ctx.dispose()
 })
 
 test('an opened report names other threads by their tasks, the longest id first (0128 p0#51, 0140 row 18)', async () => {
   const root = tmp()
-  const thread = (n, task, extra = {}) => ({ projectId: 'dot', dir: '/w', task, branch: `sensencajo/dot-${n}`, worktree: `/w/.wt/sensencajo/dot-${n}`, createdAt: n, ...extra })
+  const thread = (n, task, extra = {}) => ({ projectId: 'dot', dir: '/w', task, branch: `threads/dot-${n}`, worktree: `/w/.wt/threads/dot-${n}`, createdAt: n, ...extra })
   writeFileSync(join(root, 'store.json'), JSON.stringify({
     format: 1, defaults: {},
     threads: {
-      s1: thread(1, 'fix the parser', { lastReport: 'Mine is sensencajo/dot-1 in /w/.wt/sensencajo/dot-1 (s1). Rebased on sensencajo/dot-12 from s12 at /w/.wt/sensencajo/dot-12.', lastReportedTurn: 2 }),
+      s1: thread(1, 'fix the parser', { lastReport: 'Mine is threads/dot-1 in /w/.wt/threads/dot-1 (s1). Rebased on threads/dot-12 from s12 at /w/.wt/threads/dot-12.', lastReportedTurn: 2 }),
       // 0145 row 3: a titled thread goes by its title, its ids worded the same way.
-      s4: thread(4, 'Rename it after sensencajo/dot-1', { title: 'Rename for sensencajo/dot-1' }),
+      s4: thread(4, 'Rename it after threads/dot-1', { title: 'Rename for threads/dot-1' }),
       s12: thread(12, `tidy ${'the module '.repeat(6)}`),
       // 0128 row 55: a task and a criterion that name another thread, and the thread's own branch.
-      s3: thread(3, 'Rebase sensencajo/dot-3 on sensencajo/dot-1 (s12).', { contract: { criteria: [{ id: 'A1', text: 'merges with sensencajo/dot-12 and /w/.wt/sensencajo/dot-1', check: 'x' }] } }),
+      s3: thread(3, 'Rebase threads/dot-3 on threads/dot-1 (s12).', { contract: { criteria: [{ id: 'A1', text: 'merges with threads/dot-12 and /w/.wt/threads/dot-1', check: 'x' }] } }),
     },
-    queued: { 'queued-1': { projectId: 'dot', args: { task: 'after sensencajo/dot-1 and s3' }, by: 'command' }, 'queued-2': { projectId: 'dot', args: { title: 'After s1', task: 'wait for sensencajo/dot-4, then s1' }, by: 'tool' } },
+    queued: { 'queued-1': { projectId: 'dot', args: { task: 'after threads/dot-1 and s3' }, by: 'command' }, 'queued-2': { projectId: 'dot', args: { title: 'After s1', task: 'wait for threads/dot-4, then s1' }, by: 'tool' } },
     projects: {
-      dot: { id: 'dot', name: 'Dot', dirs: ['/w'], threadDefaults: { provider: '', model: '' }, coordinatorDefaults: { provider: '', model: '' }, prWaits: { 'https://x/pull/1': { at: 1 }, 'https://x/pull/2': { at: 2 } }, ruleProposals: [{ id: 1, rule: 'Rebase first.', why: 'sensencajo/dot-1 and sensencajo/dot-12 both hit it.', threads: ['s1', 's3', 's4'], at: 1, by: 'hub' }] },
+      dot: { id: 'dot', name: 'Dot', dirs: ['/w'], threadDefaults: { provider: '', model: '' }, coordinatorDefaults: { provider: '', model: '' }, prWaits: { 'https://x/pull/1': { at: 1 }, 'https://x/pull/2': { at: 2 } }, ruleProposals: [{ id: 1, rule: 'Rebase first.', why: 'threads/dot-1 and threads/dot-12 both hit it.', threads: ['s1', 's3', 's4'], at: 1, by: 'hub' }] },
     },
   }))
   const routes = {}
   const ctx = fakeCtx({ webServer: { register: (r) => { routes[r.path] = r; return () => {} } }, agents: { get: () => undefined } })
   apply(ctx, { root })
-  const [project] = (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects
+  const [project] = (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects
   const long = `"tidy ${'the module '.repeat(6)}`.slice(0, 40) + '…"'
   // The thread's own ids stay for the panel's scrub; another thread's read as its task, never cut inside a longer one.
   assert.equal(project.threads.find((t) => t.sessionId === 's1').lastReport,
-    `Mine is sensencajo/dot-1 in /w/.wt/sensencajo/dot-1 (s1). Rebased on ${long} from ${long} at ${long}.`)
+    `Mine is threads/dot-1 in /w/.wt/threads/dot-1 (s1). Rebased on ${long} from ${long} at ${long}.`)
   assert.equal(project.ruleProposals[0].why, `"fix the parser" and ${long} both hit it.`)
   // 0128 row 55: tasks and criteria read the same way, in rows and queued starts; the store keeps the text as written.
   const s3 = project.threads.find((t) => t.sessionId === 's3')
-  assert.equal(s3.task, `Rebase sensencajo/dot-3 on "fix the parser" (${long}).`)
+  assert.equal(s3.task, `Rebase threads/dot-3 on "fix the parser" (${long}).`)
   assert.deepEqual(s3.criteria.map((c) => c.text), [`merges with ${long} and "fix the parser"`])
   // A quoted task that names threads itself brings no id back.
   assert.deepEqual(project.queued.map((q) => [q.task, q.fullTask]), [['after "fix the parser" and "Rebase a thread on a thread (a thread)."', undefined],
@@ -347,13 +347,13 @@ test('an opened report names other threads by their tasks, the longest id first 
   assert.deepEqual([s4.task, s4.fullTask], ['Rename for "fix the parser"', 'Rename it after "fix the parser"'])
   assert.ok(!('fullTask' in s3), 'only beside a title')
   assert.deepEqual(project.ruleProposals[0].tasks, ['fix the parser', `Rebase "Rebase a thread on a thread (a thread)." on "fix the parser" (${long}).`, 'Rename for "fix the parser"'])
-  assert.equal(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads.s3.task, 'Rebase sensencajo/dot-3 on sensencajo/dot-1 (s12).')
-  // 0141 row 6: the panel gets how many pull requests sensencajo watches.
+  assert.equal(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads.s3.task, 'Rebase threads/dot-3 on threads/dot-1 (s12).')
+  // 0141 row 6: the panel gets how many pull requests Hookah watches.
   assert.equal(project.prWaits, 2)
   ctx.dispose()
 })
 
-/** A project with a coordinator, whose done threads sensencajo reviews through a stand-in for DSH's subagent service. */
+/** A project with a coordinator, whose done threads Hookah reviews through a stand-in for DSH's subagent service. */
 async function reviewBench(more = {}) {
   const bench = {}
   const root = tmp()
@@ -415,7 +415,7 @@ async function reviewBench(more = {}) {
   const hub = live.get([...live.keys()][0])
   const toolOf = (name) => tools.find(([id, t]) => id === hub.id && t.name === name)[1]
   const criteria = [{ id: 'A1', text: 'x', check: 'x' }, { id: 'A2', text: 'y', check: 'y' }, { id: 'A3', text: 'z', check: 'z', by: 'ci' }]
-  const spawn = async (extra = {}) => (await toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, ...extra }, { agent: hub })).split(' ')[1]
+  const spawn = async (extra = {}) => (await toolOf('projects_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, ...extra }, { agent: hub })).split(' ')[1]
   const event = (id, type, data) => ctx.listeners['session/event']({ id }, { type, data })
   const end = async (id, turn, text = 'Status: done\nVerified: A1 passed; A2 passed') => {
     await event(id, 'turn/start', { turn })
@@ -423,7 +423,7 @@ async function reviewBench(more = {}) {
     await event(id, 'turn/end', { turn, reason: { kind: 'completed' } })
     await wait(150)
   }
-  const reports = (id) => hub.followups.filter((m) => m.source.kind === 'sensencajo-report').map((m) => m.content[0].text).filter((t) => t.includes(`session="${id}"`))
+  const reports = (id) => hub.followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text).filter((t) => t.includes(`session="${id}"`))
   const reviewOf = (text) => /\n\n(Review: [^]*?)(?:\n\n|\nUsage|\n<\/thread-report>)/.exec(text)?.[1]
   const store = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')) }
 
@@ -435,11 +435,11 @@ async function reviewBench(more = {}) {
     if (status !== 200) throw new Error(answer.error)
     return answer
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
-  return Object.assign(bench, { state, tools, post, remove: () => post('/sensencajo/project/delete', { projectId: 'dot' }), root, repo, live, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store })
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
+  return Object.assign(bench, { state, tools, post, remove: () => post('/hookah/projects/project/delete', { projectId: 'dot' }), root, repo, live, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store })
 }
 
-test('sensencajo reviews a done thread itself and sends its report once, with the verdict (0147 P1)', async () => {
+test('Hookah reviews a done thread itself and sends its report once, with the verdict (0147 P1)', async () => {
   const bench = await reviewBench()
   const { root, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store } = bench
 
@@ -449,7 +449,7 @@ test('sensencajo reviews a done thread itself and sends its report once, with th
   assert.deepEqual([starts.length, reports(a).length], [1, 0])
   const waiting = (await store()).threads[a]
   assert.deepEqual([waiting.reviewOwed, waiting.lastReportedTurn, waiting.pendingReport.turn, waiting.pendingReport.text.includes('Review:')], [1, 1, 1, false])
-  // Row 2: the coordinator's own subagent, heard by sensencajo alone, on no named model while none is set.
+  // Row 2: the coordinator's own subagent, heard by Hookah alone, on no named model while none is set.
   const home = realpathSync(join(root, 'projects', 'dot'))
   const { spec } = starts[0]
   assert.equal(spec.parent, hub)
@@ -467,7 +467,7 @@ test('sensencajo reviews a done thread itself and sends its report once, with th
   const after = await store()
   assert.deepEqual([after.threads[a].review.turn, after.threads[a].review.broken, after.threads[a].pendingReport, after.threads[a].lastReport === reports(a)[0], after.projects.dot.stats.reviews], [1, ['A2'], undefined, true, 1])
   assert.equal(starts[0].disposed, 0, 'one that ended is not ended again')
-  await toolOf('sensencajo_close_thread').execute({ thread: a, action: 'resolve' })
+  await toolOf('projects_close_thread').execute({ thread: a, action: 'resolve' })
 
   const others = await Promise.all(Array.from({ length: 7 }, () => spawn()))
   const [reason, fails, mute, moved, refused, plain, paused] = others
@@ -494,7 +494,7 @@ test('sensencajo reviews a done thread itself and sends its report once, with th
   await wait(2200)
   assert.deepEqual([reason, fails, refused].map((id) => reviewOf(reports(id)[0])), [`Review: not run, the reviewer ended with error.\nFull reply: ${kept(reason)}`, 'Review: not run, lost.', 'Review: not run, subagent limit reached.'])
   bench.refuse = undefined
-  await assert.rejects(toolOf('sensencajo_close_thread').execute({ thread: mute, action: 'resolve' }), /owes a review/)
+  await assert.rejects(toolOf('projects_close_thread').execute({ thread: mute, action: 'resolve' }), /owes a review/)
 
   // Nothing owed, nothing reviewed: a question; and in a paused project the report goes out as it is (row 1).
   await end(plain, 1, 'Status: question\nWhich one?')
@@ -551,7 +551,7 @@ test('sensencajo reviews a done thread itself and sends its report once, with th
 test('a review that is overtaken, or whose thread, project or coordinator goes, loses no report and records no wrong verdict (0147 P1)', async () => {
   const bench = await reviewBench({ subagentModelSelection: { allowedRoutes: () => [], defaultRoute: () => ({ provider: 'd', model: 'small' }) } })
   const { hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store } = bench
-  const close = (thread, action) => toolOf('sensencajo_close_thread').execute({ thread, action })
+  const close = (thread, action) => toolOf('projects_close_thread').execute({ thread, action })
   const say = (id, turn, text) => {
     // As DSH does with a message waiting: the next turn starts in the same breath as the done one ends.
     for (const [type, data] of [['assistant/message', { message: { content: [{ type: 'text', text }] } }], ['turn/end', { turn, reason: { kind: 'completed' } }], ['turn/start', { turn: turn + 1 }]]) {
@@ -577,8 +577,8 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
 
   // While it runs the thread counts as at work (p1#9).
   await end(busy, 1)
-  for (const tool of ['sensencajo_review_brief', 'sensencajo_review_record']) {
-    await assert.rejects(toolOf(tool).execute({ thread: busy, reply: 'A1: held' }), /^Error: sensencajo is reviewing sensencajo\/dot-2; its report brings the verdict$/)
+  for (const tool of ['projects_review_brief', 'projects_review_record']) {
+    await assert.rejects(toolOf(tool).execute({ thread: busy, reply: 'A1: held' }), /^Error: Hookah is reviewing threads\/dot-2; its report brings the verdict$/)
   }
   await assert.rejects(close(busy, 'resolve'), new RegExp(`^Error: thread ${busy} is under review; its report brings the verdict$`))
   await assert.rejects(close(busy, 'archive'), /is still working \(review\); wait for its report/)
@@ -594,7 +594,7 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   await end(boxed, 1)
   services.subagents.capacityOf = () => ({ running: 1 })
   assert.equal((await run('project rollover dot')).kind, 'success')
-  const request = hub.followups.find((m) => m.source.kind === 'sensencajo-rollover')
+  const request = hub.followups.find((m) => m.source.kind === 'projects-rollover')
   for (const handler of ctx.handlers['agent/pre-step']) await handler({ agent: hub, turn: 9, step: 1, messages: [request] }, async () => ({ kind: 'proceed', messages: [request] }))
   await event(hub.id, 'assistant/message', { message: { content: [{ type: 'text', text: 'handoff' }] } })
   await event(hub.id, 'turn/end', { turn: 9, reason: { kind: 'completed' } })
@@ -602,14 +602,14 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   const nextId = (await store()).projects.dot.coordinatorSessionId
   assert.notEqual(nextId, hub.id)
   const brief = bench.live.get(nextId).followups[0].content[0].text
-  assert.match(brief, /- sensencajo\/dot-3 [^\n]*, under review, its report comes to you\n/)
+  assert.match(brief, /- threads\/dot-3 [^\n]*, under review, its report comes to you\n/)
   assert.doesNotMatch(brief, /subagents? still runs?/)
 
   // The coordinator is archived meanwhile: the verdict is kept and the report skipped, as any is then (p1#15).
   services.workspaceRegistry.archivedSessionIds.push(nextId)
   starts[2].end('A1: held\nA2: held')
   await wait(100)
-  const all = () => [...bench.live.values()].flatMap((a) => a.followups).filter((m) => m.source.kind === 'sensencajo-report' && m.content[0].text.includes(`session="${boxed}"`))
+  const all = () => [...bench.live.values()].flatMap((a) => a.followups).filter((m) => m.source.kind === 'projects-report' && m.content[0].text.includes(`session="${boxed}"`))
   assert.equal(all().length, 0)
   assert.deepEqual([(await store()).threads[boxed].pendingReport, (await store()).threads[boxed].review.turn], [undefined, 1])
   services.workspaceRegistry.archivedSessionIds.pop()
@@ -640,7 +640,7 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   for (const handler of cut.ctx.handlers['session/event']) handler({ id: early }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
   cut.ctx.dispose()
   await wait(150)
-  assert.deepEqual([cut.starts.length, cut.reports(early).map(cut.reviewOf)], [0, ['Review: not run, sensencajo was reloaded.']])
+  assert.deepEqual([cut.starts.length, cut.reports(early).map(cut.reviewOf)], [0, ['Review: not run, Hookah was reloaded.']])
 
   // A reviewer that is slow to go holds up neither its report nor the next review (p1#4).
   const slow = await reviewBench()
@@ -650,12 +650,12 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   await slow.event(lazy, 'turn/start', { turn: 2 })
   await wait(50)
   assert.equal(slow.reports(lazy).length, 1)
-  assert.match(await slow.toolOf('sensencajo_review_brief').execute({ thread: lazy }), /^The brief for /)
+  assert.match(await slow.toolOf('projects_review_brief').execute({ thread: lazy }), /^The brief for /)
   await slow.end(lazy, 3)
   assert.equal(slow.starts.length, 2)
   slow.starts[1].end('A1: held\nA2: held')
   await wait(50)
-  assert.equal((await slow.toolOf('sensencajo_close_thread').execute({ thread: lazy, action: 'resolve' })).includes('resolved'), true)
+  assert.equal((await slow.toolOf('projects_close_thread').execute({ thread: lazy, action: 'resolve' })).includes('resolved'), true)
   slow.ctx.dispose()
 
   // A DSH without the service: the report goes out as before (row 5).
@@ -687,12 +687,12 @@ test("a coordinator does without the owner's list of tools, at a start and at a 
     const hub = agent('hub')
     const ctx = fakeCtx({ commands: { register: () => () => {} }, tools: {}, agents: { get: (id) => (id === 'hub' ? hub : undefined), list: () => [hub] } })
     ctx.logger.warn = (line) => warned.push(line)
-    // A coordinator live when sensencajo loads, then one that starts.
+    // A coordinator live when Hookah loads, then one that starts.
     apply(ctx, { root })
     await ctx.listeners['agent/disposed']({ agent: hub })
     await ctx.listeners['agent/created']({ agent: hub, source: 'startup' })
     assert.deepEqual(denied, expected === undefined ? [] : [['hub', expected], ['hub', expected]])
-    assert.deepEqual(warned.filter((line) => line.includes('hidden')), expected === undefined ? Array(2).fill('sensencajo: no tool hidden from coordinator hub: run_code is reserved') : [])
+    assert.deepEqual(warned.filter((line) => line.includes('hidden')), expected === undefined ? Array(2).fill('hookah-projects: no tool hidden from coordinator hub: run_code is reserved') : [])
     ctx.dispose()
     assert.equal(shown.length, expected === undefined ? 0 : 1, 'unloading gives the tools back')
   }
@@ -713,7 +713,7 @@ test('a start names the open work whose scope shares files, and a pull request t
   }
   execFileSync('git', ['-C', repo, 'add', '-A'])
   const criteria = [{ id: 'A1', text: 'x', check: 'x' }]
-  const start = (scope) => toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, ...(scope === undefined ? {} : { scope }) }, { agent: hub })
+  const start = (scope) => toolOf('projects_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, ...(scope === undefined ? {} : { scope }) }, { agent: hub })
   const idOf = (text) => text.split(' ')[1]
   const share = (text) => /\. (Its scope [^]*)$/.exec(text)?.[1]
 
@@ -722,30 +722,30 @@ test('a start names the open work whose scope shares files, and a pull request t
   assert.equal(share(one), undefined)
   assert.equal(share(await start()), undefined)
   assert.equal(share(await start(['docs/**'])), undefined)
-  assert.equal(share(await start(['src/deep/**'])), 'Its scope shares 1 file with sensencajo/dot-1, such as src/deep/c.js: expect a conflict, or let one wait for the other.')
-  assert.equal(share(await start(['**'])), ['Its scope shares 4 files with sensencajo/dot-1, such as CHANGELOG.md', 'Its scope shares 1 file with sensencajo/dot-3, such as docs/x.md', 'Its scope shares 1 file with sensencajo/dot-4, such as src/deep/c.js']
+  assert.equal(share(await start(['src/deep/**'])), 'Its scope shares 1 file with threads/dot-1, such as src/deep/c.js: expect a conflict, or let one wait for the other.')
+  assert.equal(share(await start(['**'])), ['Its scope shares 4 files with threads/dot-1, such as CHANGELOG.md', 'Its scope shares 1 file with threads/dot-3, such as docs/x.md', 'Its scope shares 1 file with threads/dot-4, such as src/deep/c.js']
     .map((text) => `${text}: expect a conflict, or let one wait for the other.`).join(' '))
   // Largest first, and three at most.
-  const named = (text) => [...share(text).matchAll(/shares (\d) files? with sensencajo\/dot-(\d)/g)].map(([, n, dot]) => `${dot}:${n}`)
+  const named = (text) => [...share(text).matchAll(/shares (\d) files? with threads\/dot-(\d)/g)].map(([, n, dot]) => `${dot}:${n}`)
   assert.deepEqual(named(await start(['src/**'])), ['1:3', '5:3', '4:1'])
   assert.deepEqual(named(await start(['src/**', 'docs/**'])), ['5:4', '1:3', '6:3'])
   // A file whose change needs no review is shared by nature.
-  await bench.post('/sensencajo/project', { id: 'dot', changes: { reviewSkip: { [repo]: 'CHANGELOG.md, docs/**' } } })
+  await bench.post('/hookah/projects/project', { id: 'dot', changes: { reviewSkip: { [repo]: 'CHANGELOG.md, docs/**' } } })
   assert.equal(share(await start(['CHANGELOG.md', 'docs/**'])), undefined)
 
-  // Resolved work counts only while its branch has a pull request that sensencajo follows.
+  // Resolved work counts only while its branch has a pull request that Hookah follows.
   for (const thread of Object.keys((await bench.store()).threads)) if (thread !== hub.id) await run(`thread resolve ${thread}`)
   assert.equal(share(await start(['src/a.js'])), undefined)
-  await toolOf('sensencajo_watch_pull_request').execute({ url: 'https://github.com/o/r/pull/1' })
+  await toolOf('projects_watch_pull_request').execute({ url: 'https://github.com/o/r/pull/1' })
   const poll = async (over) => {
-    watched.get(1)({ snapshot: { state: 'open', checksRollup: 'success', checks: [], updatedAt: new Date(Date.now() - 6 * 60_000).toISOString(), unresolvedThreads: 0, reviewDecision: 'approved', mergeability: 'mergeable', headBranch: 'sensencajo/dot-1', ...over } })
+    watched.get(1)({ snapshot: { state: 'open', checksRollup: 'success', checks: [], updatedAt: new Date(Date.now() - 6 * 60_000).toISOString(), unresolvedThreads: 0, reviewDecision: 'approved', mergeability: 'mergeable', headBranch: 'threads/dot-1', ...over } })
     await wait(30)
   }
-  const told = () => hub.followups.filter((m) => m.source.kind === 'sensencajo-pr-wait').map((m) => m.content[0].text)
+  const told = () => hub.followups.filter((m) => m.source.kind === 'projects-pr-wait').map((m) => m.content[0].text)
   const IDLE = 'No thread is running. When an item is ready that shares no files with this pull request, start it now; otherwise tell the owner what waits for the merge.'
   await poll({ headSha: 'a1' })
   assert.ok(told().at(-1).endsWith(` ${IDLE}`))
-  assert.match(share(await start(['src/a.js'])), /^Its scope shares 1 file with sensencajo\/dot-1, such as src\/a\.js/)
+  assert.match(share(await start(['src/a.js'])), /^Its scope shares 1 file with threads\/dot-1, such as src\/a\.js/)
 
   // Row 3: only when nothing but the merge is left, and nothing runs, is under review or is queued.
   let n = 0
@@ -786,11 +786,11 @@ test('a start names the open work whose scope shares files, and a pull request t
   await run('project resume dot')
   // A start that waits for its price counts as work to come.
   const hour = (h) => new Date(Date.now() + h * 3_600_000).toISOString().slice(11, 16)
-  await bench.post('/sensencajo/defaults', { changes: { prices: [{ provider: 'p', model: 'm', hours: `${hour(-2)}-${hour(2)}`, hit: 1, miss: 1, output: 1, peakFactor: 2 }] } })
-  const queued = await toolOf('sensencajo_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, start: 'cheap' }, { agent: hub })
+  await bench.post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'p', model: 'm', hours: `${hour(-2)}-${hour(2)}`, hit: 1, miss: 1, output: 1, peakFactor: 2 }] } })
+  const queued = await toolOf('projects_spawn_thread').execute({ dir: repo, title: 't', task: 't', criteria, start: 'cheap' }, { agent: hub })
   assert.match(queued, /^queued /)
   assert.equal(await says(), false)
-  await toolOf('sensencajo_close_thread').execute({ thread: idOf(queued).replace(':', ''), action: 'archive' })
+  await toolOf('projects_close_thread').execute({ thread: idOf(queued).replace(':', ''), action: 'archive' })
   assert.equal(await says(), true)
   // A merge says nothing of it.
   await poll({ state: 'merged' })
@@ -815,12 +815,12 @@ test('a start names the open work whose scope shares files, and a pull request t
   apply(again, { root, maxOpenThreads: 20 })
   const later = (scope, worktree) => {
     services.worktrees.create = async (_a, { name }) => ({ path: worktree, branch: name, baseCommit: 'e'.repeat(40), repositoryRoot: repo })
-    return bench.tools.findLast(([key, t]) => key === hub.id && t.name === 'sensencajo_spawn_thread')[1].execute({ dir: repo, title: 't', task: 't', criteria, scope }, { agent: hub })
+    return bench.tools.findLast(([key, t]) => key === hub.id && t.name === 'projects_spawn_thread')[1].execute({ dir: repo, title: 't', task: 't', criteria, scope }, { agent: hub })
   }
-  assert.equal(share(await later(['src/**'], repo)), 'Its scope shares 3 files with sensencajo/dot-1, such as src/a.js: expect a conflict, or let one wait for the other.')
+  assert.equal(share(await later(['src/**'], repo)), 'Its scope shares 3 files with threads/dot-1, such as src/a.js: expect a conflict, or let one wait for the other.')
   // A folder git cannot list never fails the start.
   assert.match(await later(['src/**'], tmp()), /^thread [^ ]+ started on /)
-  assert.equal(warned.filter((text) => /^sensencajo: scope of .* not compared: /.test(text)).length, 1)
+  assert.equal(warned.filter((text) => /^hookah-projects: scope of .* not compared: /.test(text)).length, 1)
   again.dispose()
 })
 
@@ -829,10 +829,10 @@ test('what a review missed becomes a review rule: proposed from one thread, adde
   const { root, hub, run, toolOf, spawn, end, starts, store, ctx } = bench
   const one = await spawn()
   const two = await spawn()
-  const propose = (args) => toolOf('sensencajo_propose_rule').execute({ rule: 'For every await: what is left when it is cancelled there?', threads: [one], why: 'A bot found it.', for: 'reviews', ...args })
-  const answer = (id, action = 'add') => bench.post('/sensencajo/rule', { projectId: 'dot', id, action })
+  const propose = (args) => toolOf('projects_propose_rule').execute({ rule: 'For every await: what is left when it is cancelled there?', threads: [one], why: 'A bot found it.', for: 'reviews', ...args })
+  const answer = (id, action = 'add') => bench.post('/hookah/projects/rule', { projectId: 'dot', id, action })
   const said = (sent) => sent.then((body) => body.text, (error) => error.message)
-  const edit = (changes) => bench.post('/sensencajo/project', { id: 'dot', changes })
+  const edit = (changes) => bench.post('/hookah/projects/project', { id: 'dot', changes })
   const project = async () => (await store()).projects.dot
   const briefOf = (id) => readFileSync(join(realpathSync(join(root, 'projects', 'dot')), 'reviews', `${id}.md`), 'utf8')
 
@@ -866,7 +866,7 @@ test('what a review missed becomes a review rule: proposed from one thread, adde
   await assert.rejects(propose({ rule: 'for every AWAIT:  what is left when it is cancelled there?' }), /^Error: the review rules already say this$/)
   // A thread with no contract is reviewed against its task, with the same rules.
   const bare = (await run('thread dot plain work')).text.split(' ')[1]
-  await toolOf('sensencajo_review_brief').execute({ thread: bare })
+  await toolOf('projects_review_brief').execute({ thread: bare })
   assert.match(briefOf(bare), /at most once\.\n\nLook for these in the changed code[^\n]*\nFor every await[^\n]*\n\nAnswer one line for each departure/)
 
   // Row 3: at most 4000 characters, added or edited; a second rule goes after a blank line.
@@ -903,18 +903,18 @@ test('a report and a pull request message join the coordinator\'s running turn, 
     await wait(30)
   }
   const id = await spawn()
-  await toolOf('sensencajo_watch_pull_request').execute({ url: 'https://github.com/o/r/pull/1' })
+  await toolOf('projects_watch_pull_request').execute({ url: 'https://github.com/o/r/pull/1' })
   await end(id, 1, ask)
   await settle('a1')
   // Row 1: both are steered, the report under its own id.
-  assert.deepEqual(hub.steered.map((m) => [m.source.kind, m.id.startsWith('sensencajo-report-') ? m.id : undefined]),
-    [['sensencajo-report', `sensencajo-report-${id}-1`], ['sensencajo-pr-wait', undefined]])
+  assert.deepEqual(hub.steered.map((m) => [m.source.kind, m.id.startsWith('projects-report-') ? m.id : undefined]),
+    [['projects-report', `projects-report-${id}-1`], ['projects-pr-wait', undefined]])
 
   // Rows 2-3: from the rollover's request on they queue, as the request itself does.
   assert.equal((await run('project rollover dot')).kind, 'success')
   await end(id, 2, ask)
   await settle('a2')
   assert.equal(hub.steered.length, 2)
-  assert.deepEqual(hub.followups.slice(-3).map((m) => m.source.kind), ['sensencajo-rollover', 'sensencajo-report', 'sensencajo-pr-wait'])
+  assert.deepEqual(hub.followups.slice(-3).map((m) => m.source.kind), ['projects-rollover', 'projects-report', 'projects-pr-wait'])
   ctx.dispose()
 })

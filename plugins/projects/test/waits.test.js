@@ -58,7 +58,7 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = live.get([...live.keys()][0])
-  const tool = tools.find(([id, t]) => id === hub.id && t.name === 'sensencajo_watch_pull_request')[1]
+  const tool = tools.find(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request')[1]
   const url = (n) => `https://github.com/o/r/pull/${n}`
   const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString()
   const snapshot = (over) => ({ state: 'open', checksRollup: 'success', checks: [], updatedAt: minutesAgo(6), unresolvedThreads: 2, reviewDecision: 'review-required', mergeability: 'mergeable', headSha: 'abcdef1234567', ...over })
@@ -67,11 +67,11 @@ test('pull request waits: the coordinator hears once when a pull request settles
   const stored = () => JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot
 
   // Row 1: the refusals, in order.
-  assert.equal(tool.description, 'Have sensencajo follow one pull request until it merges or closes. It tells you once the checks are done and it has been quiet for 5 minutes, again after each later change, once if it has not settled after 2 hours, and when it merges or closes. One call per pull request is enough. Costs no model calls; end your turn after calling it.')
+  assert.equal(tool.description, 'Have Hookah follow one pull request until it merges or closes. It tells you once the checks are done and it has been quiet for 5 minutes, again after each later change, once if it has not settled after 2 hours, and when it merges or closes. One call per pull request is enough. Costs no model calls; end your turn after calling it.')
   await assert.rejects(tool.execute({ url: url(1) }), /^Error: watching a pull request needs DSH's Change requests & worktrees plugin; ask the owner to turn it on$/)
   services.forge = forge
   await assert.rejects(tool.execute({ url: 'https://example.com/x' }), /^Error: https:\/\/example\.com\/x is not a pull request DSH's forge can read$/)
-  assert.equal(await tool.execute({ url: url(1) }), `watching ${url(1)} until it merges or closes: sensencajo tells you once its checks are done and it has been quiet for 5 minutes, again after each later change, and when it merges or closes`)
+  assert.equal(await tool.execute({ url: url(1) }), `watching ${url(1)} until it merges or closes: Hookah tells you once its checks are done and it has been quiet for 5 minutes, again after each later change, and when it merges or closes`)
   assert.equal(await tool.execute({ url: url(1) }), `already watching ${url(1)} until it merges or closes; no new call is needed`)
   assert.deepEqual([...watched.keys()], [1])
 
@@ -81,7 +81,7 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.deepEqual(said(), [])
   // Settled: one message, and the watch and its entry stay (0142 rows 1, 4).
   await poll(1)
-  assert.deepEqual(said(), [['sensencajo-pr-wait', `Pull request #1 (${url(1)}) has settled: checks success, 2 unresolved review threads, review review-required, mergeable, head abcdef1. Still watching: you hear of its next change once it settles, and when it merges or closes.`]])
+  assert.deepEqual(said(), [['projects-pr-wait', `Pull request #1 (${url(1)}) has settled: checks success, 2 unresolved review threads, review review-required, mergeable, head abcdef1. Still watching: you hear of its next change once it settles, and when it merges or closes.`]])
   assert.deepEqual([stopped, watched.has(1)], [[], true])
   await wait(300)
   assert.deepEqual([Object.keys(stored().prWaits), stored().stats.prWaits], [[url(1)], 1])
@@ -129,7 +129,7 @@ test('pull request waits: the coordinator hears once when a pull request settles
   await tool.execute({ url: url(7) })
   hub.refuse = true
   await poll(7)
-  assert.ok(warned.includes(`sensencajo: pull request ${url(7)} not reported to the coordinator, tried again at the next poll: send refused`), warned.join('\n'))
+  assert.ok(warned.includes(`hookah-projects: pull request ${url(7)} not reported to the coordinator, tried again at the next poll: send refused`), warned.join('\n'))
   assert.equal(watched.has(7), true)
   hub.refuse = false
   await poll(7)
@@ -250,9 +250,9 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.deepEqual(Object.keys(stored().prWaits).sort(), [url(10), url(11), url(20), url(9)].sort())
   // 0142 row 5: threads whose branch a merged or closed pull request can name.
   const file = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  const branchOf = (n, extra = {}) => ({ projectId: 'dot', dir: repo, task: 't', branch: `sensencajo/dot-${n}`, worktree: join(repo, `w${n}`), createdAt: n, state: 'resolved', resolvedAt: Date.now(), ...extra })
+  const branchOf = (n, extra = {}) => ({ projectId: 'dot', dir: repo, task: 't', branch: `threads/dot-${n}`, worktree: join(repo, `w${n}`), createdAt: n, state: 'resolved', resolvedAt: Date.now(), ...extra })
   file.threads = { mine: branchOf(1), gone: branchOf(2, { removedAt: 1 }), shelved: branchOf(3), foreign: branchOf(4, { projectId: 'other' }), opened: branchOf(5, { pr: { state: 'open', url: url(40) } }),
-    first: branchOf(6, { removedAt: 1, escalatedTo: 'shelved2' }), shelved2: branchOf(3, { branch: 'sensencajo/dot-7', escalatedTo: 'taker' }), taker: branchOf(8), left: branchOf(9, { escalatedTo: 'dropped' }), dropped: branchOf(10, { removedAt: 1 }) }
+    first: branchOf(6, { removedAt: 1, escalatedTo: 'shelved2' }), shelved2: branchOf(3, { branch: 'threads/dot-7', escalatedTo: 'taker' }), taker: branchOf(8), left: branchOf(9, { escalatedTo: 'dropped' }), dropped: branchOf(10, { removedAt: 1 }) }
   writeFileSync(join(root, 'store.json'), JSON.stringify(file))
   services.workspaceRegistry.archivedSessionIds.push('shelved', 'shelved2')
   watched.clear()
@@ -274,11 +274,11 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.equal(started.length, startedOnce, 'one watch each')
   // 0142: a state told before the reload is not told again; the merge is, names its thread, and ends the watch.
   assert.deepEqual(await told(20, { ...now, headSha: 'c'.repeat(40) }), [])
-  assert.deepEqual(await told(20, { state: 'merged', headBranch: 'sensencajo/dot-1' }), ['was merged success'])
-  assert.ok(said().at(-1)[1].endsWith(', head abcdef1. Its thread is sensencajo/dot-1 (mine). Archive it once nothing more is asked of it.'), said().at(-1)[1])
+  assert.deepEqual(await told(20, { state: 'merged', headBranch: 'threads/dot-1' }), ['was merged success'])
+  assert.ok(said().at(-1)[1].endsWith(', head abcdef1. Its thread is threads/dot-1 (mine). Archive it once nothing more is asked of it.'), said().at(-1)[1])
   assert.equal(watched.has(20), false)
-  const again2 = tools.filter(([id, t]) => id === hub.id && t.name === 'sensencajo_watch_pull_request').at(-1)[1]
-  for (const [n, headBranch, tail] of [[21, 'sensencajo/dot-1', ' Its thread is sensencajo/dot-1 (mine).'], [22, 'sensencajo/dot-2', ''], [23, 'sensencajo/dot-3', ''], [24, 'sensencajo/dot-4', ''], [25, undefined, '']]) {
+  const again2 = tools.filter(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request').at(-1)[1]
+  for (const [n, headBranch, tail] of [[21, 'threads/dot-1', ' Its thread is threads/dot-1 (mine).'], [22, 'threads/dot-2', ''], [23, 'threads/dot-3', ''], [24, 'threads/dot-4', ''], [25, undefined, '']]) {
     await again2.execute({ url: url(n) })
     assert.deepEqual(await told(n, { state: 'closed', headBranch }), ['was closed success'])
     assert.ok(said().at(-1)[1].endsWith(`, head abcdef1.${tail}`), said().at(-1)[1])
@@ -300,17 +300,17 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.equal((await told(27, { headSha: 'f'.repeat(40), mergeability: 'unknown' })).length, 1)
   assert.equal((await told(27, { headSha: 'f'.repeat(40), mergeability: 'conflicting' })).length, 1)
   // 0154 row 1: something to fix names the thread that has the branch; a green pull request, and one whose thread is gone or archived, does not.
-  const pass = ' Its thread is sensencajo/dot-1 (mine): pass this on to it now, unsorted, unless you have a reason to hold it.'
+  const pass = ' Its thread is threads/dot-1 (mine): pass this on to it now, unsorted, unless you have a reason to hold it.'
   await again2.execute({ url: url(90) })
   let commit = 0
   for (const [over, tail] of [
     [{ unresolvedThreads: 1 }, pass], [{ checksRollup: 'failure' }, pass], [{ mergeability: 'conflicting' }, pass], [{}, ''],
-    [{ reviewDecision: 'changes_requested' }, ''], [{ unresolvedThreads: 1, headBranch: 'sensencajo/dot-2' }, ''],
-    [{ unresolvedThreads: 1, headBranch: 'sensencajo/dot-3' }, ''], [{ unresolvedThreads: 1, headBranch: 'sensencajo/dot-4' }, ''],
+    [{ reviewDecision: 'changes_requested' }, ''], [{ unresolvedThreads: 1, headBranch: 'threads/dot-2' }, ''],
+    [{ unresolvedThreads: 1, headBranch: 'threads/dot-3' }, ''], [{ unresolvedThreads: 1, headBranch: 'threads/dot-4' }, ''],
     // 0156 row 3: after escalations, the last thread of the chain that is still there, under its own branch.
-    [{ unresolvedThreads: 1, headBranch: 'sensencajo/dot-6' }, pass.replace('dot-1 (mine)', 'dot-8 (taker)')], [{ unresolvedThreads: 1, headBranch: 'sensencajo/dot-9' }, pass.replace('dot-1 (mine)', 'dot-9 (left)')],
+    [{ unresolvedThreads: 1, headBranch: 'threads/dot-6' }, pass.replace('dot-1 (mine)', 'dot-8 (taker)')], [{ unresolvedThreads: 1, headBranch: 'threads/dot-9' }, pass.replace('dot-1 (mine)', 'dot-9 (left)')],
   ]) {
-    assert.deepEqual((await told(90, { unresolvedThreads: 0, headBranch: 'sensencajo/dot-1', headSha: String(++commit).repeat(40), ...over })).length, 1)
+    assert.deepEqual((await told(90, { unresolvedThreads: 0, headBranch: 'threads/dot-1', headSha: String(++commit).repeat(40), ...over })).length, 1)
     assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', tail, JSON.stringify(over))
   }
   // p1#7: a forge that comes back during a look ends the old wait; the new one tells it, once.
@@ -351,19 +351,19 @@ test('pull request waits: the coordinator hears once when a pull request settles
   await wait(400)
   slow = undefined
   assert.deepEqual([said().length, readFileSync(join(root, 'store.json'), 'utf8') === kept, stored().prWaits[url(28)].told], [from28, true, undefined])
-  // 0154 p1#2: with pull requests on, sensencajo sends the rounds of a pull request it opened itself, so its thread is not named.
-  for (const [pullRequests, tail] of [[false, ' Its thread is sensencajo/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.'], [true, '']]) {
+  // 0154 p1#2: with pull requests on, Hookah sends the rounds of a pull request it opened itself, so its thread is not named.
+  for (const [pullRequests, tail] of [[false, ' Its thread is threads/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.'], [true, '']]) {
     const edited = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
     edited.projects.dot.pullRequests = pullRequests
     writeFileSync(join(root, 'store.json'), JSON.stringify(edited))
     const pulls = fakeCtx({ ...services, forge, commands: { register: () => () => {} } })
     apply(pulls, { root })
-    await tools.filter(([id, t]) => id === hub.id && t.name === 'sensencajo_watch_pull_request').at(-1)[1].execute({ url: url(41) })
-    // Its thread's pull request, and one of the same branch that sensencajo did not open.
-    await tools.filter(([id, t]) => id === hub.id && t.name === 'sensencajo_watch_pull_request').at(-1)[1].execute({ url: url(40) })
+    await tools.filter(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request').at(-1)[1].execute({ url: url(41) })
+    // Its thread's pull request, and one of the same branch that Hookah did not open.
+    await tools.filter(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request').at(-1)[1].execute({ url: url(40) })
     for (const n of [40, 41]) {
-      assert.equal((await told(n, { headBranch: 'sensencajo/dot-5', headSha: String(Number(pullRequests) + 1).repeat(40) })).length, 1)
-      assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', n === 41 ? ' Its thread is sensencajo/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.' : tail)
+      assert.equal((await told(n, { headBranch: 'threads/dot-5', headSha: String(Number(pullRequests) + 1).repeat(40) })).length, 1)
+      assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', n === 41 ? ' Its thread is threads/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.' : tail)
     }
     await wait(300)
     pulls.dispose()

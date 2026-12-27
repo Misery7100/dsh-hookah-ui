@@ -44,14 +44,14 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
     await routes[path].handler(req, res, { principal: { kind: 'owner' } })
     return [res.status, res.body]
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
-  const budget = (changes) => post('/sensencajo/project', { id: 'dot', changes: { budget: changes } })
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
+  const budget = (changes) => post('/hookah/projects/project', { id: 'dot', changes: { budget: changes } })
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1)
   // ds/pro at $1000 per 1M uncached: 3000 tokens today cost $3; a call 20 days ago is outside every period and pruned.
   const price = { provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }
-  assert.equal((await post('/sensencajo/defaults', { changes: { prices: [price] } }))[0], 200)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [price] } }))[0], 200)
   const today = new Date(now)
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12).getTime()
   // Yesterday's call costs nothing, so the figures below hold on any weekday; it only adds a day key.
@@ -72,7 +72,7 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   assert.deepEqual([(await state()).budget, (await state()).spend], [{ daily: 5, weekly: 3 }, { today: { cost: 3, unpriced: [] }, week: { cost: 3, unpriced: [] } }])
 
   // The coordinator's spawn is refused at a reached budget, before any session (row 5).
-  const spawn = tools.find((tool) => tool.name === 'sensencajo_spawn_thread')
+  const spawn = tools.find((tool) => tool.name === 'projects_spawn_thread')
   const before = created.length
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'one', task: 'one', criteria: CRITERIA }, {}),
     /^Error: project dot has spent \$3\.00 of its \$3\.00 weekly budget; new threads wait until Monday or until the owner raises it$/)
@@ -83,17 +83,17 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   assert.equal(created.length, before)
 
   // The owner's spawns go ahead with a warning (row 6).
-  const [status, reply] = await post('/sensencajo/thread', { projectId: 'dot', task: 'two' })
+  const [status, reply] = await post('/hookah/projects/thread', { projectId: 'dot', task: 'two' })
   assert.deepEqual([status, reply.warning], [200, 'over budget: $3.00 of $2.00 today'])
   assert.equal((await budget({ weekly: 1 }))[0], 200)
   assert.match((await run('thread dot three')).text, /; over budget: \$3\.00 of \$2\.00 today; over budget: \$3\.00 of \$1\.00 this week$/)
   assert.equal(created.length, before + 2)
 
   // A recount rebuilds the days (row 1); an unpriced model counts $0 and is named (row 2).
-  assert.equal((await post('/sensencajo/defaults', { changes: { prices: [{ ...price, hours: 'Sat 00:00-01:00' }] } }))[0], 200)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [{ ...price, hours: 'Sat 00:00-01:00' }] } }))[0], 200)
   await wait(20)
   assert.equal((await state()).spend.today.cost, 3)
-  assert.equal((await post('/sensencajo/defaults', { changes: { prices: [] } }))[0], 200)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [] } }))[0], 200)
   await wait(20)
   assert.deepEqual((await state()).spend.today, { cost: 0, unpriced: ['ds/pro'] })
   await spawn.execute({ dir: realpathSync(repo), title: 'four', task: 'four', criteria: CRITERIA }, {})
@@ -179,8 +179,8 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   assert.equal((await run('project coordinator dot')).kind, 'success')
   let hub
   hub = created.at(-1)
-  assert.equal(await post('/sensencajo/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }], runawayUsd: 2 } }), 200)
-  assert.equal(await post('/sensencajo/project', { id: 'dot', changes: { budget: { daily: 5 } } }), 200)
+  assert.equal(await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }], runawayUsd: 2 } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { daily: 5 } } }), 200)
 
   // Daily: nothing under 80%; one message at 80%, none more until the cap, one at the cap (row 7).
   await spend(hub, 3000)
@@ -192,7 +192,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend(hub, 1000)
   assert.deepEqual(told(), ['Budget: project Dot has reached its $5.00 daily budget ($5.10). New threads are refused until tomorrow; running threads go on. Tell the owner.'])
   // A recount and a restart send nothing twice.
-  assert.equal(await post('/sensencajo/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: 'Sat 00:00-00:01' }] } }), 200)
+  assert.equal(await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: 'Sat 00:00-00:01' }] } }), 200)
   await wait(50)
   ctx.dispose()
   await wait(20)
@@ -202,7 +202,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend(hub, 10)
   assert.deepEqual(told(), [], 'recorded levels are not sent again')
   // Weekly at 80% while the coordinator is archived: nothing, and nothing recorded, so it comes once it is back.
-  assert.equal(await post('/sensencajo/project', { id: 'dot', changes: { budget: { weekly: 6 } } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { weekly: 6 } } }), 200)
   archived.push(hub)
   await spend(hub, 10)
   assert.deepEqual(told(), [])
@@ -210,7 +210,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend(hub, 10)
   assert.deepEqual(told(), ['Budget: project Dot has spent $5.13 of its $6.00 weekly budget (85%). Finish what is running and start nothing new without asking the owner.'])
   // Lowered under the spend: the cap follows.
-  assert.equal(await post('/sensencajo/project', { id: 'dot', changes: { budget: { weekly: 5 } } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { weekly: 5 } } }), 200)
   await spend(hub, 10)
   assert.deepEqual(told(), ['Budget: project Dot has reached its $5.00 weekly budget ($5.14). New threads are refused until Monday; running threads go on. Tell the owner.'])
 
@@ -221,7 +221,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend('kid', 1500)
   assert.deepEqual(told(), [])
   await spend('kid', 1000)
-  assert.deepEqual(told(), [`Thread sensencajo/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with sensencajo_message_thread; if it does not answer, ask the owner to stop it.`])
+  assert.deepEqual(told(), [`Thread threads/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
   await spend('kid', 1000)
   assert.deepEqual(told(), [])
   const report = async (turn) => {
@@ -247,13 +247,13 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await event('turn/end', { turn: 4, reason: { kind: 'completed' } })
   await wait(20)
   jobs = []
-  assert.deepEqual(told(), [`Thread sensencajo/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with sensencajo_message_thread; if it does not answer, ask the owner to stop it.`])
+  assert.deepEqual(told(), [`Thread threads/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
   // Off at 0, and never sent to an archived coordinator.
   await report(5)
-  assert.equal(await post('/sensencajo/defaults', { changes: { runawayUsd: 0 } }), 200)
+  assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 0 } }), 200)
   await spend('kid', 3000)
   assert.deepEqual(told(), [])
-  assert.equal(await post('/sensencajo/defaults', { changes: { runawayUsd: 1 } }), 200)
+  assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 1 } }), 200)
   archived.push(hub)
   await spend('kid', 3000)
   assert.deepEqual(told(), [])
@@ -288,7 +288,7 @@ test('usage ledger: each call counted once per model and period, subagents into 
     } }))
   const ctx = fakeCtx({
     commands: { register: () => () => {} },
-    webServer: { register: (r) => { routes[r.path] = r; if (r.path === '/sensencajo/state') route = r; return () => {} } },
+    webServer: { register: (r) => { routes[r.path] = r; if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: { get: () => undefined },
     sessionController: {
       resolveAgent: async () => ({ agent: { followup: (m) => reports.push(/^Usage since the last report: .*$/m.exec(m.content[0].text)?.[0]), steer(m) { this.followup(m) } } }),
@@ -307,14 +307,14 @@ test('usage ledger: each call counted once per model and period, subagents into 
 
   // 0129 row 3: whose session it is, for the way back in DSH's session header.
   const owner = async (id) => {
-    const response = await routes['/sensencajo/session'].resource(new Request(`http://x/sensencajo/session?id=${id}`))
+    const response = await routes['/hookah/projects/session'].resource(new Request(`http://x/hookah/projects/session?id=${id}`))
     return [response.status, await response.json()]
   }
   assert.deepEqual(await owner('th'), [200, { projectId: 'dot', name: 'Dot', kind: 'thread' }])
   assert.deepEqual(await owner('done'), [200, { projectId: 'dot', name: 'Dot', kind: 'thread' }], 'a closed thread')
   assert.deepEqual(await owner('hub'), [200, { projectId: 'dot', name: 'Dot', kind: 'coordinator' }])
   assert.deepEqual(await owner('old'), [200, { projectId: 'dot', name: 'Dot', kind: 'coordinator' }], 'a previous coordinator')
-  for (const id of ['gone', 'kid', 'nope', '']) assert.deepEqual(await owner(id), [404, { error: 'not a sensencajo session' }], id || 'no id')
+  for (const id of ['gone', 'kid', 'nope', '']) assert.deepEqual(await owner(id), [404, { error: 'not a session of a project' }], id || 'no id')
   await wait(300)
   let data = stored()
   assert.deepEqual(data.threads.th.usage, {
@@ -331,7 +331,7 @@ test('usage ledger: each call counted once per model and period, subagents into 
   await ctx.listeners['session/event']({ id: 'th' }, { type: 'turn/end', data: { turn: 1 } })
   await wait(20)
   assert.deepEqual(addresses.find((a) => a.kind === 'subagent'), { kind: 'subagent', parentSessionId: 'th', childSessionId: 'kid', mode: 'unknown' })
-  const body = await (await route.resource(new Request('http://x/sensencajo/state'))).json()
+  const body = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
   const [project] = body.projects
   // th: 100 + 900 + 10 + 50 + 5 + kid 20 + 180 + 2 = 1267 tokens, 1080 of 1250 input cached.
   assert.deepEqual(project.threads.find((t) => t.sessionId === 'th').usage, { total: 1267, cachedShare: 86, unpriced: ['ds/flash', 'ds/pro'] })
@@ -344,14 +344,14 @@ test('usage ledger: each call counted once per model and period, subagents into 
   await ctx.listeners['subagent/start']({ id: 'scout', parentSessionId: 'hub' })
   await ctx.listeners['subagent/end']({ id: 'scout' })
   await wait(20)
-  const scouted = (await (await route.resource(new Request('http://x/sensencajo/state'))).json()).projects[0].coordinator
+  const scouted = (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].coordinator
   assert.deepEqual([scouted.context, scouted.usage.total], [100, 107])
 
   // New hours for ds/pro recount every log from the start (0106 row 11): the Monday call moves to peak, none doubles.
   const post = async (changes) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ changes })) } }
     const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-    await routes['/sensencajo/defaults'].handler(req, res, { principal: { kind: 'owner' } })
+    await routes['/hookah/projects/defaults'].handler(req, res, { principal: { kind: 'owner' } })
     return res.status
   }
   const pro = { provider: 'ds', model: 'pro', hit: 0, miss: 1, output: 1, hours: 'Mon 00:00-24:00', peakFactor: 2 }
@@ -374,7 +374,7 @@ test('usage ledger: each call counted once per model and period, subagents into 
   await wait(50)
   assert.equal(reports[1], 'Usage since the last report: 7000 uncached, 0 cached, 3000 out, $0.0100')
   // Amber at the rollover threshold (0127 p1#2), never at 0.
-  const high = async () => (await (await route.resource(new Request('http://x/sensencajo/state'))).json()).projects[0].coordinator.contextHigh
+  const high = async () => (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].coordinator.contextHigh
   assert.equal(await post({ rolloverTokens: 100 }), 200)
   assert.equal(await high(), true)
   assert.equal(await post({ rolloverTokens: 0 }), 200)
@@ -405,11 +405,11 @@ test('usage cost reaches the panel state from the stored prices (0106 rows 8-9)'
     } }))
   const ctx = fakeCtx({
     commands: { register: () => () => {} },
-    webServer: { register: (r) => { if (r.path === '/sensencajo/state') route = r; return () => {} } },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: { get: () => undefined },
   })
   apply(ctx, { root })
-  const body = await (await route.resource(new Request('http://x/sensencajo/state'))).json()
+  const body = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(body.defaults.prices[0].hours, 'Mon-Fri 01:00-04:00, 06:00-10:00', 'a line stored without hours keeps the old global window (0106 row 5)')
   const [project] = body.projects
   const byId = Object.fromEntries(project.threads.map((t) => [t.sessionId, t.usage]))
@@ -460,13 +460,13 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
     await routes[path].handler(req, res, { principal: { kind: 'owner' } })
     return [res.status, res.body]
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
-  const edit = (changes) => post('/sensencajo/project', { id: 'dot', changes })
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
+  const edit = (changes) => post('/hookah/projects/project', { id: 'dot', changes })
   await run(`project add Dot ${repo}`)
-  assert.equal((await post('/sensencajo/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }] } }))[0], 200)
+  assert.equal((await post('/hookah/projects/defaults', { changes: { prices: [{ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0, hours: '' }] } }))[0], 200)
   assert.equal((await edit({ budget: { daily: 2 } }))[0], 200)
   // The owner's thread, with no coordinator to report to: its $3 call folds into the project's day (0119 row 1).
-  await post('/sensencajo/thread', { projectId: 'dot', task: 'one' })
+  await post('/hookah/projects/thread', { projectId: 'dot', task: 'one' })
   const thread = created.at(-1)
   const fold = async (records) => {
     logs[thread] = records
@@ -500,17 +500,17 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   assert.equal((await edit({ maxThreadsPerDay: 1 }))[0], 200)
   assert.equal((await state()).maxThreadsPerDay, 1)
   await run('project coordinator dot')
-  const spawn = tools.find((tool) => tool.name === 'sensencajo_spawn_thread')
+  const spawn = tools.find((tool) => tool.name === 'projects_spawn_thread')
   const before = created.length
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'two', task: 'two', criteria: CRITERIA }, {}),
     /^Error: project dot has started 1 threads today, its cap of 1; new threads wait until tomorrow or until the owner raises it$/)
   assert.equal(created.length, before)
-  const [status, reply] = await post('/sensencajo/thread', { projectId: 'dot', task: 'two' })
+  const [status, reply] = await post('/hookah/projects/thread', { projectId: 'dot', task: 'two' })
   assert.deepEqual([status, reply.warning], [200, 'over the daily thread cap: 2 of 1'])
   assert.match((await run('thread dot three')).text, /; over the daily thread cap: 3 of 1$/)
   // At the cap is not past it: the owner's fourth thread under a cap of 4 gets no warning.
   assert.equal((await edit({ maxThreadsPerDay: 4 }))[0], 200)
-  assert.equal((await post('/sensencajo/thread', { projectId: 'dot', task: 'four' }))[1].warning, undefined)
+  assert.equal((await post('/hookah/projects/thread', { projectId: 'dot', task: 'four' }))[1].warning, undefined)
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'five', task: 'five', criteria: CRITERIA }, {}), /has started 4 threads today, its cap of 4;/)
   assert.equal((await edit({ maxThreadsPerDay: null }))[0], 200)
   assert.equal((await state()).maxThreadsPerDay, undefined, 'null removes it')
@@ -533,12 +533,12 @@ test('coordinator context: DSH\'s meter shown while loaded, the stored figure de
   const hub = { id: 'hub', status: 'idle', session: { header: {} }, model: { current: () => undefined } }
   const ctx = fakeCtx({
     commands: { register: () => () => {} },
-    webServer: { register: (r) => { if (r.path === '/sensencajo/state') route = r; return () => {} } },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
     agents: { get: (id) => (id === 'hub' ? hub : undefined) },
     tokenMeter: { contextPressure: () => ({ pressureTokens: 40000, contextWindow: 1000000 }) },
   })
   apply(ctx, { root })
-  const { coordinator } = (await (await route.resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
+  const { coordinator } = (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
   assert.deepEqual([coordinator.tokens, coordinator.context, coordinator.contextHigh], [{ used: 40000, window: 1000000 }, 160000, true])
   ctx.dispose()
 })

@@ -7,8 +7,8 @@ import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
   assert.equal(newestMemory('a\nb', 10), 'a\nb', 'under the budget: as it is')
-  assert.equal(newestMemory('- one\n\n- two\n- three', 14), '[1 older lines omitted; read them with sensencajo_memory_read]\n- two\n- three', 'blank lines are not counted')
-  assert.equal(newestMemory('- old\n' + 'x'.repeat(12), 10), `[1 older lines omitted; read them with sensencajo_memory_read]\n${'x'.repeat(10)}\n\n[memory cut at 10 characters]`)
+  assert.equal(newestMemory('- one\n\n- two\n- three', 14), '[1 older lines omitted; read them with projects_memory_read]\n- two\n- three', 'blank lines are not counted')
+  assert.equal(newestMemory('- old\n' + 'x'.repeat(12), 10), `[1 older lines omitted; read them with projects_memory_read]\n${'x'.repeat(10)}\n\n[memory cut at 10 characters]`)
   for (const ok of ['api', 'db-2', 'a'.repeat(40)]) assert.equal(checkTopic(ok), ok)
   for (const bad of ['rules', '', 'A', '../x', 'a b', 'a'.repeat(41), 7]) assert.throws(() => checkTopic(bad), /^Error: topic must be 1-40 lowercase letters, digits or hyphens, and not rules$/, String(bad))
 })
@@ -30,12 +30,12 @@ test('pull request title, body and the setting command (0105 rows 3, 6)', () => 
   assert.equal(reportBody(report), 'Fixed it.\n\nAll good.')
   // 0143 row 10: stored reports keep the line's old words, which stay out too; row 7's line shows.
   assert.equal(reportBody('Fixed it.\n\nNot named under Verified: A2\n\nNot settled yet: A3 (CI)'), 'Fixed it.\n\nNot settled yet: A3 (CI)')
-  const thread = { branch: 'sensencajo/dot-1', lastReport: report, lastNamed: ['A1'], contract: { criteria: [{ id: 'A1', text: 'logs in' }, { id: 'A2', text: 'logs out' }] } }
-  assert.equal(prBody('Dot', thread), 'Fixed it.\n\nAll good.\n\nCriteria\n- [x] logs in\n- [ ] logs out\n\nOpened by sensencajo for thread sensencajo/dot-1 of project Dot.')
+  const thread = { branch: 'threads/dot-1', lastReport: report, lastNamed: ['A1'], contract: { criteria: [{ id: 'A1', text: 'logs in' }, { id: 'A2', text: 'logs out' }] } }
+  assert.equal(prBody('Dot', thread), 'Fixed it.\n\nAll good.\n\nCriteria\n- [x] logs in\n- [ ] logs out\n\nOpened by Hookah Harness for thread threads/dot-1 of project Dot.')
   // 0143 row 8: a criterion CI or the owner settles says so, unticked.
   assert.ok(prBody('Dot', { ...thread, contract: { criteria: [...thread.contract.criteria, { id: 'A3', text: 'is covered', by: 'ci' }, { id: 'A4', text: 'reads well', by: 'owner' }] } })
     .includes('\n- [ ] logs out\n- [ ] is covered (settled by CI)\n- [ ] reads well (settled by the owner)\n'))
-  assert.equal(prBody('Dot', { branch: 'b' }), 'Opened by sensencajo for thread b of project Dot.')
+  assert.equal(prBody('Dot', { branch: 'b' }), 'Opened by Hookah Harness for thread b of project Dot.')
   assert.deepEqual(parseCommand('project edit dot pullRequests=on'), { action: 'project-edit', id: 'dot', options: { pullRequests: true } })
   assert.deepEqual(parseCommand('project edit dot pullRequests=off name=X'), { action: 'project-edit', id: 'dot', options: { pullRequests: false, name: 'X' } })
   assert.equal(parseCommand('project edit dot pullRequests=yes').error, 'pullRequests is on or off')
@@ -61,7 +61,7 @@ test('parseCommand covers every action and rejects junk', () => {
     thread({ dir: '/a', preset: 'review-loop', provider: 'p', model: 'strong', task: 'review x=1' }), 'leading options in any order; the rest is the task')
   assert.deepEqual(parseCommand('thread dot effort=max fix'), thread({ effort: 'max', task: 'fix' }), 'effort alone (0120 row 2)')
   assert.deepEqual(parseCommand('thread dot effort= fix').effort, undefined, 'an empty effort is unset')
-  assert.deepEqual(parseCommand('thread dot escalates=sensencajo/dot-1 retry'), thread({ escalates: 'sensencajo/dot-1', task: 'retry' }), 'escalates (0120 row 6)')
+  assert.deepEqual(parseCommand('thread dot escalates=threads/dot-1 retry'), thread({ escalates: 'threads/dot-1', task: 'retry' }), 'escalates (0120 row 6)')
   assert.equal(parseCommand('thread dot provider=p fix').error, 'thread takes provider= and model= together; model= is missing')
   assert.equal(parseCommand('thread dot model=m fix').error, 'thread takes provider= and model= together; provider= is missing')
   assert.equal(parseCommand('thread dot preset=plan').error, 'thread needs a task')
@@ -97,9 +97,9 @@ test('parseCommand covers every action and rejects junk', () => {
 })
 
 test('reportText: structured attributes, task, and a summary cut at the bound', () => {
-  const report = { sessionId: 's1', projectId: 'dot', turn: 3, reason: 'completed', dir: '/r', branch: 'sensencajo/dot-1', task: 'fix "it"' }
+  const report = { sessionId: 's1', projectId: 'dot', turn: 3, reason: 'completed', dir: '/r', branch: 'threads/dot-1', task: 'fix "it"' }
   const text = reportText(report, 'x'.repeat(30), 10)
-  assert.match(text, /^<thread-report session="s1" project="dot" turn="3" reason="completed" status="unknown" dir="\/r" branch="sensencajo\/dot-1">\nTask: fix "it"\n\nx{10}\n\[summary cut at 10 characters\]\n<\/thread-report>$/)
+  assert.match(text, /^<thread-report session="s1" project="dot" turn="3" reason="completed" status="unknown" dir="\/r" branch="threads\/dot-1">\nTask: fix "it"\n\nx{10}\n\[summary cut at 10 characters\]\n<\/thread-report>$/)
   assert.match(reportText(report, '  ', 10), /\(the turn produced no assistant text\)/)
   // 0156 row 1: the task by its title only, whatever the bound.
   assert.match(reportText({ ...report, task: `\n${'t'.repeat(80)}\nmore` }, 'ok', 10), /\nTask: t{71}…\n\nok\n<\/thread-report>$/)
@@ -147,9 +147,9 @@ test('projectForCwd matches the dir itself and its descendants, longest dir firs
 
 test('nextThreadName counts past the highest recorded thread of the project', () => {
   const threads = {
-    s1: { projectId: 'dot', branch: 'sensencajo/dot-1' },
-    s2: { projectId: 'dot', branch: 'sensencajo/dot-7' },
-    s3: { projectId: 'other', branch: 'sensencajo/other-9' },
+    s1: { projectId: 'dot', branch: 'threads/dot-1' },
+    s2: { projectId: 'dot', branch: 'threads/dot-7' },
+    s3: { projectId: 'other', branch: 'threads/other-9' },
   }
   assert.equal(nextThreadName(threads, 'dot'), 'dot-8')
   assert.equal(nextThreadName({}, 'dot'), 'dot-1')
@@ -285,7 +285,7 @@ test('contract: checked field by field, rendered criteria last, counted under Ve
     ['** _not run_: A1 later', []],
     ['A1 _not run_; A2 passed', ['A2']],
     ['the e2e job was not run; A1 passed', ['A1']],
-    // p1#3, as forze's threads write: the project's check is sensencajo's to run, and later prose is not the answer.
+    // p1#3, as forze's threads write: the project's check is Hookah's to run, and later prose is not the answer.
     ['A1 passed; A2 the project check (not run by thread)', ['A1', 'A2']],
     ['A1 local checks passed (ruff, mypy); push not run pending grant', ['A1']],
     ['A1 3 passed. Full suite not run.', ['A1']],
@@ -344,11 +344,11 @@ test('review: the brief from the stored contract, the reply read per criterion (
     'Finding nothing is a valid answer. Skip style.',
   ].join('\n'))
   assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract: { ...contract, spec: undefined } }).includes('Spec:'), 'no spec, no Spec line')
-  // 0136 row 5: sensencajo's passing run, right after the line that says how to read the change.
-  const ranLine = "sensencajo ran the project's check on this commit (abcdef0) after the thread's last turn, and it passed: npm test. Do not run it again; a criterion whose check is the project check is held by that run."
+  // 0136 row 5: Hookah's passing run, right after the line that says how to read the change.
+  const ranLine = "Hookah ran the project's check on this commit (abcdef0) after the thread's last turn, and it passed: npm test. Do not run it again; a criterion whose check is the project check is held by that run."
   assert.ok(reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }, { command: 'npm test', head: 'abcdef0123456789' })
     .includes(`status for files not committed.\n${ranLine}\nSpec: /s/x.md\n`))
-  assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }).includes('sensencajo ran'), 'no run, no line')
+  assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }).includes('Hookah ran'), 'no run, no line')
   // 0137 row 6: the earlier review's verdicts in the contract's order, a criterion it did not name as unproven, right after
   // the read line and before the ran line; none without the earlier review, or without a contract.
   const last = { head: '1234567890ab', held: ['A1'], broken: ['A2'], unproven: [], missing: ['A3'] }
@@ -356,7 +356,7 @@ test('review: the brief from the stored contract, the reply read per criterion (
     'status for files not committed.',
     'The last review saw 1234567 and found: A1 held, A2 broken, A3 unproven.',
     "Read first what changed since: git -C /w/t diff 1234567890ab. A criterion that review held and the delta does not touch may be answered 'held: unchanged since 1234567'. Check every broken or unproven criterion again.",
-    "sensencajo ran the project's check on this commit (abcdef0)",
+    "Hookah ran the project's check on this commit (abcdef0)",
   ].join('\n')))
   assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }).includes('The last review saw'))
   // 0143 rows 2, 4, 6: no verdict asked on what CI or the owner settles; the delta line names it only once broken.
@@ -369,7 +369,7 @@ test('review: the brief from the stored contract, the reply read per criterion (
   assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', task: 'tidy' }, undefined, last).includes('The last review saw'), 'no contract, no verdicts')
   // A brief without a contract: the sentence after its task (0136 row 6), and the ran line too.
   assert.ok(reviewBrief({ worktree: '/w/t', baseCommit: 'b0', task: 'tidy' }, { command: 'make', head: 'abcdef0123' })
-    .includes("for files not committed.\nsensencajo ran the project's check on this commit (abcdef0) after the thread's last turn, and it passed: make. Do not run it again; a criterion whose check is the project check is held by that run.\nTask:\ntidy\nRun the tests nearest the change first, and the whole suite at most once.\n\nAnswer one line for each departure from the task: "))
+    .includes("for files not committed.\nHookah ran the project's check on this commit (abcdef0) after the thread's last turn, and it passed: make. Do not run it again; a criterion whose check is the project check is held by that run.\nTask:\ntidy\nRun the tests nearest the change first, and the whole suite at most once.\n\nAnswer one line for each departure from the task: "))
 
   const reply = [
     'Findings:',
@@ -473,9 +473,9 @@ test('a round report\'s replies, and which review threads are unanswered (0105 r
   assert.deepEqual([...prReplies('[R1] no heading')], [])
   const t = (resolved, ...bodies) => ({ resolved, comments: bodies.map((body) => ({ body, pending: body === 'draft' })) })
   assert.equal(unanswered(t(false, 'Rename this.')), true)
-  assert.equal(unanswered(t(false, 'Rename this.', 'sensencajo (thread sensencajo/dot-1): done')), false)
-  assert.equal(unanswered(t(false, 'sensencajo (thread x): done', 'Still wrong.')), true)
-  assert.equal(unanswered(t(false, 'sensencajo (thread x): done', 'draft')), false, 'a pending comment is not yet posted')
+  assert.equal(unanswered(t(false, 'Rename this.', 'Hookah (thread threads/dot-1): done')), false)
+  assert.equal(unanswered(t(false, 'Hookah (thread x): done', 'Still wrong.')), true)
+  assert.equal(unanswered(t(false, 'Hookah (thread x): done', 'draft')), false, 'a pending comment is not yet posted')
   assert.equal(unanswered(t(true, 'Rename this.')), false)
   assert.equal(unanswered(t(false)), false)
 })

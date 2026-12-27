@@ -1,4 +1,4 @@
-/** sensencajo store: store.json persistence and the pure helpers the host uses. */
+/** Hookah store: store.json persistence and the pure helpers the host uses. */
 import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, sep } from 'node:path'
 
@@ -34,7 +34,7 @@ export function openStore(root) {
   let data = { format: FORMAT, projects: {}, threads: {}, defaults: {}, usageCursors: {} }
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8'))
-    if (parsed?.format !== FORMAT) throw new Error(`sensencajo: ${file} has format ${parsed?.format}, expected ${FORMAT}`)
+    if (parsed?.format !== FORMAT) throw new Error(`hookah-projects: ${file} has format ${parsed?.format}, expected ${FORMAT}`)
     data = {
       format: FORMAT, projects: parsed.projects ?? {}, threads: parsed.threads ?? {}, defaults: parsed.defaults ?? {}, usageCursors: parsed.usageCursors ?? {},
       // The one-time spend recount is done (0119 row 1).
@@ -284,7 +284,7 @@ export function nextThreadName(threads, projectId) {
 }
 
 /**
- * A project's home folder, `<root>/projects/<id>/`: every session sensencajo creates for it starts there, in its
+ * A project's home folder, `<root>/projects/<id>/`: every session Hookah creates for it starts there, in its
  * DSH workspace (0113 row 1). Derived from the id, which never changes, so it never moves.
  * @param {string} root @param {{ id: string }} project
  */
@@ -302,22 +302,22 @@ export function memoryPath(root, project) {
 
 const USAGE = [
   'Usage:',
-  '  /sensencajo project add <name> <dir> [<dir>...] [memory=<path>] [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>] [repos=<owner/repo,...>]',
-  '  /sensencajo project list',
-  '  /sensencajo project rm <projectId>',
-  '  /sensencajo project archive <projectId> [stop]',
-  '  /sensencajo project unarchive <projectId>',
-  '  /sensencajo project pause <projectId>',
-  '  /sensencajo project resume <projectId>',
-  '  /sensencajo project rollover <projectId>',
-  '  /sensencajo project edit <projectId> [name=<text>] [provider=<id>] [model=<id>] [effort=<id>] [preset=<id>] [memory=<path>] [pullRequests=on|off]',
-  '  /sensencajo project coordinator <projectId> [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>]',
-  '  /sensencajo memory set <projectId> <text>',
-  '  /sensencajo memory append <projectId> [topic=<topic>] <text>',
-  '  /sensencajo rules set <projectId> [<text>]',
-  '  /sensencajo thread <projectId> [dir=<dir>] [preset=<id>] [provider=<id> model=<id>] [effort=<id>] [escalates=<branch>] [start=cheap] <task>',
-  '  /sensencajo thread resolve <sessionId>',
-  '  /sensencajo thread archive <sessionId> [stop]',
+  '  /projects project add <name> <dir> [<dir>...] [memory=<path>] [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>] [repos=<owner/repo,...>]',
+  '  /projects project list',
+  '  /projects project rm <projectId>',
+  '  /projects project archive <projectId> [stop]',
+  '  /projects project unarchive <projectId>',
+  '  /projects project pause <projectId>',
+  '  /projects project resume <projectId>',
+  '  /projects project rollover <projectId>',
+  '  /projects project edit <projectId> [name=<text>] [provider=<id>] [model=<id>] [effort=<id>] [preset=<id>] [memory=<path>] [pullRequests=on|off]',
+  '  /projects project coordinator <projectId> [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>]',
+  '  /projects memory set <projectId> <text>',
+  '  /projects memory append <projectId> [topic=<topic>] <text>',
+  '  /projects rules set <projectId> [<text>]',
+  '  /projects thread <projectId> [dir=<dir>] [preset=<id>] [provider=<id> model=<id>] [effort=<id>] [escalates=<branch>] [start=cheap] <task>',
+  '  /projects thread resolve <sessionId>',
+  '  /projects thread archive <sessionId> [stop]',
   'A name, folder or value with spaces goes in double quotes: dir="/path/with spaces".',
 ].join('\n')
 
@@ -330,7 +330,7 @@ function words(input) {
 }
 
 /**
- * Parse the /sensencajo command's raw input into one action. A value with spaces is written in double quotes.
+ * Parse the /projects command's raw input into one action. A value with spaces is written in double quotes.
  * @param {string} rawInput
  * @returns {{ action: string, [key: string]: any } | { action: 'usage', error?: string, usage: string }}
  */
@@ -469,7 +469,7 @@ export function newestMemory(text, max) {
   while (start > 0 && start < lines.length - 1 && lines[start].trim() === '') start++
   const omitted = lines.slice(0, start).filter((line) => line.trim() !== '').length
   const rest = cutMemory(lines.slice(start).join('\n'), max)
-  return omitted === 0 ? rest : `[${omitted} older lines omitted; read them with sensencajo_memory_read]\n${rest}`
+  return omitted === 0 ? rest : `[${omitted} older lines omitted; read them with projects_memory_read]\n${rest}`
 }
 
 /** A memory topic name: 1-40 lowercase letters, digits or hyphens, never `rules` (0111 row 4). */
@@ -526,7 +526,7 @@ export function reportText(report, summary, max) {
  * The review brief for a thread with a contract (0122 row 6): where the change is, the contract as the thread got it,
  * and how to answer. Nothing of the thread's reports enters it.
  * @param {{ worktree: string, baseCommit: string, contract: { spec?: string, decisions?: readonly object[], scope?: readonly string[], criteria: readonly object[] } }} thread
- * @param {{ command: string, head: string }} [ran] sensencajo's passing check on the commit under review
+ * @param {{ command: string, head: string }} [ran] Hookah's passing check on the commit under review
  * @param {{ head: string, held?: readonly string[], broken?: readonly string[] }} [last] the earlier review, when its commit is an ancestor of HEAD
  * @param {string} [rules] the project's review rules, which only the owner writes (0149 row 4)
  */
@@ -551,8 +551,8 @@ export function reviewBrief(thread, ran, last, rules = '') {
     `Base commit: ${baseCommit}`,
     `Read the change with: git -C ${worktree} diff ${baseCommit}, and git -C ${worktree} status for files not committed.`,
     ...delta,
-    // sensencajo's own passing run of the check on this commit (0136 row 5); never the thread's claim (0122 row 6).
-    ...(ran === undefined ? [] : [`sensencajo ran the project's check on this commit (${ran.head.slice(0, 7)}) after the thread's last turn, and it passed: ${ran.command}. Do not run it again; a criterion whose check is the project check is held by that run.`]),
+    // Hookah's own passing run of the check on this commit (0136 row 5); never the thread's claim (0122 row 6).
+    ...(ran === undefined ? [] : [`Hookah ran the project's check on this commit (${ran.head.slice(0, 7)}) after the thread's last turn, and it passed: ${ran.command}. Do not run it again; a criterion whose check is the project check is held by that run.`]),
     ...(contract === undefined
       ? [`Task:\n${task}`, targeted, '', ...missed]
       : [
@@ -611,7 +611,7 @@ export function parseReview(reply, criteria) {
 }
 
 /**
- * The Review part of a done report sensencajo had reviewed (0147 row 4): the counts, then the reply's lines that need an
+ * The Review part of a done report Hookah had reviewed (0147 row 4): the counts, then the reply's lines that need an
  * answer, as the reviewer wrote them, then where the whole reply is.
  * @param {string} reply @param {ReturnType<typeof parseReview>} review @param {readonly { id: string }[]} criteria @param {string} path
  */
@@ -685,7 +685,7 @@ export function criteriaNamed(criteria, text) {
       // (p1#5). A quoted command is one word: its own ';' ends no clause.
       const [answer, ...later] = said.replace(/`[^`\n]*`/g, 'command').replace(/^[^\p{L}\p{N}]+/u, '').split(/[;\n]|\.(?=\s|$)/)
       const notRun = NOT_RUN.test(answer) || later.some((clause) => /^[^\p{L}\p{N}]*(?:(?:was|did|could) )?(?:can)?not[ -]run(?!\p{L})/iu.test(clause))
-      // sensencajo runs the project's check, not the thread (0136 row 3).
+      // Hookah runs the project's check, not the thread (0136 row 3).
       result = !notRun || /project check/i.test(answer)
     }
     if (result) shown.add(found[i][0])
@@ -793,7 +793,7 @@ function cutSummary(text, max) {
 const STATUS_LINE = /^[ \t]*(?:[-*>][ \t]+)?[*_]{0,2}Status:[*_]{0,2}[ \t]*[*_`]{0,2}(done|blocked|question|working)\b/gim
 
 /**
- * A report as the owner reads it: no tag lines, not the header's Task line, no Status line, no lines sensencajo
+ * A report as the owner reads it: no tag lines, not the header's Task line, no Status line, no lines Hookah
  * appended, one blank line at most between paragraphs (0128 row 12); client.js keeps the same for the opened row.
  */
 export function reportBody(text) {
@@ -819,14 +819,14 @@ export function prBody(projectName, thread) {
   if (thread.contract !== undefined) {
     parts.push(['Criteria', ...thread.contract.criteria.map((c) => `- [${thread.lastNamed?.includes(c.id) ? 'x' : ' '}] ${c.text}${c.by === undefined ? '' : ` (settled by ${SETTLERS[c.by]})`}`)].join('\n'))
   }
-  parts.push(`Opened by sensencajo for thread ${thread.branch} of project ${projectName}.`)
+  parts.push(`Opened by Hookah Harness for thread ${thread.branch} of project ${projectName}.`)
   return parts.filter((part) => part !== '').join('\n\n')
 }
 
-/** What every reply sensencajo posts to a review thread starts with, before the thread's branch (0105 row 11). */
-export const REPLY_PREFIX = 'sensencajo (thread '
+/** What every reply Hookah posts to a review thread starts with, before the thread's branch (0105 row 11). */
+export const REPLY_PREFIX = 'Hookah (thread '
 
-/** A review thread a round answers: unresolved, and its last comment, pending ones left out, not sensencajo's reply (0105 row 9). */
+/** A review thread a round answers: unresolved, and its last comment, pending ones left out, not Hookah's reply (0105 row 9). */
 export function unanswered(thread) {
   const last = thread.comments.filter((c) => !c.pending).at(-1)
   return !thread.resolved && last !== undefined && !last.body.startsWith(REPLY_PREFIX)

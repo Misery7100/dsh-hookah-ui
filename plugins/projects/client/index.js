@@ -1,11 +1,11 @@
 window.__ModuleLoader__.load({
-  id: 'sensencajo',
+  id: 'hookah-projects',
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const NS = 'sensencajo'
+    const NS = 'hookah-projects'
     const EN = {
-      title: 'Sensencajo',
+      title: 'Projects',
       projects: '{n} projects',
       projectsOne: '{n} project',
       empty: 'No projects yet. Add one with Add project.',
@@ -60,7 +60,7 @@ window.__ModuleLoader__.load({
       start: 'Start',
       starting: 'Starting…',
       addProject: 'Add project',
-      addProjectHint: 'A new project copies the defaults in Settings › Sensencajo.',
+      addProjectHint: 'A new project copies the defaults in Settings › Projects.',
       nameLabel: 'Name',
       add: 'Add',
       adding: 'Adding…',
@@ -104,15 +104,15 @@ window.__ModuleLoader__.load({
       reviewRulesHint: 'Every review brief in this project carries these. Only you write them; leave empty for none.',
       projectFolder: 'Project folder',
       projectFolderHint: 'Its DSH workspace holds the project\'s coordinator and threads.',
-      memoryHint: 'A relative path is kept in this project\'s sensencajo data folder.',
+      memoryHint: 'A relative path is kept in this project\'s data folder.',
       dirsLabel: 'Directories',
       alertsTitle: 'Alerts',
       hiddenToolsLabel: 'Tools the coordinator does without',
       hiddenToolsHint: 'One name per line. Each tool costs tokens in every request. New coordinators follow this list. Empty: the default list.',
       reviewsTitle: 'Reviews',
       reviewerModel: 'Reviewer model',
-      reviewerHint: "The model sensencajo reviews finished threads on, for projects that set none of their own. Empty: DSH's default subagent model.",
-      reviewerRefused: "DSH does not let an agent pick this model for a subagent. sensencajo's own reviews use it all the same; a review the coordinator has to start itself runs on DSH's default subagent model.",
+      reviewerHint: "The model Hookah reviews finished threads on, for projects that set none of their own. Empty: DSH's default subagent model.",
+      reviewerRefused: "DSH does not let an agent pick this model for a subagent. Hookah's own reviews use it all the same; a review the coordinator has to start itself runs on DSH's default subagent model.",
       ladderTitle: 'Escalation ladder',
       ladderHint: 'When a thread fails, the coordinator restarts its task on the next rung. Empty: the coordinator names the model itself.',
       noRungs: 'No rungs',
@@ -133,7 +133,7 @@ window.__ModuleLoader__.load({
       runawayLabel: 'Runaway alert (USD)',
       runawayHint: 'Tell a thread\'s coordinator once when the thread spends more than this without reporting. 0 turns it off.',
       budgetLabel: 'Budget',
-      budgetHint: 'Spend of the coordinator and all threads, priced with Settings › Sensencajo › Prices. At the cap the coordinator can start no new threads.',
+      budgetHint: 'Spend of the coordinator and all threads, priced with Settings › Projects › Prices. At the cap the coordinator can start no new threads.',
       budgetDaily: 'Daily budget (USD)',
       budgetWeekly: 'Weekly budget (USD)',
       budgetNone: 'None',
@@ -150,7 +150,7 @@ window.__ModuleLoader__.load({
       compactHint: 'Before an idle thread past this many tokens of context gets a new message, DSH summarizes its history. 0 for never.',
       checksHint: 'Runs in a thread\'s worktree when the thread reports done. It must exit 0; with several lines, the last line\'s exit code counts.',
       checksReviewsTitle: 'Checks and reviews',
-      checksReviewsHint: 'What sensencajo runs and skips in each folder. Only you set these.',
+      checksReviewsHint: 'What Hookah runs and skips in each folder. Only you set these.',
       checkCommandLabel: 'Check command',
       checkPlaceholder: 'npm test',
       checkFilesLabel: 'Check files',
@@ -189,7 +189,7 @@ window.__ModuleLoader__.load({
       sessionsOne: '{n} session',
       deleteProject: 'Delete project',
       deleteProjectTitle: 'Delete {name}',
-      deleteProjectConfirm: 'Delete {name}? Its sessions, worktrees, branches, memory file and DSH workspaces are kept; only sensencajo forgets the project.',
+      deleteProjectConfirm: 'Delete {name}? Its sessions, worktrees, branches, memory file and DSH workspaces are kept; only Hookah forgets the project.',
       delete: 'Delete',
       deleting: 'Deleting…',
       needYou: '{n} need you',
@@ -283,7 +283,7 @@ window.__ModuleLoader__.load({
       seeFailure: 'See failure',
       openSession: 'Open session',
       openSessionOf: 'Open the session of {task}',
-      backTo: 'Back to {name} in Sensencajo',
+      backTo: 'Back to {name} in Projects',
       copyBranch: 'Copy branch',
       copyBranchOf: 'Copy the branch of {task}',
       copyPath: 'Copy path',
@@ -379,222 +379,222 @@ window.__ModuleLoader__.load({
       dshDefault: 'DSH default',
     }
 
-    // Controls copy their host primitive (@deepseek-ai/dsh-client-ui-primitives/src/client), named under sensencajo-
+    // Controls copy their host primitive (@deepseek-ai/dsh-client-ui-primitives/src/client), named under hui-
     // and reading only --dsw-* tokens; no Harness Client package is loaded (0101 row 5).
     const CSS = `
-.sensencajo-page { height: 100%; overflow: auto; padding: 24px 32px; box-sizing: border-box; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); font-size: 14px; }
-.sensencajo-page { container-type: inline-size; --sensencajo-series: #257de0; --sensencajo-today: #5b9cf0; --sensencajo-series-2: #f47230; }
-body[data-ds-dark-theme] .sensencajo-page { --sensencajo-series: #338ced; --sensencajo-today: #7AAAFF; --sensencajo-series-2: #e76624; }
-.sensencajo-page h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 2px; }
-.sensencajo-page h1[data-size="lg"] { font-size: 30px; line-height: 38px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sensencajo-caption { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
-.sensencajo-attention, .sensencajo-caption .sensencajo-attention { color: var(--dsw-alias-state-error-primary); }
-[data-level="soft"], .sensencajo-paused-text { color: var(--dsw-alias-state-warn-primary); }
+.hui-page { height: 100%; overflow: auto; padding: 24px 32px; box-sizing: border-box; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); font-size: 14px; }
+.hui-page { container-type: inline-size; --hui-series: #257de0; --hui-today: #5b9cf0; --hui-series-2: #f47230; }
+body[data-ds-dark-theme] .hui-page { --hui-series: #338ced; --hui-today: #7AAAFF; --hui-series-2: #e76624; }
+.hui-page h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 2px; }
+.hui-page h1[data-size="lg"] { font-size: 30px; line-height: 38px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hui-caption { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.hui-attention, .hui-caption .hui-attention { color: var(--dsw-alias-state-error-primary); }
+[data-level="soft"], .hui-paused-text { color: var(--dsw-alias-state-warn-primary); }
 [data-level="cap"] { color: var(--dsw-alias-state-error-primary); }
-.sensencajo-note { color: var(--dsw-alias-label-secondary); margin: 16px 0; }
-.sensencajo-error { color: var(--dsw-alias-state-error-primary); margin: 16px 0; }
-.sensencajo-header { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.sensencajo-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.sensencajo-spacer { flex: 1; }
-.sensencajo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sensencajo-link { padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sensencajo-link:hover { text-decoration: underline; }
-.sensencajo-back { margin-bottom: 8px; color: var(--dsw-alias-label-secondary); font-size: 13px; }
-.sensencajo-link:focus-visible, .sensencajo-task:focus-visible, .sensencajo-switch-item:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
-.sensencajo-panel-card { min-width: 0; box-sizing: border-box; padding: 16px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
-.sensencajo-panel-card > * + * { margin-top: 6px; }
-.sensencajo-card-title { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--dsw-alias-label-primary); }
-.sensencajo-hero { font-size: 28px; line-height: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.sensencajo-cards { display: grid; grid-template-columns: 346px 296px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
-@container (max-width: 936px) { .sensencajo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sensencajo-chart { display: block; overflow: visible; }
-.sensencajo-chart path { fill: var(--sensencajo-series); }
-.sensencajo-chart path[data-today] { fill: var(--sensencajo-today); }
-.sensencajo-chart text { fill: var(--dsw-alias-label-tertiary); font-size: 10px; }
-.sensencajo-chart text[data-today] { fill: var(--dsw-alias-label-primary); }
-.sensencajo-budget { stroke: var(--dsw-alias-label-secondary); stroke-width: 1; stroke-dasharray: 4 3; }
-.sensencajo-line { fill: none; stroke: var(--sensencajo-series); stroke-width: 2; stroke-linejoin: round; }
-.sensencajo-hit { fill: transparent; }
-.sensencajo-chart[data-hovering] path:not([data-hover]) { opacity: 0.5; }
-.sensencajo-tip { pointer-events: none; }
-.sensencajo-tip rect { fill: var(--dsw-alias-bg-layer-3); stroke: var(--dsw-alias-border-l1); stroke-width: 0.5; }
-.sensencajo-chart .sensencajo-tip text { fill: var(--dsw-alias-label-primary); font-size: 11px; font-variant-numeric: tabular-nums; }
-.sensencajo-end { fill: var(--sensencajo-series); stroke: var(--dsw-alias-bg-layer-1); stroke-width: 2; }
-.sensencajo-bars { display: flex; flex-direction: column; gap: 6px; }
-.sensencajo-bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 12px; }
-.sensencajo-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
-.sensencajo-bar-track { height: 8px; }
-.sensencajo-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--sensencajo-series); }
-.sensencajo-counts { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
-.sensencajo-counts dt { color: var(--dsw-alias-label-secondary); }
-.sensencajo-counts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.sensencajo-list-card { margin-top: 16px; padding: 0; overflow: hidden; }
-.sensencajo-list-card > * + * { margin-top: 0; }
-.sensencajo-card-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
-.sensencajo-head-end { margin-left: auto; }
-.sensencajo-filter { padding: 0 20px 8px; }
-.sensencajo-switch { display: inline-flex; padding: 2px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); }
-.sensencajo-switch-item { height: 26px; padding: 0 10px; border: none; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
-.sensencajo-switch-item[aria-pressed="true"] { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
-.sensencajo-zone { margin-bottom: 8px; background: rgba(242, 90, 90, 0.05); border-block: 1px solid rgba(242, 90, 90, 0.2); }
-.sensencajo-progress { margin: 12px 0 8px; }
-.sensencajo-group-label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; font-size: 13px; font-weight: 600; }
-.sensencajo-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 7px; border-radius: 10px; background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.sensencajo-count[data-tone="red"] { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent); color: var(--dsw-alias-state-error-primary); }
-.sensencajo-trow { display: grid; grid-template-columns: 136px minmax(0, 1fr) 160px 64px 112px; grid-template-rows: minmax(44px, auto); column-gap: 12px; align-items: center; padding: 0 20px; }
-.sensencajo-rows[data-project] .sensencajo-trow { grid-template-columns: 136px minmax(0, 1fr) 112px 160px 64px 112px; }
-.sensencajo-trow + .sensencajo-trow { border-top: 0.5px solid var(--dsw-alias-border-l1); }
-.sensencajo-page [data-click] { cursor: pointer; }
-.sensencajo-page [data-click]:not([data-open]):hover { background: var(--dsw-alias-interactive-bg-hover); }
-.sensencajo-trow[data-open] > .sensencajo-task, .sensencajo-trow[data-open] > .sensencajo-task-cell > .sensencajo-task { font-weight: 600; }
-.sensencajo-task { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: none; background: none; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; text-align: left; }
-button.sensencajo-task { cursor: pointer; }
-.sensencajo-state { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
+.hui-note { color: var(--dsw-alias-label-secondary); margin: 16px 0; }
+.hui-error { color: var(--dsw-alias-state-error-primary); margin: 16px 0; }
+.hui-header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hui-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.hui-spacer { flex: 1; }
+.hui-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hui-link { padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hui-link:hover { text-decoration: underline; }
+.hui-back { margin-bottom: 8px; color: var(--dsw-alias-label-secondary); font-size: 13px; }
+.hui-link:focus-visible, .hui-task:focus-visible, .hui-switch-item:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.hui-panel-card { min-width: 0; box-sizing: border-box; padding: 16px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
+.hui-panel-card > * + * { margin-top: 6px; }
+.hui-card-title { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.hui-hero { font-size: 28px; line-height: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hui-cards { display: grid; grid-template-columns: 346px 296px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
+@container (max-width: 936px) { .hui-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hui-chart { display: block; overflow: visible; }
+.hui-chart path { fill: var(--hui-series); }
+.hui-chart path[data-today] { fill: var(--hui-today); }
+.hui-chart text { fill: var(--dsw-alias-label-tertiary); font-size: 10px; }
+.hui-chart text[data-today] { fill: var(--dsw-alias-label-primary); }
+.hui-budget { stroke: var(--dsw-alias-label-secondary); stroke-width: 1; stroke-dasharray: 4 3; }
+.hui-line { fill: none; stroke: var(--hui-series); stroke-width: 2; stroke-linejoin: round; }
+.hui-hit { fill: transparent; }
+.hui-chart[data-hovering] path:not([data-hover]) { opacity: 0.5; }
+.hui-tip { pointer-events: none; }
+.hui-tip rect { fill: var(--dsw-alias-bg-layer-3); stroke: var(--dsw-alias-border-l1); stroke-width: 0.5; }
+.hui-chart .hui-tip text { fill: var(--dsw-alias-label-primary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hui-end { fill: var(--hui-series); stroke: var(--dsw-alias-bg-layer-1); stroke-width: 2; }
+.hui-bars { display: flex; flex-direction: column; gap: 6px; }
+.hui-bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 12px; }
+.hui-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
+.hui-bar-track { height: 8px; }
+.hui-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--hui-series); }
+.hui-counts { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
+.hui-counts dt { color: var(--dsw-alias-label-secondary); }
+.hui-counts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.hui-list-card { margin-top: 16px; padding: 0; overflow: hidden; }
+.hui-list-card > * + * { margin-top: 0; }
+.hui-card-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.hui-head-end { margin-left: auto; }
+.hui-filter { padding: 0 20px 8px; }
+.hui-switch { display: inline-flex; padding: 2px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); }
+.hui-switch-item { height: 26px; padding: 0 10px; border: none; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.hui-switch-item[aria-pressed="true"] { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.hui-zone { margin-bottom: 8px; background: rgba(242, 90, 90, 0.05); border-block: 1px solid rgba(242, 90, 90, 0.2); }
+.hui-progress { margin: 12px 0 8px; }
+.hui-group-label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; font-size: 13px; font-weight: 600; }
+.hui-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 7px; border-radius: 10px; background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.hui-count[data-tone="red"] { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent); color: var(--dsw-alias-state-error-primary); }
+.hui-trow { display: grid; grid-template-columns: 136px minmax(0, 1fr) 160px 64px 112px; grid-template-rows: minmax(44px, auto); column-gap: 12px; align-items: center; padding: 0 20px; }
+.hui-rows[data-project] .hui-trow { grid-template-columns: 136px minmax(0, 1fr) 112px 160px 64px 112px; }
+.hui-trow + .hui-trow { border-top: 0.5px solid var(--dsw-alias-border-l1); }
+.hui-page [data-click] { cursor: pointer; }
+.hui-page [data-click]:not([data-open]):hover { background: var(--dsw-alias-interactive-bg-hover); }
+.hui-trow[data-open] > .hui-task, .hui-trow[data-open] > .hui-task-cell > .hui-task { font-weight: 600; }
+.hui-task { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: none; background: none; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; text-align: left; }
+button.hui-task { cursor: pointer; }
+.hui-state { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
 [data-tone="red"] { color: var(--dsw-alias-state-error-primary); }
 [data-tone="amber"] { color: var(--dsw-alias-state-warn-primary); }
 [data-tone="blue"] { color: var(--dsw-alias-state-business-primary); }
 [data-tone="green"] { color: var(--dsw-alias-state-success-primary); }
-.sensencajo-task-cell { display: flex; align-items: baseline; min-width: 0; }
-.sensencajo-prno { flex: none; margin-left: 8px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-dot { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.sensencajo-dot[data-ring] { background: transparent; border: 1.5px solid currentColor; }
-.sensencajo-dot[data-tone="blue"] { animation: sensencajo-pulse 1.6s ease-in-out infinite; }
-@keyframes sensencajo-pulse { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .sensencajo-dot[data-tone="blue"] { animation: none; } }
-.sensencajo-col-project, .sensencajo-signal { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-cost { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
-.sensencajo-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
-.sensencajo-detail { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; cursor: auto; }
-.sensencajo-rule { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; }
-.sensencajo-rule + .sensencajo-rule { border-top: 0.5px solid var(--dsw-alias-border-l2); }
-.sensencajo-rule-text { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); }
-.sensencajo-report { max-height: 240px; overflow: auto; margin: 0; white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
-.sensencajo-criteria { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
-.sensencajo-criteria li { display: flex; align-items: center; gap: 8px; }
-.sensencajo-criteria li[data-named="true"] > svg { color: var(--dsw-alias-state-success-primary); }
-.sensencajo-dash { width: 14px; text-align: center; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sensencajo-pull { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 20px; box-sizing: border-box; }
-.sensencajo-pull + .sensencajo-pull { border-top: 0.5px solid var(--dsw-alias-border-l1); }
-.sensencajo-pull-main { flex: 1; min-width: 0; }
-.sensencajo-pull-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--dsw-alias-label-primary); }
-.sensencajo-pull-note { padding: 0 20px 8px; }
-.sensencajo-empty-threads { padding: 12px 20px; color: var(--dsw-alias-label-tertiary); font-size: 13px; }
-.sensencajo-table { font-size: 13px; }
-.sensencajo-prow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 160px 160px 112px; column-gap: 12px; align-items: center; min-height: 52px; padding: 0 20px; border-top: 0.5px solid var(--dsw-alias-border-l1); }
-.sensencajo-prow-head { min-height: 32px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-pname { display: flex; flex-direction: column; min-width: 0; }
-.sensencajo-pname > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sensencajo-pname > .sensencajo-link { font-weight: 600; }
-.sensencajo-metric { display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums; }
-.sensencajo-chevron { display: inline-flex; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-meter { display: block; height: 4px; border-radius: 2px; background: var(--dsw-alias-bg-layer-3); overflow: hidden; }
-.sensencajo-meter > span { display: block; height: 100%; border-radius: 2px; background: var(--sensencajo-series); }
-.sensencajo-meter[data-level="soft"] > span { background: var(--dsw-alias-state-warn-primary); }
-.sensencajo-meter[data-level="cap"] > span { background: var(--dsw-alias-state-error-primary); }
-.sensencajo-table-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 0.5px solid var(--dsw-alias-border-l1); }
-.sensencajo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-.sensencajo-pair > .sensencajo-panel-card { padding: 16px 20px; }
-.sensencajo-pair > .sensencajo-panel-card > * + * { margin-top: 10px; }
-.sensencajo-card-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
-.sensencajo-figure-value { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.sensencajo-chart .sensencajo-line-label { fill: var(--dsw-alias-label-secondary); }
-.sensencajo-page .sensencajo-key[data-part="1"] { background: var(--sensencajo-series); }
-.sensencajo-page .sensencajo-key[data-part="2"] { background: var(--sensencajo-series-2); }
-.sensencajo-chart path[data-part="2"] { fill: var(--sensencajo-series-2); }
-.sensencajo-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.sensencajo-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.sensencajo-key { width: 8px; height: 8px; border-radius: 2px; }
-.sensencajo-squares { display: flex; gap: 4px; }
-.sensencajo-square { width: 20px; height: 20px; border-radius: 4px; background: var(--dsw-alias-bg-layer-3); }
-.sensencajo-square[data-check="passed"] { background: var(--dsw-alias-state-success-primary); }
-.sensencajo-square[data-check="failed"] { background: var(--dsw-alias-state-warn-primary); }
-.sensencajo-sentence { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
-.sensencajo-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 13px; line-height: 20px; }
-.sensencajo-facts dt { color: var(--dsw-alias-label-secondary); }
-.sensencajo-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.sensencajo-muted { color: var(--dsw-alias-label-tertiary); }
+.hui-task-cell { display: flex; align-items: baseline; min-width: 0; }
+.hui-prno { flex: none; margin-left: 8px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.hui-dot { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.hui-dot[data-ring] { background: transparent; border: 1.5px solid currentColor; }
+.hui-dot[data-tone="blue"] { animation: hui-pulse 1.6s ease-in-out infinite; }
+@keyframes hui-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .hui-dot[data-tone="blue"] { animation: none; } }
+.hui-col-project, .hui-signal { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.hui-cost { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
+.hui-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.hui-detail { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; cursor: auto; }
+.hui-rule { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; }
+.hui-rule + .hui-rule { border-top: 0.5px solid var(--dsw-alias-border-l2); }
+.hui-rule-text { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); }
+.hui-report { max-height: 240px; overflow: auto; margin: 0; white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
+.hui-criteria { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.hui-criteria li { display: flex; align-items: center; gap: 8px; }
+.hui-criteria li[data-named="true"] > svg { color: var(--dsw-alias-state-success-primary); }
+.hui-dash { width: 14px; text-align: center; color: var(--dsw-alias-label-tertiary); }
+.hui-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hui-pull { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 20px; box-sizing: border-box; }
+.hui-pull + .hui-pull { border-top: 0.5px solid var(--dsw-alias-border-l1); }
+.hui-pull-main { flex: 1; min-width: 0; }
+.hui-pull-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--dsw-alias-label-primary); }
+.hui-pull-note { padding: 0 20px 8px; }
+.hui-empty-threads { padding: 12px 20px; color: var(--dsw-alias-label-tertiary); font-size: 13px; }
+.hui-table { font-size: 13px; }
+.hui-prow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 160px 160px 112px; column-gap: 12px; align-items: center; min-height: 52px; padding: 0 20px; border-top: 0.5px solid var(--dsw-alias-border-l1); }
+.hui-prow-head { min-height: 32px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.hui-pname { display: flex; flex-direction: column; min-width: 0; }
+.hui-pname > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hui-pname > .hui-link { font-weight: 600; }
+.hui-metric { display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums; }
+.hui-chevron { display: inline-flex; color: var(--dsw-alias-label-tertiary); }
+.hui-meter { display: block; height: 4px; border-radius: 2px; background: var(--dsw-alias-bg-layer-3); overflow: hidden; }
+.hui-meter > span { display: block; height: 100%; border-radius: 2px; background: var(--hui-series); }
+.hui-meter[data-level="soft"] > span { background: var(--dsw-alias-state-warn-primary); }
+.hui-meter[data-level="cap"] > span { background: var(--dsw-alias-state-error-primary); }
+.hui-table-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 0.5px solid var(--dsw-alias-border-l1); }
+.hui-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.hui-pair > .hui-panel-card { padding: 16px 20px; }
+.hui-pair > .hui-panel-card > * + * { margin-top: 10px; }
+.hui-card-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
+.hui-figure-value { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hui-chart .hui-line-label { fill: var(--dsw-alias-label-secondary); }
+.hui-page .hui-key[data-part="1"] { background: var(--hui-series); }
+.hui-page .hui-key[data-part="2"] { background: var(--hui-series-2); }
+.hui-chart path[data-part="2"] { fill: var(--hui-series-2); }
+.hui-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.hui-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.hui-key { width: 8px; height: 8px; border-radius: 2px; }
+.hui-squares { display: flex; gap: 4px; }
+.hui-square { width: 20px; height: 20px; border-radius: 4px; background: var(--dsw-alias-bg-layer-3); }
+.hui-square[data-check="passed"] { background: var(--dsw-alias-state-success-primary); }
+.hui-square[data-check="failed"] { background: var(--dsw-alias-state-warn-primary); }
+.hui-sentence { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
+.hui-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 13px; line-height: 20px; }
+.hui-facts dt { color: var(--dsw-alias-label-secondary); }
+.hui-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.hui-muted { color: var(--dsw-alias-label-tertiary); }
 /* The page pads 32px a side: 936px and 656px of content are 1000px and 720px of panel (0128 row 24). */
 @container (max-width: 656px) {
-  .sensencajo-rows[data-project] .sensencajo-trow { grid-template-columns: 136px minmax(0, 1fr) 160px 64px 112px; }
-  .sensencajo-col-project, .sensencajo-col-context { display: none; }
-  .sensencajo-prow { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 140px 112px; }
-  .sensencajo-pair { grid-template-columns: minmax(0, 1fr); }
+  .hui-rows[data-project] .hui-trow { grid-template-columns: 136px minmax(0, 1fr) 160px 64px 112px; }
+  .hui-col-project, .hui-col-context { display: none; }
+  .hui-prow { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 140px 112px; }
+  .hui-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Button.module.css */
-.sensencajo-button { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 22px; white-space: nowrap; cursor: pointer; }
-.sensencajo-button[data-size="sm"] { height: 28px; padding: 0 10px; border-radius: var(--dsw-radius-sm); font-size: 12px; line-height: 18px; }
-.sensencajo-back-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sensencajo-button[data-variant="primary"] { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground); }
-.sensencajo-button[data-variant="outline"] { box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3); }
-.sensencajo-button:disabled { cursor: not-allowed; opacity: 0.4; }
+.hui-button { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 22px; white-space: nowrap; cursor: pointer; }
+.hui-button[data-size="sm"] { height: 28px; padding: 0 10px; border-radius: var(--dsw-radius-sm); font-size: 12px; line-height: 18px; }
+.hui-back-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hui-button[data-variant="primary"] { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground); }
+.hui-button[data-variant="outline"] { box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3); }
+.hui-button:disabled { cursor: not-allowed; opacity: 0.4; }
 @media (hover: hover) {
-  .sensencajo-button[data-variant="primary"]:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
-  .sensencajo-button:not([data-variant="primary"]):hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+  .hui-button[data-variant="primary"]:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+  .hui-button:not([data-variant="primary"]):hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
 }
-.sensencajo-button[data-variant="ghost"]:active:not(:disabled) { background: var(--dsw-alias-interactive-bg-active); }
-.sensencajo-button:focus-visible, .sensencajo-selector:focus-visible, .sensencajo-modal-close:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.hui-button[data-variant="ghost"]:active:not(:disabled) { background: var(--dsw-alias-interactive-bg-active); }
+.hui-button:focus-visible, .hui-selector:focus-visible, .hui-modal-close:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
 
 /* settings-form/fields.module.css .input */
-.sensencajo-input { box-sizing: border-box; width: 240px; min-width: 0; height: 34px; padding: 0 12px; border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 1.5; }
-.sensencajo-input[data-grow] { flex: 1; width: auto; }
-textarea.sensencajo-input { width: 100%; height: auto; min-height: 96px; padding: 8px 12px; resize: vertical; }
-.sensencajo-srow[data-column] { flex-direction: column; align-items: stretch; }
-.sensencajo-input::placeholder { color: var(--dsw-alias-label-tertiary); }
-.sensencajo-input:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary); }
+.hui-input { box-sizing: border-box; width: 240px; min-width: 0; height: 34px; padding: 0 12px; border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 1.5; }
+.hui-input[data-grow] { flex: 1; width: auto; }
+textarea.hui-input { width: 100%; height: auto; min-height: 96px; padding: 8px 12px; resize: vertical; }
+.hui-srow[data-column] { flex-direction: column; align-items: stretch; }
+.hui-input::placeholder { color: var(--dsw-alias-label-tertiary); }
+.hui-input:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary); }
 
 /* Modal.module.css */
-.sensencajo-modal-root { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
-.sensencajo-modal-mask { position: absolute; inset: 0; backdrop-filter: var(--dsw-mask-blur); }
-.sensencajo-modal-mask::after { content: ''; position: absolute; inset: 0; background: var(--dsw-alias-bg-mask-1); }
-.sensencajo-modal { box-sizing: border-box; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; width: min(560px, 100%); max-height: 100%; padding: 0 0 24px; overflow: hidden; border-radius: var(--dsw-radius-panel); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-prominent); animation: sensencajo-enter 0.15s ease-in-out; }
-.sensencajo-modal[data-wide] { width: min(800px, 100%); }
-.sensencajo-folder { display: flex; flex-direction: column; }
-.sensencajo-folder-path { margin: 0; padding: 16px 0 0; font-weight: 400; font-family: var(--dsw-font-mono, monospace); font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
-textarea.sensencajo-input[data-code] { min-height: auto; font-family: var(--dsw-font-mono, monospace); font-size: 13px; line-height: 20px; field-sizing: content; }
-textarea.sensencajo-input[data-code='command'] { min-height: calc(3lh + 17px); max-height: calc(12lh + 17px); }
-textarea.sensencajo-input[data-code='names'] { min-height: calc(6lh + 17px); max-height: calc(12lh + 17px); }
-textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height: calc(8lh + 17px); }
-@keyframes sensencajo-enter { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sensencajo-modal { animation: none; } }
-.sensencajo-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 22px 24px 0; }
-.sensencajo-modal-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
-.sensencajo-modal-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
-@media (hover: hover) { .sensencajo-modal-close:hover { background: var(--dsw-alias-interactive-bg-hover); } }
-.sensencajo-modal-body { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow: auto; padding: 0 24px; }
-.sensencajo-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 24px; }
-.sensencajo-modal-footer > .sensencajo-failed { flex: 1; }
-.sensencajo-footer-start { display: flex; gap: 8px; margin-right: auto; }
+.hui-modal-root { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hui-modal-mask { position: absolute; inset: 0; backdrop-filter: var(--dsw-mask-blur); }
+.hui-modal-mask::after { content: ''; position: absolute; inset: 0; background: var(--dsw-alias-bg-mask-1); }
+.hui-modal { box-sizing: border-box; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; width: min(560px, 100%); max-height: 100%; padding: 0 0 24px; overflow: hidden; border-radius: var(--dsw-radius-panel); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-prominent); animation: hui-enter 0.15s ease-in-out; }
+.hui-modal[data-wide] { width: min(800px, 100%); }
+.hui-folder { display: flex; flex-direction: column; }
+.hui-folder-path { margin: 0; padding: 16px 0 0; font-weight: 400; font-family: var(--dsw-font-mono, monospace); font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
+textarea.hui-input[data-code] { min-height: auto; font-family: var(--dsw-font-mono, monospace); font-size: 13px; line-height: 20px; field-sizing: content; }
+textarea.hui-input[data-code='command'] { min-height: calc(3lh + 17px); max-height: calc(12lh + 17px); }
+textarea.hui-input[data-code='names'] { min-height: calc(6lh + 17px); max-height: calc(12lh + 17px); }
+textarea.hui-input[data-code='globs'] { min-height: calc(2lh + 17px); max-height: calc(8lh + 17px); }
+@keyframes hui-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hui-modal { animation: none; } }
+.hui-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 22px 24px 0; }
+.hui-modal-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.hui-modal-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+@media (hover: hover) { .hui-modal-close:hover { background: var(--dsw-alias-interactive-bg-hover); } }
+.hui-modal-body { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow: auto; padding: 0 24px; }
+.hui-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 24px; }
+.hui-modal-footer > .hui-failed { flex: 1; }
+.hui-footer-start { display: flex; gap: 8px; margin-right: auto; }
 /* Destructive actions: dsh-client-ui-connectors CustomServers.module.css (.danger, .dangerButton). */
-.sensencajo-button[data-danger] { color: var(--dsw-alias-state-error-primary); --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent); }
-.sensencajo-button[data-danger][data-variant="outline"] { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent); }
-.sensencajo-button[data-danger][data-variant="primary"] { --dsw-alias-button-primary-fill: var(--dsw-alias-state-error-primary); --dsw-alias-button-primary-hover: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary-foreground); }
+.hui-button[data-danger] { color: var(--dsw-alias-state-error-primary); --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent); }
+.hui-button[data-danger][data-variant="outline"] { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent); }
+.hui-button[data-danger][data-variant="primary"] { --dsw-alias-button-primary-fill: var(--dsw-alias-state-error-primary); --dsw-alias-button-primary-hover: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary-foreground); }
 
 /* Settings pages: GeneralSection.module.css (section, group, card) and PermissionRow.module.css (row). */
-.sensencajo-section { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0; color: var(--dsw-alias-label-primary); }
-.sensencajo-section-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
-.sensencajo-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.sensencajo-group-title { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; color: var(--dsw-alias-label-primary); }
-.sensencajo-card { min-width: 0; padding: 0 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }
-.sensencajo-srow { display: flex; align-items: center; gap: 8px; padding: 16px 0; }
-.sensencajo-srow + .sensencajo-srow { border-top: 0.5px solid var(--dsw-alias-border-l2); }
-.sensencajo-price-add { padding: 12px 0; }
-.sensencajo-srow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-right: 16px; }
-.sensencajo-srow-title { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
-.sensencajo-srow-desc, .sensencajo-hint { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
-.sensencajo-footer { display: flex; align-items: center; gap: 8px; }
-.sensencajo-failed { margin: 0; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }
+.hui-section { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0; color: var(--dsw-alias-label-primary); }
+.hui-section-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
+.hui-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hui-group-title { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.hui-card { min-width: 0; padding: 0 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }
+.hui-srow { display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+.hui-srow + .hui-srow { border-top: 0.5px solid var(--dsw-alias-border-l2); }
+.hui-price-add { padding: 12px 0; }
+.hui-srow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-right: 16px; }
+.hui-srow-title { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
+.hui-srow-desc, .hui-hint { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.hui-footer { display: flex; align-items: center; gap: 8px; }
+.hui-failed { margin: 0; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }
 
 /* PermissionRow.module.css .selector, opening Menu.module.css .list and .item */
-.sensencajo-selector { display: inline-flex; flex: none; align-items: center; gap: 12px; max-width: 280px; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 22px; cursor: pointer; }
-.sensencajo-selector > span, .sensencajo-menu-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.sensencajo-selector > svg, .sensencajo-menu-item > svg { flex: none; }
-@media (hover: hover) { .sensencajo-selector:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); } }
-.sensencajo-menu { position: fixed; z-index: 1100; box-sizing: border-box; display: flex; flex-direction: column; min-width: 144px; max-width: min(360px, calc(100vw - 24px)); overflow: auto; padding: 4px; border-radius: var(--dsw-radius-lg); background: var(--dsw-menu-surface-fill); backdrop-filter: var(--dsw-menu-backdrop-filter); box-shadow: var(--dsw-elevation-prominent); }
-.sensencajo-menu-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 6px 8px; border: none; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
-.sensencajo-menu-item:focus-visible { outline: none; background: var(--dsw-alias-interactive-bg-hover); }
-@media (hover: hover) { .sensencajo-menu-item:hover { background: var(--dsw-alias-interactive-bg-hover); } }
+.hui-selector { display: inline-flex; flex: none; align-items: center; gap: 12px; max-width: 280px; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 22px; cursor: pointer; }
+.hui-selector > span, .hui-menu-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.hui-selector > svg, .hui-menu-item > svg { flex: none; }
+@media (hover: hover) { .hui-selector:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); } }
+.hui-menu { position: fixed; z-index: 1100; box-sizing: border-box; display: flex; flex-direction: column; min-width: 144px; max-width: min(360px, calc(100vw - 24px)); overflow: auto; padding: 4px; border-radius: var(--dsw-radius-lg); background: var(--dsw-menu-surface-fill); backdrop-filter: var(--dsw-menu-backdrop-filter); box-shadow: var(--dsw-elevation-prominent); }
+.hui-menu-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 6px 8px; border: none; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
+.hui-menu-item:focus-visible { outline: none; background: var(--dsw-alias-interactive-bg-hover); }
+@media (hover: hover) { .hui-menu-item:hover { background: var(--dsw-alias-interactive-bg-hover); } }
 `
 
     const fill = (template, vars) => String(template).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
@@ -645,20 +645,20 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
 
     /** Button.tsx: variant primary, outline or ghost; size md or sm. */
     const Button = ({ variant = 'ghost', size, children, ...rest }) =>
-      h('button', { type: 'button', className: 'sensencajo-button', 'data-variant': variant, 'data-size': size, ...rest }, ...kids(children))
+      h('button', { type: 'button', className: 'hui-button', 'data-variant': variant, 'data-size': size, ...rest }, ...kids(children))
 
     /** A settings row: the title and an optional hint on the left, the control on the right. */
-    const Row = ({ title, hint, children }) => h('div', { className: 'sensencajo-srow' },
-      h('div', { className: 'sensencajo-srow-text' },
-        h('div', { className: 'sensencajo-srow-title' }, title),
-        hint && h('p', { className: 'sensencajo-srow-desc' }, hint)),
+    const Row = ({ title, hint, children }) => h('div', { className: 'hui-srow' },
+      h('div', { className: 'hui-srow-text' },
+        h('div', { className: 'hui-srow-title' }, title),
+        hint && h('p', { className: 'hui-srow-desc' }, hint)),
       ...kids(children))
 
     /** A headed group of rows in a bordered card. */
-    const Group = ({ title, hint, children }) => h('section', { className: 'sensencajo-group' },
-      title && h('h3', { className: 'sensencajo-group-title' }, title),
-      hint && h('p', { className: 'sensencajo-hint' }, hint),
-      h('div', { className: 'sensencajo-card' }, ...kids(children)))
+    const Group = ({ title, hint, children }) => h('section', { className: 'hui-group' },
+      title && h('h3', { className: 'hui-group-title' }, title),
+      hint && h('p', { className: 'hui-hint' }, hint),
+      h('div', { className: 'hui-card' }, ...kids(children)))
 
     /** Read `url` now and again every refreshMs its answer names, 5 seconds after a failure; returns the stop. */
     function poll(url, onData, onError) {
@@ -668,9 +668,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const load = async () => {
         let delay = 5000
         try {
-          const response = await fetch(url, { credentials: 'same-origin', signal: controller.signal })
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
-          const data = await response.json()
+          const data = await getJson(url, controller.signal)
           if (stopped) return
           delay = data.refreshMs || delay
           onData(data)
@@ -692,14 +690,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     function usePanelState() {
       const [state, setState] = React.useState({ loading: true })
       const [generation, setGeneration] = React.useState(0)
-      React.useEffect(() => poll('/sensencajo/state',
+      React.useEffect(() => poll('/hookah/projects/state',
         (data) => setState({ data: scrubOwn(data) }),
         (error) => setState((previous) => ({ ...previous, loading: false, error: String(error?.message ?? error) }))), [generation])
       return { ...state, reload: () => setGeneration((n) => n + 1) }
     }
 
-    async function getJson(url) {
-      const response = await fetch(url, { credentials: 'same-origin' })
+    async function getJson(url, signal) {
+      const response = await fetch(url, { credentials: 'same-origin', signal })
       const body = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`)
       return body
@@ -712,7 +710,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const dialog = React.useRef(null)
       React.useEffect(() => {
         const opener = document.activeElement
-        dialog.current?.querySelector(`.sensencajo-modal-body :is(${FOCUSABLE})`)?.focus()
+        dialog.current?.querySelector(`.hui-modal-body :is(${FOCUSABLE})`)?.focus()
         return () => opener?.focus?.()
       }, [])
       const onKeyDown = (event) => {
@@ -738,14 +736,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           first.focus()
         }
       }
-      return h('div', { className: 'sensencajo-modal-root', role: 'presentation', onKeyDown },
-        h('div', { className: 'sensencajo-modal-mask', 'aria-hidden': true, onClick: onClose }),
-        h('div', { className: 'sensencajo-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, ref: dialog, ...(wide ? { 'data-wide': '' } : {}) },
-          h('div', { className: 'sensencajo-modal-header' },
-            h('h2', { className: 'sensencajo-modal-title' }, title),
-            h('button', { type: 'button', className: 'sensencajo-modal-close', 'aria-label': t('close'), onClick: onClose }, h(CloseIcon))),
-          h('div', { className: 'sensencajo-modal-body' }, ...kids(children)),
-          h('div', { className: 'sensencajo-modal-footer' }, ...kids(footer))))
+      return h('div', { className: 'hui-modal-root', role: 'presentation', onKeyDown },
+        h('div', { className: 'hui-modal-mask', 'aria-hidden': true, onClick: onClose }),
+        h('div', { className: 'hui-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, ref: dialog, ...(wide ? { 'data-wide': '' } : {}) },
+          h('div', { className: 'hui-modal-header' },
+            h('h2', { className: 'hui-modal-title' }, title),
+            h('button', { type: 'button', className: 'hui-modal-close', 'aria-label': t('close'), onClick: onClose }, h(CloseIcon))),
+          h('div', { className: 'hui-modal-body' }, ...kids(children)),
+          h('div', { className: 'hui-modal-footer' }, ...kids(footer))))
     }
 
     /** Menu.tsx behind the host's pill selector: arrows, Home and End move, Enter or Tab picks, Escape or Shift+Tab closes back to the pill. */
@@ -796,14 +794,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const current = options.find((option) => option.id === value)
       return [
         h('button', {
-          key: 'pill', type: 'button', className: 'sensencajo-selector', ref: trigger, disabled,
+          key: 'pill', type: 'button', className: 'hui-selector', ref: trigger, disabled,
           'aria-haspopup': 'menu', 'aria-expanded': String(isOpen), 'aria-label': `${label}: ${current?.label ?? ''}`, title: current?.title,
           onClick: (event) => (isOpen ? close(false) : open(event)),
         }, h('span', null, current?.label ?? ''), h(ChevronIcon)),
-        isOpen && h('div', { key: 'menu', className: 'sensencajo-menu', role: 'menu', 'aria-label': label, ref: list, style: place, onKeyDown: onMenuKey },
+        isOpen && h('div', { key: 'menu', className: 'hui-menu', role: 'menu', 'aria-label': label, ref: list, style: place, onKeyDown: onMenuKey },
           options.map((option) => h('button', {
             key: `option:${option.id}`, type: 'button', role: 'menuitemradio', 'aria-checked': String(option.id === value), tabIndex: -1, title: option.title,
-            className: 'sensencajo-menu-item',
+            className: 'hui-menu-item',
             onClick: () => {
               close(true)
               if (option.id !== value) onChange(option.id)
@@ -827,7 +825,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       if (models?.error !== undefined) {
         return h(Row, { title: label, hint: fill(t('catalogUnavailable'), { reason: models.error }) },
           h('input', {
-            className: 'sensencajo-input', 'aria-label': label, value: value.model ? `${value.provider}/${value.model}` : '', placeholder: t('modelText'),
+            className: 'hui-input', 'aria-label': label, value: value.model ? `${value.provider}/${value.model}` : '', placeholder: t('modelText'),
             // No Effort select here: the stored effort goes along unchanged (0120 row 15).
             onChange: (event) => onChange({ ...parseModelText(event.target.value), effort: value.effort }),
           }))
@@ -852,7 +850,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     /** Under a reviewer model DSH keeps from agents (0147 p1#10); `allowed` is the state's subagentModels, null with DSH's switch off. */
     function ReviewerWarning({ value, allowed, t }) {
       if (!value?.model || allowed === undefined || allowed?.includes(`${value.provider}/${value.model}`)) return null
-      return h('p', { className: 'sensencajo-caption', role: 'note' }, t('reviewerRefused'))
+      return h('p', { className: 'hui-caption', role: 'note' }, t('reviewerRefused'))
     }
 
     /** A preset dropdown, 'Default preset' first; `locked` (a hint) shows the value as text instead (0112 row 4). */
@@ -863,7 +861,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       }
       if (presets?.error !== undefined) {
         return h(Row, { title: label, hint: fill(t('presetsUnavailable'), { reason: presets.error }) },
-          h('input', { className: 'sensencajo-input', 'aria-label': label, value, onChange: (event) => onChange(event.target.value.trim()) }))
+          h('input', { className: 'hui-input', 'aria-label': label, value, onChange: (event) => onChange(event.target.value.trim()) }))
       }
       const options = [{ id: '', label: t('inheritPreset') }]
       if (value !== '' && !listed.some((p) => p.id === value)) options.push({ id: value, label: fill(t('notInList'), { value }) })
@@ -929,7 +927,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const [price, setPrice] = React.useState(() => (stored === undefined
         ? { provider: '', model: '', hit: '', miss: '', output: '', hours: '', peakFactor: '1' }
         : { ...stored, ...Object.fromEntries(Object.keys(PRICE_FIELDS).map((k) => [k, String(stored[k])])) }))
-      const [state, save] = useSave('/sensencajo/defaults')
+      const [state, save] = useSave('/hookah/projects/defaults')
       const set = (patch) => setPrice((previous) => ({ ...previous, ...patch }))
       // Fields edit as text; an empty one goes as null, for the host to refuse.
       const asNumbers = { ...price, ...Object.fromEntries(Object.keys(PRICE_FIELDS).map((k) => [k, price[k].trim() === '' ? null : Number(price[k])])) }
@@ -945,14 +943,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       if (current !== '' && !listed.some((m) => modelKey(m) === current)) options.push({ id: current, label: fill(t('notInList'), { value: priceName(price) }) })
       for (const m of listed) options.push({ id: modelKey(m), label: `${m.provider} / ${m.model}` })
       const text = (label, key, extra = {}) => h(Row, { key, title: label, hint: extra.hint },
-        h('input', { className: 'sensencajo-input', 'aria-label': label, value: price[key], onChange: (event) => set({ [key]: event.target.value }), ...extra.input }))
+        h('input', { className: 'hui-input', 'aria-label': label, value: price[key], onChange: (event) => set({ [key]: event.target.value }), ...extra.input }))
       const number = { input: { type: 'number', min: '0', step: 'any', inputMode: 'decimal' } }
       const footer = footerOf({ state, onClose, onSubmit: onSave, idle: t('save'), busy: t('saving'), disabled: price.model === '', t })
       return h(Modal, { title: t('priceDialog'), onClose, footer, t },
         h(Group, { hint: t('pricesHint') },
           h(Row, { title: t('priceModel') }, models?.error !== undefined
             ? h('input', {
-              className: 'sensencajo-input', 'aria-label': t('priceModel'), value: price.model ? `${price.provider}/${price.model}` : '', placeholder: t('modelText'),
+              className: 'hui-input', 'aria-label': t('priceModel'), value: price.model ? `${price.provider}/${price.model}` : '', placeholder: t('modelText'),
               onChange: (event) => set(parseModelText(event.target.value)),
             })
             : h(Dropdown, { label: t('priceModel'), value: current, options, onChange: (key) => set(parseModelKey(key)) })),
@@ -967,7 +965,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     function PricesGroup({ initial, models, t }) {
       const [prices, setPrices] = React.useState(initial)
       const [editing, setEditing] = React.useState(undefined)
-      const [state, save] = useSave('/sensencajo/defaults')
+      const [state, save] = useSave('/hookah/projects/defaults')
       const remove = async (index) => {
         const next = prices.filter((_, i) => i !== index)
         if (await save({ changes: { prices: next } }) !== undefined) setPrices(next)
@@ -981,9 +979,9 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         ...prices.map((p, i) => h(Row, { key: priceName(p), title: priceName(p), hint: summary(p) },
           h(Button, { size: 'sm', 'aria-label': fill(t('editPriceOf'), { name: priceName(p) }), 'aria-haspopup': 'dialog', onClick: () => setEditing({ index: i }) }, t('editPrice')),
           h(Button, { size: 'sm', 'aria-label': fill(t('removePriceOf'), { name: priceName(p) }), disabled: state.saving, onClick: () => remove(i) }, t('removePrice')))),
-        h('div', { className: 'sensencajo-price-add' },
+        h('div', { className: 'hui-price-add' },
           h(Button, { size: 'sm', 'aria-haspopup': 'dialog', onClick: () => setEditing({ index: undefined }) }, t('addPrice')),
-          state.error !== undefined && h('p', { className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error }))),
+          state.error !== undefined && h('p', { className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error }))),
         editing !== undefined && h(PriceDialog, { prices, index: editing.index, models, onClose: () => setEditing(undefined), onSaved: setPrices, t }))
     }
 
@@ -992,7 +990,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     /** One new rung: a model from the catalog and one of its efforts, or its default; Save posts the whole ladder (0120 row 5). */
     function RungDialog({ ladder, models, onClose, onSaved, t }) {
       const [rung, setRung] = React.useState({ provider: '', model: '', effort: '' })
-      const [state, save] = useSave('/sensencajo/defaults')
+      const [state, save] = useSave('/hookah/projects/defaults')
       const onSave = async () => {
         const next = [...ladder, rung]
         if (await save({ changes: { ladder: next } }) === undefined) return
@@ -1006,7 +1004,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         h(Group, { hint: t('ladderHint') },
           h(Row, { title: t('rungModel') }, models?.error !== undefined
             ? h('input', {
-              className: 'sensencajo-input', 'aria-label': t('rungModel'), value: rung.model ? `${rung.provider}/${rung.model}` : '', placeholder: t('modelText'),
+              className: 'hui-input', 'aria-label': t('rungModel'), value: rung.model ? `${rung.provider}/${rung.model}` : '', placeholder: t('modelText'),
               onChange: (event) => setRung({ ...parseModelText(event.target.value), effort: '' }),
             })
             : h(Dropdown, {
@@ -1025,7 +1023,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     function LadderGroup({ initial, models, t }) {
       const [ladder, setLadder] = React.useState(initial)
       const [adding, setAdding] = React.useState(false)
-      const [state, save] = useSave('/sensencajo/defaults')
+      const [state, save] = useSave('/hookah/projects/defaults')
       const post = async (next) => {
         if (await save({ changes: { ladder: next } }) !== undefined) setLadder(next)
       }
@@ -1039,9 +1037,9 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
             h(Button, { size: 'sm', 'aria-label': fill(t('rungDownOf'), { name }), disabled: i === ladder.length - 1 || state.saving, onClick: () => swap(i, i + 1) }, t('rungDown')),
             h(Button, { size: 'sm', 'aria-label': fill(t('rungRemoveOf'), { name }), disabled: state.saving, onClick: () => post(ladder.filter((_, k) => k !== i)) }, t('rungRemove')))
         }),
-        h('div', { className: 'sensencajo-price-add' },
+        h('div', { className: 'hui-price-add' },
           h(Button, { size: 'sm', 'aria-haspopup': 'dialog', disabled: ladder.length >= 6, onClick: () => setAdding(true) }, t('addRung')),
-          state.error !== undefined && h('p', { className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error }))),
+          state.error !== undefined && h('p', { className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error }))),
         adding && h(RungDialog, { ladder, models, onClose: () => setAdding(false), onSaved: setLadder, t }))
     }
 
@@ -1050,8 +1048,8 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const [models, setModels] = React.useState(undefined)
       const [presets, setPresets] = React.useState(undefined)
       React.useEffect(() => {
-        getJson('/sensencajo/models').then(setModels, (e) => setModels({ error: String(e?.message ?? e) }))
-        getJson('/sensencajo/presets').then(setPresets, (e) => setPresets({ error: String(e?.message ?? e) }))
+        getJson('/hookah/projects/models').then(setModels, (e) => setModels({ error: String(e?.message ?? e) }))
+        getJson('/hookah/projects/presets').then(setPresets, (e) => setPresets({ error: String(e?.message ?? e) }))
       }, [])
       return { models, presets }
     }
@@ -1099,7 +1097,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const message = state.error !== undefined ? fill(t('saveFailed'), { reason: state.error })
         : state.warning !== undefined ? fill(t('savedWithWarning'), { warning: state.warning }) : undefined
       return [
-        message && h('p', { key: 'message', className: 'sensencajo-failed', role: 'alert' }, message),
+        message && h('p', { key: 'message', className: 'hui-failed', role: 'alert' }, message),
         h(Button, { key: 'cancel', variant: 'outline', onClick: onClose }, t('cancel')),
         h(Button, { key: 'submit', variant: 'primary', disabled: disabled || state.saving, onClick: onSubmit }, state.saving ? busy : idle),
       ]
@@ -1138,15 +1136,15 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
             size: 'sm', variant: 'outline', disabled: dirs.length <= min, 'aria-label': fill(t('removeDir'), { dir }),
             onClick: () => onChange(dirs.filter((d) => d !== dir)),
           }, t('remove')))),
-        h('div', { key: 'add', className: 'sensencajo-srow' },
+        h('div', { key: 'add', className: 'hui-srow' },
           h('input', {
-            className: 'sensencajo-input', 'data-grow': '', value: typed, placeholder: t('dirPlaceholder'), 'aria-label': t('dirPlaceholder'),
+            className: 'hui-input', 'data-grow': '', value: typed, placeholder: t('dirPlaceholder'), 'aria-label': t('dirPlaceholder'),
             onChange: (event) => setTyped(event.target.value),
             onKeyDown: (event) => { if (event.key === 'Enter') { event.preventDefault(); add() } },
           }),
           canPick && h(Button, { size: 'sm', variant: 'outline', 'aria-haspopup': 'dialog', onClick: () => setPicking(true) }, h(FolderIcon), t('browse')),
           h(Button, { size: 'sm', variant: 'outline', onClick: add }, t('addDir')))),
-        pickError !== undefined && h('p', { key: 'pick-failed', className: 'sensencajo-failed', role: 'alert' }, fill(t('pickFailed'), { reason: pickError })),
+        pickError !== undefined && h('p', { key: 'pick-failed', className: 'hui-failed', role: 'alert' }, fill(t('pickFailed'), { reason: pickError })),
         picker ? h(React.Fragment, { key: 'picker' }, picker) : null]
     }
 
@@ -1169,7 +1167,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         maxThreadsPerDay: String(project.maxThreadsPerDay ?? ''), pauseAtBudget: project.pauseAtBudget === true,
         pullRequests: project.pullRequests === true,
       }))
-      const [state, save] = useSave('/sensencajo/project')
+      const [state, save] = useSave('/hookah/projects/project')
       const set = (patch) => setForm((previous) => ({ ...previous, ...patch }))
       const onSave = async () => {
         const changes = changesOf(project, form)
@@ -1180,7 +1178,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         // A warning (the coordinator kept its model) keeps the dialog open so it is read.
         return reply.warning === undefined ? onClose() : undefined
       }
-      const [unarchiving, unarchive] = useSave('/sensencajo/project/archive')
+      const [unarchiving, unarchive] = useSave('/hookah/projects/project/archive')
       const onUnarchive = async () => {
         if (await unarchive({ projectId: project.id, archived: false }) === undefined) return
         onSaved()
@@ -1188,7 +1186,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       }
       // Archive and Delete open their own confirmation in place of this dialog; Unarchive needs none.
       const footer = [
-        h('div', { key: 'start', className: 'sensencajo-footer-start' },
+        h('div', { key: 'start', className: 'hui-footer-start' },
           project.archivedAt === undefined
             ? h(Button, { variant: 'outline', 'aria-haspopup': 'dialog', onClick: () => onDialog('archive') }, t('archiveProject'))
             : h(Button, { variant: 'outline', disabled: unarchiving.saving, onClick: onUnarchive }, t('unarchiveProject')),
@@ -1211,23 +1209,23 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           project.home !== undefined && h(Row, { title: t('projectFolder'), hint: t('projectFolderHint') },
             h('span', null, project.home)),
           h(Row, { title: t('memoryPath'), hint: t('memoryHint') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('memoryPath'), value: form.memory, onChange: (event) => set({ memory: event.target.value }) }))),
+            h('input', { className: 'hui-input', 'aria-label': t('memoryPath'), value: form.memory, onChange: (event) => set({ memory: event.target.value }) }))),
         h(Group, { title: t('rulesLabel'), hint: t('rulesHint') },
-          h('div', { className: 'sensencajo-srow', 'data-column': '' },
-            h('textarea', { className: 'sensencajo-input', rows: 6, 'aria-label': t('rulesLabel'), value: form.rules, onChange: (event) => set({ rules: event.target.value }) }))),
+          h('div', { className: 'hui-srow', 'data-column': '' },
+            h('textarea', { className: 'hui-input', rows: 6, 'aria-label': t('rulesLabel'), value: form.rules, onChange: (event) => set({ rules: event.target.value }) }))),
         h(Group, { title: t('reviewRulesLabel'), hint: t('reviewRulesHint') },
-          h('div', { className: 'sensencajo-srow', 'data-column': '' },
-            h('textarea', { className: 'sensencajo-input', rows: 4, 'aria-label': t('reviewRulesLabel'), value: form.reviewRules, onChange: (event) => set({ reviewRules: event.target.value }) }))),
+          h('div', { className: 'hui-srow', 'data-column': '' },
+            h('textarea', { className: 'hui-input', rows: 4, 'aria-label': t('reviewRulesLabel'), value: form.reviewRules, onChange: (event) => set({ reviewRules: event.target.value }) }))),
         h(DirsGroup, { dirs: form.dirs, min: 1, onChange: (dirs) => set({ dirs }), t }),
         h(Group, { title: t('budgetLabel'), hint: t('budgetHint') },
           [['daily', 'budgetDaily'], ['weekly', 'budgetWeekly']].map(([period, label]) => h(Row, { key: period, title: t(label) },
             h('input', {
-              className: 'sensencajo-input', 'aria-label': t(label), inputMode: 'decimal', placeholder: t('budgetNone'),
+              className: 'hui-input', 'aria-label': t(label), inputMode: 'decimal', placeholder: t('budgetNone'),
               value: form.budget[period], onChange: (event) => set({ budget: { ...form.budget, [period]: event.target.value } }),
             }))),
           h(Row, { title: t('threadsPerDay') },
             h('input', {
-              className: 'sensencajo-input', 'aria-label': t('threadsPerDay'), inputMode: 'numeric', placeholder: t('budgetNone'),
+              className: 'hui-input', 'aria-label': t('threadsPerDay'), inputMode: 'numeric', placeholder: t('budgetNone'),
               value: form.maxThreadsPerDay, onChange: (event) => set({ maxThreadsPerDay: event.target.value }),
             })),
           h(Row, { title: t('pauseAtBudget') },
@@ -1242,21 +1240,21 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         // One card per saved folder: what runs and what is skipped there; a folder added in this save gets its card once
         // saved (0139 rows 2-5).
         // Group's own markup, with a card per folder in place of its one card (0139 row 2).
-        h('section', { className: 'sensencajo-group' },
-          h('h3', { className: 'sensencajo-group-title' }, t('checksReviewsTitle')),
-          h('p', { className: 'sensencajo-hint' }, t('checksReviewsHint')),
+        h('section', { className: 'hui-group' },
+          h('h3', { className: 'hui-group-title' }, t('checksReviewsTitle')),
+          h('p', { className: 'hui-hint' }, t('checksReviewsHint')),
           project.dirs.filter((dir) => form.dirs.includes(dir)).map((dir) => {
-            const field = (key, label, hint, code, placeholder, rows) => h('div', { className: 'sensencajo-srow', 'data-column': '' },
-              h('div', { className: 'sensencajo-srow-text' },
-                h('div', { className: 'sensencajo-srow-title' }, t(label)),
-                h('p', { className: 'sensencajo-srow-desc' }, t(hint))),
+            const field = (key, label, hint, code, placeholder, rows) => h('div', { className: 'hui-srow', 'data-column': '' },
+              h('div', { className: 'hui-srow-text' },
+                h('div', { className: 'hui-srow-title' }, t(label)),
+                h('p', { className: 'hui-srow-desc' }, t(hint))),
               h('textarea', {
-                className: 'sensencajo-input', 'data-code': code, rows, 'aria-label': `${t(label)}: ${dir}`, placeholder: t(placeholder),
+                className: 'hui-input', 'data-code': code, rows, 'aria-label': `${t(label)}: ${dir}`, placeholder: t(placeholder),
                 spellCheck: false, autoCorrect: 'off', autoCapitalize: 'off',
                 value: form[key][dir] ?? '', onChange: (event) => set({ [key]: { ...form[key], [dir]: event.target.value } }),
               }))
-            return h('div', { key: dir, className: 'sensencajo-card sensencajo-folder' },
-              h('h4', { className: 'sensencajo-folder-path' }, dir),
+            return h('div', { key: dir, className: 'hui-card hui-folder' },
+              h('h4', { className: 'hui-folder-path' }, dir),
               field('checks', 'checkCommandLabel', 'checksHint', 'command', 'checkPlaceholder', 3),
               field('checkFiles', 'checkFilesLabel', 'checkFilesHint', 'globs', 'checkFilesPlaceholder', 2),
               field('reviewSkip', 'reviewSkipLabel', 'reviewSkipHint', 'globs', 'reviewSkipPlaceholder', 2))
@@ -1267,7 +1265,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     function NewThreadModal({ project, onClose, onSaved, t }) {
       const [dir, setDir] = React.useState(project.dirs[0])
       const [task, setTask] = React.useState('')
-      const [state, save] = useSave('/sensencajo/thread')
+      const [state, save] = useSave('/hookah/projects/thread')
       const onStart = async () => {
         const reply = await save({ projectId: project.id, ...(project.dirs.length > 1 ? { dir } : {}), task })
         if (reply === undefined) return
@@ -1280,10 +1278,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         h(Group, {},
           project.dirs.length > 1 && h(Row, { title: t('dirLabel') },
             h(Dropdown, { label: t('dirLabel'), value: dir, options: shortNames(project.dirs).map((label, i) => ({ id: project.dirs[i], label, title: project.dirs[i] })), onChange: setDir })),
-          h('label', { className: 'sensencajo-srow', 'data-column': '' },
-            h('span', { className: 'sensencajo-srow-title' }, t('taskLabel')),
+          h('label', { className: 'hui-srow', 'data-column': '' },
+            h('span', { className: 'hui-srow-title' }, t('taskLabel')),
             h('textarea', {
-              className: 'sensencajo-input', rows: 5, value: task, placeholder: t('taskPlaceholder'), onChange: (event) => setTask(event.target.value),
+              className: 'hui-input', rows: 5, value: task, placeholder: t('taskPlaceholder'), onChange: (event) => setTask(event.target.value),
             }))))
     }
 
@@ -1291,7 +1289,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     function AddProjectModal({ onClose, onSaved, t }) {
       const [name, setName] = React.useState('')
       const [dirs, setDirs] = React.useState([])
-      const [state, save] = useSave('/sensencajo/projects')
+      const [state, save] = useSave('/hookah/projects/projects')
       const onAdd = async () => {
         const reply = await save({ name, dirs })
         if (reply === undefined) return
@@ -1303,18 +1301,18 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       return h(Modal, { title: t('addProject'), onClose, footer, t },
         h(Group, { title: t('projectGroup'), hint: t('addProjectHint') },
           h(Row, { title: t('nameLabel') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('nameLabel'), value: name, onChange: (event) => setName(event.target.value) }))),
+            h('input', { className: 'hui-input', 'aria-label': t('nameLabel'), value: name, onChange: (event) => setName(event.target.value) }))),
         h(DirsGroup, { dirs, min: 0, onChange: setDirs, t }))
     }
 
-    /** DSH Settings › Sensencajo: the values new projects copy; existing projects keep theirs. */
+    /** DSH Settings › Projects: the values new projects copy; existing projects keep theirs. */
     function DefaultsSection({ t }) {
       const [loaded, setLoaded] = React.useState({})
       const [form, setForm] = React.useState(undefined)
       const { models, presets } = useChoices()
-      const [state, save] = useSave('/sensencajo/defaults')
+      const [state, save] = useSave('/hookah/projects/defaults')
       React.useEffect(() => {
-        getJson('/sensencajo/state').then(
+        getJson('/hookah/projects/state').then(
           (data) => {
             // The Prices group saves on its own (0106 row 7): the page's form leaves the list out. The runaway amount
             // edits as text (0119 row 8).
@@ -1344,20 +1342,20 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         if (body.coordinatorHiddenTools !== undefined) body.coordinatorHiddenTools = names(body.coordinatorHiddenTools)
         if (await save({ changes: body }) !== undefined) setLoaded((previous) => ({ ...previous, defaults: saved }))
       }
-      return h('div', { className: 'sensencajo-section' },
+      return h('div', { className: 'hui-section' },
         h('style', null, CSS),
-        h('h2', { className: 'sensencajo-section-title' }, t('title')),
-        loaded.error !== undefined && h('p', { className: 'sensencajo-failed', role: 'alert' }, fill(t('loadFailed'), { reason: loaded.error })),
-        loaded.error === undefined && form === undefined && h('p', { className: 'sensencajo-hint' }, t('loading')),
+        h('h2', { className: 'hui-section-title' }, t('title')),
+        loaded.error !== undefined && h('p', { className: 'hui-failed', role: 'alert' }, fill(t('loadFailed'), { reason: loaded.error })),
+        loaded.error === undefined && form === undefined && h('p', { className: 'hui-hint' }, t('loading')),
         form !== undefined && h(Group, { title: t('defaults'), hint: t('defaultsHint') },
           h(ModelField, { label: t('threadModel'), value: form.defaultThreadModel, models, effort: true, onChange: (defaultThreadModel) => set({ defaultThreadModel }), t }),
           h(ModelField, { label: t('coordinatorModel'), value: form.defaultCoordinatorModel, models, effort: true, onChange: (defaultCoordinatorModel) => set({ defaultCoordinatorModel }), t }),
-          h('div', { className: 'sensencajo-srow', 'data-column': '' },
-            h('div', { className: 'sensencajo-srow-text' },
-              h('div', { className: 'sensencajo-srow-title' }, t('hiddenToolsLabel')),
-              h('p', { className: 'sensencajo-srow-desc' }, t('hiddenToolsHint'))),
+          h('div', { className: 'hui-srow', 'data-column': '' },
+            h('div', { className: 'hui-srow-text' },
+              h('div', { className: 'hui-srow-title' }, t('hiddenToolsLabel')),
+              h('p', { className: 'hui-srow-desc' }, t('hiddenToolsHint'))),
             h('textarea', {
-              className: 'sensencajo-input', 'data-code': 'names', rows: 6, 'aria-label': t('hiddenToolsLabel'),
+              className: 'hui-input', 'data-code': 'names', rows: 6, 'aria-label': t('hiddenToolsLabel'),
               spellCheck: false, autoCorrect: 'off', autoCapitalize: 'off',
               value: form.coordinatorHiddenTools, onChange: (event) => set({ coordinatorHiddenTools: event.target.value }),
             })),
@@ -1372,20 +1370,20 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           h(ReviewerWarning, { value: form.reviewerModel, allowed: loaded.subagentModels, t })),
         form !== undefined && h(Group, { title: t('alertsTitle') },
           h(Row, { title: t('runawayLabel'), hint: t('runawayHint') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('runawayLabel'), inputMode: 'decimal', value: form.runawayUsd, onChange: (event) => set({ runawayUsd: event.target.value }) })),
+            h('input', { className: 'hui-input', 'aria-label': t('runawayLabel'), inputMode: 'decimal', value: form.runawayUsd, onChange: (event) => set({ runawayUsd: event.target.value }) })),
           h(Row, { title: t('stepsLabel'), hint: t('stepsHint') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('stepsLabel'), inputMode: 'numeric', value: form.maxStepsPerTurn, onChange: (event) => set({ maxStepsPerTurn: event.target.value }) })),
+            h('input', { className: 'hui-input', 'aria-label': t('stepsLabel'), inputMode: 'numeric', value: form.maxStepsPerTurn, onChange: (event) => set({ maxStepsPerTurn: event.target.value }) })),
           h(Row, { title: t('rolloverLabel'), hint: t('rolloverHint') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('rolloverLabel'), inputMode: 'numeric', value: form.rolloverTokens, onChange: (event) => set({ rolloverTokens: event.target.value }) })),
+            h('input', { className: 'hui-input', 'aria-label': t('rolloverLabel'), inputMode: 'numeric', value: form.rolloverTokens, onChange: (event) => set({ rolloverTokens: event.target.value }) })),
           // Under Roll over at: the same problem for threads, solved by DSH's summary (0135 row 1).
           h(Row, { title: t('compactLabel'), hint: t('compactHint') },
-            h('input', { className: 'sensencajo-input', 'aria-label': t('compactLabel'), inputMode: 'numeric', value: form.threadCompactTokens, onChange: (event) => set({ threadCompactTokens: event.target.value }) }))),
+            h('input', { className: 'hui-input', 'aria-label': t('compactLabel'), inputMode: 'numeric', value: form.threadCompactTokens, onChange: (event) => set({ threadCompactTokens: event.target.value }) }))),
         form !== undefined && h(LadderGroup, { initial: loaded.ladder, models, t }),
         form !== undefined && h(PricesGroup, { initial: loaded.prices, models, t }),
-        form !== undefined && h('div', { className: 'sensencajo-footer' },
+        form !== undefined && h('div', { className: 'hui-footer' },
           h(Button, { variant: 'primary', disabled: !dirty || state.saving, onClick: onSave }, state.saving ? t('saving') : t('save')),
-          state.error !== undefined && h('p', { className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error })),
-          state.done && !dirty && h('p', { className: 'sensencajo-hint', role: 'status' }, t('saved'))))
+          state.error !== undefined && h('p', { className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error })),
+          state.done && !dirty && h('p', { className: 'hui-hint', role: 'status' }, t('saved'))))
     }
 
     /** Copies a text the views no longer print (a session id, branch or path); says so for 1.5 s, or that the browser refused (0128 row 13). */
@@ -1415,7 +1413,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const { thread } = kept.archive
       setArchive({ thread, saving: true })
       try {
-        const reply = await holding(() => post('/sensencajo/thread/archive', { sessionId: thread.sessionId, stop }))
+        const reply = await holding(() => post('/hookah/projects/thread/archive', { sessionId: thread.sessionId, stop }))
         kept.reload?.()
         // Kept open so the reason a worktree was kept is read, unless the owner closed it or opened another meanwhile.
         if (kept.archive?.thread === thread) setArchive({ thread, report: reply.text })
@@ -1429,7 +1427,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const footer = report !== undefined
         ? [h(Button, { key: 'done', variant: 'primary', onClick: onClose }, t('done'))]
         : [
-            error !== undefined && h('p', { key: 'message', className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: error })),
+            error !== undefined && h('p', { key: 'message', className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: error })),
             h(Button, { key: 'cancel', variant: 'outline', onClick: onClose }, t('cancel')),
             // DSH also refuses a busy job or schedule, which the panel cannot see, so a refusal offers the stop too.
             (thread.state === 'working' || error !== undefined) && h(Button, { key: 'stop', variant: 'outline', disabled: saving, onClick: () => runArchive(true) }, t('stopAndArchive')),
@@ -1437,8 +1435,8 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           ]
       return h(Modal, { title: t('archiveTitle'), onClose, footer, t },
         report !== undefined
-          ? h('p', { className: 'sensencajo-note', role: 'status' }, report)
-          : h('p', { className: 'sensencajo-note' }, fill(t('archiveConfirm'), { task: thread.task, branch: thread.branch })))
+          ? h('p', { className: 'hui-note', role: 'status' }, report)
+          : h('p', { className: 'hui-note' }, fill(t('archiveConfirm'), { task: thread.task, branch: thread.branch })))
     }
 
     const setBulkArchive = (job) => { kept.bulkArchive = job; kept.notify?.() }
@@ -1450,7 +1448,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const refused = []
       for (const thread of threads) {
         try {
-          await holding(() => post('/sensencajo/thread/archive', { sessionId: thread.sessionId, stop: false }))
+          await holding(() => post('/hookah/projects/thread/archive', { sessionId: thread.sessionId, stop: false }))
         } catch (e) {
           refused.push({ task: thread.task, reason: String(e?.message ?? e) })
         }
@@ -1470,10 +1468,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           ]
       return h(Modal, { title: t('archiveResolvedTitle'), onClose, footer, t },
         archived === undefined
-          ? h('p', { className: 'sensencajo-note' }, plural(t, 'archiveResolvedConfirm', threads.length))
+          ? h('p', { className: 'hui-note' }, plural(t, 'archiveResolvedConfirm', threads.length))
           : h('div', { role: 'status' },
-            h('p', { className: 'sensencajo-note' }, fill(t('archivedKofN'), { k: archived, n: threads.length })),
-            refused.map((r, i) => h('p', { key: i, className: 'sensencajo-failed' }, fill(t('archiveRefused'), { task: short(r.task), reason: r.reason })))))
+            h('p', { className: 'hui-note' }, fill(t('archivedKofN'), { k: archived, n: threads.length })),
+            refused.map((r, i) => h('p', { key: i, className: 'hui-failed' }, fill(t('archiveRefused'), { task: short(r.task), reason: r.reason })))))
     }
 
     const setProjectArchive = (job) => { kept.projectArchive = job; kept.notify?.() }
@@ -1482,7 +1480,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const running = { projectId: kept.projectArchive.projectId, saving: true }
       setProjectArchive(running)
       try {
-        await holding(() => post('/sensencajo/project/archive', { projectId: running.projectId, archived: true, stop }))
+        await holding(() => post('/hookah/projects/project/archive', { projectId: running.projectId, archived: true, stop }))
         kept.reload?.()
         if (kept.projectArchive === running) setProjectArchive(undefined)
       } catch (e) {
@@ -1495,52 +1493,52 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const { saving = false, error } = job
       const open = project.threads.filter((thread) => thread.state !== 'archived')
       const footer = [
-        error !== undefined && h('p', { key: 'message', className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: error })),
+        error !== undefined && h('p', { key: 'message', className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: error })),
         h(Button, { key: 'cancel', variant: 'outline', onClick: onClose }, t('cancel')),
         (open.some((thread) => thread.state === 'working') || project.coordinator?.state === 'working' || error !== undefined)
           && h(Button, { key: 'stop', variant: 'outline', disabled: saving, onClick: () => runProjectArchive(true) }, t('stopAndArchive')),
         h(Button, { key: 'archive', variant: 'primary', disabled: saving, onClick: () => runProjectArchive(false) }, saving ? t('archiving') : t('archive')),
       ]
       return h(Modal, { title: fill(t('archiveProjectTitle'), { name: project.name }), onClose, footer, t },
-        h('p', { className: 'sensencajo-note' }, fill(t('archiveProjectConfirm'), {
+        h('p', { className: 'hui-note' }, fill(t('archiveProjectConfirm'), {
           name: project.name, sessions: plural(t, 'sessions', open.length + (project.coordinator?.state === 'archived' || project.coordinator === undefined ? 0 : 1)),
         })))
     }
 
     /** Forget a project; the dialog says what stays (0110 row 10). */
     function DeleteProjectModal({ project, onClose, onSaved, t }) {
-      const [state, save] = useSave('/sensencajo/project/delete')
+      const [state, save] = useSave('/hookah/projects/project/delete')
       const onDelete = async () => {
         if (await save({ projectId: project.id }) === undefined) return
         onSaved()
         onClose()
       }
       const footer = [
-        state.error !== undefined && h('p', { key: 'message', className: 'sensencajo-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error })),
+        state.error !== undefined && h('p', { key: 'message', className: 'hui-failed', role: 'alert' }, fill(t('saveFailed'), { reason: state.error })),
         h(Button, { key: 'cancel', variant: 'outline', onClick: onClose }, t('cancel')),
         h(Button, { key: 'delete', variant: 'primary', 'data-danger': true, disabled: state.saving, onClick: onDelete }, state.saving ? t('deleting') : t('delete')),
       ]
       return h(Modal, { title: fill(t('deleteProjectTitle'), { name: project.name }), onClose, footer, t },
-        h('p', { className: 'sensencajo-note' }, fill(t('deleteProjectConfirm'), { name: project.name })))
+        h('p', { className: 'hui-note' }, fill(t('deleteProjectConfirm'), { name: project.name })))
     }
 
     /** An archived card's Unarchive; a refusal shows beside it. */
     function UnarchiveButton({ project, reload, t }) {
-      const [state, save] = useSave('/sensencajo/project/archive')
+      const [state, save] = useSave('/hookah/projects/project/archive')
       const onUnarchive = async () => { if (await save({ projectId: project.id, archived: false }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert' }, fill(t('unarchiveFailed'), { reason: state.error })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert' }, fill(t('unarchiveFailed'), { reason: state.error })),
         h(Button, { key: 'unarchive', size: 'sm', variant: 'outline', 'aria-label': fill(t('unarchiveOf'), { name: project.name }), disabled: state.saving, onClick: onUnarchive }, t('unarchive')),
       ]
     }
 
     /** Pause, or Resume while paused (0126 row 7), each with its host icon (0128 row 14); a refusal shows beside it. */
     function PauseButton({ project, reload, t }) {
-      const [state, save] = useSave('/sensencajo/project/pause')
+      const [state, save] = useSave('/hookah/projects/project/pause')
       const paused = project.pausedAt !== undefined
       const onClick = async () => { if (await save({ projectId: project.id, paused: !paused }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert' }, fill(t(paused ? 'resumeFailed' : 'pauseFailed'), { reason: state.error })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert' }, fill(t(paused ? 'resumeFailed' : 'pauseFailed'), { reason: state.error })),
         h(Button, { key: 'pause', size: 'sm', variant: 'outline', 'aria-label': fill(t(paused ? 'resumeOf' : 'pauseOf'), { name: project.name }), disabled: state.saving, onClick },
           h(paused ? PlayIcon : PauseIcon), t(paused ? 'resume' : 'pause')),
       ]
@@ -1548,22 +1546,22 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
 
     /** Roll over: a fresh coordinator from the old one's handoff (0127 row 4). */
     function RolloverButton({ project, reload, t }) {
-      const [state, save] = useSave('/sensencajo/project/rollover')
+      const [state, save] = useSave('/hookah/projects/project/rollover')
       const onClick = async () => { if (await save({ projectId: project.id }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert' }, fill(t('rolloverFailed'), { reason: state.error })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert' }, fill(t('rolloverFailed'), { reason: state.error })),
         h(Button, { key: 'rollover', size: 'sm', variant: 'outline', 'aria-label': fill(t('rolloverOf'), { name: project.name }), disabled: state.saving, onClick }, h(RefreshIcon), t('rollover')),
       ]
     }
 
     /** Start coordinator on a card without one (0110 row 14); a refusal shows beside it. */
     function StartCoordinator({ project, reload, t }) {
-      const [state, save] = useSave('/sensencajo/project/coordinator')
+      const [state, save] = useSave('/hookah/projects/project/coordinator')
       const onStart = async () => { if (await save({ projectId: project.id }) !== undefined) reload() }
       return [
         h(Button, { key: 'start', size: 'sm', variant: 'outline', 'aria-label': fill(t('startCoordinatorOf'), { name: project.name }), disabled: state.saving, onClick: onStart },
           state.saving ? t('starting') : t('startCoordinator')),
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert' }, fill(t('startFailed'), { reason: state.error })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert' }, fill(t('startFailed'), { reason: state.error })),
       ]
     }
 
@@ -1674,16 +1672,16 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     /** A thread's cost so far, or a dash whose tooltip says a price is missing without naming the model (0128 row 13). */
     function costCell(thread, t) {
       const usage = thread?.usage
-      if (usage?.cost !== undefined) return h('span', { className: 'sensencajo-cost' }, money(usage.cost))
-      return h('span', { className: 'sensencajo-cost', title: usage?.unpriced === undefined ? undefined : t('unpriced') }, '—')
+      if (usage?.cost !== undefined) return h('span', { className: 'hui-cost' }, money(usage.cost))
+      return h('span', { className: 'hui-cost', title: usage?.unpriced === undefined ? undefined : t('unpriced') }, '—')
     }
 
     /** Resolve and Archive for a thread that is not archived; Resolve only while it is open and not working. */
     function CloseActions({ thread, reload, onArchive, t }) {
-      const [state, save] = useSave('/sensencajo/thread/resolve')
+      const [state, save] = useSave('/hookah/projects/thread/resolve')
       const resolve = async () => { if (await save({ sessionId: thread.sessionId }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert' }, fill(t('resolveFailed'), { reason: scrub(state.error, thread) })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert' }, fill(t('resolveFailed'), { reason: scrub(state.error, thread) })),
         thread.state !== 'resolved' && thread.state !== 'working' && h(Button, {
           key: 'resolve', size: 'sm', variant: 'outline', 'aria-label': fill(t('resolveOf'), { task: thread.task }), disabled: state.saving, onClick: resolve,
         }, t('resolve')),
@@ -1693,10 +1691,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
 
     /** Cancel a start waiting for its model's cheapest period (0125 row 9). */
     function CancelQueued({ entry, reload, t }) {
-      const [state, save] = useSave('/sensencajo/queued/cancel')
+      const [state, save] = useSave('/hookah/projects/queued/cancel')
       const cancel = async () => { if (await save({ id: entry.id }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert', title: state.error }, t('cancelFailedShort')),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert', title: state.error }, t('cancelFailedShort')),
         h(Button, { key: 'cancel', size: 'sm', 'aria-label': fill(t('cancelQueuedOf'), { task: entry.task.replace(/\s+/g, ' ') }), disabled: state.saving, onClick: cancel }, t('cancel')),
       ]
     }
@@ -1709,7 +1707,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     // DSH's chevron-left-outline artwork, for the way back in a session's header (0129 row 4).
     const BackIcon = () => outline('1 1 14 14', 14, 'M10 4L6.70711 7.29289C6.31658 7.68342 6.31658 8.31658 6.70711 8.70711L10 12')
     /**
-     * The way back from a session sensencajo owns to its project's page, in DSH's session header (0129 rows 2-4).
+     * The way back from a session Hookah owns to its project's page, in DSH's session header (0129 rows 2-4).
      * The panel's styles are not mounted beside a session, so it brings them along.
      */
     function SessionBack({ sessionId, back, t }) {
@@ -1717,14 +1715,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       React.useEffect(() => {
         let live = true
         setOwner(undefined)
-        getJson(`/sensencajo/session?id=${encodeURIComponent(sessionId)}`).then((body) => { if (live) setOwner(body) }, () => {})
+        getJson(`/hookah/projects/session?id=${encodeURIComponent(sessionId)}`).then((body) => { if (live) setOwner(body) }, () => {})
         return () => { live = false }
       }, [sessionId])
       if (owner === undefined) return null
       const label = fill(t('backTo'), { name: owner.name })
-      return h('span', { className: 'sensencajo-session-back' }, h('style', null, CSS),
+      return h('span', { className: 'hui-session-back' }, h('style', null, CSS),
         h(Button, { size: 'sm', 'aria-label': label, title: label, onClick: () => back({ ...owner, sessionId }) },
-          h(BackIcon), h('span', { className: 'sensencajo-back-name' }, owner.name)))
+          h(BackIcon), h('span', { className: 'hui-back-name' }, owner.name)))
     }
 
     const OpenPrButton = ({ url, ariaLabel, variant = 'outline', t }) => h(Button, {
@@ -1736,7 +1734,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const [state, save] = useSave(url)
       const run = async () => { if (await save({ sessionId: thread.sessionId }) !== undefined) reload() }
       return [
-        state.error !== undefined && h('span', { key: 'failed', className: 'sensencajo-failed', role: 'alert', title: scrub(state.error, thread) }, fill(t('prActionFailed'), { reason: scrub(state.error, thread) })),
+        state.error !== undefined && h('span', { key: 'failed', className: 'hui-failed', role: 'alert', title: scrub(state.error, thread) }, fill(t('prActionFailed'), { reason: scrub(state.error, thread) })),
         h(Button, { key: 'run', size: 'sm', variant: 'outline', 'aria-label': ariaLabel, disabled: state.saving, onClick: run }, label),
       ]
     }
@@ -1773,8 +1771,8 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       // 0130 row 7: a resolved row archives from the row itself, through the same dialog as the opened row.
       if (state === 'resolved') return h(Button, { size: 'sm', variant: 'outline', 'aria-label': fill(t('archiveOf'), { task: thread.task }), 'aria-haspopup': 'dialog', onClick: () => onArchive(thread) }, t('archive'))
       const action = pullAction(row)
-      if (action === 'retry') return h(PullAction, { url: '/sensencajo/thread/pr', thread, label: t('retryPr'), ariaLabel: fill(t('retryPrOf'), { task: thread.task }), reload, t })
-      if (action === 'again') return h(PullAction, { url: '/sensencajo/thread/pr/again', thread, label: t('fixAgain'), ariaLabel: fill(t('fixAgainOf'), { task: thread.task }), reload, t })
+      if (action === 'retry') return h(PullAction, { url: '/hookah/projects/thread/pr', thread, label: t('retryPr'), ariaLabel: fill(t('retryPrOf'), { task: thread.task }), reload, t })
+      if (action === 'again') return h(PullAction, { url: '/hookah/projects/thread/pr/again', thread, label: t('fixAgain'), ariaLabel: fill(t('fixAgainOf'), { task: thread.task }), reload, t })
       if (action === 'open') {
         return h(OpenPrButton, { url: thread.pr.url, ariaLabel: fill(t('openPrOf'), { task: thread.task }), variant: state === 'readyToMerge' ? 'primary' : 'outline', t })
       }
@@ -1788,7 +1786,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     const APPENDED = /^(No result under Verified: |Not named under Verified: |Usage since the last report: |Review: none owed, )/
     /**
      * The last report as the owner reads it: no tag lines, not the header's Task line (the row shows it), no Status line,
-     * no lines sensencajo appended, one blank line at most between paragraphs (0128 row 12).
+     * no lines Hookah appended, one blank line at most between paragraphs (0128 row 12).
      */
     const reportBody = (text) => {
       const lines = (text ?? '').split('\n').filter((line) => !/^<\/?thread-report\b/.test(line) && !STATUS_LINE.test(line) && !APPENDED.test(line))
@@ -1809,22 +1807,22 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         !(project.checks?.[thread.dir] ?? '').trim() && t('noCheck'),
         thread.pr?.state === 'open' && thread.pr.error !== undefined && fill(t('pushFailed'), { error: scrub(thread.pr.error, thread) }),
       ].filter(Boolean)
-      return h('div', { className: 'sensencajo-detail' },
+      return h('div', { className: 'hui-detail' },
         // Scrubbed as a pull request error is: no worktree path or branch on a row (0128 row 13, p0#40).
-        h('pre', { className: 'sensencajo-report' }, scrub(reportBody(thread.lastReport), thread) || t('noReport')),
-        (thread.criteria ?? []).length > 0 && h('ul', { className: 'sensencajo-criteria' },
+        h('pre', { className: 'hui-report' }, scrub(reportBody(thread.lastReport), thread) || t('noReport')),
+        (thread.criteria ?? []).length > 0 && h('ul', { className: 'hui-criteria' },
           thread.criteria.map((c) => h('li', { key: c.id, 'data-named': String(c.named) },
-            c.named ? h(CheckIcon) : h('span', { className: 'sensencajo-dash', 'aria-hidden': true }, '–'),
-            c.by === undefined && h('span', { className: 'sensencajo-sr' }, t(c.named ? 'named' : 'notNamed')),
+            c.named ? h(CheckIcon) : h('span', { className: 'hui-dash', 'aria-hidden': true }, '–'),
+            c.by === undefined && h('span', { className: 'hui-sr' }, t(c.named ? 'named' : 'notNamed')),
             `${c.id} · ${c.text}${c.by === undefined ? '' : ` · ${t(c.by === 'ci' ? 'settledByCi' : 'settledByOwner')}`}`))),
-        facts.length > 0 && h('div', { className: 'sensencajo-caption' }, facts.join(' · ')),
-        h('div', { className: 'sensencajo-detail-actions' },
+        facts.length > 0 && h('div', { className: 'hui-caption' }, facts.join(' · ')),
+        h('div', { className: 'hui-detail-actions' },
           !OPENS_SESSION.has(row.state) && h(OpenSessionButton, { sessionId: thread.sessionId, task: thread.task, openSession, t }),
           thread.pr?.url !== undefined && pullAction(row) !== 'open' && h(OpenPrButton, { url: thread.pr.url, ariaLabel: fill(t('openPrOf'), { task: thread.task }), t }),
           h(CopyButton, { text: thread.branch, label: t('copyBranch'), ariaLabel: fill(t('copyBranchOf'), { task: thread.task }), t }),
           h(CopyButton, { text: thread.worktree, label: t('copyPath'), ariaLabel: fill(t('copyPathOf'), { task: thread.task }), t }),
           h(CopyButton, { text: thread.sessionId, label: t('copyId'), ariaLabel: fill(t('copyIdOf'), { task: thread.task }), t }),
-          h('span', { className: 'sensencajo-spacer' }),
+          h('span', { className: 'hui-spacer' }),
           thread.state !== 'archived' && h(CloseActions, { thread, reload, onArchive, t })))
     }
 
@@ -1837,19 +1835,19 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         : kind === 'paused' ? pausedText(project, t)
         : fill(t('rolloverTask'), { k: kilo(contextOf(project.coordinator) ?? 0), limit: kilo(rolloverLimit(defaults)) })
       // A click anywhere on a thread's row outside its buttons and its opened part opens or closes it; the task button is the keyboard's way.
-      const taskButton = kind === 'thread' && h('button', { type: 'button', className: 'sensencajo-task', 'aria-expanded': String(open), title: thread.fullTask ?? thread.task, onClick: onToggle }, task)
-      const onClick = kind === 'thread' ? (event) => { if (!event.target.closest?.('button, a, input, .sensencajo-detail')) onToggle() } : undefined
-      return h('div', { className: 'sensencajo-trow', 'data-open': open ? '' : undefined, 'data-click': onClick && '', onClick },
-        h('span', { className: 'sensencajo-state', 'data-tone': tone },
-          h('span', { className: 'sensencajo-dot', 'data-tone': tone, 'data-ring': state === 'queued' ? '' : undefined }), stateLabel(state, t)),
-        kind !== 'thread' ? h('span', { className: 'sensencajo-task', title: entry?.fullTask ?? task }, task)
+      const taskButton = kind === 'thread' && h('button', { type: 'button', className: 'hui-task', 'aria-expanded': String(open), title: thread.fullTask ?? thread.task, onClick: onToggle }, task)
+      const onClick = kind === 'thread' ? (event) => { if (!event.target.closest?.('button, a, input, .hui-detail')) onToggle() } : undefined
+      return h('div', { className: 'hui-trow', 'data-open': open ? '' : undefined, 'data-click': onClick && '', onClick },
+        h('span', { className: 'hui-state', 'data-tone': tone },
+          h('span', { className: 'hui-dot', 'data-tone': tone, 'data-ring': state === 'queued' ? '' : undefined }), stateLabel(state, t)),
+        kind !== 'thread' ? h('span', { className: 'hui-task', title: entry?.fullTask ?? task }, task)
           // A thread with a pull request is followed by its number (0105 p3#2).
           : thread.pr?.number === undefined ? taskButton
-          : h('span', { className: 'sensencajo-task-cell' }, taskButton, h('span', { className: 'sensencajo-prno' }, fill(t('prNumber'), { n: thread.pr.number }))),
-        showProject && h('span', { className: 'sensencajo-col-project', title: project.name }, project.name),
-        h('span', { className: 'sensencajo-signal' }, signalOf(row, now, t)),
-        kind === 'thread' ? costCell(thread, t) : h('span', { className: 'sensencajo-cost' }, '—'),
-        h('span', { className: 'sensencajo-action' }, actionOf(row, { openSession, reload, onToggle, onArchive, t })),
+          : h('span', { className: 'hui-task-cell' }, taskButton, h('span', { className: 'hui-prno' }, fill(t('prNumber'), { n: thread.pr.number }))),
+        showProject && h('span', { className: 'hui-col-project', title: project.name }, project.name),
+        h('span', { className: 'hui-signal' }, signalOf(row, now, t)),
+        kind === 'thread' ? costCell(thread, t) : h('span', { className: 'hui-cost' }, '—'),
+        h('span', { className: 'hui-action' }, actionOf(row, { openSession, reload, onToggle, onArchive, t })),
         open && h(Detail, { row, openSession, reload, onArchive, t }))
     }
 
@@ -1872,32 +1870,32 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         if (!(inHistory || [...open.needs, ...open.progress].some((r) => r.key === focus))) return
         setHistory(inHistory)
         setOpened(focus)
-        setTimeout(() => globalThis.document?.querySelector?.('.sensencajo-task[aria-expanded="true"]')?.scrollIntoView?.({ block: 'center' }))
+        setTimeout(() => globalThis.document?.querySelector?.('.hui-task[aria-expanded="true"]')?.scrollIntoView?.({ block: 'center' }))
       })
       const row = (r) => h(ThreadRow, {
         key: r.key, row: r, showProject: dashboard, open: opened === r.key, onToggle: () => setOpened(opened === r.key ? undefined : r.key),
         now, defaults, openSession, reload, onArchive, t,
       })
-      const switchButton = (pressed, label, onClick) => h('button', { type: 'button', className: 'sensencajo-switch-item', 'aria-pressed': String(pressed), onClick }, label)
-      const group = (label, rows, tone) => h('div', { className: 'sensencajo-group-label' }, label, h('span', { className: 'sensencajo-count', 'data-tone': tone }, rows.length))
-      return h('section', { className: 'sensencajo-panel-card sensencajo-list-card', 'aria-label': t('threadList') },
-        h('div', { className: 'sensencajo-card-head' },
-          h('h2', { className: 'sensencajo-card-title' }, t('threadList')),
-          h('div', { className: 'sensencajo-switch', role: 'group' },
+      const switchButton = (pressed, label, onClick) => h('button', { type: 'button', className: 'hui-switch-item', 'aria-pressed': String(pressed), onClick }, label)
+      const group = (label, rows, tone) => h('div', { className: 'hui-group-label' }, label, h('span', { className: 'hui-count', 'data-tone': tone }, rows.length))
+      return h('section', { className: 'hui-panel-card hui-list-card', 'aria-label': t('threadList') },
+        h('div', { className: 'hui-card-head' },
+          h('h2', { className: 'hui-card-title' }, t('threadList')),
+          h('div', { className: 'hui-switch', role: 'group' },
             switchButton(!history, fill(t('filterOpen'), { n: open.needs.length + open.progress.length }), () => setHistory(false)),
             switchButton(history, fill(t('filterHistory'), { n: closed.history.length }), () => setHistory(true))),
           // 0130 row 8: every resolved thread the card lists, archived in one go.
-          history && resolved.length > 0 && h('span', { className: 'sensencajo-head-end' }, h(Button, {
+          history && resolved.length > 0 && h('span', { className: 'hui-head-end' }, h(Button, {
             size: 'sm', variant: 'outline', 'aria-haspopup': 'dialog', onClick: () => setBulkArchive({ threads: resolved }),
           }, t('archiveResolved')))),
-        dashboard && h('div', { className: 'sensencajo-caption sensencajo-filter' }, t('allProjects')),
-        h('div', { className: 'sensencajo-rows', 'data-project': dashboard ? '' : undefined },
+        dashboard && h('div', { className: 'hui-caption hui-filter' }, t('allProjects')),
+        h('div', { className: 'hui-rows', 'data-project': dashboard ? '' : undefined },
           history
-            ? (closed.history.length === 0 ? h('div', { className: 'sensencajo-empty-threads' }, t('noHistory')) : closed.history.map(row))
+            ? (closed.history.length === 0 ? h('div', { className: 'hui-empty-threads' }, t('noHistory')) : closed.history.map(row))
             : [
-                open.needs.length > 0 && h('div', { key: 'needs', className: 'sensencajo-zone' }, group(t('needsYou'), open.needs, 'red'), open.needs.map(row)),
-                open.progress.length > 0 && h('div', { key: 'progress', className: 'sensencajo-progress' }, group(t('inProgress'), open.progress, 'grey'), open.progress.map(row)),
-                open.needs.length + open.progress.length === 0 && h('div', { key: 'empty', className: 'sensencajo-empty-threads' }, t(dashboard ? 'noOpen' : 'noThreads')),
+                open.needs.length > 0 && h('div', { key: 'needs', className: 'hui-zone' }, group(t('needsYou'), open.needs, 'red'), open.needs.map(row)),
+                open.progress.length > 0 && h('div', { key: 'progress', className: 'hui-progress' }, group(t('inProgress'), open.progress, 'grey'), open.progress.map(row)),
+                open.needs.length + open.progress.length === 0 && h('div', { key: 'empty', className: 'hui-empty-threads' }, t(dashboard ? 'noOpen' : 'noThreads')),
               ]))
     }
 
@@ -1906,7 +1904,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const [state, setState] = React.useState(undefined)
       React.useEffect(() => {
         let live = true
-        const read = () => getJson(`/sensencajo/pulls?project=${encodeURIComponent(project.id)}`)
+        const read = () => getJson(`/hookah/projects/pulls?project=${encodeURIComponent(project.id)}`)
           .then((body) => { if (live) setState(body) }, (error) => { if (live) setState({ error: error.message }) })
         read()
         const timer = setInterval(read, 60_000)
@@ -1915,15 +1913,15 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const CHECKS = { success: 'prChecksSuccess', failure: 'prChecksFailure', pending: 'prChecksPending' }
       const REVIEW = { approved: 'reviewApproved', 'changes-requested': 'reviewChangesRequested', 'review-required': 'reviewReviewRequired' }
       const notes = [state?.error, ...(state?.errors ?? [])].filter(Boolean)
-      return h('section', { className: 'sensencajo-panel-card sensencajo-list-card', 'aria-label': t('pullList') },
-        h('div', { className: 'sensencajo-card-head' }, h('h2', { className: 'sensencajo-card-title' }, t('pullList'))),
-        notes.map((note) => h('div', { key: note, className: 'sensencajo-failed sensencajo-pull-note', role: 'alert' }, fill(t('pullsNotRead'), { reason: note }))),
-        state === undefined ? h('div', { className: 'sensencajo-empty-threads' }, t('pullsLoading'))
-          : (state.items ?? []).length === 0 ? (state.error === undefined && h('div', { className: 'sensencajo-empty-threads' }, t('noPulls')))
-          : h('div', { className: 'sensencajo-rows' }, state.items.map((pr) => h('div', { key: pr.url, className: 'sensencajo-pull' },
-            h('div', { className: 'sensencajo-pull-main' },
-              h('div', { className: 'sensencajo-pull-title', title: pr.title }, `${fill(t('prNumber'), { n: pr.number })} ${pr.title}`),
-              h('div', { className: 'sensencajo-caption' }, [
+      return h('section', { className: 'hui-panel-card hui-list-card', 'aria-label': t('pullList') },
+        h('div', { className: 'hui-card-head' }, h('h2', { className: 'hui-card-title' }, t('pullList'))),
+        notes.map((note) => h('div', { key: note, className: 'hui-failed hui-pull-note', role: 'alert' }, fill(t('pullsNotRead'), { reason: note }))),
+        state === undefined ? h('div', { className: 'hui-empty-threads' }, t('pullsLoading'))
+          : (state.items ?? []).length === 0 ? (state.error === undefined && h('div', { className: 'hui-empty-threads' }, t('noPulls')))
+          : h('div', { className: 'hui-rows' }, state.items.map((pr) => h('div', { key: pr.url, className: 'hui-pull' },
+            h('div', { className: 'hui-pull-main' },
+              h('div', { className: 'hui-pull-title', title: pr.title }, `${fill(t('prNumber'), { n: pr.number })} ${pr.title}`),
+              h('div', { className: 'hui-caption' }, [
                 pr.author && fill(t('byAuthor'), { author: pr.author }),
                 pr.draft && t('draft'),
                 CHECKS[pr.checks] && t(CHECKS[pr.checks]),
@@ -1950,14 +1948,14 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const w = Math.max(...lines.map((line) => line.length)) * 6.2 + 16
       const height = 6 + 14 * lines.length
       const left = Math.max(0, Math.min(W - w, x - w / 2))
-      return h('g', { className: 'sensencajo-tip' },
+      return h('g', { className: 'hui-tip' },
         h('rect', { x: left, y: y - 6 - height, width: w, height, rx: 4 }),
         h('text', { x: left + w / 2, y: y - height + 8, textAnchor: 'middle' },
           lines.map((line, i) => h('tspan', { key: i, x: left + w / 2, dy: i === 0 ? 0 : 14 }, line))))
     }
     /** One full-height hover band per day, `width` wide around center(i), over the marks; leaving the chart clears it. */
     const bands = (count, center, width, height, onHover) => Array.from({ length: count }, (_, i) => h('rect', {
-      key: `h${i}`, className: 'sensencajo-hit', x: center(i) - width / 2, y: 0, width, height, onMouseEnter: () => onHover(i),
+      key: `h${i}`, className: 'hui-hit', x: center(i) - width / 2, y: 0, width, height, onMouseEnter: () => onHover(i),
     }))
 
     /** The box's width in px as it changes; `fallback` until measured, or where ResizeObserver is missing. Charts draw at it. */
@@ -2005,7 +2003,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       }
       const partsLine = (d) => parts.map((part) => part.name(part.of(d))).join(' · ')
       return h('svg', {
-        ref, className: 'sensencajo-chart', viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'data-hovering': hover === undefined ? undefined : '',
+        ref, className: 'hui-chart', viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'data-hovering': hover === undefined ? undefined : '',
         'aria-label': `${label}: ${days.map((d) => `${dayLabel(d.day)} ${money(d.cost)}${parts ? ` (${partsLine(d)})` : ''}`).join(', ')}`,
         onMouseLeave: () => setHover(undefined),
       },
@@ -2017,7 +2015,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
             'data-part': s.part, 'data-today': !parts && i === days.length - 1 ? '' : undefined, 'data-hover': i === hover ? '' : undefined,
           }))
         }),
-        line !== undefined && h('line', { className: 'sensencajo-budget', x1: 0, x2: W, y1: y(line), y2: y(line) }),
+        line !== undefined && h('line', { className: 'hui-budget', x1: 0, x2: W, y1: y(line), y2: y(line) }),
         days.map((d, i) => h('text', { key: `l${d.day}`, x: i * slot + slot / 2, y: H - 2, textAnchor: 'middle', 'data-today': i === days.length - 1 ? '' : undefined }, weekday(d.day, 'narrow'))),
         bands(days.length, (i) => i * slot + slot / 2, slot, H, setHover),
         hover !== undefined && tip(W, hover * slot + slot / 2, top(days[hover]),
@@ -2043,16 +2041,16 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const last = known.at(-1)
       const shown = known.find((p) => p.i === hover)
       return h('svg', {
-        ref, className: 'sensencajo-chart', viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img',
+        ref, className: 'hui-chart', viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img',
         'aria-label': `${label}: ${known.map((p) => `${nameOf(p)} ${format(p.value)}`).join(', ')}`, onMouseLeave: () => setHover(undefined),
       },
-        line !== undefined && h('line', { className: 'sensencajo-budget', x1: 0, x2: W, y1: y(line), y2: y(line) }),
-        line !== undefined && lineLabel && h('text', { className: 'sensencajo-line-label', x: W, y: y(line) - 4, textAnchor: 'end' }, lineLabel),
-        h('polyline', { className: 'sensencajo-line', points: known.map((p) => `${x(p.i)},${y(p.value)}`).join(' ') }),
-        h('circle', { className: 'sensencajo-end', cx: x(last.i), cy: y(last.value), r: 4 }),
+        line !== undefined && h('line', { className: 'hui-budget', x1: 0, x2: W, y1: y(line), y2: y(line) }),
+        line !== undefined && lineLabel && h('text', { className: 'hui-line-label', x: W, y: y(line) - 4, textAnchor: 'end' }, lineLabel),
+        h('polyline', { className: 'hui-line', points: known.map((p) => `${x(p.i)},${y(p.value)}`).join(' ') }),
+        h('circle', { className: 'hui-end', cx: x(last.i), cy: y(last.value), r: 4 }),
         axis && points.map((p, i) => h('text', { key: `l${i}`, x: x(i), y: H - 2, textAnchor: 'middle', 'data-today': i === points.length - 1 ? '' : undefined }, weekday(p.label, 'narrow'))),
         bands(points.length, x, points.length > 1 ? (W - 12) / (points.length - 1) : W, H, setHover),
-        shown !== undefined && h('circle', { className: 'sensencajo-end', cx: x(shown.i), cy: y(shown.value), r: 4 }),
+        shown !== undefined && h('circle', { className: 'hui-end', cx: x(shown.i), cy: y(shown.value), r: 4 }),
         shown !== undefined && tip(W, x(shown.i), y(shown.value) - 4, `${nameOf(shown)} · ${format(shown.value)}`))
     }
 
@@ -2080,36 +2078,36 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const counts = [['needYouLabel', open.needs.length], ['workingLabel', open.progress.filter(isWorking).length],
         ['queuedLabel', open.progress.filter((r) => r.state === 'queued').length]]
       const max = spenders[0]?.todayCost ?? 0
-      return h('div', { className: 'sensencajo-cards' },
-        h('section', { className: 'sensencajo-panel-card' },
-          h('h2', { className: 'sensencajo-card-title' }, t('spend7')),
-          h('div', null, h('span', { className: 'sensencajo-hero' }, money(today?.cost ?? 0)), ' ', h('span', { className: 'sensencajo-caption' }, t('today'))),
-          h('div', { className: 'sensencajo-caption' }, [fill(t('weekLine'), { week: money(week) }), budget !== undefined && fill(t('budgetLine'), { sum: money(budget) })].filter(Boolean).join(' · ')),
+      return h('div', { className: 'hui-cards' },
+        h('section', { className: 'hui-panel-card' },
+          h('h2', { className: 'hui-card-title' }, t('spend7')),
+          h('div', null, h('span', { className: 'hui-hero' }, money(today?.cost ?? 0)), ' ', h('span', { className: 'hui-caption' }, t('today'))),
+          h('div', { className: 'hui-caption' }, [fill(t('weekLine'), { week: money(week) }), budget !== undefined && fill(t('budgetLine'), { sum: money(budget) })].filter(Boolean).join(' · ')),
           days.length > 0 && h(ColumnChart, { days, line: budget, label: t('spend7') })),
-        h('section', { className: 'sensencajo-panel-card' },
-          h('h2', { className: 'sensencajo-card-title' }, t('spendByProject')),
-          spenders.length === 0 ? h('div', { className: 'sensencajo-caption' }, t('noSpendToday'))
-            : h('div', { className: 'sensencajo-bars' }, spenders.map((p) => h('div', { key: p.id, className: 'sensencajo-bar-row', title: `${p.name}: ${money(p.todayCost)}` },
-              h('span', { className: 'sensencajo-bar-name' }, p.name),
-              h('span', { className: 'sensencajo-bar-track' }, h('span', { className: 'sensencajo-bar', style: { width: `${(100 * p.todayCost) / max}%` } })),
-              h('span', { className: 'sensencajo-cost' }, money(p.todayCost))))),
-          h('div', { className: 'sensencajo-caption' }, fill(t('splitLine'), { c: money(coordinators), t: money(Math.max(0, total - coordinators)) }))),
-        h('section', { className: 'sensencajo-panel-card' },
-          h('h2', { className: 'sensencajo-card-title' }, t('threadsToday')),
-          h('div', null, h('span', { className: 'sensencajo-hero' }, done), ' ', h('span', { className: 'sensencajo-caption' }, t('doneCount'))),
-          h('dl', { className: 'sensencajo-counts' }, counts.map(([key, n]) => [h('dt', { key: `t${key}` }, t(key)), h('dd', { key: `d${key}` }, n)]))),
-        h('section', { className: 'sensencajo-panel-card' },
-          h('h2', { className: 'sensencajo-card-title' }, t('cacheTitle')),
-          h('div', null, h('span', { className: 'sensencajo-hero' }, share === null || share === undefined ? '—' : `${share}%`), ' ', h('span', { className: 'sensencajo-caption' }, t('cached'))),
-          h('div', { className: 'sensencajo-caption' }, t('cacheCaption')),
+        h('section', { className: 'hui-panel-card' },
+          h('h2', { className: 'hui-card-title' }, t('spendByProject')),
+          spenders.length === 0 ? h('div', { className: 'hui-caption' }, t('noSpendToday'))
+            : h('div', { className: 'hui-bars' }, spenders.map((p) => h('div', { key: p.id, className: 'hui-bar-row', title: `${p.name}: ${money(p.todayCost)}` },
+              h('span', { className: 'hui-bar-name' }, p.name),
+              h('span', { className: 'hui-bar-track' }, h('span', { className: 'hui-bar', style: { width: `${(100 * p.todayCost) / max}%` } })),
+              h('span', { className: 'hui-cost' }, money(p.todayCost))))),
+          h('div', { className: 'hui-caption' }, fill(t('splitLine'), { c: money(coordinators), t: money(Math.max(0, total - coordinators)) }))),
+        h('section', { className: 'hui-panel-card' },
+          h('h2', { className: 'hui-card-title' }, t('threadsToday')),
+          h('div', null, h('span', { className: 'hui-hero' }, done), ' ', h('span', { className: 'hui-caption' }, t('doneCount'))),
+          h('dl', { className: 'hui-counts' }, counts.map(([key, n]) => [h('dt', { key: `t${key}` }, t(key)), h('dd', { key: `d${key}` }, n)]))),
+        h('section', { className: 'hui-panel-card' },
+          h('h2', { className: 'hui-card-title' }, t('cacheTitle')),
+          h('div', null, h('span', { className: 'hui-hero' }, share === null || share === undefined ? '—' : `${share}%`), ' ', h('span', { className: 'hui-caption' }, t('cached'))),
+          h('div', { className: 'hui-caption' }, t('cacheCaption')),
           h(LineChart, { points: shares, label: t('cacheTitle'), format: (v) => `${v}%` }),
-          firstShare !== undefined && share !== null && share !== undefined && h('div', { className: 'sensencajo-caption' }, fill(t('cacheRange'), { first: firstShare, today: share }))))
+          firstShare !== undefined && share !== null && share !== undefined && h('div', { className: 'hui-caption' }, fill(t('cacheRange'), { first: firstShare, today: share }))))
     }
     /** YYYY-MM-DD of an instant in local time, as the host's days are. */
     const localDayOf = (at) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
     /** A thin meter toward a limit, amber from `soft`, red at the limit. */
-    const meter = (value, limit, level) => h('span', { className: 'sensencajo-meter', 'data-level': level },
+    const meter = (value, limit, level) => h('span', { className: 'hui-meter', 'data-level': level },
       h('span', { style: { width: `${Math.min(100, (100 * value) / limit)}%` } }))
 
     /** The Projects table: needs you first, 4 a page, archived ones behind their own switch (0128 row 8). */
@@ -2128,53 +2126,53 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const archivedCount = projects.filter((p) => p.archivedAt !== undefined).length
       const limit = rolloverLimit(defaults)
       const threadsCell = ({ p, needs, progress, rules }) => (p.pausedAt !== undefined
-        ? h('span', { className: 'sensencajo-paused-text' }, pausedText(p, t))
+        ? h('span', { className: 'hui-paused-text' }, pausedText(p, t))
         : h('span', null, [needs > 0 && fill(t('projNeed'), { n: needs }), progress > 0 && fill(t('projProgress'), { n: progress }),
           rules > 0 && plural(t, 'projRules', rules)].filter(Boolean).join(' · ') || t('projNone')))
       const contextCell = (p) => {
         const used = contextOf(p.coordinator)
-        if (p.coordinator === undefined) return h('span', { className: 'sensencajo-caption' }, t('noCoordinatorShort'))
-        if (used === undefined) return h('span', { className: 'sensencajo-caption' }, '—')
+        if (p.coordinator === undefined) return h('span', { className: 'hui-caption' }, t('noCoordinatorShort'))
+        if (used === undefined) return h('span', { className: 'hui-caption' }, '—')
         const text = p.coordinator.contextHigh ? fill(t('contextDue'), { k: kilo(used) }) : limit > 0 ? fill(t('contextOf'), { k: kilo(used), limit: kilo(limit) }) : kilo(used)
-        return h('span', { className: 'sensencajo-metric' }, h('span', { 'data-level': p.coordinator.contextHigh ? 'soft' : undefined }, text),
+        return h('span', { className: 'hui-metric' }, h('span', { 'data-level': p.coordinator.contextHigh ? 'soft' : undefined }, text),
           limit > 0 && meter(used, limit, p.coordinator.contextHigh ? 'soft' : undefined))
       }
       const todayCell = (p) => {
         const spent = p.todayCost ?? 0
         const daily = p.budget?.daily
-        if (daily === undefined) return h('span', { className: 'sensencajo-metric' }, fill(t('noBudgetLine'), { spent: money(spent) }))
+        if (daily === undefined) return h('span', { className: 'hui-metric' }, fill(t('noBudgetLine'), { spent: money(spent) }))
         const level = spent >= daily ? 'cap' : spent >= 0.8 * daily ? 'soft' : undefined
-        return h('span', { className: 'sensencajo-metric' }, h('span', { 'data-level': level }, fill(t('ofBudget'), { spent: money(spent), budget: money(daily) })), meter(spent, daily, level))
+        return h('span', { className: 'hui-metric' }, h('span', { 'data-level': level }, fill(t('ofBudget'), { spent: money(spent), budget: money(daily) })), meter(spent, daily, level))
       }
       const action = (p) => (p.pausedAt !== undefined ? h(PauseButton, { project: p, reload, t })
         : p.coordinator?.contextHigh && p.rollover === undefined && p.archivedAt === undefined ? h(RolloverButton, { project: p, reload, t })
-        : h('span', { className: 'sensencajo-chevron', 'aria-hidden': true }, h(ChevronRightIcon)))
-      return h('section', { className: 'sensencajo-panel-card sensencajo-list-card', 'aria-label': t('projectsTitle') },
-        h('div', { className: 'sensencajo-card-head' },
-          h('h2', { className: 'sensencajo-card-title' }, archived ? t('archivedProjectsTitle') : t('projectsTitle')),
-          h('span', { className: 'sensencajo-caption' }, t('needsYouFirst'))),
-        h('div', { className: 'sensencajo-table', role: 'table' },
-          h('div', { className: 'sensencajo-prow sensencajo-prow-head', role: 'row' },
-            ['colProject', 'colThreads', 'colContext', 'colToday'].map((key) => h('span', { key, role: 'columnheader', className: key === 'colContext' ? 'sensencajo-col-context' : undefined }, t(key))),
+        : h('span', { className: 'hui-chevron', 'aria-hidden': true }, h(ChevronRightIcon)))
+      return h('section', { className: 'hui-panel-card hui-list-card', 'aria-label': t('projectsTitle') },
+        h('div', { className: 'hui-card-head' },
+          h('h2', { className: 'hui-card-title' }, archived ? t('archivedProjectsTitle') : t('projectsTitle')),
+          h('span', { className: 'hui-caption' }, t('needsYouFirst'))),
+        h('div', { className: 'hui-table', role: 'table' },
+          h('div', { className: 'hui-prow hui-prow-head', role: 'row' },
+            ['colProject', 'colThreads', 'colContext', 'colToday'].map((key) => h('span', { key, role: 'columnheader', className: key === 'colContext' ? 'hui-col-context' : undefined }, t(key))),
             h('span', { role: 'columnheader' })),
-          shown.length === 0 && h('div', { className: 'sensencajo-empty-threads' }, t(archived ? 'noArchived' : 'empty')),
+          shown.length === 0 && h('div', { className: 'hui-empty-threads' }, t(archived ? 'noArchived' : 'empty')),
           // A click anywhere on a row outside its buttons opens the project; its name is the keyboard's way (0128 rows 1, 8).
           shown.map((entry) => h('div', {
-            key: entry.p.id, className: 'sensencajo-prow', role: 'row', 'data-click': '',
+            key: entry.p.id, className: 'hui-prow', role: 'row', 'data-click': '',
             onClick: (event) => { if (!event.target.closest?.('button')) onOpen(entry.p.id) },
           },
-            h('span', { className: 'sensencajo-pname', role: 'cell' },
-              h('button', { type: 'button', className: 'sensencajo-link', 'aria-label': fill(t('openOf'), { name: entry.p.name }), onClick: () => onOpen(entry.p.id) }, entry.p.name),
-              h('span', { className: 'sensencajo-caption', title: entry.p.dirs[0] }, shortNames(entry.p.dirs)[0])),
+            h('span', { className: 'hui-pname', role: 'cell' },
+              h('button', { type: 'button', className: 'hui-link', 'aria-label': fill(t('openOf'), { name: entry.p.name }), onClick: () => onOpen(entry.p.id) }, entry.p.name),
+              h('span', { className: 'hui-caption', title: entry.p.dirs[0] }, shortNames(entry.p.dirs)[0])),
             h('span', { role: 'cell' }, threadsCell(entry)),
-            h('span', { role: 'cell', className: 'sensencajo-col-context' }, contextCell(entry.p)),
+            h('span', { role: 'cell', className: 'hui-col-context' }, contextCell(entry.p)),
             h('span', { role: 'cell' }, todayCell(entry.p)),
-            h('span', { role: 'cell', className: 'sensencajo-action' }, action(entry.p))))),
-        h('div', { className: 'sensencajo-table-foot' },
+            h('span', { role: 'cell', className: 'hui-action' }, action(entry.p))))),
+        h('div', { className: 'hui-table-foot' },
           (archivedCount > 0 || archived) && h(Button, { size: 'sm', onClick: () => { setArchived(!archived); setPage(0) } },
             archived ? t('activeProjects') : fill(t('archivedN'), { n: archivedCount })),
-          h('span', { className: 'sensencajo-spacer' }),
-          counted.length > 0 && h('span', { className: 'sensencajo-caption' }, fill(t('pageRange'), { a: at * 4 + 1, b: at * 4 + shown.length, total: counted.length })),
+          h('span', { className: 'hui-spacer' }),
+          counted.length > 0 && h('span', { className: 'hui-caption' }, fill(t('pageRange'), { a: at * 4 + 1, b: at * 4 + shown.length, total: counted.length })),
           h(Button, { size: 'sm', disabled: at === 0, onClick: () => setPage(at - 1) }, t('previous')),
           h(Button, { size: 'sm', disabled: at >= pages - 1, onClick: () => setPage(at + 1) }, t('next'))))
     }
@@ -2186,16 +2184,16 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const open = threadRows(live, { history: false, projectRows: true })
       const working = open.progress.filter(isWorking).length
       return [
-        h('div', { key: 'header', className: 'sensencajo-header' },
+        h('div', { key: 'header', className: 'hui-header' },
           h('div', null,
             h('h1', null, t('title')),
-            h('div', { className: 'sensencajo-caption' },
+            h('div', { className: 'hui-caption' },
               plural(t, 'projects', live.length),
-              open.needs.length > 0 && [' · ', h('span', { key: 'need', className: 'sensencajo-attention' }, fill(t('needYou'), { n: open.needs.length }))],
+              open.needs.length > 0 && [' · ', h('span', { key: 'need', className: 'hui-attention' }, fill(t('needYou'), { n: open.needs.length }))],
               ' · ', fill(t('workingCount'), { n: working }))),
-          h('div', { className: 'sensencajo-header-actions' },
+          h('div', { className: 'hui-header-actions' },
             h(Button, { size: 'sm', variant: 'outline', 'aria-haspopup': 'dialog', onClick: onAdd }, h(PlusIcon), t('addProject')))),
-        projects.length === 0 ? h('div', { key: 'empty', className: 'sensencajo-note' }, t('empty')) : [
+        projects.length === 0 ? h('div', { key: 'empty', className: 'hui-note' }, t('empty')) : [
           h(StatCards, { key: 'cards', projects, open, t }),
           h(ThreadsCard, { key: 'threads', projects, dashboard: true, now, defaults: data.defaults, openSession, reload, onArchive, t }),
           h(ProjectsCard, { key: 'projects', projects, defaults: data.defaults, onOpen, reload, t }),
@@ -2204,18 +2202,18 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     }
 
     /** A card's 22px figure and its caption; `level` turns the figure amber (soft) or red (cap). */
-    const figure = (value, caption, level) => h('div', { className: 'sensencajo-figure' },
-      h('span', { className: 'sensencajo-figure-value', 'data-level': level }, value), ' ', h('span', { className: 'sensencajo-caption' }, caption))
+    const figure = (value, caption, level) => h('div', { className: 'hui-figure' },
+      h('span', { className: 'hui-figure-value', 'data-level': level }, value), ' ', h('span', { className: 'hui-caption' }, caption))
     /** A card's title row: the title, then whatever follows it on one line. */
-    const cardHead = (title, ...rest) => h('div', { className: 'sensencajo-card-row' }, h('h2', { className: 'sensencajo-card-title' }, title), ...rest)
+    const cardHead = (title, ...rest) => h('div', { className: 'hui-card-row' }, h('h2', { className: 'hui-card-title' }, title), ...rest)
 
     /** The project's coordinator: state and actions, its context against Roll over at, its last turns (0128 row 16). */
     function CoordinatorCard({ project, data, now, openSession, reload, t }) {
       const coordinator = project.coordinator
       const archived = project.archivedAt !== undefined
       if (coordinator === undefined) {
-        return h('section', { className: 'sensencajo-panel-card' }, cardHead(t('coordinator')),
-          h('div', { className: 'sensencajo-caption' }, t('noCoordinator')),
+        return h('section', { className: 'hui-panel-card' }, cardHead(t('coordinator')),
+          h('div', { className: 'hui-caption' }, t('noCoordinator')),
           !archived && h('div', null, h(StartCoordinator, { project, reload, t })))
       }
       const limit = rolloverLimit(data.defaults)
@@ -2223,20 +2221,20 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const history = project.contextHistory ?? []
       const state = coordinator.state === 'working' ? t('stateWorking')
         : coordinator.lastTurnAt === undefined ? t('stateIdle') : fill(t('idleAgo'), { ago: ago(coordinator.lastTurnAt, now, t) })
-      return h('section', { className: 'sensencajo-panel-card' },
-        cardHead(t('coordinator'), h('span', { className: 'sensencajo-caption' }, state), h('span', { className: 'sensencajo-spacer' }),
+      return h('section', { className: 'hui-panel-card' },
+        cardHead(t('coordinator'), h('span', { className: 'hui-caption' }, state), h('span', { className: 'hui-spacer' }),
           h(OpenSessionButton, { sessionId: coordinator.sessionId, task: t('coordinator'), openSession, t }),
           // While a rollover runs it shows so, with no second Roll over (0127 row 17).
-          project.rollover !== undefined ? h('span', { className: 'sensencajo-caption' }, t('rollingOver'))
+          project.rollover !== undefined ? h('span', { className: 'hui-caption' }, t('rollingOver'))
             : coordinator.contextHigh && !archived && h(RolloverButton, { project, reload, t })),
         used !== undefined && figure(kilo(used), limit > 0 ? fill(t('ofContext'), { limit: kilo(limit) }) : t('contextWord'), coordinator.contextHigh ? 'soft' : undefined),
         history.length > 0 && h(LineChart, {
           points: history.map((value, i) => ({ label: i, value })), label: t('contextChart'), format: kilo, axis: false, height: 80,
           line: limit > 0 ? limit : undefined, lineLabel: fill(t('rollsOverAt'), { limit: kilo(limit) }), nameOf: (p) => fill(t('turnN'), { n: p.i + 1 }),
         }),
-        h('div', { className: 'sensencajo-caption' }, [history.length > 0 && fill(t('lastTurns'), { n: history.length }), plural(t, 'rolledOver', project.stats?.rollovers ?? 0),
+        h('div', { className: 'hui-caption' }, [history.length > 0 && fill(t('lastTurns'), { n: history.length }), plural(t, 'rolledOver', project.stats?.rollovers ?? 0),
           fill(t('costToday'), { cost: money(project.coordinatorToday ?? 0) }),
-          // sensencajo's own waits show here, since DSH lists no job for them (0141 row 6).
+          // Hookah's own waits show here, since DSH lists no job for them (0141 row 6).
           project.prWaits > 0 && plural(t, 'watchingPulls', project.prWaits)].filter(Boolean).join(' · ')))
     }
 
@@ -2252,36 +2250,36 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         { of: (d) => d.coordinator ?? 0, name: (cost) => fill(t('legendCoordinator'), { cost: money(cost) }) },
         { of: (d) => Math.max(0, d.cost - (d.coordinator ?? 0)), name: (cost) => fill(t('legendThreads'), { cost: money(cost) }) },
       ]
-      return h('section', { className: 'sensencajo-panel-card' },
-        cardHead(t('spendTitle'), h('span', { className: 'sensencajo-spacer' }), h('span', { className: 'sensencajo-caption' }, fill(t('weekLine'), { week: money(week) }))),
+      return h('section', { className: 'hui-panel-card' },
+        cardHead(t('spendTitle'), h('span', { className: 'hui-spacer' }), h('span', { className: 'hui-caption' }, fill(t('weekLine'), { week: money(week) }))),
         figure(money(today), daily === undefined ? t('todayNoBudget') : fill(t('ofDaily'), { budget: money(daily) }), level),
         days.length > 0 && h(ColumnChart, { days, line: daily, label: t('spend7'), parts }),
-        days.length > 0 && h('div', { className: 'sensencajo-legend' }, parts.map((part, k) => h('span', { key: k },
-          h('span', { className: 'sensencajo-key', 'data-part': String(k + 1) }), part.name(days.reduce((sum, d) => sum + part.of(d), 0))))))
+        days.length > 0 && h('div', { className: 'hui-legend' }, parts.map((part, k) => h('span', { key: k },
+          h('span', { className: 'hui-key', 'data-part': String(k + 1) }), part.name(days.reduce((sum, d) => sum + part.of(d), 0))))))
     }
 
     /** The project's last 8 done reports, first-try passes, criteria and reviews (0128 row 17). */
     /** One proposed rule: its text, why, the threads' tasks, and the owner's Add to rules and Dismiss (0140 row 8). */
     function ProposedRule({ project, proposal, reload, t }) {
-      const [state, save] = useSave('/sensencajo/rule')
+      const [state, save] = useSave('/hookah/projects/rule')
       const answer = async (action) => { if (await save({ projectId: project.id, id: proposal.id, action }) !== undefined) reload() }
-      return h('div', { className: 'sensencajo-rule' },
-        h('p', { className: 'sensencajo-caption' }, t(proposal.for === 'reviews' ? 'ruleForReviews' : 'ruleForThreads')),
-        h('p', { className: 'sensencajo-rule-text' }, proposal.rule),
-        h('p', { className: 'sensencajo-caption' }, fill(t('ruleWhy'), { why: proposal.why })),
-        h('p', { className: 'sensencajo-caption' }, `${t('ruleSeenIn')} ${proposal.tasks.map((task) => (task.length > 60 ? `${task.slice(0, 59)}…` : task)).join('; ')}`),
-        h('div', { className: 'sensencajo-card-row' },
+      return h('div', { className: 'hui-rule' },
+        h('p', { className: 'hui-caption' }, t(proposal.for === 'reviews' ? 'ruleForReviews' : 'ruleForThreads')),
+        h('p', { className: 'hui-rule-text' }, proposal.rule),
+        h('p', { className: 'hui-caption' }, fill(t('ruleWhy'), { why: proposal.why })),
+        h('p', { className: 'hui-caption' }, `${t('ruleSeenIn')} ${proposal.tasks.map((task) => (task.length > 60 ? `${task.slice(0, 59)}…` : task)).join('; ')}`),
+        h('div', { className: 'hui-card-row' },
           h(Button, { size: 'sm', variant: 'outline', disabled: state.saving, onClick: () => answer('add') }, h(CheckIcon), t('ruleAdd')),
           h(Button, { size: 'sm', disabled: state.saving, onClick: () => answer('dismiss') }, h(CloseIcon), t('ruleDismiss')),
-          state.error !== undefined && h('span', { className: 'sensencajo-failed', role: 'alert' }, fill(t('ruleFailed'), { reason: state.error }))))
+          state.error !== undefined && h('span', { className: 'hui-failed', role: 'alert' }, fill(t('ruleFailed'), { reason: state.error }))))
     }
 
     /** The coordinator's proposed standing rules, only while one waits (0140 row 8). */
     function RulesCard({ project, reload, t }) {
       const proposals = project.ruleProposals ?? []
       if (proposals.length === 0) return null
-      return h('section', { className: 'sensencajo-panel-card', 'aria-label': t('rulesTitle') },
-        cardHead(t('rulesTitle'), h('span', { className: 'sensencajo-caption' }, t('rulesCaption'))),
+      return h('section', { className: 'hui-panel-card', 'aria-label': t('rulesTitle') },
+        cardHead(t('rulesTitle'), h('span', { className: 'hui-caption' }, t('rulesCaption'))),
         proposals.map((proposal) => h(ProposedRule, { key: proposal.id, project, proposal, reload, t })))
     }
 
@@ -2293,15 +2291,15 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       // The route's own flag: a working thread can owe its review too, though its row shows Working (0128 row 32).
       const owed = project.threads.filter((th) => th.reviewOwed).length
       const checkOf = (th) => (th.check === undefined ? 'none' : th.check.passed ? 'passed' : 'failed')
-      return h('section', { className: 'sensencajo-panel-card' },
-        cardHead(t('qualityTitle'), h('span', { className: 'sensencajo-caption' }, t('qualityCaption'))),
-        done.length > 0 && h('div', { className: 'sensencajo-squares' }, done.map((th) => h('span', {
-          key: th.sessionId, className: 'sensencajo-square', 'data-check': checkOf(th),
+      return h('section', { className: 'hui-panel-card' },
+        cardHead(t('qualityTitle'), h('span', { className: 'hui-caption' }, t('qualityCaption'))),
+        done.length > 0 && h('div', { className: 'hui-squares' }, done.map((th) => h('span', {
+          key: th.sessionId, className: 'hui-square', 'data-check': checkOf(th),
           title: fill(t(`square_${checkOf(th)}`), { task: th.task, turn: th.turn ?? '?' }),
         }))),
-        h('p', { className: 'sensencajo-sentence' }, fill(t('firstTry'), { p: stats.firstTryPasses ?? 0, done: stats.doneReports ?? 0 }),
+        h('p', { className: 'hui-sentence' }, fill(t('firstTry'), { p: stats.firstTryPasses ?? 0, done: stats.doneReports ?? 0 }),
           noCheck && ` ${t('firstTryNoCheck')}`),
-        h('dl', { className: 'sensencajo-facts' },
+        h('dl', { className: 'hui-facts' },
           h('dt', null, t('criteriaNamedLabel')), h('dd', null, fill(t('criteriaOf'), { named: stats.criteriaNamed ?? 0, total: stats.criteriaTotal ?? 0 })),
           h('dt', null, t('reviewsOwedLabel')), h('dd', { 'data-tone': owed > 0 ? 'red' : undefined }, owed),
           h('dt', null, t('reviewsLabel')), h('dd', null, fill(t('reviewsLine'), { reviews: stats.reviews ?? 0, broken: stats.broken ?? 0, unproven: stats.unproven ?? 0 }))))
@@ -2309,7 +2307,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
 
     /** What the project is set to, read-only, with Edit in Settings (0128 row 18). */
     function SetupCard({ project, data, onEdit, t }) {
-      const none = () => h('span', { className: 'sensencajo-muted' }, t('none'))
+      const none = () => h('span', { className: 'hui-muted' }, t('none'))
       const names = shortNames(project.dirs)
       const checks = project.dirs.map((dir, i) => {
         const command = (project.checks?.[dir] ?? '').trim()
@@ -2330,10 +2328,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         ['rolloverAt', limit > 0 ? kilo(limit) : t('never')],
         ['modelsWord', fill(t('modelsLine'), { thread: model(project.threadModel), effort, coordinator: model(project.coordinatorModel) })],
       ]
-      return h('section', { className: 'sensencajo-panel-card' },
-        cardHead(t('setupTitle'), h('span', { className: 'sensencajo-spacer' }),
+      return h('section', { className: 'hui-panel-card' },
+        cardHead(t('setupTitle'), h('span', { className: 'hui-spacer' }),
           h(Button, { size: 'sm', 'aria-haspopup': 'dialog', 'aria-label': fill(t('settingsOf'), { name: project.name }), onClick: onEdit }, t('editInSettings'))),
-        h('dl', { className: 'sensencajo-facts' }, facts.map(([key, value]) => [h('dt', { key: `t${key}` }, t(key)), h('dd', { key: `d${key}` }, value)])))
+        h('dl', { className: 'hui-facts' }, facts.map(([key, value]) => [h('dt', { key: `t${key}` }, t(key)), h('dd', { key: `d${key}` }, value)])))
     }
 
     /** The project page: header, Coordinator and Spend, Threads, then Quality and Setup (0128 rows 15-18). */
@@ -2343,12 +2341,12 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const { needs, progress } = threadRows([project], { history: false, projectRows: true })
       const archived = project.archivedAt !== undefined
       return [
-        h('button', { key: 'back', type: 'button', className: 'sensencajo-link sensencajo-back', onClick: onBack }, t('title')),
-        h('div', { key: 'header', className: 'sensencajo-header' },
+        h('button', { key: 'back', type: 'button', className: 'hui-link hui-back', onClick: onBack }, t('title')),
+        h('div', { key: 'header', className: 'hui-header' },
           h('h1', { 'data-size': 'lg' }, project.name),
-          needs.length > 0 && h('span', { className: 'sensencajo-count', 'data-tone': 'red' }, fill(t('needYou'), { n: needs.length })),
-          progress.length > 0 && h('span', { className: 'sensencajo-count' }, fill(t('projProgress'), { n: progress.length })),
-          h('div', { className: 'sensencajo-header-actions' },
+          needs.length > 0 && h('span', { className: 'hui-count', 'data-tone': 'red' }, fill(t('needYou'), { n: needs.length })),
+          progress.length > 0 && h('span', { className: 'hui-count' }, fill(t('projProgress'), { n: progress.length })),
+          h('div', { className: 'hui-header-actions' },
             archived ? h(UnarchiveButton, { project, reload, t }) : [
               h(PauseButton, { key: 'pause', project, reload, t }),
               h(Button, { key: 'settings', size: 'sm', variant: 'outline', 'aria-label': fill(t('settingsOf'), { name: project.name }), 'aria-haspopup': 'dialog', onClick: () => setDialog('settings') },
@@ -2357,17 +2355,17 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
               project.pausedAt === undefined && h(Button, { key: 'thread', size: 'sm', variant: 'primary', 'aria-haspopup': 'dialog', onClick: () => setDialog('thread') },
                 h(PlusIcon), t('newThread')),
             ])),
-        h('div', { key: 'caption', className: 'sensencajo-caption' }, fill(t('projectCaption'), {
+        h('div', { key: 'caption', className: 'hui-caption' }, fill(t('projectCaption'), {
           folder: shortNames(project.dirs).join(', '), preset: project.preset || t('metaDefault'), n: project.threads.length,
         })),
-        h('div', { key: 'top', className: 'sensencajo-pair' },
+        h('div', { key: 'top', className: 'hui-pair' },
           h(CoordinatorCard, { project, data, now, openSession, reload, t }),
           h(SpendCard, { project, t })),
         h(RulesCard, { key: 'rules', project, reload, t }),
         h(ThreadsCard, { key: 'threads', projects: [project], dashboard: false, now, defaults: data.defaults, openSession, reload, onArchive, t }),
         // Below Threads, only while DSH's forge is there (0105 row 16).
         data.forge === true && h(PullRequestsCard, { key: 'pulls', project, t }),
-        h('div', { key: 'bottom', className: 'sensencajo-pair' },
+        h('div', { key: 'bottom', className: 'hui-pair' },
           h(QualityCard, { project, t }),
           h(SetupCard, { project, data, onEdit: () => setDialog('settings'), t })),
         // Archive project runs in `kept`, like a thread's archive, so DSH unmounting the page keeps it (0128 row 29).
@@ -2393,10 +2391,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
       const project = view.view === 'project' ? data?.projects.find((p) => p.id === view.projectId) : undefined
       const now = Date.now()
       const common = { now, openSession, reload, onArchive: (thread) => setArchive({ thread }), t }
-      return h(FactoryContext.Provider, { value: renderFactorySlot }, h('div', { className: 'sensencajo-page' },
+      return h(FactoryContext.Provider, { value: renderFactorySlot }, h('div', { className: 'hui-page' },
         h('style', null, CSS),
-        error && h('div', { className: 'sensencajo-error', role: 'alert' }, fill(t('loadFailed'), { reason: error })),
-        loading && !data && !error && h('div', { className: 'sensencajo-note' }, t('loading')),
+        error && h('div', { className: 'hui-error', role: 'alert' }, fill(t('loadFailed'), { reason: error })),
+        loading && !data && !error && h('div', { className: 'hui-note' }, t('loading')),
         data && (project !== undefined
           ? h(ProjectView, { project, data, onBack: () => setView({ view: 'dashboard' }), ...common })
           : h(Dashboard, { data, onOpen: (projectId) => setView({ view: 'project', projectId }), onAdd: () => setAdding(true), ...common })),
@@ -2409,12 +2407,12 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
     return {
       inject: ['slots', 'locale', 'uiWorkspace', 'layout'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, { en: EN }), 'sensencajo: dictionary')
+        ctx.effect(() => ctx.locale.register(NS, { en: EN }), 'hookah-projects: dictionary')
         // DSH falls back to the conversation when it clears an archived session it last showed; an archive the panel
         // started selects the panel again, after DSH's own update has run (0128 row 29).
         ctx.effect(() => ctx.layout.panelInfo.subscribe(() => {
           if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && Date.now() < kept.holdUntil) setTimeout(() => ctx.layout.selectPanel(NS))
-        }), 'sensencajo: keep the panel through an archive')
+        }), 'hookah-projects: keep the panel through an archive')
         const t = ctx.locale.bind(NS)
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist', id: NS, order: 20, label: () => t('title'), locale: NS,
@@ -2425,7 +2423,7 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
           name: 'main', key: NS, locale: NS, inject: () => ({ t, openSession: (sessionId) => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) } }),
         }, Page))
         // After the built-in pages (account -10 to remote-connection 25).
-        // The way back from a session sensencajo owns: its project's page, a thread's row opened there (0129 rows 1, 5).
+        // The way back from a session Hookah owns: its project's page, a thread's row opened there (0129 rows 1, 5).
         const back = ({ projectId, kind, sessionId }) => {
           kept.view = { view: 'project', projectId }
           kept.focus = kind === 'thread' ? sessionId : undefined
@@ -2444,10 +2442,10 @@ textarea.sensencajo-input[data-code='globs'] { min-height: calc(2lh + 17px); max
         ctx.inject(['sessionOwners'], (scope) => scope.effect(() => {
           let clear
           // Only the console tells: a changed contract would otherwise look like a sidebar that does not nest.
-          const stop = poll('/sensencajo/owners', ({ owners }) => { clear = scope.sessionOwners.set(NS, owners) },
-            (error) => console.error('sensencajo: session owners not set:', error))
+          const stop = poll('/hookah/projects/owners', ({ owners }) => { clear = scope.sessionOwners.set(NS, owners) },
+            (error) => console.error('hookah-projects: session owners not set:', error))
           return () => { stop(); clear?.() }
-        }, 'sensencajo: session owners'))
+        }, 'hookah-projects: session owners'))
       },
     }
   },

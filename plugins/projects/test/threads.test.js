@@ -40,8 +40,8 @@ test('a session created inside a project dir receives its memory once', async ()
   writeFileSync(join(memoryDir, 'MEMORY.md'), '- old one\n- old two\n- newest fact\n')
   writeFileSync(join(memoryDir, 'api.md'), '- the API is REST\n')
   await ctx.listeners['agent/created']({ agent: agent(join(repo, 'src'), 'later'), source: 'startup' })
-  assert.match(injected.at(-1).content[0].text, /">\n\[2 older lines omitted; read them with sensencajo_memory_read\]\n- newest fact\n</)
-  assert.deepEqual(tools.map(([id, tool]) => [id, tool.name]), [['s', 'sensencajo_memory_read'], ['later', 'sensencajo_memory_read']], 'not outside every project')
+  assert.match(injected.at(-1).content[0].text, /">\n\[2 older lines omitted; read them with projects_memory_read\]\n- newest fact\n</)
+  assert.deepEqual(tools.map(([id, tool]) => [id, tool.name]), [['s', 'projects_memory_read'], ['later', 'projects_memory_read']], 'not outside every project')
   const read = tools[0][1]
   assert.equal(await read.execute({}), '- old one\n- old two\n- newest fact\n', 'the whole file, uncapped')
   assert.equal(await read.execute({ topic: 'api' }), '- the API is REST\n')
@@ -51,7 +51,7 @@ test('a session created inside a project dir receives its memory once', async ()
   assert.match(await read.execute({ topic: '' }), /^- old one\n/, 'an empty topic is no topic')
   writeFileSync(join(memoryDir, 'db.md'), '\n')
   assert.equal(await read.execute({ topic: 'db' }), 'memory topic db is empty')
-  // Sessions already running when sensencajo loads get the tool too (once the first instance's save is on disk).
+  // Sessions already running when Hookah loads get the tool too (once the first instance's save is on disk).
   await wait(300)
   const again = fakeCtx({ tools: {}, agents: { list: () => [agent(join(repo, 'web'), 'running')], get: () => undefined } })
   apply(again, { root, memoryMaxChars: 15 })
@@ -132,19 +132,19 @@ test('thread spawn: preset, inherited or validated model, worktree, recorded thr
   assert.equal(created[0].agentOptions.model, 'm2', 'an inherited model follows the live default')
   assert.equal(followups[0].content[0].text, 'fix the bug')
   // 0130 row 1: the rules arrive as their own message right before the task, whatever the preset does to the system prompt.
-  assert.deepEqual(sent.map(([how, m]) => [how, m.source.kind]), [['inject', 'sensencajo-protocol'], ['followup', 'user']])
+  assert.deepEqual(sent.map(([how, m]) => [how, m.source.kind]), [['inject', 'projects-protocol'], ['followup', 'user']])
   const rules = sent[0][1].content[0].text
-  assert.match(rules, /^You are a thread of the sensencajo project Dot: a session on branch sensencajo\/dot-1 /)
+  assert.match(rules, /^You are a thread of the project Dot: a session on branch threads\/dot-1 /)
   assert.match(rules, /\nStatus: done \| blocked \| question \| working\n/)
   // 0130 row 2: with pull requests off, a push only by a LOCKED grant, else the owner's.
   assert.match(rules, /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise the owner pushes\.\n/)
-  assert.match(first.text, /on sensencajo\/dot-1 at .*\.agents\/worktrees\/sensencajo\/dot-1 \(base a{12}\) on p\/m1 · default$/)
+  assert.match(first.text, /on threads\/dot-1 at .*\.agents\/worktrees\/threads\/dot-1 \(base a{12}\) on p\/m1 · default$/)
 
   // A catalog that fails does not refuse the spawn, and with no default model there is no selection to name (0120 rows 12, 13).
   const { modelController, agentDefaultModel } = services
   services.modelController = { catalog: async () => { throw new Error('down') } }
   delete services.agentDefaultModel
-  assert.match((await run('thread dot second')).text, /sensencajo\/dot-2 at .* \(base a{12}\)$/)
+  assert.match((await run('thread dot second')).text, /threads\/dot-2 at .* \(base a{12}\)$/)
   Object.assign(services, { modelController, agentDefaultModel })
 
   failWorktree = true
@@ -168,7 +168,7 @@ test('thread spawn: preset, inherited or validated model, worktree, recorded thr
 
   ctx.dispose()
   const saved = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  assert.deepEqual(Object.values(saved.threads).filter((t) => t.projectId === 'dot').map((t) => t.branch).sort(), ['sensencajo/dot-1', 'sensencajo/dot-2'])
+  assert.deepEqual(Object.values(saved.threads).filter((t) => t.projectId === 'dot').map((t) => t.branch).sort(), ['threads/dot-1', 'threads/dot-2'])
   const thread = saved.threads[created[0].sessionId]
   assert.deepEqual(Object.keys(thread).sort(), ['baseCommit', 'branch', 'createdAt', 'dir', 'projectId', 'selection', 'task', 'worktree'])
 })
@@ -281,12 +281,12 @@ test('project edit changes only named fields and refuses an unknown model; memor
   assert.doesNotMatch(appended.text, /past memoryMaxChars/)
   assert.match(readFileSync(file, 'utf8'), /^# Rules\nUse tabs\.\n- \d{4}-\d{2}-\d{2}: prefer pnpm\n$/)
   assert.match((await run('memory append dot the build runs in CI only')).text,
-    /past memoryMaxChars \(60\): sessions receive its newest lines up to that length, and read the older ones with sensencajo_memory_read$/)
+    /past memoryMaxChars \(60\): sessions receive its newest lines up to that length, and read the older ones with projects_memory_read$/)
   assert.match((await run(`memory set dot ${'x'.repeat(70)}`)).text, /cut at 60 characters$/)
   assert.equal(readFileSync(file, 'utf8'), `${'x'.repeat(60)}\n\n[memory cut at 60 characters]\n`)
   await run('memory set dot Use tabs, not spaces.')
   const next = (await run('thread dot follow the rules')).text.split(' ')[1]
-  const [, message] = injected.findLast(([id, m]) => id === next && m.source.kind === 'sensencajo-memory')
+  const [, message] = injected.findLast(([id, m]) => id === next && m.source.kind === 'projects-memory')
   assert.match(message.content[0].text, /<project-memory project="DotPrime">\nUse tabs, not spaces\.\n<\/project-memory>/, 'the next thread receives the new memory')
   assert.equal((await run('memory set nope text')).kind, 'error')
   // Topics through the slash command; the index's over-limit note follows the new index line.
@@ -309,29 +309,29 @@ test('project edit changes only named fields and refuses an unknown model; memor
   assert.equal((await run('rules set dot  Never push.\nRun tests first. ')).text, `rules of dot saved at ${rules}`)
   assert.equal(readFileSync(rules, 'utf8'), 'Never push.\nRun tests first.\n')
   const ruled = (await run('thread dot obey the rules')).text.split(' ')[1]
-  const [, ruledMessage] = injected.findLast(([id, m]) => id === ruled && m.source.kind === 'sensencajo-memory')
+  const [, ruledMessage] = injected.findLast(([id, m]) => id === ruled && m.source.kind === 'projects-memory')
   assert.match(ruledMessage.content[0].text, /^<project-rules project="DotPrime">\nNever push\.\nRun tests first\.\n<\/project-rules>\n\n<project-memory project="DotPrime">\n/)
   assert.match((await run(`rules set dot ${'r'.repeat(40)}`)).text, /past rulesMaxChars \(30\): sessions receive its first 30$/)
   const long = (await run('thread dot long rules')).text.split(' ')[1]
-  assert.match(injected.findLast(([id, m]) => id === long && m.source.kind === 'sensencajo-memory')[1].content[0].text, new RegExp(`\\n${'r'.repeat(30)}\\n\\n\\[rules cut at 30 characters\\]\\n</project-rules>`))
+  assert.match(injected.findLast(([id, m]) => id === long && m.source.kind === 'projects-memory')[1].content[0].text, new RegExp(`\\n${'r'.repeat(30)}\\n\\n\\[rules cut at 30 characters\\]\\n</project-rules>`))
   assert.equal((await run('rules set dot')).text, 'rules of dot removed')
   assert.equal(existsSync(rules), false)
   assert.equal((await run('rules set dot')).text, 'rules of dot removed', 'removing nothing is fine')
   const plain = (await run('thread dot no rules')).text.split(' ')[1]
-  assert.match(injected.findLast(([id, m]) => id === plain && m.source.kind === 'sensencajo-memory')[1].content[0].text, /^<project-memory /)
+  assert.match(injected.findLast(([id, m]) => id === plain && m.source.kind === 'projects-memory')[1].content[0].text, /^<project-memory /)
   assert.match((await run('rules set nope x')).text, /unknown project nope/)
   assert.match((await run('memory append dot topic=rules x')).text, /not rules/, 'no memory topic reaches rules.md')
   // Rules alone, with no memory; unreadable rules still let the memory in; the memory path is never the rules file.
   await run('rules set dot Never push.')
   await run('project edit dot memory=none.md')
   const alone = (await run('thread dot rules alone')).text.split(' ')[1]
-  assert.match(injected.findLast(([id, m]) => id === alone && m.source.kind === 'sensencajo-memory')[1].content[0].text, /^<project-rules project="DotPrime">\nNever push\.\n<\/project-rules>$/)
+  assert.match(injected.findLast(([id, m]) => id === alone && m.source.kind === 'projects-memory')[1].content[0].text, /^<project-rules project="DotPrime">\nNever push\.\n<\/project-rules>$/)
   await run('rules set dot')
   await run('project edit dot memory=notes.md')
   mkdirSync(rules)
   for (const id of [ruled, long, plain]) assert.equal((await run(`thread resolve ${id}`)).kind, 'success', 'frees slots under the cap')
   const unreadable = (await run('thread dot unreadable rules')).text.split(' ')[1]
-  assert.match(injected.findLast(([id, m]) => id === unreadable && m.source.kind === 'sensencajo-memory')[1].content[0].text, /^<project-memory /)
+  assert.match(injected.findLast(([id, m]) => id === unreadable && m.source.kind === 'projects-memory')[1].content[0].text, /^<project-memory /)
   rmSync(rules, { recursive: true })
   assert.match((await run('project edit dot memory=rules.md')).text, /memory path cannot be the standing rules file$/)
   assert.match((await run(`project edit dot memory=${rules}`)).text, /memory path cannot be the standing rules file$/)
@@ -409,13 +409,13 @@ test('thread lifecycle: resolve reopens on the next turn; archive goes through D
     await routes[path].handler(req, res, { principal: { kind: owner ? 'owner' : 'guest' } })
     return [res.status, res.body]
   }
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects[0]
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
   const threadState = async (id) => (await state()).threads.find((t) => t.sessionId === id)
 
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   for (let i = 1; i <= 7; i++) assert.equal((await run(`thread dot task ${i}`)).kind, 'success')
   const [a, b, c, d, e, f, g] = created.map((o) => o.sessionId)
-  const worktree = (id) => join(pool, `sensencajo-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
+  const worktree = (id) => join(pool, `threads-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
 
   // Resolve is a stored label; the thread's next turn start clears it.
   assert.deepEqual(await run(`thread resolve ${a}`), { kind: 'success', text: `thread ${a} resolved; it reopens when it starts a new turn` })
@@ -423,24 +423,24 @@ test('thread lifecycle: resolve reopens on the next turn; archive goes through D
   await ctx.listeners['session/event']({ id: a }, { type: 'turn/start', data: { turn: 1 } })
   assert.equal((await threadState(a)).state, 'idle')
   services.agents.get = (id) => (id === a ? { status: 'running', model: { current: () => undefined } } : undefined)
-  assert.deepEqual(await run(`thread resolve ${a}`), { kind: 'error', text: `sensencajo: thread ${a} is working; resolve it once its turn ends` })
+  assert.deepEqual(await run(`thread resolve ${a}`), { kind: 'error', text: `hookah-projects: thread ${a} is working; resolve it once its turn ends` })
   services.agents.get = () => undefined
 
   // Only threads can be closed.
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1).sessionId
-  assert.deepEqual(await run(`thread archive ${hub}`), { kind: 'error', text: `sensencajo: session ${hub} is a coordinator, not a thread` })
-  assert.deepEqual(await run('thread resolve nope'), { kind: 'error', text: 'sensencajo: unknown thread nope' })
+  assert.deepEqual(await run(`thread archive ${hub}`), { kind: 'error', text: `hookah-projects: session ${hub} is a coordinator, not a thread` })
+  assert.deepEqual(await run('thread resolve nope'), { kind: 'error', text: 'hookah-projects: unknown thread nope' })
   const registry = services.workspaceRegistry
   delete services.workspaceRegistry
-  assert.deepEqual(await run(`thread archive ${a}`), { kind: 'error', text: 'sensencajo: archiving a thread needs the workspaceRegistry service' })
+  assert.deepEqual(await run(`thread archive ${a}`), { kind: 'error', text: 'hookah-projects: archiving a thread needs the workspaceRegistry service' })
   services.workspaceRegistry = registry
 
   // A busy thread is refused unless stop is asked for; then DSH stops it first.
   busy.add(b)
   writeFileSync(join(worktree(b), 'draft.txt'), 'wip')
   cleanups.set(b, async () => ({ revision: 1, status: 'retained' }))
-  assert.deepEqual(await run(`thread archive ${b}`), { kind: 'error', text: `sensencajo: thread ${b} is still working (turn, job); add stop to stop it and archive` })
+  assert.deepEqual(await run(`thread archive ${b}`), { kind: 'error', text: `hookah-projects: thread ${b} is still working (turn, job); add stop to stop it and archive` })
   assert.ok(!archived.includes(b))
   assert.deepEqual(await run(`thread archive ${b} stop`), { kind: 'success', text: `thread ${b} archived; worktree kept at ${worktree(b)}; it has uncommitted changes` })
   assert.deepEqual(archiveCalls.at(-1), [b, { stopActivity: true }])
@@ -453,25 +453,25 @@ test('thread lifecycle: resolve reopens on the next turn; archive goes through D
   assert.equal((await run(`thread archive ${a}`)).text, `thread ${a} archived; worktree removed`)
   assert.deepEqual(archiveCalls.at(-1), [a, {}], 'no stopActivity unless asked')
   assert.equal((await run(`thread archive ${c}`)).text, `thread ${c} archived; worktree kept at ${worktree(c)}; it has no uncommitted changes; DSH kept it for another reason, such as another session using it or a locked worktree`)
-  assert.equal((await run(`thread archive ${d}`)).text, `thread ${d} archived; worktree cleanup failed; branch sensencajo/dot-4 kept`)
+  assert.equal((await run(`thread archive ${d}`)).text, `thread ${d} archived; worktree cleanup failed; branch threads/dot-4 kept`)
   assert.equal((await run(`thread archive ${e}`)).text, `thread ${e} archived; worktree kept at ${worktree(e)}; DSH did not try to remove it (retainOnArchive is on, or archive cleanup is unavailable)`)
   assert.equal((await run(`thread archive ${a}`)).text, `thread ${a} was already archived; worktree removed`)
   assert.equal(archiveCalls.filter(([id]) => id === a).length, 1, 'an archived thread is not archived again')
   assert.equal((await run(`thread archive ${f}`)).text, `thread ${f} archived; worktree kept at ${worktree(f)}; its status could not be read`)
 
   // Routes: owner only, JSON only, shape-checked; a cleanup that outlasts 10 s is reported as still running.
-  for (const path of ['/sensencajo/thread/resolve', '/sensencajo/thread/archive']) {
+  for (const path of ['/hookah/projects/thread/resolve', '/hookah/projects/thread/archive']) {
     assert.equal(routes[path].auth, 'required', path)
     assert.equal((await post(path, { sessionId: g }, true, 'text/plain'))[0], 415, path)
     assert.equal((await post(path, { sessionId: g }, false))[0], 403, path)
   }
-  assert.deepEqual(await post('/sensencajo/thread/resolve', { id: g }), [400, { error: 'body must be { sessionId }' }])
-  assert.deepEqual(await post('/sensencajo/thread/archive', { sessionId: g, stop: 'yes' }), [400, { error: 'body must be { sessionId, stop? }' }])
-  assert.deepEqual(await post('/sensencajo/thread/resolve', { sessionId: g }), [200, { ok: true, text: `thread ${g} resolved; it reopens when it starts a new turn` }])
+  assert.deepEqual(await post('/hookah/projects/thread/resolve', { id: g }), [400, { error: 'body must be { sessionId }' }])
+  assert.deepEqual(await post('/hookah/projects/thread/archive', { sessionId: g, stop: 'yes' }), [400, { error: 'body must be { sessionId, stop? }' }])
+  assert.deepEqual(await post('/hookah/projects/thread/resolve', { sessionId: g }), [200, { ok: true, text: `thread ${g} resolved; it reopens when it starts a new turn` }])
   cleanups.set(g, () => new Promise(() => {}))
   mock.timers.enable({ apis: ['setTimeout'] })
   try {
-    const pending = post('/sensencajo/thread/archive', { sessionId: g, stop: false })
+    const pending = post('/hookah/projects/thread/archive', { sessionId: g, stop: false })
     for (let i = 0; i < 20; i++) await new Promise(setImmediate)
     mock.timers.tick(10_000)
     assert.deepEqual(await pending, [200, { ok: true, text: `thread ${g} archived; worktree cleanup still running` }])
@@ -493,7 +493,7 @@ test('thread lifecycle: resolve reopens on the next turn; archive goes through D
   await ctx.listeners['session/event']({ id: c }, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
   await wait(0)
   assert.deepEqual(resolvedAgents, [])
-  assert.deepEqual(infos.filter((m) => /archived coordinator/.test(m)), ['sensencajo: dot has an archived coordinator; thread reports are skipped'])
+  assert.deepEqual(infos.filter((m) => /archived coordinator/.test(m)), ['hookah-projects: dot has an archived coordinator; thread reports are skipped'])
   ctx.dispose()
   const saved = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads
   assert.deepEqual([saved[a].state, saved[g].state, saved[b].state], [undefined, 'resolved', undefined], 'only resolved is stored; archived is not')
@@ -542,7 +542,7 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
   assert.equal((await run(`project add Dot ${repo} preset=implement`)).kind, 'success')
   { const r = await run('project coordinator dot'); assert.equal(r.kind, 'success', r.text) }
   const hub = created.at(-1).sessionId
-  const tool = () => registered.filter(([id, t]) => id === hub && t.name === 'sensencajo_spawn_thread' && !t.gone).at(-1)[1]
+  const tool = () => registered.filter(([id, t]) => id === hub && t.name === 'projects_spawn_thread' && !t.gone).at(-1)[1]
   assert.deepEqual(tool().parameters.properties.preset.enum, ['implement', 'review-loop'], 'the enum is the roster, broken presets left out')
   assert.deepEqual(tool().parameters.required, ['title', 'task'])
   await assert.rejects(tool().execute({ task: 'x', criteria: CRITERIA }, { agent: { id: hub } }), /^Error: dir must be one of: /, 'dir is needed unless escalating')
@@ -568,7 +568,7 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
   // The slash command routes the same way, and its refusals name 'thread'.
   assert.equal((await run('thread dot preset=review-loop provider=p model=strong check the diff')).kind, 'success')
   assert.deepEqual([created.at(-1).meta.agentPreset, created.at(-1).agentOptions.model], ['review-loop', 'strong'])
-  assert.deepEqual(await run('thread dot provider=p model=huge x'), { kind: 'error', text: 'sensencajo: thread model override rejected: unknown model "huge" for provider "p"; available: cheap, strong' })
+  assert.deepEqual(await run('thread dot provider=p model=huge x'), { kind: 'error', text: 'hookah-projects: thread model override rejected: unknown model "huge" for provider "p"; available: cheap, strong' })
 
   // Effort (0120 rows 1, 3): alone on the default model, fixed at spawn; alone on the project's model; with a routed model.
   catalogEfforts = ['high', 'max']
@@ -585,7 +585,7 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
     { provider: 'p', model: 'cheap', reasoningEffort: '' },
     { provider: 'p', model: 'cheap', reasoningEffort: 'max' }, { provider: 'p', model: 'strong', reasoningEffort: 'high' }, { provider: 'p', model: 'cheap', reasoningEffort: 'high' },
   ], 'each thread keeps what it starts on, the default read at spawn included')
-  await assert.rejects(spawn({ effort: 'huge' }), /^Error: sensencajo_spawn_thread model override rejected: unknown reasoning effort "huge" for p\/cheap; available: high, max$/)
+  await assert.rejects(spawn({ effort: 'huge' }), /^Error: projects_spawn_thread model override rejected: unknown reasoning effort "huge" for p\/cheap; available: high, max$/)
   await assert.rejects(spawn({ effort: 3 }), /^Error: effort must be a string$/)
   assert.equal((await spawn({ effort: '' })).includes('started'), true, 'an empty effort is unset')
   assert.equal(created.at(-1).recorded, undefined, 'and the thread follows the default again')
@@ -608,14 +608,14 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
   const before = created.length
   await assert.rejects(spawn({ provider: 'p' }), /provider and model go together; model is missing/)
   await assert.rejects(spawn({ model: 'strong' }), /provider and model go together; provider is missing/)
-  await assert.rejects(spawn({ provider: 'p', model: 'huge' }), /sensencajo_spawn_thread model override rejected: unknown model "huge"/)
+  await assert.rejects(spawn({ provider: 'p', model: 'huge' }), /projects_spawn_thread model override rejected: unknown model "huge"/)
   presetIds = ['implement']
-  await assert.rejects(spawn({ preset: 'review-loop' }), /sensencajo_spawn_thread preset rejected: Unknown agent preset: review-loop/)
+  await assert.rejects(spawn({ preset: 'review-loop' }), /projects_spawn_thread preset rejected: Unknown agent preset: review-loop/)
   presetIds = []
   await assert.rejects(spawn({ provider: 'p', model: 'strong' }), /^Error: Unknown agent preset: implement$/, 'the project\'s own preset keeps the registry\'s wording')
   presetIds = ['implement']
   assert.equal(created.length, before, 'no session was created')
-  assert.equal((await run(`thread dot again`)).text.match(/sensencajo\/dot-(\d+)/)[1], '9', 'no thread record was reserved: the next branch number follows the eight spawned')
+  assert.equal((await run(`thread dot again`)).text.match(/threads\/dot-(\d+)/)[1], '9', 'no thread record was reserved: the next branch number follows the eight spawned')
   // The reply names the model and effort it got, an empty effort as the model's declared default (0120 rows 12, 13).
   assert.match(await spawn({ provider: 'p', model: 'strong' }), / \(base e{12}\) on p\/strong · high$/)
   assert.match(await spawn({}), / on p\/cheap · default$/, 'no declared default reads default')
@@ -629,7 +629,7 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
   const mark = registered.length
   await ctx.listeners['agent/created']({ agent, source: 'startup' })
   await wait(0)
-  const enums = registered.slice(mark).filter(([, t]) => t.name === 'sensencajo_spawn_thread').map(([, t]) => [t.parameters.properties.preset.enum, Boolean(t.gone)])
+  const enums = registered.slice(mark).filter(([, t]) => t.name === 'projects_spawn_thread').map(([, t]) => [t.parameters.properties.preset.enum, Boolean(t.gone)])
   assert.deepEqual(enums, [[['implement', 'review-loop'], true], [['plan'], false]], 'registered at once from the cached roster, then swapped for the fresh one')
   assert.match(tool().description, /\nPresets a thread can run on:\n- plan$/, 'a preset the registry gives no description is listed by its id')
   services.agentPresets = undefined
@@ -638,10 +638,10 @@ test('worker routing: the spawn tool takes a preset and a model per thread, chec
   await wait(0)
   assert.equal(tool().parameters.properties.preset, undefined)
   assert.doesNotMatch(tool().description, /Presets a thread can run on/, 'no roster, no preset section')
-  await assert.rejects(spawn({ preset: 'plan' }), /sensencajo_spawn_thread sets preset "plan", but no preset registry is available/)
+  await assert.rejects(spawn({ preset: 'plan' }), /projects_spawn_thread sets preset "plan", but no preset registry is available/)
 })
 
-test('workspaces: sessions sensencajo creates join DSH\'s workspace at their project home, and earlier ones join at start', async () => {
+test('workspaces: sessions Hookah creates join DSH\'s workspace at their project home, and earlier ones join at start', async () => {
   const root = tmp()
   const repo = tmp()
   const repo2 = tmp()
@@ -679,7 +679,7 @@ test('workspaces: sessions sensencajo creates join DSH\'s workspace at their pro
   ctx.dispose()
   const file = join(root, 'store.json')
   const stored = JSON.parse(readFileSync(file, 'utf8'))
-  stored.threads['session-gone'] = { projectId: 'dot', dir: repo, branch: 'sensencajo/dot-9', task: 'deleted', createdAt: 1 }
+  stored.threads['session-gone'] = { projectId: 'dot', dir: repo, branch: 'threads/dot-9', task: 'deleted', createdAt: 1 }
   writeFileSync(file, JSON.stringify(stored))
 
   // A registry that records every call, refuses one folder and one pin, and knows no 'session-gone'.
@@ -735,7 +735,7 @@ test('workspaces: sessions sensencajo creates join DSH\'s workspace at their pro
   // A home workspace DSH refuses is named in the reply's warning, which the panel shows; the project is still stored.
   const addReq = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ name: 'Three', dirs: [repo2] })) } }
   const addRes = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-  await routes['/sensencajo/projects'].handler(addReq, addRes, { principal: { kind: 'owner' } })
+  await routes['/hookah/projects/projects'].handler(addReq, addRes, { principal: { kind: 'owner' } })
   assert.equal(addRes.status, 200)
   assert.equal(addRes.body.warning, `DSH workspace for ${refused} not created: not a directory`)
   assert.match((await run('project list')).text, /^three /m)
@@ -756,7 +756,7 @@ test('workspaces: sessions sensencajo creates join DSH\'s workspace at their pro
   ctx.agents.create = async (options) => { failPin.add(options.sessionId); return base().agents.create(options) }
   const unpinned = await run('project coordinator three')
   assert.equal(unpinned.kind, 'success', unpinned.text)
-  assert.match(warnings.at(-1), /^sensencajo: coordinator session-\S+ not pinned: session '\S+' is archived$/)
+  assert.match(warnings.at(-1), /^hookah-projects: coordinator session-\S+ not pinned: session '\S+' is archived$/)
   ctx.agents.create = base().agents.create
 
   // An attach failure is logged and the spawn still succeeds.
@@ -764,14 +764,14 @@ test('workspaces: sessions sensencajo creates join DSH\'s workspace at their pro
   ctx.agents.create = async (options) => { failAttach.add(options.sessionId); return realCreate(options) }
   const spawned = await run('thread dot fails to join')
   assert.equal(spawned.kind, 'success', spawned.text)
-  assert.match(warnings.at(-1), /^sensencajo: session session-\S+ did not join the DSH workspace at .*: its cwd resolves elsewhere$/)
+  assert.match(warnings.at(-1), /^hookah-projects: session session-\S+ did not join the DSH workspace at .*: its cwd resolves elsewhere$/)
 
   // Two adds of one name at once: one is stored, the other refused, though both waited on the home folder.
   const both = await Promise.all([run(`project add Five ${repo2}`), run(`project add Five ${repo2}`)])
   assert.deepEqual(both.map((r) => r.kind).sort(), ['error', 'success'])
   assert.match(both.find((r) => r.kind === 'error').text, /project five already exists/)
-  // A folder inside sensencajo's project homes is not a project folder (0113 §5.5).
-  assert.match((await run(`project add Six ${home2}`)).text, /not a project folder: .* is inside sensencajo's data folder/)
+  // A folder inside Hookah's project homes is not a project folder (0113 §5.5).
+  assert.match((await run(`project add Six ${home2}`)).text, /not a project folder: .* is inside Hookah's data folder/)
 
   // A home folder that cannot be made fails the add, and nothing is stored (0113 row 2).
   writeFileSync(join(root, 'projects', 'four'), 'in the way')
@@ -785,7 +785,7 @@ test('workspaces: sessions sensencajo creates join DSH\'s workspace at their pro
   const repo3 = tmp()
   const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ id: 'dot', changes: { dirs: [repo, repo3] } })) } }
   const res = { setHeader() {}, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
-  await routes['/sensencajo/project'].handler(req, res, { principal: { kind: 'owner' } })
+  await routes['/hookah/projects/project'].handler(req, res, { principal: { kind: 'owner' } })
   assert.equal(res.status, 200, JSON.stringify(res.body))
   assert.deepEqual(calls, [])
   assert.equal(res.body.warning, undefined)
@@ -867,7 +867,7 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
 
   // The second thread is working: the first is archived, then the refusal names what to do; the project stays open.
   busy = t2
-  assert.deepEqual(await run('project archive dot'), { kind: 'error', text: `sensencajo: project dot not archived: thread ${t2} is still working (turn); add stop to stop it and archive; 1 of its sessions were archived before it` })
+  assert.deepEqual(await run('project archive dot'), { kind: 'error', text: `hookah-projects: project dot not archived: thread ${t2} is still working (turn); add stop to stop it and archive; 1 of its sessions were archived before it` })
   assert.match(await ok('thread dot still open'), /^thread session-/)
   const t3 = created.at(-1).sessionId
   archiveCalls.length = 0
@@ -879,10 +879,10 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
   assert.ok(![t1].some((id) => archiveCalls.some(([x]) => x === id)), 'an archived session is not archived again')
 
   // An archived project starts nothing new and says so.
-  assert.deepEqual(await run('thread dot more'), { kind: 'error', text: 'sensencajo: project dot is archived; unarchive it first' })
-  assert.deepEqual(await run('project coordinator dot'), { kind: 'error', text: 'sensencajo: project dot is archived; unarchive it first' })
+  assert.deepEqual(await run('thread dot more'), { kind: 'error', text: 'hookah-projects: project dot is archived; unarchive it first' })
+  assert.deepEqual(await run('project coordinator dot'), { kind: 'error', text: 'hookah-projects: project dot is archived; unarchive it first' })
   assert.equal(await ok('project archive dot'), 'project dot was already archived')
-  const state = async () => (await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()).projects
+  const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects
   assert.match((await state())[0].archivedAt, /^\d{4}-\d\d-\d\dT/)
 
   // Unarchive brings the coordinator back; the threads stay archived.
@@ -892,7 +892,7 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
   assert.deepEqual(pinned, [hub], 'the coordinator, pinned when archived, is pinned again (0113 row 10)')
   assert.equal((await state())[0].archivedAt, undefined)
   assert.equal(await ok('project unarchive dot'), 'project dot is not archived')
-  assert.match(await ok('thread dot after'), /sensencajo\/dot-4 /, 'an unarchived project starts threads again')
+  assert.match(await ok('thread dot after'), /threads\/dot-4 /, 'an unarchived project starts threads again')
   // A coordinator the owner unpinned stays unpinned through archive and unarchive (0113 row 11).
   pinned.length = 0
   assert.match(await ok('project archive dot'), /^project dot archived;/)
@@ -906,12 +906,12 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
     await routes[path].handler(req, res, { principal: { kind: 'owner' } })
     return [res.status, res.body]
   }
-  assert.deepEqual(await post('/sensencajo/project/archive', { projectId: 'dot' }), [400, { error: 'body must be { projectId, archived, stop? }' }])
-  assert.deepEqual(await post('/sensencajo/project/delete', {}), [400, { error: 'body must be { projectId }' }])
+  assert.deepEqual(await post('/hookah/projects/project/archive', { projectId: 'dot' }), [400, { error: 'body must be { projectId, archived, stop? }' }])
+  assert.deepEqual(await post('/hookah/projects/project/delete', {}), [400, { error: 'body must be { projectId }' }])
 
   // Delete from the panel and from the command forget the project and its threads.
   await ok(`project add Two ${repo}`)
-  assert.deepEqual(await post('/sensencajo/project/delete', { projectId: 'two' }),
+  assert.deepEqual(await post('/hookah/projects/project/delete', { projectId: 'two' }),
     [200, { ok: true, text: 'project two removed; its sessions, worktrees, branches, memory file and DSH workspaces are kept' }])
   assert.equal(await ok('project rm dot'), 'project dot removed; its sessions, worktrees, branches, memory file and DSH workspaces are kept')
   assert.equal(await ok('project list'), 'no projects')
@@ -919,7 +919,7 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
   // Re-added under the same id: no threads shown, and branch numbers go on, since the old branches are kept.
   await ok(`project add Dot ${repo}`)
   assert.deepEqual((await state())[0].threads, [])
-  assert.match(await ok('thread dot fresh'), /sensencajo\/dot-5 /)
+  assert.match(await ok('thread dot fresh'), /threads\/dot-5 /)
 
   // A deleted project's thread, resumed, is still denied session_send_message (0102 row 1), and reports to no one.
   const restrict = (rule) => { denied.push(rule); return () => {} }
@@ -971,14 +971,14 @@ test('open-thread cap: a spawn past it is refused on every path before any sessi
   assert.deepEqual(both.map((r) => r.kind).sort(), ['error', 'success', 'success'])
   const [a, b] = both.filter((r) => r.kind === 'success').map((r) => r.text.split(' ')[1])
   const full = 'project dot has 2 open threads, its cap of 2; resolve or archive one first'
-  assert.equal(both.find((r) => r.kind === 'error').text, `sensencajo: ${full}`)
+  assert.equal(both.find((r) => r.kind === 'error').text, `hookah-projects: ${full}`)
   const before = created.length
-  assert.equal((await run('thread dot four')).text, `sensencajo: ${full}`)
-  assert.deepEqual(await post('/sensencajo/thread', { projectId: 'dot', task: 'five' }), [400, { error: full }])
+  assert.equal((await run('thread dot four')).text, `hookah-projects: ${full}`)
+  assert.deepEqual(await post('/hookah/projects/thread', { projectId: 'dot', task: 'five' }), [400, { error: full }])
   assert.equal(created.length, before, 'no session was created past the cap')
   // The coordinator's spawn tool meets the same cap.
   assert.equal((await run('project coordinator dot')).kind, 'success')
-  const spawn = tools.find((tool) => tool.name === 'sensencajo_spawn_thread')
+  const spawn = tools.find((tool) => tool.name === 'projects_spawn_thread')
   const afterHub = created.length
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'six', task: 'six', criteria: CRITERIA }, {}), new RegExp(`^Error: ${full}$`))
   assert.equal(created.length, afterHub)
@@ -989,16 +989,16 @@ test('open-thread cap: a spawn past it is refused on every path before any sessi
   assert.equal((await run('thread dot after resolve')).kind, 'success')
   archived.push(b)
   assert.equal((await run('thread dot after archive')).kind, 'success')
-  assert.equal((await run('thread dot over')).text, `sensencajo: ${full}`)
+  assert.equal((await run('thread dot over')).text, `hookah-projects: ${full}`)
 
   // The panel carries the cap; a configured value is clamped to 1-8.
-  const state = await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
+  const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.deepEqual(state.projects.map((p) => p.maxOpenThreads), [2, 2])
   ctx.dispose()
   for (const [value, cap] of [[0, 1], [20, 8], [undefined, 5]]) {
     const c = fakeCtx({ webServer: { register: (r) => { routes[r.path] = r; return () => {} } }, agents: { get: () => undefined } })
     apply(c, value === undefined ? { root } : { root, maxOpenThreads: value })
-    const s = await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
+    const s = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
     assert.equal(s.projects[0].maxOpenThreads, cap)
     c.dispose()
   }
@@ -1029,7 +1029,7 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
       create: async (options) => {
         created.push(options)
         const agent = {
-          id: options.sessionId, inject: (m) => { if (m.source.kind === 'sensencajo-protocol') ruled.push(options.sessionId) }, followup: (m) => { firsts[options.sessionId] ??= m.content[0].text }, session: { id: options.sessionId, header: {} }, model: { select: () => {} },
+          id: options.sessionId, inject: (m) => { if (m.source.kind === 'projects-protocol') ruled.push(options.sessionId) }, followup: (m) => { firsts[options.sessionId] ??= m.content[0].text }, session: { id: options.sessionId, header: {} }, model: { select: () => {} },
           ctx: { effect: (fn) => fn(), tools: { register: (tool) => { registered.push([options.sessionId, tool]); return () => {} }, restrict: () => () => {} } },
         }
         await options.setup?.({}, agent)
@@ -1063,7 +1063,7 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
   assert.equal((await run(`project add Dot ${repo} ${repo2}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1).sessionId
-  const tool = () => registered.filter(([id, t]) => id === hub && t.name === 'sensencajo_spawn_thread').at(-1)[1]
+  const tool = () => registered.filter(([id, t]) => id === hub && t.name === 'projects_spawn_thread').at(-1)[1]
   assert.deepEqual(tool().parameters.required, ['title', 'task'], 'dir may be left out when escalating')
   assert.equal(tool().parameters.properties.escalates.type, 'string')
   const spawn = (args) => tool().execute({ title: 'fix it', task: 'fix it', ...(args.escalates ? {} : { criteria: CRITERIA }), ...args }, { agent: { id: hub } })
@@ -1074,7 +1074,7 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
   // A thread on the project's default model, on no rung; its report is kept for the handoff (row 9).
   await spawn({ dir: repo })
   const a = created.at(-1).sessionId
-  assert.deepEqual(made.at(-1), { name: 'sensencajo/dot-1' })
+  assert.deepEqual(made.at(-1), { name: 'threads/dot-1' })
   await assert.rejects(spawn({ dir: repo }), /cap of 1/)
   const event = (id, type, data) => ctx.listeners['session/event']({ id }, { type, data })
   await event(a, 'turn/start', { turn: 1 })
@@ -1086,63 +1086,63 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
 
   // Refusals, in row 6's order, before any session exists.
   const before = created.length
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-9' }), /^Error: no thread sensencajo\/dot-9 in project dot$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-9' }), /^Error: no thread threads\/dot-9 in project dot$/)
   archived.push(a)
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-1' }), /^Error: thread sensencajo\/dot-1 is archived; only the owner can unarchive it$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-1' }), /^Error: thread threads\/dot-1 is archived; only the owner can unarchive it$/)
   archived.length = 0
   running.add(a)
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-1', dir: repo2 }), /^Error: thread sensencajo\/dot-1 is working; escalate it once its turn ends$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-1', dir: repo2 }), /^Error: thread threads\/dot-1 is working; escalate it once its turn ends$/)
   running.delete(a)
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-1', dir: repo2 }), new RegExp(`^Error: an escalation works in ${repo} of thread sensencajo/dot-1$`))
+  await assert.rejects(spawn({ escalates: 'threads/dot-1', dir: repo2 }), new RegExp(`^Error: an escalation works in ${repo} of thread threads/dot-1$`))
   // A spawn that fails leaves the failed thread open.
   failCreate = true
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-1' }), /worktree failed/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-1' }), /worktree failed/)
   failCreate = false
   assert.equal((await threads())[a].state, undefined)
   assert.equal(created.length, before + 1, 'only the failed spawn made a session, and disposed it')
 
   // No rung: the first rung that differs from what it ran on, from its branch, told what it reported (rows 7-9).
-  assert.match(await spawn({ escalates: 'sensencajo/dot-1' }), /started on sensencajo\/dot-2 .* on p\/cheap · high$/)
+  assert.match(await spawn({ escalates: 'threads/dot-1' }), /started on threads\/dot-2 .* on p\/cheap · high$/)
   const b = created.at(-1).sessionId
   assert.deepEqual(created.at(-1).agentOptions, { provider: 'p', model: 'cheap', reasoningEffort: 'high' })
-  assert.deepEqual(made.at(-1), { name: 'sensencajo/dot-2', from: 'sensencajo/dot-1' })
-  assert.equal(firsts[b], handoff('sensencajo/dot-1', 'p/cheap · default', report))
+  assert.deepEqual(made.at(-1), { name: 'threads/dot-2', from: 'threads/dot-1' })
+  assert.equal(firsts[b], handoff('threads/dot-1', 'p/cheap · default', report))
   // 0130 row 1: an escalation is a fresh thread, sent the rules too.
   assert.ok(ruled.includes(b))
   let stored = await threads()
   assert.deepEqual([stored[a].state, stored[a].escalatedTo, stored[b].escalatedFrom, stored[b].rung, stored[b].dir], ['resolved', b, a, 0, repo])
   assert.equal(stored[b].task, 'fix it', 'the record keeps the task as given')
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-1' }), /^Error: thread sensencajo\/dot-1 was already escalated to sensencajo\/dot-2; escalate that one$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-1' }), /^Error: thread threads\/dot-1 was already escalated to threads\/dot-2; escalate that one$/)
 
   // Then rung after rung, by session id or branch, the slash command too; no report reads as such.
   assert.equal((await run(`thread dot escalates=${b} fix it`)).kind, 'success')
   const c = created.at(-1).sessionId
   assert.deepEqual(created.at(-1).agentOptions, { provider: 'p', model: 'cheap', reasoningEffort: 'max' })
-  assert.equal(firsts[c], handoff('sensencajo/dot-2', 'p/cheap · high', 'It sent no report.'))
-  await spawn({ escalates: 'sensencajo/dot-3' })
+  assert.equal(firsts[c], handoff('threads/dot-2', 'p/cheap · high', 'It sent no report.'))
+  await spawn({ escalates: 'threads/dot-3' })
   const d = created.at(-1).sessionId
   assert.deepEqual(created.at(-1).agentOptions, { provider: 'p', model: 'strong', reasoningEffort: undefined })
   // On strong's declared default, which its empty rung stands for too (row 13).
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-4' }), /^Error: no escalation rung after p\/strong · deep; ask the owner$/)
+  await assert.rejects(spawn({ escalates: 'threads/dot-4' }), /^Error: no escalation rung after p\/strong · deep; ask the owner$/)
   // A named model wins over the ladder, and a thread started on a rung records it.
-  await spawn({ escalates: 'sensencajo/dot-4', provider: 'p', model: 'cheap', effort: 'max' })
+  await spawn({ escalates: 'threads/dot-4', provider: 'p', model: 'cheap', effort: 'max' })
   const e = created.at(-1).sessionId
   stored = await threads()
   assert.deepEqual([stored[d].rung, stored[e].rung, stored[d].state], [2, 1, 'resolved'])
   // Two escalations of one thread at once: only the first goes on.
-  const twice = await Promise.allSettled([spawn({ escalates: 'sensencajo/dot-5' }), spawn({ escalates: 'sensencajo/dot-5' })])
+  const twice = await Promise.allSettled([spawn({ escalates: 'threads/dot-5' }), spawn({ escalates: 'threads/dot-5' })])
   assert.deepEqual(twice.map((r) => r.status).sort(), ['fulfilled', 'rejected'])
-  assert.match(String(twice.find((r) => r.status === 'rejected').reason), /^Error: thread sensencajo\/dot-5 is already being escalated$/)
+  assert.match(String(twice.find((r) => r.status === 'rejected').reason), /^Error: thread threads\/dot-5 is already being escalated$/)
   // An empty ladder is refused, naming what to do.
-  assert.equal(await post('/sensencajo/defaults', { changes: { ladder: [] } }), 200)
-  await assert.rejects(spawn({ escalates: 'sensencajo/dot-6' }), /^Error: the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Sensencajo$/)
+  assert.equal(await post('/hookah/projects/defaults', { changes: { ladder: [] } }), 200)
+  await assert.rejects(spawn({ escalates: 'threads/dot-6' }), /^Error: the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Projects$/)
 
   // The panel links both ends by branch (row 10).
-  const state = await (await routes['/sensencajo/state'].resource(new Request('http://x/sensencajo/state'))).json()
+  const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   const byBranch = Object.fromEntries(state.projects[0].threads.map((t) => [t.branch, t]))
   // 0122 row 16: every started spawn counts a thread, every started escalation an escalation; refused ones count nothing.
   assert.deepEqual([state.projects[0].stats.threads, state.projects[0].stats.escalations], [state.projects[0].threads.length, state.projects[0].threads.filter((t) => t.escalatedFrom !== undefined).length])
-  assert.deepEqual([byBranch['sensencajo/dot-1'].escalatedTo, byBranch['sensencajo/dot-2'].escalatedFrom, byBranch['sensencajo/dot-2'].escalatedTo], ['sensencajo/dot-2', 'sensencajo/dot-1', 'sensencajo/dot-3'])
+  assert.deepEqual([byBranch['threads/dot-1'].escalatedTo, byBranch['threads/dot-2'].escalatedFrom, byBranch['threads/dot-2'].escalatedTo], ['threads/dot-2', 'threads/dot-1', 'threads/dot-3'])
   ctx.dispose()
 })
 
@@ -1188,7 +1188,7 @@ test("a session's title: a coordinator goes by its project, a thread by one line
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   assert.deepEqual(log.map(([kind, session, text]) => [kind, session.id, text.slice(0, 23)]), [['title', hub, 'Dot coordinator'], ['message', hub, 'You are the coordinator']])
-  const tool = registered.find(([id, t]) => id === hub && t.name === 'sensencajo_spawn_thread')[1]
+  const tool = registered.find(([id, t]) => id === hub && t.name === 'projects_spawn_thread')[1]
   assert.equal(tool.parameters.properties.title.description, "The thread's name, at most 60 characters: what changes, with the issue or pull request number if there is one, such as 'Keep errors when stop() retries (#1233)'. The owner sees it in the sidebar and the panel, and it titles the thread's pull request.")
   const spawn = (args) => tool.execute({ dir: repo, task: 'Long task', criteria: CRITERIA, ...args }, { agent: { id: hub } })
   const last = async () => { await wait(300); return Object.entries(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads).at(-1) }
@@ -1215,7 +1215,7 @@ test("a session's title: a coordinator goes by its project, a thread by one line
   assert.ok(log.every(([kind]) => kind !== 'title'))
   for (const title of [7, null]) await assert.rejects(spawn({ title }), /^Error: title must be a string$/)
   // An escalation goes by the failed thread's title unless it is given its own.
-  await spawn({ escalates: 'sensencajo/dot-1' })
+  await spawn({ escalates: 'threads/dot-1' })
   assert.deepEqual([(await last())[1].title, log.at(-2)[2]], ['Keep errors (#1233)', 'Keep errors (#1233)'])
   const [, { branch: again }] = await last()
   await spawn({ escalates: again, title: 'Second try', provider: 'p', model: 'cheap' })
@@ -1224,7 +1224,7 @@ test("a session's title: a coordinator goes by its project, a thread by one line
   refuse = true
   assert.match(await spawn({ title: 'Refused' }), /^thread session-\S+ started on /)
   const [refused] = await last()
-  assert.deepEqual(warns.filter((w) => w.includes('titled')), [`sensencajo: ${refused} not titled: not live`])
+  assert.deepEqual(warns.filter((w) => w.includes('titled')), [`hookah-projects: ${refused} not titled: not live`])
   assert.equal(log.at(-1)[0], 'message')
   // Nor a coordinator: its brief still goes out (row 7).
   const coordinate = async (name) => {
@@ -1235,7 +1235,7 @@ test("a session's title: a coordinator goes by its project, a thread by one line
     return text.split(' ')[1]
   }
   const untitled = await coordinate('Two')
-  assert.equal(warns.filter((w) => w.includes('titled')).at(-1), `sensencajo: ${untitled} not titled: not live`)
+  assert.equal(warns.filter((w) => w.includes('titled')).at(-1), `hookah-projects: ${untitled} not titled: not live`)
   delete services.sessionTitle
   assert.match(await spawn({ title: 'No service' }), /^thread session-\S+ started on /)
   await coordinate('Three')
@@ -1277,7 +1277,7 @@ test('contract: the spawn tool takes it as fields, refuses a bad one before any 
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1).sessionId
-  const tool = registered.find(([id, t]) => id === hub && t.name === 'sensencajo_spawn_thread')[1]
+  const tool = registered.find(([id, t]) => id === hub && t.name === 'projects_spawn_thread')[1]
   assert.deepEqual(Object.keys(tool.parameters.properties).filter((k) => ['spec', 'decisions', 'scope', 'criteria'].includes(k)), ['spec', 'decisions', 'scope', 'criteria'])
   // DSH's tool-schema subset has no minItems or maxItems: the bound lives in code and in the description.
   const keywords = (node) => Object.entries(node).flatMap(([k, v]) => [k, ...(v && typeof v === 'object' ? keywords(v) : [])])
@@ -1313,10 +1313,10 @@ test('contract: the spawn tool takes it as fields, refuses a bad one before any 
 
   // An escalation keeps the failed thread's contract; a field it gives replaces that field only.
   const criteria = [{ id: 'A2', text: 'parses a * b', check: 'node --test test/parse.test.js' }]
-  await tool.execute({ task: 'Add the parser, again.', escalates: 'sensencajo/dot-1', criteria }, { agent: { id: hub } })
+  await tool.execute({ task: 'Add the parser, again.', escalates: 'threads/dot-1', criteria }, { agent: { id: hub } })
   const b = created.at(-1).sessionId
   assert.deepEqual((await threads())[b].contract, { ...contract, criteria })
-  assert.ok(firsts[b].startsWith('Escalated from thread sensencajo/dot-1'))
+  assert.ok(firsts[b].startsWith('Escalated from thread threads/dot-1'))
   assert.ok(firsts[b].endsWith('Add the parser, again.\n\nDecisions:\nD1 LOCKED: the AST shape stays\nChange only: src/parse.js, test/parse.test.js\nSpec: /home/o/specs/parser.md\nAcceptance criteria (name each under Verified):\nA2: parses a * b; check: node --test test/parse.test.js'))
 
   // The owner's slash command spawns without a contract, and escalating such a thread with only some fields is refused.
@@ -1325,7 +1325,7 @@ test('contract: the spawn tool takes it as fields, refuses a bad one before any 
   assert.equal(firsts[c], 'look around')
   assert.equal((await threads())[c].contract, undefined)
   const made = created.length
-  await assert.rejects(tool.execute({ task: 'again', escalates: 'sensencajo/dot-3', scope: ['src/**'] }, { agent: { id: hub } }), /^Error: criteria must list 1 to 30 items$/)
+  await assert.rejects(tool.execute({ task: 'again', escalates: 'threads/dot-3', scope: ['src/**'] }, { agent: { id: hub } }), /^Error: criteria must list 1 to 30 items$/)
   assert.equal(created.length, made)
 })
 
@@ -1338,7 +1338,7 @@ test('resolved threads are archived 24 hours after they were resolved; a refusal
   try {
     const root = tmp()
     const repo = tmp()
-    const thread = (n, extra = {}) => ({ projectId: 'dot', task: `task ${n}`, branch: `sensencajo/dot-${n}`, worktree: join(repo, `w${n}`), state: 'resolved', resolvedAt: now0 - 25 * hour, createdAt: 1, ...extra })
+    const thread = (n, extra = {}) => ({ projectId: 'dot', task: `task ${n}`, branch: `threads/dot-${n}`, worktree: join(repo, `w${n}`), state: 'resolved', resolvedAt: now0 - 25 * hour, createdAt: 1, ...extra })
     writeFileSync(join(root, 'store.json'), JSON.stringify({
       format: 1, defaults: {}, usageCursors: {},
       projects: { dot: { id: 'dot', name: 'Dot', dirs: [repo] } },
@@ -1383,7 +1383,7 @@ test('resolved threads are archived 24 hours after they were resolved; a refusal
 
     await minutes(1)
     assert.deepEqual([...calls].sort(), ['old', 'prMerged', 'refused'], 'past 24 hours, not running, no open pull request; an archived one is not archived again')
-    assert.match(warned.at(-1), /^sensencajo: thread refused not archived after 24 hours resolved, tried again in an hour: thread refused is still working \(job\)/)
+    assert.match(warned.at(-1), /^hookah-projects: thread refused not archived after 24 hours resolved, tried again in an hour: thread refused is still working \(job\)/)
     // Resolved before resolvedAt existed: its 24 hours start at this pass, a pull request open or not.
     const first = await stored()
     assert.deepEqual([first.legacy.resolvedAt, first.legacyPr.resolvedAt], [now0 + 60000, now0 + 60000])

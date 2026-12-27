@@ -37,7 +37,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    plugins/projects/package.json keeps the name sensencajo, which is the id of its browser half, until spec 0051 P2 renames it; it stays private and declares no dsh.bundle.
+    plugins/projects/package.json is named hookah-projects, which is the id of its browser half; it stays private and declares no dsh.bundle.
   paths:
   - plugins/projects/package.json
   history:
@@ -46,10 +46,15 @@ decisions:
     was: |-
       coordinator/package.json keeps the name sensencajo, which is the id of its browser half, stays private and declares no dsh.bundle.
     why: "Spec 0051 P1, the owner's plan of 2026-12-27"
+  - at: "2026-12-27T10:20:39Z"
+    field: text
+    was: |-
+      plugins/projects/package.json keeps the name sensencajo, which is the id of its browser half, until spec 0051 P2 renames it; it stays private and declares no dsh.bundle.
+    why: "Spec 0051 P2, the owner's plan of 2026-12-27"
 - id: 4
   grade: ASSUMED
   text: |-
-    The coordinator's rows keep the ids sensencajo and worktree and carry no guard: dsh runs one row per id, the last bundle's, so beside the former package still only one coordinator writes store.json.
+    The rows of projects are hookah-projects and worktree and carry no guard; one data folder has one writer by its lock (spec 0051 row 6). The former package has to be removed from a profile, or both run.
   paths:
   - plugins/projects/cordis.patch.yml
   history:
@@ -59,12 +64,23 @@ decisions:
       While the profile still has the package sensencajo, both rows of coordinator/cordis.patch.yml are off: two coordinators would write to one store.json.
     why: the guard left no coordinator running when sensencajo is listed first
     from: p1#3
+  - at: "2026-12-27T10:20:39Z"
+    field: text
+    was: |-
+      The coordinator's rows keep the ids sensencajo and worktree and carry no guard: dsh runs one row per id, the last bundle's, so beside the former package still only one coordinator writes store.json.
+    why: "Spec 0051 P2, the owner's plan of 2026-12-27"
 - id: 5
   grade: ASSUMED
   text: |-
-    The coordinator's data stays in ~/.dsh/sensencajo, and its row id, tools, branch names, command and messages keep the name sensencajo.
+    Superseded by spec 0051 rows 5 and 6: the data is in ~/.dsh/hookah-harness/projects, and tools, branches, command and messages have the names of its section 5.5.
   paths:
   - plugins/projects/cordis.patch.yml
+  history:
+  - at: "2026-12-27T10:20:39Z"
+    field: text
+    was: |-
+      The coordinator's data stays in ~/.dsh/sensencajo, and its row id, tools, branch names, command and messages keep the name sensencajo.
+    why: "Spec 0051 P2, the owner's plan of 2026-12-27"
 - id: 6
   grade: ASSUMED
   text: |-

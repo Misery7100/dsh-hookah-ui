@@ -1,11 +1,8 @@
-# The ids are those of the former package sensencajo on purpose: dsh runs one row
-# per id, the last one, so a profile that has both packages still runs only one
-# coordinator and store.json has one writer (spec 0050 row 4).
 - insert:
-    - id: sensencajo
+    - id: hookah-projects
       name: ./host/index.js
       config:
-        root: !!js dshHomePath('sensencajo')
+        root: !!js dshHomePath('hookah-harness', 'projects')
     # Thread spawn needs ctx.worktrees; no bundle in a default web profile mounts it.
     - id: worktree
       name: '@deepseek-ai/dsh-experimental-worktree'
