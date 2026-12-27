@@ -22,8 +22,10 @@ function sellersOf(providers) {
   return indexes.get(providers)
 }
 const costs = (row) => row !== undefined && row[0] + row[2] > 0
+/** Six digits are enough of a price; a sum of the list's own has up to seventeen. */
+const digits = (n) => Number(n.toPrecision(6))
 /** A list's row as a price; a source that names no cached price counts cached tokens as input. */
-const priced = ([miss, hit, output], source) => ({ miss, hit: hit ?? miss, output, source })
+const priced = ([miss, hit, output], source) => ({ miss: digits(miss), hit: digits(hit ?? miss), output: digits(output), source })
 const median = (numbers) => {
   const sorted = numbers.toSorted((a, b) => a - b), half = sorted.length >> 1
   return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
@@ -32,7 +34,8 @@ const median = (numbers) => {
 /**
  * The list price of a model, or undefined when no one sells it by the token.
  * @param providers - { [id]: { name, models: { [id]: [input, cached | null, output, maker | null] } } }, from list.js.
- * @returns {{ miss, hit, output, source: { kind: 'provider' | 'seller' | 'maker', name } | { kind: 'median', count } }}
+ * @returns {{ miss, hit, output, source: { kind: 'provider' | 'seller' | 'maker', name, cached? } | { kind: 'median', count } }}
+ *   `cached` is set when the source names no cached price and it is the median of the others'.
  */
 export function listPrice(providers, provider, model) {
   const own = providers[listed(provider)]?.models[model]
@@ -41,19 +44,22 @@ export function listPrice(providers, provider, model) {
   // The maker's own name for the model is the one most sellers give it.
   const makers = Map.groupBy(same.map(({ row }) => row[3]).filter(Boolean), (maker) => maker)
   const maker = own?.[3] ?? [...makers].sort((a, b) => b[1].length - a[1].length)[0]?.[0]
+  const sellers = same.map(({ row }) => row).filter((row) => costs(row) && (!maker || !row[3] || row[3] === maker))
+  const cached = sellers.map((row) => row[1]).filter((n) => n !== null)
+  /** Someone else's price, for a plan. It has caching even where that list is silent, and agents read mostly from it. */
+  const instead = (row, source) => row[1] === null && cached.length && median(cached) < row[0] ? priced([row[0], median(cached), row[2]], { ...source, cached: 'others' }) : priced(row, source)
   if (isPlan(provider)) {
     if (listed(provider).startsWith('alibaba')) {
       for (const id of ['alibaba', 'alibaba-cn']) {
-        const found = same.find((one) => one.id === id && costs(one.row))
-        if (found) return priced(found.row, { kind: 'seller', name: providers[id].name })
+        // A list can have a model twice, under its own name and a reseller's: the row that names a cached price says more.
+        const rows = same.filter((one) => one.id === id && costs(one.row)), found = rows.find(({ row }) => row[1] !== null) ?? rows[0]
+        if (found) return instead(found.row, { kind: 'seller', name: providers[id].name })
       }
     }
     const [id] = maker?.split('/') ?? [], found = Object.values(providers[id]?.models ?? {}).find((row) => row[3] === maker && costs(row))
-    if (found) return priced(found, { kind: 'maker', name: providers[id].name })
+    if (found) return instead(found, { kind: 'maker', name: providers[id].name })
   }
-  const sellers = same.map(({ row }) => row).filter((row) => costs(row) && (!maker || !row[3] || row[3] === maker))
   if (sellers.length === 0) return undefined
-  const cached = sellers.map((row) => row[1]).filter((n) => n !== null)
   return priced([median(sellers.map((row) => row[0])), cached.length ? median(cached) : null, median(sellers.map((row) => row[2]))], { kind: 'median', count: sellers.length })
 }
 

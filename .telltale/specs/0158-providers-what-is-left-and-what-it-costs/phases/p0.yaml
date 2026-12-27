@@ -1,0 +1,11 @@
+# telltale: the log of spec 0158 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 158
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-27T17:49:01Z"
+  note: |-
+    Owner, on the real Qwen account: fix the cached price of deepseek-v4-pro (Alibaba's China list names none, so cached tokens counted at 1.65 where others ask about 0.07) and the long numbers in the price dialog.

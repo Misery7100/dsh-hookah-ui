@@ -38,7 +38,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. A source without a cached price counts cached tokens as input; a seller without one is left out of the cached median. The page names the source.
+    A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn, of two rows there the one with a cached price; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices if that is below the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source.
   paths:
   - plugins/providers/host/prices.js
   history:
@@ -47,6 +47,17 @@ decisions:
     was: |-
       A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model id at alibaba, then at alibaba-cn; for a plan the price of the model's maker; the median over all sellers of the same model that ask more than 0. Input, cached and output come from one source, the median taken field by field. A source without a cached price counts cached tokens as input. The page names the source.
     why: p1#5
+  - at: "2026-12-27T17:49:35Z"
+    field: text
+    was: |-
+      A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. A source without a cached price counts cached tokens as input; a seller without one is left out of the cached median. The page names the source.
+    why: |-
+      The owner's real plan: deepseek-v4-pro has no cached price on Alibaba's China list (p0)
+  - at: "2026-12-27T17:51:10Z"
+    field: text
+    was: |-
+      A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices, at most at the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source.
+    why: "Review of the fix: a list can hold a model twice"
 - id: 5
   grade: ASSUMED
   text: |-

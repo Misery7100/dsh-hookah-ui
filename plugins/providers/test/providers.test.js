@@ -25,6 +25,12 @@ test('a price is the owner\'s, the provider\'s, the plan\'s seller, the maker\'s
   assert.deepEqual(listPrice(providers, 'deepseek-account', 'deepseek-flash'), { miss: 0.15, hit: 0.003, output: 0.6, source: { kind: 'provider', name: 'DeepSeek' } })
   assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'qwen4-max'), { miss: 1.413, hit: 0.071, output: 4.24, source: { kind: 'seller', name: 'Alibaba' } })
   assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'only-cn'), { miss: 2, hit: 2, output: 3, source: { kind: 'seller', name: 'Alibaba (China)' } }, 'no cached price: cached tokens are input')
+  // Alibaba's list is silent about cached tokens: a plan takes the middle of the others, never more than its input.
+  const more = cut({ ...LIST, alibaba: { name: 'Alibaba', models: { silent: model(2, 3), cheap: model(0.05, 3), twice: model(2, 3), 'reseller/twice': model(2.2, 3.3, 0.2) } }, a: { name: 'A', models: { silent: model(1, 2, 0.1), cheap: model(1, 2, 0.1) } }, b: { name: 'B', models: { silent: model(1, 2, 0.2) } }, mute: { name: 'Mute', models: { silent: model(4, 5) } } })
+  assert.deepEqual(listPrice(more, 'qwen-token-plan-individual', 'silent'), { miss: 2, hit: 0.15, output: 3, source: { kind: 'seller', name: 'Alibaba', cached: 'others' } }, 'and no 0.15000000000000002')
+  assert.deepEqual(listPrice(more, 'qwen-token-plan-individual', 'cheap'), { miss: 0.05, hit: 0.05, output: 3, source: { kind: 'seller', name: 'Alibaba' } })
+  assert.deepEqual(listPrice(more, 'qwen-token-plan-individual', 'twice'), { miss: 2.2, hit: 0.2, output: 3.3, source: { kind: 'seller', name: 'Alibaba' } }, 'of two rows the one with a cached price')
+  assert.deepEqual(listPrice(more, 'mute', 'silent'), { miss: 4, hit: 4, output: 5, source: { kind: 'provider', name: 'Mute' } }, 'who sells it by the token without a cached price charges the input')
   assert.deepEqual(listPrice(providers, 'qwen-token-plan-individual', 'deepseek-v9').source, { kind: 'maker', name: 'DeepSeek' })
   assert.deepEqual(listPrice(providers, 'my-gateway', 'kimi-k3'), { miss: 3, hit: 0.35, output: 30, source: { kind: 'median', count: 5 } }, 'one at 0 is no seller')
   assert.equal(listPrice(providers, 'my-gateway', 'my-own-model'), undefined)
