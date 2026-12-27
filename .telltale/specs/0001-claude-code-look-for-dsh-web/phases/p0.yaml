@@ -2322,3 +2322,13 @@ entries:
     heat at the field's edge and the small coals' seats changed in src/client; the client stays within row 3
   evidence: "`npm test` 325 passed"
   action: decided
+- n: 220
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T04:56:24Z"
+  attempt: 1
+  claim: |-
+    touched the mascot's cooling in src/client/coal.js; the restyle stays in the plugin's own client code
+  evidence: "`npm test` 326 passed"
+  action: decided

@@ -42,9 +42,11 @@ const vn = (x, y2) => { const a = Math.floor(x), b = Math.floor(y2), u = ease(x 
 const smooth = p => p.slice(1, -1).reduce((s2, q, i) => s2 + `Q${f(q[0])} ${f(q[1])} ${f((q[0] + p[i + 2][0]) / 2)} ${f((q[1] + p[i + 2][1]) / 2)}`, `M${f(p[0][0])} ${f(p[0][1])}`) + `L${p.at(-1).map(f).join(' ')}`
 // How many seconds the inside holds its heat once the surface cools. It only ever keeps heat it had, it never adds any.
 const HOLD = 2.1
-const crackBehind = past => { const c = ease((past(1.8) - past(0)) / .3); return { less: .2 * (1 - c), late: 1.1 + (HOLD - 1.1) * c } }
+// A `past` may say itself how the crack is behind, `past.behind`, and what the inside was heated by, `past.inner`.
+export const inner = past => past.inner ?? past
+export const crackBehind = past => { if (past.behind) return { ...past.behind }; const c = ease((past(1.8) - past(0)) / .3); return { less: .2 * (1 - c), late: 1.1 + (HOLD - 1.1) * c } }
 // Warmth of the front at (x, y): on the surface and in the crack. For checks.
-export const probe = (x, y2, past, rise = 0) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side) + rise, b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, past, b.late) - b.less)] }
+export const probe = (x, y2, past, rise = 0) => { const l = Math.hypot((x - 42) * M.side, y2 - C[1], 42 * M.side) + rise, b = crackBehind(past); return [warmth(l, past), clamp(warmth(l, inner(past), b.late) - b.less)] }
 let count = 0
 export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme = 'dark', lid = 1, glad = 0, ash = 0, cap = 0, ember = 0, sleep = 0, broken = false, since = 0, pile = 0, tame = 0, chill = 0, cracks, blaze = 0, blazing = 1, x = 0, rot = 0, pivot = [0, 0], bits = [], steps = 28, plain = false, flick, swept, shaken, amber = 0, blue = 0, red = 0, lit: light = 1, end, mood = {}, vein = [0, 0], rise = 0 }) { // `rise`: his heat starts that much above his foot, where something hides it
   const much = { amber, blue, red }, EYE = hued('eyes', much)
@@ -57,7 +59,8 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     return `url(#${id}${n})`
   }
   // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.
-  const cooler = (n, name, less, late, dark, local, keep = 0, how = within) => map(n, name, local, dist => { const w = Math.max(clamp(warmth(dist + rise, back2, late) - less), keep * clamp((dist - M.near * .86) / (M.far - M.near * .86)) ** .6); return `stop-color="${mixc(dark, how(w * deep), veil(w) * .9)}"` })
+  // The pits lie in his skin and cool with it; the crack and the sockets of his eyes with the inside.
+  const cooler = (n, name, less, late, dark, local, keep = 0, how = within) => map(n, name, local, dist => { const w = Math.max(clamp(warmth(dist + rise, how === ink ? back2 : inner(back2), late) - less), keep * clamp((dist - M.near * .86) / (M.far - M.near * .86)) ** .6); return `stop-color="${mixc(dark, how(w * deep), veil(w) * .9)}"` })
   const lit = (name, pts, k = 1) => h < .01 && !past ? '' : `<path d="${d(pts)}" fill="${map(name, name, false, dist => { const w = warmth(dist + rise, back2); return `stop-color="${ink(w * deep)}" stop-opacity="${f(veil(w) * k)}"` })}"/>`
   const grain = (name, pts, seed, dim = 1) => {
     const [n, lo, hi, o] = GRAINS, m = FACES[name].m, put = q => [q[0] * m[0] + q[1] * m[2] + m[4], q[0] * m[1] + q[1] * m[3] + m[5]]

@@ -1,5 +1,5 @@
 // Spec 0048: Mr. Coal on the input field, of the start screen and of a session. One loop draws him, only as often as his state needs.
-import { FLICK, SWING, act, blink, coal, nods, pulse } from '../coal/figure.js'
+import { FLICK, SWING, act, blink, coal, crackBehind, inner, nods, pulse } from '../coal/figure.js'
 import { SWAP, blade, swap } from '../coal/tongs.js'
 
 /** The moment that stands for a state where nothing may move. */
@@ -40,23 +40,35 @@ const glows = ([high, strong] = [0, 0], [low, weak] = [0, 0]) => {
 export function between(a, b, u, s = 0) {
   const part = Object.fromEntries(MIXED.map(key => [key, (a[key] ?? 0) * (1 - u) + (b[key] ?? 0) * u]))
   const pastA = a.past ?? (() => a.heat ?? 0), pastB = b.past ?? (() => b.heat ?? 0)
+  const mix = (one, other) => s2 => one(s2) * (1 - u) + other(s2) * u, past = mix(pastA, pastB), ca = crackBehind(pastA), cb = crackBehind(pastB)
+  past.inner = mix(inner(pastA), inner(pastB))
+  past.behind = { less: ca.less * (1 - u) + cb.less * u, late: ca.late * (1 - u) + cb.late * u }
   // Each turns about its own point; the one that turns more has more of a say.
   const wa = Math.abs(a.rot ?? 0) * (1 - u), wb = Math.abs(b.rot ?? 0) * u, share = wa + wb ? wb / (wa + wb) : u, [ax, ay] = a.pivot ?? [0, 0], [bx, by] = b.pivot ?? [0, 0]
   const bits = [...b.bits ?? [], ...(a.bits ?? []).filter(one => one.kind === 'spark' && one.age > 0).map(one => ({ ...one, age: one.age + s, fade: (one.fade ?? 1) * (1 - u) }))]
   const vein = glows(a.vein && [a.vein[0], a.vein[1] * (1 - u)], b.vein && [b.vein[0], b.vein[1] * u])
-  return { ...b, ...part, vein, bits, mood: { ...feels(a.mood, b.mood, u), squeeze: b.mood?.squeeze ?? 0, wink: b.mood?.wink ?? 0 }, look: [0, 1].map(i => (a.look?.[i] ?? 0) * (1 - u) + (b.look?.[i] ?? 0) * u), pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past: s => pastA(s) * (1 - u) + pastB(s) * u }
+  return { ...b, ...part, vein, bits, mood: { ...feels(a.mood, b.mood, u), squeeze: b.mood?.squeeze ?? 0, wink: b.mood?.wink ?? 0 }, look: [0, 1].map(i => (a.look?.[i] ?? 0) * (1 - u) + (b.look?.[i] ?? 0) * u), pivot: [ax + (bx - ax) * share, ay + (by - ay) * share], past }
 }
 
 /** How long he takes to a state's own heat, in seconds. */
 const WARMING = { wait: 4, fail: 1.6 }
+/** How long the inside keeps its heat once nothing heats him any more, and how fast he cools when he was stopped, in seconds. */
+const KEEPS = { done: 2.1, cold: 1 }, stopped = t => t < 0 ? 1 : Math.exp(-((t / 2.2) ** 1.35))
 /**
  * The heat goes on from what it was, `t` seconds after `was`: work that ends early leaves him half warm, and he cools from
- * there. The states themselves begin with a hot coal.
+ * there. The states themselves begin with a hot coal. When nothing heats him any more no part of him gets hotter, not by
+ * what was still on its way up in him either, and the crack keeps its heat longer than the skin.
  */
 export function carry(state, pose, was, t) {
   const from = was.heat ?? 0, before = was.past ?? (() => from), own = pose.past ?? (() => pose.heat ?? 0), long = WARMING[state]
-  const now = state === 'done' ? s => from * own(s) : long ? s => { const u = ease((t - s) / long); return from * (1 - u) + own(s) * u } : s => from * Math.exp(-(((t - s) / 2.2) ** 1.35))
-  const past = s => s >= t ? before(s - t) : now(s), next = { ...pose, past, heat: past(0) }
+  let past
+  if (state in KEEPS) {
+    const left = state === 'done' ? own : s => stopped(t - s), inside = inner(before)
+    past = s => before(s) * left(0)
+    past.inner = s => inside(s) * left(KEEPS[state])
+    past.behind = crackBehind(before)
+  } else past = s => { if (s >= t) return before(s - t); const u = ease((t - s) / long); return from * (1 - u) + own(s) * u }
+  const next = { ...pose, past, heat: past(0) }
   // Work that was over at once leaves his crack dark: the blue climbs it from the foot, and the ember takes over from it.
   if (state === 'done' && t < 4) next.vein = [Math.max(was.high ?? 0, 1.08 * ease((t - 0.2) / 1.3)), (1 - Math.min(1, from / 0.6)) * ease(t / 0.5) * (1 - ease((t - 2.2) / 1.8))]
   return next
@@ -362,8 +374,14 @@ export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 
 const EDGE = 24, KID_EDGE = 13
 /** Whether he only looks over the edge: a small one at work alone. What has broken lies on it, whatever comes next. */
 export const looksOver = (state, pose, kid, up) => !pose.broken && (kid ? state === 'work' : !up)
-/** Where it starts now, `ms` after `was`: it moves as he climbs or sinks, from the first picture on, however old the last one is. */
-export const risen = (was, low, kid, ms) => { const goal = low ? kid ? KID_EDGE : EDGE : 0; return was === undefined ? goal : goal + (was - goal) * Math.exp(-Math.min(ms, 34) / 130) }
+/**
+ * Where it starts now, `ms` after `was`. When nothing heats him any more, or he breaks, the heat stays on him where it
+ * is, though he climbs up or sinks; else it moves slowly, from the first picture on, however old the last one is.
+ */
+export const risen = (was, low, kid, ms, state) => {
+  const goal = was !== undefined && ['done', 'cold', 'fail'].includes(state) ? was : low ? kid ? KID_EDGE : EDGE : 0
+  return was === undefined ? goal : goal + (was - goal) * Math.exp(-Math.min(ms, 34) / 450)
+}
 
 /**
  * His breath in his sleep: a stretch from his foot, which lies 108 of 118 down in his box. The browser moves the finished
@@ -435,7 +453,7 @@ export function stand(page, place, kid = false) {
     // On the start screen all of him is seen.
     if (small) {
       const low = looksOver(him.state, one.pose, kid, box.parentElement.hasAttribute('data-hui-up'))
-      rise = risen(calm.matches ? undefined : rise, low, kid, now - drawn)
+      rise = risen(calm.matches ? undefined : rise, low, kid, now - drawn, him.state)
       if (kid) mark('data-hui-low', low)
     }
     drawn = now

@@ -33,7 +33,7 @@ test('while he looks over the edge his glow is seen above it, and more of it tha
   assert.ok(glow(risen(undefined, true, false)) > glow(risen(undefined, true, true)) && glow(risen(undefined, true, true)) > glow(0))
   // Once he has climbed up it is his foot again, in no jump on the way.
   let rise = risen(undefined, true, false)
-  for (const gap of [83, 5000, ...Array(45).fill(33)]) { const next = risen(rise, false, false, gap); assert.ok(next < rise && rise - next < 6); rise = next }
+  for (const gap of [83, 5000, ...Array(150).fill(33)]) { const next = risen(rise, false, false, gap, 'wait'); assert.ok(next < rise && rise - next < 2); rise = next }
   assert.ok(rise < .01)
   const bare = one => coal(one).replace(/hc\d+/g, '')
   // Whatever glows on him glows higher up, his faces and his cracks.
@@ -45,6 +45,39 @@ test('while he looks over the edge his glow is seen above it, and more of it tha
   // A small one's ash stays on the edge when its subagent works again.
   assert.deepEqual([looksOver('work', {}, false, false), looksOver('cold', {}, false, false), looksOver('wait', {}, false, true)], [true, true, false])
   assert.deepEqual([looksOver('work', {}, true), looksOver('done', {}, true), looksOver('wait', {}, true), looksOver('work', { broken: true }, true)], [true, false, false, false])
+})
+
+// He climbs up as he finishes, and sinks as he is stopped: his heat neither falls back to his foot nor rises once more before it cools.
+test('once nothing heats him any more no part of him gets hotter, or cold at once, on his skin or in his crack', () => {
+  const over = (path, kid) => {
+    const him = life(true), end = path.at(-1)[1]
+    let rise, was, first, i = 0
+    him.ask('work', 0)
+    for (let now = 0; now < (end + 6) * 1000; now += 33) {
+      while (i < path.length && now >= path[i][1] * 1000) him.ask(path[i++][0], now)
+      const { pose } = him.at(now)
+      rise = risen(rise, looksOver(him.state, pose, kid, ['wait', 'done'].includes(him.state)), kid, 33, him.state)
+      const is = [20, 35, 50, 65, 80].flatMap(y => probe(55, y, pose.past ?? (() => pose.heat ?? 0), rise))
+      if (i === path.length) is.forEach((warm, k) => { const less = was[k] - warm; assert.ok(less > -(first ? 1e-9 : .05) && less < .07, `${path}, at ${k}: ${was[k]} then ${warm}`) })
+      if (i === path.length) first ??= is
+      was = is
+    }
+    return [first, was]
+  }
+  for (const kid of [false, true]) for (let end = .5; end < 16; end += .7) {
+    const [first, last] = over([['done', end]], kid)
+    if (end > 7) assert.ok(first[8] > .6 && last[8] < .3)
+    over([['cold', end]], kid)
+    over([['done', end], ['cold', end + .4]], kid)
+    over([['wait', end], ['cold', end + 5]], kid)
+  }
+  // What the inside keeps shows in the crack, not in the pits of his skin.
+  const past = () => .5, fill = (one, name) => coal({ ...act('done', 1), past: one }).match(new RegExp(`id="hc\\d+${name}" .*?</radialGradient>`))[0].replace(/hc\d+/, '')
+  const warmer = Object.assign(() => .5, { inner: () => .9 })
+  assert.equal(fill(warmer, 'qfront'), fill(past, 'qfront'))
+  assert.notEqual(fill(warmer, 'g0'), fill(past, 'g0'))
+  // After work that had become even, the crack is the warmer part from the second second on.
+  for (const t of [2, 3, 4]) { const him = life(true); him.ask('work', 0); for (let now = 0; now < 60000; now += 33) him.at(now); him.ask('done', 60000); let pose; for (let now = 60000; now <= 60000 + t * 1000; now += 33) pose = him.at(now).pose; const [skin, crack] = probe(55, 80, pose.past); assert.ok(crack > skin, `at ${t}: ${crack} on ${skin}`) }
 })
 
 test('he breaks along cracks that grew from the old ones, into pieces that fill him', () => {
