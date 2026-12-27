@@ -17,7 +17,7 @@ entries:
   claim: |-
     a bundle-patch row naming the copy by package subpath (dsh-claude-ui/forks/<pkg>) loads nothing and logs nothing; a relative path in a bundle patch resolves from the bundle's own package folder, so ./forks/<pkg>/lib/index.js loads the copy in any profile; bundle-patch edits need a dsh restart (profile-patch edits apply live)
   evidence: |-
-    `dsh --profile claude-ui --dump-config | grep -A1 ui-conversation-copy` - id: ui-conversation-copy / name: file:///home/misery7100/.dsh/profiles/claude-ui/node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/lib/index.js
+    `dsh --profile claude-ui --dump-config | grep -A1 ui-conversation-copy` - id: ui-conversation-copy / name: file://~/.dsh/profiles/claude-ui/node_modules/dsh-claude-ui/forks/dsh-client-ui-conversation/lib/index.js
   action: departed
   proposal: |-
     ASSUMED: The plugin's cordis.patch.yml swaps a copy with two rows: '- id: <stock row id>' with 'disabled: true', and an insert row '<stock row id>-copy' named './forks/<package>/lib/index.js' (resolved from the plugin's folder); dsh must be restarted after cordis.patch.yml changes.
@@ -166,7 +166,7 @@ entries:
   claim: |-
     disabling the stock row unconditionally leaves no conversation package when the copy is unbuilt, and runs a stale copy after a dsh update; a row's disabled: !!js runs with Node globals and the loader context, whose baseUrl is the profile folder, so both swap rows can test the copy's build record
   evidence: |-
-    `dsh probe: disabled: !!js writing String(baseUrl)` file:///home/misery7100/.dsh/profiles/claude-ui/
+    `dsh probe: disabled: !!js writing String(baseUrl)` file://~/.dsh/profiles/claude-ui/
   action: decided
   proposal: |-
     ASSUMED: The build writes forks/<package>/upstream.json ({manifest: <stock package.json path>, version}); in cordis.patch.yml the stock row is disabled and the copy row enabled only while <profile>/node_modules/dsh-claude-ui/forks/<package>/upstream.json exists and its version equals the version in that manifest; otherwise the stock package runs (checked live with a faked version: stock header, plugin still on).

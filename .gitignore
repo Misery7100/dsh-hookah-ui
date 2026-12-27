@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Package copies (build output, see build.mjs)
 .forks/
 forks/
+
+# Research notes stay on this machine (spec 0051 row 9)
+research/

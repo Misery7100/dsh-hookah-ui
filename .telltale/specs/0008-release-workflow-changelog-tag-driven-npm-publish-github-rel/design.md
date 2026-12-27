@@ -12,7 +12,7 @@
   visibility are the owner's to set; the first version is published by hand,
   since npm adds a trusted publisher only to a package that exists.
 - **Related:** spec 0007 (the tarball and `prepublishOnly`);
-  `~/GitLibrary/Morze/forze/.github/workflows/release.yaml` (the model).
+  `forze/.github/workflows/release.yaml` (the model).
 
 ---
 

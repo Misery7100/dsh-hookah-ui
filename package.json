@@ -37,6 +37,13 @@
     "lib/copies.cjs",
     "lib/splash.json",
     "forks/",
+    "coordinator/package.json",
+    "coordinator/index.js",
+    "coordinator/store.js",
+    "coordinator/client.js",
+    "coordinator/cordis.patch.yml",
+    "coordinator/icon.svg",
+    "coordinator/locale/",
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
@@ -44,7 +51,10 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": [
+        "./cordis.patch.yml",
+        "./coordinator/cordis.patch.yml"
+      ]
     },
     "client": {
       "platform": "web",

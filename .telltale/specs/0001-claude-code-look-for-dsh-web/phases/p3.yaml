@@ -115,7 +115,7 @@ entries:
   claim: |-
     owner decision 2026-12-19 (mixed approach): CSS workarounds such as display: contents across dsh's header containers fight the layout; dsh's single and keyed slots accept a full replacement, and dsh's UI packages are MIT with source shipped, so where the stock layout fights the canvas the plugin registers its own copy of dsh's occupant instead of reshaping it with CSS
   evidence: |-
-    `grep -n "'conversation.session.header': { kind" /home/misery7100/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 450:      'conversation.session.header': { kind: 'single', scope
+    `grep -n "'conversation.session.header': { kind" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 450:      'conversation.session.header': { kind: 'single', scope
   action: departed
   proposal: |-
     ASSUMED: Mixed restyle (owner, 2026-12-19): tokens first; regions whose stock layout fights the canvas (session header, composer, right panel) are replaced by registering the plugin's own copy of dsh's occupant (copied from the MIT source of the installed dsh version, file header naming the source path and version, notice in THIRD_PARTY_NOTICES.md) in the same slot with priority -1; behaviour-heavy parts (sidebar session list, menus, dialogs, transcript flow) stay stock and are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors.
@@ -151,7 +151,7 @@ entries:
   claim: |-
     a copied occupant only works where the slot's inputs are public: the stock session header and composer bar registrations pass private store, inject and locale inputs (conversationStore with the selected view, view pins, activateView, input hub), so a plugin copy registered in the same slot cannot read or switch the selected tab or drive the composer
   evidence: |-
-    `grep -n "store: conversationStore" /home/misery7100/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 466:    store: conversationStore,
+    `grep -n "store: conversationStore" ~/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/apply.ts` 466:    store: conversationStore,
   action: departed
   proposal: |-
     ASSUMED: Mixed restyle (owner, 2026-12-19): tokens first; a region is replaced by the plugin's own copy of dsh's occupant (MIT source of the installed dsh version, file header naming source path and version, notice in THIRD_PARTY_NOTICES.md) only when every input its stock registration uses is a framework standard prop or a public service; the session header and composer bar take private store and inject inputs, so they, the sidebar session list, menus, dialogs and the transcript flow are restyled by CSS on data-*/aria-* attributes, child positions and element types under data-slot anchors.

@@ -22,6 +22,9 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
   panel beside the conversation.
 - **Replies you can use**: charts, tables and forms inside the chat, and
   [Open Artifacts](https://www.npmjs.com/package/dsh-open-artifacts) beside it.
+- **A coordinator**, on the page Sensencajo: register a project, and a session of its own
+  hands work to threads in git worktrees, reads their reports and keeps the project's
+  memory. It does nothing until you add a project.
 
 ## Install
 
@@ -35,6 +38,8 @@ others, such as dsh-dream-skin.
 
 To open artifacts from another device under a domain of yours, see
 [Artifacts from another device](https://github.com/Misery7100/hookah-harness/blob/main/docs/artifacts.md).
+To have a project's checks run before a thread reports its work as done, see
+[Checks](https://github.com/Misery7100/hookah-harness/blob/main/coordinator/README.md#checks).
 
 ## Compatibility
 

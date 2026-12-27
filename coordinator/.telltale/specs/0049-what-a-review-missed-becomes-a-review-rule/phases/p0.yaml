@@ -1,0 +1,68 @@
+# telltale: the log of spec 0049 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 49
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:12:19Z"
+  attempt: 1
+  claim: |-
+    Not built yet: 0047's change to index.js adds no review rules and no way to write them, so nothing can break row 1. Its phase owes the test.
+  evidence: "`grep -ciE 'review-rules|reviewRules' index.js` 0"
+  action: decided
+- n: 2
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:14Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0050 phase 1) left row 1 as it was: no review rules exist yet.
+  evidence: "`git diff dbde5bb -- index.js | grep '^+' | grep -cE 'reviewRules'` 0"
+  action: decided
+- n: 3
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0052 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; no tool writes review rules.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 4
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0053 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); it does not touch review rules.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 5
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0055 p1 added one listener that sets the effort of DSH's request to summarize a thread; it does not touch review rules.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 6
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:13Z"
+  attempt: 1
+  claim: |-
+    0056 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; it does not touch review rules.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

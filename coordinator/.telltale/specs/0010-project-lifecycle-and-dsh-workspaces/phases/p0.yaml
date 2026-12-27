@@ -1,0 +1,557 @@
+# telltale: the log of spec 0010 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 10
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T04:48:38Z"
+  attempt: 1
+  claim: |-
+    Spec 0010 is drafted, not built: the branch's index.js changes are 0004 and 0009 work. index.js uses workspaceRegistry only to read the archive set and to archive one thread with archiveSession; it never deletes, retitles or reorders a workspace and never calls archiveAllSessions. No test exercises this row yet; 0010 P1 adds the first workspace calls.
+  evidence: |-
+    `grep -cE "archiveAllSessions|workspaceRegistry\??\.delete|setTitle|insertBefore" index.js` 0
+  action: decided
+- n: 2
+  at: "2026-12-16T04:59:11Z"
+  note: |-
+    Correction to 0010 p1#7 and p1#8: the backfill fix is p1#5 (not p1#6), the panel warning is p1#6 (not p1#7), and the settled-in-a-note findings are in p1#7 (not p1#8).
+- n: 3
+  at: "2026-12-16T15:02:30Z"
+  note: |-
+    Fix outside any phase: client.js's EN table defined 'starting' twice after p3 added it beside the coordinator strings; the later copy, same value 'Starting…', is kept and the duplicate removed. Found by the 0001 audit.
+- n: 4
+  at: "2026-12-16T15:52:32Z"
+  audit: |-
+    1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict. Row 1: workspaces are reached only through ensureWorkspaces (create) and joinWorkspace (create, then attach a session sensencajo made); other registry calls read, or archive and unarchive one session at a time; nothing deletes, retitles or reorders a workspace or calls archiveAllSessions.
+- n: 5
+  at: "2026-12-16T17:29:37Z"
+  audit: |-
+    Row 1 holds: sensencajo only calls registry.create(dir) without a title and attaches its own sessions; no setTitle, workspace delete, reorder or archiveAllSessions; pinSession (0013 row 9) changes the pin set, not workspace accounting.
+- n: 6
+  at: "2026-12-16T21:14:03Z"
+  audit: |-
+    row 1 holds: workspaces are only created and attached to (no title, delete, reorder or archiveAllSessions); project archive goes session by session; only sensencajo's own coordinators and threads are attached, pinned or archived
+- n: 7
+  at: "2026-12-16T21:31:28Z"
+  audit: |-
+    row 1 holds after 0017: the close tool archives one session at a time through archiveThread; workspaces are only created and attached to; no title, delete, reorder or archiveAllSessions
+- n: 8
+  at: "2026-12-17T00:46:05Z"
+  audit: |-
+    Row 1 holds: no workspace delete, reorder, rename or bulk archive is called; workspaces come only from create(dir), only sensencajo's own sessions are attached, and project archive goes one session at a time. pinSession (0013 rows 9-11) pins a session, not a workspace order.
+- n: 9
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:11:41Z"
+  attempt: 1
+  claim: |-
+    0019 P1 makes no workspace call: no delete, reorder, rename or bulk archive.
+  evidence: "`node --test --test-name-pattern=\"workspaces:\" test/` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 10
+  at: "2026-12-17T01:45:52Z"
+  audit: |-
+    row 1 holds: workspaces are only created or reused (registry.create in ensureWorkspaces and joinWorkspace) and only sensencajo's own sessions attached; nothing deletes, retitles or reorders a workspace; archiveProject archives its own sessions one at a time
+- n: 11
+  at: "2026-12-17T02:52:35Z"
+  audit: |-
+    row 1 holds: workspaces are only created and attached to sessions sensencajo made; no archiveAllSessions, delete, retitle or reorder
+- n: 12
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:40:17Z"
+  attempt: 1
+  claim: The thread-subagent deny (09d1af6) makes no workspace call.
+  evidence: "`node --test test/` ℹ pass 41 ℹ fail 0"
+  action: decided
+- n: 13
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:54:17Z"
+  attempt: 1
+  claim: "0011 P1 makes no workspace call."
+  evidence: "`node --test test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 14
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:06:32Z"
+  attempt: 1
+  claim: "0011 P2 touched index.js; it calls no workspaceRegistry method."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 15
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:17:55Z"
+  attempt: 1
+  claim: "0011 P3 touched index.js; it calls no workspaceRegistry method."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 16
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:59:27Z"
+  attempt: 1
+  claim: |-
+    0011 P4 touched index.js; it calls no workspaceRegistry method beyond the archived-session read liveCoordinator already made.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 17
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T15:39:20Z"
+  attempt: 1
+  claim: |-
+    0021 P1: Coordinator creation and its home unchanged; only its protocol section text changed.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 18
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T16:06:18Z"
+  attempt: 1
+  claim: |-
+    0021 P3 (3e0a7c3): Coordinator creation and its home unchanged; only its protocol section text changed.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 19
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:35:15Z"
+  attempt: 1
+  claim: "0022 P1 touches no DSH workspace."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 45 ℹ fail 0"
+  action: decided
+- n: 20
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:58:07Z"
+  attempt: 1
+  claim: |-
+    0022 P2 adds no model selection; the reviewer runs on the coordinator's own model, as the done line says.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 21
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:30:12Z"
+  attempt: 1
+  claim: "0022 P3 adds no model selection."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 22
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:51:55Z"
+  attempt: 1
+  claim: "0022 P4 adds no model selection."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 23
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T20:30:22Z"
+  attempt: 1
+  claim: "0023 adds no model selection."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 24
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:10:26Z"
+  attempt: 1
+  claim: |-
+    0024 adds no model selection; a subagent's model stays the coordinator's pick.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 25
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:20:12Z"
+  attempt: 1
+  claim: "0024's wider deny selects no model."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 26
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:41:51Z"
+  attempt: 1
+  claim: |-
+    0025 resolves a queued start's model with spawnThread's own rule, in a dry run that creates nothing.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 27
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:11:54Z"
+  attempt: 1
+  claim: |-
+    0025 P2 reads the queued start's model as the dry spawn resolved it; it resolves no model of its own.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 28
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:34:39Z"
+  attempt: 1
+  claim: "0026 P1 resolves no model."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 29
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:39Z"
+  attempt: 1
+  claim: |-
+    0026 P2's checks run before any session is created; a refused spawn leaves nothing behind, as decided.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:19:00Z"
+  attempt: 1
+  claim: "0026 P2 touches no DSH workspace."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 31
+  at: "2026-12-18T04:19:00Z"
+  note: |-
+    The 0026 P2 close-out for row 1 logged just before the one above stated the row wrongly; the one above replaces it.
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T05:33:59Z"
+  attempt: 1
+  claim: "0027 P1 touches no DSH workspace."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 33
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T07:47:35Z"
+  attempt: 1
+  claim: |-
+    0027 P2 archives one session, the old coordinator, with archiveSession(<id>) and no stopActivity; it never calls archiveAllSessions or touches a workspace.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 54 ℹ fail 0"
+  action: decided
+- n: 34
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T10:12:37Z"
+  attempt: 1
+  claim: |-
+    0028 P1 touches no DSH workspace: it adds only stored fields and state route fields.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 55 ℹ fail 0"
+  action: decided
+- n: 35
+  at: "2026-12-19T01:40:35Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 36
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:44:37Z"
+  attempt: 1
+  claim: |-
+    4b547ea leaves workspaces alone: the project Archive dialog posts the same /sensencajo/project/archive route, and index.js only reads rules.md.
+  evidence: "`timeout 200 node --test --test-timeout=8000 test/` ℹ pass 57 ℹ fail 0"
+  action: decided
+- n: 37
+  at: "2026-12-19T13:43:12Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 38
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: "0005 P2 touches no DSH workspace call."
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 39
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:33Z"
+  attempt: 1
+  claim: "0005 P3 touches no DSH workspace call."
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 40
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0029 P1 makes no DSH workspace call."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 41
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0030 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): no workspace call was added.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 42
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:08Z"
+  attempt: 1
+  claim: |-
+    0030 P2 touched index.js: the 24-hour archive archives thread sessions only through archiveSession; no workspace is deleted, retitled or reordered
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 43
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:22Z"
+  attempt: 1
+  claim: "0031 P1 touches no DSH workspace"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 44
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: |-
+    0031 P2 only reads archivedSessionIds to skip archived coordinators; it changes no DSH workspace
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 45
+  at: "2026-12-20T18:10:51Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 46
+  at: "2026-12-20T19:17:17Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 47
+  at: "2026-12-21T01:45:03Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 48
+  at: "2026-12-21T02:14:09Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 49
+  at: "2026-12-21T04:34:51Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 50
+  at: "2026-12-21T06:10:13Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 51
+  at: "2026-12-21T17:22:21Z"
+  audit: |-
+    row 1 holds: sensencajo only creates or reuses workspaces (registry.create) and attaches the sessions it created; it never deletes, retitles or reorders a workspace and never calls archiveAllSessions; removeProject keeps workspaces (index.js:324, 342, 841-852)
+- n: 52
+  at: "2026-12-21T23:49:42Z"
+  audit: |-
+    At f9428f1: row 1 holds; workspaces are created or reused only, sensencajo attaches only its own sessions, and it never deletes, retitles or reorders a workspace.
+- n: 53
+  at: "2026-12-22T01:30:02Z"
+  audit: |-
+    At de77c1d: row 1 holds; workspaces are created or reused only, and sensencajo attaches only its own sessions.
+- n: 54
+  at: "2026-12-22T16:34:33Z"
+  audit: "At 4934982: 1 LOCKED row: row 1 holds."
+- n: 55
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:56Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (442de34, 0031 p0#3-4) left row 1 as it was: it does not touch workspaces.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 56
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:28Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0044 phase 1) left row 1 as it was: it calls no workspace method; only the sidebar's drawing of a session changes, not its workspace or order in DSH.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 57
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:35Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0045 phase 1) left row 1 as it was: it titles the thread sessions sensencajo creates, never a workspace, and calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 58
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:28Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0045 phase 2) left row 1 as it was: it titles the coordinator sessions sensencajo creates, never a workspace, and calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 59
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:33Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0045 phase 3) left row 1 as it was: a refused start creates no session and joins no workspace.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 60
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:48Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0046 phase 1) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 61
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:25Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0035 phase 2) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 62
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:24Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0047 phase 1) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 63
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:59Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0048 phase 1) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 64
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:06Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0050 phase 1) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 65
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:31Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0049 phase 1) left row 1 as it was: it calls no workspace method.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="workspaces: sessions sensencajo creates" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 66
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0052 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; no DSH workspace call was added.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 67
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0053 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); it does not touch workspaces.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 68
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0055 p1 added one listener that sets the effort of DSH's request to summarize a thread; it does not touch workspaces.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 69
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0056 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; it does not touch workspaces.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

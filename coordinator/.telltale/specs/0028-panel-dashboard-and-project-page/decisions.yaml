@@ -1,0 +1,587 @@
+# telltale: the graded decision rows of spec 0028. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 28
+decisions:
+- id: 1
+  grade: LOCKED
+  text: |-
+    The panel has two views inside DSH's one main slot: the dashboard and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Sensencajo' back link sets the dashboard, and a project gone from the poll returns to the dashboard. No sidebar, no second panel, no URL routing.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:35Z"
+    field: text
+    was: |-
+      The panel has two views inside DSH's one main slot: the dashboard and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in React state; a project's Open or name sets the project view, the page's 'Sensencajo' back link sets the dashboard, and a project gone from the poll returns to the dashboard. No sidebar, no second panel, no URL routing.
+    why: |-
+      Owner, after the P2 live check: a project's row and its Open button both opened the project page, so the row click stays and Open goes; and archiving a thread closed the panel (DSH clears an archived session it last showed), which should come back where it was.
+- id: 2
+  grade: LOCKED
+  text: |-
+    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards, History is a filter (Open <n> | History <m>), and Archived <n> in the Projects footer switches the table to archived projects.
+  paths:
+  - client.js
+- id: 3
+  grade: LOCKED
+  text: |-
+    The dashboard has no New thread button and no project picker; a thread is started from its project page's New thread. The dashboard's header holds only the title, the summary caption and Add project.
+  paths:
+  - client.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The dashboard, top to bottom: the header ('Sensencajo', 24px, and '<n> projects · <k> need you · <w> working', with '<k> need you' red and left out at 0); a row of four stat cards; the Threads card; the Projects card. Threads comes before Projects.
+  paths:
+  - client.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The dashboard's four stat cards: (1) 'Spend, last 7 days': today's cost, '$<week> this week · dashed: $<sum> budget' (budget part left out when no project has a daily budget), a 7-day column chart summed over projects with a dashed line at the sum of daily budgets; (2) 'Spend by project, today': one bar per project with spend today, longest first, caption 'Coordinators $<c> · threads $<t>'; (3) 'Threads today': '<n> done' (lastStatus done and lastReportAt today), then Need you, Working and Queued counts; (4) 'Cache': today's cache share, 'of input tokens, today', a 7-day line, '7 days: <first>% to <today>%'.
+  paths:
+  - client.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Needs you is a band across the full width of its card, with no inset: a faint red tint (rgba(242,90,90,0.05)), hairlines above and below (rgba(242,90,90,0.2)), and a red count pill; its rows keep the card's 20px left edge. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:48Z"
+    field: text
+    was: |-
+      Needs you is a zone with a faint red tint (rgba(242,90,90,0.05)) and outline (rgba(242,90,90,0.2)) and a red count pill. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
+    why: |-
+      Owner, after the P2 live check: the inset zone pushed its rows off the left edge the other rows share.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    In progress follows Needs you under its own header with a grey count pill and 12px more space above: working threads, then open idle threads with nothing owed, then queued starts by startsAt.
+  paths:
+  - client.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The Projects table: columns Project (name and its first folder's short name), Threads ('<k> need you · <w> in progress', or the pause reason in amber), Coordinator context (meter toward Roll over at, amber past it), Today (meter toward the daily budget, or 'no budget'), action (Resume when paused, Roll over when due, else a chevron-right hint that is not a button). A click anywhere on a row outside its buttons opens the project, and a row is highlighted on hover. Sorted by needs-you count, most first, then name; 4 rows a page with '<a>–<b> of <total>', Previous and Next.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:49Z"
+    field: text
+    was: |-
+      The Projects table: columns Project (name and its first folder's short name), Threads ('<k> need you · <w> in progress', or the pause reason in amber), Coordinator context (meter toward Roll over at, amber past it), Today (meter toward the daily budget, or 'no budget'), action (Resume when paused, Roll over when due, else Open). Sorted by needs-you count, most first, then name; 4 rows a page with '<a>–<b> of <total>', Previous and Next.
+    why: |-
+      Owner, after the P2 live check: the row and its Open button both opened the project page; the row click stays.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and inside each card, group labels, card heads, thread rows, project rows and the project page's card contents start at the card's 20px left edge; the page title and its caption sit at the page's own padding, outside the cards. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it. One exception: the Pull requests card's rows are a flex line, the title over its caption and Open PR at the end, padded 20px a side and at least 44px tall, so they start at the card's 20px edge as thread rows do.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:49Z"
+    field: text
+    was: |-
+      A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and the page title, project names and states start at one left edge.
+    why: |-
+      Owner, after the P2 live check: rows in Needs you sat 8px right of the others, and an opened row's first line jumped up.
+  - at: "2026-12-18T19:23:58Z"
+    field: text
+    was: |-
+      A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and the page title, project names and states start at one left edge. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it.
+    why: |-
+      Owner approved as built: the layout checked live keeps the title at the page padding and one edge inside the cards.
+    from: p0#1
+  - at: "2026-12-19T01:37:25Z"
+    field: text
+    was: |-
+      A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and inside each card, group labels, card heads, thread rows, project rows and the coordinator line start at the card's 20px left edge; the page title and its caption sit at the page's own padding, outside the cards. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it.
+    why: |-
+      Owner approved: the coordinator line is gone, replaced by the Coordinator card.
+    from: p3#11
+  - at: "2026-12-19T14:43:13Z"
+    field: text
+    was: |-
+      A thread row is a grid: state 136px, task the rest, signal 160px, cost 64px right-aligned with tabular figures, action 112px; on the dashboard a 112px project column follows the task. Every row on a page shares these columns, and inside each card, group labels, card heads, thread rows, project rows and the project page's card contents start at the card's 20px left edge; the page title and its caption sit at the page's own padding, outside the cards. Rows pad 20px a side, as card heads do, and a thread row's first line is at least 44px tall whether or not the row is open, so opening it does not move it.
+    why: |-
+      Owner approved as built: the Pull requests card lists pull requests, not threads, and the thread grid's state and cost columns have nothing to hold.
+    from: p0#17
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A row's state is an 8px dot and a word: red for Review owed, Asks you, Blocked; amber for Check failed, Rollover due, Paused; blue for Working; grey for Idle and Queued (ringed dot). Its signal: 'Done <ago>'; 'Exit <code> · <ago>'; '<ago>' for Asks you and Blocked; 'Step <n>' for Working (nothing before its first step since start); 'Starts <HH:MM> · <factor>×'; 'Idle <ago>' for Rollover due; 'Since <HH:MM>' for Paused. <ago> is '<1 min ago', '<n> min ago', '<n> h ago' or '<n> d ago'.
+  paths:
+  - client.js
+- id: 11
+  grade: ASSUMED
+  text: |-
+    One action per row: Review (primary) for Review owed; See failure (opens the row) for Check failed; Open session for Asks you and Blocked; Roll over for Rollover due; Resume for Paused; Cancel (quiet) for Queued; none for Working and Idle.
+  paths:
+  - client.js
+- id: 12
+  grade: ASSUMED
+  text: |-
+    An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover) while closed, and a click anywhere on a thread row outside its buttons and its opened part opens or closes it, so reading or selecting the report does not close it. An opened row has a bolder task and, under the task column: the last report's text without its <thread-report> tag lines, its first 'Task: ' line (the row shows the task), and its Status line in any form the host reads (store.js STATUS_LINE), without the 'Not named under Verified', 'Review: none owed' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:49Z"
+    field: text
+    was: |-
+      An opened row has a faint background, a bolder task, and under the task column: the last report's text without its Status line; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session, quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      Owner, after the P2 live check: the opened row's background read badly (hover highlight instead), Open session showed twice, and the report repeated the criteria and usage shown under it.
+  - at: "2026-12-18T18:37:19Z"
+    field: text
+    was: |-
+      An opened row has no background of its own; every thread and project row is highlighted on hover (--dsw-alias-interactive-bg-hover), and a click anywhere on a thread row outside its buttons opens or closes it. An opened row has a bolder task and, under the task column: the last report's text without its Status line, without the 'Not named under Verified' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      A queued, paused or rollover-due row opens nothing, so a hover highlight there would promise a click that does nothing.
+  - at: "2026-12-18T18:46:35Z"
+    field: text
+    was: |-
+      An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover), and a click anywhere on a thread row outside its buttons opens or closes it. An opened row has a bolder task and, under the task column: the last report's text without its Status line, without the 'Not named under Verified' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      Fresh review of the live-check fixes: the opened part caught clicks meant for reading and selecting the report, and lit up while being read.
+  - at: "2026-12-18T19:32:44Z"
+    field: text
+    was: |-
+      An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover) while closed, and a click anywhere on a thread row outside its buttons and its opened part opens or closes it, so reading or selecting the report does not close it. An opened row has a bolder task and, under the task column: the last report's text without its Status line, without the 'Not named under Verified' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      Owner approved as built: the envelope and the repeated task add nothing to the opened row.
+    from: p2#19
+  - at: "2026-12-21T06:19:42Z"
+    field: text
+    was: |-
+      An opened row has no background of its own; every thread and project row that a click opens is highlighted on hover (--dsw-alias-interactive-bg-hover) while closed, and a click anywhere on a thread row outside its buttons and its opened part opens or closes it, so reading or selecting the report does not close it. An opened row has a bolder task and, under the task column: the last report's text without its <thread-report> tag lines, its first 'Task: ' line (the row shows the task), and its Status line in any form the host reads (store.js STATUS_LINE), without the 'Not named under Verified' and 'Usage since the last report' lines sensencajo appends, and with runs of blank lines folded to one; each criterion with a green check when named or a grey dash; a caption 'Turn <n> · <tokens> tokens · <share>% cached · context <k>' plus 'no check command set' when there is none; then Open session unless the row's own action already opens the session (Review, Open session), quiet Copy branch, Copy path and Copy ID, and on the right Resolve and Archive.
+    why: |-
+      Owner: the opened row also hides 0037's carried-review line, which names the reviewed commit, so no row shows a commit hash (0036 row 11).
+    from: p0#49
+- id: 13
+  grade: LOCKED
+  text: |-
+    No thread or coordinator row shows a model or effort, a session id, a branch or a worktree path, and there is no Message button anywhere in the panel; branch, path and session id are reached only by the Copy branch, Copy path and Copy ID buttons of an opened row.
+  paths:
+  - client.js
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Buttons come in three weights: primary (filled) for New thread and Review, at most one per row; outline for most actions; quiet (no border) for Copy branch, Copy path, Copy ID, Cancel, Edit in Settings, Archived <n>, Previous and Next. Only six actions carry an icon, before their label, with paths copied from DSH's artwork as CloseIcon is: plus-outline (Add project, New thread), right-up-outline (Open session), refresh-outline (Roll over), play-outline (Resume), pause-outline (Pause), settings-outline (Settings); a project row ends in a chevron-right-outline hint.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:49Z"
+    field: text
+    was: |-
+      Buttons come in three weights: primary (filled) for New thread and Review, at most one per row; outline for most actions; quiet (no border) for Copy branch, Copy path, Copy ID, Cancel, Edit in Settings, Archived <n>, Previous and Next. Only six actions carry an icon, before their label, with paths copied from DSH's artwork as CloseIcon is: plus-outline (Add project, New thread), right-up-outline (Open session), refresh-outline (Roll over), play-outline (Resume), pause-outline (Pause), settings-outline (Settings); a project's Open ends in chevron-right-outline.
+    why: |-
+      Owner, after the P2 live check: the Open button is gone; the row opens the project.
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The project page, top to bottom: a 'Sensencajo' back link; the name (30px) with a red '<k> need you' and a grey '<w> in progress' pill (each left out at 0), and on the right Pause (Resume when paused), Settings and New thread (Unarchive alone when archived); a caption '<folder> · <preset> preset · <n> threads so far'; a Coordinator card and a Spend card side by side; the Threads card without the project column and without coordinator, rollover-due or paused rows; a Quality card and a Setup card side by side.
+  paths:
+  - client.js
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The project page's Coordinator card: its state, Open session, Roll over only when due; '<n>k' and 'of <limit>k context' ('context' when Roll over at is 0); the threshold is named again only by the dashed line's label; a line chart of contextHistory with a dashed line labelled 'Roll over at <limit>k'; caption 'Last <n> turns · rolled over <r> times · $<cost> today'. Its Spend card: today's cost (amber at 80% of the daily budget, red at it), 'of $<budget> today · dashed line: daily budget', '$<week> this week', the 7-day column chart with the budget line, each column stacked into the coordinator's cost (bottom, the first series colour) and the threads' (the rest of the day's cost, above it, the second), 2px apart with only the top segment rounded; a column's tooltip reads '<day> · $<cost>' over 'Coordinator $<c> · Threads $<t>', and a legend under it 'Coordinator $<c> Threads $<t>', each summed over the same 7 days. There is no bar of usage since the project began; unpriced calls count $0, as in every daily figure.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-19T01:33:19Z"
+    field: text
+    was: |-
+      The project page's Coordinator card: its state, Open session, Roll over only when due; '<n>k' and 'of <limit>k context · rolls over at <limit>k'; a line chart of contextHistory with a dashed line labelled 'Roll over at <limit>k'; caption 'Last <n> turns · rolled over <r> times · $<cost> today'. Its Spend card: today's cost (amber at 80% of the daily budget, red at it), 'of $<budget> today · dashed line: daily budget', '$<week> this week', the 7-day column chart with the budget line, and a two-part bar with a legend splitting the project's usage since it began into Coordinator and Threads.
+    why: |-
+      Owner approved as built: the same number twice in one line says nothing more; the dashed line's label names the threshold.
+    from: p3#2
+  - at: "2026-12-19T01:33:19Z"
+    field: text
+    was: |-
+      The project page's Coordinator card: its state, Open session, Roll over only when due; '<n>k' and 'of <limit>k context' ('context' when Roll over at is 0); the threshold is named again only by the dashed line's label; a line chart of contextHistory with a dashed line labelled 'Roll over at <limit>k'; caption 'Last <n> turns · rolled over <r> times · $<cost> today'. Its Spend card: today's cost (amber at 80% of the daily budget, red at it), 'of $<budget> today · dashed line: daily budget', '$<week> this week', the 7-day column chart with the budget line, and a two-part bar with a legend splitting the project's usage since it began into Coordinator and Threads.
+    why: |-
+      Owner's live-check change: one stacked chart reads more easily than the columns and a separate bar.
+    from: p0#7
+- id: 17
+  grade: ASSUMED
+  text: |-
+    The Quality card ('last 8 done reports'): up to 8 squares for the newest threads with lastStatus done, green when check passed, amber when it failed, grey with no check, each with a tooltip; 'First-try pass <p> of <done>' (stats firstTryPasses, doneReports), followed by 'no check command is set, so no report could pass one. Set one in Settings to measure it.' when the project has none; then Criteria named '<named> of <total> criteria', Reviews owed (red when not 0), Reviews '<reviews> recorded · <broken> broken lines · <unproven> unproven'.
+  paths:
+  - client.js
+- id: 18
+  grade: ASSUMED
+  text: |-
+    The Setup card, with Edit in Settings (opens the existing Settings dialog): Folders, Preset, Check command ('none' in grey), Daily budget with 'pause when reached: on' or 'off', Weekly budget, Open threads 'up to <n>', Roll over at, and Models '<thread model>, <effort> effort · coordinator <coordinator model>', each model name its catalog id without the provider.
+  paths:
+  - client.js
+- id: 19
+  grade: ASSUMED
+  text: |-
+    When a thread's report is recorded, in index.js::wake where reportStatus is computed, the thread stores lastStatus (done, blocked, question, working or unknown; working for a step-capped turn) and lastReportAt (ms), saved with the report. A turn held as mid-task stores lastStatus working and keeps lastReportAt; a turn whose report is skipped because the project has no live coordinator stores lastStatus and lastReportAt as a recorded report would. Threads that ended no turn since this change have neither.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-18T10:06:30Z"
+    field: text
+    was: |-
+      When a thread's report is recorded, where reportStatus is computed (index.js recordReport path, with stepCap), the thread stores lastStatus (done, blocked, question, working or unknown; working for a step-capped turn) and lastReportAt (ms), saved with the report. Threads reported before this have neither.
+    why: Name the function that records a report.
+  - at: "2026-12-18T10:31:03Z"
+    field: text
+    was: |-
+      When a thread's report is recorded, in index.js::wake where reportStatus is computed, the thread stores lastStatus (done, blocked, question, working or unknown; working for a step-capped turn) and lastReportAt (ms), saved with the report. Threads reported before this have neither.
+    why: |-
+      Owner approved as built: no stale Asks you while the thread works, and a project without a coordinator still shows what its threads said.
+    from: p1#7
+- id: 20
+  grade: ASSUMED
+  text: |-
+    After each turn/end of a project's current coordinator, once that turn's calls are folded, the project appends coordinatorContext to contextHistory, keeping the last 12 values, only when a fold since the last append set a new coordinatorContext, so a turn with no model call (one the pause refused) adds nothing. switchCoordinator empties contextHistory when it sends the new coordinator its brief; a rollover that fails keeps it, since the old coordinator stays.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-18T10:31:03Z"
+    field: text
+    was: |-
+      At each turn/end of a project's current coordinator, when coordinatorContext is set, the project appends it to contextHistory, keeping the last 12 values; switchCoordinator empties contextHistory when it sends the new coordinator its brief.
+    why: |-
+      Owner approved as built: appended at the turn end the figure would be the previous turn's.
+    from: p1#2
+  - at: "2026-12-18T10:31:03Z"
+    field: text
+    was: |-
+      After each turn/end of a project's current coordinator, once that turn's calls are folded, the project appends coordinatorContext to contextHistory, keeping the last 12 values; switchCoordinator empties contextHistory when it sends the new coordinator its brief.
+    why: |-
+      Owner approved as built: a turn with no call would repeat the last figure.
+    from: p1#9
+- id: 21
+  grade: ASSUMED
+  text: |-
+    The pre-step listener records payload.step, only for a step the step cap lets through, for a thread's own session in an in-memory map, cleared at that session's turn/end; panelState sends it as the thread's step. Nothing about it is stored, so after a restart a working thread has no step until its next one.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-18T10:31:25Z"
+    field: text
+    was: |-
+      The pre-step listener records payload.step for a thread's own session in an in-memory map, cleared at that session's turn/end; panelState sends it as the thread's step. Nothing about it is stored, so after a restart a working thread has no step until its next one.
+    why: "Owner approved as built: a capped thread shows the cap, not one past it."
+    from: p1#8
+- id: 22
+  grade: ASSUMED
+  text: |-
+    panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend, cost via pricedCost and cacheShare a whole percent, Math.floor(100 * hit / (miss + hit + write)) as usageSummary rounds, null on a day with no input tokens; todayCost; contextHistory (or []). Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget. days[].cost and todayCost count a model with no price line as $0, as spend.cost does; the names of unpriced models are read from usage.unpriced.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-18T10:31:03Z"
+    field: text
+    was: |-
+      panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend (cost via pricedCost, cacheShare = hit / (miss + hit + write), null with no calls); todayCost; contextHistory (or []). Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget.
+    why: |-
+      Owner approved as built: one percent convention on the route, rounded as cachedShare is.
+    from: p1#11
+  - at: "2026-12-18T10:31:03Z"
+    field: text
+    was: |-
+      panelState adds per project: days, the last 7 local days oldest first, each { day, cost, cacheShare } from project.spend, cost via pricedCost and cacheShare a whole percent, Math.floor(100 * hit / (miss + hit + write)) as usageSummary rounds, null on a day with no input tokens; todayCost; contextHistory (or []). Per thread: lastStatus, lastReportAt and step when known. days and todayCost are priced for every project, with or without a budget.
+    why: "Owner approved as built: the cards already have usage.unpriced."
+    from: p1#10
+- id: 23
+  grade: ASSUMED
+  text: |-
+    Charts use one hue: #338ced on dark and #257de0 on light, today's column #7AAAFF on dark and #5b9cf0 on light; the Spend split's second part is #e76624 on dark and #f47230 on light. Columns have 4px rounded tops on a baseline, lines are 2px ending in an 8px dot ringed in the card colour, budget and threshold lines are dashed, axis labels are day initials, no gridlines. Hovering a column or line chart highlights the nearest day's column or point and shows a tooltip above it with the day ('Mon 14 Dec') and its value; Spend by project's bars keep a native tooltip with the name and value.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T18:33:49Z"
+    field: text
+    was: |-
+      Charts use one hue: #338ced on dark and #257de0 on light, today's column #7AAAFF on dark and #5b9cf0 on light; the Spend split's second part is #e76624 on dark and #f47230 on light. Columns have 4px rounded tops on a baseline, lines are 2px ending in an 8px dot ringed in the card colour, budget and threshold lines are dashed, axis labels are day initials, no gridlines. Every column, point and segment has a native tooltip with its day or name and value.
+    why: |-
+      Owner, after the P2 live check: the charts were not interactive; a hover tooltip shows each value.
+- id: 24
+  grade: ASSUMED
+  text: |-
+    Below 1000px panel width the stat cards wrap two to a row; below 720px the dashboard's project column and the table's Coordinator context column hide and the project page's side-by-side cards stack.
+  paths:
+  - client.js
+- id: 25
+  grade: ASSUMED
+  text: |-
+    The Review button on a review-owed row opens the thread's session in DSH's main view (openSession), where its change can be read; it sends nothing and records nothing, and the review itself stays the coordinator's (0022).
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-18T10:07:47Z"
+    field: text
+    was: What the Review button on a review-owed row does.
+    why: "Owner chose A: open the thread's session."
+  - at: "2026-12-18T10:07:47Z"
+    field: grade
+    was: OPEN
+    why: "Owner chose A: open the thread's session."
+  - at: "2026-12-18T10:07:47Z"
+    field: options
+    was:
+    - |-
+      A: open the thread's session, where its change can be read: one click, the review itself stays the coordinator's (0022)
+    - |-
+      B: open the row (report and criteria): no session switch, but the same as clicking the task
+    - |-
+      C: send the coordinator 'review <branch> now': starts the owed review, but a message the owner did not write
+    why: "Owner chose A: open the thread's session."
+  - at: "2026-12-18T10:07:47Z"
+    field: lean
+    was: A
+    why: "Owner chose A: open the thread's session."
+- id: 26
+  grade: ASSUMED
+  text: |-
+    when a report is recorded the thread also stores lastNamed, the ids of its contract's criteria its summary named under Verified; panelState sends per thread lastReport (the stored report text), turn (lastReportedTurn) and, with a contract, criteria [{ id, text, named }].
+  paths:
+  - index.js
+  from: p1#4
+- id: 27
+  grade: ASSUMED
+  text: |-
+    panelState sends coordinator.lastTurnAt, when the coordinator's last turn ended since this start (turnEnded), and leaves it out before its first turn end after a restart.
+  paths:
+  - index.js
+  from: p1#5
+- id: 28
+  grade: ASSUMED
+  text: |-
+    the usage fold also counts the current or a previous coordinator's calls in project.coordinatorSpend by local day, pruned and recounted with project.spend; panelState sends coordinatorToday, today's coordinatorSpend priced, and the threads' part is todayCost minus it.
+  paths:
+  - index.js
+  from: p1#6
+- id: 29
+  grade: ASSUMED
+  text: |-
+    While an archive the panel started (a thread, or a project with its sessions) is in flight and for 3 s after, the panel selects itself again (ctx.layout.selectPanel('sensencajo')) when DSH's main view falls back to the conversation; the thread Archive dialog with its request and report, and the project Archive dialog with its request and refusal, live in the panel module, so they survive the page being unmounted and mounted again; Settings › Archive project closes Settings and opens it there.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-19T13:41:56Z"
+    field: text
+    was: |-
+      While an archive the panel started (a thread, or a project with its sessions) is in flight and for 3 s after, the panel selects itself again (ctx.layout.selectPanel('sensencajo')) when DSH's main view falls back to the conversation; the thread Archive dialog, its request and its report live in the panel module, so they survive the page being unmounted and mounted again.
+    why: |-
+      Owner approved: a refusal no longer vanishes when DSH reloads the page mid-archive.
+    from: p0#11
+- id: 30
+  grade: ASSUMED
+  text: |-
+    P2 builds the project page's header (row 15) and its Threads card, with an interim coordinator line: its state and context, Open session, Roll over when due or 'Rolling over…', or 'No coordinator' with Start coordinator; P3 replaces that line with the Coordinator card and adds the Spend, Quality and Setup cards.
+  paths:
+  - client.js
+  from: p2#2
+- id: 31
+  grade: ASSUMED
+  text: |-
+    0028 supersedes the card rows 0001 rows 16 and 18 (model and tokens on rows), 0006 row 9 (cost after tokens: now the cost column), 0007 rows 1, 29, 30, 0008 rows 6, 7, 9, 10, 12, 0010 rows 5, 12, 14, 0015 row 9, 0018 rows 1-3, 0019 row 4, 0022 rows 9 and 17, 0025 row 9, 0026 row 7 and 0027 rows 3, 4 and 17, where they place things on a card; what they decide about data and routes stands.
+  from: p2#10
+- id: 32
+  grade: ASSUMED
+  text: |-
+    a thread's state is the first that holds of: archived, resolved, working, review owed, check failed (only while the check is newer than the last report), asks you, blocked, idle; so a working thread shows Working until its turn ends, and a question after a failed check shows Asks you.
+  paths:
+  - client.js
+  from: p2#15
+- id: 33
+  grade: ASSUMED
+  text: |-
+    row 13 governs the dashboard and project page; the archive dialog keeps 0004's confirmation, which names the branch it keeps, and shows the host's reply as written.
+  paths:
+  - client.js
+  from: p2#16
+- id: 34
+  grade: ASSUMED
+  text: |-
+    card 1's '$<week> this week' is the sum of the 7 days its chart shows, so the figure and the columns agree; the weekly budget's Monday week is shown nowhere on the dashboard.
+  paths:
+  - client.js
+  from: p2#18
+- id: 35
+  grade: ASSUMED
+  text: |-
+    the dashboard's spend columns, Spend by project and the done count include archived projects' last 7 days; the dashed budget line sums only unarchived projects' daily budgets.
+  paths:
+  - client.js
+  from: p2#21
+- id: 36
+  grade: ASSUMED
+  text: |-
+    History lists every resolved and archived thread of the view, newest report first; an archived row says nothing about its worktree, and Copy path in its opened row is how the owner reaches a kept one.
+  paths:
+  - client.js
+  from: p2#9
+- id: 37
+  grade: ASSUMED
+  text: |-
+    the project page hides New thread while the project is paused, as 0026 row 7 did on the card; Resume takes its place in the Pause slot.
+  paths:
+  - client.js
+  from: p2#8
+- id: 38
+  grade: ASSUMED
+  text: |-
+    every HH:MM the views show is the browser's local time, the zone the 7-day charts and 'today' already use.
+  paths:
+  - client.js
+  from: p2#5
+- id: 39
+  grade: ASSUMED
+  text: |-
+    'Open <n>' counts every row under Open, queued starts and project rows included; Needs you or In progress is left out while empty; History rows read Resolved or Archived with a grey dot and '<ago>' from the last report; a queued start not checked yet reads 'Start not checked yet'; a rollover-due row is left out while its rollover runs.
+  paths:
+  - client.js
+  from: p2#20
+- id: 40
+  grade: ASSUMED
+  text: |-
+    in the Projects table Threads reads 'no open threads' at 0; Coordinator context reads '<k> of <limit>', '<k> rollover due' (amber) or 'no coordinator'; Today reads '$x of $y' (amber from 80%, red at the budget) or '$x no budget'; Archived <n> retitles the card 'Archived projects' and turns into 'Active projects'.
+  paths:
+  - client.js
+  from: p2#22
+- id: 41
+  grade: ASSUMED
+  text: |-
+    each entry of a project's days also carries hit and input, its cache-read and total input token counts, so the dashboard's share is Math.floor(100 * sum of hit / sum of input).
+  paths:
+  - index.js
+  - client.js
+  from: p2#3
+- id: 42
+  grade: ASSUMED
+  text: |-
+    the state route sends each thread's dir; the opened row says 'no check command set' when project.checks has no command for it.
+  paths:
+  - index.js
+  - client.js
+  from: p2#4
+- id: 43
+  grade: ASSUMED
+  text: |-
+    row 14's six-icon rule covers the dashboard and project page; dialogs keep the host's own controls (close cross, dropdown chevron, Browse… folder icon) as their DSH primitives draw them.
+  paths:
+  - client.js
+  from: p2#6
+- id: 44
+  grade: ASSUMED
+  text: |-
+    the rollover-due row's task reads 'Coordinator context <k>, past Roll over at <limit>' (both in k); the paused row's reads 'Paused by you', or 'Paused: <reason> reached' for a pause the project set itself; both rows show a dash for cost.
+  paths:
+  - client.js
+  from: p2#7
+- id: 45
+  grade: ASSUMED
+  text: |-
+    Each of panelState's days also carries coordinator: that day's coordinator cost, priced from project.coordinatorSpend as coordinatorToday is, $0 on a day with no record.
+  paths:
+  - index.js
+  from: p0#8
+- id: 46
+  grade: ASSUMED
+  text: |-
+    at the first start where store.coordinatorSpendCounted is unset and some call was already folded (and no full recount runs), project.coordinatorSpend is cleared and rebuilt once from the current and previous coordinators' logs, each read up to its cursor as it stood when cleared and kept to the 14-day window; later calls are folded as they come. coordinatorSpendCounted is set once every log was read, and kept across loads; a log DSH cannot read is logged and its past calls stay uncounted.
+  paths:
+  - index.js
+  - store.js
+  from: p0#10
+- id: 47
+  grade: ASSUMED
+  text: |-
+    the project page's Spend card's '$<week> this week' is the sum of the 7 days its chart shows, as row 34 has the dashboard's card 1; the Monday week the weekly budget counts appears only as the budget itself in Setup.
+  paths:
+  - client.js
+  from: p3#7
+- id: 48
+  grade: ASSUMED
+  text: |-
+    the Coordinator card's state reads 'Working', 'Idle <ago>' with the rows' own '12 min ago' wording, or a bare 'Idle' before its first turn end since DSH started; the '<n>k' figure turns amber at Roll over at, as the dashboard's context cell does, and is left out with its caption while no context is known; the caption leaves out 'Last <n> turns' while contextHistory is empty, and the chart is left out too.
+  paths:
+  - client.js
+  from: p3#8
+- id: 49
+  grade: ASSUMED
+  text: |-
+    with no daily budget the Spend card reads '$<today> today · no daily budget' with no dashed line; in Setup an unset Daily or Weekly budget reads 'none' in grey ('pause when reached' shown only with a daily budget), an empty preset reads 'default', Roll over at 0 reads 'never', and Folders lists each folder's short name with every full path in its hover title.
+  paths:
+  - client.js
+  from: p3#9
+- id: 50
+  grade: ASSUMED
+  text: |-
+    the Quality card's squares run oldest to newest, left to right, as the charts' days do; each tooltip reads '<task>: check passed|check failed|no check · turn <n>', with '?' for a turn not recorded.
+  paths:
+  - client.js
+  from: p3#10
+- id: 51
+  grade: ASSUMED
+  text: |-
+    the Coordinator card's chart has no axis labels; a point's tooltip reads 'Turn <i> · <k>', turns numbered 1 to <n> oldest first; the chart is 80px tall with the dashed Roll over at line and the scale starting at 0.
+  paths:
+  - client.js
+  from: p3#3
+- id: 52
+  grade: ASSUMED
+  text: |-
+    charts draw at their box's width, measured with ResizeObserver (298 and 240 until measured); columns are at most 26px wide, 60% of a day's slot when narrower.
+  paths:
+  - client.js
+  from: p3#4
+- id: 53
+  grade: ASSUMED
+  text: |-
+    the Setup card's Check command lists '<folder short name>: <command>' per folder when the project has several, 'none' in grey for a folder without one; Models reads 'DSH default' for an empty model and leaves out ', <effort> effort' when the effort is the default.
+  paths:
+  - client.js
+  from: p3#5
+- id: 54
+  grade: ASSUMED
+  text: |-
+    GET /sensencajo/state gives each thread's lastReport with every other stored thread's worktree path, branch and session id replaced by that thread's task in quotes (cut to 39 characters and '…'), the longest id first so one id is never replaced inside a longer one; the thread's own ids stay for the panel's scrub, and the coordinator still gets the report as written.
+  paths:
+  - index.js
+  from: p0#51
+- id: 55
+  grade: ASSUMED
+  text: |-
+    GET /sensencajo/state gives each thread's task, each criterion's text, each queued start's task and each proposed rule's thread tasks, and GET /sensencajo/pulls gives its threads' tasks, with every other stored thread's worktree path, branch and session id replaced as row 54 replaces them in lastReport; the panel words a thread's own ids in its task and criteria as it does in its report ('its worktree', 'its branch', 'this thread'), once, where it takes the state in. An id inside a task quoted this way, here and in row 54, reads 'a thread', before the cut. The store, the coordinator and the thread keep the text as written.
+  paths:
+  - index.js
+  - client.js
+  from: p0#52
+  history:
+  - at: "2026-12-21T23:53:57Z"
+    field: text
+    was: |-
+      GET /sensencajo/state gives each thread's task, each criterion's text, each queued start's task and each proposed rule's thread tasks, and GET /sensencajo/pulls gives its threads' tasks, with every other stored thread's worktree path, branch and session id replaced as row 54 replaces them in lastReport; the panel words a thread's own ids in its task and criteria as it does in its report ('its worktree', 'its branch', 'this thread'), once, where it takes the state in. The store, the coordinator and the thread keep the text as written.
+    why: |-
+      Building it showed that a quoted task can itself start with a branch, which would put the branch back on the row.
+declined:
+- from: p1#3
+  at: "2026-12-18T10:31:03Z"
+  why: "Owner chose p1#11, which replaces it: rounded down, as cachedShare is."
+- from: p2#17
+  at: "2026-12-18T19:23:58Z"
+  why: Replaced by p0#1, which the owner approved into row 9.
+- from: p3#6
+  at: "2026-12-19T01:33:19Z"
+  why: "Superseded by p0#7: the bar it governed was removed."
+- from: p0#40
+  at: "2026-12-21T02:17:07Z"
+  why: |-
+    Owner: keep row 13 as written; the opened row's report goes through the same scrub as a pull request error, so it never shows the worktree path or branch.
+- from: p0#43
+  at: "2026-12-21T04:38:58Z"
+  why: |-
+    Owner: keep row 13 as written; the cost dash's tooltip says a price is missing without naming the model, and points to Settings › Prices.
+- from: p0#44
+  at: "2026-12-21T04:38:58Z"
+  why: |-
+    Owner: keep row 13 as written; a host refusal shown on a row passes through the same scrub as a pull request error, which also reads the thread's session id as 'this thread'.

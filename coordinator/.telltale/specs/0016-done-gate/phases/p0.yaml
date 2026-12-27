@@ -1,0 +1,563 @@
+# telltale: the log of spec 0016 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 16
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T17:39:33Z"
+  attempt: 1
+  claim: |-
+    index.js changed on this branch (spec 0013: project homes, pinning) before 0016 is built; it runs no check command and no shell service, and its only process call is the fixed read-only 'git -C <worktree> status --porcelain' when archiving, with no model text in it. No test covers row 1 yet; the gate does not exist.
+  evidence: |-
+    `grep -nE "ctx.get\('shell'\)|child_process|execFile|git\('git'" index.js` 2:import { execFile } from 'node:child_process' / 817: const git = promisify(execFile) / 837: const { stdout } = await git('git', ['-C', thread.worktree, 'status', '--porcelain'], { timeout: 5000 })
+  action: decided
+- n: 2
+  at: "2026-12-16T20:58:02Z"
+  note: |-
+    Owner's live check of P1 passed (2026-12-16): a failing check went back into the same turn, the thread fixed it, and the report read check="passed"; with exit 1 the thread was sent back twice and the report read check="failed" with 'Check failed: exit 1' and '[exit code: 1]'.
+- n: 3
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T21:16:23Z"
+  attempt: 1
+  claim: |-
+    The re-send fix in ee97a61 touched only the report path; check commands still come only from project.checks, and every shell run in the gate test receives the stored command.
+  evidence: "`node --test --test-name-pattern=\"done gate\" test/` pass 1, fail 0"
+  action: decided
+- n: 4
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T21:20:04Z"
+  attempt: 1
+  claim: |-
+    0017's close tool takes no command and runs nothing in a shell; check commands still come only from project.checks.
+  evidence: |-
+    `node --test --test-name-pattern="done gate|close tool" test/` pass 2, fail 0
+  action: decided
+- n: 5
+  at: "2026-12-17T00:46:13Z"
+  audit: |-
+    Row 1 holds: the check command is read only from the stored project.checks (index.js:954), set only through the owner-only project route; no model tool, slash command or report text reaches the shell.
+- n: 6
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:11:41Z"
+  attempt: 1
+  claim: |-
+    0019 P1 adds a budget field to the owner-only project route beside checks; the check command still comes only from the owner's stored project.checks.
+  evidence: "`node --test --test-name-pattern=\"done gate\" test/` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 7
+  at: "2026-12-17T01:46:00Z"
+  audit: |-
+    row 1 holds: the only command reaching the shell is the owner's stored project.checks entry, written only by editProject from the authenticated /sensencajo/project route; no slash command, coordinator tool or thread tool can set it
+- n: 8
+  at: "2026-12-17T02:52:35Z"
+  audit: |-
+    row 1 holds: the check command is read only from store.data.projects[..].checks, written only through the owner-only POST /sensencajo/project route
+- n: 9
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:40:17Z"
+  attempt: 1
+  claim: |-
+    The thread-subagent deny (09d1af6) does not touch the done gate; its command still comes only from the owner-set project checks.
+  evidence: "`node --test test/` ℹ pass 41 ℹ fail 0"
+  action: decided
+- n: 10
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:54:17Z"
+  attempt: 1
+  claim: "0011 P1 does not touch the done gate."
+  evidence: "`node --test test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 11
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:06:33Z"
+  attempt: 1
+  claim: |-
+    0011 P2 touched index.js; no tool sets or supplies a check command: the append tool's new topic argument names a memory file only.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 12
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:17:55Z"
+  attempt: 1
+  claim: |-
+    0011 P3 touched index.js; the edit route's new rules key writes rules.md only and sets no check command.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 13
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:59:27Z"
+  attempt: 1
+  claim: |-
+    0011 P4 touched index.js; no tool sets or supplies a check command: the rewrite tool writes memory files only.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 14
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T15:39:20Z"
+  attempt: 1
+  claim: |-
+    0021 P1: sensencajo runs no new command; §5.3's checks are suggestions the owner may put in project.checks.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 15
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T16:06:18Z"
+  attempt: 1
+  claim: "0021 P3 (3e0a7c3): sensencajo runs no new command; protocol text only."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 16
+  at: "2026-12-17T18:16:22Z"
+  note: |-
+    Owner ruling 2026-12-17 (0022 row 18): row 1 governs check commands from project.checks; sensencajo's own git calls with fixed arguments and no model text, such as the scope check's diff and ls-files, are outside it.
+- n: 17
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:35:15Z"
+  attempt: 1
+  claim: |-
+    0022 P1 passes no contract field to any shell: criteria checks are text for the thread and the reviewer, and only project.checks runs.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 45 ℹ fail 0"
+  action: decided
+- n: 18
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:58:07Z"
+  attempt: 1
+  claim: |-
+    0022 P2: the gate still runs only the owner's stored command; SENSENCAJO_BASE_COMMIT is sensencajo's own value, never model text.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 19
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:30:12Z"
+  attempt: 1
+  claim: "0022 P3 leaves the gate alone: only the owner's stored command runs."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 20
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:51:55Z"
+  attempt: 1
+  claim: |-
+    0022 P4's git calls carry fixed arguments and the stored base commit, never model text; the gate still runs only the owner's stored command (0022 row 18).
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 21
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T20:30:22Z"
+  attempt: 1
+  claim: |-
+    0023 runs no command of its own; the gate still runs only the owner's stored command.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 22
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:10:26Z"
+  attempt: 1
+  claim: |-
+    0024 runs no command; the gate still runs only the owner's stored command.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 23
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:20:12Z"
+  attempt: 1
+  claim: "0024's wider deny runs no command."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 24
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:41:51Z"
+  attempt: 1
+  claim: |-
+    0025 runs no command; start is one of two fixed words and is never passed to a shell.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 25
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:11:54Z"
+  attempt: 1
+  claim: |-
+    0025 P2 runs no command; the cancel route takes only an id that must name a stored entry.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 26
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:34:39Z"
+  attempt: 1
+  claim: |-
+    0026 P1 runs no command; the pause route takes a project id and a boolean.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 27
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:39Z"
+  attempt: 1
+  claim: |-
+    0026 P2 left the done gate's check command alone; only the owner's stored command reaches the shell, as decided.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 28
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T05:33:59Z"
+  attempt: 1
+  claim: |-
+    0027 P1 left the done gate alone; only the owner's stored command reaches the shell.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 29
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T07:47:35Z"
+  attempt: 1
+  claim: |-
+    0027 P2 left the done gate alone; only the owner's stored command reaches the shell.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 54 ℹ fail 0"
+  action: decided
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T10:12:38Z"
+  attempt: 1
+  claim: |-
+    0028 P1 runs no command: thread.check is only read for the panel, and no report text reaches a shell.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 55 ℹ fail 0"
+  action: decided
+- n: 31
+  at: "2026-12-19T01:40:55Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:44:38Z"
+  attempt: 1
+  claim: |-
+    4b547ea adds no command: index.js only reads rules.md, and checks still come only from project.checks.
+  evidence: "`timeout 200 node --test --test-timeout=8000 test/` ℹ pass 57 ℹ fail 0"
+  action: decided
+- n: 33
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T12:55:39Z"
+  attempt: 1
+  claim: |-
+    0005 P1 runs git and gh with execFile and argument arrays, never a shell; model text reaches gh only as --title= and stdin, and check commands still come only from project.checks.
+  evidence: "`timeout 250 node --test --test-timeout=60000 test/` ℹ pass 59 ℹ fail 0"
+  action: decided
+- n: 34
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0005 P2 runs no check command; a round's done end reads the result of the existing done gate, which still runs only project.checks.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 35
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:33Z"
+  attempt: 1
+  claim: "0005 P3 runs no check command."
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 36
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0029 P1 runs no check command."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 37
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0030 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): no check command path was touched.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 38
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:08Z"
+  attempt: 1
+  claim: |-
+    0030 P2 touched index.js: no check command run added; the contract-less review is read by a subagent the coordinator starts
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 39
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:22Z"
+  attempt: 1
+  claim: "0031 P1 adds no check command path; project.checks stays owner-only"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 40
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: "0031 P2 adds no check command path"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 41
+  at: "2026-12-20T18:10:45Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 42
+  at: "2026-12-20T19:17:26Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 43
+  at: "2026-12-21T01:45:12Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 44
+  at: "2026-12-21T02:14:33Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 45
+  at: "2026-12-21T04:34:41Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 46
+  at: "2026-12-21T06:10:45Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 47
+  at: "2026-12-21T17:22:45Z"
+  audit: |-
+    row 1 holds: the gate runs only checkOf(project, dir), the stored command, written only by editProject through the owner's POST /sensencajo/project; the edit slash command cannot set checks, and no model tool sets or supplies a command; the only shell env is SENSENCAJO_BASE_COMMIT from DSH's worktree service (index.js:188-191, 2449-2470, 600-602, store.js:380)
+- n: 48
+  at: "2026-12-21T23:49:43Z"
+  audit: |-
+    At f9428f1: row 1 holds; project.checks is written only by the owner's edit route. Its words 'no tool a model can call' are read as sensencajo's own tools, as the owner worded 0040 row 1: whether a DSH session with full file access could edit store.json was not tested.
+- n: 49
+  at: "2026-12-22T01:30:02Z"
+  audit: |-
+    At de77c1d: row 1 holds; the gate runs only project.checks, which only the owner's edit route writes. Read as sensencajo's own tools, as p0#48 says; editing store.json with full file access was not tested.
+- n: 50
+  at: "2026-12-22T16:34:33Z"
+  audit: "At 4934982: 1 LOCKED row: row 1 holds."
+- n: 51
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:56Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (442de34, 0031 p0#3-4) left row 1 as it was: project.checks is still only read by the brief, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 52
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:28Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0044 phase 1) left row 1 as it was: project.checks was not touched, and no tool was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 53
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:36Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0045 phase 1) left row 1 as it was: project.checks was not touched, and the title is never passed to a shell.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 54
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:28Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0045 phase 2) left row 1 as it was: project.checks was not touched, and the title is never passed to a shell.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 55
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:33Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0045 phase 3) left row 1 as it was: project.checks was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 56
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:48Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0046 phase 1) left row 1 as it was: project.checks was not touched, and nothing runs through a shell.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 57
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:25Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0035 phase 2) left row 1 as it was: project.checks was not touched, and nothing runs through a shell.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 58
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:24Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0047 phase 1) left row 1 as it was: project.checks is only read, as before, for the brief.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 59
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:59Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0048 phase 1) left row 1 as it was: project.checks was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 60
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:07Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0050 phase 1) left row 1 as it was: project.checks was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 61
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:31Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0049 phase 1) left row 1 as it was: project.checks was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="done gate" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 62
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0052 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; the check command still comes only from project.checks.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 63
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0053 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); check commands still come only from project.checks.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 64
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0055 p1 added one listener that sets the effort of DSH's request to summarize a thread; check commands still come only from project.checks.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 65
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0056 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; check commands still come only from project.checks.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

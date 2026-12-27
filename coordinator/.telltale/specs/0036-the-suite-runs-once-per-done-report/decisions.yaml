@@ -1,0 +1,98 @@
+# telltale: the graded decision rows of spec 0036. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 36
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    After a check run, the done gate records thread.check.head = the output of git -C <worktree> rev-parse HEAD only when git -C <worktree> status --porcelain prints nothing; a dirty worktree or a failing git command records no head.
+  paths:
+  - index.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Every thread's protocol gains, after the line about never editing a test: '- While you work, run only the tests for what you changed. Run the whole test suite at most once, after your last change.'
+  paths:
+  - index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A thread whose folder has a check command (project.checks[thread.dir] set) also gets: '- sensencajo runs this project's check when you report done and sends a failure back to you: do not run it yourself. Under Verified, write 'the project check' for a criterion whose check it is.'
+  paths:
+  - index.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    When at least one folder of the project has a check command, the coordinator's rules under 'A thread's task' gain: '- These folders have a check command, which sensencajo runs when a thread reports done: {dirs}. For a thread in one, write the test suite's criterion with the check 'the project check'; the thread and the reviewer do not run it again. Never ask a thread to run it, in a task or in rework: sensencajo runs it again at the thread's next done report.', {dirs} the folders joined with ', '.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-24T20:19:05Z"
+    field: text
+    was: |-
+      When at least one folder of the project has a check command, the coordinator's rules under 'A thread's task' gain: '- These folders have a check command, which sensencajo runs when a thread reports done: {dirs}. For a thread in one, write the test suite's criterion with the check 'the project check'; the thread and the reviewer do not run it again.', {dirs} the folders joined with ', '.
+    why: |-
+      Owner: add it. A coordinator's rework messages asked one thread for a green project check each round, so the thread ran the whole suite 15 times.
+    from: p0#2
+- id: 5
+  grade: ASSUMED
+  text: |-
+    reviewBrief(thread, ran) adds, after its 'Read the change with' line, 'sensencajo ran the project's check on this commit ({head7}) after the thread's last turn, and it passed: {command}. Do not run it again; a criterion whose check is the project check is held by that run.' The brief tool passes ran = { command, head } only when thread.check.passed is true, thread.check.head is set, the worktree's HEAD is still that commit and its status --porcelain is empty; otherwise undefined.
+  paths:
+  - index.js
+  - store.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Every review brief's line 'Treat each criterion as failing until evidence shows otherwise; run its check when your tools allow it.' gains ' Run the tests nearest the change first, and the whole suite at most once.'; a brief without a contract gains the same sentence after its task.
+  paths:
+  - store.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    the ran line names the folder's check command as it is stored when the brief is written; when the folder has no check command then, the brief carries no ran line, even after a passing run.
+  paths:
+  - index.js
+  from: p1#2
+- id: 8
+  grade: ASSUMED
+  text: |-
+    a check that is not run leaves thread.check as it was; a brief may cite an earlier turn's pass when HEAD is the same commit and the worktree is clean, since that run tested exactly what the reviewer reads.
+  paths:
+  - index.js
+  from: p1#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    the row 3 line in the message sent at spawn reflects the folder's check at spawn; only the system prompt section follows a later change. A thread told not to run a check that was since removed reports done without a full run, and the reviewer, whose brief then has no ran line, runs the suite once.
+  paths:
+  - index.js
+  from: p1#4
+- id: 10
+  grade: ASSUMED
+  text: |-
+    the gate records a head after every run it made, passed, failed or timed out; a check stopped because check files were edited ran nothing and records no head. git status --porcelain and git rev-parse HEAD run through execFile with no shell (as 0005 row 2), outside the thread's sandbox, 10 s each; a timeout counts as a failing git command.
+  paths:
+  - index.js
+  from: p1#5
+- id: 11
+  grade: ASSUMED
+  text: |-
+    /sensencajo/state carries thread.check with its head as stored; the panel shows no commit hash on any row (0028 row 13 keeps a row free of it).
+  paths:
+  - index.js
+  from: p1#6
+- id: 12
+  grade: ASSUMED
+  text: |-
+    the row 4 line sits under A thread's task right after the line about check files, its folders in the project's folder order (project.dirs); the row 3 line sits right after the row 2 line; a folder whose command is blank or only whitespace counts as having no check, as the gate already counts it.
+  paths:
+  - index.js
+  from: p1#7
+declined:
+- from: p0#1
+  at: "2026-12-21T06:20:04Z"
+  why: |-
+    Owner: keep row 11 as written; no row shows a commit hash, and the opened row hides 0037's carried-review line (fixed in 3efd89e, 0028 row 12).

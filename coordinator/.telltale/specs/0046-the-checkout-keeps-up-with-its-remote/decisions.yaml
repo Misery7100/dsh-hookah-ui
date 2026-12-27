@@ -1,0 +1,89 @@
+# telltale: the graded decision rows of spec 0046. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 46
+decisions:
+- id: 1
+  grade: LOCKED
+  text: |-
+    sensencajo changes a project folder's own checkout in one way only: 'git merge --ff-only' to the commit its branch's own upstream has after a fetch. It never resets, stashes, rebases, checks out, commits or pushes there and never forces, so Git refuses whenever a changed or untracked file is in the way, and the checkout stays as it was. No tool a model can call takes a branch, remote, commit or command for this. 0005 rows 1 and 2 stay true.
+  paths:
+  - index.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    freshen(dir) runs git through quiet (execFile, no shell, no prompts), each command with '-c core.hooksPath=/dev/null -c core.fsmonitor=false' and LC_ALL=C: symbolic-ref HEAD; for-each-ref for that branch's %(upstream), %(upstream:remotename) and %(upstream:remoteref); 'fetch --no-tags --no-recurse-submodules --no-write-fetch-head --no-auto-maintenance <remote> +<remoteref>:<upstream>' with a 30 s timeout; 'rev-list --left-right --count HEAD...<upstream>'; and, when the branch has no commit of its own and the upstream has some, 'merge --ff-only --no-squash --no-autostash --no-overwrite-ignore --quiet <commit>', so an ignored file in the way stops it like any other local file. The merge has no timeout, which could leave the files half moved. After the fetch it reads symbolic-ref HEAD again; when that is no longer the branch it began with, it begins again for the folder as it now is. No Git, a detached HEAD, no upstream or an upstream in the same repository (remote '.') does nothing. Calls for one folder run one after another. It never throws.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-24T19:52:51Z"
+    field: text
+    was: |-
+      freshen(dir) runs git through quiet (execFile, no shell, no prompts), each command with '-c core.hooksPath=/dev/null -c core.fsmonitor=false' and LC_ALL=C: symbolic-ref HEAD; for-each-ref for that branch's %(upstream), %(upstream:remotename) and %(upstream:remoteref); 'fetch --no-tags --no-recurse-submodules --no-write-fetch-head --no-auto-maintenance <remote> +<remoteref>:<upstream>' with a 30 s timeout; 'rev-list --left-right --count HEAD...<upstream>'; and, when the branch has no commit of its own and the upstream has some, 'merge --ff-only --no-autostash --quiet <commit>'. No Git, a detached HEAD, no upstream or an upstream in the same repository (remote '.') does nothing. Calls for one folder run one after another. It never throws.
+    why: |-
+      Owner: as written, a branch switched during the fetch was moved, a squash setting was followed and an ignored file was overwritten.
+    from: p1#5
+- id: 3
+  grade: ASSUMED
+  text: |-
+    spawnThread calls freshen on the thread's folder right before worktrees.create, whoever starts the thread, except for an escalation, which starts at the failed branch (0020 row 8). When the checkout is behind and Git refused the fast-forward, worktrees.create gets from: <the upstream's commit>; in every other case it gets no from, so the thread starts at HEAD as before: the newest commit when the checkout is up to date, the owner's own commits when the branch has some. A failed fetch or merge never refuses a start.
+  paths:
+  - index.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A merge brings the checkouts up to date too: lookAtWait calls freshen on every folder of the project for a merged pull request the coordinator follows, before its message is sent, and settlePullRequest calls it on the thread's folder when a thread's own pull request merges. A close does neither.
+  paths:
+  - index.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    freshen gives one sentence per folder: '<dir> is at <branch> <7 characters> and has all of <remote>/<branch>.'; '<dir> stays behind <remote>/<branch>: <why>. New threads start from <remote>/<branch> (<7 characters>).'; '<dir> has commits of its own and lacks some of <remote>/<branch>, so it stays as it is; new threads start from <branch>.'; or '<dir> could not be brought up to date: <why>. New threads start from <branch> as it is.' <why> is the first stderr line that starts with 'error: ' or 'fatal: ', else the first line that is not blank, without that prefix and a final colon or full stop. With nothing on stderr it is 'Git did not answer in time' for a command its timeout stopped, and the first line of the error's own message otherwise. The merge message ends with each folder's sentence, after the thread's; a start's reply ends with '. ' and the sentence unless the folder has all of its upstream. Each sentence but the first is also logged as 'sensencajo: <sentence>'.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-24T05:19:06Z"
+    field: text
+    was: |-
+      freshen gives one sentence per folder: '<dir> is at <branch> <7 characters> and has all of <remote>/<branch>.'; '<dir> stays behind <remote>/<branch>: <why>. New threads start from <remote>/<branch> (<7 characters>).'; '<dir> has commits that <remote>/<branch> lacks and lacks some of its own, so it stays as it is; new threads start from <branch>.'; or '<dir> could not be brought up to date: <why>. New threads start from <branch> as it is.' <why> is the first line Git wrote to stderr, without 'error: ' or 'fatal: ' and a final colon or full stop. The merge message ends with each folder's sentence, after the thread's; a start's reply ends with '. ' and the sentence unless the folder has all of its upstream. Each sentence but the first is also logged as 'sensencajo: <sentence>'.
+    why: The first wording read two ways.
+  - at: "2026-12-24T19:52:51Z"
+    field: text
+    was: |-
+      freshen gives one sentence per folder: '<dir> is at <branch> <7 characters> and has all of <remote>/<branch>.'; '<dir> stays behind <remote>/<branch>: <why>. New threads start from <remote>/<branch> (<7 characters>).'; '<dir> has commits of its own and lacks some of <remote>/<branch>, so it stays as it is; new threads start from <branch>.'; or '<dir> could not be brought up to date: <why>. New threads start from <branch> as it is.' <why> is the first line Git wrote to stderr, without 'error: ' or 'fatal: ' and a final colon or full stop. The merge message ends with each folder's sentence, after the thread's; a start's reply ends with '. ' and the sentence unless the folder has all of its upstream. Each sentence but the first is also logged as 'sensencajo: <sentence>'.
+    why: |-
+      Owner: Git and ssh print warnings first and a timeout prints nothing, so the first line often isn't the cause.
+    from: p1#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    coordinatorProtocol's 'Who does what' gains, after the line on not reading a thread's diff: '- sensencajo keeps each repository's checkout up to date: after a merge you follow, and before each new thread, it fetches the branch the checkout is on and fast-forwards it when no local change is in the way. Do not fetch, pull or fast-forward a checkout for that yourself, nor have a thread do it, even when your memory lists it as a step. The merge message, or the reply when you start a thread, says when a checkout stays behind.'
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-24T05:19:06Z"
+    field: text
+    was: |-
+      coordinatorProtocol's 'Who does what' gains, after the line on not reading a thread's diff: '- sensencajo keeps each repository\'s checkout up to date: after a merge you follow, and before each new thread, it fetches the branch the checkout is on and fast-forwards it when no local change is in the way. Do not fetch, pull or fast-forward a checkout for that yourself, nor have a thread do it, even when your memory lists it as a step. The merge message, or the reply when you start a thread, says when a checkout stays behind.'
+    why: A stray backslash from the shell.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    README.md gains a section 'Your checkout' after 'Checks': what sensencajo moves, when, what it never touches, and that a repository's own Git hooks do not run for it.
+  paths:
+  - README.md
+- id: 8
+  grade: ASSUMED
+  text: |-
+    freshen runs one folder at a time across all projects, and a call joins the one for its folder that is waiting and has not begun. So a start waits for at most the look that runs and its own; a remote that does not answer can hold another project's start up to 30 s.
+  paths:
+  - index.js
+  from: p1#6
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A start from the queue and the merge of a thread's own pull request (0005 row 13) only log freshen's sentence; no message is sent for it. That merge brings the thread's folder up to date only while the project is not archived and still has the folder.
+  paths:
+  - index.js
+  from: p1#7

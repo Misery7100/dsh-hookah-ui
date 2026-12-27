@@ -1,0 +1,213 @@
+# telltale: the graded decision rows of spec 0011. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 11
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Project memory is an index plus topic files: MEMORY.md holds one dated line per fact and is always injected; detail goes to memory/<topic>.md in the folder of MEMORY.md, named once in the index and read on demand with sensencajo_memory_read.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-16T04:48:10Z"
+    field: text
+    was: How project memory is structured.
+    why: "Owner: index plus topic files."
+  - at: "2026-12-16T04:48:10Z"
+    field: grade
+    was: OPEN
+    why: Owner chose index plus topic files.
+  - at: "2026-12-16T04:48:10Z"
+    field: options
+    was:
+    - |-
+      index plus topic files: MEMORY.md holds one dated line per fact and is always injected; detail goes to memory/<topic>.md, named once in the index and read on demand; the coordinator has to choose a topic
+    - |-
+      one file, newest kept: MEMORY.md stays the only file and injection keeps its newest lines (row 2); old facts drop out of the block but stay readable with the read tool
+    - |-
+      search over embeddings: a vector store and an embedding model to run for one project's notes
+    why: Owner chose index plus topic files.
+  - at: "2026-12-16T04:48:10Z"
+    field: lean
+    was: index plus topic files
+    why: Owner chose index plus topic files.
+- id: 2
+  grade: ASSUMED
+  text: |-
+    When MEMORY.md is longer than memoryMaxChars, injection drops whole lines from the start until the rest fits, then any blank lines left at its top, and begins the block with '[<n> older lines omitted; read them with sensencajo_memory_read]', n counting the dropped non-blank lines; a single line longer than the budget is cut at its end with '[memory cut at <max> characters]'. memory set keeps its own cut (0003 row 3). The memory append reply past the budget ends '; the file is <n> characters, past memoryMaxChars (<max>): sessions receive its newest lines up to that length, and read the older ones with sensencajo_memory_read'.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-17T12:59:43Z"
+    field: text
+    was: |-
+      When MEMORY.md is longer than memoryMaxChars, injection drops whole lines from the start until the rest fits and begins the block with '[<n> older lines omitted; read them with sensencajo_memory_read]'; a single line longer than the budget is cut at its end with '[memory cut at <max> characters]'. memory set keeps its own cut (0003 row 3). The memory append reply (0003 row 7) says the oldest lines are omitted from injection, not the newest.
+    why: |-
+      Owner kept the cut as built: blank lines at the top are skipped and the omitted count counts non-blank lines.
+    from: p1#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    sensencajo_memory_read is registered on a project's coordinator and its live (not removed) threads by their records, and on every other session whose folder belongs to a project (the sessions that receive its memory: thread subagents, the owner's sessions there), at creation and, for sessions already running, when sensencajo loads (ctx.agents.list). With no argument it returns the whole MEMORY.md, uncapped, or 'project <id> has no memory yet' when it is missing or blank; with topic, <topic>.md in the folder of MEMORY.md, 'memory topic <topic> is empty' for a blank file, or 'no memory topic <topic>; topics: <list>' for a missing one, the list being the folder's other .md files whose names are topics (row 4), sorted and comma-separated, or 'none'. On a project removed meanwhile it fails with 'unknown project <id>', as the append tool does.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-17T12:59:43Z"
+    field: text
+    was: |-
+      sensencajo_memory_read is registered on every session that belongs to a project, coordinator and threads. With no argument it returns the whole MEMORY.md, uncapped; with topic it returns <topic>.md in the folder of MEMORY.md. A missing file reads 'no memory topic <topic>; topics: <comma-separated list>' (or 'project <id> has no memory yet' for MEMORY.md).
+    why: |-
+      Owner kept the read tool as built: coordinator and threads by record, every other session in a project folder, sessions running at load.
+    from: p1#4
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A memory topic name matches [a-z0-9-]{1,40} and is not 'rules'; any other name is refused with 'topic must be 1-40 lowercase letters, digits or hyphens, and not rules', and a name whose <topic>.md is the memory file's own name, compared without case, with 'topic <topic> is the memory file itself; choose another name', both before any file is read or written. The tools read an empty or null topic as none; the slash command's bare 'topic=' is refused. The topic list leaves out the memory file, compared without case.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-17T13:08:29Z"
+    field: text
+    was: |-
+      A memory topic name matches [a-z0-9-]{1,40} and is not 'rules'; any other name is refused with 'topic must be 1-40 lowercase letters, digits or hyphens, and not rules' before any file is read or written.
+    why: |-
+      Owner kept the case-insensitive refusal of a topic naming the memory file, and an empty topic from a tool meaning none.
+    from: p2#4
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A project's standing rules live in <root>/projects/<id>/rules.md. GET /sensencajo/state gives each project's rules text, trimmed, '' when there is none or it cannot be read, and the Settings modal shows it in a multi-line 'Standing rules' field, sending 'rules' (the trimmed text) only when it changed. POST /sensencajo/project takes rules as a string and writes it after every other check of the edit has passed and before any stored change, so a refused edit writes no rules and a failed rules write applies nothing; its reply adds the rules reply. No agent tool writes rules.md.
+  paths:
+  - index.js
+  - client.js
+  history:
+  - at: "2026-12-16T04:48:10Z"
+    field: text
+    was: "Where the owner's standing rules for a project live."
+    why: "Owner: rules.md per project, owner-only."
+  - at: "2026-12-16T04:48:10Z"
+    field: grade
+    was: OPEN
+    why: Owner chose rules.md per project.
+  - at: "2026-12-16T04:48:10Z"
+    field: options
+    was:
+    - |-
+      rules.md per project at <root>/projects/<id>/rules.md: owner-written in the Settings modal or with '/sensencajo rules set', injected before memory as <project-rules>, no agent tool writes it
+    - |-
+      repository AGENTS.md only: DSH already injects it per repository; rules for a project spanning several repositories have no home
+    - |-
+      a rules section inside MEMORY.md: no new file, but the coordinator's appended lines can contradict or bury it
+    - "defer: decide after a week of use shows what rules are needed"
+    why: Owner chose rules.md per project.
+  - at: "2026-12-16T04:48:10Z"
+    field: lean
+    was: rules.md per project
+    why: Owner chose rules.md per project.
+  - at: "2026-12-17T13:50:36Z"
+    field: text
+    was: |-
+      A project's standing rules live in rules.md at <root>/projects/<id>/rules.md: the owner writes it in the Settings modal or with '/sensencajo rules set', it is injected before memory as <project-rules>, and no agent tool writes it.
+    why: "Owner kept the state route and the edit route's write order as built."
+    from: p3#3
+- id: 6
+  grade: ASSUMED
+  text: |-
+    With topic, sensencajo_memory_append and '/sensencajo memory append <projectId> topic=<topic> <text>' (topic= only as the word right after the project id; memory set takes none) append the dated line to <topic>.md next to MEMORY.md. A topic whose file is missing or blank is new: its first line also appends '- YYYY-MM-DD: topic <topic>: <text>' to MEMORY.md, written before the topic file, so a crash between them repeats an index line rather than leaving a topic unnamed; later lines touch only the topic file. The reply reads 'appended to memory topic <topic> of <id> at <file>', followed for a new topic by '; topic <topic> is new, so <MEMORY.md path> now names it' and, when that line takes MEMORY.md past memoryMaxChars, the over-limit note of 0003 row 7. Existing MEMORY.md files are the index as they stand; nothing is moved or rewritten.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-17T13:08:28Z"
+    field: text
+    was: |-
+      With topic, sensencajo_memory_append and '/sensencajo memory append <projectId> [topic=<topic>] <text>' append the dated line to <topic>.md next to MEMORY.md. The first line filed under a new topic also appends '- YYYY-MM-DD: topic <topic>: <text>' to MEMORY.md; later lines under that topic touch only the topic file. Existing MEMORY.md files are the index as they stand; nothing is moved or rewritten.
+    why: |-
+      Owner kept topics as built: missing or blank is new, MEMORY.md written first, the reply and slash grammar as built.
+    from: p2#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    rules.md is injected at the same moments as memory (startup, clear, compact), before it and in the same injected message, as <project-rules project="<name>">…</project-rules>, then a blank line, then <project-memory>; the rules are trimmed and cut at rulesMaxChars (config, default 8000) with '[rules cut at <max> characters]'. '/sensencajo rules set <projectId> [<text>]' writes the trimmed text whole and replies 'rules of <id> saved at <file>', adding '; the file is <n> characters, past rulesMaxChars (<max>): sessions receive its first <max>' when longer; no text removes the file, replying 'rules of <id> removed' whether or not it existed. No agent tool writes it.
+  paths:
+  - index.js
+  - store.js
+  - client.js
+  history:
+  - at: "2026-12-17T13:50:36Z"
+    field: text
+    was: |-
+      rules.md is injected at the same moments as memory (startup, clear, compact), before it, as <project-rules project="<name>">…</project-rules>, cut at rulesMaxChars (config, default 8000) with '[rules cut at <max> characters]'. The owner sets it in the project Settings modal (a multi-line 'Standing rules' field) or with '/sensencajo rules set <projectId> <text>'; an empty text deletes the file. No agent tool writes it.
+    why: |-
+      Owner kept injection as built: one message, rules first; rules set writes whole and warns past the limit.
+    from: p3#2
+- id: 8
+  grade: ASSUMED
+  text: |-
+    When an append (sensencajo_memory_append or /sensencajo memory append) leaves MEMORY.md at floor(0.75 × memoryMaxChars) characters or more (6000 by default) and the project has no recorded request, project.memoryConsolidation is set to "asked", saved and flushed, and then the project's live coordinator is sent once: "Project memory is <n> of <max> characters. Consolidate it: read it with sensencajo_memory_read, then replace it with sensencajo_memory_rewrite: merge repeated facts, drop facts that later lines replace, and move detail into topics, keeping one dated line per durable fact." With no coordinator, an archived one, or no session service, nothing is sent and nothing recorded. The record is deleted whenever MEMORY.md is written below the threshold (a rewrite or memory set).
+  paths:
+  - index.js
+- id: 9
+  grade: ASSUMED
+  text: |-
+    sensencajo_memory_rewrite is registered on coordinators only, with { text: string, topic?: string }. Without topic it replaces MEMORY.md; with topic, memory/<topic>.md, the name checked as row 4. It refuses an empty or blank text ("text must be non-empty"), a topic file that does not exist ("no memory topic <topic>; start it with sensencajo_memory_append"), and an index longer than memoryMaxChars ("memory rewrite is <n> characters; keep it under <max>"); a topic has no length cap. It replies "memory rewritten: <old> → <new> characters; the previous version is at <archive path>".
+  paths:
+  - index.js
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Before sensencajo_memory_rewrite writes, it copies the file it replaces to <folder of MEMORY.md>/archive/<name>-<YYYYMMDDTHHMMSSZ>.md (UTC), name being the topic or the memory file's name without .md (MEMORY by default), creating the folder; a copy never replaces an earlier one, so a second in the same second is <name>-<stamp>-2.md, then -3. If the copy fails, nothing is written. Nothing in sensencajo deletes the archive.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-17T14:32:41Z"
+    field: text
+    was: |-
+      Before sensencajo_memory_rewrite writes, it copies the file it replaces to memory/archive/<MEMORY|topic>-<YYYYMMDDTHHMMSSZ>.md (UTC) beside MEMORY.md, creating the folder; if the copy fails, nothing is written. Nothing in sensencajo deletes the archive.
+    why: |-
+      Owner kept the archive as built: name from the topic or memory file, -2 on a same-second collision.
+    from: p4#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    project add and project edit refuse a memory path that resolves to the project's rules.md with 'memory path cannot be the standing rules file', so no memory tool writes rules.md. At injection rules and memory are read apart: a failed read of one is logged ('rules of <id> not injected into <session>' or 'memory of <id> …') and the other is injected alone.
+  paths:
+  - index.js
+  from: p3#4
+- id: 12
+  grade: ASSUMED
+  text: |-
+    'No agent tool writes rules.md' means no sensencajo tool; DSH's own file tools on the coordinator can reach it, as they can reach MEMORY.md, and sensencajo does not guard either file.
+  paths:
+  - index.js
+  from: p3#5
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Only an append that wrote MEMORY.md (a plain append, or the index line of a new topic) checks the threshold; an append to an existing topic and memory set never ask. Every write of MEMORY.md below floor(0.75 × memoryMaxChars) (an append, memory set or a rewrite) deletes the record. The request goes as a followup with source kind 'sensencajo-memory'; a failed send is logged ('memory message to <id> not sent') and not retried, as budget messages are.
+  paths:
+  - index.js
+  from: p4#2
+- id: 14
+  grade: ASSUMED
+  text: |-
+    sensencajo_memory_rewrite checks in this order: the topic name (row 4), a blank text ('text must be non-empty'), a missing file ('no memory topic <topic>; start it with sensencajo_memory_append', or for MEMORY.md 'project <id> has no memory yet; start it with sensencajo_memory_append'), then an index longer than memoryMaxChars. It writes the trimmed text and a final newline; the reply's character counts are of the trimmed old and new text. An empty or null topic is none, as for the other memory tools.
+  paths:
+  - index.js
+  from: p4#3
+- id: 15
+  grade: ASSUMED
+  text: |-
+    sensencajo_memory_rewrite treats a blank file as missing ('no memory topic <topic>; …' or 'project <id> has no memory yet; …'), as row 6 treats a blank topic as new. After a rewrite of MEMORY.md, its reply adds '; MEMORY.md no longer names topics <a, b>: add a line 'topic <name>: …' for each to keep it listed' for every topic file whose 'topic <name>:' line the new text lacks; the rewrite is not refused. The tool's description asks for one 'topic <name>: …' line per topic.
+  paths:
+  - index.js
+  from: p4#6
+declined:
+- from: p1#3
+  at: "2026-12-17T12:59:43Z"
+  why: Owner accepted p1#4, which replaces it.

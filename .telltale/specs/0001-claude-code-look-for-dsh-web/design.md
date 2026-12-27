@@ -22,7 +22,7 @@
   `docs/subsystems/client-modules.md`, `docs/user/develop/basic/publish.md`);
   slot contract `node_modules/@deepseek-ai/dsh-cordis-client-runner/src/client/slot-catalog.ts`;
   token sheets `node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/design-platform.css`;
-  prior art for an out-of-tree client bundle: `~/Documents/deepseek-harness/default-workspace/dream-skin-fixes/`
+  prior art for an out-of-tree client bundle: `dream-skin-fixes/`
   and `~/.dsh/profiles/web/node_modules/dsh-dream-skin/`.
 
 ---

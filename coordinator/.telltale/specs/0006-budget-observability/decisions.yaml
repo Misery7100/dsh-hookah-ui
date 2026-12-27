@@ -1,0 +1,175 @@
+# telltale: the graded decision rows of spec 0006. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 6
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The ledger's only source is the durable log's assistant/message events read through sessionController.events: provider and model from data.message.source, time from the event's time, counts from data.usage. Each folded call adds miss += inputTokens, hit += cacheReadTokens (0 when absent), write += cacheWriteTokens (0 when absent), out += outputTokens, calls += 1. Not tokenMeter.measure (a reference figure) and not the tokenUsage projection (no model or time split).
+  paths:
+  - index.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A root is a thread or coordinator in store.json that is not removed. A tracked session is a root, or a session whose subagent/start parentSessionId is a tracked session; its usage counts toward its root. Subagents started before sensencajo first saw them are not counted.
+  paths:
+  - index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A thread's ledger is its record's usage; a coordinator's is its project's coordinatorUsage, so it outlives a replaced coordinator session and is summed with the next one. Ledger shape: { '<provider>/<model>': { offPeak: { miss, hit, write, out, calls }, peak: { same } } }; store.json gains usageCursors: { <sessionId>: { root: <root sessionId>, seq: <last folded seq> } }; the store format stays 1.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-16T22:38:19Z"
+    field: text
+    was: |-
+      Each root record in store.json carries usage: { '<provider>/<model>': { offPeak: { miss, hit, write, out, calls }, peak: { same } } }; store.json gains usageCursors: { <sessionId>: { root: <root sessionId>, seq: <last folded seq> } }; the store format stays 1.
+    why: |-
+      Owner accepted as built: a coordinator has no record of its own, so its project keeps its ledger.
+    from: p1#2
+- id: 4
+  grade: ASSUMED
+  text: |-
+    catchUp(sessionId) reads log entries with seq above the session's cursor, newest page first, 200 assistant messages a page, stops at the cursor, folds them oldest first and moves the cursor; a root is read at { kind: 'session' }, a subagent at { kind: 'subagent', parentSessionId: <its direct parent>, childSessionId, mode: 'unknown' }, its cursor keeping parent. Calls for one session run one after another. It runs for every tracked session at plugin start, for a root at each of its turn/end, and for a subagent at its subagent/end. A removed thread is never caught up.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-16T22:38:19Z"
+    field: text
+    was: |-
+      catchUp(sessionId) reads log entries with seq above the session's cursor, newest page first (50 entries a page), stops at the cursor, folds them oldest first and moves the cursor; calls for one session run one after another. It runs for every tracked session at plugin start, for a root at each of its turn/end, and for a subagent at its subagent/end. A removed thread is never caught up.
+    why: |-
+      Owner accepted as built: DSH reads a subagent through its parent; 200 a page cuts a first whole-log read.
+    from: p1#5
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's line at fold time, else offPeak; a model with no line or no hours folds as offPeak. A line without hours, stored before this row or posted without the field, takes the old global defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset; the state route serves each line with its hours, so the next save stores them. A POST carrying peakHours is refused as an unknown change.
+  paths:
+  - index.js
+  - store.js
+  history:
+  - at: "2026-12-16T22:56:58Z"
+    field: text
+    was: |-
+      A call is peak when its time falls inside the peak hours in force when it is folded, store.json defaults.peakHours, default 'Mon-Fri 01:00-04:00, 06:00-10:00' in UTC. Grammar: an optional day range (Mon..Sun, 'A-B' or a single day; absent means every day) then comma-separated HH:MM-HH:MM ranges, end exclusive. Changing it does not reclassify usage already folded. Owner chose a peak setting with a per-model multiplier (2026-12-17).
+    why: "Owner chose a window per price line: providers price different hours."
+  - at: "2026-12-17T00:31:32Z"
+    field: text
+    was: |-
+      Each price line carries its own time window: hours, a string in the grammar an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, where a range whose end is not after its start crosses midnight (22:00-08:00); "" means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's price line at fold time, else into offPeak; a model with no price line or no hours folds as offPeak. A stored line without hours (saved before this row) takes the old global defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset, so its meaning is kept; the global setting is no longer edited. Owner chose per-line windows (2026-12-17): DeepSeek doubles weekday 01:00-04:00 and 06:00-10:00 UTC, Model Studio discounts 22:00-08:00.
+    why: |-
+      Owner accepted as built: hours are UTC, a crossing range counts by each minute's own day, and lines saved without hours keep the old window.
+    from: p3#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    GET /sensencajo/state gives each thread and coordinator usage: { total, cachedShare }, absent while total is 0, and each project the same summed over its coordinator ledger and every thread not removed, archived ones included even where the card hides them, so archiving never lowers a project's spend; total = miss + hit + write + out, cachedShare = floor(100 * hit / (miss + hit + write)), 0 when no input. A row's meta shows '<total> tokens · <cachedShare>% cached', the total in k below 1M and in M from 1M (one decimal below 10M); the project head shows it after a 'Used' label; the context-pressure figure and its format stay.
+  paths:
+  - index.js
+  - client.js
+  history:
+  - at: "2026-12-16T22:38:19Z"
+    field: text
+    was: |-
+      GET /sensencajo/state gives each thread and coordinator usage: { total, cachedShare } and each project the same summed over its coordinator and every thread it lists (resolved and archived included); total = miss + hit + write + out, cachedShare = floor(100 * hit / (miss + hit + write)), 0 when no input. A row's meta shows '<total> tokens · <cachedShare>% cached' (total in k/M like the pressure figure) and the project head shows the same; the context-pressure figure stays.
+    why: |-
+      Owner accepted as built: archiving never lowers a project's spend; no figure before anything is spent.
+    from: p1#6
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, hours, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor the multiplier inside hours (1 only when absent; an emptied field is refused), hours per row 5, one entry per provider/model; the host does not check the model against the live catalog. Settings › Sensencajo shows a Prices group: one line per price, its title "<provider> / <model>", its description "$<hit> hit · $<miss> miss · $<output> out" then " · ×<peakFactor> <hours>" when it has hours, and Edit and Remove buttons with text labels; then an Add price button. Add price and Edit open a dialog with stacked labeled fields: Model (a dropdown from the live catalog; a provider/model text field while the catalog is unavailable), Cache hit, Cache miss, Output, Hours (UTC), and × inside hours; its Save posts the whole list to POST /sensencajo/defaults as { changes: { prices } } and shows a refusal in the dialog; Remove posts the list without that line. Refusals: "prices must be a list of { provider, model, hit, miss, output, hours, peakFactor }", "each price names a provider and a model", "two prices for <provider>/<model>", "price for <provider>/<model>: <field> must be a number >= 0", "price for <provider>/<model>: hours must look like Mon-Fri 01:00-04:00, 06:00-10:00". No price or model id is written in code (0001 row 7).
+  paths:
+  - index.js
+  - client.js
+  - store.js
+  history:
+  - at: "2026-12-16T22:56:58Z"
+    field: text
+    was: |-
+      Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor default 1, one entry per provider/model. DSH Settings › Sensencajo edits them in a Prices group (a model dropdown from the live catalog, the three prices, the multiplier; Add and Remove buttons with text labels) and edits defaults.peakHours in a 'Peak hours (UTC)' field; a save with an unparseable peak string is refused with 'peak hours must look like Mon-Fri 01:00-04:00, 06:00-10:00'. No price or model id is written in code (0001 row 7). Owner chose a price list in Settings (2026-12-17).
+    why: |-
+      Owner accepted as built: retired models keep their price; a catalog outage must not block saves.
+    from: p2#2
+  - at: "2026-12-16T22:56:58Z"
+    field: text
+    was: |-
+      Prices live in store.json defaults.prices: a list of { provider, model, hit, miss, output, peakFactor }, USD per 1M tokens, numbers >= 0, peakFactor 1 only when absent (an emptied field is refused), one entry per provider/model; the host does not check the model against the live catalog, so retired models stay priced. DSH Settings › Sensencajo edits them in a Prices group: per line a model dropdown from the live catalog (a provider/model text field while the catalog is unavailable; a stored model it no longer lists shows as not listed), the three prices and the multiplier, and Remove; then Add price; buttons carry text labels. It edits defaults.peakHours in a 'Peak hours (UTC)' field, stored trimmed; a save with an unparseable or empty string is refused with 'peak hours must look like Mon-Fri 01:00-04:00, 06:00-10:00'. Refusals: 'prices must be a list of { provider, model, hit, miss, output, peakFactor }', 'each price names a provider and a model', 'two prices for <provider>/<model>', 'price for <provider>/<model>: <field> must be a number >= 0'. No price or model id is written in code (0001 row 7).
+    why: |-
+      Owner chose a list with an edit dialog: the inline editor wrapped and cut model names.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Cost is worked out at each read of GET /sensencajo/state from the prices stored then, so editing a price or multiplier reprices all past usage. Cost of one bucket set = (miss * price.miss + write * price.miss + hit * price.hit + out * price.output) / 1e6, times peakFactor for the peak set; a ledger's cost is the sum over its models and periods; a project's covers its coordinator and every thread not removed, as its token figure does (row 6). Each usage carries cost (USD, unrounded) when every model in it is priced, else unpriced: the sorted '<provider>/<model>' names without a price.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-16T22:56:58Z"
+    field: text
+    was: |-
+      Cost of one bucket set = (miss * price.miss + write * price.miss + hit * price.hit + out * price.output) / 1e6, times peakFactor for the peak set; a ledger's cost is the sum over its models and periods, and a project's the sum of its rows'.
+    why: |-
+      Owner accepted as built: cost is worked out at each read, so a corrected price fixes history.
+    from: p2#3
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A row or project head shows "$<cost>" (two decimals; "<$0.01" below a cent) after its tokens only when every model in its ledger has a price; otherwise it shows tokens only, and on a thread row the dash's title reads "No price for this thread's model; add one under Settings › Prices", naming no model (0028 row 13).
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-16T22:38:19Z"
+    field: text
+    was: |-
+      A row or project head shows '$<cost>' (two decimals; '</usr/bin/zsh.01' below a cent) after its tokens only when every model in its ledger has a price; otherwise it shows tokens only and the figure's title reads 'No price for <provider>/<model>, …'.
+    why: "Owner approved fixing the shell-mangled text; the meaning is unchanged."
+    from: p1#4
+  - at: "2026-12-21T04:40:15Z"
+    field: text
+    was: |-
+      A row or project head shows "$<cost>" (two decimals; "<$0.01" below a cent) after its tokens only when every model in its ledger has a price; otherwise it shows tokens only and the title of the figure reads "No price for <provider>/<model>, …".
+    why: |-
+      Owner (settling 0028 row 13): keep models off thread rows; the cost dash's tooltip names no model and points to Settings › Prices.
+    from: p0#5
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Each report gains, after its check lines, "Usage since the last report: <uncached> uncached, <hit> cached, <out> out" plus ", $<cost>" to four decimals when every model counted is priced (row 8's formula); uncached is miss plus cache write. The figures are thread.unreported: every fold into a thread's ledger also folds into it each call whose seq is past its cursor's reported mark, so a held turn's usage, or one reported to no coordinator, reaches the next report sent. Sending a report deletes thread.unreported and sets each of the thread's cursors' reported to its seq, flushed with lastReportedTurn. Before reading, the report waits for the thread's own fold, any pending fold of its subagents, and any recount, one begun meanwhile included. A recount clears unreported with the ledgers and keeps the reported marks, so it refolds only what no report has counted. A report with nothing counted carries no usage line. A thread reported before this row counts only calls folded after it. This replaces p4#2.
+  paths:
+  - store.js
+  - index.js
+  history:
+  - at: "2026-12-17T00:44:50Z"
+    field: text
+    was: |-
+      Each report gains, after its check lines, 'Usage this turn: <miss> uncached, <hit> cached, <out> out' plus ', $<cost>' when every model in the delta is priced, where the figures are the root's ledger at turn/end minus its ledger at turn/start, so subagents that ended during the turn count. Owner chose the usage line (2026-12-17).
+    why: |-
+      Owner accepted as built: usage since the last report, so held turns are counted, kept in an unreported ledger so a recount never counts a call twice.
+    from: p4#3
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A save whose price lines differ from the stored ones in any '<provider>/<model> <hours>' (a line added or removed, or its hours changed) recounts all usage: every ledger is cleared, every usage cursor's seq is set back to -1 keeping its root and parent, and every tracked session is caught up again one after another, in the background after the save answers; meanwhile the panel shows partial figures. A fold already reading when a recount starts drops what it read and leaves its cursor. A save that changes only prices or multipliers recounts nothing (row 8). A replaced coordinator's usage is not refolded, since its session no longer resolves to the project.
+  paths:
+  - index.js
+  history:
+  - at: "2026-12-17T00:31:32Z"
+    field: text
+    was: |-
+      A save that changes any price line's hours (or adds or removes a line that has hours) recounts all usage: every ledger is cleared, every usage cursor's seq is set back to -1 keeping its root and parent, and every tracked session is caught up again one after another, so past calls fall into the new windows. A save that changes only prices or multipliers recounts nothing, since cost is worked out at read (row 8).
+    why: |-
+      Owner accepted as built: adding or removing any line recounts too, so a new multiplier never meets peak counts split by the old global window.
+    from: p3#3
+declined:
+- from: p1#3
+  at: "2026-12-16T22:38:19Z"
+  why: Folded into p1#6, which the owner accepted for row 6.
+- from: p4#2
+  at: "2026-12-17T00:44:51Z"
+  why: |-
+    Replaced by p4#3: subtracting a ledger snapshot skews the cost after a recount.

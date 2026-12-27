@@ -1,0 +1,54 @@
+# telltale: the graded decision rows of spec 0050. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 50
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The coordinator's repository joins as one commit, as the folder coordinator/, without its history, which stays in the sensencajo repository at e790694; the look stays at the top of the repository, not in ui/.
+  paths:
+  - "coordinator/**"
+  history:
+  - at: "2026-12-27T09:37:00Z"
+    field: text
+    was: |-
+      The coordinator's repository is merged with its history (git subtree, not squashed) into coordinator/; the look stays at the top of the repository, not in ui/.
+    why: |-
+      Owner 2026-12-27: squash it into one commit instead of carrying the entire history
+- id: 2
+  grade: ASSUMED
+  text: |-
+    package.json declares dsh.bundle.patch as the list ./cordis.patch.yml, ./coordinator/cordis.patch.yml, and publishes of coordinator/ only package.json, index.js, store.js, client.js, cordis.patch.yml, icon.svg and locale/.
+  paths:
+  - package.json
+- id: 3
+  grade: ASSUMED
+  text: |-
+    coordinator/package.json keeps the name sensencajo, which is the id of its browser half, stays private and declares no dsh.bundle.
+  paths:
+  - coordinator/package.json
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The coordinator's rows keep the ids sensencajo and worktree and carry no guard: dsh runs one row per id, the last bundle's, so beside the former package still only one coordinator writes store.json.
+  paths:
+  - coordinator/cordis.patch.yml
+  history:
+  - at: "2026-12-27T09:35:06Z"
+    field: text
+    was: |-
+      While the profile still has the package sensencajo, both rows of coordinator/cordis.patch.yml are off: two coordinators would write to one store.json.
+    why: the guard left no coordinator running when sensencajo is listed first
+    from: p1#3
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The coordinator's data stays in ~/.dsh/sensencajo, and its row id, tools, branch names, command and messages keep the name sensencajo.
+  paths:
+  - coordinator/cordis.patch.yml
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The coordinator keeps its own specs in coordinator/.telltale with their numbers; telltale reads them with TELLTALE_ROOT=$PWD/coordinator.

@@ -2402,3 +2402,13 @@ entries:
     only the description in package.json changed; name, bundle patch, client and engines fields stay
   evidence: "`npm test` 339 passed"
   action: decided
+- n: 228
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T09:24:17Z"
+  attempt: 1
+  claim: |-
+    still one npm package with the same patch file, client block and engines; dsh.bundle.patch now also lists the coordinator's patch file (spec 0050 row 2), and nothing of dsh is patched for it
+  evidence: "`npm test` 435 passed"
+  action: decided

@@ -1,0 +1,558 @@
+# telltale: the log of spec 0005 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 5
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:56:37Z"
+  attempt: 1
+  claim: |-
+    No code under 0005 exists yet: index.js, changed on this branch only by 4b547ea's rules read, pushes nothing, merges nothing and runs no gh; no test covers row 1 until P1 builds it.
+  evidence: |-
+    `grep -cE "'push'|gh pr|'gh'|--force|mergePullRequest|setAutoMerge" index.js` 0
+  action: decided
+- n: 2
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:56:37Z"
+  attempt: 1
+  claim: |-
+    No code under 0005 exists yet: index.js runs no git or gh for pull requests and no model-callable tool posts to GitHub; 0024's denied GitHub tools are unchanged. No test covers row 2 until P1.
+  evidence: |-
+    `grep -cE "'push'|gh pr|'gh'|--force|mergePullRequest|setAutoMerge" index.js` 0
+  action: decided
+- n: 3
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T12:55:39Z"
+  attempt: 1
+  claim: |-
+    0005 P1 pushes only with 'git push origin <branch>:<branch>' and refuses origin's default branch; test/pulls.test.js logs every real git push and asserts that exact line, and a mutation adding --force fails it. Nothing merges, closes or enables auto-merge.
+  evidence: "`timeout 250 node --test --test-timeout=60000 test/` ℹ pass 59 ℹ fail 0"
+  action: decided
+- n: 4
+  at: "2026-12-19T13:27:28Z"
+  note: |-
+    P1 checked live by the owner on 2026-12-19: with Change requests & worktrees on, resolving a thread pushed its branch, opened its pull request on GitHub and bound it to the thread's session; the merge archived the thread.
+- n: 5
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0005 P2's rounds push only through pushBranch (no force, never the default branch) and post replies only; nothing merges, enables auto-merge, closes a pull request or resolves a review thread. The P2 test checks the exact push and that only a reply write is made.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 6
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0005 P2 runs git fetch, push and rev-parse with execFile and fixed arguments; model text reaches GitHub only as a reply body through forge.writeReview, prefixed with the thread's branch. The P2 test checks the fetch, the push and the reply write exactly.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 7
+  at: "2026-12-19T14:17:44Z"
+  note: |-
+    P2 checked live by the owner on 2026-12-19: a review comment on an open pull request came back to its thread as <pr-feedback>, and its fix and reply landed on GitHub.
+- n: 8
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:32Z"
+  attempt: 1
+  claim: |-
+    0005 P3 adds Open PR (a link to GitHub), Retry PR and Fix again; nothing in the panel merges, enables auto-merge or closes a pull request.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 9
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:32Z"
+  attempt: 1
+  claim: |-
+    0005 P3's route runs git remote get-url with execFile and fixed arguments; model text reaches no command.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 10
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0029 P1 touches no pull request."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 11
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0029 P1 runs no git or gh."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 12
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0030 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): sensencajo's own pushes are unchanged; a thread's push now needs a LOCKED grant in its task and is never forced, which this row does not govern.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 13
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0030 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): no git or gh call was added.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 14
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:08Z"
+  attempt: 1
+  claim: |-
+    0030 P2 touched index.js: an open or opening pull request keeps its thread from the 24-hour archive; nothing merges, closes or comments on a pull request
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 15
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:08Z"
+  attempt: 1
+  claim: "0030 P2 touched index.js: no git or gh call added"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 16
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:22Z"
+  attempt: 1
+  claim: |-
+    0031 P1 adds no push, merge or close; the coordinator's new pull request line only hands the URL to a thread
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 17
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:22Z"
+  attempt: 1
+  claim: |-
+    0031 P1 adds no git or gh call; threads read pull requests with their own gh in bash, as before
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 18
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: "0031 P2 adds no push, merge or close"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 19
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: "0031 P2 adds no git or gh call"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 20
+  at: "2026-12-20T18:11:13Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 21
+  at: "2026-12-20T19:17:41Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 22
+  at: "2026-12-21T01:45:07Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 23
+  at: "2026-12-21T02:14:57Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 24
+  at: "2026-12-21T04:34:37Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 25
+  at: "2026-12-21T06:11:05Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 26
+  at: "2026-12-21T17:23:07Z"
+  audit: |-
+    rows 1-2 hold: the only push is pushBranch's 'push origin branch:branch' with no force, refusing a leading + or - and the default branch; no code merges, auto-merges or closes a pull request; every git and gh call is execFile with an argument array, model text reaching gh only as --title and the stdin body; no model tool supplies a remote, refspec or command (index.js:3321-3333, 3353, 53-59)
+- n: 27
+  at: "2026-12-21T23:49:42Z"
+  audit: |-
+    At f9428f1: rows 1 and 2 hold; none contradicted, superseded or unbuilt. 0041 changed only when a round's turn counts as held. A thread's own granted push (0030 rows 2-3) is not one of sensencajo's pushes, which row 2 governs.
+- n: 28
+  at: "2026-12-22T01:30:02Z"
+  audit: |-
+    At de77c1d: rows 1 and 2 hold; none contradicted, superseded or unbuilt. GITHUB_WRITE_TOOLS was compared with the 49 GitHub tools recent DSH sessions were offered: all 19 that write are denied, the other 30 only read.
+- n: 29
+  at: "2026-12-22T16:34:33Z"
+  audit: "At 4934982: 2 LOCKED rows: both hold."
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:55Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (442de34, 0031 p0#3-4) left row 1 as it was: it does not touch pull requests or pushes.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 31
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:56Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (442de34, 0031 p0#3-4) left row 2 as it was: it starts no process, and sensencajo_review_brief still takes only thread.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:27Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0044 phase 1) left row 1 as it was: it does not touch pull requests or pushes.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 33
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:28Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0044 phase 1) left row 2 as it was: it starts no process and adds no model-callable tool.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 34
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:34Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0045 phase 1) left row 1 as it was: only the value of gh's --title= changed; the push and its refusals did not.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 35
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:35Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0045 phase 1) left row 2 as it was: the title is model-written, as the task was, and reaches gh only as the value of --title= in the argument array; the spawn tool still takes no branch, remote, repository, refspec or command.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 36
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:26Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0045 phase 2) left row 1 as it was: no pull request code was touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 37
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:27Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0045 phase 2) left row 2 as it was: no gh or git call was touched, and a coordinator's title reaches neither.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 38
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:32Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0045 phase 3) left row 1 as it was: no pull request code was touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 39
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:33Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0045 phase 3) left row 2 as it was: no gh or git call was touched; the title still reaches gh only as the value of --title=.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 40
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:47Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0046 phase 1) left row 1 as it was: it pushes nothing, merges no pull request and only fast-forwards the local checkout; the push and its refusals were not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 41
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:48Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0046 phase 1) left row 2 as it was: it runs git with execFile and an argument array, every argument from the repository's own settings; the spawn tool still takes no branch, remote, refspec or command.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="before each new thread|a merge brings" test/checkout.test.js` ℹ pass 2 ℹ fail 0
+  action: decided
+- n: 42
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:24Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0035 phase 2) left row 1 as it was: it pushes nothing and merges nothing; a round only runs the compact command before its message, as it was meant to.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 43
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:25Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0035 phase 2) left row 2 as it was: the command line is the fixed text /compact, with no text from a model, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="compact" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 44
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:26:56Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0035 phase 2), as the code stands at its end, left row 2 as it was: the command line is the fixed text /compact, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="compaction between rounds" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 45
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:24Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0047 phase 1) left row 1 as it was: it pushes and merges nothing; a pull request round starts no review.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 46
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:24Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0047 phase 1) left row 2 as it was: nothing of the reviewer's text reaches git or gh, and no tool parameter was added.
+  evidence: |-
+    `git diff 7a5f18e -- index.js | grep '^+' | grep -cE 'quiet\(|execFile|'git'|parameters:'` 0
+  action: decided
+- n: 47
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:59Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0048 phase 1) left row 1 as it was: the default list hides the tool that merges a pull request; nothing was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="does without the owner" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 48
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:59Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0048 phase 1) left row 2 as it was: no tool parameter was added and nothing reaches git or gh.
+  evidence: |-
+    `git diff fa3b03f -- index.js client.js | grep '^+' | grep -cE 'quiet\(|execFile|parameters:'` 0
+  action: decided
+- n: 49
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:04Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0050 phase 1) left row 1 as it was: it pushes and merges nothing; the rule says a merge is the owner's.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 50
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:06Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0050 phase 1) left row 2 as it was: git ls-files runs through execFile with fixed arguments; the globs are matched in the process, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="a start names the open work" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 51
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:29Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0049 phase 1) left row 1 as it was: it pushes and merges nothing.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="resolve pushes the branch" test/pulls.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 52
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:31Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0049 phase 1) left row 2 as it was: the tool's new parameter for takes one of two words and reaches neither git nor gh.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="what a review missed" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 53
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0052 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; nothing in them merges, closes or pushes a pull request.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 54
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0052 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; no git or gh call was added and no tool gained a field.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 55
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0053 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); it neither pushes, merges nor closes a pull request.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 56
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0053 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); it runs no git or gh and adds no tool.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 57
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0055 p1 added one listener that sets the effort of DSH's request to summarize a thread; it neither pushes, merges nor closes a pull request.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 58
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0055 p1 added one listener that sets the effort of DSH's request to summarize a thread; it runs no git or gh and adds no tool.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 59
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0056 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; it neither pushes, merges nor closes a pull request.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 60
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0056 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; it runs no git or gh and adds no tool.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

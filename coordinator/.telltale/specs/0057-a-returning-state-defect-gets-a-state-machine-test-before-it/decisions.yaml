@@ -1,0 +1,12 @@
+# telltale: the graded decision rows of spec 0057. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 57
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    coordinatorProtocol gains, right after the Reports line of 0052 row 3: "- When that kind is about state, the order of events or rollback, have a test look for its cases before that subagent starts. Ask the thread for a state-machine test: random sequences of the real operations, from as many actors as can overlap, each compared with a small model of what must be left. It uses the project's property-testing library, or a seeded random loop when there is none, must find the cases known so far, and runs thousands of sequences. Until the design comes the thread changes no other code and commits nothing; it ends with Status: blocked, the shortest failing sequence of each case, and each rule its model needed that nothing settles. Give the subagent the test's path and that report; the design settles those rules, and the round has a criterion that the test passes. When such a test exists already, have it extended with the new case instead."
+  paths:
+  - index.js

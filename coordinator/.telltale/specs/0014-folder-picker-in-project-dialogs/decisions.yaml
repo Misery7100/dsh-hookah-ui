@@ -1,0 +1,37 @@
+# telltale: the graded decision rows of spec 0014. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 14
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    client.js::DirsGroup, used by the Add project dialog and the project Settings modal, shows a 'Browse…' button (DSH's folder-open-outline artwork and the text) between its typed-path field and Add, when the page received DSH's renderFactorySlot. Browse… opens DSH's folder picker by rendering the directory.browser Factory with { open, busy: false, onPicked, onCancel, onError }, DSH's directory-flow contract; its fallback is an invisible component that, if DSH has no picker registered, hides Browse… and ends the pick for as long as that dialog stays open. Typing a path and Add stay as they are.
+  paths:
+  - client.js
+  history:
+  - at: "2026-12-16T17:02:49Z"
+    field: text
+    was: |-
+      client.js::DirsGroup, used by the Add project dialog and the project Settings modal, shows a 'Browse…' button (DSH's folder-open-outline artwork and the text) between its typed-path field and Add, only when the page received DSH's renderFactorySlot. Browse… opens DSH's folder picker by rendering the directory.browser Factory with { open, busy: false, onPicked, onCancel, onError } and { fallback: null }, DSH's directory-flow contract. Typing a path and Add stay as they are.
+    why: |-
+      Owner: amend row 1 as built; Browse… hides itself where DSH has no picker.
+    from: p1#3
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A folder picked in DSH's picker is added to the directories at once unless already listed, and the picker closes; Cancel closes it; an error closes it and shows 'Folder picker failed: <message>' under the Directories group until the next pick or Add. The host checks folders on save as today.
+  paths:
+  - client.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Page passes the renderFactorySlot it receives as a DSH slot component to DirsGroup through a React context, so both dialogs reach it without new props on ProjectCard or SettingsModal. DSH Settings › Sensencajo has no folder field and is unchanged.
+  paths:
+  - client.js
+declined:
+- from: p0#1
+  at: "2026-12-16T17:02:34Z"
+  why: |-
+    Owner keeps DSH's 'Select Workspace Directory' title: DSH refuses a caller's t, and the change was reverted (p0#2).

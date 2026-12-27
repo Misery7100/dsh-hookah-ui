@@ -10,7 +10,8 @@
 `dsh-client-ui-sidebar-browser`,
 `dsh-client-ui-user-questions`, `dsh-client-ui-workspace`), version
 0.3.0-rc.2, each with its own `LICENSE`. In the repository, `patches/` holds
-the changes made to them. Both are covered by dsh's licence:
+the changes made to them. `coordinator/client.js` draws a few of dsh's icons and
+copies the look of its controls. All are covered by dsh's licence:
 
 ```text
 MIT License

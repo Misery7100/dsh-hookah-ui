@@ -1,0 +1,38 @@
+# telltale: the log of phase 1 of spec 0050: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 50
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-27T09:20:00Z"
+  plan: |-
+    Files: package.json (list of patches, files), coordinator/package.json (no bundle), coordinator/cordis.patch.yml (./index.js, guard), coordinator/{.agents,.claude,skills-lock.json,LICENSE,.gitignore} out as identical duplicates, test/coordinator.test.mjs, README, CHANGELOG, THIRD_PARTY_NOTICES if needed. Rows 1-6 settle each; nothing open.
+- n: 2
+  at: "2026-12-27T09:24:17Z"
+  note: |-
+    Tried in a dsh home of its own with the packed file: the page Sensencajo opens, a project can be added, no script errors; beside the former package only one coordinator runs. The dev profile claude-ui keeps the coordinator's data in a folder of its own.
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-27T09:33:49Z"
+  attempt: 1
+  claim: |-
+    the guard could leave no coordinator running: dsh keeps one row per id, the last, so with sensencajo listed before hookah-harness the disabled row wins; it also stayed off when the former package was only switched off
+  evidence: coordinator/cordis.patch.yml:1-11
+  action: departed
+  proposal: |-
+    ASSUMED: The coordinator's rows keep the ids sensencajo and worktree and carry no guard: dsh runs one row per id, the last bundle's, so beside the former package still only one coordinator writes store.json.
+  options:
+  - |-
+    a guard and an id of its own: the former package always wins, but switched off it would block ours
+  lean: same ids, no guard
+- n: 4
+  at: "2026-12-27T09:35:06Z"
+  review: |-
+    8 findings: 6 fixed (guard dropped, 3 on it; texts; notices), 1 logged (p1#3), 1 left to the owner (history made public)
+- n: 5
+  at: "2026-12-27T09:35:06Z"
+  note: |-
+    Both orders of the two packages run for real: one coordinator each time, the last listed. A coordinator test that gave work 20 ms failed on a busy machine and now gives it 100.

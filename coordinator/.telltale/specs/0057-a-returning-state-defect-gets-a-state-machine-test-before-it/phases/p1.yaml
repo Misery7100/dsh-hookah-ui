@@ -1,0 +1,13 @@
+# telltale: the log of phase 1 of spec 0057: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 57
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-27T05:48:36Z"
+  plan: |-
+    index.js: one line in coordinatorProtocol after the 0052 row 3 line (row 1). test/coordinator.test.js: that passage gains the line, so its place is asserted too (row 1). Nothing is left unsettled.
+- n: 2
+  at: "2026-12-27T05:51:26Z"
+  review: "0 findings"
