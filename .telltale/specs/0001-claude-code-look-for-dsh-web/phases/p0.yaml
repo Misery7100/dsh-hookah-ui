@@ -2392,3 +2392,13 @@ entries:
     the banners are redrawn from Mr. Coal's own drawing; no brand asset of anybody else
   evidence: "`npm test` 339 passed"
   action: decided
+- n: 227
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:45:37Z"
+  attempt: 1
+  claim: |-
+    only the description in package.json changed; name, bundle patch, client and engines fields stay
+  evidence: "`npm test` 339 passed"
+  action: decided

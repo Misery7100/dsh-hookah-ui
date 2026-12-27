@@ -7,9 +7,15 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    dsh's Plugins page shows the title 'Hookah Harness' and the description 'Neutral dark and light reskin of the dsh web client', from locale/en.json meta.title and meta.description; the npm package name and the loader row id hookah-ui do not change (owner 2026-12-22).
+    dsh's Plugins page shows the title 'Hookah Harness' and the description 'A calm dark and light look for the dsh web client, on desktop and phone', from locale/en.json meta.title and meta.description; package.json has the same description. The loader row id hookah-ui does not change (owner 2026-12-22).
   paths:
   - "locale/**"
+  history:
+  - at: "2026-12-27T06:45:37Z"
+    field: text
+    was: |-
+      dsh's Plugins page shows the title 'Hookah Harness' and the description 'Neutral dark and light reskin of the dsh web client', from locale/en.json meta.title and meta.description; the npm package name and the loader row id hookah-ui do not change (owner 2026-12-22).
+    why: "Owner 2026-12-27: the README's first sentence is the description"
 - id: 2
   grade: ASSUMED
   text: |-
