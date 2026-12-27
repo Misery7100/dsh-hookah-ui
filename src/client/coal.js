@@ -358,6 +358,13 @@ const sparing = (state, t) => state === 'work' ? nods(t) || t > 5 && (t - 5) % 6
 /** A small coal has no sparks, and two of them at work cost more than he does. */
 export const kidRate = (state, rate) => rate === 12 || rate === 30 && state === 'work' ? 8 : rate
 
+/** How far above his foot his heat starts while he only looks over the edge: at the edge. A small coal's is weaker, so that he leads. */
+const EDGE = 24, KID_EDGE = 13
+/** Whether he only looks over the edge: a small one at work alone. What has broken lies on it, whatever comes next. */
+export const looksOver = (state, pose, kid, up) => !pose.broken && (kid ? state === 'work' : !up)
+/** Where it starts now, `ms` after `was`: it moves as he climbs or sinks, from the first picture on, however old the last one is. */
+export const risen = (was, low, kid, ms) => { const goal = low ? kid ? KID_EDGE : EDGE : 0; return was === undefined ? goal : goal + (was - goal) * Math.exp(-Math.min(ms, 34) / 130) }
+
 /**
  * His breath in his sleep: a stretch from his foot, which lies 108 of 118 down in his box. The browser moves the finished
  * picture by itself, smoothly, where drawing him anew that often would cost far more.
@@ -385,7 +392,7 @@ export function stand(page, place, kid = false) {
     seen = undefined
   })
   if (!small) sized.observe(box)
-  let frame, drawn = -Infinity, rate = 60, seen, theme = 'dark'
+  let frame, drawn = -Infinity, rate = 60, seen, rise, theme = 'dark'
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
   // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
@@ -424,8 +431,15 @@ export function stand(page, place, kid = false) {
     // Only what is painted of him takes a click, and only while he rests.
     svg.classList.toggle('idle', !kid && him.rests)
     if (!ready(now) || now - drawn < 1000 / rate - 4) return
+    const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), bits: [], ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now)
+    // On the start screen all of him is seen.
+    if (small) {
+      const low = looksOver(him.state, one.pose, kid, box.parentElement.hasAttribute('data-hui-up'))
+      rise = risen(calm.matches ? undefined : rise, low, kid, now - drawn)
+      if (kid) mark('data-hui-low', low)
+    }
     drawn = now
-    const one = calm.matches ? { pose: { ...act(him.state, STILL[him.state]), bits: [], ...(him.clean(now) ? { cap: 0 } : {}) }, rate: 12 } : him.at(now), last = one.pose
+    const last = { ...one.pose, rise }
     rate = kid ? kidRate(him.state, one.rate) : one.rate
     mark('data-hui-behind', one.behind)
     breathe(last.breath === true && !calm.matches)

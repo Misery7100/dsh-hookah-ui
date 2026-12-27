@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - His glow and his eyes have the colours of the dots beside your sessions: amber when he asks you, blue when he has finished, red when he fails. At work the heat rises in him every few seconds, a spark or two comes loose, and his light falls on the field, wider and weaker the higher he jumps.
 
-- In a session he looks over the input field's edge while the agent works or rests, and climbs up for a question, a finish or a failure. He hides while you read further up, only his ash stays, and on a phone a question takes his place with the field's.
+- In a session he looks over the input field's edge while the agent works or rests, his heat rising from that edge, and climbs up for a question, a finish or a failure. He hides while you read further up, only his ash stays, and on a phone a question takes his place with the field's.
 
 - He jumps out from behind the field when the start screen opens, and comes up behind it in a session. After a failure his ash is flicked away when new work starts, in a session also when you write.
 
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Once he has slept for half an hour he is not woken any more: tongs come up behind the field and pull him down, and a fresh coal jumps out. The same happens when you come back to the window after five minutes or more.
 
-- Subagents sit beside him in a session as small coals, two at most. One glows at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
+- Subagents sit beside him in a session as small coals, two at most. One glows weaker than he does at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
 

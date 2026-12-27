@@ -216,7 +216,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts at the edge instead of at his hidden foot; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
   paths:
   - src/client/peek.jsx
   - src/client/desk.js
@@ -235,6 +235,12 @@ decisions:
       In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back with ash on. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
     why: |-
       owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
+  - at: "2026-12-27T04:22:57Z"
+    field: text
+    was: |-
+      In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+    why: |-
+      Owner 2026-12-27: at work he is hardly seen and the small coals take the focus; sketch B
 - id: 12
   grade: ASSUMED
   text: |-
@@ -267,7 +273,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most; how many more there are is not shown here, as the line at the end of the conversation counts them. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most; how many more there are is not shown here, as the line at the end of the conversation counts them. Who asks gets a seat first, then who has just ended, then who sits there. At work it looks over the edge as he does, with a weaker glow, so that he leads; for all else it stands on the edge. It hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
   paths:
   - src/client/crew.js
   - src/client/desk.js
@@ -289,6 +295,12 @@ decisions:
     was: |-
       In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most, then +N for the others at work. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
     why: "the owner dropped the number: the line in the conversation has it"
+  - at: "2026-12-27T04:22:57Z"
+    field: text
+    was: |-
+      In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most; how many more there are is not shown here, as the line at the end of the conversation counts them. Who asks gets a seat first, then who has just ended, then who sits there. It glows at work, hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
+    why: |-
+      Owner 2026-12-27: at work he is hardly seen and the small coals take the focus; sketch B
 - id: 15
   grade: ASSUMED
   text: |-
@@ -358,10 +370,17 @@ decisions:
 - id: 22
   grade: ASSUMED
   text: |-
-    On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
+    On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge, and while he works to 0.8. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
   paths:
   - src/client/styles.css
   from: p0#10
+  history:
+  - at: "2026-12-27T04:22:57Z"
+    field: text
+    was: |-
+      On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
+    why: |-
+      Owner 2026-12-27: at work he is hardly seen and the small coals take the focus; sketch B
 - id: 23
   grade: ASSUMED
   text: |-

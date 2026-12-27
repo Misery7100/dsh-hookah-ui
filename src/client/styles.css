@@ -3724,10 +3724,16 @@ html[data-hookah-ui] [data-hui-peek] {
   pointer-events: none;
 }
 /* The field stands before him, and his grey is close to its own: its shadow lies on what looks over the edge. It is a
-   fade into the page, which is darker than both; on a light page it would make him look see-through. */
+   fade into the page, which is darker than both; on a light page it would make him look see-through. At work his glow
+   outshines most of it. */
+@property --hui-shade { syntax: "<number>"; inherits: false; initial-value: 0.5 }
 html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-peek] {
-  mask: linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.86) 4px, #000 8px) repeat-x;
+  mask: linear-gradient(to top, rgb(0 0 0 / var(--hui-shade)), rgb(0 0 0 / calc(0.72 + 0.28 * var(--hui-shade))) 4px, #000 8px) repeat-x;
   mask-clip: no-clip;
+  transition: --hui-shade 0.5s;
+}
+html[data-hookah-ui] [data-hui-peek][data-hui-lit] {
+  --hui-shade: 0.8;
 }
 html[data-hookah-ui] [data-hui-peek] > [data-hui-coal] {
   right: 20px;
@@ -3748,11 +3754,13 @@ html[data-hookah-ui] [data-hui-peek][data-hui-away] > [data-hui-coal]:not([data-
   transition: transform 0.2s ease-in;
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui] body [data-hui-peek][data-hui-peek],
   html[data-hookah-ui] [data-hui-peek] > [data-hui-coal][data-hui-coal] {
     transition: none;
   }
 }
-/* Its subagents: small ones in a row beside him, the first next to him, their feet on the edge so that the glow is seen. */
+/* Its subagents: small ones in a row beside him, the first next to him. At work they look over the edge as he does; for
+   all else they stand on it. */
 html[data-hookah-ui] [data-hui-kids] {
   position: absolute;
   right: 88px;
@@ -3783,13 +3791,16 @@ html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-coal] {
   position: static;
   width: 33px;
   height: 30px;
-  transition: none;
+  transition: transform 0.3s;
+}
+html[data-hookah-ui] [data-hui-peek] [data-hui-kid] > [data-hui-low] {
+  transform: translateY(5.4px);
 }
 html[data-hookah-ui] [data-hui-peek][data-hui-away] [data-hui-kids] {
   transform: translateY(44px);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-hookah-ui] :is([data-hui-kids], [data-hui-slot], [data-hui-kid]) {
+  html[data-hookah-ui] :is([data-hui-kids], [data-hui-slot], [data-hui-kid], [data-hui-kid] > [data-hui-coal][data-hui-coal]) {
     transition: none;
   }
 }

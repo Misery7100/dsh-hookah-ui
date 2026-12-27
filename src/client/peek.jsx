@@ -72,7 +72,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
       // Not known for a moment, as after a lost connection: he stays as he is. He appears cold when it never comes: the
       // word on a turn follows at once, a long history takes its time.
       if (was) return undefined
-      const late = setTimeout(() => { him.current?.set('cold') }, open ? 500 : 3000)
+      const late = setTimeout(() => { him.current?.set('cold'); for (const name of ['data-hui-up', 'data-hui-lit']) clip.current?.removeAttribute(name) }, open ? 500 : 3000)
       return () => { clearTimeout(late) }
     }
     if (was?.state === state && was.at === at) return undefined
@@ -81,6 +81,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
     const age = was || at === undefined ? 0 : Math.max(0, Date.now() - at), up = upFor(state, age)
     him.current.set(state, age / 1000)
     clip.current.toggleAttribute('data-hui-up', up > 0)
+    clip.current.toggleAttribute('data-hui-lit', state === 'work')
     clearTimeout(timer.current)
     if (up > 0 && up < Infinity) timer.current = setTimeout(() => { clip.current?.removeAttribute('data-hui-up') }, up)
     return undefined

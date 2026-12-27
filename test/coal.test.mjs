@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, probe, nods } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { SAID, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
+import { looksOver, risen, SAID, between, breathed, carry, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -24,6 +24,27 @@ test('nothing jumps from one frame to the next', () => {
 test('the crack is colder than the surface while he heats, and the warmer part while he cools', () => {
   for (let t = .5; t < 5; t += .25) { const [skin, crack] = probe(60, 80, act('work', t).past); assert.ok(crack <= skin + 1e-6, `at ${t}`) }
   for (let t = 2; t < 6; t += .25) { const [skin, crack] = probe(60, 80, act('done', t).past); assert.ok(crack > skin, `at ${t}`) }
+})
+
+// Spec 0048 row 11: behind the field his foot is hidden, and his heat starts at the edge instead.
+test('while he looks over the edge his glow is seen above it, and more of it than a small one has', () => {
+  const past = act('work', 9).past, edge = 62, [foot] = probe(42, 84, past), glow = rise => probe(42, edge, past, rise)[0]
+  assert.ok(glow(risen(undefined, true, false)) >= foot * .8, 'as hot at the edge as at his foot')
+  assert.ok(glow(risen(undefined, true, false)) > glow(risen(undefined, true, true)) && glow(risen(undefined, true, true)) > glow(0))
+  // Once he has climbed up it is his foot again, in no jump on the way.
+  let rise = risen(undefined, true, false)
+  for (const gap of [83, 5000, ...Array(45).fill(33)]) { const next = risen(rise, false, false, gap); assert.ok(next < rise && rise - next < 6); rise = next }
+  assert.ok(rise < .01)
+  const bare = one => coal(one).replace(/hc\d+/g, '')
+  // Whatever glows on him glows higher up, his faces and his cracks.
+  const fills = one => new Map([...coal(one).matchAll(/<radialGradient id="hc\d+(\w+)" gradientUnits.*?<\/radialGradient>/g)].map(m => [m[1], m[0].replace(/hc\d+/g, '')]))
+  const cold = fills({ ...act('work', 9), heat: 0, past: () => 0 }), hot = fills(act('work', 9)), higher = fills({ ...act('work', 9), rise: 24 }), glowing = [...hot.keys()].filter(name => hot.get(name) !== cold.get(name))
+  assert.ok(glowing.length > 3)
+  for (const name of glowing) assert.notEqual(higher.get(name), hot.get(name), name)
+  assert.equal(bare({ ...act('cold', 2), rise: 24 }), bare(act('cold', 2)), 'a cold one shows none')
+  // A small one's ash stays on the edge when its subagent works again.
+  assert.deepEqual([looksOver('work', {}, false, false), looksOver('cold', {}, false, false), looksOver('wait', {}, false, true)], [true, true, false])
+  assert.deepEqual([looksOver('work', {}, true), looksOver('done', {}, true), looksOver('wait', {}, true), looksOver('work', { broken: true }, true)], [true, false, false, false])
 })
 
 test('he breaks along cracks that grew from the old ones, into pieces that fill him', () => {

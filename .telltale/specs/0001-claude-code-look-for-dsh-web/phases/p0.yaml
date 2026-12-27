@@ -2312,3 +2312,13 @@ entries:
     new README banners: only the owner's coal, smoke and the hookah wordmark; no Claude or Anthropic name, glyph or typeface
   evidence: "`npm test` 324 passed"
   action: decided
+- n: 219
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T04:28:56Z"
+  attempt: 1
+  claim: |-
+    heat at the field's edge and the small coals' seats changed in src/client; the client stays within row 3
+  evidence: "`npm test` 325 passed"
+  action: decided
