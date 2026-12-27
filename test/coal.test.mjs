@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BREAK, PIECES, act, coal, hued, probe, nods, wet } from '../src/coal/figure.js'
 import { blade } from '../src/coal/tongs.js'
-import { looksOver, risen, SAID, stand, striker, between, breathed, carry, dreams, enter, kidRate, life, start, wrote } from '../src/client/coal.js'
+import { looksOver, risen, SAID, stand, striker, between, breathed, carry, dreams, enter, kidRate, life, slumbers, start, wrote } from '../src/client/coal.js'
 import { coalOf, sessionCoal, upFor } from '../src/client/desk.js'
 
 const STATES = ['cold', 'work', 'wait', 'done', 'fail'], BROKEN = /NaN|undefined|Infinity/
@@ -820,6 +820,13 @@ test('asleep he sends up three letters, one after another, and none once he is a
   assert.ok(one.big > 11 && one.big < 14, `${one.big}`)
   assert.equal(film(false, true).asleep, 0, 'none under Reduce Motion')
   assert.equal(film(true, false).asleep, 0, 'nor on a small coal')
+})
+
+test('no letter rises before his eyes are shut', () => {
+  // After a finish he smiles for a good while after his breath has begun; then the smile sinks into closed eyes.
+  assert.ok(act('done', 180).breath && !slumbers(act('done', 180)) && slumbers(act('done', 300)))
+  for (let t = 0; t < 400; t += 1) { const pose = act('done', t); if (slumbers(pose)) assert.ok(pose.sleep > .75, `${t}`) }
+  assert.ok(!slumbers(act('cold', 14.5)) && slumbers(act('cold', 17)) && !slumbers(act('work', 400)) && !slumbers(act('wait', 400)))
 })
 
 test('asleep he breathes, but his picture stays the same, so that it need not be drawn', () => {

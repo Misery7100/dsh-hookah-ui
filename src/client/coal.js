@@ -416,6 +416,8 @@ export const risen = (was, low, kid, ms, state) => {
  * picture by itself, smoothly, where drawing him anew that often would cost far more.
  */
 const BREATH = [1, 1 - 0.013, 1, 1 + 0.013, 1].map((high, i) => ({ transform: `scale(${1 + (1 - high) / 2}, ${high})`, easing: i % 2 ? 'cubic-bezier(0.12, 0, 0.39, 0)' : 'cubic-bezier(0.61, 1, 0.88, 1)' }))
+/** Whether his eyes are shut in his sleep: he breathes long before that, still smiling after a finish. */
+export const slumbers = ({ breath, sleep = 0, lid = 1 }) => breath === true && (sleep > 0.8 || lid < 0.3)
 /**
  * Asleep he sends up three letters, one after another, and then rests: each one's way as the browser moves it, in his own
  * units; `big` is their size. They are a picture of their own beside his, which stays as it is.
@@ -501,6 +503,7 @@ export function stand(page, place, kid = false) {
     rate = struck.length ? 60 : kid ? kidRate(him.state, one.rate) : one.rate
     mark('data-hui-behind', one.behind)
     breathe(last.breath === true && !calm.matches)
+    snore(!kid && !calm.matches && slumbers(last))
     // What is left of him, low once he has fallen, stays in sight until it is gone.
     mark('data-hui-fell', last.since > 1)
     // Cold he stands still between two glances: the same picture is not drawn twice.
@@ -517,7 +520,17 @@ export function stand(page, place, kid = false) {
     if (on === (breath !== undefined)) return
     if (on) {
       breath = svg.animate(BREATH, { duration: 4400, iterations: Infinity })
-      if (kid) return
+      return
+    }
+    // From where he is just now, not in one step.
+    const { transform } = getComputedStyle(svg)
+    breath.cancel()
+    breath = undefined
+    svg.animate([{ transform }, { transform: 'none' }], { duration: 250, easing: 'ease-out' })
+  }
+  const snore = on => {
+    if (on === (dream !== undefined)) return
+    if (on) {
       dream = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
       dream.setAttribute('viewBox', '-66 -108 132 118')
       dream.classList.add('dream')
@@ -530,13 +543,8 @@ export function stand(page, place, kid = false) {
     // Awake he has none left in the air. Where they were not to be seen, they do not come up to go.
     const last = dream
     dream = undefined
-    if (last && getComputedStyle(last).opacity < 0.5) last.remove()
-    else if (last) last.animate([{ opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = () => last.remove()
-    // From where he is just now, not in one step.
-    const { transform } = getComputedStyle(svg)
-    breath.cancel()
-    breath = undefined
-    svg.animate([{ transform }, { transform: 'none' }], { duration: 250, easing: 'ease-out' })
+    if (getComputedStyle(last).opacity < 0.5) last.remove()
+    else last.animate([{ opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = () => last.remove()
   }
   // The clock of the pictures may stand while the computer sleeps. That time counts for who slept then, not for a later end.
   let clock = Date.now() - performance.now()

@@ -451,7 +451,7 @@ decisions:
 - id: 24
   grade: ASSUMED
   text: |-
-    Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, 4 to 9 px high on the start screen and 3 to 6 in a session, at half strength, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    Once his eyes are shut in his sleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, 4 to 9 px high on the start screen and 3 to 6 in a session, at half strength, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
   paths:
   - src/client/coal.js
   - src/coal/figure.js
@@ -475,6 +475,12 @@ decisions:
       Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, half as big again in a session, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
     why: |-
       Owner 2026-12-27 on 'Subagent coals and sleep letters': B for the letters; the coals squeeze and go to the centre
+  - at: "2026-12-27T06:26:45Z"
+    field: text
+    was: |-
+      Asleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, 4 to 9 px high on the start screen and 3 to 6 in a session, at half strength, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
+    why: |-
+      Seen live: after a finish his breath begins while he still smiles, and letters rose over open eyes
 - id: 25
   grade: ASSUMED
   text: |-
