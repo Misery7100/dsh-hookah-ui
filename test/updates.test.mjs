@@ -68,7 +68,7 @@ test('no answer is no news, and is asked for again', async () => {
   const it = world(), bare = updateSource(() => { throw new Error('refused') }, () => it.at)
   await bare.look(it.manager)
   assert.equal(bare.face.getSnapshot(), true)
-  for (const kept of ['{', 'null', '{"at":1}', '{"at":1,"found":{"a":null},"seen":{}}', '{"at":1,"found":{},"seen":null}']) assert.equal(world({ 'dsh-hookah-ui.updates': kept }).open().face.getSnapshot(), false)
+  for (const kept of ['{', 'null', '{"at":1}', '{"at":1,"found":{"a":null},"seen":{}}', '{"at":1,"found":{},"seen":null}']) assert.equal(world({ 'hookah-harness.updates': kept }).open().face.getSnapshot(), false)
 })
 
 test('two tabs are one reader', async () => {

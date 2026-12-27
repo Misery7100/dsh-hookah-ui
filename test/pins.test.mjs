@@ -18,7 +18,7 @@ const load = async (path) => {
 const { createPanelPins } = await load('.forks/dsh-client-ui-sidebar/src/client/panel-pins.ts')
 const { createViewPins } = await load('.forks/dsh-client-ui-conversation/src/client/view-pins.ts')
 
-for (const [what, create, name, fixed] of [['panels', createPanelPins, 'dsh-hookah-ui.unpinnedPanels', 'plugins'], ['views', createViewPins, 'dsh-hookah-ui.unpinnedViews', 'chat']]) {
+for (const [what, create, name, fixed] of [['panels', createPanelPins, 'hookah-harness.unpinnedPanels', 'plugins'], ['views', createViewPins, 'hookah-harness.unpinnedViews', 'chat']]) {
   test(`unpinned ${what} are kept`, () => {
     const ids = () => create().unpinned.getSnapshot()
     create().setPinned('open-artifacts', false); create().setPinned(fixed, false)

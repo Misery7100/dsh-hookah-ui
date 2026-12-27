@@ -43,7 +43,7 @@ test('bundle registers, scopes, and cleans up', () => {
   const timers = { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
   vm.runInNewContext(readFileSync('lib/client.js', 'utf8'), { window, document, MutationObserver, ...timers })
 
-  assert.equal(entry.id, 'dsh-hookah-ui')
+  assert.equal(entry.id, 'hookah-harness')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
   Object.assign(shared.react, { memo: component => component, createContext: () => ({}) })
   shared['@deepseek-ai/dsh-client-ui-primitives/client'] = {}

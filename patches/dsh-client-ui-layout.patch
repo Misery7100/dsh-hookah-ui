@@ -1,12 +1,12 @@
 diff --git a/src/client/AppFrame.module.css b/src/client/AppFrame.module.css
-index 31d5591..2f6bd83 100644
+index 31d5591..394eafb 100644
 --- a/src/client/AppFrame.module.css
 +++ b/src/client/AppFrame.module.css
 @@ -341,6 +341,20 @@
    transition: none;
  }
  
-+/* dsh-hookah-ui (spec 0042 row 30): what an iPhone finds under its status bar,
++/* hookah-harness (spec 0042 row 30): what an iPhone finds under its status bar,
 +   over the title bar and the overlay layer (20), under the mask (70). iOS from
 +   26 on does not blur what it finds fixed there, and paints the status bar in
 +   its colour if it is over 10px high. Its own element: a pseudo-element counts
@@ -24,7 +24,7 @@ index 31d5591..2f6bd83 100644
    position: absolute;
    inset: var(--dsh-frame-chrome-top, 0px) 0 0;
 diff --git a/src/client/AppFrame.tsx b/src/client/AppFrame.tsx
-index 1886bcc..712da49 100644
+index 1886bcc..b280752 100644
 --- a/src/client/AppFrame.tsx
 +++ b/src/client/AppFrame.tsx
 @@ -50,9 +50,21 @@ function inertProps(inert: boolean): object {
@@ -32,7 +32,7 @@ index 1886bcc..712da49 100644
  }
  
 +/**
-+ * What lies behind the open drawer. dsh-hookah-ui (spec 0042 row 34): `inert` is inherited, so WebKit restyles every
++ * What lies behind the open drawer. hookah-harness (spec 0042 row 34): `inert` is inherited, so WebKit restyles every
 + * element of the chat when it comes and goes, a tenth of a second and more for a long one, before the drawer can move.
 + * Where a finger is the pointer the drawer's mask takes every tap, and `aria-hidden` keeps assistive technology out. The
 + * arrows above an on-screen keyboard still lead to the next field, the message behind the drawer: the focus goes back.

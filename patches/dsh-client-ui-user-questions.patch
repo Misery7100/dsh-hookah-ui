@@ -1,5 +1,5 @@
 diff --git a/src/client/PlanReviewPanel.module.css b/src/client/PlanReviewPanel.module.css
-index 67b302e..05d9062 100644
+index 67b302e..bfb3c3c 100644
 --- a/src/client/PlanReviewPanel.module.css
 +++ b/src/client/PlanReviewPanel.module.css
 @@ -107,3 +107,96 @@
@@ -7,7 +7,7 @@ index 67b302e..05d9062 100644
    align-items: center;
  }
 +
-+/* dsh-hookah-ui (spec 0003 row 8, spec 0005 rows 1, 3, 6): the plan review in
++/* hookah-harness (spec 0003 row 8, spec 0005 rows 1, 3, 6): the plan review in
 +   the question card's shell. */
 +.frame {
 +  flex-direction: column;
@@ -100,7 +100,7 @@ index 67b302e..05d9062 100644
 +  }
 +}
 diff --git a/src/client/PlanReviewPanel.tsx b/src/client/PlanReviewPanel.tsx
-index b7676ed..3b63725 100644
+index b7676ed..5e368b2 100644
 --- a/src/client/PlanReviewPanel.tsx
 +++ b/src/client/PlanReviewPanel.tsx
 @@ -1,6 +1,6 @@
@@ -122,7 +122,7 @@ index b7676ed..3b63725 100644
 -            {renderSlot('conversation.plan-review.actions', { review, requestKey: pending.key })}
 -          </div>
 -        </div>
-+        {/* dsh-hookah-ui (spec 0033 row 1): no strip; the line above the card says that a review waits. */}
++        {/* hookah-harness (spec 0033 row 1): no strip; the line above the card says that a review waits. */}
          <div className={css.summary}>
 -          <h3 className={css.title}>{summary.title}</h3>
 +          <div className={css.titleRow}>
@@ -135,7 +135,7 @@ index b7676ed..3b63725 100644
          </div>
          <div className={css.footer}>
 diff --git a/src/client/QuestionComposer.module.css b/src/client/QuestionComposer.module.css
-index 4df2d81..254697e 100644
+index 4df2d81..c48e702 100644
 --- a/src/client/QuestionComposer.module.css
 +++ b/src/client/QuestionComposer.module.css
 @@ -642,3 +642,555 @@
@@ -143,7 +143,7 @@ index 4df2d81..254697e 100644
    }
  }
 +
-+/* dsh-hookah-ui (spec 0003 rows 3-8): the question card. The card shares the composer card's width, fill and hairline and
++/* hookah-harness (spec 0003 rows 3-8): the question card. The card shares the composer card's width, fill and hairline and
 +   sits above it (the conversation copy keeps the composer in view). */
 +/* Spec 0005 rows 1, 3: the card sits in the transcript column, left-aligned. */
 +.frame {
@@ -695,7 +695,7 @@ index 4df2d81..254697e 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..3f3e3ef 100644
+index fbdd805..6311b8d 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,7 +1,4 @@
@@ -733,7 +733,7 @@ index fbdd805..3f3e3ef 100644
  /**
   * The selection a draft starts with: a recorded answer's own labels, otherwise
 - * the recommended options on a live card and nothing on a settled one.
-+ * nothing. dsh-hookah-ui (spec 0005 row 4): a live card no longer starts with the
++ * nothing. hookah-harness (spec 0005 row 4): a live card no longer starts with the
 + * Recommended options selected.
   * @param question - the question this draft answers.
   * @param answer - the recorded answer for it, when the call settled.
@@ -765,7 +765,7 @@ index fbdd805..3f3e3ef 100644
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
 -function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, t }: {
 +function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange, onKeyDown, letter }: {
-+  /** dsh-hookah-ui: the row's letter; with several answers the row has a box (spec 0042 row 18). */
++  /** hookah-harness: the row's letter; with several answers the row has a box (spec 0042 row 18). */
 +  readonly letter?: ReactNode
    readonly custom: string
    readonly selectedCount: number
@@ -815,7 +815,7 @@ index fbdd805..3f3e3ef 100644
      : <PlanReviewPanel key={question.key} pending={question} review={review} t={props.t} renderSlot={props.renderSlot} />
  }
  
-+/** dsh-hookah-ui (spec 0033 row 4): the longest text a narrow card shows, in lines. */
++/** hookah-harness (spec 0033 row 4): the longest text a narrow card shows, in lines. */
 +const NARROW_LINES = 3
 +
 +/**
@@ -946,7 +946,7 @@ index fbdd805..3f3e3ef 100644
 +    return () => { document.removeEventListener('keydown', onKey) }
 +  }, [busy])
 +
-+  // dsh-hookah-ui (spec 0005 row 3): the countdown sits in the footer, before Skip.
++  // hookah-harness (spec 0005 row 3): the countdown sits in the footer, before Skip.
 +  const countdownBits = countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
 +    <>
 +      <span className={css.waitStatus}>
@@ -1068,7 +1068,7 @@ index fbdd805..3f3e3ef 100644
 -                    {expanded.has('question') ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
 -                  </button>
 -                </Tooltip>
-+              {/* dsh-hookah-ui (spec 0033 row 5): what led to the question is grey, the question stands out. */}
++              {/* hookah-harness (spec 0033 row 5): what led to the question is grey, the question stands out. */}
 +              <div className={css.huiQuestion}>
 +                <div className={css.title} role="heading" aria-level={2} id={`question-${pending.key}-${String(index)}`}>
 +                  {background !== undefined && <div className={css.huiBackground}><MarkdownText text={questionMarkdown(background)} labels={markdownLabels} /></div>}
@@ -1163,7 +1163,7 @@ index fbdd805..3f3e3ef 100644
                      {t('action.skip')}
                    </Button>
 -                  <Button
-+                  {/* dsh-hookah-ui (row 7): a click answers a single choice, so Next and
++                  {/* hookah-harness (row 7): a click answers a single choice, so Next and
 +                      Submit show only for several choices, a typed answer, or a choice on the last question. */}
 +                  {(!hasOptions || question.multiSelect === true || draft.custom.trim() !== ''
 +                    || (index === questions.length - 1 && draft.selected.length > 0)) && <Button
@@ -1186,11 +1186,11 @@ index fbdd805..3f3e3ef 100644
      </div>
    )
 diff --git a/src/client/QuestionReplyView.module.css b/src/client/QuestionReplyView.module.css
-index 5abe124..b660228 100644
+index 5abe124..5e32913 100644
 --- a/src/client/QuestionReplyView.module.css
 +++ b/src/client/QuestionReplyView.module.css
 @@ -1,18 +1,27 @@
-+/* dsh-hookah-ui (spec 0014 row 9): answers sit on the agent's side in a
++/* hookah-harness (spec 0014 row 9): answers sit on the agent's side in a
 +   quiet outlined card, question over answer, no header labels. */
  .row {
    display: flex;
@@ -1308,11 +1308,11 @@ index 6a8aa88..3c05b20 100644
          <span className={css.time}>
 diff --git a/src/client/hui.tsx b/src/client/hui.tsx
 new file mode 100644
-index 0000000..73e3f91
+index 0000000..592aa4a
 --- /dev/null
 +++ b/src/client/hui.tsx
 @@ -0,0 +1,17 @@
-+/** dsh-hookah-ui (spec 0003): helpers for the question card. */
++/** hookah-harness (spec 0003): helpers for the question card. */
 +import { useSyncExternalStore } from 'react'
 +
 +const NO_ESC = '(width < 480px), (hover: none)'
@@ -1331,11 +1331,11 @@ index 0000000..73e3f91
 +export const letterOf = (index: number): string => String.fromCharCode(65 + index)
 diff --git a/src/client/names.ts b/src/client/names.ts
 new file mode 100644
-index 0000000..0228b68
+index 0000000..07ee0e1
 --- /dev/null
 +++ b/src/client/names.ts
 @@ -0,0 +1,64 @@
-+/** dsh-hookah-ui (spec 0033 row 5): plain question text with its names set as code. */
++/** hookah-harness (spec 0033 row 5): plain question text with its names set as code. */
 +
 +/** Left as written: Markdown links and images, and web addresses. */
 +const LINK = String.raw`!?\[[^\]\n]*\]\([^)\n]*\)|<?\bhttps?:\/\/[^\s)>]+`
@@ -1400,7 +1400,7 @@ index 0000000..0228b68
 +  return at === whole.length || before === '' || ASKS.test(before) || !closed(before) ? [undefined, whole] : [before, whole.slice(at).trim()]
 +}
 diff --git a/src/client/question-reply.ts b/src/client/question-reply.ts
-index 590fd65..0f33425 100644
+index 590fd65..dcb130b 100644
 --- a/src/client/question-reply.ts
 +++ b/src/client/question-reply.ts
 @@ -111,9 +111,8 @@ export function answerBlockText(
@@ -1410,7 +1410,7 @@ index 590fd65..0f33425 100644
 -  const heading = question.header && question.header !== question.question
 -    ? `${question.header} — ${question.question}`
 -    : question.question
-+  // dsh-hookah-ui (spec 0014 row 9): no header label, on screen or copied.
++  // hookah-harness (spec 0014 row 9): no header label, on screen or copied.
 +  const heading = question.question
    const answer = values.length === 0
      ? t('reply.skipped')

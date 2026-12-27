@@ -1,24 +1,24 @@
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7cba1a7..73b343b 100644
+index 7cba1a7..2411880 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -292,6 +292,8 @@ export type WorkspaceBrowserInjected = {
      hostInfo: HostObservable<RemoteHostFacts>
      workspaceShortcuts: HostObservable<WorkspaceShortcutState>
      shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
-+    /** dsh-hookah-ui (spec 0038): owners that other plugins named, by session id. */
++    /** hookah-harness (spec 0038): owners that other plugins named, by session id. */
 +    sessionOwners: HostObservable<ReadonlyMap<string, string>>
    }
    /** Open the browser search and focus its input. */
    requestSearch: () => void
 diff --git a/src/client/families.ts b/src/client/families.ts
 new file mode 100644
-index 0000000..31ac0db
+index 0000000..0be6a5b
 --- /dev/null
 +++ b/src/client/families.ts
 @@ -0,0 +1,112 @@
 +/**
-+ * dsh-hookah-ui (spec 0006): child sessions nested one level under the
++ * hookah-harness (spec 0006): child sessions nested one level under the
 + * session they were forked or rewound from, when that session is listed in
 + * the same group. Pure, so test/families.test.mjs runs it without a browser.
 + */
@@ -113,7 +113,7 @@ index 0000000..31ac0db
 +  return undefined
 +}
 +
-+const FOLDED_KEY = 'dsh-hookah-ui:folded'
++const FOLDED_KEY = 'hookah-harness:folded'
 +
 +/** Folded parent ids, from this browser (row 8). */
 +// ponytail: ids of deleted sessions stay in the list; prune against the session list if it ever grows large.
@@ -130,7 +130,7 @@ index 0000000..31ac0db
 +  try { localStorage.setItem(FOLDED_KEY, JSON.stringify(ids)) } catch { /* private mode: folds last until reload */ }
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..4850ee1 100644
+index dabb0b8..b8959ee 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -52,6 +52,7 @@ import {
@@ -153,7 +153,7 @@ index dabb0b8..4850ee1 100644
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
-+  // dsh-hookah-ui (spec 0038): other plugins name the session each session belongs under.
++  // hookah-harness (spec 0038): other plugins name the session each session belongs under.
 +  const { getSnapshot: ownersNow, ...sessionOwners } = createSessionOwners()
 +  ctx.provide('sessionOwners', sessionOwners)
    const rowToast = createSnapshotStore<RowToastState | null>(null)
@@ -478,7 +478,7 @@ index f47ef97..423ed40 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..0a55727 100644
+index 4a7051e..9f310b9 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
 @@ -417,7 +417,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
@@ -518,7 +518,7 @@ index 4a7051e..0a55727 100644
 +  private leaving: SessionId | undefined
 +
 +  /**
-+   * dsh-hookah-ui (spec 0042 row 2): the open Session was archived, here or elsewhere. Its Workspace stays: the window
++   * hookah-harness (spec 0042 row 2): the open Session was archived, here or elsewhere. Its Workspace stays: the window
 +   * goes to that one's blank Session. Without the Workspace, or when none can be made, to the start screen without one.
 +   * On the way to a blank Session an open panel such as the settings stays open.
 +   */
@@ -554,11 +554,11 @@ index 4a7051e..0a55727 100644
  
 diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
 new file mode 100644
-index 0000000..0b6eaaf
+index 0000000..e7e0240
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.module.css
 @@ -0,0 +1,90 @@
-+/* dsh-hookah-ui (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
++/* hookah-harness (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
 +.child {
 +  position: relative;
 +  margin-inline-start: 16px;
@@ -650,11 +650,11 @@ index 0000000..0b6eaaf
 +}
 diff --git a/src/client/rows/FamilyToggle.tsx b/src/client/rows/FamilyToggle.tsx
 new file mode 100644
-index 0000000..6196890
+index 0000000..9842585
 --- /dev/null
 +++ b/src/client/rows/FamilyToggle.tsx
 @@ -0,0 +1,30 @@
-+// dsh-hookah-ui (spec 0006): the 'N sessions' toggle at the end of a parent row's
++// hookah-harness (spec 0006): the 'N sessions' toggle at the end of a parent row's
 +// second line (row 3), with the folded family's most urgent state (row 6). English only.
 +import type { ReactNode } from 'react'
 +import type { Family } from '../families.ts'
@@ -685,14 +685,14 @@ index 0000000..6196890
 +  )
 +}
 diff --git a/src/client/rows/Rows.module.css b/src/client/rows/Rows.module.css
-index 337de85..dccd830 100644
+index 337de85..f83749e 100644
 --- a/src/client/rows/Rows.module.css
 +++ b/src/client/rows/Rows.module.css
 @@ -139,6 +139,11 @@
    color: var(--dsw-alias-label-tertiary);
  }
  
-+/* dsh-hookah-ui (spec 0027 row 1): shown by the plugin's wide-sidebar rules only. */
++/* hookah-harness (spec 0027 row 1): shown by the plugin's wide-sidebar rules only. */
 +.huiRequest {
 +  display: none;
 +}
@@ -705,7 +705,7 @@ index 337de85..dccd830 100644
  }
  
 -/* Hover-card body (figma 169:16903): dark surface in both themes. */
-+/* Hover-card body (dsh-hookah-ui, spec 0027 rows 6-7): a title, then lines of one form. */
++/* Hover-card body (hookah-harness, spec 0027 rows 6-7): a title, then lines of one form. */
  .hoverContent {
    display: flex;
    flex-direction: column;
@@ -763,7 +763,7 @@ index 337de85..dccd830 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..dcd8387 100644
+index a040d1b..d049e1e 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -9,11 +9,11 @@
@@ -793,7 +793,7 @@ index a040d1b..dcd8387 100644
    return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
  }
  
-+/** dsh-hookah-ui (spec 0027 rows 6-7): one line of a hover card, its icon in a column every line shares. */
++/** hookah-harness (spec 0027 rows 6-7): one line of a hover card, its icon in a column every line shares. */
 +function HoverLine({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 +  return (
 +    <div className={css.hoverLine}>
@@ -864,7 +864,7 @@ index a040d1b..dcd8387 100644
 - * Hover-card body: full title, display working directory, relative time, the Session's own scheduled-task
 - * section, and every relevant live status. The task section sits above the
 - * status lines so they stay the card's trailing status line.
-+ * Hover-card body (dsh-hookah-ui, spec 0027 row 6): full title, then every relevant live status and
++ * Hover-card body (hookah-harness, spec 0027 row 6): full title, then every relevant live status and
 + * the age on one line, then the slot's own sections (scheduled tasks, worktree, change requests). The
 + * path shows only for a row outside any Workspace group, where nothing else names the project.
   */
@@ -928,9 +928,9 @@ index a040d1b..dcd8387 100644
    drag?: RowDragProps | undefined
    /** Host account home; POSIX home-rooted hover paths display as `~`. */
    home?: string | undefined
-+  /** dsh-hookah-ui (spec 0027 row 6): name the directory on the hover card; for a row outside any Workspace group. */
++  /** hookah-harness (spec 0027 row 6): name the directory on the hover card; for a row outside any Workspace group. */
 +  showPath?: boolean
-+  /** dsh-hookah-ui (spec 0006): fold or unfold the sessions nested under this row. */
++  /** hookah-harness (spec 0006): fold or unfold the sessions nested under this row. */
 +  onToggleFamily?: ((id: SessionNode['id'], fold?: boolean) => void) | undefined
    t: RowTranslate
  } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
@@ -940,7 +940,7 @@ index a040d1b..dcd8387 100644
        ref={rowRef}
        data-row-key={`session:${node.id}`}
 +      data-hui-row="session"
-+      // dsh-hookah-ui (spec 0022 row 3): what the row's CSS would otherwise look up with :has().
++      // hookah-harness (spec 0022 row 3): what the row's CSS would otherwise look up with :has().
 +      data-hui-dot={(!row.archived && !row.blank && showStatus) || undefined}
 +      data-hui-wait={(!row.archived && !row.blank && primaryStatus.state === 'warning') || undefined}
 +      data-hui-menu={menuOpen || undefined}
@@ -972,7 +972,7 @@ index a040d1b..dcd8387 100644
        >
          {title}
        </MarqueeText>
-+      {/* dsh-hookah-ui (spec 0027 row 1): the change request's icon on the title line; the wide
++      {/* hookah-harness (spec 0027 row 1): the change request's icon on the title line; the wide
 +          sidebar's CSS shows it here and hides it among the trailing details. */}
 +      {!row.blank && row.huiRequest && (
 +        <span className={css.huiRequest} data-hui-part="request">
@@ -984,7 +984,7 @@ index a040d1b..dcd8387 100644
        {!row.blank && (
 -        <span className={css.rowResting}>
 +        <span className={css.rowResting} data-hui-part="meta">
-+          {/* dsh-hookah-ui (spec 0044 row 4): first on the second line, in every state of the row. */}
++          {/* hookah-harness (spec 0044 row 4): first on the second line, in every state of the row. */}
 +          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
            <span
 +            data-hui-part="time"
@@ -1029,7 +1029,7 @@ index a040d1b..dcd8387 100644
          renderSlot={renderSlot}
          t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..1274103 100644
+index c719749..466dd87 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -42,6 +42,7 @@ import {
@@ -1046,7 +1046,7 @@ index c719749..1274103 100644
  /** Grouping, ordering, and archived-filter menu; own open state so it resets with the wide chrome. */
 -function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrderPick, onArchivedFilterPick, t }: {
 +function ViewOptionsMenu({ open, setOpen, groupBy, orderBy, archivedFilter, onGroupPick, onOrderPick, onArchivedFilterPick, t }: {
-+  // dsh-hookah-ui (spec 0022 row 3): held by the section header, which marks itself while the menu is open.
++  // hookah-harness (spec 0022 row 3): held by the section header, which marks itself while the menu is open.
 +  open: boolean
 +  setOpen: (next: boolean | ((open: boolean) => boolean)) => void
    groupBy: SessionGroupBy
@@ -1103,7 +1103,7 @@ index c719749..1274103 100644
    const [storedWatermarks, setStoredWatermarks] = useState<Readonly<Record<string, number>>>({})
    // Advances on user-driven watermark changes so AnimatedRows settles them; automatic raises animate.
    const [watermarkMotionKey, setWatermarkMotionKey] = useState(0)
-+  // dsh-hookah-ui (spec 0006 row 8): folded families, kept in this browser.
++  // hookah-harness (spec 0006 row 8): folded families, kept in this browser.
 +  const [huiFolded, setHuiFolded] = useState(readFolded)
 +  const toggleFamily = useCallback((id: SessionId, fold?: boolean): void => {
 +    setHuiFolded((ids) => {
@@ -1194,11 +1194,11 @@ index c719749..1274103 100644
                  renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
 diff --git a/src/client/rows/hover-status.ts b/src/client/rows/hover-status.ts
 new file mode 100644
-index 0000000..06eee13
+index 0000000..c405874
 --- /dev/null
 +++ b/src/client/rows/hover-status.ts
 @@ -0,0 +1,13 @@
-+/** dsh-hookah-ui (spec 0027 row 6): a Session hover card's status line. */
++/** hookah-harness (spec 0027 row 6): a Session hover card's status line. */
 +
 +/**
 + * Join every live status, and the age once the Session has settled: beside work under way or a
@@ -1213,12 +1213,12 @@ index 0000000..06eee13
 +}
 diff --git a/src/client/session-owners.ts b/src/client/session-owners.ts
 new file mode 100644
-index 0000000..6bbc133
+index 0000000..0cdfbad
 --- /dev/null
 +++ b/src/client/session-owners.ts
 @@ -0,0 +1,64 @@
 +/**
-+ * dsh-hookah-ui (spec 0038): the optional `sessionOwners` client service.
++ * hookah-harness (spec 0038): the optional `sessionOwners` client service.
 + * dsh's session header says who created a session; a plugin says here which
 + * session it belongs under now, and the sidebar nests it there. Pure, so
 + * test/families.test.mjs runs it without a browser.
@@ -1282,7 +1282,7 @@ index 0000000..6bbc133
 +  }
 +}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..6efb952 100644
+index 6c97fc4..ee0a266 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -1297,11 +1297,11 @@ index 6c97fc4..6efb952 100644
    updatedAt: number
    /** Workspace root the Session works in; absent when the Host reports none or an empty path. */
    cwd?: string
-+  /** dsh-hookah-ui (spec 0006): nested one level under its listed parent. */
++  /** hookah-harness (spec 0006): nested one level under its listed parent. */
 +  huiChild?: true
-+  /** dsh-hookah-ui (spec 0006): this row heads nested sessions. */
++  /** hookah-harness (spec 0006): this row heads nested sessions. */
 +  huiFamily?: Family
-+  /** dsh-hookah-ui (spec 0027): dsh's forge plugin has a change request to show for the Session. */
++  /** hookah-harness (spec 0027): dsh's forge plugin has a change request to show for the Session. */
 +  huiRequest?: true
  }
  
@@ -1310,9 +1310,9 @@ index 6c97fc4..6efb952 100644
    expandedGroups: readonly string[]
    /** Browser-local order for Sessions without a backing Workspace account. */
    ungroupedOrder?: readonly string[]
-+  /** dsh-hookah-ui (spec 0006): parents whose nested sessions are folded. */
++  /** hookah-harness (spec 0006): parents whose nested sessions are folded. */
 +  huiFolded?: readonly SessionId[]
-+  /** dsh-hookah-ui (spec 0038): the session each session belongs under, as other plugins say. */
++  /** hookah-harness (spec 0038): the session each session belongs under, as other plugins say. */
 +  huiOwners?: ReadonlyMap<string, string>
  }
  
@@ -1324,7 +1324,7 @@ index 6c97fc4..6efb952 100644
 - * Keep the visible New Session placeholder first, then partition pinned and
 - * ordinary rows without changing either partition's caller order.
 + * Partition pinned and ordinary rows without changing either partition's
-+ * caller order. dsh-hookah-ui: the selected blank Session gets no row until
++ * caller order. hookah-harness: the selected blank Session gets no row until
 + * its first message; the accounts keep its slot, so it then leads its list.
   */
  function sectionMembers(
@@ -1356,7 +1356,7 @@ index 6c97fc4..6efb952 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0027): the addresses of a session's change requests, from the forge plugin's own projection, which
++ * hookah-harness (spec 0027): the addresses of a session's change requests, from the forge plugin's own projection, which
 + * this package has no types for. Written as dsh compares them: without the scheme, the query and letter case.
 + */
 +function requestsOf(s: SessionSummary): readonly string[] {
@@ -1364,13 +1364,13 @@ index 6c97fc4..6efb952 100644
 +  return (values?.forgeChangeRequests ?? []).filter(request => request.dismissed !== true).map(request => request.url.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase())
 +}
 +
-+/** dsh-hookah-ui (spec 0027): whether its row has the icon of one. */
++/** hookah-harness (spec 0027): whether its row has the icon of one. */
 +export function hasRequest(s: SessionSummary): boolean {
 +  return requestsOf(s).length > 0
 +}
 +
 +/**
-+ * dsh-hookah-ui (spec 0006): each family's parent row, then its children unless
++ * hookah-harness (spec 0006): each family's parent row, then its children unless
 + * folded; a family holding the open session stays open (row 8).
 + */
 +function huiNest(

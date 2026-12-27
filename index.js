@@ -30,16 +30,16 @@ export function updateWarning(forks, installed = pkg => copies.installed(pkg)) {
     let upstream
     try { upstream = JSON.parse(readFileSync(new URL(`${pkg}/upstream.json`, forks), 'utf8')) } catch {
       return checkout
-        ? `dsh-hookah-ui: the package copies are not built, ${LOOK}. ${fix}`
-        : `dsh-hookah-ui: this install has no package copies, ${LOOK}. Install dsh-hookah-ui from npm, which ships them built.`
+        ? `hookah-harness: the package copies are not built, ${LOOK}. ${fix}`
+        : `hookah-harness: this install has no package copies, ${LOOK}. Install hookah-harness from npm, which ships them built.`
     }
     const found = installed(pkg)
     const running = found ?? 'another version'
     if (running !== upstream.version) {
       const dsh = found ? `dsh ${found}` : null
       return checkout
-        ? `dsh-hookah-ui: the package copies were built for dsh ${upstream.version}, but dsh ${running} is running, ${LOOK}. ${fix}`
-        : `dsh-hookah-ui: this release's package copies were built for dsh ${upstream.version}, but ${dsh ?? 'another dsh version'} is running, ${LOOK}. Update dsh-hookah-ui to a release built for ${dsh ?? 'your dsh'}.`
+        ? `hookah-harness: the package copies were built for dsh ${upstream.version}, but dsh ${running} is running, ${LOOK}. ${fix}`
+        : `hookah-harness: this release's package copies were built for dsh ${upstream.version}, but ${dsh ?? 'another dsh version'} is running, ${LOOK}. Update hookah-harness to a release built for ${dsh ?? 'your dsh'}.`
     }
   }
   return null
@@ -216,7 +216,7 @@ export function apply(ctx, config) {
   }
   ctx.inject(['configEditor', 'settings', 'loader'], (c) => {
     const share = shareSettings(c.configEditor, (error) => {
-      c.logger?.warn('dsh-hookah-ui: a setting could not be written to its other row: %s', error?.message ?? error)
+      c.logger?.warn('hookah-harness: a setting could not be written to its other row: %s', error?.message ?? error)
     })
     // dsh refuses a write asked for from inside another one: it announces a change there, and a plugin that is
     // installed or switched on starts there. These wait for their turn outside it.

@@ -1,5 +1,5 @@
 diff --git a/src/chat-settings.ts b/src/chat-settings.ts
-index ae9333b..ee33fab 100644
+index ae9333b..143f59b 100644
 --- a/src/chat-settings.ts
 +++ b/src/chat-settings.ts
 @@ -3,7 +3,8 @@
@@ -7,19 +7,19 @@ index ae9333b..ee33fab 100644
  
  /** Settings namespace owned by the Chat target. */
 -export const CHAT_SETTINGS_NAMESPACE = 'ui-chat'
-+// dsh-hookah-ui: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
++// hookah-harness: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
 +export const CHAT_SETTINGS_NAMESPACE = 'ui-chat-copy'
  
  /** Field carrying the work-details presentation mode. */
  export const TRANSCRIPT_VIEW_FIELD = 'transcriptView'
 diff --git a/src/client/answer-text.ts b/src/client/answer-text.ts
 new file mode 100644
-index 0000000..b8558e0
+index 0000000..1c419f8
 --- /dev/null
 +++ b/src/client/answer-text.ts
 @@ -0,0 +1,29 @@
 +/**
-+ * dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is sent as a message that holds nothing but a
++ * hookah-harness (spec 0031 row 5): a press in an interactive reply is sent as a message that holds nothing but a
 + * hookah-ui block of the kind answer, one 'question | answer' row each.
 + */
 +
@@ -48,7 +48,7 @@ index 0000000..b8558e0
 +  }).join(', ')
 +}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index be6b076..ed8b93a 100644
+index be6b076..e8e0bbd 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -46,6 +46,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
@@ -70,7 +70,7 @@ index be6b076..ed8b93a 100644
 -  const linkOpening = createSnapshotStore(chatSettings.getSnapshot().value?.linkOpening ?? DEFAULT_LINK_OPENING)
 -  ctx.effect(() => chatSettings.subscribe(() => {
 -    const accepted = chatSettings.getSnapshot().value?.linkOpening
-+  // dsh-hookah-ui (spec 0040 row 2): links-go.ts.
++  // hookah-harness (spec 0040 row 2): links-go.ts.
 +  const ourBrowser = (): boolean => (ctx.get('sidebarRightTabs')?.get('browser') as { huiArtifacts?: true } | undefined)?.huiArtifacts === true
 +  const destination = () => linksGo(chatSettings.getSnapshot(), ourBrowser())
 +  const linkOpening = createSnapshotStore(destination() ?? DEFAULT_LINK_OPENING)
@@ -115,7 +115,7 @@ index be6b076..ed8b93a 100644
  
  }
 diff --git a/src/client/chat/ApprovalCommand.tsx b/src/client/chat/ApprovalCommand.tsx
-index 7e515bf..e603743 100644
+index 7e515bf..cb4a8d5 100644
 --- a/src/client/chat/ApprovalCommand.tsx
 +++ b/src/client/chat/ApprovalCommand.tsx
 @@ -1,5 +1,6 @@
@@ -130,7 +130,7 @@ index 7e515bf..e603743 100644
    }
  }
  
-+/** dsh-hookah-ui (spec 0033 row 3): a script longer than this scrolls in its block and says its length. */
++/** hookah-harness (spec 0033 row 3): a script longer than this scrolls in its block and says its length. */
 +const SHOWN_LINES = 10
 +
  /**
@@ -174,11 +174,11 @@ index 7e515bf..e603743 100644
  }
 diff --git a/src/client/chat/ArtifactCards.module.css b/src/client/chat/ArtifactCards.module.css
 new file mode 100644
-index 0000000..0b51d18
+index 0000000..ba23ef3
 --- /dev/null
 +++ b/src/client/chat/ArtifactCards.module.css
 @@ -0,0 +1,87 @@
-+/* dsh-hookah-ui (spec 0046 row 3). The delivered files have the same card, Deliverables.module.css in their package. */
++/* hookah-harness (spec 0046 row 3). The delivered files have the same card, Deliverables.module.css in their package. */
 +/* As wide as the longest of them, not as the page: a wide chat would make long empty boxes. */
 +.cards {
 +  display: flex;
@@ -267,11 +267,11 @@ index 0000000..0b51d18
 +}
 diff --git a/src/client/chat/ArtifactCards.tsx b/src/client/chat/ArtifactCards.tsx
 new file mode 100644
-index 0000000..154c99c
+index 0000000..80376ba
 --- /dev/null
 +++ b/src/client/chat/ArtifactCards.tsx
 @@ -0,0 +1,58 @@
-+/** dsh-hookah-ui (spec 0046 row 3): links to artifacts that stand alone in their line, as cards. */
++/** hookah-harness (spec 0046 row 3): links to artifacts that stand alone in their line, as cards. */
 +import { memo, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, useMarkdownDelegate } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { artifactId, artifactLinks } from './artifact-links.ts'
@@ -354,7 +354,7 @@ index 284b26e..27a19e3 100644
  .actions {
    margin-top: 16px;
 diff --git a/src/client/chat/AssistantMarkdown.tsx b/src/client/chat/AssistantMarkdown.tsx
-index 62b42fa..49455d2 100644
+index 62b42fa..945f5d2 100644
 --- a/src/client/chat/AssistantMarkdown.tsx
 +++ b/src/client/chat/AssistantMarkdown.tsx
 @@ -1,12 +1,14 @@
@@ -420,7 +420,7 @@ index 62b42fa..49455d2 100644
    )
  })
  
-+/** dsh-hookah-ui (spec 0046 rows 3-4): dsh's Markdown, with links to artifacts alone in their line as cards, and names for bare addresses. */
++/** hookah-harness (spec 0046 rows 3-4): dsh's Markdown, with links to artifacts alone in their line as cards, and names for bare addresses. */
 +function ReplyText({ text, ...rest }: ComponentProps<typeof MarkdownText>): ReactNode {
 +  const streaming = rest.streaming === true
 +  useArtifactPages(text, streaming)
@@ -444,7 +444,7 @@ index 3904d13..e25146e 100644
        reasoningHidden={reasoningHidden}
        useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..6ae242b 100644
+index 2c169ba..f2d626c 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
 @@ -8,6 +8,9 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
@@ -481,11 +481,11 @@ index 2c169ba..6ae242b 100644
      return (location?.kind === 'turn' || location?.kind === 'step') && location.turn.status === 'open'
    })
    const holding = !running && latestTurnOpen
-+  // dsh-hookah-ui (spec 0032 row 5): a string, so a chunk that keeps the phase renders nothing.
++  // hookah-harness (spec 0032 row 5): a string, so a chunk that keeps the phase renders nothing.
 +  const phase = useChat(runningPhase)
-+  // dsh-hookah-ui (spec 0033 row 2)
++  // hookah-harness (spec 0033 row 2)
 +  const asks = useSessionStatus(sessions => asksFor(sessions.get(sessionId)?.pendingInteraction))
-+  // dsh-hookah-ui (spec 0047 row 3)
++  // hookah-harness (spec 0047 row 3)
 +  const directory = useSessions(state => selectSessionDirectory(state, sessionId))
    const seatProps = {
      nodeStore, useChatNode, useChatNodeBottom, useChatNodeProcess, usePresentation,
@@ -514,7 +514,7 @@ index 2c169ba..6ae242b 100644
      ...pendingRows,
    ]
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..0653bc2 100644
+index ba9f481..3c062f8 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
 @@ -1,5 +1,5 @@
@@ -542,7 +542,7 @@ index ba9f481..0653bc2 100644
  
  type SeatProps = Omit<ComponentProps<typeof ChatNodeSeat>, 'nodeKey' | 'groupPart'>
  type ChatGroupSeatProps = SeatProps & {
-+  /** dsh-hookah-ui (spec 0033 row 2): what the session waits for; its running group says so. */
++  /** hookah-harness (spec 0033 row 2): what the session waits for; its running group says so. */
 +  readonly asks: Asks | undefined
    readonly groupKey: GroupKey
    readonly useChatGroup: ChatFlowSlotProps['useChatGroup']
@@ -563,7 +563,7 @@ index ba9f481..0653bc2 100644
  }) {
    const data = useChatGroup(groupKey, group => group?.data)
 -  const detailed = usePresentation(policy => data?.closed === false && policy.liveProcessDetail)
-+  // dsh-hookah-ui (spec 0015): an open group's rows already show the running step.
++  // hookah-harness (spec 0015): an open group's rows already show the running step.
 +  const detailed = usePresentation(policy => data?.closed === false && policy.liveProcessDetail) && !open
    const live = useStableLiveProcessTitle({
      activity: data?.summary.running ?? 'thinking',
@@ -620,7 +620,7 @@ index ba9f481..0653bc2 100644
 -  // Detailed keeps the latest completed Turn flat, like a running one, until the next input.
 -  const grouped = props.usePresentation(policy =>
 -    stepRunsGrouped(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
-+  // dsh-hookah-ui (spec 0015 row 18): every mode groups. Where dsh lists rows flat (Verbose, and Detailed's
++  // hookah-harness (spec 0015 row 18): every mode groups. Where dsh lists rows flat (Verbose, and Detailed's
 +  // running Turn) the group shows open until the reader closes it.
 +  const grouped = true
 +  const live = props.usePresentation(policy =>
@@ -638,7 +638,7 @@ index ba9f481..0653bc2 100644
    const selectOpen = useCallback((state: Readonly<ChatStoreState>) => spec !== undefined
      && turnProcessOpen(state, spec, deferCollapse), [spec, deferCollapse])
    const storedOpen = props.useStore(selectOpen)
-+  // dsh-hookah-ui (spec 0017 row 10): with every reply kept, a group after the first reply is not
++  // hookah-harness (spec 0017 row 10): with every reply kept, a group after the first reply is not
 +  // folded by the Turn line; it shows in place as its own closed group.
 +  const keepReplies = props.usePresentation(policy => policy.foldedReplies === 'all')
 +  const firstAnchor = props.useChatNode(firstKey, node => node?.anchorSeq)
@@ -647,7 +647,7 @@ index ba9f481..0653bc2 100644
    const outerHidden = foldCompleted && presentation?.turnClosed === true && spec !== undefined
 -    && !alwaysOpen && !storedOpen
 +    && !alwaysOpen && !storedOpen && underLine
-+  // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
++  // hookah-harness (spec 0016 row 6): shown by an open turn line, drawn nested under it.
 +  const nested = foldCompleted && presentation?.turnClosed === true && spec !== undefined && !alwaysOpen && storedOpen
 +    && underLine
    const revealOuter = useCallback(() => {
@@ -686,7 +686,7 @@ index ba9f481..0653bc2 100644
        </div>
        <div ref={bodyRef} id={bodyId} className={classes.join(' ')} data-step-process-body
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..b762f70 100644
+index 748f73b..927b549 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
 @@ -4,13 +4,16 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -711,7 +711,7 @@ index 748f73b..b762f70 100644
    readonly useChatNodeBottom: ChatFlowSlotProps['useChatNodeBottom']
    readonly deferCollapse: boolean
    readonly useGroupAction: ChatFlowSlotProps['useGroupAction']
-+  /** dsh-hookah-ui (spec 0047 row 3): the folder the session is in now; `cwd` is the one it began in. */
++  /** hookah-harness (spec 0047 row 3): the folder the session is in now; `cwd` is the one it began in. */
 +  readonly directory: string | undefined
  }
  
@@ -729,7 +729,7 @@ index 748f73b..b762f70 100644
    const processMember = routedNode !== undefined
      && processWindowReady
      && !replyRow
-+    // dsh-hookah-ui (spec 0017 row 10): with every reply kept, work after the first reply stays in place.
++    // hookah-harness (spec 0017 row 10): with every reply kept, work after the first reply stays in place.
 +    && (!keepReplies || foldedByTurnLine(routedNode.anchorSeq, groupPart === 'reasoning',
 +      processPresentation?.firstReplyAnchorSeq ?? null))
      && !isAtOrOutside(routedNode, 'turn')
@@ -740,7 +740,7 @@ index 748f73b..b762f70 100644
      && routedNode.kind === 'assistant-step'
      && routedNode.data.step === processSpec.answerStep
 -  const ownsDisclosure = routedNode?.kind === 'turn-process' || processAnswer || replyRow
-+  // dsh-hookah-ui (spec 0015 row 8): a notice line folds its Turn's work like the 'Completed in' line it replaces.
++  // hookah-harness (spec 0015 row 8): a notice line folds its Turn's work like the 'Completed in' line it replaces.
 +  const ownsDisclosure = routedNode?.kind === 'turn-process' || routedNode?.kind === 'turn-trigger' || processAnswer || replyRow
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
@@ -750,7 +750,7 @@ index 748f73b..b762f70 100644
        spec: processSpec,
        foldable,
 -      hasContent: !interleavedInput && (processSpec.inlineReasoning || (keepReplies
-+      // dsh-hookah-ui (spec 0017 row 10): after a kept reply the answer's reasoning shows in place.
++      // hookah-harness (spec 0017 row 10): after a kept reply the answer's reasoning shows in place.
 +      hasContent: !interleavedInput && ((processSpec.inlineReasoning
 +        && (!keepReplies || (processPresentation?.firstReplyAnchorSeq ?? null) === null)) || (keepReplies
          ? processPresentation?.hasNonReplyProcess === true
@@ -766,7 +766,7 @@ index 748f73b..b762f70 100644
    const controllerInactive = routedNode?.kind === 'turn-process'
      && foldCompleted && !foldable
    const processHidden = controllerInactive || (foldable && processMember && !processOpen)
-+  // dsh-hookah-ui (spec 0017 row 17): an answered question card inside what an open Turn line folds is
++  // hookah-harness (spec 0017 row 17): an answered question card inside what an open Turn line folds is
 +  // drawn nested with the work around it.
 +  const nestedCard = routedNode?.kind === 'question-reply' && processSpec !== undefined && processWindowReady
 +    && processPresentation?.turnClosed === true && !alwaysOpen && processOpen
@@ -794,7 +794,7 @@ index 748f73b..b762f70 100644
        loadImage,
        turnProcess,
 -      stepRunsGrouped: stepRunsGroupedHere,
-+      // dsh-hookah-ui (spec 0015 row 18): in every work-details mode.
++      // hookah-harness (spec 0015 row 18): in every work-details mode.
 +      stepRunsGrouped: true,
      }, [
      node, groupPart, cwd, openFile, inspectCall, inspectRequest, forkAt,
@@ -815,22 +815,22 @@ index 748f73b..b762f70 100644
        data-chat-node-key={routedNode.key}
        data-chat-group-part={groupPart}
 -      data-chat-flow-kind={routedNode.kind}
-+      // dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is spaced as an answered question is.
++      // hookah-harness (spec 0031 row 5): a press in an interactive reply is spaced as an answered question is.
 +      data-chat-flow-kind={pressed ? 'question-reply' : routedNode.kind}
 +      data-hui-own={pressed ? '' : undefined}
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
 +      data-hui-line-state={turnLineOf(routedNode, turnProcess)}
-+      // dsh-hookah-ui (spec 0047 row 3)
++      // hookah-harness (spec 0047 row 3)
 +      data-hui-command={commandMarks(routedNode as ChatNode, [cwd, directory])}
-+      // dsh-hookah-ui (spec 0016 row 6): shown by an open turn line, drawn nested under it.
++      // hookah-harness (spec 0016 row 6): shown by an open turn line, drawn nested under it.
 +      data-hui-nested={(processMember && foldable && !alwaysOpen && !processHidden) || nestedCard || undefined}
      >
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
 diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
-index 9999911..0eb8da2 100644
+index 9999911..027bd9d 100644
 --- a/src/client/chat/ChatView.module.css
 +++ b/src/client/chat/ChatView.module.css
 @@ -99,10 +99,10 @@
@@ -860,7 +860,7 @@ index 9999911..0eb8da2 100644
    --dsh-chat-flow-gap: 4px;
  }
  
-+/* dsh-hookah-ui (spec 0022 row 2): ':where(div)' above and below names the tag every child of the flow has,
++/* hookah-harness (spec 0022 row 2): ':where(div)' above and below names the tag every child of the flow has,
 +   so the browser tests these rules on divs, not on every element. */
  /* Settled-flow identity boundary. It is neutral until it becomes the natural
     measurement/mount unit for a virtualizer without changing the column gap. */
@@ -886,7 +886,7 @@ index 9999911..0eb8da2 100644
  
 -.running + [data-pending-steering] {
 -  --dsh-chat-flow-gap: 0px;
-+/* dsh-hookah-ui (spec 0047 row 1): 52px above a steering message, waiting or taken in, so that it does not move between
++/* hookah-harness (spec 0047 row 1): 52px above a steering message, waiting or taken in, so that it does not move between
 +   the two. The status row is 44px of them, and a turn's footer stands for as much; a tool group that says what works has no such
 +   row (styles.css hides it, and gives a taken-in message the 52px where its own gaps would win). */
 +:not([data-pending-steering]) + [data-pending-steering] {
@@ -907,7 +907,7 @@ index 9999911..0eb8da2 100644
 -  color: var(--dsw-alias-label-deep-diving);
 -  font-size: calc(var(--dsh-content-font-size, 14px) - 2px);
 -  line-height: calc(22px + var(--dsh-content-font-delta, 0px));
-+  /* dsh-hookah-ui (spec 0032 rows 3, 5): a line like a running group's header. */
++  /* hookah-harness (spec 0032 rows 3, 5): a line like a running group's header. */
 +  color: var(--dsw-alias-label-secondary);
 +  font-size: var(--dsh-content-font-size, 14px);
 +  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
@@ -1010,7 +1010,7 @@ index 9999911..0eb8da2 100644
    line-height: calc(18px + var(--dsh-content-font-delta-secondary, 0px));
  }
  
-+/* dsh-hookah-ui (spec 0036 row 13): the same height whatever it shows. */
++/* hookah-harness (spec 0036 row 13): the same height whatever it shows. */
  .older {
    overflow-anchor: none;
 +  display: grid;
@@ -1066,7 +1066,7 @@ index 9999911..0eb8da2 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0036 row 12): from the header to the input field, its shape at the end; a low window cuts its
++/* hookah-harness (spec 0036 row 12): from the header to the input field, its shape at the end; a low window cuts its
 +   top. The room is a variable of its own, only while a session opens: .root keeps the live lengths from its rows. */
 +.frame[data-opening] {
 +  --hui-room: calc(var(--dsh-conversation-viewport-height, 60vh) - var(--dsh-composer-height, 0px) - 64px);
@@ -1091,7 +1091,7 @@ index 9999911..0eb8da2 100644
  
  /* Floating controls sit outside the clipped transcript. A standalone Chat
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..9fb2ff3 100644
+index 9927264..ce98685 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
 @@ -15,11 +15,16 @@ import { isAtOrOutside } from '../contract/group-tree.ts'
@@ -1127,7 +1127,7 @@ index 9927264..9fb2ff3 100644
    // Every fence in the flow dispatches by language; the content is the plain
    // code block, so a language without a layer renders as code without diff rows.
 -  const renderCode = useCallback((fence: MarkdownDelegateFenceInfo) => renderSlot('conversation.chat.markdown.fence', fence, {
-+  // dsh-hookah-ui (spec 0046 row 3): links to artifacts alone in their line come as a fence too.
++  // hookah-harness (spec 0046 row 3): links to artifacts alone in their line come as a fence too.
 +  const renderCode = useCallback((fence: MarkdownDelegateFenceInfo) => fence.lang === ARTIFACT_FENCE && artifactLinks(fence.code).length > 0
 +    ? <ArtifactCards code={fence.code} words={kindWords} /> : renderSlot('conversation.chat.markdown.fence', fence, {
      entryKey: fence.lang,
@@ -1143,7 +1143,7 @@ index 9927264..9fb2ff3 100644
      return () => { clearTimeout(timer) }
    }, [running, deferCompletedTurns])
    const openState = useSession(s => s.openState)
-+  // dsh-hookah-ui (spec 0011 rows 4 and 7): with a question waiting the button says so, and is there at any distance.
++  // hookah-harness (spec 0011 rows 4 and 7): with a question waiting the button says so, and is there at any distance.
 +  const waiting = useSessionStatus(sessions => sessions.get(sessionId)?.pendingInteraction != null)
    const openError = useSession(s => s.openError)
    const loadingOlder = useSession(s => s.loadingOlder)
@@ -1152,7 +1152,7 @@ index 9927264..9fb2ff3 100644
      loadedTurns: turnNavigationItems,
      transcriptView,
    })
-+  // dsh-hookah-ui (spec 0039): the session panel's Outputs and Sources. A link goes the way a message's links go; a thing
++  // hookah-harness (spec 0039): the session panel's Outputs and Sources. A link goes the way a message's links go; a thing
 +  // without a viewer leads to its turn, the last one that began before it, loaded or not.
 +  const { navigateToTurn } = scroll
 +  useEffect(() => {
@@ -1175,7 +1175,7 @@ index 9927264..9fb2ff3 100644
 +  useEffect(() => listRef.current === null || columnRef.current === null ? undefined
 +    : sleepRows(listRef.current, columnRef.current), [listRef, columnRef])
    const focusTranscript = useCallback(() => { listRef.current?.focus({ preventScroll: true }) }, [listRef])
-+  // dsh-hookah-ui (spec 0036 row 13): the button goes with the press, so the focus it had goes to the transcript.
++  // hookah-harness (spec 0036 row 13): the button goes with the press, so the focus it had goes to the transcript.
 +  const loadEarlier = useCallback(() => { focusTranscript(); scroll.loadEarlier() }, [focusTranscript, scroll.loadEarlier])
    const interactionSurfaceRef = useRef<HTMLDivElement>(null)
    const interactionIds = useInteractionIds(ids => ids)
@@ -1199,7 +1199,7 @@ index 9927264..9fb2ff3 100644
              data-chat-motion={deferCompletedTurns && scroll.initialized
                && (running || motionTail || pendingInputs.length > 0) ? '' : undefined}>
 -            {openState === 'loading' && <div className={css.hint}>{t('chat.loadingHistory')}</div>}
-+            {/* dsh-hookah-ui (spec 0036 row 12): the shape of a conversation where its end will be. Not over messages
++            {/* hookah-harness (spec 0036 row 12): the shape of a conversation where its end will be. Not over messages
 +                that are there while dsh reads a session again. */}
 +            {opening && <div className={css.opening}><div data-hui-ghosts="talk" role="status">{t('chat.loadingHistory')}</div></div>}
              {openState === 'error' && openError !== null && (
@@ -1226,7 +1226,7 @@ index 9927264..9fb2ff3 100644
 -                      className={state === current ? undefined : css.historyHidden}>{label}</span>
 -                  })}
 -                </button>
-+              // dsh-hookah-ui (spec 0036 row 13): one height while there are more, so nothing moves. The shape of a page that
++              // hookah-harness (spec 0036 row 13): one height while there are more, so nothing moves. The shape of a page that
 +              // comes; words when it did not. Idle it stands above the screen, where the next page is asked for before it
 +              // shows: it is only seen when the messages do not fill the screen, and has dsh's button for that.
 +              <div className={css.older} ref={scroll.historyEdgeRef} data-chat-history={historyLoadStatus} data-more={hasMore || undefined}>
@@ -1248,7 +1248,7 @@ index 9927264..9fb2ff3 100644
                  cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
                }, { hookContext: flowContext })}
              </MarkdownDelegateProvider>
-+            {/* dsh-hookah-ui (spec 0020 row 1): the session panel's line about background work. */}
++            {/* hookah-harness (spec 0020 row 1): the session panel's line about background work. */}
 +            {renderSlot('conversation.chat.background', {})}
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
@@ -1268,7 +1268,7 @@ index 9927264..9fb2ff3 100644
              aria-label={t('chat.toBottom')}
              onClick={scroll.returnToBottom}
 diff --git a/src/client/chat/CommandStatusRow.tsx b/src/client/chat/CommandStatusRow.tsx
-index d55f3d6..88d2cce 100644
+index d55f3d6..649343f 100644
 --- a/src/client/chat/CommandStatusRow.tsx
 +++ b/src/client/chat/CommandStatusRow.tsx
 @@ -1,13 +1,10 @@
@@ -1291,7 +1291,7 @@ index d55f3d6..88d2cce 100644
  }
  
  /** Render a running or settled status with optional multiline details.
-+ * dsh-hookah-ui (spec 0037 row 1): as a notice line.
++ * hookah-harness (spec 0037 row 1): as a notice line.
   * @param props - localized labels, status, and expandable content.
   * @returns the status row.
   */
@@ -1338,7 +1338,7 @@ index d55f3d6..88d2cce 100644
    )
  })
 diff --git a/src/client/chat/CompactionCommandCard.tsx b/src/client/chat/CompactionCommandCard.tsx
-index 284250d..d5c4bd3 100644
+index 284250d..efc04fe 100644
 --- a/src/client/chat/CompactionCommandCard.tsx
 +++ b/src/client/chat/CompactionCommandCard.tsx
 @@ -3,7 +3,7 @@
@@ -1362,7 +1362,7 @@ index 284250d..d5c4bd3 100644
    }
 -  if (node.outcome !== null) return <GenericCommandCard node={node} t={t} />
 -  return <GenericCommandCard node={node} t={t} runningSummary={t('message.compaction.running')} />
-+  // dsh-hookah-ui (spec 0037 row 1): said in words, as dsh's own compaction is; no command name before them.
++  // hookah-harness (spec 0037 row 1): said in words, as dsh's own compaction is; no command name before them.
 +  const text = node.outcome?.text
 +  if (node.outcome === null) return <CommandStatusRow title={t('message.compaction.running')} state="running" summary="" body={null} t={t} />
 +  return node.outcome.kind === 'error'
@@ -1370,7 +1370,7 @@ index 284250d..d5c4bd3 100644
 +    : <CommandStatusRow title={text ?? t('message.compaction')} state="ok" summary="" body={null} t={t} />
  }
 diff --git a/src/client/chat/CompactionItem.tsx b/src/client/chat/CompactionItem.tsx
-index 742fd74..ab3eeab 100644
+index 742fd74..f1d78e2 100644
 --- a/src/client/chat/CompactionItem.tsx
 +++ b/src/client/chat/CompactionItem.tsx
 @@ -1,16 +1,11 @@
@@ -1417,7 +1417,7 @@ index 742fd74..ab3eeab 100644
 -    ? t('message.compaction.completed', {
 -      items: node.shadowedItemCount,
 -      tokens: node.shadowedTokenCount,
-+  // dsh-hookah-ui (spec 0037 row 1): a notice line, with the same words for /compact and for dsh's own compaction.
++  // hookah-harness (spec 0037 row 1): a notice line, with the same words for /compact and for dsh's own compaction.
 +  const detail = node.shadowedItemCount !== null && node.shadowedTokenCount !== null
 +    ? t('message.compaction.counts', {
 +      items: formatExactTokens(node.shadowedItemCount, t),
@@ -1458,7 +1458,7 @@ index 742fd74..ab3eeab 100644
      </div>
    )
 diff --git a/src/client/chat/GenericCommandCard.tsx b/src/client/chat/GenericCommandCard.tsx
-index 32c3915..92d15e7 100644
+index 32c3915..d05286a 100644
 --- a/src/client/chat/GenericCommandCard.tsx
 +++ b/src/client/chat/GenericCommandCard.tsx
 @@ -5,23 +5,21 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
@@ -1486,18 +1486,18 @@ index 32c3915..92d15e7 100644
 -  // command name.
 -  const title = node.name ?? t('command.title')
 +  // The summary already carries the settlement text, so the title is the command name,
-+  // as it was typed (dsh-hookah-ui, spec 0037 row 1).
++  // as it was typed (hookah-harness, spec 0037 row 1).
 +  const title = node.name === null ? t('command.title') : `/${node.name}`
    const state = node.outcome === null ? 'running' : node.outcome.kind === 'error' ? 'error' : 'ok'
    const body = text !== undefined && text.includes('\n') ? text : null
    return <CommandStatusRow title={title} state={state} summary={summary} body={body} t={t} />
 diff --git a/src/client/chat/MessageClamp.tsx b/src/client/chat/MessageClamp.tsx
 new file mode 100644
-index 0000000..4d8b791
+index 0000000..a5ae52c
 --- /dev/null
 +++ b/src/client/chat/MessageClamp.tsx
 @@ -0,0 +1,55 @@
-+/** dsh-hookah-ui (spec 0025 row 1): a long message of the owner shows its first lines until it is opened. */
++/** hookah-harness (spec 0025 row 1): a long message of the owner shows its first lines until it is opened. */
 +import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 +import { flushSync } from 'react-dom'
 +import type { ChatViewSlotProps } from '../contract/slots.ts'
@@ -1553,7 +1553,7 @@ index 0000000..4d8b791
 +  )
 +}
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
-index de70efe..68dbf1a 100644
+index de70efe..7a4b008 100644
 --- a/src/client/chat/MessageIconActions.module.css
 +++ b/src/client/chat/MessageIconActions.module.css
 @@ -36,26 +36,22 @@
@@ -1563,7 +1563,7 @@ index de70efe..68dbf1a 100644
 -/* Earlier user-authored flow rows and opted-in turn tails reveal the complete
 -   actions row on hover or focus-within. Opacity keeps layout stable, and
 -   devices without hover keep every row visible. */
-+/* dsh-hookah-ui (spec 0018 row 2): every user-authored flow row and turn tail,
++/* hookah-harness (spec 0018 row 2): every user-authored flow row and turn tail,
 +   the last ones included, reveals its actions row while the message is hovered
 +   (a tail: while the pointer is on any Turn of its exchange, footer-reveal.ts),
 +   a button in it has keyboard focus, or its menu or panel is open. Opacity keeps
@@ -1611,7 +1611,7 @@ index de70efe..68dbf1a 100644
    display: inline-flex;
    align-items: center;
 diff --git a/src/client/chat/MessageIconActions.tsx b/src/client/chat/MessageIconActions.tsx
-index d6e58e2..962910b 100644
+index d6e58e2..cabeaa1 100644
 --- a/src/client/chat/MessageIconActions.tsx
 +++ b/src/client/chat/MessageIconActions.tsx
 @@ -7,6 +7,7 @@ import {
@@ -1628,7 +1628,7 @@ index d6e58e2..962910b 100644
    const { copied, onCopy } = useClipboardCopy(text)
 -  const clockEl = time === undefined ? null : (
 -    <span className={clock === 'start' ? css.timeStart : css.timeEnd}>
-+  // dsh-hookah-ui (spec 0015 row 10, spec 0016 row 2): in English both footers
++  // hookah-harness (spec 0015 row 10, spec 0016 row 2): in English both footers
 +  // read '3 min ago' after their buttons, with the full date and time on hover.
 +  const relative = relativeClocks(t)
 +  const placed = relative ? 'end' : clock
@@ -1664,7 +1664,7 @@ index d6e58e2..962910b 100644
      </div>
    )
 diff --git a/src/client/chat/MessageItem.module.css b/src/client/chat/MessageItem.module.css
-index 8e749b4..56e1bcf 100644
+index 8e749b4..91e9679 100644
 --- a/src/client/chat/MessageItem.module.css
 +++ b/src/client/chat/MessageItem.module.css
 @@ -28,7 +28,8 @@
@@ -1672,7 +1672,7 @@ index 8e749b4..56e1bcf 100644
  }
  
 -/* Inherited-history divider: a hairline split by a centered caption. The
-+/* Inherited-history divider: a line split by a centered caption; dsh-hookah-ui
++/* Inherited-history divider: a line split by a centered caption; hookah-harness
 +   (spec 0042 row 23): the wave of the 'New' line, in grey. The
     bottom padding approaches the inter-turn space above it, so the divider
     does not read as the next message's header. */
@@ -1694,7 +1694,7 @@ index 8e749b4..56e1bcf 100644
    box-sizing: border-box;
  }
  
-+/* dsh-hookah-ui (spec 0042 row 1): a line icon on a quiet tile, as on the files the agent hands over. */
++/* hookah-harness (spec 0042 row 1): a line icon on a quiet tile, as on the files the agent hands over. */
  .fileIcon {
 +  display: grid;
    flex: none;
@@ -1713,7 +1713,7 @@ index 8e749b4..56e1bcf 100644
    line-height: 15px;
  }
 +
-+/* dsh-hookah-ui (spec 0025 row 1): a long message's first 10 lines, fading into
++/* hookah-harness (spec 0025 row 1): a long message's first 10 lines, fading into
 +   the bubble. clip, not hidden: find-in-page and focus must not scroll it. */
 +/* Closing scrolls its start into view: the bubble's padding and some room above it. */
 +.messageBox {
@@ -1750,7 +1750,7 @@ index 8e749b4..56e1bcf 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..d631c38 100644
+index 9508d98..0e48184 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
 @@ -1,11 +1,10 @@
@@ -1804,7 +1804,7 @@ index 9508d98..d631c38 100644
    failed: boolean
 -  /** Whether the row sits beside step-group headers and uses their type size. */
 -  grouped: boolean
-+  /** dsh-hookah-ui: this line shows that the turn works; false once the retried answer arrives. */
++  /** hookah-harness: this line shows that the turn works; false once the retried answer arrives. */
 +  live: boolean
    inspect: (() => void) | undefined
    t: ChatViewSlotProps['t']
@@ -1819,7 +1819,7 @@ index 9508d98..d631c38 100644
    // The row keeps one retrying state from the delay through the in-flight request, so the label and
    // shimmer do not flip to the settled text for the frames between two attempts.
 -  const retrying = active || inFlight
-+  // dsh-hookah-ui (spec 0037 row 3): until the retried answer shows something, not until its step ends.
++  // hookah-harness (spec 0037 row 3): until the retried answer shows something, not until its step ends.
 +  const retrying = active || live
    const label = retrying
      ? t('message.retry.active')
@@ -1832,7 +1832,7 @@ index 9508d98..d631c38 100644
    const title = t('message.retry.title', { label, retry: node.retry, maximum })
 -  const remaining = t('message.retry.countdown', { seconds })
 +  const status = active ? t('message.retry.status', { label, retry: node.retry, maximum, seconds }) : title
-+  // dsh-hookah-ui (spec 0037 row 1): a notice line; it carries the working animation while nothing else does.
++  // hookah-harness (spec 0037 row 1): a notice line; it carries the working animation while nothing else does.
    return (
 -    <div className={grouped ? css.retryBesideGroups : undefined} data-retry-row data-inspect-scope
 -      data-active={retrying || undefined} data-failed={failed || undefined}>
@@ -1888,7 +1888,7 @@ index 9508d98..d631c38 100644
 +  )
 +}
 +
-+/** dsh-hookah-ui (spec 0043): where a turn was cut off, and by what when the reader did not do it. */
++/** hookah-harness (spec 0043): where a turn was cut off, and by what when the reader did not do it. */
 +function TurnStoppedItem({ code, action, t }: {
 +  code: string
 +  action: ComponentProps<typeof NoticeLine>['action']
@@ -1928,7 +1928,7 @@ index 9508d98..d631c38 100644
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
-+  // dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply shows as an answered question does,
++  // hookah-harness (spec 0031 row 5): a press in an interactive reply shows as an answered question does,
 +  // on the agent's side without actions, drawn by the layer of its code block.
 +  const { renderCode } = useMarkdownDelegate()
 +  const answer = prepared.attachments.length === 0 && parts.rest.length === 0 ? answerCode(prepared.text) : undefined
@@ -1955,7 +1955,7 @@ index 9508d98..d631c38 100644
 -    const error = data.status === 'interrupted' ? t('message.taskStopped') : data.error
 -    return <CommandStatusRow title={title} state={error === undefined ? 'ok' : 'error'} summary={error ?? t('command.done')}
 -      body={error?.includes('\n') ? error : null} t={t} />
-+    // dsh-hookah-ui (spec 0037 row 1): in words, without the command's name.
++    // hookah-harness (spec 0037 row 1): in words, without the command's name.
 +    if (data.status === 'running' && running) return <CommandStatusRow title={t('message.compaction.running')} state="running" summary="" body={null} t={t} />
 +    const error = data.status === 'ended' ? data.error : t('message.taskStopped')
 +    return <CommandStatusRow title={t(error === undefined ? 'message.compaction' : 'message.compaction.failed')} state={error === undefined ? 'ok' : 'error'}
@@ -2018,11 +2018,11 @@ index 9508d98..d631c38 100644
  /** Explicit unknown-surface keyed Chat renderer. */
 diff --git a/src/client/chat/NoticeLine.module.css b/src/client/chat/NoticeLine.module.css
 new file mode 100644
-index 0000000..38530cd
+index 0000000..ed8d666
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.module.css
 @@ -0,0 +1,142 @@
-+/* dsh-hookah-ui (spec 0037 row 1): lines about the conversation itself, in the type of the 'Completed in' line. */
++/* hookah-harness (spec 0037 row 1): lines about the conversation itself, in the type of the 'Completed in' line. */
 +.root {
 +  min-width: 0;
 +  color: var(--dsw-alias-label-secondary);
@@ -2166,12 +2166,12 @@ index 0000000..38530cd
 +}
 diff --git a/src/client/chat/NoticeLine.tsx b/src/client/chat/NoticeLine.tsx
 new file mode 100644
-index 0000000..1f70455
+index 0000000..f626749
 --- /dev/null
 +++ b/src/client/chat/NoticeLine.tsx
 @@ -0,0 +1,66 @@
 +/**
-+ * dsh-hookah-ui (spec 0037 row 1): one line about the conversation itself, a command, a compaction, a retry or a
++ * hookah-harness (spec 0037 row 1): one line about the conversation itself, a command, a compaction, a retry or a
 + * failure, in the look of the 'Completed in' line: words without an icon, and a chevron when there is more to see.
 + */
 +import { useId, useState, type ReactNode } from 'react'
@@ -2237,7 +2237,7 @@ index 0000000..1f70455
 +  )
 +}
 diff --git a/src/client/chat/ReasoningRow.module.css b/src/client/chat/ReasoningRow.module.css
-index 0fe5aab..5aab8bd 100644
+index 0fe5aab..3430419 100644
 --- a/src/client/chat/ReasoningRow.module.css
 +++ b/src/client/chat/ReasoningRow.module.css
 @@ -75,3 +75,10 @@
@@ -2245,14 +2245,14 @@ index 0fe5aab..5aab8bd 100644
    min-width: 0;
  }
 +
-+/* dsh-hookah-ui (spec 0029 row 9): on a phone the thought stands under its kind. */
++/* hookah-harness (spec 0029 row 9): on a phone the thought stands under its kind. */
 +@media (width < 480px) {
 +  .root:not([data-expanded]) {
 +    height: 38px;
 +  }
 +}
 diff --git a/src/client/chat/ReasoningRow.tsx b/src/client/chat/ReasoningRow.tsx
-index 6ee6d49..3f8ca77 100644
+index 6ee6d49..ed96f23 100644
 --- a/src/client/chat/ReasoningRow.tsx
 +++ b/src/client/chat/ReasoningRow.tsx
 @@ -1,14 +1,19 @@
@@ -2282,9 +2282,9 @@ index 6ee6d49..3f8ca77 100644
    const summary = useMemo(() => summaryText.replaceAll('**', ''), [summaryText])
 -  const preview = usePresentation(policy => !expanded && summary !== ''
 -    && (running || policy.settledReasoningPreview))
-+  // dsh-hookah-ui (spec 0017 row 16): a settled row keeps its summary line, and its chevron, when opened.
++  // hookah-harness (spec 0017 row 16): a settled row keeps its summary line, and its chevron, when opened.
 +  const preview = (!expanded || !running) && summary !== ''
-+  // dsh-hookah-ui (spec 0017 row 19): Compact, where dsh drops the preview, leaves the row out of a card
++  // hookah-harness (spec 0017 row 19): Compact, where dsh drops the preview, leaves the row out of a card
 +  // that holds anything else (styles.css); alone, it keeps its preview like the other modes.
 +  const omitted = usePresentation(policy => !policy.settledReasoningPreview)
 +  const keepLine = expanded && !running && preview
@@ -2377,7 +2377,7 @@ index 6ee6d49..3f8ca77 100644
          collapsedContent={collapsedContent}
        >
 diff --git a/src/client/chat/RunningStatus.tsx b/src/client/chat/RunningStatus.tsx
-index 2405fd6..39bebd3 100644
+index 2405fd6..a7f923e 100644
 --- a/src/client/chat/RunningStatus.tsx
 +++ b/src/client/chat/RunningStatus.tsx
 @@ -1,14 +1,18 @@
@@ -2397,7 +2397,7 @@ index 2405fd6..39bebd3 100644
 +
  interface RunningStatusProps {
 -  readonly startTime: number | undefined
-+  /** dsh-hookah-ui (spec 0032 row 5): the phase and when it began, from runningPhase. */
++  /** hookah-harness (spec 0032 row 5): the phase and when it began, from runningPhase. */
 +  readonly phase: string
    /** Freeze the shown duration while the Client cannot observe the Session. */
    readonly paused: boolean
@@ -2455,7 +2455,7 @@ index 2405fd6..39bebd3 100644
      </div>
    )
 diff --git a/src/client/chat/StatsPills.module.css b/src/client/chat/StatsPills.module.css
-index 18a7fd9..718215c 100644
+index 18a7fd9..19f3fd5 100644
 --- a/src/client/chat/StatsPills.module.css
 +++ b/src/client/chat/StatsPills.module.css
 @@ -61,3 +61,35 @@ button.pill[aria-expanded='true'] {
@@ -2463,7 +2463,7 @@ index 18a7fd9..718215c 100644
    margin: 0 6px;
  }
 +
-+/* dsh-hookah-ui (spec 0028 row 2): the same figures as a section of the session card. */
++/* hookah-harness (spec 0028 row 2): the same figures as a section of the session card. */
 +/* The card keeps 16px between sections; one without a title goes on with the one above. */
 +.huiSection[data-hui-more] {
 +  margin-top: -11px;
@@ -2495,7 +2495,7 @@ index 18a7fd9..718215c 100644
 +  text-align: right;
 +}
 diff --git a/src/client/chat/StatsPills.tsx b/src/client/chat/StatsPills.tsx
-index 857651e..ee440a2 100644
+index 857651e..5773b50 100644
 --- a/src/client/chat/StatsPills.tsx
 +++ b/src/client/chat/StatsPills.tsx
 @@ -4,7 +4,7 @@
@@ -2511,7 +2511,7 @@ index 857651e..ee440a2 100644
    useProjection: UseProjection
    /** The owning dock's locale seat. */
    t: Translate
-+  /** dsh-hookah-ui (spec 0028 row 2): set by ui-conversation's copy, whose session card shows each entry as a section (spec 0035 row 7). */
++  /** hookah-harness (spec 0028 row 2): set by ui-conversation's copy, whose session card shows each entry as a section (spec 0035 row 7). */
 +  huiCard?: boolean
  }
  
@@ -2521,7 +2521,7 @@ index 857651e..ee440a2 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0035 row 7): one entry as a section of the session card. A missing title continues the section
++ * hookah-harness (spec 0035 row 7): one entry as a section of the session card. A missing title continues the section
 + * above, as the cache hit does in Compact mode.
 + */
 +function CardSection({ stat, title, total, exact, rows }: {
@@ -2600,7 +2600,7 @@ index 857651e..ee440a2 100644
      return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
    }
 diff --git a/src/client/chat/TurnProcessNodeView.tsx b/src/client/chat/TurnProcessNodeView.tsx
-index 3c601ef..8b208c3 100644
+index 3c601ef..9cbce41 100644
 --- a/src/client/chat/TurnProcessNodeView.tsx
 +++ b/src/client/chat/TurnProcessNodeView.tsx
 @@ -3,6 +3,7 @@ import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primit
@@ -2624,7 +2624,7 @@ index 3c601ef..8b208c3 100644
      : formatRunDuration(elapsedMs, t)
 -  // Other end reasons retain elapsed time; only stops and failure replace it.
 -  const label = stopped ? t('message.stopped')
-+  // dsh-hookah-ui (spec 0043 row 2): a cut-off Turn keeps its time here; its last line says that it stopped, on the
++  // hookah-harness (spec 0043 row 2): a cut-off Turn keeps its time here; its last line says that it stopped, on the
 +  // screen and to a screen reader.
 +  const label = stopped ? t('message.turnProcess.workedFor')
      : reason === 'error' ? t('message.turnProcess.failed')
@@ -2636,7 +2636,7 @@ index 3c601ef..8b208c3 100644
        : t('message.turnProcess.worked')
    return (
 diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
-index 54d84df..4047a84 100644
+index 54d84df..d6f6b31 100644
 --- a/src/client/chat/TurnTailNodeView.tsx
 +++ b/src/client/chat/TurnTailNodeView.tsx
 @@ -1,10 +1,10 @@
@@ -2659,7 +2659,7 @@ index 54d84df..4047a84 100644
      if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process'
 -      || (skipWarning && node.kind === 'turn-max-tokens')) continue
 +      || (skipWarning && node.kind === 'turn-max-tokens')
-+      // dsh-hookah-ui (spec 0043 row 1): the line of a turn that was stopped keeps its reply the last.
++      // hookah-harness (spec 0043 row 1): the line of a turn that was stopped keeps its reply the last.
 +      || (node.kind === 'turn-error' && (node.data.code === 'STOPPED' || node.data.code === 'RESTARTED'))) continue
      return node
    }
@@ -2676,7 +2676,7 @@ index 54d84df..4047a84 100644
 -    return block !== undefined && hasAssistantReplyContent([block])
 -  })
    const branchAction = useCallback(() => { forkAt(data.seq) }, [data.seq, forkAt])
-+  // dsh-hookah-ui (spec 0018): only the exchange's footer Turn shows actions; they copy and count the
++  // hookah-harness (spec 0018): only the exchange's footer Turn shows actions; they copy and count the
 +  // whole exchange (rows 4-5) and otherwise act on this Turn (row 6).
 +  const exchange = useChat(snapshot => exchangeOf(snapshot, data.turn), sameExchange)
 +  const copyText = useMemo(() => exchange === null ? '' : exchangeText(exchange), [exchange])
@@ -2733,7 +2733,7 @@ index 54d84df..4047a84 100644
        />
      </div>
 diff --git a/src/client/chat/TurnTriggerNodeView.tsx b/src/client/chat/TurnTriggerNodeView.tsx
-index 3a46576..87c3409 100644
+index 3a46576..28f1e2f 100644
 --- a/src/client/chat/TurnTriggerNodeView.tsx
 +++ b/src/client/chat/TurnTriggerNodeView.tsx
 @@ -1,54 +1,54 @@
@@ -2788,7 +2788,7 @@ index 3a46576..87c3409 100644
    )
 -  const date = new Date(node.data.time)
 -  const time = formatMessageClock(node.data.time, t)
-+  // dsh-hookah-ui (spec 0015 row 8): one line, no icon and no clock: the
++  // hookah-harness (spec 0015 row 8): one line, no icon and no clock: the
 +  // notice, then the closed Turn's duration ('Failed' for a failure; a cut-off
 +  // Turn says so in its last line, spec 0043). The chevron opens the notice text and folds the
 +  // Turn's work with it; data-hui-turn-line lets the plugin's CSS hide the
@@ -2830,7 +2830,7 @@ index 3a46576..87c3409 100644
          <div className={css.content}><NoticeBody content={node.data.content} source={node.data.source} t={t} /></div>
        </div>}
 diff --git a/src/client/chat/TurnUsagePanel.tsx b/src/client/chat/TurnUsagePanel.tsx
-index 56146e6..b1240b5 100644
+index 56146e6..b432dd0 100644
 --- a/src/client/chat/TurnUsagePanel.tsx
 +++ b/src/client/chat/TurnUsagePanel.tsx
 @@ -1,7 +1,7 @@
@@ -2846,7 +2846,7 @@ index 56146e6..b1240b5 100644
  
  export interface TurnUsagePanelProps {
    usage: TurnTokenUsage
-+  /** dsh-hookah-ui (spec 0018 row 5): an exchange's Turns; the panel then shows the exchange's sum. */
++  /** hookah-harness (spec 0018 row 5): an exchange's Turns; the panel then shows the exchange's sum. */
 +  turns?: readonly { readonly turn: number; readonly trigger: string | undefined; readonly totalTokens: number }[] | undefined
    /** The owning view's locale seat, passed down as a plain prop. */
    t: ChatViewSlotProps['t']
@@ -2983,12 +2983,12 @@ index ee5638e..37a3908 100644
          <div className={css.referenceSummary}>
 diff --git a/src/client/chat/artifact-links.ts b/src/client/chat/artifact-links.ts
 new file mode 100644
-index 0000000..f154910
+index 0000000..c874afe
 --- /dev/null
 +++ b/src/client/chat/artifact-links.ts
 @@ -0,0 +1,105 @@
 +/**
-+ * dsh-hookah-ui (spec 0046 rows 3-4): links to artifacts of Open Artifacts in a reply's Markdown. Pure, so
++ * hookah-harness (spec 0046 rows 3-4): links to artifacts of Open Artifacts in a reply's Markdown. Pure, so
 + * test/artifact-links.test.mjs runs it without a browser.
 + *
 + * dsh's Markdown is not one of the plugin's copies. A line that is nothing but such a link becomes a fence of a language
@@ -3094,11 +3094,11 @@ index 0000000..f154910
 +}
 diff --git a/src/client/chat/artifact-pages.ts b/src/client/chat/artifact-pages.ts
 new file mode 100644
-index 0000000..7ac6cbb
+index 0000000..933e777
 --- /dev/null
 +++ b/src/client/chat/artifact-pages.ts
 @@ -0,0 +1,63 @@
-+/** dsh-hookah-ui (spec 0046 row 4): the names and kinds of Open Artifacts' artifacts, for the links in replies. */
++/** hookah-harness (spec 0046 row 4): the names and kinds of Open Artifacts' artifacts, for the links in replies. */
 +import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 +import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 +import { isArtifact } from '../links-go.ts'
@@ -3163,11 +3163,11 @@ index 0000000..7ac6cbb
 +}
 diff --git a/src/client/chat/asks.ts b/src/client/chat/asks.ts
 new file mode 100644
-index 0000000..6175785
+index 0000000..9907c06
 --- /dev/null
 +++ b/src/client/chat/asks.ts
 @@ -0,0 +1,23 @@
-+/** dsh-hookah-ui (spec 0033 row 2): what a session waits for, for the words of its running group. */
++/** hookah-harness (spec 0033 row 2): what a session waits for, for the words of its running group. */
 +
 +/** What the user is asked for: an answer, the review of a plan, or an approval. */
 +export type Asks = 'answer' | 'review' | 'approval'
@@ -3192,11 +3192,11 @@ index 0000000..6175785
 +}
 diff --git a/src/client/chat/command-marks.ts b/src/client/chat/command-marks.ts
 new file mode 100644
-index 0000000..ab5fc86
+index 0000000..b717f33
 --- /dev/null
 +++ b/src/client/chat/command-marks.ts
 @@ -0,0 +1,38 @@
-+/** dsh-hookah-ui (spec 0047 row 3): what the block of a command leaves out or adds, for styles.css; dsh draws the block. */
++/** hookah-harness (spec 0047 row 3): what the block of a command leaves out or adds, for styles.css; dsh draws the block. */
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +
 +/** What dsh's shell tools say for a command that printed nothing. How it ended may follow only where the row says it too. */
@@ -3236,12 +3236,12 @@ index 0000000..ab5fc86
 +}
 diff --git a/src/client/chat/exchange.ts b/src/client/chat/exchange.ts
 new file mode 100644
-index 0000000..c90ce9f
+index 0000000..8e7dac1
 --- /dev/null
 +++ b/src/client/chat/exchange.ts
 @@ -0,0 +1,121 @@
 +/**
-+ * dsh-hookah-ui (spec 0018): one footer per exchange. An exchange is a Turn opened by the owner's
++ * hookah-harness (spec 0018): one footer per exchange. An exchange is a Turn opened by the owner's
 + * message and every following Turn up to the next one the owner opens; only its last Turn with a
 + * reply shows a footer, which copies and counts the whole exchange. A press in an interactive reply
 + * goes on with the exchange, as an answered question does (spec 0031 row 5).
@@ -3363,12 +3363,12 @@ index 0000000..c90ce9f
 +}
 diff --git a/src/client/chat/footer-reveal.ts b/src/client/chat/footer-reveal.ts
 new file mode 100644
-index 0000000..2c0ab17
+index 0000000..bf62dfa
 --- /dev/null
 +++ b/src/client/chat/footer-reveal.ts
 @@ -0,0 +1,75 @@
 +/**
-+ * dsh-hookah-ui (spec 0018 row 2): the footer of an exchange shows while the pointer is on any of its
++ * hookah-harness (spec 0018 row 2): the footer of an exchange shows while the pointer is on any of its
 + * Turns. It sits in the last Turn's tail, a later sibling, so one listener marks it (data-hui-reveal,
 + * MessageIconActions.module.css); a sibling selector would restyle every later seat on each move.
 + */
@@ -3444,11 +3444,11 @@ index 0000000..2c0ab17
 +}
 diff --git a/src/client/chat/kind-width.ts b/src/client/chat/kind-width.ts
 new file mode 100644
-index 0000000..a398f64
+index 0000000..b8f25d6
 --- /dev/null
 +++ b/src/client/chat/kind-width.ts
 @@ -0,0 +1,51 @@
-+// dsh-hookah-ui (spec 0016 row 3): an opened step-group card lines its rows'
++// hookah-harness (spec 0016 row 3): an opened step-group card lines its rows'
 +// details up on its widest kind label ("Create subagent", "Tool call").
 +import { useLayoutEffect, type RefObject } from 'react'
 +import { measureOnResize, measureSoon } from './measure-batch.ts'
@@ -3501,12 +3501,12 @@ index 0000000..a398f64
 +}
 diff --git a/src/client/chat/last-rows-first.ts b/src/client/chat/last-rows-first.ts
 new file mode 100644
-index 0000000..e19aed7
+index 0000000..54e445d
 --- /dev/null
 +++ b/src/client/chat/last-rows-first.ts
 @@ -0,0 +1,63 @@
 +/**
-+ * dsh-hookah-ui (spec 0036 row 7): a session opens at its end, so its last rows are drawn first and the rows above them
++ * hookah-harness (spec 0036 row 7): a session opens at its end, so its last rows are drawn first and the rows above them
 + * right after the first paint, in a render the browser may interrupt. Nothing on the screen moves: the transcript is
 + * held at its floor while they come in above. A reader who acts before they are there gets them at once.
 + */
@@ -3570,11 +3570,11 @@ index 0000000..e19aed7
 +}
 diff --git a/src/client/chat/measure-batch.ts b/src/client/chat/measure-batch.ts
 new file mode 100644
-index 0000000..f876542
+index 0000000..73d7030
 --- /dev/null
 +++ b/src/client/chat/measure-batch.ts
 @@ -0,0 +1,62 @@
-+// dsh-hookah-ui (spec 0022 row 1): layout reads of one commit run together, then their writes. A read
++// hookah-harness (spec 0022 row 1): layout reads of one commit run together, then their writes. A read
 +// after another row's write makes the browser restyle and lay out the page again for every row.
 +import { flushSync } from 'react-dom'
 +
@@ -3638,11 +3638,11 @@ index 0000000..f876542
 +}
 diff --git a/src/client/chat/message-length.ts b/src/client/chat/message-length.ts
 new file mode 100644
-index 0000000..66de6f2
+index 0000000..67d98d3
 --- /dev/null
 +++ b/src/client/chat/message-length.ts
 @@ -0,0 +1,13 @@
-+/** dsh-hookah-ui (spec 0025 row 1): a message is cut only past 12 lines, so the button never hides just a line or two. */
++/** hookah-harness (spec 0025 row 1): a message is cut only past 12 lines, so the button never hides just a line or two. */
 +const LONG_LINES = 12
 +const SHOWN_LINES = 10
 +
@@ -3657,12 +3657,12 @@ index 0000000..66de6f2
 +export const isBrief = (text: string): boolean => text.length < 400 && text.split('\n').length < 8
 diff --git a/src/client/chat/next-step.ts b/src/client/chat/next-step.ts
 new file mode 100644
-index 0000000..b7f2708
+index 0000000..4279afa
 --- /dev/null
 +++ b/src/client/chat/next-step.ts
 @@ -0,0 +1,59 @@
 +/**
-+ * dsh-hookah-ui (spec 0037 row 9): the next step of a turn that failed or was cut off, offered under its line, and what
++ * hookah-harness (spec 0037 row 9): the next step of a turn that failed or was cut off, offered under its line, and what
 + * a press sends.
 + */
 +import type { Context } from '@deepseek-ai/cordis'
@@ -3754,11 +3754,11 @@ index c499c10..861b58c 100644
    ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({
 diff --git a/src/client/chat/relative-clock.ts b/src/client/chat/relative-clock.ts
 new file mode 100644
-index 0000000..1d7238c
+index 0000000..b2c8d1c
 --- /dev/null
 +++ b/src/client/chat/relative-clock.ts
 @@ -0,0 +1,79 @@
-+// dsh-hookah-ui (spec 0015 row 10): the turn footer's time as relative words
++// hookah-harness (spec 0015 row 10): the turn footer's time as relative words
 +// with the locale's full date and time on hover.
 +import { useSyncExternalStore } from 'react'
 +import { en } from '../locale.ts'
@@ -3839,11 +3839,11 @@ index 0000000..1d7238c
 +}
 diff --git a/src/client/chat/running-phase.ts b/src/client/chat/running-phase.ts
 new file mode 100644
-index 0000000..ad31edc
+index 0000000..60c678e
 --- /dev/null
 +++ b/src/client/chat/running-phase.ts
 @@ -0,0 +1,50 @@
-+/** dsh-hookah-ui (spec 0032 row 5): what a running turn waits for while no tool group runs. */
++/** hookah-harness (spec 0032 row 5): what a running turn waits for while no tool group runs. */
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +import type { ChatSnapshot } from '../contract/snapshot.ts'
 +import { assistantText } from './turn-assistant.ts'
@@ -3851,7 +3851,7 @@ index 0000000..ad31edc
 +/** waiting: for the model's first text; writing: text arrives; finishing: the answer is there, the turn still open. */
 +export type RunningPhase = 'waiting' | 'writing' | 'finishing'
 +
-+/** dsh-hookah-ui (spec 0037 row 1): a retry or a compaction at work says so on its own line. */
++/** hookah-harness (spec 0037 row 1): a retry or a compaction at work says so on its own line. */
 +const atWork = (node: ChatNode): boolean =>
 +  (node.kind === 'model-retry' && (node.data.current.retryState === 'scheduled' || node.data.inFlight))
 +  || (node.kind === 'compaction' && node.data.kind === 'compaction-progress' && node.data.status === 'running')
@@ -3895,12 +3895,12 @@ index 0000000..ad31edc
 +}
 diff --git a/src/client/chat/sleeping-rows.ts b/src/client/chat/sleeping-rows.ts
 new file mode 100644
-index 0000000..1b06955
+index 0000000..d1ddeca
 --- /dev/null
 +++ b/src/client/chat/sleeping-rows.ts
 @@ -0,0 +1,168 @@
 +/**
-+ * dsh-hookah-ui (spec 0036 row 1): transcript rows far from the screen sleep. dsh keeps every row it has loaded in the
++ * hookah-harness (spec 0036 row 1): transcript rows far from the screen sleep. dsh keeps every row it has loaded in the
 + * page, and one new word at the end makes the browser restyle and lay out all of them. A sleeping row keeps its box, at
 + * the height it was measured at, and the browser skips what is in it (`content-visibility`); it still finds, selects and
 + * reads out the text, and wakes a row by itself where a jump lands on one.
@@ -4068,7 +4068,7 @@ index 0000000..1b06955
 +  }
 +}
 diff --git a/src/client/chat/stat-dialog.module.css b/src/client/chat/stat-dialog.module.css
-index b66a519..ce20872 100644
+index b66a519..e61b93b 100644
 --- a/src/client/chat/stat-dialog.module.css
 +++ b/src/client/chat/stat-dialog.module.css
 @@ -47,13 +47,15 @@
@@ -4076,7 +4076,7 @@ index b66a519..ce20872 100644
    justify-content: space-between;
    gap: 16px;
 -  margin-bottom: 8px;
-+  /* dsh-hookah-ui (owner 2026-12-22): no rule under a heading; it stands 10px above its rows. */
++  /* hookah-harness (owner 2026-12-22): no rule under a heading; it stands 10px above its rows. */
 +  margin-bottom: 10px;
    color: var(--dsw-alias-label-primary);
    font-weight: 500;
@@ -4089,7 +4089,7 @@ index b66a519..ce20872 100644
    border-top: 0.5px solid var(--dsw-alias-border-l2);
  }
 diff --git a/src/client/chat/step-process.ts b/src/client/chat/step-process.ts
-index 7237943..7cf9254 100644
+index 7237943..3a4498a 100644
 --- a/src/client/chat/step-process.ts
 +++ b/src/client/chat/step-process.ts
 @@ -1,22 +1,24 @@
@@ -4103,7 +4103,7 @@ index 7237943..7cf9254 100644
  /**
 - * Decide whether a Turn shows its step runs behind group headers or flat.
 - * Detailed keeps the open Turn, and the latest completed Turn until the next input, flat.
-+ * dsh-hookah-ui (spec 0015 row 18): decide whether a Turn's step groups start open. Every mode groups
++ * hookah-harness (spec 0015 row 18): decide whether a Turn's step groups start open. Every mode groups
 + * step runs, where dsh lists Verbose's, and Detailed's running Turn's, as flat rows. Verbose opens all;
 + * Detailed opens the running Turn's, and the latest completed Turn's until the next input.
   * @param grouping - the work-details mode's step grouping.
@@ -4128,7 +4128,7 @@ index 7237943..7cf9254 100644
    return summary.counts.length > 3 ? t('message.stepProcess.more', { title }) : title
  }
  
-+// dsh-hookah-ui (spec 0015 row 4): a closed group's title with counts, in
++// hookah-harness (spec 0015 row 4): a closed group's title with counts, in
 +// English; other languages keep processTitle. Phrases per category: a verb,
 +// then the count with its noun ('a file' at one), or a fixed phrase.
 +const COUNTED: Partial<Record<ProcessActivity, readonly [verb: string, one: string, many: string]>> = {
@@ -4179,7 +4179,7 @@ index 7237943..7cf9254 100644
   * @param summary - ranked work and phase evidence for this range.
 diff --git a/src/client/chat/turn-line.ts b/src/client/chat/turn-line.ts
 new file mode 100644
-index 0000000..936b9ca
+index 0000000..03350a3
 --- /dev/null
 +++ b/src/client/chat/turn-line.ts
 @@ -0,0 +1,34 @@
@@ -4189,7 +4189,7 @@ index 0000000..936b9ca
 +type Turn = Extract<ChatNode['location'], { kind: 'turn' }>['turn']
 +
 +/**
-+ * dsh-hookah-ui (spec 0043 row 2): how long a closed Turn worked, for the line above it.
++ * hookah-harness (spec 0043 row 2): how long a closed Turn worked, for the line above it.
 + * @param turn - the closed Turn.
 + * @returns milliseconds; undefined when the Turn's start is not loaded, or dsh was killed in it: its end then has the
 + * time of the last record, which may be minutes too early. 'unsaid' when such a Turn was cut off: its last line says all.
@@ -4202,7 +4202,7 @@ index 0000000..936b9ca
 +}
 +
 +/**
-+ * dsh-hookah-ui (spec 0022 row 3): the Turn line a seat shows, for the stylesheet. A closed Turn's own line
++ * hookah-harness (spec 0022 row 3): the Turn line a seat shows, for the stylesheet. A closed Turn's own line
 + * ('Completed in') is 'open' or 'closed' with its aria-expanded; a notice line that stands in for it is 'notice'.
 + * @param node - the seat's Node.
 + * @param process - the Turn process state the seat hands to its view.
@@ -4248,14 +4248,14 @@ index b1ab1e3..7553dcc 100644
        anchor: { kind: 'loaded', key: item.anchorKey },
      })
 diff --git a/src/client/chat/use-chat-navigation.ts b/src/client/chat/use-chat-navigation.ts
-index f2c9aae..05d2ec2 100644
+index f2c9aae..0ea23f2 100644
 --- a/src/client/chat/use-chat-navigation.ts
 +++ b/src/client/chat/use-chat-navigation.ts
 @@ -130,11 +130,16 @@ export class ChatNavigation {
      this.onHistoryIntent(intent)
    }
  
-+  /** dsh-hookah-ui (spec 0036 row 13): at the end nothing is asked for, unless the messages do not reach the top of the screen. */
++  /** hookah-harness (spec 0036 row 13): at the end nothing is asked for, unless the messages do not reach the top of the screen. */
 +  private get resting(): boolean { return this.reading.followingTail && !this.viewport.historyShown() }
 +
    /** Coalesce event-driven checks; waiting never schedules its own next frame. */
@@ -4263,7 +4263,7 @@ index f2c9aae..05d2ec2 100644
      if (!this.input.isOpen || this.input.historyLoadStatus === 'error') return
 -    if (this.historyIntent === 'none' && (this.input.historyLoadStatus !== 'idle'
 -      || !this.input.hasMore || this.reading.followingTail)) return
-+    // dsh-hookah-ui (spec 0036 row 13): dsh drops its intent when a page comes while a button is held or something
++    // hookah-harness (spec 0036 row 13): dsh drops its intent when a page comes while a button is held or something
 +    // moves, and then waits for a press. The page goes in at the next pause instead.
 +    if (this.historyIntent === 'none' && (!['idle', 'pendingConsumption'].includes(this.input.historyLoadStatus)
 +      || !this.input.hasMore)) return
@@ -4315,7 +4315,7 @@ index f2c9aae..05d2ec2 100644
      input.loadOlder()
    }
  
-+  /** dsh-hookah-ui: a reader at the end stays at the end, so nothing is held in place, what a turn jump left included. */
++  /** hookah-harness: a reader at the end stays at the end, so nothing is held in place, what a turn jump left included. */
 +  private consumeAtEnd(): void {
 +    this.viewport.stopPreserving()
 +    this.consumeHistory('native')
@@ -4325,14 +4325,14 @@ index f2c9aae..05d2ec2 100644
      this.historyRequested = true
      if (this.input.consumeOlder()) this.setHistoryIntent('none')
 diff --git a/src/client/chat/use-chat-reading.ts b/src/client/chat/use-chat-reading.ts
-index 9b4512c..acb8d4b 100644
+index 9b4512c..80f3fca 100644
 --- a/src/client/chat/use-chat-reading.ts
 +++ b/src/client/chat/use-chat-reading.ts
 @@ -5,12 +5,17 @@ import type { ChatViewport, ViewportLanding, ViewportScroll } from './use-chat-v
  import { useScrollFollow, type ScrollFollow } from './use-scroll-follow.ts'
  
  const FOLLOW_THRESHOLD = 24
-+/** dsh-hookah-ui (spec 0011 row 7): nearer to the end than this, the way back to it is not offered. */
++/** hookah-harness (spec 0011 row 7): nearer to the end than this, the way back to it is not offered. */
 +const AWAY_DISTANCE = 200
 +const isAway = ({ floor, top }: ViewportScroll['metrics']): boolean => floor - top > AWAY_DISTANCE
  const SCROLL_SAMPLE_INTERVAL_MS = 500
@@ -4341,7 +4341,7 @@ index 9b4512c..acb8d4b 100644
  export interface ChatReadingState {
    readonly initialized: boolean
    readonly followingTail: boolean
-+  /** dsh-hookah-ui (spec 0011 row 7): whether the end is far enough away for the button that goes there. */
++  /** hookah-harness (spec 0011 row 7): whether the end is far enough away for the button that goes there. */
 +  readonly away: boolean
    readonly activeTurn: number | null
  }
@@ -4350,7 +4350,7 @@ index 9b4512c..acb8d4b 100644
    private sampleTimer: number | null = null
    private probeFrame: number | null = null
    private sampled: ((sample: ReadingSample) => void) | null = null
-+  /** dsh-hookah-ui (spec 0016 row 1): the scroll floor at the latest size observation. */
++  /** hookah-harness (spec 0016 row 1): the scroll floor at the latest size observation. */
 +  private floor = 0
  
    constructor(
@@ -4368,7 +4368,7 @@ index 9b4512c..acb8d4b 100644
  
    /** Reconcile a layout change without overriding unsampled reader input. */
    onResize(): void {
-+    // dsh-hookah-ui (spec 0016 row 1): a row the reader opened released bottom follow; content that
++    // hookah-harness (spec 0016 row 1): a row the reader opened released bottom follow; content that
 +    // shrinks (the row closing) until the view is at the end takes it up again. Growth never does.
 +    const metrics = this.viewport.readScroll()?.metrics
 +    const closedToEnd = metrics !== undefined && metrics.floor < this.floor && metrics.floor - metrics.top < 1
@@ -4444,14 +4444,14 @@ index 113f0a3..374ea63 100644
          if (!content.current.opened) return
          navigation.requestHistoryCheck()
 diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
-index 1a9f404..e715596 100644
+index 1a9f404..2fefa28 100644
 --- a/src/client/chat/use-chat-viewport.ts
 +++ b/src/client/chat/use-chat-viewport.ts
 @@ -26,6 +26,8 @@ interface ViewportEvents {
    interact: () => void
    /** Any reading gesture, before paging ownership is consulted. */
    intent?: () => void
-+  /** dsh-hookah-ui (spec 0016 row 1): the reader is about to open or close a disclosure in the transcript. */
++  /** hookah-harness (spec 0016 row 1): the reader is about to open or close a disclosure in the transcript. */
 +  disclose?: () => void
    /** Recheck a prepared history page after an input or transition settles. */
    history?: () => void
@@ -4462,7 +4462,7 @@ index 1a9f404..e715596 100644
    readonly element: HTMLElement
 -  /** Distance from the row's top to the end of the content last painted. */
 -  readonly fromEnd: number
-+  /** dsh-hookah-ui (spec 0015 row 20): the row's top as last painted, from the scrollport's top. */
++  /** hookah-harness (spec 0015 row 20): the row's top as last painted, from the scrollport's top. */
 +  readonly top: number
  }
  
@@ -4471,7 +4471,7 @@ index 1a9f404..e715596 100644
    readonly group: { readonly body: HTMLElement; readonly content: HTMLElement; readonly top: number } | null
  }
  
-+/** dsh-hookah-ui (spec 0015 row 20): how long rows take to glide after others close, in milliseconds. */
++/** hookah-harness (spec 0015 row 20): how long rows take to glide after others close, in milliseconds. */
 +const GLIDE_MS = 220
 +
  const READING_INTENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'beforematch'] as const
@@ -4515,7 +4515,7 @@ index 1a9f404..e715596 100644
 -   * observation, after layout and before paint; only the observation of the frame that closed the rows uses
 -   * the measurement, and only while the reader still follows the tail with no fold batch, native animation,
 -   * unsampled movement, or paging writing positions.
-+   * dsh-hookah-ui (spec 0015 row 20): keep a following reader at the content end after rows closed at once,
++   * hookah-harness (spec 0015 row 20): keep a following reader at the content end after rows closed at once,
 +   * for example work details at Turn completion. The reply keeps its place on screen and the measured rows
 +   * glide from where they were painted to where they now are; dsh keeps the first visible row still instead
 +   * and reserves the difference as empty room below. Called from the size observation, after layout and
@@ -4570,7 +4570,7 @@ index 1a9f404..e715596 100644
    }
  
 +  /**
-+   * dsh-hookah-ui (spec 0036 row 13): whether the place above the first message is on the screen.
++   * hookah-harness (spec 0036 row 13): whether the place above the first message is on the screen.
 +   * @returns whether the loaded messages leave it in view.
 +   */
 +  historyShown(): boolean {
@@ -4591,7 +4591,7 @@ index 1a9f404..e715596 100644
 +      const target = event.target as Partial<Element>
 +      if (target.closest?.('[data-composer-seat]') != null) return
 +      const key = (event as KeyboardEvent).key
-+      // dsh-hookah-ui (spec 0016 row 1): a chevron in the transcript grows its own
++      // hookah-harness (spec 0016 row 1): a chevron in the transcript grows its own
 +      // row downward, so following the tail stops before the click lands. Menus
 +      // and dialogs (aria-haspopup) float over the transcript and grow nothing.
 +      const control = target.closest?.('[aria-expanded]:not([aria-haspopup])')
@@ -4604,14 +4604,14 @@ index 1a9f404..e715596 100644
      this.events?.intent?.()
      if (this.paging === null) return
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7e5593b..47c23a0 100644
+index 7e5593b..8204cfb 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -355,6 +355,8 @@ export interface ChatViewInjected {
    }
    /** Open one HTTP(S) message link at the selected destination, using an external tab if Sidebar Browser is unavailable. */
    openExternalLink: (url: string) => void
-+  /** dsh-hookah-ui (spec 0046 row 3): the words for an artifact's kind, from the session panel copy's dictionary. */
++  /** hookah-harness (spec 0046 row 3): the words for an artifact's kind, from the session panel copy's dictionary. */
 +  kindWords: (key: string) => string
    openFile: (path: string, options?: OpenFileOptions) => Promise<void>
    /** Prepare one older page without publishing it. */
@@ -4629,13 +4629,13 @@ index 7e5593b..47c23a0 100644
       * element whose containing block is the layer.
       */
      'conversation.chat.aside': { kind: 'single'; scope: 'session' }
-+    /** dsh-hookah-ui (spec 0020): one line after the last transcript row, about work running in the background. */
++    /** hookah-harness (spec 0020): one line after the last transcript row, about work running in the background. */
 +    'conversation.chat.background': { kind: 'single'; scope: 'session' }
  
      /** Ordered Chat rows and local echoes with viewport-bound visibility hooks. */
      'conversation.chat.flow': {
 diff --git a/src/client/contract/snapshot.ts b/src/client/contract/snapshot.ts
-index ea3c970..0e0e5b3 100644
+index ea3c970..63b9737 100644
 --- a/src/client/contract/snapshot.ts
 +++ b/src/client/contract/snapshot.ts
 @@ -96,6 +96,12 @@ export interface ChatTurnProcessPresentation {
@@ -4643,7 +4643,7 @@ index ea3c970..0e0e5b3 100644
    /** A visible input after process output prevents one disclosure from hiding its surrounding groups. */
    readonly hasInterleavedInput: boolean
 +  /**
-+   * dsh-hookah-ui (spec 0017 row 10): anchor of the first reply kept out of the fold (an Assistant step
++   * hookah-harness (spec 0017 row 10): anchor of the first reply kept out of the fold (an Assistant step
 +   * with reply content before the answer), or null. With every reply kept, the Turn line folds only what
 +   * comes before it.
 +   */
@@ -4685,14 +4685,14 @@ index 17779f3..65bb1af 100644
  }
  
 diff --git a/src/client/conversation-nodes/compaction.ts b/src/client/conversation-nodes/compaction.ts
-index e0baf26..426c2db 100644
+index e0baf26..f4b7963 100644
 --- a/src/client/conversation-nodes/compaction.ts
 +++ b/src/client/conversation-nodes/compaction.ts
 @@ -39,6 +39,9 @@ function fallbackState(context: ConversationNodeContext<CompactionState>): Compa
    }
  }
  
-+/** dsh-hookah-ui (spec 0037 row 1): a line of its own between groups of steps, as a retry has; not a step in a card. */
++/** hookah-harness (spec 0037 row 1): a line of its own between groups of steps, as a retry has; not a step in a card. */
 +export const LINE = { groupTree: 'process' } as const
 +
  /** Automatic compaction lifecycle and landed checkpoint Definition. */
@@ -4726,14 +4726,14 @@ index bf2ef33..c393272 100644
          runningDetail = liveToolDetail(tool.name, tool.args)
          runningTime = tool.time
 diff --git a/src/client/conversation-nodes/turn-error.ts b/src/client/conversation-nodes/turn-error.ts
-index 9023826..2ac9e86 100644
+index 9023826..c27f826 100644
 --- a/src/client/conversation-nodes/turn-error.ts
 +++ b/src/client/conversation-nodes/turn-error.ts
 @@ -32,16 +32,16 @@ function lastStep(context: ConversationNodeContext<TurnErrorState>): number {
  /**
   * Failure shown for a turn ending: a recorded error, a sign-out cancellation,
   * or a turn that restart recovery closed because the DSH process exited mid-turn.
-+ * dsh-hookah-ui (spec 0043 row 1): and every other turn that was cut off, by its cause.
++ * hookah-harness (spec 0043 row 1): and every other turn that was cut off, by its cause.
   */
  function endFailure(reason: TurnEndReason): { readonly message: string; readonly code?: string } | undefined {
    switch (reason.kind) {
@@ -4749,7 +4749,7 @@ index 9023826..2ac9e86 100644
        return { message: 'The DSH process exited before this turn finished.', code: 'INTERRUPTED' }
      default:
 diff --git a/src/client/conversation-nodes/turn-process-presentation.ts b/src/client/conversation-nodes/turn-process-presentation.ts
-index 69a740c..969edfd 100644
+index 69a740c..3cc2c54 100644
 --- a/src/client/conversation-nodes/turn-process-presentation.ts
 +++ b/src/client/conversation-nodes/turn-process-presentation.ts
 @@ -4,6 +4,20 @@ import type {
@@ -4759,7 +4759,7 @@ index 69a740c..969edfd 100644
 +import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
 +
 +/**
-+ * dsh-hookah-ui (spec 0017 row 10): whether the Turn line folds a seat when every reply is kept. Work
++ * hookah-harness (spec 0017 row 10): whether the Turn line folds a seat when every reply is kept. Work
 + * after the first kept reply stays where it happened; that reply's own reasoning (same anchor) folds.
 + * @param anchorSeq - the seat's anchor.
 + * @param reasoningPart - whether the seat is a reply's reasoning part.
@@ -4825,11 +4825,11 @@ index 69a740c..969edfd 100644
  
 diff --git a/src/client/links-go.ts b/src/client/links-go.ts
 new file mode 100644
-index 0000000..028ea9b
+index 0000000..282356c
 --- /dev/null
 +++ b/src/client/links-go.ts
 @@ -0,0 +1,25 @@
-+/** dsh-hookah-ui (spec 0040 row 2): where links of a reply open. */
++/** hookah-harness (spec 0040 row 2): where links of a reply open. */
 +import type { LinkOpening } from '../chat-settings.ts'
 +
 +/**
@@ -4855,7 +4855,7 @@ index 0000000..028ea9b
 +  return ours && !chosen ? 'new-tab' : settings.value?.linkOpening
 +}
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..fc10ad4 100644
+index 4a67799..920212f 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
 @@ -71,6 +71,7 @@ export const zh = {
@@ -4870,7 +4870,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': '工具调用用时',
    'stats.dialog.ttft': '首 token 平均（TTFT）',
    'stats.dialog.speed': '输出速度（TPS）',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': '本会话',
 +  'hui.speed': '速度',
 +  'hui.first': '首 token 用时',
@@ -4889,11 +4889,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': '回到底部',
    'chat.deepDiving': '深度求索中',
    'chat.deepDivingFor': '深度求索中，用时 {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': '正在等待模型',
 +  'chat.running.writing': '正在撰写',
 +  'chat.running.finishing': '正在收尾',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': '等待你的回答',
 +  'message.asks.review': '等待你的审阅',
 +  'message.asks.approval': '等待你的批准',
@@ -4933,7 +4933,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': '输出',
    'message.turnUsage.reasoning': '（其中推理 {tokens}）',
    'message.turnUsage.count': '{count} tok',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': '本次交流用量',
 +  'message.exchangeUsage.turns': '轮次',
 +  'message.exchangeUsage.turn': '第 {n} 轮',
@@ -4954,7 +4954,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'Tool time',
    'stats.dialog.ttft': 'Avg time to first token (TTFT)',
    'stats.dialog.speed': 'Tokens per second (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'This session',
 +  'hui.speed': 'Speed',
 +  'hui.first': 'First token after',
@@ -4973,11 +4973,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'Back to bottom',
    'chat.deepDiving': 'Deep diving',
    'chat.deepDivingFor': 'Deep diving for {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Waiting for the model',
 +  'chat.running.writing': 'Writing',
 +  'chat.running.finishing': 'Finishing up',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'Waiting for your answer',
 +  'message.asks.review': 'Waiting for your review',
 +  'message.asks.approval': 'Waiting for your approval',
@@ -4991,7 +4991,7 @@ index 4a67799..fc10ad4 100644
    'message.toolsUpdated': 'Tools updated',
 -  'message.contextInjection': 'Context injection',
 -  'message.contextRecall': 'Session recall',
-+  // dsh-hookah-ui (spec 0017 row 18): one-word step kinds.
++  // hookah-harness (spec 0017 row 18): one-word step kinds.
 +  'message.contextInjection': 'Context',
 +  'message.contextRecall': 'Recall',
    'message.referenceSummary': 'Referenced session · {labels}',
@@ -5029,7 +5029,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Output',
    'message.turnUsage.reasoning': ' ({tokens} reasoning)',
    'message.turnUsage.count': '{count} tok',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Exchange usage',
 +  'message.exchangeUsage.turns': 'Turns',
 +  'message.exchangeUsage.turn': 'Turn {n}',
@@ -5050,7 +5050,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'ツール時間',
    'stats.dialog.ttft': '平均初回トークン時間（TTFT）',
    'stats.dialog.speed': '毎秒トークン数（TPS）',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'このセッション',
 +  'hui.speed': '速度',
 +  'hui.first': '最初のトークンまで',
@@ -5069,11 +5069,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': '最下部へ戻る',
    'chat.deepDiving': '深掘り中',
    'chat.deepDivingFor': '{duration} の間深く分析中 ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'モデルを待っています',
 +  'chat.running.writing': '作成中',
 +  'chat.running.finishing': '仕上げ中',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': '回答を待っています',
 +  'message.asks.review': 'レビューを待っています',
 +  'message.asks.approval': '承認を待っています',
@@ -5113,7 +5113,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': '出力',
    'message.turnUsage.reasoning': ' (推論 {tokens})',
    'message.turnUsage.count': '{count} tok',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'やり取りの使用量',
 +  'message.exchangeUsage.turns': 'ターン',
 +  'message.exchangeUsage.turn': 'ターン {n}',
@@ -5134,7 +5134,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'tiempo de herramienta',
    'stats.dialog.ttft': 'Tiempo promedio hasta el primer token (TTFT)',
    'stats.dialog.speed': 'Fichas por segundo (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'Esta sesión',
 +  'hui.speed': 'Velocidad',
 +  'hui.first': 'Primer token tras',
@@ -5153,11 +5153,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'Volver al fondo',
    'chat.deepDiving': 'Razonamiento profundo',
    'chat.deepDivingFor': 'Razonando a fondo durante {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Esperando al modelo',
 +  'chat.running.writing': 'Escribiendo',
 +  'chat.running.finishing': 'Terminando',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'Esperando tu respuesta',
 +  'message.asks.review': 'Esperando tu revisión',
 +  'message.asks.approval': 'Esperando tu aprobación',
@@ -5200,7 +5200,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Salida',
    'message.turnUsage.reasoning': ' (razonamiento {tokens})',
    'message.turnUsage.count': 'Tok {count}',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Uso del intercambio',
 +  'message.exchangeUsage.turns': 'Turnos',
 +  'message.exchangeUsage.turn': 'Turno {n}',
@@ -5221,7 +5221,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': "Temps d'outil",
    'stats.dialog.ttft': "Temps moyen jusqu'au premier jeton (TTFT)",
    'stats.dialog.speed': 'Jetons par seconde (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'Cette session',
 +  'hui.speed': 'Vitesse',
 +  'hui.first': 'Premier jeton après',
@@ -5240,11 +5240,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'Retour en bas',
    'chat.deepDiving': 'Réflexion approfondie',
    'chat.deepDivingFor': 'Réflexion approfondie depuis {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'En attente du modèle',
 +  'chat.running.writing': 'Rédaction',
 +  'chat.running.finishing': 'Finalisation',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'En attente de votre réponse',
 +  'message.asks.review': 'En attente de votre relecture',
 +  'message.asks.approval': 'En attente de votre accord',
@@ -5287,7 +5287,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Sortie',
    'message.turnUsage.reasoning': ' (raisonnement {tokens})',
    'message.turnUsage.count': 'Jeton {count}',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Utilisation de l’échange',
 +  'message.exchangeUsage.turns': 'Tours',
 +  'message.exchangeUsage.turn': 'Tour {n}',
@@ -5308,7 +5308,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'Werkzeugzeit',
    'stats.dialog.ttft': 'Durchschnittliche Zeit bis zum ersten Token (TTFT)',
    'stats.dialog.speed': 'Token pro Sekunde (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'Diese Sitzung',
 +  'hui.speed': 'Tempo',
 +  'hui.first': 'Erstes Token nach',
@@ -5327,11 +5327,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'Zurück nach unten',
    'chat.deepDiving': 'Gründliches Nachdenken',
    'chat.deepDivingFor': 'Gründliches Nachdenken seit {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Wartet auf das Modell',
 +  'chat.running.writing': 'Schreibt',
 +  'chat.running.finishing': 'Schließt ab',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'Wartet auf deine Antwort',
 +  'message.asks.review': 'Wartet auf deine Durchsicht',
 +  'message.asks.approval': 'Wartet auf deine Freigabe',
@@ -5374,7 +5374,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Ausgabe',
    'message.turnUsage.reasoning': ' ({tokens}-Argumentation)',
    'message.turnUsage.count': '{count}-Token',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Nutzung des Austauschs',
 +  'message.exchangeUsage.turns': 'Runden',
 +  'message.exchangeUsage.turn': 'Runde {n}',
@@ -5395,7 +5395,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'Время работы инструмента',
    'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
    'stats.dialog.speed': 'Токенов в секунду (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'Эта сессия',
 +  'hui.speed': 'Скорость',
 +  'hui.first': 'Первый токен через',
@@ -5414,11 +5414,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'Вернуться к низу',
    'chat.deepDiving': 'Глубокое размышление',
    'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Ждёт ответа модели',
 +  'chat.running.writing': 'Пишет',
 +  'chat.running.finishing': 'Завершает',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'Ждёт вашего ответа',
 +  'message.asks.review': 'Ждёт вашей проверки',
 +  'message.asks.approval': 'Ждёт вашего разрешения',
@@ -5458,7 +5458,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Выход',
    'message.turnUsage.reasoning': ' (рассуждение {tokens})',
    'message.turnUsage.count': '{count} ток',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Расход за обмен',
 +  'message.exchangeUsage.turns': 'Ходы',
 +  'message.exchangeUsage.turn': 'Ход {n}',
@@ -5479,7 +5479,7 @@ index 4a67799..fc10ad4 100644
    'stats.dialog.toolTime': 'Tempo da ferramenta',
    'stats.dialog.ttft': 'Tempo médio para o primeiro token (TTFT)',
    'stats.dialog.speed': 'Tokens por segundo (TPS)',
-+  // dsh-hookah-ui (spec 0035 row 7)
++  // hookah-harness (spec 0035 row 7)
 +  'hui.session': 'Esta sessão',
 +  'hui.speed': 'Velocidade',
 +  'hui.first': 'Primeiro token após',
@@ -5498,11 +5498,11 @@ index 4a67799..fc10ad4 100644
    'chat.toBottom': 'De volta ao fundo',
    'chat.deepDiving': 'Raciocínio profundo',
    'chat.deepDivingFor': 'Raciocínio profundo há {duration} ···',
-+  // dsh-hookah-ui (spec 0032 row 5): the running row.
++  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Aguardando o modelo',
 +  'chat.running.writing': 'Escrevendo',
 +  'chat.running.finishing': 'Finalizando',
-+  // dsh-hookah-ui (spec 0033 rows 2, 3): who waits, and a script's length.
++  // hookah-harness (spec 0033 rows 2, 3): who waits, and a script's length.
 +  'message.asks.answer': 'Aguardando sua resposta',
 +  'message.asks.review': 'Aguardando sua revisão',
 +  'message.asks.approval': 'Aguardando sua aprovação',
@@ -5545,7 +5545,7 @@ index 4a67799..fc10ad4 100644
    'message.turnUsage.output': 'Saída',
    'message.turnUsage.reasoning': ' ({tokens} raciocínio)',
    'message.turnUsage.count': '{count} tok',
-+  // dsh-hookah-ui (spec 0018 row 5): the exchange's usage panel.
++  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Uso da troca',
 +  'message.exchangeUsage.turns': 'Turnos',
 +  'message.exchangeUsage.turn': 'Turno {n}',

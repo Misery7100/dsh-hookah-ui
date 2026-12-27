@@ -1,4 +1,4 @@
-/* dsh-hookah-ui token layer (spec 0001, P1). Every rule is scoped under
+/* hookah-harness token layer (spec 0001, P1). Every rule is scoped under
    html[data-hookah-ui] (row 3), so removing the attribute restores stock dsh. */
 
 /* Spec 0042 row 12: the text's font, Latin and Russian: Allo, cut and set by fonts/make.py (SIL OFL 1.1,

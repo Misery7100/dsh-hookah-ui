@@ -2352,3 +2352,33 @@ entries:
     smoke for reading and writing, coals that pile up, letters in his sleep, lower heat: all in the plugin's own client files and styles, nothing of dsh's changed
   evidence: "`npm test` 338 passed"
   action: decided
+- n: 223
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:34:16Z"
+  attempt: 1
+  claim: |-
+    one npm package, now named hookah-harness; bundle patch, row id, client and engines fields as the row says
+  evidence: "`npm test` 339 passed"
+  action: decided
+- n: 224
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:34:16Z"
+  attempt: 1
+  claim: |-
+    only the first comment of the stylesheet and one storage key changed; every rule stays under html[data-hookah-ui]
+  evidence: "`npm test` 339 passed"
+  action: decided
+- n: 225
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:34:16Z"
+  attempt: 1
+  claim: |-
+    the package name in the row is hookah-harness; no Claude name anywhere it ships
+  evidence: "`npm test` 339 passed"
+  action: decided

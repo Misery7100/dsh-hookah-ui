@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: npm
-      url: https://www.npmjs.com/package/dsh-hookah-ui
+      url: https://www.npmjs.com/package/hookah-harness
     permissions:
       contents: read
       id-token: write # trusted publishing: npm trades this for a one-time publish token
@@ -74,10 +74,10 @@ jobs:
       - name: Publish
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if npm view "dsh-hookah-ui@$version" version | grep -q .; then
-            echo "::notice::dsh-hookah-ui $version is already on npm; not publishing it again"
+          if npm view "hookah-harness@$version" version | grep -q .; then
+            echo "::notice::hookah-harness $version is already on npm; not publishing it again"
           else
-            npm publish "./dsh-hookah-ui-$version.tgz" --ignore-scripts
+            npm publish "./hookah-harness-$version.tgz" --ignore-scripts
           fi
 
   github-release:
@@ -116,5 +116,5 @@ jobs:
       - name: Create the release # zizmor: ignore[superfluous-actions] the pinned action, as in forze
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          files: dsh-hookah-ui-*.tgz
+          files: hookah-harness-*.tgz
           body: ${{ steps.changelog.outputs.changes }}

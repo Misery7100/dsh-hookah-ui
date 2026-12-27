@@ -1,5 +1,5 @@
 diff --git a/src/client/ModelSelect.module.css b/src/client/ModelSelect.module.css
-index 5f31baa..f8747de 100644
+index 5f31baa..b7c6f78 100644
 --- a/src/client/ModelSelect.module.css
 +++ b/src/client/ModelSelect.module.css
 @@ -392,3 +392,71 @@
@@ -7,7 +7,7 @@ index 5f31baa..f8747de 100644
    color: var(--dsw-alias-label-tertiary);
  }
 +
-+/* dsh-hookah-ui (spec 0029 row 6): the model menu as one sheet on a phone. The
++/* hookah-harness (spec 0029 row 6): the model menu as one sheet on a phone. The
 +   sheet's own shape is in the plugin's stylesheet. */
 +@media (width < 480px) {
 +  .menu :is(.option, .cell) {
@@ -75,7 +75,7 @@ index 5f31baa..f8747de 100644
 +  color: var(--dsw-alias-label-primary);
 +}
 diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
-index 3cb84c2..1033e81 100644
+index 3cb84c2..986e43d 100644
 --- a/src/client/ModelSelect.tsx
 +++ b/src/client/ModelSelect.tsx
 @@ -79,8 +79,8 @@ interface EffortChoice {
@@ -97,7 +97,7 @@ index 3cb84c2..1033e81 100644
    const Portal = useDocumentPortal()
    const [open, setOpen] = useState(false)
    const [pane, setPane] = useState<Pane>(ROOT_PANE)
-+  // dsh-hookah-ui (spec 0029 row 6): on a phone the first page is one sheet with the models, the efforts and the options.
++  // hookah-harness (spec 0029 row 6): on a phone the first page is one sheet with the models, the efforts and the options.
 +  const sheet = phone && pane.kind === 'root'
 +  const showsModels = pane.kind === 'model' || sheet
    const [query, setQuery] = useState('')

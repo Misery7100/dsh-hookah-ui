@@ -1,5 +1,5 @@
 diff --git a/src/client/definition.tsx b/src/client/definition.tsx
-index 309855e..c75a61d 100644
+index 309855e..1f5ed8f 100644
 --- a/src/client/definition.tsx
 +++ b/src/client/definition.tsx
 @@ -11,11 +11,16 @@ export const BROWSER_KIND = 'browser'
@@ -10,7 +10,7 @@ index 309855e..c75a61d 100644
 -export function browserDefinition(t: TranslateNS<'sidebarBrowser'>): SidebarRightTabDefinition {
 +/**
 + * Build the Browser type with locale-live copy.
-+ * dsh-hookah-ui (spec 0040): `huiArtifacts` tells the plugin's other copies that this tab is the one with the pages of
++ * hookah-harness (spec 0040): `huiArtifacts` tells the plugin's other copies that this tab is the one with the pages of
 + * Open Artifacts, not dsh's own.
 + */
 +export function browserDefinition(t: TranslateNS<'sidebarBrowser'>): SidebarRightTabDefinition & { readonly huiArtifacts: true } {
@@ -45,7 +45,7 @@ index 2921921..c1a509b 100644
    }, BrowserTitle)), 'ui-sidebar-browser.title')
  }
 diff --git a/src/client/view/BrowserBody.tsx b/src/client/view/BrowserBody.tsx
-index 5a00176..d7a3bf5 100644
+index 5a00176..dc7717b 100644
 --- a/src/client/view/BrowserBody.tsx
 +++ b/src/client/view/BrowserBody.tsx
 @@ -16,6 +16,7 @@ import type { BrowserInjected } from '../browser/BrowserController.ts'
@@ -69,7 +69,7 @@ index 5a00176..d7a3bf5 100644
    const submit = (event: SyntheticEvent): void => { event.preventDefault(); loadUrl(tab.id, draft) }
  
    const restoreTab = useCallback((): void => { restore(tab.id) }, [restore, tab.id])
-+  // dsh-hookah-ui (spec 0040 row 4): an artifact has its own title bar, and comes back without being asked for. A page
++  // hookah-harness (spec 0040 row 4): an artifact has its own title bar, and comes back without being asked for. A page
 +  // that keeps silent, or that the plugin does not know, is an ordinary one: with its address, and a way to load it anew.
 +  const artifact = artifactOf(target?.url ?? initialUrl.current)
 +  const { title, now, foreign } = useArtifact(artifact)
@@ -118,7 +118,7 @@ index 5a00176..d7a3bf5 100644
            <p className={css.restoreTitle}>{restoreTarget.title}</p>
            <p className={css.restoreUrl}>{restoreTarget.url}</p>
 diff --git a/src/client/view/BrowserTitle.tsx b/src/client/view/BrowserTitle.tsx
-index 45847b0..10b7466 100644
+index 45847b0..b3493af 100644
 --- a/src/client/view/BrowserTitle.tsx
 +++ b/src/client/view/BrowserTitle.tsx
 @@ -1,17 +1,45 @@
@@ -136,7 +136,7 @@ index 45847b0..10b7466 100644
  /** Browser title props assembled by the Sidebar title seat. */
 -export type BrowserTitleProps = PropsRuntime<'sidebar.right.pane.tab.title'> & PropsStore<BrowserStore>
 +export type BrowserTitleProps = PropsRuntime<'sidebar.right.pane.tab.title'> & PropsStore<BrowserStore> & {
-+  /** dsh-hookah-ui (spec 0040 row 3): select another tab of the strip. */
++  /** hookah-harness (spec 0040 row 3): select another tab of the strip. */
 +  readonly focusTab: (tabId: TabId) => void
 +}
  
@@ -145,7 +145,7 @@ index 45847b0..10b7466 100644
 +export function BrowserTitle({ sessionId, useTabInfo, useStore, focusTab }: BrowserTitleProps): ReactNode {
    const { tab } = useTabInfo()
    const entry = useStore(state => currentBrowserTarget(state.byTab[tab.id]))
-+  // dsh-hookah-ui (spec 0040 row 4): an artifact by its name and its drawing in the session panel's Outputs (Lucide).
++  // hookah-harness (spec 0040 row 4): an artifact by its name and its drawing in the session panel's Outputs (Lucide).
 +  // A tab that was never shown has no address of its own yet, only the one it was opened with.
 +  const artifact = artifactOf(entry?.url ?? tab.navigation.params?.url)
 +  const { title } = useArtifact(artifact)
@@ -171,7 +171,7 @@ index 45847b0..10b7466 100644
    return <><IconGlobeOutlineRegular className={css.titleIcon} />{entry?.title ?? tab.title}</>
  }
 diff --git a/src/client/view/IframePresentation.ts b/src/client/view/IframePresentation.ts
-index fc064f5..9e3dced 100644
+index fc064f5..348e54e 100644
 --- a/src/client/view/IframePresentation.ts
 +++ b/src/client/view/IframePresentation.ts
 @@ -1,6 +1,7 @@
@@ -192,7 +192,7 @@ index fc064f5..9e3dced 100644
      element.referrerPolicy = 'no-referrer'
      element.dataset.sidebarBrowserFrame = 'iframe'
      if (current.sandboxed) element.setAttribute('sandbox', WEB_BROWSER_SANDBOX)
-+    // dsh-hookah-ui (spec 0040 row 4): an artifact is exported, copied from and presented; its plugin is installed here.
++    // hookah-harness (spec 0040 row 4): an artifact is exported, copied from and presented; its plugin is installed here.
 +    if (artifactOf(current.target.url) !== undefined) {
 +      element.title = 'Open Artifacts'
 +      element.allow = 'clipboard-write; fullscreen'
@@ -203,12 +203,12 @@ index fc064f5..9e3dced 100644
      })
 diff --git a/src/client/view/artifact-page.ts b/src/client/view/artifact-page.ts
 new file mode 100644
-index 0000000..3d298a6
+index 0000000..b9a7d1c
 --- /dev/null
 +++ b/src/client/view/artifact-page.ts
 @@ -0,0 +1,204 @@
 +/**
-+ * dsh-hookah-ui (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
++ * hookah-harness (spec 0040): the pages of the Open Artifacts plugin, which its own server gives on this computer. In the
 + * sidebar they are part of the app, not pages someone browses to.
 + */
 +import { useEffect, useRef, useState, useSyncExternalStore } from 'react'

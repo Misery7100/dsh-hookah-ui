@@ -35,7 +35,7 @@ const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/
 const COPIED = ['package.json', 'LICENSE', 'locale', 'src', 'lib/index.js']
 
 const dshRoot = process.env.DSH_ROOT ?? join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai/dsh')
-const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=dsh-hookah-ui', '-c', 'user.email=build@localhost', ...args],
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=hookah-harness', '-c', 'user.email=build@localhost', ...args],
   { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
 // A third less to send, parse and keep (spec 0036 row 8). The finished bundle, not esbuild's own minify: that would also
@@ -101,7 +101,7 @@ const { outputFiles } = await build({
 
 const body = outputFiles[0].text
 const out = minify(`window.__ModuleLoader__.load({
-  id: 'dsh-hookah-ui',
+  id: 'hookah-harness',
   factory: require => {
     var module = { exports: {} }, exports = module.exports;
 ${body}

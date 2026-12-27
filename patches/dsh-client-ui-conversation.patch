@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..6e9966f 100644
+index fb8b1a5..4fb6d44 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -25,7 +25,7 @@ index fb8b1a5..6e9966f 100644
    getSnapshot: (): ComposerBlock | undefined => undefined,
    subscribe: () => () => {},
  }
-+// dsh-hookah-ui (spec 0010 row 12): no reading records, no unread divider.
++// hookah-harness (spec 0010 row 12): no reading records, no unread divider.
 +const NO_READING: HuiReadingSnapshot = { items: {}, ready: false }
 +const ABSENT_READING = {
 +  getSnapshot: (): HuiReadingSnapshot => NO_READING,
@@ -38,7 +38,7 @@ index fb8b1a5..6e9966f 100644
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
-+  // dsh-hookah-ui P10: the shared vocabulary every bound namespace carries.
++  // hookah-harness P10: the shared vocabulary every bound namespace carries.
 +  const userTextMarkdownLabels = () => {
 +    const tr = ctx.locale.bind(NS)
 +    return {
@@ -61,7 +61,7 @@ index fb8b1a5..6e9966f 100644
    }
    const conversationViews = createSnapshotStore<readonly ViewTab[]>(viewTabs())
    const viewPins = createViewPins()
-+  // dsh-hookah-ui (spec 0046 row 1): one list for all browsers, with the plugin's own settings.
++  // hookah-harness (spec 0046 row 1): one list for all browsers, with the plugin's own settings.
 +  ctx.inject(['configForms'] as never, (c: any) => { c.effect(() => viewPins.share(c.configForms.get('hookah-ui')), 'ui-conversation: shared pins') })
    const viewActions = {
      getSnapshot: () => slots.entriesOfSlot('conversation.session.header.views.actions').length > 0,
@@ -98,7 +98,7 @@ index fb8b1a5..6e9966f 100644
      }),
    }, ConversationSessionHeader)
  
-+  // dsh-hookah-ui (spec 0035): plugins' entries around the input field, and dsh's command remote where the page has it.
++  // hookah-harness (spec 0035): plugins' entries around the input field, and dsh's command remote where the page has it.
 +  let around: readonly PluginEntry[] = []
 +  const aroundInput = {
 +    getSnapshot: (): readonly PluginEntry[] => {
@@ -114,7 +114,7 @@ index fb8b1a5..6e9966f 100644
 +  let commands: Context['remote']['commands'] | undefined
 +  ctx.inject(['remote', 'remote.commands'], (scope) => {
 +    commands = scope.remote.commands
-+    scope.effect(() => () => { commands = undefined }, 'dsh-hookah-ui: compact')
++    scope.effect(() => () => { commands = undefined }, 'hookah-harness: compact')
 +  })
    const fileIntake = createComposerFileIntake()
    const registerComposerBar = () => slots.register({
@@ -149,7 +149,7 @@ index fb8b1a5..6e9966f 100644
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..daf414c 100644
+index ea9c713..6c4d0f6 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -175,7 +175,7 @@ index ea9c713..daf414c 100644
    createUserTextEvaluator: () => UserTextEvaluator
    /** Report a failed rule while the original text remains visible. */
    reportTransformFailure: (error: unknown) => void
-+  /** dsh-hookah-ui P10: code block and footnote labels for Markdown message text. */
++  /** hookah-harness P10: code block and footnote labels for Markdown message text. */
 +  markdownLabels: () => MarkdownLabels
  }
  
@@ -184,7 +184,7 @@ index ea9c713..daf414c 100644
      'conversation.hero.brand.mark': { kind: 'single'; scope: 'root'; owner: HeroBrandMarkOwnerProps }
      /** Agent-preset control staged for a New Session. */
      'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe'; owner: HeroAgentPresetOwnerProps }
-+    /** dsh-hookah-ui (spec 0048 row 3): what the start screen lists beside its field. */
++    /** hookah-harness (spec 0048 row 3): what the start screen lists beside its field. */
 +    'conversation.hero.desk': { kind: 'single'; scope: 'root' }
      /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
      'conversation.hero.options': { kind: 'list'; scope: 'session' }
@@ -201,7 +201,7 @@ index ea9c713..daf414c 100644
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
-+  /** dsh-hookah-ui (spec 0044 row 2), utilities only: goes to the Chat page. */
++  /** hookah-harness (spec 0044 row 2), utilities only: goes to the Chat page. */
 +  huiShowChat?: () => void
  }
  
@@ -213,7 +213,7 @@ index ea9c713..daf414c 100644
 -  hooks: { composerBlock: ObservableSnapshot<ComposerBlock | undefined> }
 +  hooks: {
 +    composerBlock: ObservableSnapshot<ComposerBlock | undefined>
-+    /** dsh-hookah-ui (spec 0010 row 12): dsh's host reading records, for the unread divider. */
++    /** hookah-harness (spec 0010 row 12): dsh's host reading records, for the unread divider. */
 +    huiReading: ObservableSnapshot<HuiReadingSnapshot>
 +  }
  }
@@ -224,7 +224,7 @@ index ea9c713..daf414c 100644
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
 -    /** Ids of unpinned View tabs held in memory and shared by every Session until plugin reload. */
-+    /** Ids of unpinned View tabs, shared by every Session and kept in the browser's storage (dsh-hookah-ui, spec 0046 row 1). */
++    /** Ids of unpinned View tabs, shared by every Session and kept in the browser's storage (hookah-harness, spec 0046 row 1). */
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
@@ -232,7 +232,7 @@ index ea9c713..daf414c 100644
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
-+  /** dsh-hookah-ui (spec 0029 row 4): the actions dsh's menus hold for this Session; the caller disposes them. */
++  /** hookah-harness (spec 0029 row 4): the actions dsh's menus hold for this Session; the caller disposes them. */
 +  resolveSessionMenus: () => readonly MenuResolution[]
  }
  
@@ -242,18 +242,18 @@ index ea9c713..daf414c 100644
     */
    retry: ((failureSeq: SessionSeq) => void) | undefined
 +  /**
-+   * dsh-hookah-ui (spec 0035 row 6): run dsh's /compact for the session.
++   * hookah-harness (spec 0035 row 6): run dsh's /compact for the session.
 +   * @returns null once dsh took it, and what came of it shows in the conversation; else why not, empty without the command.
 +   */
 +  compact: (() => Promise<string | null>) | undefined
    hooks: {
-+    /** dsh-hookah-ui (spec 0035 row 2): what is registered around the input field, slot by slot. */
++    /** hookah-harness (spec 0035 row 2): what is registered around the input field, slot by slot. */
 +    pluginEntries: ObservableSnapshot<readonly PluginEntry[]>
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
 diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
-index 8db74a3..f8c2ae9 100644
+index 8db74a3..6e9e076 100644
 --- a/src/client/input/editor/DraftEditor.tsx
 +++ b/src/client/input/editor/DraftEditor.tsx
 @@ -1,14 +1,31 @@
@@ -274,7 +274,7 @@ index 8db74a3..f8c2ae9 100644
 +
 +const NO_LANGS: readonly string[] = []
 +
-+/** dsh-hookah-ui spec 0012 row 7: dsh's highlighter for one fence language, handed to live Markdown. */
++/** hookah-harness spec 0012 row 7: dsh's highlighter for one fence language, handed to live Markdown. */
 +function HuiHighlighter({ editor, lang }: { readonly editor: LexicalEditor, readonly lang: string }): null {
 +  const highlight = useCodeHighlighter(lang)
 +  useEffect(() => provideHighlighter(editor, lang, highlight), [editor, lang, highlight])
@@ -299,7 +299,7 @@ index 8db74a3..f8c2ae9 100644
      </div>
    )
 diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
-index 31c4a40..af4f40d 100644
+index 31c4a40..cd74f73 100644
 --- a/src/client/input/editor/keymap.ts
 +++ b/src/client/input/editor/keymap.ts
 @@ -27,6 +27,7 @@ import type { ArbitrateKey, ArbitrateOutcome } from '../../contract/draft-editor
@@ -314,7 +314,7 @@ index 31c4a40..af4f40d 100644
      if (arrow(key)(event)) return true
      if (isComposingEvent(event, recentlyComposing)
        || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false
-+    // dsh-hookah-ui spec 0012 row 9: ArrowDown leaves a code block before it recalls.
++    // hookah-harness spec 0012 row 9: ArrowDown leaves a code block before it recalls.
 +    if (key === 'down' && $markdownArrowDown(editor)) {
 +      event.preventDefault()
 +      return true
@@ -329,7 +329,7 @@ index 31c4a40..af4f40d 100644
 -      // Plain Shift+Enter keeps its native line break, including during composition.
 -      if (event?.shiftKey === true) return false
 +      // Plain Shift+Enter keeps its native line break during composition.
-+      // dsh-hookah-ui P10: otherwise it starts a new paragraph (one per line), so
++      // hookah-harness P10: otherwise it starts a new paragraph (one per line), so
 +      // live Markdown can style each line; the projection joins them with \n.
 +      if (event?.shiftKey === true) {
 +        if (isComposingEvent(event, recentlyComposing) || !matchMedia('(min-width: 480px)').matches) return false
@@ -345,12 +345,12 @@ index 31c4a40..af4f40d 100644
          // break the line. No preventDefault: the browser owns the gesture.
 diff --git a/src/client/input/editor/markdown-parse.ts b/src/client/input/editor/markdown-parse.ts
 new file mode 100644
-index 0000000..b441414
+index 0000000..92cb720
 --- /dev/null
 +++ b/src/client/input/editor/markdown-parse.ts
 @@ -0,0 +1,184 @@
 +/**
-+ * dsh-hookah-ui (spec 0001 P10, spec 0012): the pure half of live Markdown in
++ * hookah-harness (spec 0001 P10, spec 0012): the pure half of live Markdown in
 + * the composer. Classifies draft lines and splits a line's text into styled
 + * runs; it never changes the text, only says how each part of it looks.
 + */
@@ -535,12 +535,12 @@ index 0000000..b441414
 +}
 diff --git a/src/client/input/editor/markdown.ts b/src/client/input/editor/markdown.ts
 new file mode 100644
-index 0000000..ca7ffcd
+index 0000000..ad4c4ce
 --- /dev/null
 +++ b/src/client/input/editor/markdown.ts
 @@ -0,0 +1,552 @@
 +/**
-+ * dsh-hookah-ui (spec 0001 P10, spec 0012): live Markdown in the composer. A
++ * hookah-harness (spec 0001 P10, spec 0012): live Markdown in the composer. A
 + * root transform gives plain text nodes an inline style per Markdown run (the
 + * text never changes, so the projected and sent draft is what was typed); an
 + * update listener marks each paragraph's element with its line kind and state
@@ -1092,7 +1092,7 @@ index 0000000..ca7ffcd
 +  )
 +}
 diff --git a/src/client/input/editor/runtime.ts b/src/client/input/editor/runtime.ts
-index a99edf3..c364ddd 100644
+index a99edf3..58c6e03 100644
 --- a/src/client/input/editor/runtime.ts
 +++ b/src/client/input/editor/runtime.ts
 @@ -22,6 +22,7 @@ import { ReferenceChipNode, $createReferenceChipNode } from './chip-node.tsx'
@@ -1118,7 +1118,7 @@ index a99edf3..c364ddd 100644
 -      const selection = $getSelection()
 -      if ($isRangeSelection(selection)) {
 -        selection.insertText(clean)
-+      // dsh-hookah-ui P10: one paragraph per pasted line, so live Markdown can style each line.
++      // hookah-harness P10: one paragraph per pasted line, so live Markdown can style each line.
 +      const insert = () => {
 +        // Narrow screens keep dsh's own single insert (row 36).
 +        const [first = '', ...rest] = matchMedia('(min-width: 480px)').matches ? clean.split('\n') : [clean]
@@ -1145,7 +1145,7 @@ index a99edf3..c364ddd 100644
    }
  
 diff --git a/src/client/input/facade.ts b/src/client/input/facade.ts
-index 6d1af8d..46f37ea 100644
+index 6d1af8d..ee25fbd 100644
 --- a/src/client/input/facade.ts
 +++ b/src/client/input/facade.ts
 @@ -8,6 +8,7 @@
@@ -1161,20 +1161,20 @@ index 6d1af8d..46f37ea 100644
      if (entry?.type !== 'event' || entry.event.type !== 'user/message' || entry.event.data.source.kind !== 'user') continue
      const text = entry.event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
 -    if (text.trim() === '') continue
-+    // dsh-hookah-ui (spec 0031 row 5): an answer pressed in a reply was never typed.
++    // hookah-harness (spec 0031 row 5): an answer pressed in a reply was never typed.
 +    if (text.trim() === '' || isAnswerText(text)) continue
      const last = prompts.at(-1)
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..9de3460 100644
+index 7781523..ec8fd84 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -73,14 +73,21 @@ export const zh = {
    'context.system': '系统提示词',
    'context.tools': '工具定义',
    'context.messages': '对话消息',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': '可用',
 +  'hui.compact.note': '将较早的消息整理为摘要',
 +  'hui.compact.now': '立即压缩',
@@ -1259,7 +1259,7 @@ index 7781523..9de3460 100644
    'context.system': 'System prompt',
    'context.tools': 'Tool definitions',
    'context.messages': 'Messages',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Free',
 +  'hui.compact.note': 'Summarizes older messages',
 +  'hui.compact.now': 'Compact now',
@@ -1286,7 +1286,7 @@ index 7781523..9de3460 100644
 -  'tool.title.createGoal': 'Create goal',
 -  'tool.title.getGoal': 'View goal',
 -  'tool.title.updateGoal': 'Update goal',
-+  // dsh-hookah-ui (spec 0017 row 18): one-word step kinds, so the kind column stays narrow.
++  // hookah-harness (spec 0017 row 18): one-word step kinds, so the kind column stays narrow.
 +  'todo.rowTitle': 'Todos',
 +  'tool.title.createGoal': 'Goal',
 +  'tool.title.getGoal': 'Goal',
@@ -1498,7 +1498,7 @@ index 7781523..9de3460 100644
    'context.system': 'システムプロンプト',
    'context.tools': 'ツール定義',
    'context.messages': 'メッセージ',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': '空き',
 +  'hui.compact.note': '古いメッセージを要約します',
 +  'hui.compact.now': '今すぐ圧縮',
@@ -1583,7 +1583,7 @@ index 7781523..9de3460 100644
    'context.system': 'Aviso del sistema',
    'context.tools': 'Definiciones de herramientas',
    'context.messages': 'Mensajes',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Libre',
 +  'hui.compact.note': 'Resume los mensajes antiguos',
 +  'hui.compact.now': 'Compactar ahora',
@@ -1668,7 +1668,7 @@ index 7781523..9de3460 100644
    'context.system': 'Invite système',
    'context.tools': "Définitions d'outils",
    'context.messages': 'Messages',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Libre',
 +  'hui.compact.note': 'Résume les anciens messages',
 +  'hui.compact.now': 'Compacter maintenant',
@@ -1753,7 +1753,7 @@ index 7781523..9de3460 100644
    'context.system': 'Systemaufforderung',
    'context.tools': 'Werkzeugdefinitionen',
    'context.messages': 'Nachrichten',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Frei',
 +  'hui.compact.note': 'Fasst ältere Nachrichten zusammen',
 +  'hui.compact.now': 'Jetzt verdichten',
@@ -1838,7 +1838,7 @@ index 7781523..9de3460 100644
    'context.system': 'Системная подсказка',
    'context.tools': 'Определения инструментов',
    'context.messages': 'Сообщения',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Свободно',
 +  'hui.compact.note': 'Кратко пересказывает старые сообщения',
 +  'hui.compact.now': 'Сжать сейчас',
@@ -1923,7 +1923,7 @@ index 7781523..9de3460 100644
    'context.system': 'Alerta do sistema',
    'context.tools': 'Definições de ferramentas',
    'context.messages': 'Mensagens',
-+  // dsh-hookah-ui (spec 0035)
++  // hookah-harness (spec 0035)
 +  'hui.free': 'Livre',
 +  'hui.compact.note': 'Resume as mensagens antigas',
 +  'hui.compact.now': 'Compactar agora',
@@ -2005,7 +2005,7 @@ index 7781523..9de3460 100644
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
 diff --git a/src/client/queue/QueueDock.module.css b/src/client/queue/QueueDock.module.css
-index 1783694..a2ff273 100644
+index 1783694..21df407 100644
 --- a/src/client/queue/QueueDock.module.css
 +++ b/src/client/queue/QueueDock.module.css
 @@ -58,33 +58,6 @@
@@ -2162,7 +2162,7 @@ index 1783694..a2ff273 100644
 +  border-radius: 4px;
 +}
 +
-+/* dsh-hookah-ui (spec 0027 row 3): a waiting message is grey until the pointer or the
++/* hookah-harness (spec 0027 row 3): a waiting message is grey until the pointer or the
 +   keyboard is on its row, or it is open. Through the token, so a text drawn by another
 +   plugin follows. */
 +.row {
@@ -2232,7 +2232,7 @@ index 1783694..a2ff273 100644
    opacity: 0.45;
  }
 +
-+/* dsh-hookah-ui (spec 0001 P4): the queue is its own hairline
++/* hookah-harness (spec 0001 P4): the queue is its own hairline
 +   card with a 12px radius above the composer instead of a tab joined to it. */
 +.panel {
 +  margin-bottom: 8px;
@@ -2250,7 +2250,7 @@ index 1783694..a2ff273 100644
 +  border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
 diff --git a/src/client/queue/QueueDock.tsx b/src/client/queue/QueueDock.tsx
-index 6b65b25..f9644c2 100644
+index 6b65b25..c75a6ec 100644
 --- a/src/client/queue/QueueDock.tsx
 +++ b/src/client/queue/QueueDock.tsx
 @@ -5,7 +5,7 @@ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-att
@@ -2276,14 +2276,14 @@ index 6b65b25..f9644c2 100644
    trimWhitespace: true,
  }
 +const WHOLE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {}
-+/** dsh-hookah-ui (spec 0025 row 2): rows shown before the row that counts the others. */
++/** hookah-harness (spec 0025 row 2): rows shown before the row that counts the others. */
 +const SHOWN_ROWS = 3
  
  function textOf(content: InboxState['next-turn'][number]['content']): string | null {
    if (!content.every(block => block.type === 'text')) return null
 -  return extractTextContent(content)
 +  const text = extractTextContent(content)
-+  // dsh-hookah-ui (spec 0031 row 5): an answer is pressed, not typed; it can be removed and pressed again.
++  // hookah-harness (spec 0031 row 5): an answer is pressed, not typed; it can be removed and pressed again.
 +  return isAnswerText(text) ? null : text
  }
  
@@ -2295,7 +2295,7 @@ index 6b65b25..f9644c2 100644
 - * Queue strip: one item renders directly; multiple items default to a
 - * collapsible count header; an empty queue renders nothing. Local queued submissions
 + * Queue strip: every item is a row of one line, three at most until the reader asks for the others
-+ * (dsh-hookah-ui, spec 0025 row 2); an empty queue renders nothing. Local queued submissions
++ * (hookah-harness, spec 0025 row 2); an empty queue renders nothing. Local queued submissions
   * show sending status and disabled actions until their Host queue rows arrive.
   */
  export function QueueDock({
@@ -2439,11 +2439,11 @@ index 6b65b25..f9644c2 100644
    )
 diff --git a/src/client/queue/QueueText.tsx b/src/client/queue/QueueText.tsx
 new file mode 100644
-index 0000000..e947cf7
+index 0000000..09ea101
 --- /dev/null
 +++ b/src/client/queue/QueueText.tsx
 @@ -0,0 +1,50 @@
-+/** dsh-hookah-ui (spec 0025 row 2): a queued message's text, one line until it is opened. */
++/** hookah-harness (spec 0025 row 2): a queued message's text, one line until it is opened. */
 +import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 +import css from './QueueDock.module.css'
 +
@@ -2495,11 +2495,11 @@ index 0000000..e947cf7
 +}
 diff --git a/src/client/queue/answer-text.ts b/src/client/queue/answer-text.ts
 new file mode 100644
-index 0000000..eb16179
+index 0000000..e948e67
 --- /dev/null
 +++ b/src/client/queue/answer-text.ts
 @@ -0,0 +1,16 @@
-+// dsh-hookah-ui (spec 0031 row 5): a press in an interactive reply is a message that holds nothing but a hookah-ui
++// hookah-harness (spec 0031 row 5): a press in an interactive reply is a message that holds nothing but a hookah-ui
 +// block of the kind answer. The chat copy has the same two in its own answer-text.ts.
 +
 +/** Whether a message is such an answer. */
@@ -2538,7 +2538,7 @@ index 37a761a..5faf27d 100644
      ? String(Math.round(candidate))
      : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..2afb693 100644
+index 9ba7c15..25b4bd6 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
 @@ -1,34 +1,105 @@
@@ -2555,7 +2555,7 @@ index 9ba7c15..2afb693 100644
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
 +import { huiFirstUnreadTurn, huiNewItem, type HuiReadingSnapshot } from './huiNew.ts'
 +
-+// dsh-hookah-ui (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
++// hookah-harness (spec 0003 row 2): the wide layout, where a takeover sits above the composer.
 +const WIDE = '(min-width: 480px)'
 +const subscribeWide = (change: () => void): (() => void) => {
 +  const query = matchMedia(WIDE)
@@ -2568,7 +2568,7 @@ index 9ba7c15..2afb693 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0036 row 10): the widths the last conversation was laid out at. They are measured only after the
++ * hookah-harness (spec 0036 row 10): the widths the last conversation was laid out at. They are measured only after the
 + * rows' own effects have run, so a session came up in the narrowest column first: laid out twice, and a kept reading
 + * place was looked up among rows a third too tall. The next body starts with them; what differs is measured as before.
 + */
@@ -2584,7 +2584,7 @@ index 9ba7c15..2afb693 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0010 row 12): mark the transcript item the 'New' divider
++ * hookah-harness (spec 0010 row 12): mark the transcript item the 'New' divider
 + * sits above (the plugin's CSS draws it) while an unread Session is open.
 + * @param sessionId - the open Session.
 + * @param reading - dsh's host reading records.
@@ -2661,7 +2661,7 @@ index 9ba7c15..2afb693 100644
          : hero ? { placeholder: t('placeholder.hero') } : {}),
    })
  
-+  // dsh-hookah-ui (spec 0048 row 3): what waits, under the field; on a phone between the headline and the field, which
++  // hookah-harness (spec 0048 row 3): what waits, under the field; on a phone between the headline and the field, which
 +  // stays at the bottom there. The field keeps its place among the children, so it is not mounted anew.
 +  const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => false)
 +  const desk = hero && props.variant !== 'embedded' ? renderSlot('conversation.hero.desk', {}) : null
@@ -2682,7 +2682,7 @@ index 9ba7c15..2afb693 100644
 -    { sessionId, session, pendingInteraction },
 -    { fallback: composerBar, fallbackOnly: sessionId === undefined, overlay: true },
 -  )
-+  // dsh-hookah-ui (spec 0005 row 1): on wide screens a takeover such as a
++  // hookah-harness (spec 0005 row 1): on wide screens a takeover such as a
 +  // question renders in the scrolling transcript, after the last turn, so it
 +  // scrolls like a message; the composer seat keeps the bar. dsh's jump button
 +  // says it waits (spec 0011 rows 4-5). Narrower screens keep dsh's overlay,
@@ -2762,7 +2762,7 @@ index 9ba7c15..2afb693 100644
 +      document.removeEventListener('keydown', onKey)
 +    }
 +  }, [wide])
-+  // dsh-hookah-ui (spec 0036 row 5)
++  // hookah-harness (spec 0036 row 5)
 +  useLayoutEffect(() => body === null ? undefined : watchMarks(body, `.${css.viewArea}`), [body])
 +  const embedded = props.variant === 'embedded'
 +  const [startWidths] = useState(() => embedded ? undefined : shownBody === undefined ? lastWidths : widthsOf(shownBody))
@@ -2824,7 +2824,7 @@ index 9ba7c15..2afb693 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationMainPanel.tsx b/src/client/skeleton/ConversationMainPanel.tsx
-index ef0f2ad..1e974c9 100644
+index ef0f2ad..c8a37e3 100644
 --- a/src/client/skeleton/ConversationMainPanel.tsx
 +++ b/src/client/skeleton/ConversationMainPanel.tsx
 @@ -1,3 +1,4 @@
@@ -2836,7 +2836,7 @@ index ef0f2ad..1e974c9 100644
    const hero = sessionId === undefined
      || (shellPhase === 'blank' && (openState === 'open' || summaryBlank === true))
    const phase = settling ? 'settling' : hero ? 'hero' : 'active'
-+  // dsh-hookah-ui (spec 0037 row 10): the input field stands at the window's end, so toasts stand over its row.
++  // hookah-harness (spec 0037 row 10): the input field stands at the window's end, so toasts stand over its row.
 +  const docked = phase === 'active'
 +  useLayoutEffect(() => {
 +    if (!docked) return
@@ -2847,14 +2847,14 @@ index ef0f2ad..1e974c9 100644
    return (
      <div className={css.root} data-phase={phase}>
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..5b9024d 100644
+index 59b93ac..c015155 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
 @@ -284,6 +284,129 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
-+/* dsh-hookah-ui (spec 0001 P3 canvas): the header is one
++/* hookah-harness (spec 0001 P3 canvas): the header is one
 +   44 px row (spec 0024 row 3): title, More actions and mode on the left, the views as a
 +   segmented control on the right, then the utilities and the corner. The
 +   --hui-* fallbacks apply when only the plugin's own row is switched off. */
@@ -2994,7 +2994,7 @@ index 59b93ac..5b9024d 100644
     clears once, as the motion starts, is what changes the padding this rule
     then animates. */
 -.scrollBody:has([data-session-panel-moving]) {
-+/* dsh-hookah-ui (spec 0036 row 5): scroll-marks.ts writes the marks on the scrollport; dsh asks with :has(), here and
++/* hookah-harness (spec 0036 row 5): scroll-marks.ts writes the marks on the scrollport; dsh asks with :has(), here and
 +   in the four rules about overlays. */
 +.scrollBody[data-hui-marks~='moving'] {
    transition: padding-inline-end 160ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -3044,7 +3044,7 @@ index 59b93ac..5b9024d 100644
    visibility: hidden;
  }
 +
-+/* dsh-hookah-ui (spec 0001 P5): the docked Session panel is a full-height
++/* hookah-harness (spec 0001 P5): the docked Session panel is a full-height
 +   column. While it asks for its reserve and the start gutter can give it,
 +   the body's end inset is the whole reserve (stock: twice the missing
 +   gutter only), so the transcript, the composer and the composer seat sit
@@ -3061,12 +3061,12 @@ index 59b93ac..5b9024d 100644
 +  );
 +}
 +
-+/* dsh-hookah-ui (spec 0001 P6): 24px between the home headline and the card. */
++/* hookah-harness (spec 0001 P6): 24px between the home headline and the card. */
 +.composerHero {
 +  gap: 24px;
 +}
 +
-+/* dsh-hookah-ui (spec 0048 row 5): while the start screen lists something the
++/* hookah-harness (spec 0048 row 5): while the start screen lists something the
 +   headline stands at a fixed distance under the header, so that no row that
 +   comes or goes moves the field. */
 +@media (width >= 480px) {
@@ -3079,7 +3079,7 @@ index 59b93ac..5b9024d 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0005 row 1): from 480px the composer chain's
++/* hookah-harness (spec 0005 row 1): from 480px the composer chain's
 +   takeover (question card, plan review) sits in the transcript column after
 +   the last turn; the styles.css jump button says one waits (spec 0011 row 4). */
 +.huiTakeover {
@@ -3106,7 +3106,7 @@ index 59b93ac..5b9024d 100644
 +  white-space: nowrap;
 +}
 +
-+/* dsh-hookah-ui (spec 0029 row 4): a phone's title bar: the drawer's opener
++/* hookah-harness (spec 0029 row 4): a phone's title bar: the drawer's opener
 +   (ui-layout's seat over the first 48px), the title in the middle, the session
 +   panel's button. PhoneTitle.tsx holds the rest in the title's menu. */
 +.headerCorner[hidden] {
@@ -3297,7 +3297,7 @@ index 59b93ac..5b9024d 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..6f2a63b 100644
+index d294135..af4631a 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
 @@ -2,7 +2,7 @@
@@ -3322,7 +3322,7 @@ index d294135..6f2a63b 100644
  }
  
 +/**
-+ * dsh-hookah-ui (spec 0002 row 10): one button names the active
++ * hookah-harness (spec 0002 row 10): one button names the active
 + * View; its menu is the views actions slot given every View, so each View is a
 + * row with a check on the active one, followed by the plugin rows.
 + */
@@ -3355,7 +3355,7 @@ index d294135..6f2a63b 100644
 +  renderSlot, renderFactorySlot, open, useContextMenu, selectView, resolveSessionMenus, setPinned, t, useEntryPins, useEntryActions,
 +  useMediaQuery,
 +}: ConversationSessionHeaderProps & { useMediaQuery: (query: string) => boolean }) {
-+  // dsh-hookah-ui: one header row (title, More actions, mode, views, utilities); on a phone
++  // hookah-harness: one header row (title, More actions, mode, views, utilities); on a phone
 +  // the title is a button whose menu holds all but the utilities (spec 0029 row 4).
 +  const phone = useMediaQuery('(width < 480px)')
    const { getTriggerProps } = useContextMenu()
@@ -3365,7 +3365,7 @@ index d294135..6f2a63b 100644
    const unpinned = useEntryPins(ids => ids)
    const hasEntryActions = useEntryActions(registered => registered)
    const showTabs = !hideChrome && tabs.length > 1
-+  // dsh-hookah-ui (spec 0044 row 2): the panel's button works on every page; the panel stands on this one.
++  // hookah-harness (spec 0044 row 2): the panel's button works on every page; the panel stands on this one.
 +  const utilities = useMemo(() => ({ huiShowChat: () => { selectView(FIXED_VIEW_ID) } }), [selectView])
    const tabRow = useRef<HTMLDivElement>(null)
 +  const headerActions = useRef<HTMLDivElement>(null)
@@ -3514,7 +3514,7 @@ index d294135..6f2a63b 100644
    )
  }
 diff --git a/src/client/skeleton/DefaultConversationViews.tsx b/src/client/skeleton/DefaultConversationViews.tsx
-index 0561b3f..9051b8e 100644
+index 0561b3f..e9cc5fc 100644
 --- a/src/client/skeleton/DefaultConversationViews.tsx
 +++ b/src/client/skeleton/DefaultConversationViews.tsx
 @@ -1,10 +1,25 @@
@@ -3528,7 +3528,7 @@ index 0561b3f..9051b8e 100644
  import css from './ConversationRoot.module.css'
  
 +/**
-+ * dsh-hookah-ui (spec 0036 row 5): stands before the View, so its layout effect runs before the View's own, which may
++ * hookah-harness (spec 0036 row 5): stands before the View, so its layout effect runs before the View's own, which may
 + * scroll a pane that the overlay mark bounds.
 + * @param props - the View's id; the marks are read again when it changes.
 + */
@@ -3555,7 +3555,7 @@ index 0561b3f..9051b8e 100644
          inspectCall,
          inspectRequest,
 diff --git a/src/client/skeleton/EmptyHero.tsx b/src/client/skeleton/EmptyHero.tsx
-index 87ea127..be20c70 100644
+index 87ea127..eb41503 100644
 --- a/src/client/skeleton/EmptyHero.tsx
 +++ b/src/client/skeleton/EmptyHero.tsx
 @@ -4,7 +4,7 @@
@@ -3574,13 +3574,13 @@ index 87ea127..be20c70 100644
 -      {label === undefined
 -        ? <IconFolderCloseRegular className={css.folder} size={16} />
 -        : <IconFolderOpenRegular className={css.folder} size={16} />}
-+      {/* dsh-hookah-ui (spec 0042 row 4): the icon the row has in a session. */}
++      {/* hookah-harness (spec 0042 row 4): the icon the row has in a session. */}
 +      <IconFolderCloseRegular className={css.folder} size={14} />
        <span className={css.workspaceLabel}>{label ?? t('hero.chooseWorkspace')}</span>
        <IconChevronDownOutlineRegular className={css.chevron} size={12} />
      </button>
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
-index b77a34c..52470e8 100644
+index b77a34c..c8f7568 100644
 --- a/src/client/skeleton/HeroShell.module.css
 +++ b/src/client/skeleton/HeroShell.module.css
 @@ -235,3 +235,38 @@
@@ -3588,7 +3588,7 @@ index b77a34c..52470e8 100644
    color: var(--dsw-alias-state-error-primary);
  }
 +
-+/* dsh-hookah-ui (spec 0001 P6): the headline shows alone at 28px
++/* hookah-harness (spec 0001 P6): the headline shows alone at 28px
 +   regular, with Preview as a grey outline tag; the brand mark is hidden. */
 +.fishHitbox {
 +  display: none;
@@ -3623,7 +3623,7 @@ index b77a34c..52470e8 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..176a697 100644
+index fc64245..b0c93f8 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3634,7 +3634,7 @@ index fc64245..176a697 100644
 -   workspace picker rather than a live composer. Keeping the complete stroke
 -   inside the rounded box prevents clipped corner pixels from reading heavier. */
 +/* No-workspace trigger state: a workspace picker rather than a live composer.
-+   dsh-hookah-ui (spec 0042 row 3): without dsh's dashed outline. */
++   hookah-harness (spec 0042 row 3): without dsh's dashed outline. */
  .cardWorkspaceTrigger {
 -  --dsw-elevation-stroke-color: transparent;
    cursor: pointer;
@@ -3673,7 +3673,7 @@ index fc64245..176a697 100644
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
 +
-+/* dsh-hookah-ui (spec 0001 P4).
++/* hookah-harness (spec 0001 P4).
 +   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
 +   transparent + and an orange send square.
@@ -4122,7 +4122,7 @@ index fc64245..176a697 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0001 P6): on the wide home screen the hero's workspace
++/* hookah-harness (spec 0001 P6): on the wide home screen the hero's workspace
 +   row (workspace chip, agent preset, options) sits at the start of the meta
 +   row, its chips at the meta row's 13px regular weight. */
 +.huiHeroMeta {
@@ -4395,7 +4395,7 @@ index fc64245..176a697 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..3eb27ac 100644
+index 9ccf870..8f09efc 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4425,7 +4425,7 @@ index 9ccf870..3eb27ac 100644
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
-+/** dsh-hookah-ui (spec 0035 row 1): dsh's default access. Any other shows in the row, since it changes what a message can do. */
++/** hookah-harness (spec 0035 row 1): dsh's default access. Any other shows in the row, since it changes what a message can do. */
 +const EVERYDAY_ACCESS = 'workspace-write'
 +
  export const InputBar = memo(function InputBar({
@@ -4447,7 +4447,7 @@ index 9ccf870..3eb27ac 100644
    const busyEnter = useBusyEnter(s => s)
    const stopKeys = useStopShortcut(keys => keys)
    const mobile = useMobile()
-+  // dsh-hookah-ui: every card takes the canvas skin; the
++  // hookah-harness: every card takes the canvas skin; the
 +  // docked composer also puts + and send on the draft's line and moves the
 +  // chips to a meta row at the card's foot (still inside [data-composer-card],
 +  // so seats that look the card up keep finding it).
@@ -4464,7 +4464,7 @@ index 9ccf870..3eb27ac 100644
    // without a Session, where the bar is an inert placeholder with no keyboard, stop, or file intake.
    const promptDenied = useAccess('session/prompt') === false
    const cancelDenied = useAccess('session/cancel') === false
-+  // dsh-hookah-ui (spec 0035 row 6)
++  // hookah-harness (spec 0035 row 6)
 +  const commandsDenied = useAccess('commands/execute') === false
 +  const shownSession = useRef(sessionId)
 +  shownSession.current = sessionId
@@ -4475,7 +4475,7 @@ index 9ccf870..3eb27ac 100644
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
-+  // dsh-hookah-ui P10: the card keeps one row (+, draft, send) while the draft
++  // hookah-harness P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
 +  // Spec 0029 row 5: on a phone the meta row stands under the field only while
@@ -4580,7 +4580,7 @@ index 9ccf870..3eb27ac 100644
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
-+    // dsh-hookah-ui (spec 0010 row 9): a second press closes the menu, as
++    // hookah-harness (spec 0010 row 9): a second press closes the menu, as
 +    // Escape does; with no menu open this answers 'pass' and changes nothing.
 +    // (toggleCommandMenu would reopen it: commandMenuOpen goes false once the
 +    // menu takes the editor's focus, so its toggle no longer sees it open.)
@@ -4619,7 +4619,7 @@ index 9ccf870..3eb27ac 100644
 +      onChange={onPickFiles}
 +    />
 +  )
-+  // dsh-hookah-ui (specs 0035 rows 1, 2, 0042 row 4): the access you always work with and what plugins add are in the
++  // hookah-harness (specs 0035 rows 1, 2, 0042 row 4): the access you always work with and what plugins add are in the
 +  // session card, in a session and on the start screen.
 +  const plugins = usePluginEntries(entries => entries)
 +  const access = useProjection('permissions', selection => selection?.currentValue)
@@ -4693,7 +4693,7 @@ index 9ccf870..3eb27ac 100644
 +    </Tooltip>
 +  )
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
-+    // dsh-hookah-ui (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`.
++    // hookah-harness (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`.
 +    ? restyled
 +      ? plugins.filter(entry => entry.own && entry.slot === 'conversation.composer.dock').map(entry => (
 +        <Fragment key={entry.id}>{renderSlot('conversation.composer.dock', { huiCard: true }, { only: entry.id })}</Fragment>
@@ -4926,12 +4926,12 @@ index 9ccf870..3eb27ac 100644
  })
 diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
 new file mode 100644
-index 0000000..c32bd21
+index 0000000..72f2088
 --- /dev/null
 +++ b/src/client/skeleton/PhoneTitle.tsx
 @@ -0,0 +1,116 @@
 +/**
-+ * dsh-hookah-ui (spec 0029 row 4): the title bar's middle on a phone. The title is a button; its menu holds what the
++ * hookah-harness (spec 0029 row 4): the title bar's middle on a phone. The title is a button; its menu holds what the
 + * parent links, the views, the files button and More actions hold in wider windows.
 + */
 +import { useCallback, useEffect, useState, type RefObject } from 'react'
@@ -5048,11 +5048,11 @@ index 0000000..c32bd21
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..de46602
+index 0000000..236fcf9
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
 @@ -0,0 +1,306 @@
-+/* dsh-hookah-ui (spec 0028): the context reading and the session card. */
++/* hookah-harness (spec 0028): the context reading and the session card. */
 +
 +.trigger {
 +  display: inline-flex;
@@ -5360,12 +5360,12 @@ index 0000000..de46602
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..e086f61
+index 0000000..21e795f
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
 @@ -0,0 +1,189 @@
 +/**
-+ * dsh-hookah-ui (specs 0028, 0035): the context bar at the end of the composer's row, its reading as a
++ * hookah-harness (specs 0028, 0035): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context, dsh's counters, the access choice, and whatever
 + * plugins add around the input field. The row has no room for them, whatever their number.
 + */
@@ -5554,7 +5554,7 @@ index 0000000..e086f61
 +  )
 +}
 diff --git a/src/client/skeleton/TodoPanel.module.css b/src/client/skeleton/TodoPanel.module.css
-index 46b5826..79f68de 100644
+index 46b5826..0a84149 100644
 --- a/src/client/skeleton/TodoPanel.module.css
 +++ b/src/client/skeleton/TodoPanel.module.css
 @@ -123,3 +123,12 @@
@@ -5562,7 +5562,7 @@ index 46b5826..79f68de 100644
    white-space: nowrap;
  }
 +
-+/* dsh-hookah-ui (spec 0001 P4): the to-do card is a hairline
++/* hookah-harness (spec 0001 P4): the to-do card is a hairline
 +   card with a 12px radius on the page fill. */
 +.root {
 +  border-radius: 12px;
@@ -5572,11 +5572,11 @@ index 46b5826..79f68de 100644
 +}
 diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts
 new file mode 100644
-index 0000000..3192de7
+index 0000000..13bffcb
 --- /dev/null
 +++ b/src/client/skeleton/huiHeroMeta.ts
 @@ -0,0 +1,8 @@
-+/** dsh-hookah-ui (spec 0001 P6): on the wide home screen the composer's meta
++/** hookah-harness (spec 0001 P6): on the wide home screen the composer's meta
 + * row hosts the hero's workspace row. The composer bar hands its target
 + * element up through this context; ConversationContent portals the row into
 + * it, and renders the row in place while no target exists (narrow screens,
@@ -5586,12 +5586,12 @@ index 0000000..3192de7
 +export const HuiHeroMetaTarget = createContext<((element: HTMLElement | null) => void) | undefined>(undefined)
 diff --git a/src/client/skeleton/huiNew.ts b/src/client/skeleton/huiNew.ts
 new file mode 100644
-index 0000000..e69328d
+index 0000000..d1fc5ab
 --- /dev/null
 +++ b/src/client/skeleton/huiNew.ts
 @@ -0,0 +1,35 @@
 +/**
-+ * dsh-hookah-ui (spec 0010 row 12): where the 'New' divider goes. Pure, so
++ * hookah-harness (spec 0010 row 12): where the 'New' divider goes. Pure, so
 + * test/hui-new.test.mjs runs it without a browser.
 + */
 +
@@ -5627,11 +5627,11 @@ index 0000000..e69328d
 +}
 diff --git a/src/client/skeleton/plugin-entries.ts b/src/client/skeleton/plugin-entries.ts
 new file mode 100644
-index 0000000..4c183ae
+index 0000000..78d0bcb
 --- /dev/null
 +++ b/src/client/skeleton/plugin-entries.ts
 @@ -0,0 +1,52 @@
-+/** dsh-hookah-ui (spec 0035 rows 2, 3): what plugins add around the input field, by name. */
++/** hookah-harness (spec 0035 rows 2, 3): what plugins add around the input field, by name. */
 +
 +/** The slots of dsh a plugin can put a control or a reading in. */
 +export const PLUGIN_SLOTS = ['conversation.input.left', 'conversation.input.right', 'conversation.composer.dock'] as const
@@ -5685,12 +5685,12 @@ index 0000000..4c183ae
 +}
 diff --git a/src/client/skeleton/scroll-marks.ts b/src/client/skeleton/scroll-marks.ts
 new file mode 100644
-index 0000000..6fa286d
+index 0000000..68f6573
 --- /dev/null
 +++ b/src/client/skeleton/scroll-marks.ts
 @@ -0,0 +1,72 @@
 +/**
-+ * dsh-hookah-ui (spec 0036 row 5): what a View, or the session panel beside it, asks of the scrollport by a mark on one
++ * hookah-harness (spec 0036 row 5): what a View, or the session panel beside it, asks of the scrollport by a mark on one
 + * of its own elements. dsh looks for the marks with `.scrollBody:has([mark])`; to answer no the browser walks the whole
 + * transcript, six rules' worth for every line a reply gains. Here the scrollport carries the marks itself.
 + */
@@ -5763,11 +5763,11 @@ index 0000000..6fa286d
 +}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644
-index 0000000..474a129
+index 0000000..ff1a904
 --- /dev/null
 +++ b/src/client/skeleton/session-glance.ts
 @@ -0,0 +1,49 @@
-+/** dsh-hookah-ui (spec 0028): what the context bar says at a glance. */
++/** hookah-harness (spec 0028): what the context bar says at a glance. */
 +
 +/**
 + * Join the readings that exist: how much of the context is used, tokens of capacity, decode speed.
@@ -5817,7 +5817,7 @@ index 0000000..474a129
 +  ]
 +}
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
-index f43e80d..4b4dffe 100644
+index f43e80d..d31c626 100644
 --- a/src/client/user-text/UserText.module.css
 +++ b/src/client/user-text/UserText.module.css
 @@ -10,3 +10,13 @@
@@ -5825,7 +5825,7 @@ index f43e80d..4b4dffe 100644
    white-space: nowrap;
  }
 +
-+/* dsh-hookah-ui P10: Markdown in the message bubble; the bubble's pre-wrap
++/* hookah-harness P10: Markdown in the message bubble; the bubble's pre-wrap
 +   would turn the renderer's source newlines into blank lines. */
 +.markdown {
 +  display: block;
@@ -5835,7 +5835,7 @@ index f43e80d..4b4dffe 100644
 +}
 +
 diff --git a/src/client/user-text/UserText.tsx b/src/client/user-text/UserText.tsx
-index 05cc9f0..765d1ed 100644
+index 05cc9f0..b0a1e4f 100644
 --- a/src/client/user-text/UserText.tsx
 +++ b/src/client/user-text/UserText.tsx
 @@ -1,7 +1,9 @@
@@ -5854,7 +5854,7 @@ index 05cc9f0..765d1ed 100644
   * @param props - original text, confirmed facts, display policy, and framework seats.
   * @returns ordered inline nodes with raw-text fallbacks for missing registrations.
   */
-+// dsh-hookah-ui (spec 0001 P10, spec 0002 row 4): message bubbles render their
++// hookah-harness (spec 0001 P10, spec 0002 row 4): message bubbles render their
 +// text as Markdown with dsh's own renderer and the body variant agent replies
 +// use. Every business node (file, session,
 +// secret mask, ...) becomes a private-use placeholder in the Markdown source and
@@ -5935,7 +5935,7 @@ index 05cc9f0..765d1ed 100644
  }
  
 +/**
-+ * dsh-hookah-ui (owner 2026-12-20): a line after a '> ' quote starts its own
++ * hookah-harness (owner 2026-12-20): a line after a '> ' quote starts its own
 + * paragraph, as the composer's live preview shows it; Markdown would otherwise
 + * pull it into the quote. Lines inside code fences are left alone.
 + * @param md - the bubble's Markdown source.
@@ -5956,7 +5956,7 @@ index 05cc9f0..765d1ed 100644
   * Display an unmatched substring without business interpretation.
   * @param props - parser-produced plain-text node.
 diff --git a/src/client/view-pins.ts b/src/client/view-pins.ts
-index d3d4e1f..53869c4 100644
+index d3d4e1f..87f30b8 100644
 --- a/src/client/view-pins.ts
 +++ b/src/client/view-pins.ts
 @@ -1,11 +1,10 @@
@@ -5979,7 +5979,7 @@ index d3d4e1f..53869c4 100644
  /**
 - * Create the in-memory View pin list; the snapshot keeps its reference until the list changes.
 - * @returns Unpinned View ids and the pin mutation.
-+ * Create the View pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; dsh-hookah-ui
++ * Create the View pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; hookah-harness
 + * keeps it on the host, for all browsers, and a copy in this one (spec 0046 row 1).
 + * @returns Unpinned View ids, the pin mutation, and `share`, which connects the host's settings.
   */
@@ -5994,10 +5994,10 @@ index d3d4e1f..53869c4 100644
 -    },
 -  }
 +export function createViewPins(): ViewPins & { share(settings: unknown): () => void } {
-+  return keepPins(createSnapshotStore<unknown>([], { persist: { name: 'dsh-hookah-ui.unpinnedViews' } }), FIXED_VIEW_ID, 'unpinnedViews')
++  return keepPins(createSnapshotStore<unknown>([], { persist: { name: 'hookah-harness.unpinnedViews' } }), FIXED_VIEW_ID, 'unpinnedViews')
  }
 diff --git a/src/submission-settings.ts b/src/submission-settings.ts
-index 2b95435..ca2828e 100644
+index 2b95435..dec68da 100644
 --- a/src/submission-settings.ts
 +++ b/src/submission-settings.ts
 @@ -3,7 +3,8 @@
@@ -6005,7 +6005,7 @@ index 2b95435..ca2828e 100644
  
  /** Settings namespace owned by the conversation plugin. */
 -export const CONVERSATION_SETTINGS_NAMESPACE = 'ui-conversation'
-+// dsh-hookah-ui: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
++// hookah-harness: dsh reads and saves settings by the id of the running row, and this copy's row is not dsh's own.
 +export const CONVERSATION_SETTINGS_NAMESPACE = 'ui-conversation-copy'
  
  /** Field carrying the delivery mode for plain Enter while an agent is busy. */

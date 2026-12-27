@@ -1,6 +1,6 @@
 // Spec 0046 rows on updates: whether a newer version of an installed plugin waits that the reader has not been told of.
 // dsh asks a registry only when its Refresh is pressed; this asks once a day, by the same call.
-const DAY = 86_400_000, HOUR = 3_600_000, KEY = 'dsh-hookah-ui.updates'
+const DAY = 86_400_000, HOUR = 3_600_000, KEY = 'hookah-harness.updates'
 
 /** The version dsh's Plugins page would offer: its own rule (updateCandidate in its manager-store). */
 export const offered = list => list?.status === 'listed'

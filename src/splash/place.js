@@ -3,7 +3,7 @@
  * @typedef {{ w: number, h: number, side: number, mark?: [number, number], input: [number, number, number, number], round: number }} Frame
  *   the window's size, the sidebar's width and the place of its mark, the input field's box and corner
  */
-export const KEY = 'dsh-hookah-ui.frame'
+export const KEY = 'hookah-harness.frame'
 /** dsh's own record of its sidebar, which it reads when it starts. */
 export const WIDTHS = 'dsh.layout.widths'
 

@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ...
+
+### Changed
+
+- ...
+
+### Deprecated
+
+- ...
+
+### Removed
+
+- ...
+
+### Fixed
+
+- ...
+
+### Security
+
+- ...
+
+## [0.6.0] - 2026-12-27
+
+### Added
+
 - Smoke beside the words shows what the agent does, drawn in Mr. Coal's style: a slow breath while it thinks, rings while a command runs, lines while it reads, loops while it writes, an amber question mark while it asks you.
 
 - While subagents work, two small coals come up and a third jumps onto them. All these signs are small and quiet, and keep moving while the page is busy.
@@ -46,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Subagents sit beside him in a session as small coals, two at most. One glows weaker than he does at work, hops when it asks you, smiles and sinks when it has finished, and falls apart when it failed.
 
 ### Changed
+
+- The package is now called `hookah-harness`; it was `dsh-hookah-ui`. Remove the old one from your profile and add this one. Settings stay, but paths to the old package in a profile's `cordis.patch.yml` need the new name, and a browser forgets its panel width and folded sessions once.
 
 - The logo is Mr. Coal in one colour, in the sidebar, the browser tab, the list of plugins and the first frame while dsh loads.
 
@@ -89,10 +117,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A pinned session's pin stands at the start of its second line and stays there, whatever else the row shows.
 
-### Deprecated
-
-- ...
-
 ### Removed
 
 - The hookah of dots on the start screen. Mr. Coal has taken its place.
@@ -116,10 +140,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "More" in the sidebar has one highlight, whether pointed at or open. In its menu the pin no longer lies on the "Update" mark or on the check of the open page.
 
 - A message sent while the agent works no longer touches the line above it, and it does not move when the agent takes it in.
-
-### Security
-
-- ...
 
 ## [0.5.0] - 2026-12-25
 
@@ -447,9 +467,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.5.0...HEAD
-[0.5.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/Misery7100/dsh-hookah-ui/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/Misery7100/dsh-hookah-ui/releases/tag/v0.1.0
+[unreleased]: https://github.com/Misery7100/hookah-harness/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Misery7100/hookah-harness/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/Misery7100/hookah-harness/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/Misery7100/hookah-harness/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Misery7100/hookah-harness/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Misery7100/hookah-harness/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Misery7100/hookah-harness/releases/tag/v0.1.0

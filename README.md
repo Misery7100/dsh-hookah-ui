@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Misery7100/dsh-hookah-ui/main/.github/assets/banner-dark.svg">
-    <img src="https://raw.githubusercontent.com/Misery7100/dsh-hookah-ui/main/.github/assets/banner-light.svg" alt="Hookah Harness">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Misery7100/hookah-harness/main/.github/assets/banner-dark.svg">
+    <img src="https://raw.githubusercontent.com/Misery7100/hookah-harness/main/.github/assets/banner-light.svg" alt="Hookah Harness">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Misery7100/dsh-hookah-ui/actions/workflows/ci.yml"><img src="https://github.com/Misery7100/dsh-hookah-ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://www.npmjs.com/package/dsh-hookah-ui"><img src="https://img.shields.io/npm/v/dsh-hookah-ui?color=c4633f" alt="npm version"></a>
-  <a href="#compatibility"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FMisery7100%2Fdsh-hookah-ui%2Fmain%2Fpackage.json&amp;query=%24.config.dsh&amp;label=dsh&amp;color=c4633f" alt="dsh version"></a>
+  <a href="https://github.com/Misery7100/hookah-harness/actions/workflows/ci.yml"><img src="https://github.com/Misery7100/hookah-harness/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/hookah-harness"><img src="https://img.shields.io/npm/v/hookah-harness?color=c4633f" alt="npm version"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FMisery7100%2Fhookah-harness%2Fmain%2Fpackage.json&amp;query=%24.config.dsh&amp;label=dsh&amp;color=c4633f" alt="dsh version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-green" alt="Licence: MIT"></a>
 </p>
 
@@ -52,14 +52,14 @@ Added to a phone's home screen, dsh opens as an app with Mr. Coal as its icon.
 ## Install
 
 ```sh
-dsh plugin --profile <profile> add dsh-hookah-ui
+dsh plugin --profile <profile> add hookah-harness
 ```
 
 Then restart dsh for that profile. Turn the theme off with its switch on dsh's
 Plugins page, or remove it:
 
 ```sh
-dsh plugin --profile <profile> remove dsh-hookah-ui
+dsh plugin --profile <profile> remove hookah-harness
 ```
 
 It does not combine with another theme plugin that restyles the same tokens,
@@ -139,7 +139,7 @@ parts show stock dsh, an answer you press in an interactive reply shows as its
 plain text, the rest of the theme still applies, and dsh prints at startup:
 
 ```text
-dsh-hookah-ui: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question and approval cards, sidebar, turn work and model menu show stock dsh. Update dsh-hookah-ui to a release built for dsh 0.3.0-rc.3.
+hookah-harness: this release's package copies were built for dsh 0.3.0-rc.2, but dsh 0.3.0-rc.3 is running, so the composer, session panel, question and approval cards, sidebar, turn work and model menu show stock dsh. Update hookah-harness to a release built for dsh 0.3.0-rc.3.
 ```
 
 ## Licence

@@ -1,5 +1,5 @@
 diff --git a/src/client/ActivitySection.module.css b/src/client/ActivitySection.module.css
-index 0d74952..09045e8 100644
+index 0d74952..f4d5736 100644
 --- a/src/client/ActivitySection.module.css
 +++ b/src/client/ActivitySection.module.css
 @@ -250,43 +250,43 @@ button.rowBody:focus-visible {
@@ -10,7 +10,7 @@ index 0d74952..09045e8 100644
 -  display: flex;
 -  align-items: center;
 -  padding: 2px 6px 0;
-+/* dsh-hookah-ui (spec 0042 row 16): failures in the line about what has ended. */
++/* hookah-harness (spec 0042 row 16): failures in the line about what has ended. */
 +.foldFailed {
 +  color: var(--hui-red, var(--dsw-alias-state-error-primary));
  }
@@ -27,7 +27,7 @@ index 0d74952..09045e8 100644
 -  color: var(--dsw-alias-label-tertiary);
 -  font: var(--dsw-font-xxs-12);
 -  cursor: pointer;
-+/* dsh-hookah-ui (spec 0001 P5): 32px rows with 14px text, the plugin's
++/* hookah-harness (spec 0001 P5): 32px rows with 14px text, the plugin's
 +   hover fill, times in label-secondary; running is an 8px accent dot that
 +   pulses, as on the sidebar (P2). */
 +.rowLine {
@@ -76,7 +76,7 @@ index 0d74952..09045e8 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..8424ccb 100644
+index c8149dc..7f44b09 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
 @@ -1,36 +1,33 @@
@@ -89,7 +89,7 @@ index c8149dc..8424ccb 100644
 - * shows up to four active rows and holds the rest behind a compact fold toggle.
 + * (`done`, `failed`, `canceled`, `inactive`) in one unified list. Settled rows
 + * are held behind a compact fold toggle, and with folding active the active rows
-+ * past the fourth too, if there are at least two (dsh-hookah-ui, `fold.ts`).
++ * past the fourth too, if there are at least two (hookah-harness, `fold.ts`).
   * Computes elapsed/relative times automatically from numeric `time` timestamps
   * (or renders literal string labels directly), owns
   * the hover-revealed two-press stop confirmation, and dispatches custom status
@@ -177,7 +177,7 @@ index c8149dc..8424ccb 100644
    }
 -  if (!isActiveStatus(item.status) && details?.usage?.durationMs !== undefined) {
 -    facts.push({ kind: 'duration', label: formatActivityDuration(details.usage.durationMs, t) })
-+  // dsh-hookah-ui (spec 0042 row 25): how it ended and after how long are one phrase, where an activity has no words of its own.
++  // hookah-harness (spec 0042 row 25): how it ended and after how long are one phrase, where an activity has no words of its own.
 +  const ran = isActiveStatus(item.status) || details?.usage?.durationMs === undefined ? undefined : formatActivityDuration(details.usage.durationMs, t)
 +  const phrase = ran !== undefined && item.status !== 'inactive' && ownStatusText(activityId, item) === undefined
 +  if (ran !== undefined && !phrase) facts.push({ kind: 'duration', label: ran })
@@ -233,7 +233,7 @@ index c8149dc..8424ccb 100644
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
-+  // dsh-hookah-ui (spec 0042 row 24): a job opens on the right with a subagent's arrow.
++  // hookah-harness (spec 0042 row 24): a job opens on the right with a subagent's arrow.
    const gotoArrow = isGoto
      ? (
        <span className={css.gotoIcon} aria-hidden="true" data-activity-action="goto">
@@ -269,7 +269,7 @@ index c8149dc..8424ccb 100644
    const isExpanded = expanded ?? localExpanded
    const toggleFold = useCallback((): void => {
      const next = !isExpanded
-+    // dsh-hookah-ui (spec 0047 row 2): an open row would stay, and with one ended row the press would do nothing.
++    // hookah-harness (spec 0047 row 2): an open row would stay, and with one ended row the press would do nothing.
 +    if (!next) setExpandedId(undefined)
      if (onExpandedChange !== undefined) onExpandedChange(activityId, next)
      else setLocalExpanded(next)
@@ -282,7 +282,7 @@ index c8149dc..8424ccb 100644
 -  const hiddenCount = ordered.length - defaultShown
 -  const foldable = fold && hiddenCount >= MIN_FOLD_HIDDEN
 -  const shown = foldable && !isExpanded ? ordered.slice(0, defaultShown) : ordered
-+  // dsh-hookah-ui (spec 0042 row 16): what has ended is one line, however short the panel.
++  // hookah-harness (spec 0042 row 16): what has ended is one line, however short the panel.
 +  const [focusedId, setFocusedId] = useState<string>()
 +  const folded = useMemo(() => foldItems(ongoing, settled, fold, expandedId, focusedId), [ongoing, settled, fold, expandedId, focusedId])
 +  const foldable = folded.folds && (isExpanded || folded.shown.length < ordered.length)
@@ -295,7 +295,7 @@ index c8149dc..8424ccb 100644
          activityId={activityId}
          item={item}
 -        expanded={expandedId === item.id}
-+        expanded={expandedId === item.id && item.action?.kind === 'expand' /* dsh-hookah-ui: a job that ended without output has none to show */}
++        expanded={expandedId === item.id && item.action?.kind === 'expand' /* hookah-harness: a job that ended without output has none to show */}
          stopping={stopping}
          now={now}
          canHover={canHover}
@@ -363,7 +363,7 @@ index c8149dc..8424ccb 100644
      </div>
    )
 diff --git a/src/client/ActivityStatusIcon.module.css b/src/client/ActivityStatusIcon.module.css
-index c5d661c..3eadd5f 100644
+index c5d661c..6d6c271 100644
 --- a/src/client/ActivityStatusIcon.module.css
 +++ b/src/client/ActivityStatusIcon.module.css
 @@ -21,3 +21,56 @@
@@ -375,7 +375,7 @@ index c5d661c..3eadd5f 100644
 +  display: contents;
 +}
 +
-+/* dsh-hookah-ui (spec 0019, owner 2026-12-22): a ring means
++/* hookah-harness (spec 0019, owner 2026-12-22): a ring means
 +   something is still going on and a bare mark means it is at rest. Running is a
 +   dot in a ring whose arc turns; done, failed, canceled and inactive lose their
 +   ring. */
@@ -424,14 +424,14 @@ index c5d661c..3eadd5f 100644
 +  to { transform: rotate(360deg); }
 +}
 diff --git a/src/client/ActivityStatusIcon.tsx b/src/client/ActivityStatusIcon.tsx
-index ecd6d43..32dc52e 100644
+index ecd6d43..ae5cb96 100644
 --- a/src/client/ActivityStatusIcon.tsx
 +++ b/src/client/ActivityStatusIcon.tsx
 @@ -3,8 +3,10 @@
   * compositor-driven ongoing loader so every running indicator stays in phase
   * with minimal CPU; the other six states draw 14px circle-framed glyphs with
   * the exact same outer ring diameter (12.25px) and stroke weight (1.17px).
-+ * dsh-hookah-ui (spec 0019) hides those for the module's own loader and
++ * hookah-harness (spec 0019) hides those for the module's own loader and
 + * ringless marks.
   */
 -import type { ReactNode } from 'react'
@@ -443,7 +443,7 @@ index ecd6d43..32dc52e 100644
    )
  }
  
-+/** dsh-hookah-ui (spec 0019 row 1): a dot in a turning ring. The delay starts every loader at the same angle. */
++/** hookah-harness (spec 0019 row 1): a dot in a turning ring. The delay starts every loader at the same angle. */
 +function RunningLoader(): ReactNode {
 +  const [animationDelay] = useState(() => `${-Math.round(performance.now() % 1000)}ms`)
 +  return (
@@ -463,7 +463,7 @@ index ecd6d43..32dc52e 100644
   */
  export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProps): ReactNode {
 -  if (status === 'running') return <StateDot state="ongoing" size={size} />
-+  // dsh-hookah-ui (spec 0019): a dot in a turning ring in place of dsh's loader.
++  // hookah-harness (spec 0019): a dot in a turning ring in place of dsh's loader.
 +  if (status === 'running') {
 +    return (
 +      <span className={css.running} data-activity-icon="running">
@@ -479,7 +479,7 @@ index ecd6d43..32dc52e 100644
    }
  
    let inner: ReactNode
-+  // dsh-hookah-ui (spec 0019): the ringless mark for an item at rest.
++  // hookah-harness (spec 0019): the ringless mark for an item at rest.
 +  let bare: string | undefined
    switch (status) {
      case 'waiting':
@@ -519,11 +519,11 @@ index ecd6d43..32dc52e 100644
  }
 diff --git a/src/client/BackgroundLine.module.css b/src/client/BackgroundLine.module.css
 new file mode 100644
-index 0000000..9067a61
+index 0000000..1becfdf
 --- /dev/null
 +++ b/src/client/BackgroundLine.module.css
 @@ -0,0 +1,65 @@
-+/* dsh-hookah-ui (spec 0020): the background work line at the end of the transcript. No sign before the words
++/* hookah-harness (spec 0020): the background work line at the end of the transcript. No sign before the words
 +   (spec 0034 row 3): their gradient says that something runs. */
 +.line {
 +  display: none;
@@ -590,11 +590,11 @@ index 0000000..9067a61
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..dc4bd5b
+index 0000000..2ae670a
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
 @@ -0,0 +1,64 @@
-+/** dsh-hookah-ui (spec 0020): the line at the end of the transcript about work running in the background. */
++/** hookah-harness (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
@@ -660,11 +660,11 @@ index 0000000..dc4bd5b
 +}
 diff --git a/src/client/EndedRequests.tsx b/src/client/EndedRequests.tsx
 new file mode 100644
-index 0000000..59f1f78
+index 0000000..bf9d04e
 --- /dev/null
 +++ b/src/client/EndedRequests.tsx
 @@ -0,0 +1,62 @@
-+/** dsh-hookah-ui (spec 0045 row 4): merged and closed change requests are held back behind the panel's fold line. */
++/** hookah-harness (spec 0045 row 4): merged and closed change requests are held back behind the panel's fold line. */
 +import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 +import { PanelFold } from './PanelFold.tsx'
 +import type { SessionPanelProps } from './slots.ts'
@@ -728,11 +728,11 @@ index 0000000..59f1f78
 +}
 diff --git a/src/client/FilesSections.module.css b/src/client/FilesSections.module.css
 new file mode 100644
-index 0000000..8ac0163
+index 0000000..85ba94f
 --- /dev/null
 +++ b/src/client/FilesSections.module.css
 @@ -0,0 +1,23 @@
-+/* dsh-hookah-ui (spec 0039): the names in Outputs and Sources read at the panel's 14px. */
++/* hookah-harness (spec 0039): the names in Outputs and Sources read at the panel's 14px. */
 +.name {
 +  font-size: var(--hui-size-open, 14px);
 +  line-height: 20px;
@@ -757,12 +757,12 @@ index 0000000..8ac0163
 +}
 diff --git a/src/client/FilesSections.tsx b/src/client/FilesSections.tsx
 new file mode 100644
-index 0000000..e7befc6
+index 0000000..8e2ed8d
 --- /dev/null
 +++ b/src/client/FilesSections.tsx
 @@ -0,0 +1,293 @@
 +/**
-+ * dsh-hookah-ui (spec 0039): the panel's Outputs, what the agent delivered in this session, and Sources, what it worked
++ * hookah-harness (spec 0039): the panel's Outputs, what the agent delivered in this session, and Sources, what it worked
 + * from. The lists come whole from the plugin's `hookahUiFiles` projection (session-files.js), newest last; a section
 + * without rows renders nothing, and the panel hides it.
 + */
@@ -1056,11 +1056,11 @@ index 0000000..e7befc6
 +}
 diff --git a/src/client/JobPage.module.css b/src/client/JobPage.module.css
 new file mode 100644
-index 0000000..d4e5b23
+index 0000000..9a1c7ec
 --- /dev/null
 +++ b/src/client/JobPage.module.css
 @@ -0,0 +1,184 @@
-+/* dsh-hookah-ui (spec 0042 row 24): name, state and command stay; the output scrolls below them. */
++/* hookah-harness (spec 0042 row 24): name, state and command stay; the output scrolls below them. */
 +/* The tab's close button lies over the end of its title. */
 +.tab {
 +  padding-inline-end: 20px;
@@ -1246,12 +1246,12 @@ index 0000000..d4e5b23
 +}
 diff --git a/src/client/JobPage.tsx b/src/client/JobPage.tsx
 new file mode 100644
-index 0000000..3e569dd
+index 0000000..e6fbcc6
 --- /dev/null
 +++ b/src/client/JobPage.tsx
 @@ -0,0 +1,185 @@
 +/**
-+ * dsh-hookah-ui (spec 0042 row 24): one background job as a page beside the chat: its name, how it goes, the command,
++ * hookah-harness (spec 0042 row 24): one background job as a page beside the chat: its name, how it goes, the command,
 + * and the output as it comes.
 + */
 +import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -1436,7 +1436,7 @@ index 0000000..3e569dd
 +  )
 +}
 diff --git a/src/client/PanelDetails.module.css b/src/client/PanelDetails.module.css
-index 406e7a2..ab76bbd 100644
+index 406e7a2..78341fa 100644
 --- a/src/client/PanelDetails.module.css
 +++ b/src/client/PanelDetails.module.css
 @@ -1,94 +1,64 @@
@@ -1445,7 +1445,7 @@ index 406e7a2..ab76bbd 100644
 -   description lines in secondary ink, and optional usage measures in tertiary
 -   ink. */
 +   surface: title in primary ink, then one line per fact in secondary ink
-+   (dsh-hookah-ui, spec 0045 row 3: the session card's form). */
++   (hookah-harness, spec 0045 row 3: the session card's form). */
  .details {
    display: flex;
    flex-direction: column;
@@ -1568,7 +1568,7 @@ index 406e7a2..ab76bbd 100644
 +  display: none;
  }
 diff --git a/src/client/PanelDetails.tsx b/src/client/PanelDetails.tsx
-index 72f807f..64a7241 100644
+index 72f807f..3bd5682 100644
 --- a/src/client/PanelDetails.tsx
 +++ b/src/client/PanelDetails.tsx
 @@ -4,7 +4,9 @@
@@ -1600,7 +1600,7 @@ index 72f807f..64a7241 100644
    readonly body?: ReactNode | undefined
  }
  
-+/** dsh-hookah-ui (spec 0045 row 3): one fact, its icon and its text; every text starts at the same edge. */
++/** hookah-harness (spec 0045 row 3): one fact, its icon and its text; every text starts at the same edge. */
 +function Line({ icon, children, ...mark }: { icon?: ReactNode; children: ReactNode; 'data-panel-details-status'?: string; 'data-fact'?: string }): ReactNode {
 +  return (
 +    <div className={css.line} {...mark}>
@@ -1669,7 +1669,7 @@ index 72f807f..64a7241 100644
    )
  }
 diff --git a/src/client/PanelFold.tsx b/src/client/PanelFold.tsx
-index daeba27..ef30ee3 100644
+index daeba27..86e584a 100644
 --- a/src/client/PanelFold.tsx
 +++ b/src/client/PanelFold.tsx
 @@ -4,25 +4,29 @@
@@ -1686,14 +1686,14 @@ index daeba27..ef30ee3 100644
 - * Render the fold control as a panel row whose body is the button: a chevron
 - * in the icon column, down while rows are held back and up once they all
 - * show, and the label where the row names start.
-+ * dsh-hookah-ui (spec 0045 row 4): true around the change requests, whose own fold counts three whatever their state. It
++ * hookah-harness (spec 0045 row 4): true around the change requests, whose own fold counts three whatever their state. It
 + * opens and draws nothing; EndedRequests draws the line there.
 + */
 +export const EndedHeld = createContext(false)
 +
 +/**
 + * Render the fold control as a panel row whose body is the button.
-+ * dsh-hookah-ui (spec 0042 row 28): words only, from the rows' left edge.
++ * hookah-harness (spec 0042 row 28): words only, from the rows' left edge.
   * @param props - whether the list shows every row, the copy for that state, and the toggle.
 - * @returns the row.
 + * @returns the row; null in the change requests' section, where every request is drawn (spec 0045 row 4).
@@ -1712,7 +1712,7 @@ index daeba27..ef30ee3 100644
        </button>
      </div>
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..94844dc 100644
+index 0e99b68..0d4ed9a 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
 @@ -39,3 +39,21 @@
@@ -1720,7 +1720,7 @@ index 0e99b68..94844dc 100644
    content: '·' / '';
  }
 +
-+/* dsh-hookah-ui (spec 0001 P5): the folder row reads at the panel's 14px. */
++/* hookah-harness (spec 0001 P5): the folder row reads at the panel's 14px. */
 +.folder {
 +  font-size: var(--hui-size-open, 14px);
 +  line-height: 20px;
@@ -1738,7 +1738,7 @@ index 0e99b68..94844dc 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..1263e0b 100644
+index 8f2f736..f42c65f 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -1746,7 +1746,7 @@ index 8f2f736..1263e0b 100644
    --panel-clear: 40px;
    --panel-edge: 8px;
 -  --panel-min-width: 300px;
-+  /* dsh-hookah-ui (spec 0002 row 12): the width the resize handle sets, capped
++  /* hookah-harness (spec 0002 row 12): the width the resize handle sets, capped
 +     by the room a 480px transcript leaves (40 + 8 + 16 + 16 + 480 = 560px),
 +     never under 260px. The probe and the panel share the Chat aside layer, so
 +     100cqw is the scrollport's width there; the body reads the width it publishes. */
@@ -1763,7 +1763,7 @@ index 8f2f736..1263e0b 100644
    --dsh-session-panel-reserve-room: clamp(
      0px,
 -    calc((round(nearest, 100cqw, 1px) - var(--dsh-chat-content-width, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
-+    /* dsh-hookah-ui (spec 0002 row 11): docks while a 480px transcript fits; the
++    /* hookah-harness (spec 0002 row 11): docks while a 480px transcript fits; the
 +       plugin narrows a wider one while the reserve holds. */
 +    calc((round(nearest, 100cqw, 1px) - min(var(--dsh-chat-content-width, 0px), 480px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
      1px
@@ -1776,7 +1776,7 @@ index 8f2f736..1263e0b 100644
 -:global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
 +:global([data-conversation-content][data-hui-dock]) {
    --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
-+  /* dsh-hookah-ui: the docked column takes only its own width, so the
++  /* hookah-harness: the docked column takes only its own width, so the
 +     conversation copy centres the transcript on that, not on the reserve,
 +     whose 48px gap stays as the transcript's minimum room. */
 +  --hui-chat-panel-inset: var(--panel-min-width);
@@ -1813,7 +1813,7 @@ index 8f2f736..1263e0b 100644
 -
 -.badgeTotal {
 -  background: var(--dsw-alias-interactive-bg-hover);
-+/* dsh-hookah-ui (spec 0044 row 3): what a folded section holds. */
++/* hookah-harness (spec 0044 row 3): what a folded section holds. */
 +.inside {
 +  min-width: 0;
 +  overflow: hidden;
@@ -1844,7 +1844,7 @@ index 8f2f736..1263e0b 100644
    border-radius: var(--dsw-radius-sm);
    color: var(--dsw-alias-label-primary);
    font: var(--dsw-font-xs-13);
-+  /* dsh-hookah-ui (spec 0042 row 33): every row's name, also in rows of other packages. */
++  /* hookah-harness (spec 0042 row 33): every row's name, also in rows of other packages. */
 +  font-size: var(--hui-size-open, 14px);
  }
  
@@ -1866,7 +1866,7 @@ index 8f2f736..1263e0b 100644
 -   section titles, with a 14px chevron in the icon column and the text where
 -   the row names start. These rules follow the row rules they adjust, since
 -   every rule for a part has the same specificity. */
-+   again. dsh-hookah-ui (spec 0042 rows 28, 33): words a step smaller than the rows, in
++   again. hookah-harness (spec 0042 rows 28, 33): words a step smaller than the rows, in
 +   the second text grey, from the rows' left edge; the pointer changes their
 +   ink only. These rules follow the row rules they adjust, since every rule
 +   for a part has the same specificity. */
@@ -1898,7 +1898,7 @@ index 8f2f736..1263e0b 100644
 +  background: none;
 +}
 +
-+/* dsh-hookah-ui (spec 0001 P5). The docked
++/* hookah-harness (spec 0001 P5). The docked
 +   panel is a full-height 300px column under the header with a hairline on
 +   its left and the page fill; the Conversation body gives it that width
 +   (the ui-conversation copy's end inset), so the transcript and the composer
@@ -2007,7 +2007,7 @@ index 8f2f736..1263e0b 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0002 row 12): the resize handle, on the docked
++/* hookah-harness (spec 0002 row 12): the resize handle, on the docked
 +   column's start edge only (over its hairline). */
 +.resize {
 +  display: none;
@@ -2044,7 +2044,7 @@ index 8f2f736..1263e0b 100644
 +  to { opacity: 0; }
 +}
 +
-+/* dsh-hookah-ui (spec 0029 row 6): finger-high rows and heads in a phone's sheet. */
++/* hookah-harness (spec 0029 row 6): finger-high rows and heads in a phone's sheet. */
 +@media (width < 480px) {
 +  .head,
 +  .panel :where([data-session-panel-row]),
@@ -2060,12 +2060,12 @@ index 8f2f736..1263e0b 100644
 +  }
 +}
 +
-+/* dsh-hookah-ui (spec 0045 row 4): EndedRequests.tsx marks dsh's rows. */
++/* hookah-harness (spec 0045 row 4): EndedRequests.tsx marks dsh's rows. */
 +.section li[data-hui-ended='held'] {
 +  display: none;
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..58fd08d 100644
+index 530f999..0b2978d 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,18 +1,24 @@
@@ -2100,7 +2100,7 @@ index 530f999..58fd08d 100644
      const inside = (target: Node): boolean => panel.current?.contains(target) === true
        || document.getElementById(toggleId)?.contains(target) === true
 -      || (target as Partial<Element>).closest?.('[role="menu"]') != null
-+      || (target as Partial<Element>).closest?.('[role="menu"], [role="dialog"]') != null // dsh-hookah-ui (spec 0039): a picture from Sources
++      || (target as Partial<Element>).closest?.('[role="menu"], [role="dialog"]') != null // hookah-harness (spec 0039): a picture from Sources
      const onPointerDown = (event: PointerEvent): void => {
        if (!inside(event.target as Node)) close()
      }
@@ -2109,7 +2109,7 @@ index 530f999..58fd08d 100644
      if (!hidden || !inside.current) return
      inside.current = false
 -    document.getElementById(toggleId)?.focus({ preventScroll: true })
-+    // dsh-hookah-ui (spec 0036 row 5): focus styles the page at once; scroll-marks.ts reads the panel's mark first.
++    // hookah-harness (spec 0036 row 5): focus styles the page at once; scroll-marks.ts reads the panel's mark first.
 +    queueMicrotask(() => { document.getElementById(toggleId)?.focus({ preventScroll: true }) })
    }, [hidden, toggleId])
    return useMemo(() => ({
@@ -2118,7 +2118,7 @@ index 530f999..58fd08d 100644
    }
  }
  
-+/** dsh-hookah-ui (spec 0044 row 3): what a folded section holds, beside its title. An open one shows it. */
++/** hookah-harness (spec 0044 row 3): what a folded section holds, beside its title. An open one shows it. */
 +function InsideWords({ id, items, t }: { id: string; items: readonly SessionPanelActivityItem[]; t: SessionPanelProps['t'] }): ReactNode {
 +  const { ongoing, settled } = groupActivityItems(items, id)
 +  return (
@@ -2143,9 +2143,9 @@ index 530f999..58fd08d 100644
   * @param props - Session values, shared visibility, sections, live activities, dock probes, and copy.
   * @returns the dock probe and, unless hidden, the panel.
   */
-+// dsh-hookah-ui (spec 0002 row 12): the docked panel's width, 260-420px, kept
++// hookah-harness (spec 0002 row 12): the docked panel's width, 260-420px, kept
 +// across reloads and shared by every mounted panel (dsh mounts several).
-+const PANEL_WIDTH_KEY = 'dsh-hookah-ui.sessionPanelWidth'
++const PANEL_WIDTH_KEY = 'hookah-harness.sessionPanelWidth'
 +const clampPanelWidth = (width: number): number => Math.min(420, Math.max(260, Math.round(width)))
 +function readPanelWidth(): number {
 +  try {
@@ -2258,7 +2258,7 @@ index 530f999..58fd08d 100644
      // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
      if (collapsedSections[section.id] === true) continue
 -    const items = itemsByActivity?.get(section.id) ?? EMPTY_ITEMS
-+    // dsh-hookah-ui (spec 0042 row 16): what has ended is folded anyway.
++    // hookah-harness (spec 0042 row 16): what has ended is folded anyway.
 +    const items = groupActivityItems(itemsByActivity?.get(section.id) ?? EMPTY_ITEMS, section.id).ongoing
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
@@ -2267,7 +2267,7 @@ index 530f999..58fd08d 100644
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
-+  // dsh-hookah-ui (spec 0022 row 4): the body reads the reserve from its own mark. dsh finds the probe with
++  // hookah-harness (spec 0022 row 4): the body reads the reserve from its own mark. dsh finds the probe with
 +  // :has(), and the browser then restyles the whole conversation whenever anything in it opens or closes.
 +  const reserve = docks && fits
 +  useLayoutEffect(() => {
@@ -2284,7 +2284,7 @@ index 530f999..58fd08d 100644
          className={css.dockProbe}
          data-session-panel-probe=""
 -        data-session-panel-reserve={docks ? '' : undefined}
-+        data-session-panel-reserve={reserve ? '' : undefined /* dsh-hookah-ui P8: reserve only while it docks */}
++        data-session-panel-reserve={reserve ? '' : undefined /* hookah-harness P8: reserve only while it docks */}
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
 -      {owner !== undefined && (
@@ -2347,7 +2347,7 @@ index 530f999..58fd08d 100644
    )
  }
 diff --git a/src/client/SessionPanelToggle.module.css b/src/client/SessionPanelToggle.module.css
-index c4b6f32..7d05708 100644
+index c4b6f32..9faee6c 100644
 --- a/src/client/SessionPanelToggle.module.css
 +++ b/src/client/SessionPanelToggle.module.css
 @@ -1,12 +1,8 @@
@@ -2555,7 +2555,7 @@ index c4b6f32..7d05708 100644
  
 -.track[data-active] {
 -  display: block;
-+/* dsh-hookah-ui (spec 0044 row 1): work runs in there. The glyph gives way around the dot, so the dot needs no ring
++/* hookah-harness (spec 0044 row 1): work runs in there. The glyph gives way around the dot, so the dot needs no ring
 +   in the colour of whatever is behind the button. */
 +.trigger[data-hui-work] .glyph > svg {
 +  mask: radial-gradient(circle at 16px 1px, transparent 5px, #000 5.5px);
@@ -2615,7 +2615,7 @@ index c4b6f32..7d05708 100644
 -  }
  }
 diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
-index fe6f11f..97c97d0 100644
+index fe6f11f..fed35bb 100644
 --- a/src/client/SessionPanelToggle.tsx
 +++ b/src/client/SessionPanelToggle.tsx
 @@ -1,11 +1,11 @@
@@ -2664,7 +2664,7 @@ index fe6f11f..97c97d0 100644
 - * Session, as in the trajectory View, the panel has no place to show: the
 - * toggle is unavailable, keeps its glyph (under the glow while work runs), and
 - * its tooltip says so.
-+ * Render the toggle: always the panel's glyph (dsh-hookah-ui, spec 0044 row 1). While background work runs and the
++ * Render the toggle: always the panel's glyph (hookah-harness, spec 0044 row 1). While background work runs and the
 + * panel is not open, a dot at its corner says so: pulsing, or still and amber when an item needs the reader (dsh's own
 + * subagents and jobs never do; another plugin's work may). The
 + * tooltip and the accessible name say what runs, in the words of the line at the end of the transcript.
@@ -2790,12 +2790,12 @@ index fe6f11f..97c97d0 100644
    )
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..1fd9473
+index 0000000..9c49bca
 --- /dev/null
 +++ b/src/client/background.ts
 @@ -0,0 +1,156 @@
 +/**
-+ * dsh-hookah-ui (spec 0020): what the background work line at the end of the
++ * hookah-harness (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
 + * without a browser.
 + */
@@ -2952,11 +2952,11 @@ index 0000000..1fd9473
 +export const isJob = (work: readonly BackgroundWork[]): boolean => work[0]?.id === JOBS
 diff --git a/src/client/card.ts b/src/client/card.ts
 new file mode 100644
-index 0000000..e3720a8
+index 0000000..de676b2
 --- /dev/null
 +++ b/src/client/card.ts
 @@ -0,0 +1,31 @@
-+/** dsh-hookah-ui (spec 0045 row 3): what the card over a row says besides its state. Pure, for test/background.test.mjs. */
++/** hookah-harness (spec 0045 row 3): what the card over a row says besides its state. Pure, for test/background.test.mjs. */
 +
 +/** One line of a card, by the icon it stands beside. */
 +export interface CardNote {
@@ -2989,12 +2989,12 @@ index 0000000..e3720a8
 +}
 diff --git a/src/client/file-icons.tsx b/src/client/file-icons.tsx
 new file mode 100644
-index 0000000..0a5d151
+index 0000000..7a03f20
 --- /dev/null
 +++ b/src/client/file-icons.tsx
 @@ -0,0 +1,42 @@
 +/**
-+ * dsh-hookah-ui (spec 0039): the row icons of Outputs and Sources, and those of the panel's cards, that dsh's icon set lacks, drawn by Lucide
++ * hookah-harness (spec 0039): the row icons of Outputs and Sources, and those of the panel's cards, that dsh's icon set lacks, drawn by Lucide
 + * (ISC, THIRD_PARTY_NOTICES.md) at the weight of the plugin's other icons.
 + */
 +import type { ReactNode } from 'react'
@@ -3037,11 +3037,11 @@ index 0000000..0a5d151
 +}
 diff --git a/src/client/fold.ts b/src/client/fold.ts
 new file mode 100644
-index 0000000..7736f80
+index 0000000..9cd0f86
 --- /dev/null
 +++ b/src/client/fold.ts
 @@ -0,0 +1,62 @@
-+/** dsh-hookah-ui (spec 0042 row 16): what an activity's list holds back. Pure, so a test runs it without a browser. */
++/** hookah-harness (spec 0042 row 16): what an activity's list holds back. Pure, so a test runs it without a browser. */
 +import type { SessionPanelActivityItem } from './activities.ts'
 +import { isIslandOngoing } from './island.ts'
 +
@@ -3104,7 +3104,7 @@ index 0000000..7736f80
 +  return said.length > 1 ? said.filter(({ key }) => key !== 'activity.fold.finished') : said
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..546008c 100644
+index 64cce3c..f8b00bf 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,24 +8,30 @@
@@ -3144,7 +3144,7 @@ index 64cce3c..546008c 100644
      subscribe: listener => ctx.on('connection/reset', listener),
    }
  
-+  // dsh-hookah-ui (spec 0042 row 24): a background job as a page on the right, where dsh has jobs and a right sidebar.
++  // hookah-harness (spec 0042 row 24): a background job as a page on the right, where dsh has jobs and a right sidebar.
 +  const jobPage = createSnapshotStore<SessionPanelJobPage | undefined>(undefined)
 +  const jobs: SessionPanelInjected['jobs'] = {
 +    reason: (sessionId, jobId) => jobReason(ctx.get('jobs')?.state.getSnapshot().rows[sessionId]?.find(({ id }) => id === jobId)),
@@ -3153,7 +3153,7 @@ index 64cce3c..546008c 100644
 +    // The job each Session's page shows; dsh keeps such a page until the browser loads dsh again.
 +    const shown = createSnapshotStore<Readonly<Record<string, string>>>({})
 +    const floating = new Map<SessionId, TabId>()
-+    const id = 'dsh-hookah-ui/job'
++    const id = 'hookah-harness/job'
 +    scope.effect(() => scope.sidebarRightTabs.register({ id, kind: JOB_TAB, title: () => t('job.title') }), 'ui-session-panel: job tab')
 +    scope.effect(() => {
 +      jobPage.set({ open: (sessionId, jobId) => {
@@ -3193,7 +3193,7 @@ index 64cce3c..546008c 100644
      }),
    }, SessionPanelToggle))
  
-+  // dsh-hookah-ui (spec 0020): a slot of the chat copy; dsh's own chat never declares it, so nothing shows there.
++  // hookah-harness (spec 0020): a slot of the chat copy; dsh's own chat never declares it, so nothing shows there.
 +  ctx.slots.inject('conversation.chat.background', () => ctx.slots.register({
 +    name: 'conversation.chat.background',
 +    locale: NS,
@@ -3222,7 +3222,7 @@ index 64cce3c..546008c 100644
      },
    }, EnvironmentSection))
  
-+  // dsh-hookah-ui (spec 0039): under Environment, before the change requests (100).
++  // hookah-harness (spec 0039): under Environment, before the change requests (100).
 +  ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) => {
 +    const tabs = scope.sidebarRightTabs
 +    const sidebar = scope.sidebarRight
@@ -3299,11 +3299,11 @@ index 3087dc5..5e55286 100644
  
 diff --git a/src/client/job.ts b/src/client/job.ts
 new file mode 100644
-index 0000000..7be9256
+index 0000000..76f1aa6
 --- /dev/null
 +++ b/src/client/job.ts
 @@ -0,0 +1,47 @@
-+/** dsh-hookah-ui (spec 0042 row 24): a background job's page in the right sidebar; what needs no browser, for test/background.test.mjs. */
++/** hookah-harness (spec 0042 row 24): a background job's page in the right sidebar; what needs no browser, for test/background.test.mjs. */
 +
 +/** Tab kind of the page. */
 +export const JOB_TAB = 'hui-job'
@@ -3351,7 +3351,7 @@ index 0000000..7be9256
 +  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
 +}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..4029576 100644
+index eb68782..3a3fca4 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -10,11 +10,31 @@ export const zh = {
@@ -3391,7 +3391,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': '还有 {n} 项',
 +  'activity.fold.running': '{n} 项运行中',
 +  'activity.fold.finished': '{n} 项已结束',
@@ -3451,7 +3451,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Expand',
    'activity.fold.less': 'Collapse',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': '{n} more',
 +  'activity.fold.running': '{n} running',
 +  'activity.fold.finished': '{n} finished',
@@ -3517,7 +3517,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': 'ほか{n}件',
 +  'activity.fold.running': '実行中{n}件',
 +  'activity.fold.finished': '終了{n}件',
@@ -3574,7 +3574,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': '{n} más',
 +  'activity.fold.running': '{n} en curso',
 +  'activity.fold.finished': 'terminados ({n})',
@@ -3631,7 +3631,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': '{n} de plus',
 +  'activity.fold.running': '{n} en cours',
 +  'activity.fold.finished': 'terminés ({n})',
@@ -3688,7 +3688,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': '{n} weitere',
 +  'activity.fold.running': '{n} laufend',
 +  'activity.fold.finished': '{n} beendet',
@@ -3745,7 +3745,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': 'ещё {n}',
 +  'activity.fold.running': 'выполняются ({n})',
 +  'activity.fold.finished': 'завершённые ({n})',
@@ -3802,7 +3802,7 @@ index eb68782..4029576 100644
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
-+  // dsh-hookah-ui (spec 0042 row 16)
++  // hookah-harness (spec 0042 row 16)
 +  'activity.fold.others': 'mais {n}',
 +  'activity.fold.running': '{n} em execução',
 +  'activity.fold.finished': 'concluídos ({n})',
@@ -3823,7 +3823,7 @@ index eb68782..4029576 100644
    'activity.stop': 'Parar',
    'activity.stop.aria': 'Parar {label}',
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..072846f 100644
+index a822c59..864c91f 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
 @@ -1,4 +1,5 @@
@@ -3845,7 +3845,7 @@ index a822c59..072846f 100644
      readonly visibility: ObservableSnapshot<SessionPanelVisibility>
      readonly dockable: ObservableSnapshot<SessionPanelDockable>
      readonly island: ObservableSnapshot<SessionIsland>
-+    /** dsh-hookah-ui (spec 0020 row 9): the items behind the island's counts; bound as `useActivityItems`. */
++    /** hookah-harness (spec 0020 row 9): the items behind the island's counts; bound as `useActivityItems`. */
 +    readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
    }
    /**
@@ -3855,13 +3855,13 @@ index a822c59..072846f 100644
     */
    readonly toggle: (sessionId: SessionId) => void
 +  /**
-+   * dsh-hookah-ui (spec 0044 row 2): open the panel once a Chat View shows the Session.
++   * hookah-harness (spec 0044 row 2): open the panel once a Chat View shows the Session.
 +   * @param sessionId - Session whose header holds the toggle.
 +   */
 +  readonly reveal: (sessionId: SessionId) => void
 +}
 +
-+/** dsh-hookah-ui (spec 0042 row 24): opens one background job beside the chat. */
++/** hookah-harness (spec 0042 row 24): opens one background job beside the chat. */
 +export interface SessionPanelJobPage {
 +  readonly open: (sessionId: SessionId, jobId: string) => void
  }
@@ -3871,7 +3871,7 @@ index a822c59..072846f 100644
      readonly sections: ObservableSnapshot<readonly SessionPanelSection[]>
      readonly probes: ObservableSnapshot<SessionPanelProbes>
      readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
-+    /** dsh-hookah-ui (spec 0042 row 24): what opens a job's page; undefined while dsh has no right sidebar. */
++    /** hookah-harness (spec 0042 row 24): what opens a job's page; undefined while dsh has no right sidebar. */
 +    readonly jobPage: ObservableSnapshot<SessionPanelJobPage | undefined>
    }
    /**
@@ -3880,7 +3880,7 @@ index a822c59..072846f 100644
     * @returns the release for this hold.
     */
    readonly watchActivityItems: (sessionId: SessionId) => () => void
-+  /** dsh-hookah-ui (spec 0042 row 25): why a background job ended, or how far it is. */
++  /** hookah-harness (spec 0042 row 25): why a background job ended, or how far it is. */
 +  readonly jobs: { readonly reason: (sessionId: SessionId, jobId: string) => string | undefined }
    /**
     * Create the ref of one mounted panel's dock probe, the element whose
@@ -3892,7 +3892,7 @@ index a822c59..072846f 100644
 +/** What the list of Open Artifacts says of one: its name, and its kind such as 'design'; '' where it says nothing. */
 +export interface ListedPage { readonly title: string; readonly kind: string }
 +
-+/** dsh-hookah-ui (spec 0039): business face of Outputs and Sources. */
++/** hookah-harness (spec 0039): business face of Outputs and Sources. */
 +export interface FilesSectionInjected {
 +  /** The right sidebar's tab types, which come and go with their plugins; bound as `useTabTypes`. */
 +  readonly hooks: {
@@ -3916,7 +3916,7 @@ index a822c59..072846f 100644
 +  readonly imageUrl: (sessionId: SessionId, image: object) => Promise<string>
 +}
 +
-+/** dsh-hookah-ui (spec 0039): full props of Outputs and Sources. */
++/** hookah-harness (spec 0039): full props of Outputs and Sources. */
 +export type FilesSectionProps =
 +  PropsRuntime<'conversation.session.panel.section'>
 +  & PropsRenderFactories
@@ -3927,11 +3927,11 @@ index a822c59..072846f 100644
  export type SessionPanelToggleProps =
    PropsRuntime<'conversation.session.header.utilities'>
 -  & PropsRenderSlots<'conversation.session.panel.activity.icon'>
-+  & { /** dsh-hookah-ui: goes to the Chat page; the conversation copy's header gives it. */ readonly huiShowChat?: () => void }
++  & { /** hookah-harness: goes to the Chat page; the conversation copy's header gives it. */ readonly huiShowChat?: () => void }
    & InjectFace<SessionPanelToggleInjected>
    & PropsLocale<typeof NS>
  
-+/** dsh-hookah-ui (spec 0020): business face of the background work line. */
++/** hookah-harness (spec 0020): business face of the background work line. */
 +export interface BackgroundLineInjected {
 +  /** The toggle's snapshots and the live activity items; bound as `useVisibility`, `useDockable`, `useIsland`, and `useActivityItems`. */
 +  readonly hooks: SessionPanelToggleInjected['hooks']
@@ -3939,7 +3939,7 @@ index a822c59..072846f 100644
 +  readonly toggle: SessionPanelToggleInjected['toggle']
 +}
 +
-+/** dsh-hookah-ui (spec 0020): full props of the background work line. */
++/** hookah-harness (spec 0020): full props of the background work line. */
 +export type BackgroundLineProps =
 +  PropsRuntime<'conversation.chat.background'>
 +  & InjectFace<BackgroundLineInjected>
@@ -3950,12 +3950,12 @@ index a822c59..072846f 100644
    PropsRuntime<'conversation.chat.aside'>
 diff --git a/src/client/use-background-items.ts b/src/client/use-background-items.ts
 new file mode 100644
-index 0000000..75c71f6
+index 0000000..fd9b565
 --- /dev/null
 +++ b/src/client/use-background-items.ts
 @@ -0,0 +1,133 @@
 +/**
-+ * dsh-hookah-ui (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
++ * hookah-harness (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
 + * shell command as a background job while it runs and drops the ones the agent waited for, so a short command would
 + * flash by in the panel. Those are left out here.
 + */
@@ -4088,7 +4088,7 @@ index 0000000..75c71f6
 +  })), [items, jobs, known, page, sessionId])
 +}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
-index 2e4b036..0830c3c 100644
+index 2e4b036..bdc4509 100644
 --- a/src/client/visibility.ts
 +++ b/src/client/visibility.ts
 @@ -23,6 +23,9 @@ export function presentationOf(
@@ -4123,7 +4123,7 @@ index 2e4b036..0830c3c 100644
    }
  
 +  /**
-+   * dsh-hookah-ui (spec 0044 row 2): open a Session's panel once a Chat View shows the Session, which it does not yet.
++   * hookah-harness (spec 0044 row 2): open a Session's panel once a Chat View shows the Session, which it does not yet.
 +   * @param sessionId - Session on its way to its Chat View; a later call takes its place.
 +   */
 +  reveal(sessionId: SessionId): void {
@@ -4168,7 +4168,7 @@ index 2e4b036..0830c3c 100644
      this.report(sessionId, probe, false)
      const measure: ResizeObserverCallback = (entries) => {
 -      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width >= 1)
-+      // dsh-hookah-ui (spec 0002 p0): the probe is 0 or 1px, but at a fractional
++      // hookah-harness (spec 0002 p0): the probe is 0 or 1px, but at a fractional
 +      // pixel ratio 1px lays out as e.g. 0.998px (DPR 1.8); any width past 0.5px is room.
 +      for (const entry of entries) this.report(sessionId, probe, entry.contentRect.width > 0.5)
      }

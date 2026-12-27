@@ -73,7 +73,7 @@ export function artifactNames(given, warn = () => {}) {
   const [, before, domain] = /^\s*([a-z0-9-]*)\*\.((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*)\s*$/.exec(String(given).toLowerCase()) ?? []
   // One label holds 63 characters, and the longest name that is always asked for has to fit.
   if (domain === undefined || domain.endsWith('.localhost') || `${before}open-artifacts`.length > 63) {
-    warn(`dsh-hookah-ui: artifactNames is one name with a star in front of a domain, for example *.dsh.example.com, not ${JSON.stringify(given)}. Artifacts stay closed under that domain.`)
+    warn(`hookah-harness: artifactNames is one name with a star in front of a domain, for example *.dsh.example.com, not ${JSON.stringify(given)}. Artifacts stay closed under that domain.`)
     return undefined
   }
   return {
@@ -306,7 +306,7 @@ export function gateway({ key, port = artifactsPort, live = () => {}, names, sig
     if (/^\/f\/[^/]+\/shell\.js$/.test(path)) return text => text.replace(LOCAL_ORIGIN, () => String.raw`/^(?:http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}|${outer.replace(/[/.]/g, '\\$&')})$/`)
     if (library !== undefined && /^\/_open-artifacts\/shell\/assets\/index-[^/]+\.js$/.test(path)) {
       return (text) => {
-        if (!SAME_HOST.test(text) && !strange) console.warn('dsh-hookah-ui: this version of dsh-open-artifacts asks its editors in a way that is not known here, so artifacts may stay empty under artifactNames.')
+        if (!SAME_HOST.test(text) && !strange) console.warn('hookah-harness: this version of dsh-open-artifacts asks its editors in a way that is not known here, so artifacts may stay empty under artifactNames.')
         strange = !SAME_HOST.test(text)
         return text.replace(SAME_HOST, `new URL($1).hostname.endsWith(".${names.domain}")&&new URL($1).host!==location.host`)
       }

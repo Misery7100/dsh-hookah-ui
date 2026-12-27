@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url'
 import { COAL, COAL_SMALL } from '../src/client/brand-art.js'
 
 const json = specifier => JSON.parse(readFileSync(fileURLToPath(import.meta.resolve(specifier)), 'utf8'))
-const manifest = json('dsh-hookah-ui/package.json')
+const manifest = json('hookah-harness/package.json')
 
 test('the exports give dsh a name and a description', () => {
-  const { meta } = json('dsh-hookah-ui/locale/en.json')
+  const { meta } = json('hookah-harness/locale/en.json')
   assert.equal(meta.title, 'Hookah Harness')
   assert.equal(meta.description, manifest.description)
   assert.ok(manifest.files.includes('locale/'))

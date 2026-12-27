@@ -90,7 +90,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The repository and npm package are named dsh-hookah-ui: GitHub Misery7100/dsh-hookah-ui, origin git@github.com:Misery7100/dsh-hookah-ui; the local folder follows.
+    The repository and npm package are named hookah-harness: GitHub Misery7100/hookah-harness, origin git@github.com:Misery7100/hookah-harness; the local folder keeps the name dsh-hookah-ui. The npm package dsh-hookah-ui ends with 0.5.0.
   history:
   - at: "2026-12-20T16:56:45Z"
     field: text
@@ -114,10 +114,16 @@ decisions:
     was: The repository and npm package are named dsh-hookah-ui.
     why: |-
       Owner 2026-12-20: GitHub repository renamed (answers the p4#4 halt); origin moved and fetched
+  - at: "2026-12-27T06:33:29Z"
+    field: text
+    was: |-
+      The repository and npm package are named dsh-hookah-ui: GitHub Misery7100/dsh-hookah-ui, origin git@github.com:Misery7100/dsh-hookah-ui; the local folder follows.
+    why: |-
+      Owner 2026-12-27: rename the repository and republish on npm as hookah-harness
 - id: 9
   grade: ASSUMED
   text: |-
-    The rename covers every name in shipped code, tests and patches: the package and repository become dsh-hookah-ui; html[data-claude-ui] becomes html[data-hookah-ui] and the style element's data-plugin="claude-ui" becomes "hookah-ui"; the Loader row id claude-ui becomes hookah-ui; data-cui-* attributes become data-hui-*; --cui-* custom properties become --hui-*; claude-ui-* keyframes and ids become hookah-ui-*; cui-prefixed code identifiers (cuiNest, cuiCard and the like) become hui-prefixed; localStorage keys dsh-claude-ui:* become dsh-hookah-ui:* (folded families unfold once); comments in shipped code and patches name no 'Claude'. Rows written before the rename keep the old names and are read through this mapping. The local dev profile claude-ui and the spec folder names stay.
+    The rename covers every name in shipped code, tests and patches: the package and repository become dsh-hookah-ui; html[data-claude-ui] becomes html[data-hookah-ui] and the style element's data-plugin="claude-ui" becomes "hookah-ui"; the Loader row id claude-ui becomes hookah-ui; data-cui-* attributes become data-hui-*; --cui-* custom properties become --hui-*; claude-ui-* keyframes and ids become hookah-ui-*; cui-prefixed code identifiers (cuiNest, cuiCard and the like) become hui-prefixed; localStorage keys dsh-claude-ui:* become dsh-hookah-ui:* (folded families unfold once); comments in shipped code and patches name no 'Claude'. Rows written before the rename keep the old names and are read through this mapping. The local dev profile claude-ui and the spec folder names stay. Second rename (owner 2026-12-27): dsh-hookah-ui becomes hookah-harness in the package, repository, warnings, comments and localStorage keys, whose old values are not carried over; the Loader row id hookah-ui, html[data-hookah-ui], data-hui-* and --hui-* stay, so that settings in a profile go on.
   history:
   - at: "2026-12-20T16:56:46Z"
     field: grade
@@ -144,6 +150,12 @@ decisions:
     was: What the rename covers.
     why: |-
       Owner 2026-12-20: rename to dsh-hookah-ui, every identifier (option B), ahead of an npm publish and a public repository
+  - at: "2026-12-27T06:33:29Z"
+    field: text
+    was: |-
+      The rename covers every name in shipped code, tests and patches: the package and repository become dsh-hookah-ui; html[data-claude-ui] becomes html[data-hookah-ui] and the style element's data-plugin="claude-ui" becomes "hookah-ui"; the Loader row id claude-ui becomes hookah-ui; data-cui-* attributes become data-hui-*; --cui-* custom properties become --hui-*; claude-ui-* keyframes and ids become hookah-ui-*; cui-prefixed code identifiers (cuiNest, cuiCard and the like) become hui-prefixed; localStorage keys dsh-claude-ui:* become dsh-hookah-ui:* (folded families unfold once); comments in shipped code and patches name no 'Claude'. Rows written before the rename keep the old names and are read through this mapping. The local dev profile claude-ui and the spec folder names stay.
+    why: |-
+      Owner 2026-12-27: rename the repository and republish on npm as hookah-harness
 - id: 10
   grade: ASSUMED
   text: |-
