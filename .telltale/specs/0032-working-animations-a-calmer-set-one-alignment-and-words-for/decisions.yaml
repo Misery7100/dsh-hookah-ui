@@ -9,23 +9,23 @@ decisions:
   text: |-
     The working animations, all drawn in one 16px box in --dsw-alias-brand-primary (owner 2026-12-23: 1A, 2A): Think = ember, a coal with a halo that glows and dims every 2.6s in place; Look = three smoke rings, 2.4s; Write = a wave that draws itself from left to right and leaves the same way, 2.4s; Do = three bubbles, 2.4s; Delegate = the hookah mark hopping, 1.5s. Supersedes spec 0013 row 7 and the sizes of spec 0025 row 3.
   paths:
-  - src/client/work.js
-  - src/client/styles.css
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
 - id: 2
   grade: ASSUMED
   text: |-
     Groups: Think = thinking and plan, and the running row while it waits or finishes; Look = read, readImage, search, webSearch, webFetch; Write = write and edit, and the running row while the reply is written; Do = commands, code, tools and any kind dsh adds later; Delegate = subagents; Wait = questions. Supersedes the groups of spec 0013 row 9.
   paths:
-  - src/client/work.js
-  - src/client/styles.css
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
 - id: 3
   grade: ASSUMED
   text: |-
     Every line with a sign has it in a 16px slot, 10px before its words: a running tool group and the running row. The jump button keeps 20px.
   paths:
-  - src/client/work.js
-  - src/client/styles.css
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-23T05:08:43Z"
     field: text
@@ -37,7 +37,7 @@ decisions:
   text: |-
     The background line has no sign (spec 0034 row 3); its words keep their gradient. The rows in the session panel keep the loader of spec 0019.
   paths:
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-23T05:08:43Z"
     field: text
@@ -50,14 +50,14 @@ decisions:
   text: |-
     The running row, shown while a turn runs and no tool group does, says what it waits for (owner 2026-12-23: 4A), in every language dsh ships: 'Waiting for the model' until the answer's first text; 'Writing' while text arrives; 'Finishing up' once the last answer has settled and the turn is still open. After ten seconds the first and the last add ' · ' and the time since that wait began (18s, 1m 4s).
   paths:
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
 - id: 6
   grade: ASSUMED
   text: |-
     Waiting for the user is one sign in --hui-amber on a live group, in place of the working animation, while a question, a plan review or an approval waits; what it looks like is spec 0049 row 6. Supersedes spec 0005 row 6's dot; the sidebar and the session panel keep theirs. While an approval waits the jump button is the pill 'Needs your input' too.
   paths:
-  - src/client/work.js
-  - src/client/styles.css
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-26T16:27:09Z"
     field: text

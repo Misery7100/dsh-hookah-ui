@@ -39,7 +39,7 @@ others, such as dsh-dream-skin.
 To open artifacts from another device under a domain of yours, see
 [Artifacts from another device](https://github.com/Misery7100/hookah-harness/blob/main/docs/artifacts.md).
 To have a project's checks run before a thread reports its work as done, see
-[Checks](https://github.com/Misery7100/hookah-harness/blob/main/coordinator/README.md#checks).
+[Checks](https://github.com/Misery7100/hookah-harness/blob/main/plugins/projects/README.md#checks).
 
 ## Compatibility
 

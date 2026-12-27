@@ -7,9 +7,9 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The coordinator's repository joins as one commit, as the folder coordinator/, without its history, which stays in the sensencajo repository at e790694; the look stays at the top of the repository, not in ui/.
+    The coordinator's repository joins as one commit, without its history; since spec 0051 P1 it is plugins/projects and the look is plugins/ui.
   paths:
-  - "coordinator/**"
+  - "plugins/projects/**"
   history:
   - at: "2026-12-27T09:37:00Z"
     field: text
@@ -17,24 +17,41 @@ decisions:
       The coordinator's repository is merged with its history (git subtree, not squashed) into coordinator/; the look stays at the top of the repository, not in ui/.
     why: |-
       Owner 2026-12-27: squash it into one commit instead of carrying the entire history
+  - at: "2026-12-27T10:06:01Z"
+    field: text
+    was: |-
+      The coordinator's repository joins as one commit, as the folder coordinator/, without its history, which stays in the sensencajo repository at e790694; the look stays at the top of the repository, not in ui/.
+    why: "Spec 0051 P1, the owner's plan of 2026-12-27"
 - id: 2
   grade: ASSUMED
   text: |-
-    package.json declares dsh.bundle.patch as the list ./cordis.patch.yml, ./coordinator/cordis.patch.yml, and publishes of coordinator/ only package.json, index.js, store.js, client.js, cordis.patch.yml, icon.svg and locale/.
+    package.json declares dsh.bundle.patch as the list of the plugins' patch files (./plugins/<name>/cordis.patch.yml), and publishes of plugins/projects only package.json, cordis.patch.yml, icon.svg, host/, client/ and locale/.
   paths:
   - package.json
+  history:
+  - at: "2026-12-27T10:06:01Z"
+    field: text
+    was: |-
+      package.json declares dsh.bundle.patch as the list ./cordis.patch.yml, ./coordinator/cordis.patch.yml, and publishes of coordinator/ only package.json, index.js, store.js, client.js, cordis.patch.yml, icon.svg and locale/.
+    why: "Spec 0051 P1, the owner's plan of 2026-12-27"
 - id: 3
   grade: ASSUMED
   text: |-
-    coordinator/package.json keeps the name sensencajo, which is the id of its browser half, stays private and declares no dsh.bundle.
+    plugins/projects/package.json keeps the name sensencajo, which is the id of its browser half, until spec 0051 P2 renames it; it stays private and declares no dsh.bundle.
   paths:
-  - coordinator/package.json
+  - plugins/projects/package.json
+  history:
+  - at: "2026-12-27T10:06:01Z"
+    field: text
+    was: |-
+      coordinator/package.json keeps the name sensencajo, which is the id of its browser half, stays private and declares no dsh.bundle.
+    why: "Spec 0051 P1, the owner's plan of 2026-12-27"
 - id: 4
   grade: ASSUMED
   text: |-
     The coordinator's rows keep the ids sensencajo and worktree and carry no guard: dsh runs one row per id, the last bundle's, so beside the former package still only one coordinator writes store.json.
   paths:
-  - coordinator/cordis.patch.yml
+  - plugins/projects/cordis.patch.yml
   history:
   - at: "2026-12-27T09:35:06Z"
     field: text
@@ -47,8 +64,14 @@ decisions:
   text: |-
     The coordinator's data stays in ~/.dsh/sensencajo, and its row id, tools, branch names, command and messages keep the name sensencajo.
   paths:
-  - coordinator/cordis.patch.yml
+  - plugins/projects/cordis.patch.yml
 - id: 6
   grade: ASSUMED
   text: |-
-    The coordinator keeps its own specs in coordinator/.telltale with their numbers; telltale reads them with TELLTALE_ROOT=$PWD/coordinator.
+    The coordinator's specs are 0101 to 0157 in the one .telltale folder, 100 above their former numbers.
+  history:
+  - at: "2026-12-27T10:06:01Z"
+    field: text
+    was: |-
+      The coordinator keeps its own specs in coordinator/.telltale with their numbers; telltale reads them with TELLTALE_ROOT=$PWD/coordinator.
+    why: "Spec 0051 P1, the owner's plan of 2026-12-27"

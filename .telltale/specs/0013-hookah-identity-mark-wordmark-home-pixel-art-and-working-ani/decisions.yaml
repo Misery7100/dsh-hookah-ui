@@ -9,7 +9,7 @@ decisions:
   text: |-
     The hookah mark, the 'hookah' wordmark and the home art are slot occupants registered by the plugin's client entry (src/client/index.jsx) with priority -1, shadowing dsh-client-ui-brand-official's sidebar.brand.mark, sidebar.brand.name and conversation.hero.frame (id 'pixel-whale'); no package copy is added. They apply in every build profile: in the official one they shadow the whale, in others they replace the sidebar's own fallback (FishLogo, and 'Local build' with its click-to-copy version).
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T04:21:32Z"
     field: text
@@ -23,7 +23,7 @@ decisions:
   text: |-
     The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96 (within .1: the original k sits .06 off that grid), x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T03:22:51Z"
     field: text
@@ -41,7 +41,7 @@ decisions:
   text: |-
     The hookah mark is A1 (owner's pick 2026-12-21): filled, currentColor; a bowl with a rim, a dish tray, a stem with a knob and a hose port, and an onion vase with a collar. Its hose, mouthpiece and box are spec 0030's since 2026-12-23: an S that passes behind the vase, in viewBox -1.1 0 24 24.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T03:44:59Z"
     field: text
@@ -89,8 +89,8 @@ decisions:
   text: |-
     The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS). The headline is 'Which flavor today?', in each of dsh's languages.
   paths:
-  - "src/client/**"
-  - ".forks/dsh-client-ui-conversation/src/client/locales.ts"
+  - "plugins/ui/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-conversation/src/client/locales.ts"
   history:
   - at: "2026-12-26T08:48:26Z"
     field: text
@@ -109,7 +109,7 @@ decisions:
   text: |-
     The home hookah is a dot matrix of the A1 mark on the whale's grid and scale (192 x 108 cells, plus 60 rows above for smoke and lettering; scene width min(max(94% of width, 720), 1.6 x height, 1120) x 1.12, centred, vertical centre at 43% of height), in the whale's ink and look (--dsw-alias-label-secondary, canvas opacity .18, grayscale), generated at runtime from shapes, no atlas, at most 24 frames a second. Sparse like the whale: a cell is kept by chance (brighter cells more often) and drawn at most .34 of a cell in radius. At rest the vessel is drawn at 45% strength (the wisp and coals at their own); a click brings it to full for about 5.5 s, and a click while it plays does nothing. Clicks alternate like the whale's: odd clicks in dots, even clicks in code lettering (7px monospace phrases in --dsw-alias-label-primary, cut out by the same picture). With prefers-reduced-motion it is drawn once, still, at rest, and clicks do nothing.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T03:44:59Z"
     field: text
@@ -129,7 +129,7 @@ decisions:
   text: |-
     The home hookah moves both ways (owner's pick C, 2026-12-21): a thin wisp of smoke rises from the bowl all the time; a click on blank home space plays bubbles in the vase, glowing coals, a puff from the bowl and the mouthpiece and two smoke rings, about 5.5 s.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T03:44:59Z"
     field: grade
@@ -156,7 +156,7 @@ decisions:
   text: |-
     The working animation follows the activity, in four groups (owner 2026-12-21): Think = B3 swirl (a curl of smoke spinning out from the centre), Look = B2 smoke rings (rings rising and widening to the box's edges), Do = B1 bubbles (four bubbles rising, swaying, popping at the top), Delegate = B5 hop (the A1 mark hopping with squash and stretch, puffing a ring). Drawn in a 20px box over the 16px slot, in --dsw-alias-brand-primary. Since spec 0025 row 3 Think draws two curls half a cycle apart. Since 2026-12-23 the drawings and groups are spec 0032 rows 1 and 2.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T03:44:59Z"
     field: text
@@ -232,7 +232,7 @@ decisions:
   text: |-
     The working animation replaces the dots at all three places (a running tool group's icon, the chat's running row, the jump button while a turn runs), in --dsw-alias-brand-primary, drawn by CSS as a mask on the same ::before (a 20px box over the 16px slot). Under prefers-reduced-motion each group's mask is a still copy of its SVG (animations paused at their staggered delays; the swirl at mid-curl), swapped in by a media query, because an SVG used as a mask keeps animating whatever the page's media. Beside text the box is 32, 30, 25 or 21px by group in a 22px slot since spec 0025 row 3; the jump button keeps 20px. dsh's hairline above the running row is hidden. Since 2026-12-23 every drawing has a 16px box (spec 0032 row 1), and the running row has words (row 5).
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T04:21:32Z"
     field: text
@@ -262,7 +262,7 @@ decisions:
   text: |-
     Activity groups, from dsh-client-ui-chat's live process activity (data-process-activity on a running tool group's header): Think = thinking (no tool running) and plan, and a running turn with no running tool group (the reply is being written); Look = read, readImage, search, webSearch, webFetch; Delegate = subagents; Wait = questions, which writes no group and keeps today's solid waiting dot with no animation; Do = everything else, including write, edit, commands, code, tools and any kind dsh adds later. Since 2026-12-23 the groups are spec 0032 row 2, with Write of its own.
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T04:21:32Z"
     field: text
@@ -281,7 +281,7 @@ decisions:
   text: |-
     Switching: the plugin's client entry watches the page and writes the current group to html[data-hui-work] (think, look, do, delegate; none while idle or a question waits), holding each group at least 1 s and then showing only the latest; idle is not held and cancels a pending hold. All three places follow it, a running tool group's icon included. html[data-hui-work-was] keeps the group before for 250 ms: on a change the old animation (::after) shrinks to .55 and fades out while the new one (::before) grows in from .55, 0.2 s. Under prefers-reduced-motion each group shows one still frame and changes without the fade. Since 2026-12-23 the group stands on each conversation, not on html (spec 0032).
   paths:
-  - "src/client/**"
+  - "plugins/ui/client/**"
   history:
   - at: "2026-12-21T04:21:32Z"
     field: text
@@ -306,7 +306,7 @@ decisions:
   text: |-
     The browser tab says 'Hookah Harness' where dsh writes 'DeepSeek Harness' at the end of its title (after the session's name), and shows icon.svg in place of dsh's two favicons. Both go back when the plugin stops. The web app manifest and the touch icon are the plugin's too (spec 0042 row 29).
   paths:
-  - src/client/tab.js
+  - plugins/ui/client/tab.js
   history:
   - at: "2026-12-24T21:11:09Z"
     field: text

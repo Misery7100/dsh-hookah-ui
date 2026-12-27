@@ -1,0 +1,168 @@
+# telltale: the graded decision rows of spec 0126. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 126
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A paused project holds project.pausedAt (ISO time), project.pauseReason ('owner', 'daily budget' or 'weekly budget'), project.pauseStopped (the session ids whose turns the pause stopped) and project.held (a list of { sessionId, message } in arrival order); all four are absent while it runs and are kept in store.json across restarts.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-17T22:28:52Z"
+    field: text
+    was: test row
+    why: |-
+      Replaces a placeholder written while checking the command's --path handling, before any review.
+  - at: "2026-12-17T22:28:52Z"
+    field: paths
+    was:
+    - index.js
+    - client.js
+    why: |-
+      Replaces a placeholder written while checking the command's --path handling, before any review.
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Pause sets pausedAt and pauseReason, then calls agent.cancel({ kind: 'hook', reason: 'sensencajo: project <id> paused' }, { keepInbox: true }) on every live running agent of the project: its coordinator, its threads not removed, and any agent whose subagentRootOf is one of those; it records the cancelled sessions in pauseStopped, logs an agent that throws and goes on, and replies 'project <id> paused; <n> turns stopped'.
+  paths:
+  - plugins/projects/host/index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    One ctx.on('agent/pre-step') listener at plugin scope finds each step's project (the agent is a coordinator or a thread, or subagentRootOf leads to one); while that project is paused it appends each of the step's messages to project.held as { sessionId, message }, saves the store, and returns { kind: 'reject' }; an agent of no project, or of a running one, goes to next(). A thread turn that ends as blocked while its project is paused sends no report; the messages the gate held carry what happened.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T04:09:25Z"
+    field: text
+    was: |-
+      One ctx.on('agent/pre-step') listener at plugin scope finds each step's project (the agent is a coordinator or a thread, or subagentRootOf leads to one); while that project is paused it appends each of the step's messages to project.held as { sessionId, message }, saves the store, and returns { kind: 'reject' }; an agent of no project, or of a running one, goes to next().
+    why: |-
+      Owner approved as built: an empty blocked report per held message would reach the coordinator at Resume and say nothing the held messages don't.
+    from: p1#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    While a project is paused every spawn of it is refused, the owner's included, with 'project <id> is paused; resume it first', before the open-thread and budget checks.
+  paths:
+  - plugins/projects/host/index.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    While a project is paused the minute queue check skips its queued starts; after Resume they are planned again as every minute (0125 row 5).
+  paths:
+  - plugins/projects/host/index.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Resume refuses a running project with 'project <id> is not paused'; otherwise it clears pausedAt, pauseReason and pauseStopped, takes held, sends tellCoordinator(project, 'The owner resumed project <name>, paused <HH:MM> to <HH:MM> UTC (<reason>). Turns the pause stopped: <thread branches, comma-separated, and yours when the coordinator was stopped, or none>. Held messages follow; a stopped thread continues only when you message it.', 'pause'), then follows up each held message to its session in order through sessionController.resolveAgent, logging one that fails and going on; it replies 'project <id> resumed; <n> held messages delivered'.
+  paths:
+  - plugins/projects/host/index.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The owner pauses and resumes from the project card (a 'Pause' button beside New thread, reading 'Resume' while paused, New thread hidden while paused, and a caption 'Paused since <HH:MM> UTC' marked for attention, with ' (<reason>)' when the reason is not owner), from the owner-only POST /sensencajo/project/pause { projectId, paused: boolean }, and from '/sensencajo project pause <id>' and 'project resume <id>'; /sensencajo/state carries pausedAt and pauseReason on a paused project.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+- id: 8
+  grade: ASSUMED
+  text: Archiving or removing a paused project clears its pause and drops held.
+  paths:
+  - plugins/projects/host/index.js
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A global setting maxStepsPerTurn (Settings › Sensencajo, Alerts group, label 'Steps per turn', hint 'Stop a thread's turn after this many model calls; it goes on when its coordinator messages it. 0 for no limit.'), a whole number, default 100, 0 for off: the pre-step listener rejects step maxStepsPerTurn + 1 of a thread or of a thread's subagent, each agent counted in its own turn; the coordinator and its subagents are not capped. Threads of a removed project, and their subagents, are not capped.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-18T04:36:22Z"
+    field: text
+    was: |-
+      A global setting maxStepsPerTurn (Settings › Sensencajo, Alerts group, label 'Steps per turn', hint 'Stop a thread's turn after this many model calls; it goes on when its coordinator messages it. 0 for no limit.'), a whole number, default 100, 0 for off: the pre-step listener rejects step maxStepsPerTurn + 1 of a thread or of a thread's subagent, each agent counted in its own turn; the coordinator and its subagents are not capped.
+    why: |-
+      Owner approved as built: a removed project's threads report to no one, so a Stopped report would go nowhere.
+    from: p2#8
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A thread turn stopped at the step cap reports with the line 'Stopped: the step cap of <N> model calls in one turn' right after its opening tag and counts in project.stats.stepCaps; the coordinator protocol gains, after the runaway rule, '- A report stopped at the step cap: ask the thread where it stands with sensencajo_message_thread before anything else; it goes on from your message with a fresh count.' It reports even when its last text said working or its subagents are running. Its report carries status="working" whatever its last text said, and counts as no done, blocked or question report.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T04:36:01Z"
+    field: text
+    was: |-
+      A thread turn stopped at the step cap reports with the line 'Stopped: the step cap of <N> model calls in one turn' right after its opening tag and counts in project.stats.stepCaps; the coordinator protocol gains, after the runaway rule, '- A report stopped at the step cap: ask the thread where it stands with sensencajo_message_thread before anything else; it goes on from your message with a fresh count.'
+    why: |-
+      Owner approved as built: held as working, a capped thread would sit idle and its coordinator would never hear it stopped.
+    from: p2#2
+  - at: "2026-12-18T04:36:01Z"
+    field: text
+    was: |-
+      A thread turn stopped at the step cap reports with the line 'Stopped: the step cap of <N> model calls in one turn' right after its opening tag and counts in project.stats.stepCaps; the coordinator protocol gains, after the runaway rule, '- A report stopped at the step cap: ask the thread where it stands with sensencajo_message_thread before anything else; it goes on from your message with a fresh count.' It reports even when its last text said working or its subagents are running.
+    why: |-
+      Owner approved as built: the done gate never ran on a capped turn, so a done in its text must not count or owe a review.
+    from: p2#7
+- id: 11
+  grade: ASSUMED
+  text: |-
+    project.maxThreadsPerDay, a whole number >= 1 or absent for none, set in the project Settings Budget group as 'Threads per day': when the project's threads created today (local day, removed ones included) reach it, the coordinator's spawn is refused with 'project <id> has started <n> threads today, its cap of <cap>; new threads wait until tomorrow or until the owner raises it' and the owner's goes ahead with the warning 'over the daily thread cap: <n> of <cap>'; a queued start is checked when it starts. The owner's warning is read after the spawn, so <n> counts the thread it started, and shows only when <n> is above the cap: the fourth thread under a cap of 4 gets none, the fifth reads 'over the daily thread cap: 5 of 4'. A start the owner queued goes ahead past the cap when it starts, and its warning is shown nowhere.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-18T04:36:01Z"
+    field: text
+    was: |-
+      project.maxThreadsPerDay, a whole number >= 1 or absent for none, set in the project Settings Budget group as 'Threads per day': when the project's threads created today (local day, removed ones included) reach it, the coordinator's spawn is refused with 'project <id> has started <n> threads today, its cap of <cap>; new threads wait until tomorrow or until the owner raises it' and the owner's goes ahead with the warning 'over the daily thread cap: <n> of <cap>'; a queued start is checked when it starts.
+    why: "Owner approved as built: at the cap is not past it."
+    from: p2#4
+  - at: "2026-12-18T04:36:01Z"
+    field: text
+    was: |-
+      project.maxThreadsPerDay, a whole number >= 1 or absent for none, set in the project Settings Budget group as 'Threads per day': when the project's threads created today (local day, removed ones included) reach it, the coordinator's spawn is refused with 'project <id> has started <n> threads today, its cap of <cap>; new threads wait until tomorrow or until the owner raises it' and the owner's goes ahead with the warning 'over the daily thread cap: <n> of <cap>'; a queued start is checked when it starts. The owner's warning is read after the spawn, so <n> counts the thread it started, and shows only when <n> is above the cap: the fourth thread under a cap of 4 gets none, the fifth reads 'over the daily thread cap: 5 of 4'.
+    why: |-
+      Owner approved as built: the owner's queued start goes past the cap as the owner's direct spawn does.
+    from: p2#5
+- id: 12
+  grade: ASSUMED
+  text: |-
+    project.pauseAtBudget, a boolean default off, set in the project Settings Budget group as 'Pause when a budget is reached': after each fold, a project with it on whose daily or weekly spend has reached its budget is paused as by row 2 with pauseReason 'daily budget' or 'weekly budget', whether or not its coordinator is live, and stays paused until the owner resumes it. With it on, the coordinator's cap message reads 'Budget: project <name> has reached its <budget> <period> budget (<spent>). The project is paused until the owner resumes it. Tell the owner.'
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-18T04:36:22Z"
+    field: text
+    was: |-
+      project.pauseAtBudget, a boolean default off, set in the project Settings Budget group as 'Pause when a budget is reached': after each fold, a project with it on whose daily or weekly spend has reached its budget is paused as by row 2 with pauseReason 'daily budget' or 'weekly budget', whether or not its coordinator is live, and stays paused until the owner resumes it.
+    why: |-
+      Owner approved as built: 0119's text says running threads go on, which the pause makes untrue.
+    from: p2#9
+- id: 13
+  grade: ASSUMED
+  text: |-
+    pausing a paused project changes nothing and replies 'project <id> is already paused'; its pausedAt, pauseReason and held stay as they are.
+  paths:
+  - plugins/projects/host/index.js
+  from: p1#2
+- id: 14
+  grade: ASSUMED
+  text: |-
+    pausing an archived project is refused with 'project <id> is archived; unarchive it first', as a spawn is.
+  paths:
+  - plugins/projects/host/index.js
+  from: p1#4
+- id: 15
+  grade: ASSUMED
+  text: |-
+    the turn the step cap stopped is kept in memory until its turn/end; a restart between the two reports the turn without the Stopped line and does not count it in stepCaps.
+  paths:
+  - plugins/projects/host/index.js
+  from: p2#3

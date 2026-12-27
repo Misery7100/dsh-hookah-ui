@@ -2412,3 +2412,35 @@ entries:
     still one npm package with the same patch file, client block and engines; dsh.bundle.patch now also lists the coordinator's patch file (spec 0050 row 2), and nothing of dsh is patched for it
   evidence: "`npm test` 435 passed"
   action: decided
+- n: 229
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T10:05:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0051 P1 moved the files: the patch file is plugins/ui/cordis.patch.yml, the row is still hookah-ui named hookah-harness, dsh.client is unchanged in package.json, and nothing of dsh is patched at runtime. P3 gives the package's own row to core; the row's text is the owner's to amend then.
+  evidence: |-
+    `node --test` 435 passed; the built browser file is byte for byte the former one
+  action: decided
+- n: 230
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T10:05:46Z"
+  attempt: 1
+  claim: |-
+    src/client moved to plugins/ui/client with two comments changed; the built file did not change.
+  evidence: |-
+    `cmp` of plugins/ui/lib/client.js with the former lib/client.js: no difference
+  action: decided
+- n: 231
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T10:05:46Z"
+  attempt: 1
+  claim: |-
+    The brand art moved; art.mjs run from its new paths writes the same icons and banner.
+  evidence: "`node .telltale/specs/0048*/art.mjs; git status` no image changed"
+  action: decided

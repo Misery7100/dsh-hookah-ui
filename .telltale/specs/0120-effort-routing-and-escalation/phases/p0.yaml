@@ -1,0 +1,23 @@
+# telltale: the log of spec 0120 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 120
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-17T02:01:00Z"
+  note: |-
+    Owner's live check of P1 (2026-12-17): the test-3 coordinator spawned test-3-18 with effort max and no model; it was accepted, and store.json records its selection as { provider: qwen-token-plan-individual, model: deepseek-v4.1-flash-1214, reasoningEffort: max }, the project's default model fixed at spawn. The thread was archived when it reported, so the owner did not see its row label; the panel state test covers that label. Test-3 had no budget set, so the spawn was rightly not refused. The thread's report came back status=unknown because the smoke prompt told it to reply with only 'ok', overriding the protocol's report lines; that is the prompt's doing, not a defect.
+- n: 2
+  at: "2026-12-17T02:11:20Z"
+  note: |-
+    Owner's live check of P2 passed (2026-12-17): on Settings › Sensencajo the Escalation ladder group added three rungs through the Add rung dialog, numbered with their efforts ('default' for an empty one), Up and Down reordered them and the order survived a reload, the end buttons were disabled, and a repeated rung was refused in the dialog with 'ladder rung 4 repeats rung 1'.
+- n: 3
+  at: "2026-12-17T02:25:56Z"
+  note: |-
+    Owner's live check of P3 passed (2026-12-17): the test-3 coordinator escalated sensencajo/test-3-19 (which committed escalation-smoke.txt as fd50d278, on the default flash model with no effort, so on no rung) with escalates and no model; sensencajo/test-3-20 started from base fd50d278aa69, found the file with 'one', and reported done. store.json shows test-3-20 on rung 0 (flash · high, the first rung differing from what test-3-19 ran on), test-3-19 resolved with escalatedTo and test-3-20 with escalatedFrom, and test-3-19's lastReport kept. The coordinator could not name the new thread's model: neither the spawn reply nor the report states it. Seen: a thread on the model's default effort records effort '', so if the catalog's default effort equals rung 0's, the first escalation changes nothing; DSH's catalog may give reasoning.defaultEffort to resolve it.
+- n: 4
+  at: "2026-12-17T02:46:11Z"
+  note: |-
+    Owner's live check of P4 passed (2026-12-17): with test-3's thread effort set to max in its Settings, a spawn naming no model replied 'on <provider>/<model> · max' and the thread row showed the same label; in Settings › Sensencajo the Effort select beside an inherited model is disabled.

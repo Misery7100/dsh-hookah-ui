@@ -9,7 +9,7 @@ decisions:
   text: |-
     P1 checks the light theme at 1600x1000 on: home, a session with replies, the owner's bubbles, code blocks, quotes and tool groups, the composer and its meta row, the model, permission and preset menus, the sidebar (rows, menus, status dots), the docked session panel (status icons), the question card, and the settings dialog; dark is re-measured on the same elements after the fixes and must not change.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 2
   grade: ASSUMED
   text: |-
@@ -19,10 +19,10 @@ decisions:
   text: |-
     A colour tuned for dark that also applies in light (a literal white tint such as rgb(255 255 255 / n) outside the dark token block) becomes a --cui-* token with a value in each theme block (html[data-claude-ui] body for light, html[data-claude-ui] body[data-ds-dark-theme] for dark). Light text keeps a readable floor on white: primary and secondary text 4.5:1, tertiary text, accent text (links, the Recommended tag) and status colours 3:1; the owner-approved P1 light palette stands wherever it meets that floor (secondary #6b6b6b 5.3:1, tertiary #858585 3.7:1, accent #c4633f 4.0:1).
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-session-panel.patch
-  - patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
   history:
   - at: "2026-12-20T05:06:06Z"
     field: text
@@ -44,7 +44,7 @@ decisions:
   text: |-
     index.js apply() reads each forks/<pkg>/upstream.json and the version in its manifest and writes at most one console.warn at startup, for the first copy (conversation, session panel, user questions, workspace) that is missing or differs. Missing: 'dsh-hookah-ui: the package copies are not built, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' Differs: 'dsh-hookah-ui: the package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Run npm run build in <repo folder>, then restart dsh.' An unreadable manifest gives <installed> 'another version'.
   paths:
-  - index.js
+  - plugins/ui/host/index.js
   history:
   - at: "2026-12-20T15:03:54Z"
     field: text

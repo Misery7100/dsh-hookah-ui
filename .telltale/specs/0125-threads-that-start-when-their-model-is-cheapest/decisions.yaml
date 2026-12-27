@@ -1,0 +1,126 @@
+# telltale: the graded decision rows of spec 0125. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 125
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    cheapestStart(price, now) in store.js returns the first minute from now on, within 8 days, at which the model pays its lowest factor, checking only the minutes where isPeak can change (each UTC midnight and each range's start and end), which gives the same answer as walking one minute at a time: with no price entry, empty hours or peakFactor 1 it returns now; with now already in the cheapest period, now; with peakFactor above 1 the first minute outside hours; with peakFactor below 1 the first minute inside hours; with no such minute within 8 days, now.
+  paths:
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-19T13:41:15Z"
+    field: text
+    was: |-
+      cheapestStart(price, now) in store.js returns the first minute from now on, walking one minute at a time for at most 8 days with isPeak, at which the model pays its lowest factor: with no price entry, empty hours or peakFactor 1 it returns now; with peakFactor above 1 the first minute outside hours; with peakFactor below 1 the first minute inside hours; with no such minute within 8 days, now.
+    why: |-
+      Owner approved: same answers as the minute walk, without up to 11,520 checks per queued thread.
+    from: p0#3
+- id: 2
+  grade: ASSUMED
+  text: |-
+    sensencajo_spawn_thread gains start, 'now' (the default) or 'cheap', and the slash thread command takes start=cheap; another value is refused with 'start must be now or cheap', and escalates with start 'cheap' is refused with 'an escalation starts now'.
+  paths:
+  - plugins/projects/host/index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A cheap spawn resolves the model the thread would start on by the spawn's rule (named provider/model, else the project's threadDefaults, an empty model meaning agentDefaultModel.currentSelection()) and finds its entry in defaults.prices; when cheapestStart is the current minute it spawns at once, otherwise it checks the project, dir, contract and routed preset and model, stores the spawn, and replies 'queued <id>: starts at <YYYY-MM-DD HH:MM> UTC, when <provider>/<model> costs <factor>× (<hours>); now <current factor>×'. The open-thread cap and budget are checked at start.
+  paths:
+  - plugins/projects/host/index.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    store.data.queued maps 'queued-' plus the first 8 hex digits of a random UUID to { projectId, args, queuedAt, by }, by 'tool' or 'command'; args are the spawn's arguments after the tool's or command's own checks: projectId, the trimmed task, the non-empty routing fields, the checked contract, and via ('sensencajo_spawn_thread' for the tool, absent for the command); an absent queued reads as {}, and openStore keeps queued across restarts Each entry also holds startsAt (ISO), model ('provider/model') and factor, written when it is queued and rewritten by each queue pass that resolves its model; GET /sensencajo/state reads them as they are, so the card lags a price or default-model change by up to a minute.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-17T22:06:58Z"
+    field: text
+    was: |-
+      store.data.queued maps 'queued-<n>' to { projectId, args, queuedAt, by }, args the spawn's arguments as given and by 'tool' or 'command'; an absent queued reads as {}.
+    why: "The owner kept random ids: a cancelled id is never reused."
+    from: p1#2
+  - at: "2026-12-17T22:19:48Z"
+    field: text
+    was: |-
+      store.data.queued maps 'queued-' plus the first 8 hex digits of a random UUID to { projectId, args, queuedAt, by }, by 'tool' or 'command'; args are the spawn's arguments after the tool's or command's own checks: projectId, the trimmed task, the non-empty routing fields, the checked contract, and via ('sensencajo_spawn_thread' for the tool, absent for the command); an absent queued reads as {}, and openStore keeps queued across restarts.
+    why: "The owner kept the stored start: the panel's poll runs no spawn check."
+    from: p2#2
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Once a minute and once at start, on an unref'd timer, one pass at a time: a pass does nothing until ctx.worktrees and ctx.sessionController exist, and skips an entry whose model cannot be resolved yet; otherwise it resolves each entry's model and cheapestStart again from the current prices, and an entry whose re-check throws counts as due. A due entry is removed and spawned through spawnThread, with caller { id: <the project's coordinatorSessionId> } when by is 'tool' and no caller when by is 'command'; a failed spawn drops the entry and sends tellCoordinator(project, 'queued <id> did not start: <error>. Its task: <first 200 characters of the task>', 'queued').
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-17T22:06:58Z"
+    field: text
+    was: |-
+      Once a minute and once at start, on an unref'd timer, sensencajo resolves each queued entry's model and cheapestStart again from the current prices; an entry whose start has come is removed and spawned through spawnThread, with the live coordinator as caller; a failed spawn drops the entry and sends tellCoordinator(project, 'queued <id> did not start: <error>. Its task: <first 200 characters of the task>', 'queued').
+    why: |-
+      The owner kept the built check: wait for DSH's services at boot, start a broken entry now so its error arrives at once, and let by decide the caller.
+    from: p1#6
+- id: 6
+  grade: ASSUMED
+  text: |-
+    sensencajo_close_thread accepts a queued id: either action removes the entry and replies 'queued <id> cancelled; it never started'; deleting or archiving a project drops its queued entries.
+  paths:
+  - plugins/projects/host/index.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The coordinator protocol's 'Who does what' list gains: '- When the owner says work can wait or should run cheaply, spawn it with start: 'cheap'; tell the owner when it starts.'
+  paths:
+  - plugins/projects/host/index.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A queued thread is not paused or moved when its model's price rises after it starts; the coordinator's model has no window; nothing starts while DSH is not running, and an entry due meanwhile starts at the first check after DSH returns if its window is still open, else at its next window.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    GET /sensencajo/state carries each project's queued entries as { id, task, startsAt, model, factor }; the project card lists each under its threads as 'Queued: <task, one line> — starts <HH:MM> UTC, <provider>/<model> at <factor>×' with a Cancel button (text label) that posts to the owner-only route POST /sensencajo/queued/cancel { id } An entry not yet given a start (queued before P2, or whose model cannot be resolved yet) shows as 'Queued: <task> — start not checked yet', with its Cancel button, and sorts after those with a start.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-17T22:19:48Z"
+    field: text
+    was: |-
+      GET /sensencajo/state carries each project's queued entries as { id, task, startsAt, model, factor }; the project card lists each under its threads as 'Queued: <task, one line> — starts <HH:MM> UTC, <provider>/<model> at <factor>×' with a Cancel button (text label) that posts to the owner-only route POST /sensencajo/queued/cancel { id }.
+    why: |-
+      The owner kept it shown with Cancel, so a start not checked yet can still be cancelled.
+    from: p2#5
+- id: 10
+  grade: ASSUMED
+  text: |-
+    the panel's HTTP spawn route takes no start and always starts at once; queueing is the tool's and the slash command's.
+  paths:
+  - plugins/projects/host/index.js
+  from: p1#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    cancelling from the card a start the coordinator queued (by 'tool') sends it tellCoordinator(project, 'the owner cancelled queued <id>; it will not start. Its task: <first 200 characters of the task>', 'queued'); a start the owner queued tells no one.
+  paths:
+  - plugins/projects/host/index.js
+  from: p2#4
+declined:
+- from: p1#8
+  at: "2026-12-17T22:06:58Z"
+  why: "Folded into row 4's amendment from p1#2, which states the checked args."
+- from: p1#3
+  at: "2026-12-17T22:06:58Z"
+  why: |-
+    Folded into row 5's amendment from p1#6, which states the caller by origin.
+- from: p1#7
+  at: "2026-12-17T22:06:59Z"
+  why: |-
+    Folded into row 5's amendment from p1#6, which states that a re-check that throws counts as due.
+- from: p2#6
+  at: "2026-12-17T22:19:48Z"
+  why: "Duplicate of p2#4, logged twice by mistake; p2#4 is now a row."

@@ -1,0 +1,40 @@
+# telltale: the log of phase 1 of spec 0051: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 51
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-27T09:53:04Z"
+  plan: |-
+    Move by one table: ui code to plugins/ui (host, client, coal, splash, home, lib, patches, forks, test), coordinator to plugins/projects (host, client, test), build scripts to build/ with plugins/ui/build.mjs for what only ui needs, package tests in test/. copies.cjs goes from lib to host: it is source. Row 1 folders, row 7 specs, row 8 tests unchanged but for paths. Unsettled: ui gets its own inner manifest named hookah-ui already now, the root one becomes core's in P3.
+- n: 2
+  at: "2026-12-27T09:59:31Z"
+  note: |-
+    Row 1: before and after the move the look's browser file is the same but for its id (hookah-ui, was hookah-harness), the first frame is the same, and of the eleven copies one browser file differs, by a folder name in a comment string. The slow file coordinator.test.js is cut into five with the same tests, so a run takes 20 s instead of 52 s.
+- n: 3
+  at: "2026-12-27T09:59:31Z"
+  note: |-
+    Installed from the packed file into a separate dsh home and opened: look on, Projects page (still named Sensencajo) opens, no script errors; the same for the linked checkout.
+- n: 4
+  at: "2026-12-27T10:05:46Z"
+  note: |-
+    Left for their phases: plugins/core and its row in P3 (until then the look is the package's own row and has no package.json), kit/ in P5 with its first user, a client/index.jsx for projects in P5 (row 4 of the plan's order).
+- n: 5
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-27T10:05:46Z"
+  attempt: 1
+  claim: |-
+    The old repository's hashes are replaced by their dates, also inside 26 recorded commands, which can no longer run; without that repository they could not either.
+  evidence: ".telltale/specs/0101-dsh-project-commander/phases/p0.yaml:1255"
+  action: departed
+  options:
+  - "keep the hashes: dead numbers once the repository is gone"
+  - "delete the lines: loses what was checked"
+  lean: dates
+- n: 6
+  at: "2026-12-27T10:06:00Z"
+  review: |-
+    17 findings: 13 fixed, 4 logged (p1#4, p1#5, rows of 0050 and 0007 amended after the phase)

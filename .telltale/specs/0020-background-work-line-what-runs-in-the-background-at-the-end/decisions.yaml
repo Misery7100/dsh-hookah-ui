@@ -9,14 +9,14 @@ decisions:
   text: |-
     The line is the last thing in the transcript column, after echoes of messages waiting to be sent (owner 1 A): it scrolls with the transcript, 48px above the composer (spec 0010 row 10). 14px/24px text in --dsw-alias-label-secondary, one line, cut with an ellipsis. Only on screens 768px and wider.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
-  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
 - id: 2
   grade: ASSUMED
   text: |-
     Words (owner 2 A), in English: '1 subagent working' / 'N subagents working', '1 background job running' / 'N background jobs running', any other activity its title and count, or its title alone when it reports no number; joined with ', ' in the header button's order. When exactly one item runs in total, ' · ' and its text follow in --dsw-alias-label-tertiary. For a background job that is the description the agent gave its command, from the call dispatched before the job started and returned after it, or the command when the call has none or is not loaded. The text always stands on one line, line breaks as spaces, with an ellipsis where it does not fit.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts"
   history:
   - at: "2026-12-23T03:27:53Z"
     field: text
@@ -29,7 +29,7 @@ decisions:
   text: |-
     No sign stands before the words (spec 0034 row 3). The words, a single item's name included, have the gradient of a running line; the chevron stands 8px after them.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
   history:
   - at: "2026-12-22T01:47:49Z"
     field: text
@@ -53,7 +53,7 @@ decisions:
   text: |-
     While the session panel is available and hidden, the line is a button with a chevron to the right after its words; a click opens the panel (the header button's toggle). While the panel shows, or cannot, it is plain text without a chevron (owner 4 A). The button is as wide as its words and chevron (12px, 8px after the words); hover turns them --dsw-alias-label-primary, a single item's name stays tertiary; no tooltip.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
   history:
   - at: "2026-12-22T01:32:07Z"
     field: text
@@ -66,7 +66,7 @@ decisions:
   text: |-
     The line counts what the header button counts (running and attention items of activities shown on it), less the shell commands the agent is waiting on (the panel and the button leave them out too, row 9): for each running tool call with a 'command' and without run_in_background, one background job that started after the call was dispatched is left out, the one whose text is that command, else the first. Only dispatched calls (phase 'start') count: dsh has no job yet for a call the model is still writing.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts"
   history:
   - at: "2026-12-22T01:32:07Z"
     field: text
@@ -96,7 +96,7 @@ decisions:
   text: |-
     In languages other than English the words are dsh's: title and count per part ('island.part'), joined with 'island.separator'. The locale is English when dsh's translation of 'panel.name' equals the English dictionary's.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/background.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts"
   history:
   - at: "2026-12-22T01:32:07Z"
     field: text
@@ -109,21 +109,21 @@ decisions:
   text: |-
     The line stays while the agent itself works (owner 5 A). It shows new words once they have been the same for 500ms, so a job that is about to be matched to its call, or lasts a blink, never flashes; it goes at once when nothing is left.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/BackgroundLine.tsx"
 - id: 8
   grade: ASSUMED
   text: |-
     The line stands 24px under what precedes it, and 8px under a finished turn's footer row, whose 32px stay reserved while it is hidden (52px under the reply).
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/BackgroundLine.module.css"
   from: p2#2
 - id: 9
   grade: ASSUMED
   text: |-
     The panel's Background jobs section, its count and the header button leave out the commands the agent is waiting on, by the rule of row 5. A job shows after it has stood 500ms without a call that waits for it, whatever its status, counted from when the Session's log is read, and stays known in the window from then on; jobs that had already ended when the Session opened show at once. The line of row 1 waits for the log too. A command dsh moves to the background at its timeout shows from then on.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
-  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
   history:
   - at: "2026-12-24T12:40:58Z"
     field: text

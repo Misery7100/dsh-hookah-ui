@@ -9,7 +9,7 @@ decisions:
   text: |-
     Transcript rows more than 150% of a screen away sleep: data-hui-far with content-visibility: auto, never on a row that is hidden itself, and the measured height less its padding in --hui-far (chat/sleeping-rows.ts). A sleeping row is not measured again. The last 12 rows never sleep, and a change inside a row wakes it (its footer's age does not). Sleeping rows are watched for 1.5 s after the reader scrolls (while the end is followed: only upwards), a row folds or unfolds, or the column, the scrollport or the text size changes.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/sleeping-rows.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/sleeping-rows.ts"
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -22,20 +22,20 @@ decisions:
   text: |-
     src/client/work.js looks for running work among the last 24 rows of a transcript only, and holds the flow and the composer seat of a conversation by WeakRef.
   paths:
-  - src/client/work.js
+  - plugins/ui/client/work.js
 - id: 3
   grade: ASSUMED
   text: |-
     One 30 s timer moves on the age in every footer (chat/relative-clock.ts); no timer per row.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/relative-clock.ts"
 - id: 4
   grade: ASSUMED
   text: |-
     The start screen's art is attached when the browser is idle, at the latest after 500 ms (200 ms after the start where the browser cannot tell), draws its lettering for the first puff that needs it, is drawn at once for a new size, and asks for a frame only when one is due: 24 a second during a puff, 12 at rest.
   paths:
-  - src/client/pixel-hookah.js
-  - src/client/brand.jsx
+  - plugins/ui/client/pixel-hookah.js
+  - plugins/ui/client/brand.jsx
   history:
   - at: "2026-12-23T08:11:27Z"
     field: text
@@ -48,7 +48,7 @@ decisions:
   text: |-
     No rule asks the scrollport, the body, a View's area or the flow with :has() what is in it. scroll-marks.ts in the conversation copy writes data-hui-marks (moving, overscroll, anchor, overlay) on the scrollport and data-hui-overlay on the body and the View: before the View's own layout effects when the View changes, and from a MutationObserver on the body afterwards. work.js marks a flow that ends with a turn's footer with data-hui-footed.
   paths:
-  - ".forks/dsh-client-ui-conversation/src/client/skeleton/scroll-marks.ts"
+  - "plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/scroll-marks.ts"
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -61,8 +61,8 @@ decisions:
   text: |-
     workCss sets a kind of work's custom properties on the four elements that draw them, never on the conversation element, and no rule for the transcript's surroundings ends in a tag: the jump button is [data-hui-bottom], which only the chat copy writes. On a dsh the copies were not built for it is dsh's own, as the sidebar rows are (spec 0022 row 6).
   paths:
-  - src/client/work.js
-  - src/client/styles.css
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-23T08:11:27Z"
     field: text
@@ -75,7 +75,7 @@ decisions:
   text: |-
     A session of more than 64 entries, opened at its end, draws its last 32 entries for the first paint and the rest in a transition after it (chat/last-rows-first.ts). A wheel, touch, press or key before that, or one second, draws the rest at once and keeps the distance from the end. A kept reading place, or rows that do not fill one and a half screens, draws all from the start.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/last-rows-first.ts"
   history:
   - at: "2026-12-23T08:11:26Z"
     field: text
@@ -88,20 +88,20 @@ decisions:
   text: |-
     build.mjs minifies the finished bundles, scripts and styles, and keeps the CSS modules' class names, whose endings styles.css goes by. No part is split off to load later: what is large is needed by the first screen.
   paths:
-  - build.mjs
+  - build/index.mjs
 - id: 9
   grade: ASSUMED
   text: |-
     A left session leaves no element behind: the shared ResizeObserver's callback in chat/measure-batch.ts stands at module level, so its scope holds no row.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/measure-batch.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/measure-batch.ts"
 - id: 10
   grade: ASSUMED
   text: |-
     A conversation's body starts with the column, viewport and chosen widths of the body on the page, or of the last one that was (ConversationContent.tsx), so its rows are laid out once and a kept reading place is found among rows of their final height. Embedded bodies measure their own.
   paths:
   - |-
-    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
   history:
   - at: "2026-12-23T08:11:27Z"
     field: text
@@ -114,7 +114,7 @@ decisions:
   text: |-
     The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.
   paths:
-  - "src/splash/**"
+  - "plugins/ui/splash/**"
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -128,14 +128,14 @@ decisions:
   text: |-
     While a session's history is read, the shape of a conversation stands where its end will be (owner 2A, 2026-12-23): a message at the right, a line, four lines of text, a line, two lines of text, 48px above the input field.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.tsx"
 - id: 13
   grade: ASSUMED
   text: |-
     Above the first message stands no button (owner 3A, 2026-12-23) but a block of one height, 98px and 24px under it, while there are more messages: the shape of lines while a page loads or waits to be put in; 'Earlier messages did not load' with 'Try again' after a failure. While that block is on the screen the next page is asked for by itself, also for a reader at the end, who stays there, until the messages fill the screen or there are no more. dsh's 'Load earlier' button is left for what stops that, after 400 ms. A page that arrives while a button is held goes in at the next pause. At the start of a session nothing.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
-  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatView.module.css"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-navigation.ts"
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -161,7 +161,7 @@ decisions:
   text: |-
     The file list, a file's changes and the balances of the account page show the same grey shapes instead of words (owner 4A, 2026-12-23): five rows with a square and a bar, one in a folder that opens; five numbered lines; one bar of 72px. The line under the name on the account page and the rest of dsh's loading texts keep their words.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-23T14:32:18Z"
     field: text
@@ -174,7 +174,7 @@ decisions:
   text: |-
     A shape is one element: --dsw-alias-bg-skeleton (black 7%, white 5.6%; dsh's own shapes take it too) through an SVG mask, its words kept for screen readers. It comes after 200 ms and pulses to 45% in 1.8 s; under Reduce Motion it stands still.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 16
   grade: ASSUMED
   text: |-

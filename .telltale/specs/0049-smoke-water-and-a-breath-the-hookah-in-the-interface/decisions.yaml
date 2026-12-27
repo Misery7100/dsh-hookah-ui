@@ -9,9 +9,9 @@ decisions:
   text: |-
     The working sign is a small moving picture in Mr. Coal's manner, smoke or a thing (owner 2026-12-27, page 'Calmer coal and signs': C for reading and writing). Smoke (owner 2026-12-26, page 'Smoke that matches Mr. Coal': D, Puffs): round puffs under one light from the upper left, together in three close tones with a clear outline, in the warm greys of his ash, with a see-through edge at 1.28 of each puff; they thin out by growing smaller, not by fading. Think = one slow breath every 3.2 s; Do = rings, one every 1.6 s, left and right in turn. Look = a wisp that runs along three lines, one after another, 1.2 s each; Write = a thread that draws three loops from left to right in 2.4 s, every 3 s. A thing (things.js): Delegate = three small coals in greys, without heat, faces or colour: one comes at the left, 0.55 s later one at the right, then a third jumps up from behind onto both; they stay for 2 s, press together and shrink into the middle of their pile in 0.5 s, and the next one comes at the left before they are gone, every 3.95 s. Waiting for its subagents (dsh's wait_agent) is Delegate too, and its line says 'Coordinating subagents'; the title of a closed group still counts it as a tool. Supersedes the drawings and the colour of spec 0032 row 1 and the hold of a second of spec 0013 row 10 (now row 3); the groups of 0032 and its amber sign for waiting stay.
   paths:
-  - src/client/smoke.js
-  - src/client/work.js
-  - src/client/things.js
+  - plugins/ui/client/smoke.js
+  - plugins/ui/client/work.js
+  - plugins/ui/client/things.js
   history:
   - at: "2026-12-26T14:10:41Z"
     field: text
@@ -87,7 +87,7 @@ decisions:
   text: |-
     The sign is a picture of 24 by 27 px (80 % of what it was) over the middle of the 16px slot of spec 0032 row 3, its foot 1px below it, and takes no clicks; the words stay 10px from the slot. On the jump button it has the same size.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-27T06:14:06Z"
     field: text
@@ -100,7 +100,7 @@ decisions:
   text: |-
     The smoke is drawn in a worker of its own, so a page busy with a changed transcript does not stop it; where the page may not start one, the page draws it. Where each puff is follows from the time alone, so a picture up to a quarter of a second late is not a slower smoke; after a longer gap it goes on where it was, so that no change of work is skipped. When the work changes, the puffs and things that are there shrink away in about half a second and none is added to them, while the new begin at once; the sign is never empty in between. A kind of work is shown for at least 2 s, then only the latest one. When work ends the smoke goes at once with its line; when something waits for the user row 6 takes over at once. One smoke for a conversation, about 30 pictures a second; none while nothing works, the page is hidden or no place is in view. Under Reduce Motion each kind of work is one still picture. No puff leaves the picture.
   paths:
-  - src/client/smoke.js
+  - plugins/ui/client/smoke.js
   history:
   - at: "2026-12-26T12:14:18Z"
     field: text
@@ -147,7 +147,7 @@ decisions:
   text: |-
     The context reading is the bar of spec 0028 row 1 again: 28 by 6 px, flat and still, grey below 60 %, --hui-amber from 60 %, --dsw-alias-state-error-primary from 85 %. What stands under the input field is quiet; what moves stands above it (owner 2026-12-26). The round glass with water and its bubbles are gone, and nothing marks the input when a message is sent.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-26T12:14:17Z"
     field: text
@@ -166,9 +166,9 @@ decisions:
   text: |-
     When a message is sent Mr. Coal breathes in for 1.3 s (owner 2026-12-26: 6A, A on the page 'Mr. Coal breathes in', then A Brisk and A Fine): he swells and rises a little, shuts his eyes, and a glow climbs in his crack from the foot in 0.42 s, a bright line that thins out upwards between dark rims, with a faint light on the stone beside it that ends nowhere; on a usual message it fades out about three quarters of the way up, after ten minutes without work it goes all the way and he rises further; then it dims as a whole. It has the colours his crack has: ember, blue once he has finished, amber while he waits, and never darkens a crack that is hotter. The rest of his surface does not glow, and nothing lights up on the field. A message counts as sent when dsh's input turns to 'sending', before the host has taken it; a command dsh claims for itself does not. A second message within the breath goes on with it. None begins while he is falling apart, swept off or exchanged, nor under Reduce Motion; one that runs when a turn fails is over before he breaks.
   paths:
-  - src/client/coal.js
-  - src/client/peek.jsx
-  - src/coal/figure.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/peek.jsx
+  - plugins/ui/coal/figure.js
   history:
   - at: "2026-12-26T12:14:18Z"
     field: text
@@ -206,9 +206,9 @@ decisions:
   text: |-
     Waiting for the user is smoke too (owner 2026-12-26, page 'Smoke while it waits for you': C, Question): eleven puffs form a question mark, one after another within 0.8 s, and sway in place, in --hui-amber's tones and not in his ash, since it is the one sign that needs the user. It stands on each live group while a question, a plan review or an approval waits, comes and goes without the hold of 2 s, and what was there shrinks away as at any change. The button back to the end shows none: it is the pill 'Needs your input'. Under Reduce Motion it is a still question mark. Supersedes spec 0032 row 6's dot with a ring; the sidebar and the session panel keep their dots.
   paths:
-  - src/client/smoke.js
-  - src/client/work.js
-  - src/client/styles.css
+  - plugins/ui/client/smoke.js
+  - plugins/ui/client/work.js
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-26T16:32:35Z"
     field: text
@@ -220,8 +220,8 @@ decisions:
   text: |-
     On the start screen, when a session fails while another one waits for the user, Mr. Coal falls apart for it once, the ash is flicked away, and a fresh coal goes on asking (owner 2026-12-26: B, 'One after the other'). It is played for a failure this page saw end, 300 ms after it, and once for as long as the page lives; not for one that was shown by itself before the question came, was looked at, or came beside a session at work, which the list alone tells. Behind another tab it waits until somebody looks; while he still falls apart for one, the next waits for him. For an unread failure from before the page was opened he does not fall apart: his ash rises first, lies 0.7 s, is flicked away, and a fresh coal asks; once for each page load. What was told either way does not make him fall apart when the question is answered; the ash counts as told when it is flicked away for the question. Under Reduce Motion he only goes on asking.
   paths:
-  - src/client/held.js
-  - src/client/desk.js
+  - plugins/ui/client/held.js
+  - plugins/ui/client/desk.js
   from: p6#3
   history:
   - at: "2026-12-26T20:26:53Z"

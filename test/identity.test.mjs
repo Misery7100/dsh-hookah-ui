@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { COAL, COAL_SMALL } from '../src/client/brand-art.js'
+import { COAL, COAL_SMALL } from '../plugins/ui/client/brand-art.js'
 
 const json = specifier => JSON.parse(readFileSync(fileURLToPath(import.meta.resolve(specifier)), 'utf8'))
 const manifest = json('hookah-harness/package.json')
@@ -49,15 +49,15 @@ test('the README has a banner for each theme that stands on its own', () => {
 
 // Spec 0042 row 29: what a phone or a desktop browser puts on its home screen.
 test('the page as an app has the plugin\'s icon and name, whoever asks', async () => {
-  const { homeScreen } = await import('../index.js')
-  const routes = homeScreen(new URL('../home/', import.meta.url))
+  const { homeScreen } = await import('../plugins/ui/host/index.js')
+  const routes = homeScreen(new URL('../plugins/ui/home/', import.meta.url))
   // As a page asks: by the path alone, whatever comes after it.
   const ask = async (path) => {
     const { kind, auth, resource } = routes.find(route => route.path === path), got = resource()
     assert.deepEqual([kind, auth], ['exact', 'anonymous'])
     return { type: got.headers.get('content-type'), body: Buffer.from(await got.arrayBuffer()) }
   }
-  assert.ok(manifest.files.includes('home/'))
+  assert.ok(manifest.files.includes('plugins/ui/home/'))
   const app = JSON.parse((await ask('/manifest.webmanifest')).body)
   assert.deepEqual([app.name, app.short_name], ['Hookah Harness', 'Hookah'])
   const size = png => [png.readUInt32BE(16), png.readUInt32BE(20)].join('x')

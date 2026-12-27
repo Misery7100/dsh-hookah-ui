@@ -10,7 +10,7 @@ decisions:
     package.json config.dsh names the dsh version the package copies are built for (0.3.0-rc.2). build.mjs fails, building or checking, when the installed dsh's version differs: 'package.json config.dsh is <pinned>, but dsh <installed> is installed: install dsh <pinned>, or set config.dsh to <installed> after a dsh update.'
   paths:
   - package.json
-  - build.mjs
+  - build/index.mjs
 - id: 2
   grade: ASSUMED
   text: |-

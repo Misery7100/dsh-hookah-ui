@@ -9,7 +9,7 @@ decisions:
   text: |-
     On screens 768px and wider (inside styles.css's wide-screen block, like every shape the stylesheet changes), dsh's jump-to-latest button ([class*="_toBottomSlot"] > button, dsh-client-ui-chat ChatView) is centred on the transcript column: the slot gets justify-content: center and padding-right: 0; size, fill, elevation and dsh's sticky offset (16px above the composer seat) stay as dsh draws them. Narrower screens keep dsh's button.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-20T23:01:36Z"
     field: text
@@ -22,13 +22,13 @@ decisions:
   text: |-
     The jump button's chevron svg is hidden; its ::before draws the composer's send arrow (the 16x16 path in InputBar.tsx's primary button, spec 0010 row 7) turned 180 degrees, 16px, as a mask filled with currentColor.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 3
   grade: ASSUMED
   text: |-
     On wide screens, while the session runs ([data-conversation-scroll] holds [data-chat-running]:not([data-holding]) or a button[data-process-activity] with [data-shimmer]) and its takeover holds no entry, the jump button gets a 1px ring in --dsw-alias-brand-primary at 55% and shows the working animation of the current group (spec 0013 rows 8 and 10) in place of its arrow; hover shows the arrow. Under prefers-reduced-motion the animation is a still frame.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-20T22:49:52Z"
     field: grade
@@ -71,7 +71,7 @@ decisions:
   text: |-
     While the takeover ([data-hui-takeover], a direct child of [data-conversation-scroll]) holds an entry that is not a reopened answer ([data-hui-review]), the jump button becomes a pill: width auto, padding 0 14px 0 12px, gap 8px, the down arrow then 'Needs your input' (::after), 13px, colour --hui-amber, background --hui-amber at 14% over --dsw-alias-button-floating-fill (20% on hover). The running look (row 3) does not apply while the takeover holds any entry.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-20T22:49:52Z"
     field: grade
@@ -101,7 +101,7 @@ decisions:
   text: |-
     The 'Needs your input' chip above the composer (.huiNeedsRow / .huiNeeds / .huiNeedsRing in the conversation copy) and the data-hui-seen tracking that showed it only while the takeover was out of view are removed; this supersedes spec 0005 row 2. The jump button's waiting state (row 4) carries it: dsh shows that button whenever the reader is away from the end, which is where the takeover sits. The ResizeObserver that keeps a reader at the floor when a takeover appears stays.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:50:16Z"
     field: text
@@ -118,7 +118,7 @@ decisions:
   text: |-
     The button that goes to the end shows only while the end is more than 200px away, measured whenever the reading position is (every 500ms of scrolling, at its end, and when content grows). While a question or an approval waits it shows as soon as the view stops following, since it is then the 'Needs your input' sign of rows 4 and 5. Following the newest text still ends 24px from the end, as in dsh, so between 25 and 200px nothing follows and no button shows.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-reading.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-reading.ts"
   history:
   - at: "2026-12-24T12:40:58Z"
     field: text

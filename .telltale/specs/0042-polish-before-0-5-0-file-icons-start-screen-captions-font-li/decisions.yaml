@@ -9,7 +9,7 @@ decisions:
   text: |-
     Every file glyph of dsh is one of nine Lucide line drawings in the secondary label's colour, by the plugin's stylesheet: sheet, text (also PDF and Word), code, archive, image, slides, video, folder, the rest. (Owner 2026-12-24: 1A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 2
   grade: ASSUMED
   text: |-
@@ -37,7 +37,7 @@ decisions:
   text: |-
     Links are --hui-blue, in replies with a 1px underline at 45%. The 'New' line and its word are in the accent; unread dots stay blue. (Owner 2026-12-24: 6A; replaces the colour in spec 0010 row 11) A link to an artifact alone in its line is a card (spec 0046 row 3).
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-25T02:43:09Z"
     field: text
@@ -49,13 +49,13 @@ decisions:
   text: |-
     Code blocks in the conversation: no fill, no title row, a 1px line in --hui-rail, 10px corners. Inks by --shiki-*: calls blue, strings green, keywords violet, numbers amber, comments tertiary, the rest primary. No wrap button. (Owner 2026-12-24: 7A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 8
   grade: ASSUMED
   text: |-
     While a code block scrolls only its copy button stays, 10px below the top of the scrolled area, and it leaves with the end of its block. (Owner 2026-12-24: 8A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 9
   grade: ASSUMED
   text: |-
@@ -104,14 +104,14 @@ decisions:
   text: |-
     Until a model has reported its context the button at the end of the row, on the start screen and in a new session, is dsh's sliders icon at 14px (Lucide sliders-horizontal), not a gauge: the card has options only. Then it is the context bar. (Owner 2026-12-24: 3b-A)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
 - id: 16
   grade: ASSUMED
   text: |-
     In the session panel's lists of work (Subagents, Background jobs and any other activity) what has ended is held back behind one line under the rows that run, from the first ended item on (from two on before spec 0047 row 2): 'Show 7 finished', 'Show 6 finished, 1 failed' with the failed ones in --hui-red. Canceled and inactive items count as finished; dsh reports a subagent that crashed or was cut off as inactive, so those do too. An app of Computer Use that only pauses (dsh's 'done') counts as active. The line is Outputs' fold control; open it reads 'Show less'. No number stands beside the title (spec 0044 row 3). A row stays while its output is open, if there was output, or while it has the focus. With more than ten active rows in the panel dsh's rule still keeps four of a list, and the line names 'N more' first. (Owner 2026-12-24: 9A)
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
-  - ".forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/ActivitySection.tsx"
   history:
   - at: "2026-12-24T12:55:33Z"
     field: text
@@ -139,7 +139,7 @@ decisions:
   text: |-
     In the session panel a background job is called what the agent called its command (the call's description, by the rule of spec 0020 row 2); its card on hover and its page have that name as title. Without a description, or while the call is not loaded, the command stands. Names that do not fit fade out over 24px, as in the lists of files. (Owner 2026-12-24: 10A)
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/use-background-items.ts"
   history:
   - at: "2026-12-24T20:14:19Z"
     field: text
@@ -151,7 +151,7 @@ decisions:
   text: |-
     A question with several answers has an 18px box with 5px corners in place of the letter, on every row and on 'Something else': a 1px line in 24% of label-primary, and when chosen #2a7bdc (the switches' blue) with a white check. Boxes stand in the middle of their row; a chosen row has no fill and no check at the right. The card's footer says 'N selected' after the pager (typed text counts, blanks do not), in English like the rest of the card (spec 0003 row 11); on a phone it has a line above the buttons. A question with one answer keeps its letters. The part 'choices' of an interactive reply (spec 0031) has the same boxes, without the count, and dsh's own check boxes the same blue. (Owner: 11A)
   paths:
-  - patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
   history:
   - at: "2026-12-24T13:53:07Z"
     field: text
@@ -163,8 +163,8 @@ decisions:
   text: |-
     The cards that wait for the user (question, plan, command, computer use) have the reference's measures from 480px on: question 10px 16px, answers 6px in from the edge with 5px 12px inside, 21px and 20px lines and 12px corners (51px with a description, 40px without), a letter 22px, buttons 28px high with 8px corners, 7px from the card's edges; the row under the pointer has row 21's step. The footer takes a second line when a countdown's words need it. Without hover the buttons are 40px, under 480px as in spec 0029 row 9 with 12px corners. A disabled main button (dsh's Button, the main buttons of the settings and those of interactive replies) has 7% of label-primary under tertiary text instead of dsh's 40% opacity; one that shows a spinner while it signs in keeps its fill. (Owner: 12A)
   paths:
-  - patches/dsh-client-ui-user-questions.patch
-  - patches/dsh-client-ui-approval.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-approval.patch
   history:
   - at: "2026-12-24T13:53:07Z"
     field: text
@@ -181,17 +181,17 @@ decisions:
   text: |-
     Every corner is an arc of a circle: --dsw-corner-shape is round under html[data-hookah-ui], where dsh has superellipse(1.5). The radii stay. Browsers without corner-shape always drew circles. (Owner: 13A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 21
   grade: ASSUMED
   text: |-
     Under the pointer every neutral control takes one step to the ink of its theme, over whatever fill it has: 8% white in dark, 6% black in light (--hui-hover; dsh's --dsw-alias-interactive-bg-hover is the same, and its undefined --dsw-alias-bg-layer-4). A floating button or a card stays solid: the step is mixed into its own fill (--hui-step). Where dsh puts the bare step in place of a fill (the right sidebar's tiles, category pills, the selects on a plugin's page, the import's folder button, a diff's gaps, the trajectory's history button, dsh-context's tiles) the fill stays under it. A control whose menu is open has one step at rest and two, 16% and 12%, under the pointer (--dsw-alias-interactive-bg-active); so has a pressed one, and a button that has the step as its resting fill. What is already open or chosen (the open session, page, tab, segment, a reply's one chosen answer) and what is disabled does not react; a ticked box does, since it can be unticked. Text buttons change their ink only. Reject and Delete keep their red. dsh's experimental timeline, stats, liveshare and inspector keep their own. (Owner 2026-12-24: 14A)
   paths:
-  - src/client/styles.css
-  - artifacts.css
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-user-questions.patch
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/host/artifacts.css
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
   history:
   - at: "2026-12-24T19:14:33Z"
     field: text
@@ -203,8 +203,8 @@ decisions:
   text: |-
     Buttons with a colour follow row 21's direction, lighter in dark and darker in light: the send button is #c6613f in both themes and #d97757 / #b05634 under the pointer (--dsw-alias-button-info-fill, -hover), no longer the accent, which stays #d17b5f / #c4633f elsewhere, also on the chosen folder's icon that dsh draws in the send button's colour; the main button is #e6e6e6 to #ffffff in dark and #2b2b2b to #000000 in light, no longer label-primary, and Save on a plugin's page is one (dsh draws it by itself, without a hover); a switch that is on goes from #2a7bdc to #4a90e4 / #1f68bf, one that is off takes row 21's step. The reference's light theme was not seen, its direction is ours. (Owner 2026-12-24: 15A)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-24T19:14:33Z"
     field: text
@@ -216,14 +216,14 @@ decisions:
   text: |-
     'Inherited history above' stands between two waves like the 'New' line's (--hui-wave, 12 x 6px), in --dsw-alias-label-tertiary at half strength, the words in the same grey. (Owner 2026-12-24: 16A)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-chat.patch
 - id: 24
   grade: ASSUMED
   text: |-
     A background job's row opens a page in the right sidebar with a subagent's arrow, also when the job left no output (tab kind hui-job, 'Background job': one in a Session whatever pane it stands in, which shows the job opened last and goes when the browser loads dsh again). The page has the job's name, a stop button of two presses that forgets the first after 4 s, its state and time, why it ended ('exit code: 3'; nothing when it did what it should), the command in shell colours, and the output below in label-secondary, 12.5px and wrapped. A one-line bash command over 60 characters is set one command per line, broken after &&, ||, ; and | outside quotes and brackets; Copy takes the original. What another kind of job calls itself, such as text typed into a terminal, stands as it is, without Copy. While a job runs and through its end the output is read along until the reader scrolls back; the place in it stays while another tab is in front, where the page keeps the text it had and is not drawn again. While the page is open dsh keeps its Session in memory. dsh forgets its jobs when it restarts, and the page then says so. Without a right sidebar a job opens in the panel as before. (Owner 2026-12-24: 17A)
   paths:
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -240,7 +240,7 @@ decisions:
   text: |-
     The card on hovering a job has its name, one line for the state ('Stopped after 1m 44s · 30m ago') and why it ended, not the command where the job has a page (row 24): that can be of any length (owner 2026-12-24: 'maybe without command on hover? it can be super-long and break the card layout'). Every activity without a state text of its own, and a subagent, says its state and duration in that one line. The panel's cards are 13px over 18px below a 14px title, in label-secondary, in the form of spec 0045 row 3.
   paths:
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -257,8 +257,8 @@ decisions:
   text: |-
     A folded parent shows, before the dot, the change request icon of a nested session that needs somebody: dsh's 'blocked', so failed checks in red, a conflict or requested changes in amber, 12px, one icon at most, red first, beside the toggle and not in it, so that it keeps dsh's name for assistive technology. Requests that are fine, drafts, merged and closed ones, and those of archived sessions do not come up. Nor does a session whose requests the parent is all linked to itself: the parent's title has that icon (addresses compared as dsh does). One that has a request of its own besides, as a fork may, still comes up with its most urgent one, which can be the shared one: the states are not known here. The parent's own request stays at the end of its title, in any state; the two say different things, 'mine' and 'one inside'. (Owner 2026-12-24: 18A)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -281,7 +281,7 @@ decisions:
   text: |-
     Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px; no count beside the heading, and what has ended is held back (spec 0045 row 4). Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -303,12 +303,12 @@ decisions:
   text: |-
     What shows the rest of a list or a text and folds it again is words everywhere: 'Show N more' (or what comes: 'Show 3 finished, 1 failed', 'Show all 7 files') and 'Show less', in the sidebar and the session panel at the 13px of row 33, elsewhere as large as what it continues, in label-secondary, from its left edge, without an arrow, an outline or a fill; the pointer turns it label-primary. In the session panel (Outputs, Sources, Subagents, Background jobs, Change requests and any section that uses the panel's fold control), the sidebar's sessions, a long message, the queue, the file cards, folded code and output, action cards and the plugin market; sub-calls have the words in a row with their list's '…'. A control's name for assistive technology starts with the words it shows. Steps, turns and sections that open keep their chevron. (Owner 2026-12-24: 20A, 'make sure it's coherent throughout the UI')
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-session-panel.patch
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-chat.patch
-  - patches/dsh-client-ui-deliverables.patch
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-deliverables.patch
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -325,16 +325,16 @@ decisions:
   text: |-
     dsh as an app on a home screen has the plugin's icon and name: the server half answers dsh's own addresses /apple-touch-icon.png, /icon-192.png, /icon-512.png, /icon-maskable-512.png and /manifest.webmanifest with the files in home/, without a sign-in as dsh does (dark tile #1f1f1f, mark #efefef, bowl rim #e08a6b; name 'Hookah Harness', short name 'Hookah'); the browser half sets apple-mobile-web-app-title to 'Hookah' and adds ?hookah to the touch icon's address, past Safari's cache. An icon already on a home screen stays until it is added again. (Owner 2026-12-24: 21A)
   paths:
-  - index.js
-  - "home/**"
-  - src/client/tab.js
+  - plugins/ui/host/index.js
+  - "plugins/ui/home/**"
+  - plugins/ui/client/tab.js
 - id: 30
   grade: ASSUMED
   text: |-
     Below 768px a strip in the layout copy (.topEdge: fixed, 12px high, z-index 21, --dsw-alias-bg-base, no pointer events) is what iOS from 26 on finds under the status bar: it looks past pointer-events and clipping, so the drawer's mask, dsh's overlay layer and the closed right pane, which lie over the title bar, hid a bar that was only sticky. With something fixed there iOS does not blur, and paints the status bar in its colour. Behind it, under the open right pane, dsh's frame is fixed over the window; iOS reads a page-sized element's colour only once, so the strip comes first. The drawer is fixed itself and settings, outside the frame, are sticky: over them the status bar keeps that colour, a shade off. The closed drawer's mask is visibility hidden, so its dim is no colour. A phone's sheet has its fill as an image, so iOS takes the dimmed page's colour. By WebKit's source (LocalFrameView::fixedContainerEdges); the drawer seen sharp on the owner's iPhone, iOS 27, the frame not yet. (Owner 2026-12-24: point 2 of the phone)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-24T21:20:38Z"
     field: text
@@ -358,42 +358,42 @@ decisions:
   text: |-
     A phone's input field, and a question, plan or approval card in its place, stands 16px from the sides with 24px corners, at rest a 48px line with half-round ends. Under it are 12px; in an app from the home screen of an iPhone without a home button (navigator.standalone, screen taller than 2:1; iOS reports no safe area to dsh's page) 22px, as under the account bar, a sheet's last row and the files and terminal pane. With the row under the field the room is 8px less; over the on-screen keyboard it is as on other phones, 4px. (Owner 2026-12-24: 22A)
   paths:
-  - src/client/styles.css
-  - src/client/sheets.js
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-user-questions.patch
-  - patches/dsh-client-ui-approval.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/client/sheets.js
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-approval.patch
 - id: 32
   grade: ASSUMED
   text: |-
     In the row under a phone's input field the model stands at the left, its name under the plus, after the permission icon when there is one; the context bar, or the start screen's options button, at the right end. (Owner 2026-12-24: 23A)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
 - id: 33
   grade: ASSUMED
   text: |-
     The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open and a section's title; 13px for a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
 - id: 34
   grade: ASSUMED
   text: |-
     On a phone no tap restyles the whole page: nothing that comes and goes with a tap, the keyboard or a menu sets inert, an inherited property or a custom property on an element that holds the chat. A copy of dsh-client-ui-layout, the tenth, gives what lies behind the open drawer aria-hidden in place of inert where the pointer is a finger ((hover: none)); with a mouse or keys it stays inert. The on-screen keyboard's height, --hui-keyboard, is set on each open sheet, never on html; html has only the mark data-hui-keyboard, and rules under it change single elements, no variables. (Owner 2026-12-24: 'behaves buggy on phone')
   paths:
-  - patches/dsh-client-ui-layout.patch
-  - src/client/sheets.js
-  - src/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-layout.patch
+  - plugins/ui/client/sheets.js
+  - plugins/ui/client/styles.css
 - id: 35
   grade: ASSUMED
   text: |-
     On a touch screen: a :hover rule of ours counts only where something hovers, and css.mjs makes the same rule for :active where nothing does, so a press lights up and nothing stays lit; the copies' own rules stand in (hover: hover). iOS's grey tap box is off (-webkit-tap-highlight-color transparent): a pressed menu row takes --hui-hover, any other button or link dims to 0.6, 60ms after the press, so a scroll leaves no flash. A sheet's keyframes name the same shadows as the sheet, in the same order. The account row is 44px high at the size of what one opens, 8px under its line (13 with dsh's own room), with --hui-foot or 8px below. The hint in the input field starts 16px after the plus and ends in an ellipsis when it does not fit. Shortcuts in the right pane do not show unless a keyboard moves the focus, as dsh has it in menus. (Owner 2026-12-25: 'other visual bugs / glitches')
   paths:
-  - src/client/styles.css
-  - css.mjs
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-session-panel.patch
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/client/styles.css
+  - build/css.mjs
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
   history:
   - at: "2026-12-24T22:34:58Z"
     field: text
@@ -405,8 +405,8 @@ decisions:
   text: |-
     In the open sidebar, on a desktop and on a phone, New Session is the first row of what scrolls and scrolls away with the rows below it; every row stands where it stood. dsh has it above its scrolling part, so an eleventh package copy, dsh-client-ui-sidebar, moves it. The collapsed rail looks as before. The session list does not scroll by itself while those rows can still go: dsh's scroll-state query, and in Safari, which has none, a scroll timeline of the upper part. The header with the brand and the account row stay in place. (Owner 2026-12-25: 'let's get rid of that and let it scroll as other buttons')
   paths:
-  - patches/dsh-client-ui-sidebar.patch
-  - src/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-sidebar.patch
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-24T22:53:37Z"
     field: text
@@ -418,9 +418,9 @@ decisions:
   text: |-
     The row at the sidebar's foot says which dsh this is: the computer's name (up to the first dot) in primary and the profile in secondary, with a monitor as its picture, a long name ending in an ellipsis and the profile's before the computer's, when dsh has no name for the account, while it loads, and signed out. A name, phone or mail DeepSeek does tell stays first, the computer and the profile in secondary after it. The page is told both names only for an owner who is signed in. dsh draws the row and its menu (Settings, Feedback, Sign out); its package holds the sign-in and is not copied, the words are CSS content set by here.jsx. (Owner 2026-12-25: 27A)
   paths:
-  - src/client/here.jsx
-  - src/client/styles.css
-  - index.js
+  - plugins/ui/client/here.jsx
+  - plugins/ui/client/styles.css
+  - plugins/ui/host/index.js
   history:
   - at: "2026-12-24T23:22:17Z"
     field: text
@@ -432,7 +432,7 @@ decisions:
   text: |-
     dsh's connection badge stands in the row's place, in the row's look: 'Disconnected' with a still amber dot and 'Try now', 'Reconnecting' with a pulsing one, 'Connected' for dsh's two seconds in secondary with a green check. No box, no tint: the row's own words are hidden meanwhile (here.jsx marks the row). A press on it tries again, while 'Connected' lets the press through to the row; the row's arrow stays and opens the menu. The words are dsh's own, 'Try now' ours in dsh's eight languages. (Owner 2026-12-25: 25A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-24T23:22:17Z"
     field: text
@@ -444,8 +444,8 @@ decisions:
   text: |-
     Without an open sidebar (below 768px, and beside the rail) a line above the input field says the same after 2 seconds without a connection, with 'Try now' at its end; it goes as soon as the connection is back. A question or approval card does not hide it, since dsh takes those down while the connection is gone. The words are read out from a region that is always there. In a session only, not on a start screen without one. (Owner 2026-12-25: 26A)
   paths:
-  - src/client/here.jsx
-  - src/client/styles.css
+  - plugins/ui/client/here.jsx
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-24T23:22:17Z"
     field: text

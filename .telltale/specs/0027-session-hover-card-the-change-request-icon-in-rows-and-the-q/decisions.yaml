@@ -9,8 +9,8 @@ decisions:
   text: |-
     In the wide sidebar (screens 768px and wider) a session row shows its most urgent change request as one 14px icon on the title line, 6px after the title and left of the corner that holds the dot or the ··· button (a pin stands on the second line, spec 0044 row 4). The corner keeps its 20px on such rows even when empty, so the icons of all rows form one column and nothing moves on hover, unless another plugin adds a row button wider than dsh's. The worktree mark and other plugins' icons stay on the second line. (Owner 2026-12-22: 2A)
   paths:
-  - src/client/styles.css
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
   history:
   - at: "2026-12-22T21:21:28Z"
     field: text
@@ -28,7 +28,7 @@ decisions:
   text: |-
     The icon in a session row uses GitHub's Octicons (MIT): git-pull-request for an open request, green when its checks passed or there are none, label-secondary while they run, --hui-amber when it needs attention (changes requested or a conflict, also while checks run), label-tertiary before its state is known; a red x-circle of 13px in its place when checks failed, on a draft too; git-pull-request-draft and -closed in label-tertiary; git-merge in dsh's done violet. On an archived row every one is label-tertiary. (Owner 2026-12-22: 2A)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-22T21:21:28Z"
     field: text
@@ -41,7 +41,7 @@ decisions:
   text: |-
     A queued message is label-secondary with label-tertiary icon and buttons while collapsed, the names of its files too. The pointer or keyboard focus (data-input-modality=keyboard; a focus the pointer left does not count) on its row brings label-primary text, label-secondary icons and the --hui-hover fill; an opened message is label-primary; its row and a row being edited take no fill. The buttons always show. At 768px and wider the queue card has no vertical padding, so the fill reaches its edge. (Owner 2026-12-22: 3A)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-22T21:21:28Z"
     field: text
@@ -54,8 +54,8 @@ decisions:
   text: |-
     The stylesheet may hold 21 :has() selectors (since spec 0042 rows 26 and 27: three more for a request's checks in the session panel and under a folded parent), none with a class inside it (test/css.test.mjs): two for the preset configuration dialog (spec 0026 row 7) and four for a change request's checks, anchored on [data-forge-row-change] and [data-forge-session-hover-change].
   paths:
-  - src/client/styles.css
-  - test/css.test.mjs
+  - plugins/ui/client/styles.css
+  - plugins/ui/test/css.test.mjs
   from: p2#2
   history:
   - at: "2026-12-22T21:31:57Z"
@@ -74,7 +74,7 @@ decisions:
   text: |-
     The cards on hovering a session or a workspace (dsh's dark compact hover cards, also in the review list of its forge plugin) follow the theme and look like our menus: the menu fill, a solid 1px --hui-ring (#3d3d3d dark, #dedede light) with the menus' shadow, 12px corners, 272px wide, 12px 14px padding. dsh's hover card tokens take our label, done and error colours. (Owner 2026-12-22: 1D)
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-22T21:31:57Z"
     field: text
@@ -87,8 +87,8 @@ decisions:
   text: |-
     The session card is the title (14px/20px, regular weight), then lines of 12px/18px with a 16px icon column, 6px apart: the dot with every status and the age on one line ('Idle · 38min ago', 'Running · 2 subagents running'; no age while running or waiting), then scheduled tasks, dsh's own worktree branch and up to three change requests with the icons of row 2, in colour also on an archived session, and their state in words. The path shows only for a row outside any workspace group (dsh's 'In one list' and 'Ungrouped'); elsewhere the group names the project and the session panel shows the folder. An archived session shows 'Archived' and, unless something is live, the age on its own line with a clock. Second lines, 'N more' lines and the branch take the card's font and label-secondary, the idle dot label-tertiary. (Owner 2026-12-22: 1D)
   paths:
-  - patches/dsh-client-ui-workspace.patch
-  - src/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-22T21:31:57Z"
     field: text
@@ -101,4 +101,4 @@ decisions:
   text: |-
     The workspace card is its name, a folder icon with the path and a clock icon with the creation time, in the same form; the path wraps at any point instead of being cut. (Canvas, round 2)
   paths:
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/patches/dsh-client-ui-workspace.patch

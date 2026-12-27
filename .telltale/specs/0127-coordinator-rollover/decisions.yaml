@@ -1,0 +1,240 @@
+# telltale: the graded decision rows of spec 0127. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 127
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    P1: foldNew sets project.coordinatorContext to inputTokens + cacheReadTokens + cacheWriteTokens of the coordinator's newest assistant/message that carries usage; /sensencajo/state carries it as the coordinator's context.
+  paths:
+  - plugins/projects/host/index.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    P1: a global setting rolloverTokens in Settings › Sensencajo, Alerts group, label 'Roll over at (tokens)', hint 'Start a fresh coordinator session once its context passes this many tokens and it has been idle 30 minutes. 0 for never.', a whole number, default 150000, 0 for off; setDefaults refuses anything else with 'rolloverTokens must be a whole number >= 0, 0 for off'.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    P1: the card's coordinator row shows one context figure: DSH's meter as '<used> / <window> tokens' while the session is loaded, else '<used> tokens' from coordinatorContext, in the caption style; nothing before the first call. It is amber (data-level 'soft') when rolloverTokens > 0 and coordinatorContext >= rolloverTokens, the figure row 5's automatic rollover tests; DSH's meter decides only while no call has been stored.
+  paths:
+  - plugins/projects/client/index.js
+  history:
+  - at: "2026-12-18T07:30:04Z"
+    field: text
+    was: |-
+      P1: the card's coordinator row shows 'context <n>K', n = coordinatorContext / 1000 rounded, in the caption style, amber (data-level 'soft') when rolloverTokens > 0 and coordinatorContext >= rolloverTokens; nothing before the first call.
+    why: |-
+      Owner approved as built: the row already showed DSH's meter, so a second 'context <n>K' would show the same number twice.
+    from: p1#2
+  - at: "2026-12-18T07:30:04Z"
+    field: text
+    was: |-
+      P1: the card's coordinator row shows one context figure: DSH's meter as '<used> / <window> tokens' while the session is loaded, else '<used> tokens' from coordinatorContext, in the caption style; nothing before the first call.
+    why: |-
+      Owner approved as built: amber follows the stored figure, so it always means a rollover would start once idle.
+    from: p1#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    P2: the owner starts a rollover with a 'Roll over' button on the coordinator row, '/sensencajo project rollover <projectId>' or POST /sensencajo/project/rollover { projectId } (owner-only); each replies 'project <id> is rolling over to a fresh coordinator' and is refused for an unknown or archived project, a project with no coordinator ('project <id> has no coordinator'), a paused one ('project <id> is paused; resume it first') and one already rolling over ('project <id> is already rolling over').
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+  - plugins/projects/host/store.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    P2: the minute check starts a rollover (by 'auto') for a project with rolloverTokens > 0, coordinatorContext >= rolloverTokens, no coordinator turn for 30 minutes (the last turn/end time, kept in memory and counted from start-up after a restart), no running subagents of the coordinator (runningChildren), and not paused, archived or already rolling over, and its agent not running now.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:10Z"
+    field: text
+    was: |-
+      P2: the minute check starts a rollover (by 'auto') for a project with rolloverTokens > 0, coordinatorContext >= rolloverTokens, no coordinator turn for 30 minutes (the last turn/end time, kept in memory and counted from start-up after a restart), no running subagents of the coordinator (runningChildren), and not paused, archived or already rolling over.
+    why: "Owner approved as built: a long turn still running is not idle."
+    from: p2#5
+- id: 6
+  grade: ASSUMED
+  text: |-
+    P2: a rollover first saves project.rollover = { from: <old coordinator id>, startedAt: <ISO>, by: 'owner' | 'auto' }, then sends the old coordinator, kind 'sensencajo-rollover': 'sensencajo is moving project <name> to a fresh coordinator session: this one has grown to <n>K tokens. Write a handoff for your successor and end your turn; call no tools.\nIn under 400 words: what the owner decided or asked that no spec, memory line or thread task holds yet; what you are waiting on, and from whom; what you meant to do next.\nLeave out what the project state shows: threads, their reports, reviews owed, queued starts, budget.' <n> is coordinatorContext, else DSH's meter for the old session, else 0, in both this request and the successor's brief.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:33Z"
+    field: text
+    was: |-
+      P2: a rollover first saves project.rollover = { from: <old coordinator id>, startedAt: <ISO>, by: 'owner' | 'auto' }, then sends the old coordinator, kind 'sensencajo-rollover': 'sensencajo is moving project <name> to a fresh coordinator session: this one has grown to <n>K tokens. Write a handoff for your successor and end your turn; call no tools.\nIn under 400 words: what the owner decided or asked that no spec, memory line or thread task holds yet; what you are waiting on, and from whom; what you meant to do next.\nLeave out what the project state shows: threads, their reports, reviews owed, queued starts, budget.'
+    why: |-
+      Owner approved as built: a coordinator rolled over before any stored call does not read 0K.
+    from: p2#16
+- id: 7
+  grade: ASSUMED
+  text: |-
+    P2: the handoff is the last non-empty assistant text of the old coordinator's turn that took the request, cut at 4000 characters; when that turn ends with no text or an error, or has not ended 10 minutes after the request, the rollover goes on with the handoff '(the previous coordinator wrote no handoff)'; a request that cannot be sent is logged and the rollover goes on at once without a handoff.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:11Z"
+    field: text
+    was: |-
+      P2: the handoff is the last non-empty assistant text of the old coordinator's turn that took the request, cut at 4000 characters; when that turn ends with no text or an error, or has not ended 10 minutes after the request, the rollover goes on with the handoff '(the previous coordinator wrote no handoff)'.
+    why: |-
+      Owner approved as built: no turn will take a request DSH could not deliver.
+    from: p2#8
+- id: 8
+  grade: ASSUMED
+  text: |-
+    P2: from the request until the switch, the pre-step gate lets the sensencajo-rollover message into the old coordinator's step and appends every other message entering a step of the old coordinator to project.held as { sessionId, message }, the step going on with the rest; a turn's first step left with no message is rejected, and a later step goes on with what is left, its tool results.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:32Z"
+    field: text
+    was: |-
+      P2: from the request until the switch, the pre-step gate lets the sensencajo-rollover message into the old coordinator's step and appends every other message entering a step of the old coordinator to project.held as { sessionId, message }, the step going on with the rest; a step left with no message is rejected.
+    why: |-
+      Owner approved as built: rejecting a later step would end the turn mid-work, the handoff turn too.
+    from: p2#10
+- id: 9
+  grade: ASSUMED
+  text: |-
+    P2: the successor is created as createCoordinator creates one (stored coordinatorDefaults, the project's home, workspace and pin); project.coordinatorSessionId becomes its id, the old id is appended to project.previousCoordinators, rootOwner maps every previous id to project.coordinatorUsage, and coordinatorContext is cleared until the successor's first call; the successor is a top-level session, whoever started the rollover.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:41:17Z"
+    field: text
+    was: |-
+      P2: the successor is created as createCoordinator creates one (stored coordinatorDefaults, the project's home, workspace and pin); project.coordinatorSessionId becomes its id, the old id is appended to project.previousCoordinators, rootOwner maps every previous id to project.coordinatorUsage, and coordinatorContext is cleared until the successor's first call.
+    why: "Owner approved as built: a rollover has no caller of its own."
+    from: p2#17
+- id: 10
+  grade: ASSUMED
+  text: |-
+    P2: the successor's first message, in place of coordinatorBrief, is 'You take over as coordinator of the sensencajo project <name> (id <id>) from session <old id>, which grew to <n>K tokens and was archived; the owner can still read it.\n\nIts handoff:\n<handoff>\n\nProject state now:\n<state>\n\nReply in one line that you are ready, then wait for the owner or a report.'
+  paths:
+  - plugins/projects/host/index.js
+- id: 11
+  grade: ASSUMED
+  text: |-
+    P2: <state> in the successor's brief holds one line per thread of the project not removed or archived, oldest first, '- <branch> (<session id>): <state>, last report <status> on turn <n>[, review owed][, check failed]', where <state> is resolved, working (its agent running) or idle and review owed is left off a resolved thread; then one line per queued start as the card words it (0125 row 9), then the card's budget line (0119 row 4) when the project has a budget, each line starting '- '; '(no open threads)' takes the thread lines' place when there are none; a thread with no report yet reads '- <branch> (<session id>): <state>, no report yet'.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:10Z"
+    field: text
+    was: |-
+      P2: <state> in the successor's brief holds one line per thread of the project not removed or archived, '- <branch> (<session id>): <state>, last report <status> on turn <n>[, review owed][, check failed]', then one line per queued start as the card words it (0125 row 9), then the card's budget lines (0119 row 4) when the project has a budget; it is '(no open threads)' when there are none.
+    why: |-
+      Owner approved as built: queued starts and the budget line still matter with no thread open.
+    from: p2#7
+  - at: "2026-12-18T08:40:11Z"
+    field: text
+    was: |-
+      P2: <state> in the successor's brief holds one line per thread of the project not removed or archived, oldest first, '- <branch> (<session id>): <state>, last report <status> on turn <n>[, review owed][, check failed]', where <state> is resolved, working (its agent running) or idle and review owed is left off a resolved thread; then one line per queued start as the card words it (0125 row 9), then the card's budget line (0119 row 4) when the project has a budget, each line starting '- '; '(no open threads)' takes the thread lines' place when there are none.
+    why: |-
+      Owner approved as built: an open thread with no report yet is still listed.
+    from: p2#11
+- id: 12
+  grade: ASSUMED
+  text: |-
+    P2: after the successor's brief, the messages project.held holds for the old coordinator are delivered to the successor in order and removed from held; held messages of other sessions stay.
+  paths:
+  - plugins/projects/host/index.js
+- id: 13
+  grade: ASSUMED
+  text: |-
+    P2: after the switch the old session is archived with workspaceRegistry.archiveSession(<old id>) without stopActivity; one DSH refuses as active is kept in project.archiveOwed, a list of session ids, and tried again by each minute check until it is archived or DSH no longer knows it; any other archive error is logged and not retried; without the workspace registry it is left as it is. Only that one session is archived (0110 row 1).
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:10Z"
+    field: text
+    was: |-
+      P2: after the switch the old session is archived with workspaceRegistry.archiveSession(<old id>) without stopActivity; a refusal as active is retried by each minute check until it succeeds or the session is gone; without the workspace registry it is left as it is. Only that one session is archived (0110 row 1).
+    why: |-
+      Owner approved as built: project.rollover is gone by then, so the retries keep their own list.
+    from: p2#6
+- id: 14
+  grade: ASSUMED
+  text: |-
+    P2: once the held messages are delivered, project.rollover is deleted and project.stats.rollovers grows by 1.
+  paths:
+  - plugins/projects/host/index.js
+- id: 15
+  grade: ASSUMED
+  text: |-
+    P2: when the successor cannot be created, the project keeps its old coordinator, project.rollover is cleared, the error is logged, and the old coordinator is told first, kind sensencajo-rollover, 'sensencajo could not start a fresh coordinator for project <name>: <error>. You stay its coordinator; tell the owner. Held messages follow.', then gets the messages held for it in order; an automatic attempt is not retried until a step of the coordinator takes a message other than the failure note and the messages sent back with it, a mark kept in memory, so a restart re-arms it; a rollover begun before a restart goes on at the first minute check whose services are up, without a handoff, and never creates a second successor once coordinatorSessionId names one.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:39:32Z"
+    field: text
+    was: |-
+      P2: when the successor cannot be created, the project keeps its old coordinator, the messages held for it are delivered back to it in order, project.rollover is cleared, the owner's request replies with the error, and an automatic attempt is logged and not retried until the coordinator has taken another turn; after a restart a rollover in project.rollover goes on, without a handoff when its turn is gone or past 10 minutes, and never creates a second successor once coordinatorSessionId names one.
+    why: |-
+      Owner approved as built: Roll over has already replied when the successor is made, so the old coordinator, which stays, carries the error to the owner.
+    from: p2#2
+  - at: "2026-12-18T08:39:32Z"
+    field: text
+    was: |-
+      P2: when the successor cannot be created, the project keeps its old coordinator, project.rollover is cleared, the error is logged, and the old coordinator is told first, kind sensencajo-rollover, 'sensencajo could not start a fresh coordinator for project <name>: <error>. You stay its coordinator; tell the owner. Held messages follow.', then gets the messages held for it in order; an automatic attempt is not retried until the coordinator has taken another turn; after a restart a rollover in project.rollover goes on, without a handoff when its turn is gone or past 10 minutes, and never creates a second successor once coordinatorSessionId names one.
+    why: |-
+      Owner approved as built: the turn the failure note starts is not another turn, so a failing create does not repeat every 30 minutes.
+    from: p2#13
+  - at: "2026-12-18T08:39:32Z"
+    field: text
+    was: |-
+      P2: when the successor cannot be created, the project keeps its old coordinator, project.rollover is cleared, the error is logged, and the old coordinator is told first, kind sensencajo-rollover, 'sensencajo could not start a fresh coordinator for project <name>: <error>. You stay its coordinator; tell the owner. Held messages follow.', then gets the messages held for it in order; an automatic attempt is not retried until a step of the coordinator takes a message other than the failure note and the messages sent back with it, a mark kept in memory, so a restart re-arms it; after a restart a rollover in project.rollover goes on, without a handoff when its turn is gone or past 10 minutes, and never creates a second successor once coordinatorSessionId names one.
+    why: |-
+      Owner approved as built: the handoff turn is tracked in memory, so a rollover a restart interrupted goes on without one.
+    from: p2#3
+- id: 16
+  grade: ASSUMED
+  text: |-
+    P2: no rollover starts while a project is paused, and pausing a project during a rollover is refused with 'project <id> is rolling over; pause it when that is done'; a budget reached during a rollover pauses the project at the first usage fold after the rollover ends.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-18T08:40:32Z"
+    field: text
+    was: |-
+      P2: no rollover starts while a project is paused, and pausing a project during a rollover is refused with 'project <id> is rolling over; pause it when that is done'.
+    why: |-
+      Owner approved as built: the fold cannot pause mid-rollover, so it pauses right after.
+    from: p2#9
+- id: 17
+  grade: ASSUMED
+  text: |-
+    P2: while project.rollover is set, the card's coordinator row shows 'Rolling over…' and hides Roll over; /sensencajo/state carries the project's rollover as { from, startedAt, by }.
+  paths:
+  - plugins/projects/host/index.js
+  - plugins/projects/client/index.js
+- id: 18
+  grade: ASSUMED
+  text: |-
+    supersedes p2#4. A message entering a step of a previous coordinator is followed up to the current coordinator only while DSH has not yet archived it (it is in project.archiveOwed); pausing the project also stops such a session's running turn.
+  from: p2#15
+- id: 19
+  grade: ASSUMED
+  text: |-
+    archiving or removing a project during a rollover is refused with 'project <id> is rolling over; archive it when that is done' or '... remove it when that is done'.
+  from: p2#14
+- id: 20
+  grade: ASSUMED
+  text: |-
+    archiveOld unpins the old coordinator with workspaceRegistry.unpinSession(<old id>) before each archive attempt, so a refused archive still leaves only the successor pinned; an unpin error is logged as 'sensencajo: old coordinator <id> not unpinned: <error>' and the archive is still tried.
+  paths:
+  - plugins/projects/host/index.js
+  from: p0#1
+declined:
+- from: p2#4
+  at: "2026-12-18T08:39:32Z"
+  why: |-
+    Owner chose p2#15, which replaces it: forwarding stops once DSH archives the old session.

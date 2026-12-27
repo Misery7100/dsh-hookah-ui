@@ -81,8 +81,8 @@ decisions:
       The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, with an ember in the crack that comes last, once his skin has been hot for three seconds, blue when he has finished: within 2.5 s blue climbs from his foot through what is left of his heat and takes the orange's place, his eyes turn blue, and a blue ember stays in the crack; red when he fails, where light of his eyes' colour shoots through the cracks in his front and is out before he falls apart along them, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
     why: "Review 2026-12-27: his old crack is lit on the side too"
   paths:
-  - "src/coal/**"
-  - src/client/coal.js
+  - "plugins/ui/coal/**"
+  - plugins/ui/client/coal.js
 - id: 2
   grade: ASSUMED
   text: |-
@@ -118,8 +118,8 @@ decisions:
     was: []
     why: "owner 2026-12-26 on the trial in the dev dsh: 'Good'"
   paths:
-  - src/client/brand.jsx
-  - src/client/desk.js
+  - plugins/ui/client/brand.jsx
+  - plugins/ui/client/desk.js
 - id: 3
   grade: ASSUMED
   text: |-
@@ -181,7 +181,7 @@ decisions:
   text: |-
     While the start screen lists something its headline stands clamp(16px, 13vh, 140px) under the header, and nothing that comes or goes in the lists moves the field. The first row that comes while something is written in the field waits until that is gone. When the lists have been empty for 1.5 s, nothing is written and no menu is open, the field goes back to the middle; a row that comes before that keeps it, one that comes during the move turns it round where it is. Both ways take 500 ms on one curve; none of it moves under Reduce Motion. A reload starts where the last one was (localStorage hookah-ui:desk) until the sessions, the tasks and the change request states are known, at the latest after 3 s; coming back with nothing to list starts in the middle, unless 'Next' had a row the last time.
   paths:
-  - src/client/desk.jsx
+  - plugins/ui/client/desk.jsx
   from: p2#2
   history:
   - at: "2026-12-26T01:37:22Z"
@@ -200,30 +200,30 @@ decisions:
   text: |-
     Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out. A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
   paths:
-  - src/client/desk.js
+  - plugins/ui/client/desk.js
   from: p2#3
 - id: 8
   grade: ASSUMED
   text: |-
     Simple, for row 4, is: labels up to 24 characters and up to 48 together, a question up to 200 characters, shown whole, and no intent (dsh's plans and permissions). An option's description is the button's tooltip.
   paths:
-  - src/client/desk.js
+  - plugins/ui/client/desk.js
   from: p2#4
 - id: 9
   grade: ASSUMED
   text: |-
     What waits stands in the order it was first seen on this visit. A press counts only when the list has stood still for half a second; one that does not count starts the half second anew. An answered row stays from the press on, says 'Answered: ...' with Open, does not count towards the 4 rows, and waits again if its question comes back. A refused answer says 'Not sent' and keeps its row.
   paths:
-  - src/client/desk.jsx
+  - plugins/ui/client/desk.jsx
   from: p2#7
 - id: 10
   grade: ASSUMED
   text: |-
     The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
   paths:
-  - src/client/brand-art.js
+  - plugins/ui/client/brand-art.js
   - icon.svg
-  - "home/**"
+  - "plugins/ui/home/**"
   from: p4#2
   history:
   - at: "2026-12-26T06:11:57Z"
@@ -241,8 +241,8 @@ decisions:
   text: |-
     In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts higher than his hidden foot, so that it is seen, but stays below his eyes except for a moment on each draw; once his work is finished or stopped it stays on him where it is, though he climbs or sinks, no part of him gets hotter, and the crack keeps its heat longer than the skin; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
   paths:
-  - src/client/peek.jsx
-  - src/client/desk.js
+  - plugins/ui/client/peek.jsx
+  - plugins/ui/client/desk.js
   from: p5#3
   history:
   - at: "2026-12-26T03:37:27Z"
@@ -287,7 +287,7 @@ decisions:
   text: |-
     His heat goes on from what it is when the state changes, also while he is out of sight: he cools from there, warms to a question in 4 s and to a failure in 2 s, and new work heats him up from what is left. An end he has seen come counts as new, whatever the host's clock says; a turn that was refused or closed by a fork is no finish. Under 480 px a question takes the field's place and he is not there. New work lets the light of a question go out in the crack within 3 s. After a finish his crack never goes dark: that light stays until the blue ember is there; where the work was too short to heat him, the blue climbs the crack from the foot within 1.5 s, or goes on from the height a breath has reached, and the ember takes over from it by 4 s. A glow in the crack that comes or goes with a change of state does so without a leap.
   paths:
-  - src/client/coal.js
+  - plugins/ui/client/coal.js
   from: p5#4
   history:
   - at: "2026-12-26T16:58:04Z"
@@ -307,8 +307,8 @@ decisions:
   text: |-
     He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
   paths:
-  - src/client/coal.js
-  - src/coal/figure.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/coal/figure.js
   from: p0#2
   history:
   - at: "2026-12-26T03:09:00Z"
@@ -333,8 +333,8 @@ decisions:
   text: |-
     In a session each subagent at any depth is a small coal of 33 by 30 px in a row to the left of Mr. Coal, two at most; how many more there are is not shown here, as the line at the end of the conversation counts them. Who asks gets a seat first, then who has just ended, then who sits there. At work it looks over the edge as he does, with a weaker glow, so that he leads; for all else it stands on the edge. It hops when it asks, stays 5 s after a finish, and falls apart when its last turn was not completed: the ash lies 20 s and is flicked away. When the session itself is stopped, or its end is seen, those that ended sink at once. Only ends that come live are shown. They have no fire and no grain, take 8 pictures a second at work, and come 0.6 s apart; the row hides while one reads further up.
   paths:
-  - src/client/crew.js
-  - src/client/desk.js
+  - plugins/ui/client/crew.js
+  - plugins/ui/client/desk.js
   from: p6#2
   history:
   - at: "2026-12-26T07:21:18Z"
@@ -364,37 +364,37 @@ decisions:
   text: |-
     A subagent that is stopped on its own while the session goes on falls apart like a failed one, since dsh says the same of both.
   paths:
-  - src/client/desk.js
+  - plugins/ui/client/desk.js
   from: p6#4
 - id: 16
   grade: ASSUMED
   text: |-
     Who leaves the row of small coals leaves a gap. The next one from behind the number comes up in it. Else it closes 1.5 s after the last one began to leave and not while a finished one still sits there, all gaps in one move, so nobody sinks and moves aside at once.
   paths:
-  - src/client/crew.js
+  - plugins/ui/client/crew.js
   from: p6#5
 - id: 17
   grade: ASSUMED
   text: |-
     One that fails behind the number gets a seat for it; one that finishes there only lowers the number. A failure is held for 0.6 s, and dropped when the session is stopped by then. Without word on the end for 3 s a small coal is shown as finished, and falls apart if a failure is told after all. Stopping a session does not stop its subagents in dsh: they stay and glow.
   paths:
-  - src/client/crew.js
+  - plugins/ui/client/crew.js
   from: p6#6
 - id: 18
   grade: ASSUMED
   text: |-
     He arrives half asleep: his eyes are slits on the way, pressed together where he lands on the start screen, and open within 0.4 s after he has landed or looks over the edge. His small coals do the same.
   paths:
-  - src/client/coal.js
-  - src/client/desk.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/desk.js
   from: p0#6
 - id: 19
   grade: ASSUMED
   text: |-
     The ash on his head never fades. When somebody wakes him he shakes it off himself in 1.4 s: with each of five swings a share of it breaks off, to either side. When new work or a question comes it is flicked off to the right, as a heap is. Either way grains leave the top, the front and the side, those of the last two falling, and a low haze settles at his foot. While he watches the writing he blinks every 3.7 s; he leans over in 0.5 s, goes back in 1.3 s, and is awake then, drowsy only after some rest.
   paths:
-  - src/client/coal.js
-  - src/client/desk.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/desk.js
   from: p0#7
   history:
   - at: "2026-12-26T07:43:12Z"
@@ -408,16 +408,16 @@ decisions:
   text: |-
     A turn of unknown status leaves him cold at once. A turn that was started and has no end while nothing runs is waited for 0.5 s, the history of a session 3 s; then he appears cold.
   paths:
-  - src/client/coal.js
-  - src/client/desk.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/desk.js
   from: p0#8
 - id: 21
   grade: ASSUMED
   text: |-
     A paste, a cut with something selected, Backspace and Delete where something is written, and an attached file, however it was added, count as writing: in a session they wake him after a finish or a failure, and there and on the start screen he looks at the field for 2.8 s after a paste or a file, for 1.85 s after the others. Removing a file does not count, nor do files a session already held when it was opened.
   paths:
-  - src/client/coal.js
-  - src/client/peek.jsx
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/peek.jsx
   from: p0#9
   history:
   - at: "2026-12-26T16:58:04Z"
@@ -430,7 +430,7 @@ decisions:
   text: |-
     On the dark theme the field's shadow lies on him and on the small coals: their last 8 px above the edge fade into the page, to half at the edge, and while he works to 0.8. He looks over it 2 px higher, so that his eyes stay clear. On the light theme there is no shadow.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   from: p0#10
   history:
   - at: "2026-12-27T04:22:57Z"
@@ -444,17 +444,17 @@ decisions:
   text: |-
     A click on him wakes him while he rests, in a session and on the start screen: after a finish he shakes the ash off, and in a session that counts as having seen it; otherwise he gives a small start of 0.45 s and opens his eyes. Only his painted body takes the click, and the caret stays where it is. At work, waiting or broken he takes none, nor do the small coals.
   paths:
-  - src/client/coal.js
-  - src/client/peek.jsx
-  - src/client/brand.jsx
+  - plugins/ui/client/coal.js
+  - plugins/ui/client/peek.jsx
+  - plugins/ui/client/brand.jsx
   from: p0#11
 - id: 24
   grade: ASSUMED
   text: |-
     Once his eyes are shut in his sleep, dozing or after a finish, three thin letters z in his ash's grey float up from him one after another every 7.5 s, moved by the browser too, 4 to 9 px high on the start screen and 3 to 6 in a session, at half strength, and gone in 0.25 s when he wakes; small coals and Reduce Motion have none, nor has the start screen of a phone with lists, where they would lie over the lists. He breathes by an animation of the browser's, 4.4 s a breath and 1.3 % high, at the screen's own rate, while his picture is not drawn anew. Woken, he goes from where he is to rest in 0.25 s. With reduced motion he does not breathe.
   paths:
-  - src/client/coal.js
-  - src/coal/figure.js
+  - plugins/ui/client/coal.js
+  - plugins/ui/coal/figure.js
   from: p0#12
   history:
   - at: "2026-12-27T06:14:06Z"
@@ -486,15 +486,15 @@ decisions:
   text: |-
     A coal that has slept for 30 minutes after a finish is not woken but fetched: the points of tongs come up behind the field on both sides of him, close on him, his eyes fly open, and they pull him down with his ash; the next one jumps out there as he always does, 1.75 s after they set out. It happens when somebody wakes him (writes, pastes, attaches, clicks, marks all as read), and when somebody comes back to the window after 5 minutes away; in a session the end then counts as seen. The time the computer sleeps counts, but only for who slept then. What is asked of him meanwhile the next one does. New work from elsewhere still flicks the ash off. The tongs are grey on the dark page, black on the light one, without a bright spot, and only what shows above the field is drawn. They fade nowhere and take no clicks. Small coals have none; with reduced motion he is just fresh.
   paths:
-  - src/coal/tongs.js
-  - src/client/coal.js
+  - plugins/ui/coal/tongs.js
+  - plugins/ui/client/coal.js
   from: p0#17
 - id: 26
   grade: ASSUMED
   text: |-
     A click or tap on him right after a finish, until he falls asleep about 3 minutes later, only shakes the ash off: his smile, the ember in the crack and the cooling go on as if nobody had touched him, the end does not count as seen, and the ash gathers again from nothing, within 3 minutes where it had gathered before. Without ash on him yet he hops. Asleep after a finish, a click wakes him; drowsy at rest he opens his eyes with a start.
   paths:
-  - src/client/coal.js
+  - plugins/ui/client/coal.js
   from: p0#19
   history:
   - at: "2026-12-26T07:21:18Z"
@@ -508,7 +508,7 @@ decisions:
   text: |-
     Ash is his own skin turned pale, from the top and the edges down to the height of his eyes, as a soft uneven powder without outlines, made by noise; it starts at the edges, the crack stays free, and it has no thickness. It grows with the time since the finish. His shadow is a soft lens under his front, from its left corner to the end of his side, with an edge that fades out. While he hops it stays where it is and nearly as wide (about 95 % at 26 units, the top of his jump) and only gets fainter (about half) and a little softer. Under a heap it is a flat faint line, centred under the heap.
   paths:
-  - src/coal/figure.js
+  - plugins/ui/coal/figure.js
   from: p0#20
   history:
   - at: "2026-12-26T07:24:36Z"
@@ -539,15 +539,15 @@ decisions:
   text: |-
     The light comes from above. The top edges of his front and of its lower step carry a thin highlight; along the upright edges it fades out on the way down. The right edge is a worn corner: a narrow strip between the tone of the front and that of the darker side, which goes as he heats up. Ash lies over the edges, never under their highlight.
   paths:
-  - src/coal/figure.js
+  - plugins/ui/coal/figure.js
   from: p0#21
 - id: 29
   grade: ASSUMED
   text: |-
     There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; the higher he jumps the wider and weaker it is, at the top of a jump 1.4 times as wide and half as strong, and tipped on a corner he lets it out on the other side. Light and shadow are cut to the field's own shape, its round corner too: nothing of them is drawn in the air over its edge; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
   paths:
-  - src/coal/figure.js
-  - src/client/coal.js
+  - plugins/ui/coal/figure.js
+  - plugins/ui/client/coal.js
   history:
   - at: "2026-12-26T07:24:36Z"
     field: text
@@ -571,36 +571,36 @@ decisions:
   text: |-
     A failure takes about 5 s: he burns up red, breaks after 2.4 s and is a heap by 5 s; a waiting state flicks it away from 5.2 s on. The red goes dark before the ash turns pale, so there is neither pink nor a sudden change to grey.
   paths:
-  - src/coal/figure.js
+  - plugins/ui/coal/figure.js
 - id: 31
   grade: ASSUMED
   text: |-
     A state that follows on work, other than a question, counts only after it has held for 300 ms, on the start screen and in a session; the small coals learn at once that the session was stopped. The time of an end is when this page saw the session stop, or that of its last message where it did not. Ash begins about 12 s after an end and is complete after about 4 minutes, by that time; a newer end flicks old ash off, and new ash grows from nothing.
   paths:
-  - src/client/held.js
-  - src/client/desk.js
-  - src/coal/figure.js
+  - plugins/ui/client/held.js
+  - plugins/ui/client/desk.js
+  - plugins/ui/coal/figure.js
   from: p0#31
 - id: 32
   grade: ASSUMED
   text: |-
     His eyes tell the moment, by the light in two hollows alone: no pupils, brows or mouth. At work he narrows them on each draw of heat; after 5 minutes of it he nods off for some seconds every 2.5 minutes and catches himself. Asking you, one eye is big and one small, in turn, with two blinks. Finished, a smile grows out of his open eyes, and he winks once. Failing he looks worried and presses them shut before he breaks. He presses them shut while he shakes ash off, has small eyes when a click startles him, and for a file wide eyes, a smile and two nods. At rest he looks about, bored, before he dozes off.
   paths:
-  - src/coal/figure.js
-  - src/client/coal.js
+  - plugins/ui/coal/figure.js
+  - plugins/ui/client/coal.js
 - id: 33
   grade: ASSUMED
   text: |-
     A row that waits shows what it asks first, in the primary label's colour, under it the session's name and its workspace in the tertiary's, and the answers with Open at the right, in the middle of its height; under the words where these would have less than 320px. Once answered it keeps its height: a check in the dot's place, the question in the secondary's, and the chosen answer where the buttons were, before Open. A screen reader hears 'Answered: ...'.
   paths:
-  - src/client/desk.jsx
-  - src/client/styles.css
+  - plugins/ui/client/desk.jsx
+  - plugins/ui/client/styles.css
 - id: 34
   grade: ASSUMED
   text: |-
     On the start screen the input field is 640px wide at most (min(640px, the content's width + 32px), a phone's keeps the phone's), and the lists below are as wide; in a session it keeps the column's width. Mr. Coal keeps his size, a 98x88px box, at every width from 480px.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

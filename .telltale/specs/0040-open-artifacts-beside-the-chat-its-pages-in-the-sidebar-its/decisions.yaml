@@ -9,28 +9,28 @@ decisions:
   text: |-
     dsh's Browser tab runs on the web as our package copy, ui-sidebar-browser-copy, only while dsh-open-artifacts is installed in the profile; without that plugin, and in dsh's desktop app, nothing changes. (Owner 2026-12-23)
   paths:
-  - cordis.patch.yml
-  - lib/copies.cjs
-  - patches/dsh-client-ui-sidebar-browser.patch
+  - plugins/ui/cordis.patch.yml
+  - plugins/ui/host/copies.cjs
+  - plugins/ui/patches/dsh-client-ui-sidebar-browser.patch
 - id: 2
   grade: ASSUMED
   text: |-
     On the web, links in replies keep opening in a new browser tab unless the person chose the sidebar in the settings, although the Browser tab is there now.
   paths:
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
 - id: 3
   grade: ASSUMED
   text: |-
     Outputs lists what the agent made, imported or took over with Open Artifacts in this session, beside delivered files and Artifact Studio's artifacts; a press shows it in the right sidebar, in the tab it already has if there is one. (Owner 2026-12-23)
   paths:
-  - session-files.js
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/host/session-files.js
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
 - id: 4
   grade: ASSUMED
   text: |-
     A page of Open Artifacts stands in its tab without the browser's address bar, under the artifact's own name, and comes back after a reload without asking; every other page keeps the address bar. (Owner 2026-12-23)
   paths:
-  - patches/dsh-client-ui-sidebar-browser.patch
+  - plugins/ui/patches/dsh-client-ui-sidebar-browser.patch
 - id: 5
   grade: ASSUMED
   text: |-

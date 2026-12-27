@@ -1,0 +1,614 @@
+# telltale: the log of spec 0104 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 104
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T03:07:24Z"
+  attempt: 1
+  claim: |-
+    Row 1 was added while drafting; index.js and store.js as they stand run no Git command and remove no file, so no worktree or branch is deleted by sensencajo. No test exercises the row yet; phase 1 adds the archive path and owes a test that it calls only archiveSession.
+  evidence: |-
+    `grep -nE "worktree remove|branch -D|rmSync|rm\(|execFile|spawn\(|child_process" index.js store.js; echo exit=$?` exit=1
+  action: decided
+- n: 2
+  at: "2026-12-16T04:39:04Z"
+  audit: |-
+    1 LOCKED row: 1 holds (row 1: archive goes only through workspaceRegistry.archiveSession; the one Git command is a read-only status; nothing deletes a worktree or branch), 0 not built, 0 superseded, 0 contradict
+- n: 3
+  at: "2026-12-16T13:23:18Z"
+  audit: |-
+    1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict. Row 1: the only git call is a read-only 'git -C <worktree> status --porcelain' (index.js:757); thread and project archive go through workspaceRegistry.archiveSession one session at a time (index.js:354, 729), never archiveAllSessions; project delete only marks thread records removed (index.js:311-324); nothing removes a worktree or a branch.
+- n: 4
+  at: "2026-12-16T15:00:51Z"
+  audit: |-
+    1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict. Row 1: the only git call is read-only 'git -C <worktree> status --porcelain' (index.js:758); thread and project archive go through archiveSession, never archiveAllSessions; project delete only edits store.json; the Start coordinator route touches no worktree.
+- n: 5
+  at: "2026-12-16T15:30:38Z"
+  audit: |-
+    1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict. Row 1: the only git call is read-only 'git -C <worktree> status --porcelain' (index.js:777); thread and project archive go through archiveSession one session at a time (index.js:749, 364), never archiveAllSessions; phase 4's model record and coordinator brief touch no worktree or branch.
+- n: 6
+  at: "2026-12-16T15:52:26Z"
+  audit: |-
+    1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict. Row 1: the only git call is read-only 'git -C <worktree> status --porcelain' (index.js:788); archive goes through archiveSession (index.js:760, 375); the coordinator preset change touches no worktree.
+- n: 7
+  at: "2026-12-16T17:29:20Z"
+  audit: |-
+    Row 1 holds: the only git command is a read-only 'git -C <worktree> status --porcelain' (index.js:837); archiving goes through workspaceRegistry.archiveSession; nothing deletes files; 0110 and 0113 keep worktrees, branches and homes.
+- n: 8
+  at: "2026-12-16T21:13:47Z"
+  audit: |-
+    row 1 holds: the only Git command is a read-only status of a kept worktree; archive goes through workspaceRegistry.archiveSession and only reads cleanupOf; project archive and remove delete nothing; the check command runs through DSH's sandboxed shell
+- n: 9
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T21:20:04Z"
+  attempt: 1
+  claim: |-
+    0117's close tool archives only through archiveThread, which calls workspaceRegistry.archiveSession without stopActivity; sensencajo still removes no worktree or branch itself.
+  evidence: "`node --test --test-name-pattern=\"close tool\" test/` pass 1, fail 0"
+  action: decided
+- n: 10
+  at: "2026-12-17T00:45:49Z"
+  audit: |-
+    Row 1 holds: sensencajo removes no worktree or branch; its one git call is a read-only status --porcelain on a kept worktree (index.js:1283); archives go through DSH's archiveSession.
+- n: 11
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:11:41Z"
+  attempt: 1
+  claim: |-
+    0119 P1 removes no worktree or branch; it adds only budget checks and spend counting.
+  evidence: |-
+    `node --test --test-name-pattern="thread lifecycle" test/` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 12
+  at: "2026-12-17T01:45:55Z"
+  audit: |-
+    row 1 holds: no code removes a worktree or branch; the only git command is a read-only status --porcelain in cleanupReport; every archive goes through DSH's archiveSession and the code only reads cleanupOf afterwards
+- n: 13
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T02:22:50Z"
+  attempt: 1
+  claim: |-
+    0120's escalation creates a new worktree from the failed branch (worktrees.create with from) and leaves the failed thread's branch and worktree as they are; nothing is removed.
+  evidence: "`node --test --test-name-pattern=\"escalation:\" test/` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 14
+  at: "2026-12-17T02:53:07Z"
+  audit: |-
+    row 1 holds: sensencajo runs only git status --porcelain, deletes no file, and archives through DSH's archiveSession
+- n: 15
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:40:17Z"
+  attempt: 1
+  claim: |-
+    The thread-subagent deny (2026-12-17) deletes no worktree, branch or file; archive still goes through DSH.
+  evidence: "`node --test test/` ℹ pass 41 ℹ fail 0"
+  action: decided
+- n: 16
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:54:17Z"
+  attempt: 1
+  claim: "0111 P1 deletes no worktree, branch or file; it reads memory files only."
+  evidence: "`node --test test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 17
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:06:32Z"
+  attempt: 1
+  claim: |-
+    0111 P2 touched index.js; it removes no worktree or branch and runs no Git command.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 18
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:17:55Z"
+  attempt: 1
+  claim: |-
+    0111 P3 touched index.js; it removes no worktree or branch and runs no Git command; rules set with no text removes only rules.md.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 19
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:59:27Z"
+  attempt: 1
+  claim: |-
+    0111 P4 touched index.js; it removes no worktree or branch and runs no Git command; the memory archive is never deleted.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 20
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T15:39:20Z"
+  attempt: 1
+  claim: |-
+    0121 P1: No worktree or branch deletion added; only protocol text changed.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 21
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T16:06:18Z"
+  attempt: 1
+  claim: |-
+    0121 P3 (2026-12-17): No worktree or branch deletion added; protocol text only.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 22
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:35:15Z"
+  attempt: 1
+  claim: "0122 P1 runs no Git command and removes no worktree or branch."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 45 ℹ fail 0"
+  action: decided
+- n: 23
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:58:07Z"
+  attempt: 1
+  claim: |-
+    0122 P2 creates no worktree and changes none; the reviewer reads the thread's worktree read-only.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 24
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:30:12Z"
+  attempt: 1
+  claim: "0122 P3 touches no worktree."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 25
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:51:55Z"
+  attempt: 1
+  claim: |-
+    0122 P4 reads a thread's worktree with git diff and ls-files only; it changes no worktree.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 26
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T20:30:22Z"
+  attempt: 1
+  claim: |-
+    0123 creates and changes no worktree; it keeps threads' shell work inside theirs.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 27
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:10:26Z"
+  attempt: 1
+  claim: |-
+    0124 creates and changes no worktree; a coordinator's subagents lose enter_worktree and exit_worktree.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 28
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:20:12Z"
+  attempt: 1
+  claim: "0124's wider deny touches no worktree."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 29
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:41:51Z"
+  attempt: 1
+  claim: |-
+    0125 makes worktrees only through spawnThread when a queued start begins; a queued entry has none.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:11:54Z"
+  attempt: 1
+  claim: "0125 P2 creates no worktree; a cancelled queued start never had one."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 31
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:34:39Z"
+  attempt: 1
+  claim: "0126 P1 creates no worktree and refuses spawns while paused."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:39Z"
+  attempt: 1
+  claim: "0126 P2 changed index.js; the slash command surface stays as decided."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 33
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:19:00Z"
+  attempt: 1
+  claim: "0126 P2 runs no Git command and removes no worktree or branch."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 34
+  at: "2026-12-18T04:19:00Z"
+  note: |-
+    The 0126 P2 close-out for row 1 logged just before the one above stated the row wrongly; the one above replaces it.
+- n: 35
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T05:33:59Z"
+  attempt: 1
+  claim: "0127 P1 runs no Git command and removes no worktree or branch."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 36
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T07:47:35Z"
+  attempt: 1
+  claim: |-
+    0127 P2 runs no Git command and removes no worktree or branch: it archives only the old coordinator's session.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 54 ℹ fail 0"
+  action: decided
+- n: 37
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T10:12:37Z"
+  attempt: 1
+  claim: "0128 P1 touches no worktree or branch and runs no Git command."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 55 ℹ fail 0"
+  action: decided
+- n: 38
+  at: "2026-12-19T01:40:21Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 39
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:44:37Z"
+  attempt: 1
+  claim: |-
+    2026-12-19 runs no git command and deletes nothing: index.js only stats and reads rules.md; project archive still goes through DSH's archiveSession.
+  evidence: "`timeout 200 node --test --test-timeout=8000 test/` ℹ pass 57 ℹ fail 0"
+  action: decided
+- n: 40
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T12:55:39Z"
+  attempt: 1
+  claim: |-
+    0105 P1 adds a push and gh pr create but deletes no branch or worktree; a merged pull request archives through archiveThread, so DSH's cleanup still decides (test/pulls.test.js).
+  evidence: "`timeout 250 node --test --test-timeout=60000 test/` ℹ pass 59 ℹ fail 0"
+  action: decided
+- n: 41
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0105 P2 pushes a thread's branch to origin and fetches the base branch into its worktree; it never removes a worktree or branch and never runs a git command that deletes one.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 42
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:32Z"
+  attempt: 1
+  claim: "0105 P3 removes no worktree or branch."
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 43
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0129 P1's route reads store.json only and runs no git command."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 44
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0130 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): sensencajo still deletes no worktree or branch.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 45
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:08Z"
+  attempt: 1
+  claim: |-
+    0130 P2 touched index.js: the 24-hour archive calls archiveThread, which asks DSH's workspaceRegistry.archiveSession; no git command, and the worktree is DSH's cleanup's to remove (test: resolved threads are archived 24 hours after…)
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 46
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:22Z"
+  attempt: 1
+  claim: |-
+    0131 P1 writes review briefs under the project home's reviews folder, never in a worktree, and runs no Git command
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 47
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: "0131 P2 runs no Git command and touches no worktree or branch"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 48
+  at: "2026-12-20T18:10:09Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 49
+  at: "2026-12-20T19:17:34Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 50
+  at: "2026-12-21T01:45:00Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 51
+  at: "2026-12-21T02:14:00Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 52
+  at: "2026-12-21T04:35:04Z"
+  audit: "1 LOCKED row: 1 holds, 0 not built, 0 superseded, 0 contradict"
+- n: 53
+  at: "2026-12-21T06:10:28Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 54
+  at: "2026-12-21T17:22:30Z"
+  audit: |-
+    row 1 holds: every worktree removal goes through DSH's registry.archiveSession; cleanupReport only reads cleanupOf and git status; no git call removes a worktree, deletes a branch or force-pushes; the only rmSync removes a project's rules.md (index.js:3287-3298, 3705-3728, 818)
+- n: 55
+  at: "2026-12-21T23:49:42Z"
+  audit: |-
+    At 2026-12-22: row 1 holds; archiving goes only through DSH's archiveSession, and sensencajo deletes no branch or worktree.
+- n: 56
+  at: "2026-12-22T01:30:01Z"
+  audit: |-
+    At 2026-12-22: row 1 holds; archiving goes only through DSH's archiveSession, and sensencajo deletes no branch or worktree.
+- n: 57
+  at: "2026-12-22T16:34:33Z"
+  audit: "At 2026-12-22: 1 LOCKED row: row 1 holds."
+- n: 58
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:54Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (2026-12-22, 0131 p0#3-4) left row 1 as it was: it runs no Git command and archives nothing.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="thread lifecycle: resolve reopens" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 59
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:26Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0144 phase 1) left row 1 as it was: it runs no Git command and archives nothing; it reads DSH's archive set.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="thread lifecycle: resolve reopens" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 60
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:33Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0145 phase 1) left row 1 as it was: it runs no Git command and archives nothing.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="thread lifecycle: resolve reopens" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 61
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:25Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0145 phase 2) left row 1 as it was: it runs no Git command and archives nothing.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="thread lifecycle: resolve reopens" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 62
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:31Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0145 phase 3) left row 1 as it was: it runs no Git command and archives nothing.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="thread lifecycle: resolve reopens" test/threads.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 63
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:46Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0146 phase 1) left row 1 as it was: it removes no worktree or branch: its only writes are a fetch into the tracking ref and merge --ff-only in the project folder.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="before each new thread" test/checkout.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 64
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:23Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2) left row 1 as it was: it removes no worktree or branch and runs no Git command.
+  evidence: |-
+    `git diff 2026-12-24 -- index.js | grep '^+' | grep -cE 'quiet\(|execFile|'git'|worktree'` 0
+  action: decided
+- n: 65
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:45:43Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), with the message it keeps for a reload, left row 1 as it was: it removes no worktree or branch and runs no Git command.
+  evidence: |-
+    `git diff 2026-12-24 -- index.js | grep '^+' | grep -cE 'quiet\(|execFile|'git'|worktree'` 0
+  action: decided
+- n: 66
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:26:53Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), as the code stands at its end, left row 1 as it was: it removes no worktree or branch and runs no Git command.
+  evidence: |-
+    `git diff 2026-12-24 -- index.js | grep '^+' | grep -cE 'quiet\(|execFile|'git'|worktree'` 0
+  action: decided
+- n: 67
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:23Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1) left row 1 as it was: it removes no worktree or branch and runs no new Git command.
+  evidence: |-
+    `git diff 2026-12-25 -- index.js | grep '^+' | grep -cE 'quiet\(|execFile|'git'|worktrees'` 0
+  action: decided
+- n: 68
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:59Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0148 phase 1) left row 1 as it was: it runs no Git command.
+  evidence: |-
+    `git diff 2026-12-25 -- index.js client.js | grep '^+' | grep -cE 'quiet\(|execFile|worktrees\.'` 0
+  action: decided
+- n: 69
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:04Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0150 phase 1) left row 1 as it was: its one Git command lists files.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="a start names the open work" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 70
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:29Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0149 phase 1) left row 1 as it was: it runs no Git command.
+  evidence: |-
+    `git diff 2026-12-25 -- index.js client.js | grep '^+' | grep -cE 'quiet\(|execFile|worktrees\.'` 0
+  action: decided
+- n: 71
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0152 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; no worktree or branch is removed and no Git command was added.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 72
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0153 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); it runs no Git command and removes no worktree or branch.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 73
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:39Z"
+  attempt: 1
+  claim: |-
+    0155 p1 added one listener that sets the effort of DSH's request to summarize a thread; it runs no Git command and removes no worktree or branch.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 74
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0156 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; it runs no Git command and removes no worktree or branch.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

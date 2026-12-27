@@ -9,13 +9,13 @@ decisions:
   text: |-
     Three text levels on wide screens (owner 2026-12-21, after the reference): replies 14px/24px in --dsw-alias-label-primary are the only bright text; turn chrome (notice line, turn line, group headers, Edited files card, footer) 14px/24px in --dsw-alias-label-secondary; everything inside an opened card 13px/20px in --dsw-alias-label-secondary, the row's kind in --dsw-alias-label-tertiary, paths, commands, patterns and output in the code font at 12px/18px. Only syntax colours and +/- counts keep colour.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 2
   grade: ASSUMED
   text: |-
     An opened step group's body is one outlined card: no fill, a 1px inset hairline color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent), radius 14px, 8px below the header (dsh's expanded-title padding); each member row after the first has a 1px top divider in --dsw-alias-border-l1 and no margin between members. dsh's height cap min(400px, 50vh) and scrolling stay inside the card with a thin scrollbar; its edge fades go. Only grouped bodies: the Work details mode that renders rows flat keeps dsh's look.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T06:57:30Z"
     field: text
@@ -29,7 +29,7 @@ decisions:
   text: |-
     A step group's header shows its words, then the chevron (right when closed, down when open), 14px/24px secondary; a finished group, closed or open, shows no category icon; a running group keeps spec 0013's working animation before the words (questions: the amber dot, spec 0005 row 6).
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T06:57:31Z"
     field: text
@@ -43,7 +43,7 @@ decisions:
   text: |-
     Closed step-group titles carry counts (owner 1A, 2026-12-21), in English only (other languages keep dsh's title): a finished group, open or folded, lists up to three ranked categories, then ', and N more' where N is the number of further categories; two parts join as 'A and B', three or more with commas and ', and' before the last. Phrases: commands 'ran N commands', read 'read N files', readImage 'read N images', search 'searched N patterns', write 'wrote N files', edit 'edited N files', webFetch 'visited N pages', subagents 'started N subagents', tools 'called N tools' (a count of 1 reads 'a command', 'a file', 'an image', 'a pattern', 'a page', 'a subagent', 'a tool'); code 'ran code', webSearch 'searched the web', plan 'updated the plan', questions 'asked questions', context 'injected context'; first letter upper case; no counted work reads 'Analysis completed'. Running titles stay dsh's.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/**"
   history:
   - at: "2026-12-21T17:19:37Z"
     field: text
@@ -56,7 +56,7 @@ decisions:
   text: |-
     Rows inside an opened group (owner 2A, 2026-12-21): min-height 36px, padding 0 16px, a kind column min-width 72px with 12px after it (Bash, Glob, Write, Think...) in --dsw-alias-label-tertiary, a longer kind (Context injection, Create subagent) pushing its detail along; then the detail in secondary; then the chevron right after the words (down when open); no row icons and no ' · ' separators. Rows that toggle from a leading icon button (ask_user_question) keep that button and get no chevron. Long details ellipsize on one line; a running row's shimmer copy gets the same layout.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T06:57:30Z"
     field: text
@@ -70,7 +70,7 @@ decisions:
   text: |-
     Path and pattern details inside rows (read, read_image, write, edit, apply_patch, grep, glob) use the code font at 12px in secondary, not the text colour; a Bash row's description and other rows' details stay in the body font at 13px secondary; +N/-N counts stay in dsh's green and red at 12px.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T06:57:31Z"
     field: text
@@ -83,13 +83,13 @@ decisions:
   text: |-
     An opened row's body sits inside the card, indented 16px both sides with 8px below: code blocks and IN/OUT blocks at 12px/18px in the code font, radius 10px, 1px border --dsw-alias-border-l1; output text secondary.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 8
   grade: ASSUMED
   text: |-
     A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed in' line's words (its duration, 'Failed', or without times 'Completed'; a turn that was cut off keeps its duration here, or shows its title alone when that is not known, and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed in' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message keeps 'Completed in 16s'.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/**"
   history:
   - at: "2026-12-21T17:19:37Z"
     field: text
@@ -112,13 +112,13 @@ decisions:
   text: |-
     An opened notice's text sits in a card in the group card's outline and radius, padding 8px 16px, 13px/20px secondary; dsh's 'This notification triggered this response.' line is hidden.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 10
   grade: ASSUMED
   text: |-
     The turn footer's time (dsh's clock 'end'; user messages keep dsh's clock) reads in English as relative words: 'now' under a minute, 'N min ago', 'N h ago', then month-short and day ('Dec 19', with the year when not this year); it re-renders when its words would change (each minute under an hour, each hour under a day). Hovering shows the locale's full date and time (Intl.DateTimeFormat dateStyle 'full', timeStyle 'short'), in every language (owner 2026-12-21).
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/**"
   history:
   - at: "2026-12-21T17:19:37Z"
     field: text
@@ -131,7 +131,7 @@ decisions:
   text: |-
     Message action rows (user messages and the turn footer, other plugins' slot buttons included): buttons calc(24px + --dsh-content-font-delta) with 5px padding and calc(14px + delta) icons, 2px apart, icons --dsw-alias-label-tertiary (primary on hover); the row keeps dsh's 28px slot; the turn footer's row starts 5px left so its first icon lines up with the text; the time 12px tertiary 8px after the last button; the usage pill keeps its size (owner 2026-12-21).
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T17:33:42Z"
     field: text
@@ -144,7 +144,7 @@ decisions:
   text: |-
     The Edited files card (owner 5A, 2026-12-21): the step-group card's outline (inset hairline, radius 14px), header padding 12px 16px, title 14px/20px regular in --dsw-alias-label-secondary (primary on hover; 'Edited {name}' is one text node, so the name takes the same colour), +N/-N counts (header and per file) 12px code font; file rows padding 8px 16px with paths 12px code font secondary.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T17:33:42Z"
     field: text
@@ -157,7 +157,7 @@ decisions:
   text: |-
     Spacing between turn parts: 8px from a 'Completed in' line or a notice line to the next shown seat (an explicit margin when that seat follows directly; under a folded line whose process seats stay hidden, the line's seat takes margin-bottom -4px against the reply's 12px); a running Turn's empty line seat keeps dsh's gap; 8px from a group header to its card; 12px from a card to the next reply; 24px before the first seat after a turn tail, except the seat carrying the 'New' divider (spec 0010 row 11); the footer keeps its slot.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   history:
   - at: "2026-12-21T17:33:42Z"
     field: text
@@ -170,7 +170,7 @@ decisions:
   text: |-
     Rows 4, 8 and 10 are built in a package copy of dsh-client-ui-chat (.forks/dsh-client-ui-chat, patches/dsh-client-ui-chat.patch), made like the four existing copies and listed in THIRD_PARTY_NOTICES.md; the copy build treats @tanstack/react-virtual as a shared module and inlines the chat copy's PNG mask as a data URL; everything else stays CSS in src/client/styles.css.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/**"
   history:
   - at: "2026-12-21T17:19:38Z"
     field: text
@@ -183,13 +183,13 @@ decisions:
   text: |-
     Durations ('Completed in 16s', the notice line's '47s') use the body font with tabular numerals, not the code font.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 16
   grade: ASSUMED
   text: |-
     Hovering a row inside a step group's card turns its detail to --dsw-alias-label-primary; the kind stays --dsw-alias-label-tertiary.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   from: p2#10
 - id: 17
   grade: ASSUMED
@@ -201,8 +201,8 @@ decisions:
   text: |-
     Every work-details mode groups step runs into the same cards, where dsh lists Verbose's, and Detailed's running turn's, as bare rows (owner 2026-12-22). On Detailed a running turn's groups (and, with 'next input' collapse timing, the latest finished turn's) show open: the header with the working animation, then the card, at most 400px high and following its newest row; when the turn ends they close, as in dsh. On Verbose every group, running or finished, shows open and without the height limit, because Verbose folds nothing. The reader can close any of them. Standard and Compact keep running groups closed, as in dsh.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/step-process.ts"
-  - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/step-process.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
   from: p0#2
   history:
   - at: "2026-12-22T01:06:17Z"
@@ -216,21 +216,21 @@ decisions:
   text: |-
     A running group's header names its detail (the command, path or thought) only while the group is closed; an open group's card already shows it.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatGroupSeat.tsx"
   from: p0#3
 - id: 20
   grade: ASSUMED
   text: |-
     When rows close by themselves while the reader follows the tail ('On completion' timing), the conversation stays at its end with no room reserved below: the reply keeps its place on screen and the visible rows above glide to theirs over 220ms, at once under prefers-reduced-motion (owner 2026-12-22). 'Next input' timing keeps dsh's fold.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/use-chat-viewport.ts"
   from: p0#7
 - id: 21
   grade: ASSUMED
   text: |-
     In a running group's card a new row grows from nothing to its height over 160ms and fades in (hookah-ui-row-in), so what is above moves evenly; none under prefers-reduced-motion, and a browser that cannot animate to an automatic height only fades it.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   from: p0#8
 declined:
 - from: p2#7

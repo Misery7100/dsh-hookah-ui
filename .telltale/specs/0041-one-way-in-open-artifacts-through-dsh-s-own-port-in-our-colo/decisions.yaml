@@ -9,45 +9,45 @@ decisions:
   text: |-
     dsh's port passes a request on to the server of dsh-open-artifacts, and to nothing else of this computer, when its Host is open-artifacts.<key>.localhost, <label>.type.<key>.localhost or <id>.frame.<key>.localhost. Any other request goes to dsh untouched.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 2
   grade: ASSUMED
   text: |-
     The key is 32 hex digits (128 random bits), kept in <dsh home>/hookah-ui/gateway-key with mode 0600, compared in constant time, and given only to a page whose peer's principal is the owner, as the global __HOOKAH_UI_GATEWAY__.
   paths:
-  - gateway.js
-  - index.js
+  - plugins/ui/host/gateway.js
+  - plugins/ui/host/index.js
 - id: 3
   grade: ASSUMED
   text: |-
     The artifact server sees its own names in Host, Origin and Referer and gets no Cookie or Authorization of dsh. Its names are replaced in answers' headers and in the HTML, JSON and shell.js of its own pages; an artifact's files (/_api/file, everything on <id>.frame.localhost) pass byte for byte.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 4
   grade: ASSUMED
   text: |-
     artifacts.css gives Open Artifacts' 15 colours our palette's values in light and dark, on its page and its editors' pages, never on an artifact's own. Its accent is our blue, since it marks selections on a canvas.
   paths:
-  - artifacts.css
-  - gateway.js
+  - plugins/ui/host/artifacts.css
+  - plugins/ui/host/gateway.js
 - id: 5
   grade: ASSUMED
   text: |-
     The tab's record, its address bar and Outputs keep http://127.0.0.1:<port>/a/<id>; only the frame loads the name behind dsh's port, and only where dsh is open over HTTP as localhost, *.localhost, 127.x or ::1.
   paths:
-  - patches/dsh-client-ui-sidebar-browser.patch
+  - plugins/ui/patches/dsh-client-ui-sidebar-browser.patch
 - id: 6
   grade: ASSUMED
   text: |-
     A link in a reply to an artifact's page opens in the tab beside the chat, whatever is set for links.
   paths:
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
 - id: 7
   grade: ASSUMED
   text: |-
     Live updates of these pages come as event streams: dsh closes WebSockets of paths it does not know before a plugin sees them, and the pages fall back by themselves. We do not reach into dsh's server for them.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 8
   grade: ASSUMED
   text: |-
@@ -103,35 +103,35 @@ decisions:
   text: |-
     The plugin's config artifactAddresses holds three https origins in this order: the artifact server's own pages, the editors, what artifacts are made of. All lead to dsh's port. Any other number, scheme or a repeated one counts as none, with a warning at start.
   paths:
-  - gateway.js
-  - index.js
+  - plugins/ui/host/gateway.js
+  - plugins/ui/host/index.js
 - id: 19
   grade: ASSUMED
   text: |-
     Under these addresses the server's name comes from the path: /<kind>/<token>/ and /_open-artifacts/editors/<kind>/ for editors; /_f/<version>/ for content, the version's artifact learned from /f/<token>/api/frame/session and that page's WebSocket. What cannot be told gets 404.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 20
   grade: ASSUMED
   text: |-
     Under these addresses every request needs our cookie, else 401: 24 hours, HttpOnly, Secure, SameSite=Strict, given by /_hookah-ui/in for a ticket of one minute that dsh gives its signed-in owner at /api/hookah-ui.artifacts-ticket. Exempt is an editor's /<kind>/<token>/ that was named in an answer to a signed-in page.
   paths:
-  - gateway.js
-  - index.js
+  - plugins/ui/host/gateway.js
+  - plugins/ui/host/index.js
 - id: 21
   grade: ASSUMED
   text: |-
     While addresses are set, dsh's own answers carry X-Frame-Options: SAMEORIGIN, since an artifact's page is of the same site as dsh.
   paths:
-  - index.js
-  - gateway.js
+  - plugins/ui/host/index.js
+  - plugins/ui/host/gateway.js
 - id: 22
   grade: ASSUMED
   text: |-
     Where dsh is not open as localhost and addresses are set, an artifact's frame loads the first of them, after the ticket has been handed to all three; Outputs shows the artifacts there too. Without addresses it is as before.
   paths:
-  - patches/dsh-client-ui-sidebar-browser.patch
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-sidebar-browser.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
 - id: 23
   grade: ASSUMED
   text: |-
@@ -177,25 +177,25 @@ decisions:
   text: |-
     The config artifactNames holds one pattern, '*.dsh.example.com' or 'dev-*.dsh.example.com': one star in the first label, at least two labels after it, not below localhost. The star stands for open-artifacts, type-<label> or art-<id>; any other name below the domain is dsh's. The port in addresses is the one of the request.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 32
   grade: ASSUMED
   text: |-
     Sign-in under these names: dsh's page, given to someone dsh knows, sets hookah-ui-<8 hex digits by pattern> for the domain after the star: HttpOnly, Secure, SameSite=Strict, 30 days, AES-256-GCM over dsh's host and the one dsh cookie that lets this browser in. Every request opens it and asks dsh anew; dsh's page given to someone unknown takes it away.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 33
   grade: ASSUMED
   text: |-
     HTML under these names may be framed by itself, by dsh, and, but for the library's own pages, by https://*.<domain>; a live card (open_artifacts_embed or _card) also by https://*.<domain>. A service worker is allowed there, as below localhost: a name is never given to another.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
 - id: 34
   grade: ASSUMED
   text: |-
     Under artifactNames the condition in /_open-artifacts/shell/assets/index-*.js by which that page sends cookies to an editor becomes 'another host of the domain', on the way through, kept by a browser for a day at most. If the text is not there, the page passes as it is and the log says once that artifacts may stay empty.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
   from: p4#2
 - id: 35
   grade: ASSUMED
@@ -207,14 +207,14 @@ decisions:
   text: |-
     While names or ports are set and dsh is asked under another name than localhost, a request that says Sec-Fetch-Site: same-site is told to dsh as cross-site, which it refuses, and dsh's answers carry Cross-Origin-Resource-Policy: same-origin. So a link from an artifact to dsh is refused there, as from any other site.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
   from: p4#4
 - id: 37
   grade: ASSUMED
   text: |-
     Instead of row 32: dsh's answer to a GET that accepts text/html, for its owner, sets hookah-ui-<8 hex by pattern>-<8 hex by dsh's host> for the domain after the star: HttpOnly, Secure, SameSite=Strict, 30 days, AES-256-GCM over dsh's host, the time and the one dsh-auth- or dsh-remote- cookie that lets this browser in. It is made anew when it is a day old or dsh knows the browser by another cookie, and counts for 30 days. Any of several counts; each request asks dsh anew. The same page for anyone else takes away the cookie of that host only.
   paths:
-  - gateway.js
+  - plugins/ui/host/gateway.js
   from: p4#5
 - id: 38
   grade: ASSUMED

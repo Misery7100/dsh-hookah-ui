@@ -9,13 +9,13 @@ decisions:
   text: |-
     On wide screens the docked session panel's end padding is max(0px, calc(16px - 2px - 2 * var(--dsh-scrollbar-width) - 2px)): 16px less its 2px transparent end border, its own scrollbar gutter, the conversation scroll body's gutter and that body's 2px end margin, so its content ends as far from the window's edge as it starts from the panel's left hairline (supersedes spec 0001 row 52's 18px end padding).
   paths:
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
 - id: 2
   grade: ASSUMED
   text: |-
     Superseded by spec 0044 row 1 (2026-12-25): the header's session panel toggle has no border glow any more. Before: it showed one (data-running, setActive) only while the session had running work and the panel was not open.
   paths:
-  - patches/dsh-client-ui-session-panel.patch
+  - plugins/ui/patches/dsh-client-ui-session-panel.patch
   history:
   - at: "2026-12-20T22:05:12Z"
     field: text
@@ -33,25 +33,25 @@ decisions:
   text: |-
     Pressing a family's 'N sessions' toggle while one of its nested sessions is the open session opens the parent session and stores the family folded; otherwise the toggle flips the stored fold as before. A family holding the open session still renders open (spec 0006 row 8), so the fold shows once the parent is open.
   paths:
-  - patches/dsh-client-ui-workspace.patch
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
 - id: 4
   grade: ASSUMED
   text: |-
     No bold in chrome: every span in dsh's changed-files card ([data-changed-files]) is weight 400; dsh-context's panel percentage .lc-psec-pct is weight 500 !important over its inline 600, matching its sibling figures (spec 0009 row 9). Markdown strong text keeps its weight.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 5
   grade: ASSUMED
   text: |-
     On wide screens the composer card, its meta row and the dock cards take stock dsh's width, the transcript column plus 16px a side (--dsh-composer-card-max-width = content width + 32px): the conversation copy drops its override (supersedes spec 0001 row 40).
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
 - id: 6
   grade: ASSUMED
   text: |-
     On wide screens an enabled stop button (data-hui-stop) has no fill and label-primary ink, its svg 16px so the rounded square is 12px (10px before spec 0046 row 2); hover takes the interactive hover fill; a disabled stop looks like the disabled send (no fill, label-tertiary); the sending spinner keeps the accent fill.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:05:12Z"
     field: text
@@ -69,7 +69,7 @@ decisions:
   text: |-
     On wide screens a send button that cannot send (disabled and not sending: empty draft, uploads pending, input busy or locked) has no fill and a label-tertiary arrow at full opacity; an enabled send is the accent square (spec 0001 row 14); the sending spinner keeps the accent fill.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:05:12Z"
     field: text
@@ -82,7 +82,7 @@ decisions:
   text: |-
     On wide screens the composer's + draws its plus at 18px (was 14px) in label-primary, in the docked card's 28px button and the home hero card's 32px one.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:05:12Z"
     field: text
@@ -95,7 +95,7 @@ decisions:
   text: |-
     A press on + while any input-trigger menu is open (the command menu, or one a typed / or @ opened) closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the command menu through toggleCommandMenu. (Supersedes p1#3.)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:05:11Z"
     field: text
@@ -179,7 +179,7 @@ decisions:
   text: |-
     Divider placement (owner P2 placement B): the conversation copy reads dsh's host reading records (ctx.uiSession.sessionStatus.reading.state, injected into conversation.content as the huiReading hook); nothing is stored in the browser. When a session opens, its record is frozen from the first ready snapshot, before opening acknowledges it: if completedTurn > readTurn, the first unread turn is readTurn + 1, else there is no divider. Among top-level transcript rows (dsh's visible-row query '[data-chat-turn]:not([hidden]):not([hidden] *)', keeping rows with no [data-chat-turn] ancestor), the first of that turn or later gets data-hui-new, or the row after it when that row is the reader's own message (data-chat-flow-kind="user"). A MutationObserver on childList, subtree and the hidden attribute keeps the mark; it is removed when the session closes or changes.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-20T22:23:13Z"
     field: text

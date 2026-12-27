@@ -1,0 +1,1295 @@
+# telltale: the log of spec 0102 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 102
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:02:04Z"
+  attempt: 1
+  claim: |-
+    spec 0103 phase 1 added sensencajo_memory_append beside the spawn tool on coordinator sessions only; threads still get no tool and stay denied session_send_message, so memory is written by the hub, not passed from thread to thread
+  evidence: |-
+    `node --test --test-name-pattern=coordinator test/` ✔ coordinator: created per project, spawns threads by tool, woken once per thread turn (27.52859ms) ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 2
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:02:05Z"
+  attempt: 1
+  claim: |-
+    spec 0103 phase 1 left the wake path unchanged; the coordinator test still sends one report per turn and finds lastReportedTurn in store.json at the moment of the wake
+  evidence: |-
+    `node --test --test-name-pattern=coordinator test/` ✔ coordinator: created per project, spawns threads by tool, woken once per thread turn (27.52859ms) ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 3
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:48:11Z"
+  attempt: 1
+  claim: |-
+    0107 p1 adds settings routes and a modal and no message path: threads still report only to their coordinator and still have session_send_message denied
+  evidence: |-
+    `node --test --test-name-pattern="coordinator: created" test/` pass 1 fail 0
+  action: decided
+- n: 4
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:48:11Z"
+  attempt: 1
+  claim: |-
+    0107 p1 leaves the wake path alone: selecting a coordinator model on save sends no followup, and the coordinator test still sees one wake per thread turn
+  evidence: |-
+    `node --test --test-name-pattern="coordinator: created" test/` pass 1 fail 0
+  action: decided
+- n: 5
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:57:23Z"
+  attempt: 1
+  claim: |-
+    0107 p2 adds defaults and panel layout and no message path between threads
+  evidence: "`node --test test/` pass 17 fail 0"
+  action: decided
+- n: 6
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T01:57:23Z"
+  attempt: 1
+  claim: |-
+    0107 p2 leaves the wake path alone; the coordinator test still sees one wake per thread turn
+  evidence: "`node --test test/` pass 17 fail 0"
+  action: decided
+- n: 7
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T02:40:52Z"
+  attempt: 1
+  claim: |-
+    A thread started from the panel is top-level (no parentSession) but still reports only to its project's coordinator; 0108 p2 added no message path between threads.
+  evidence: |-
+    `node --test --test-name-pattern 'coordinator: created|panel routes' test/` ℹ pass 2 ℹ fail 0
+  action: decided
+- n: 8
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T02:40:52Z"
+  attempt: 1
+  claim: |-
+    0108 p2 left the wake path untouched: a thread turn wakes the coordinator at most once, whoever started the thread.
+  evidence: |-
+    `node --test --test-name-pattern 'coordinator: created' test/` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 9
+  at: "2026-12-16T03:44:54Z"
+  audit: |-
+    2 LOCKED rows: 2 hold (1 hub-and-spoke: reports go only to the thread's own coordinator, an archived coordinator is skipped, threads are denied session_send_message; 2 one wake per turn: lastReportedTurn recorded and flushed before the wake), 0 not built, 0 superseded, 0 contradict
+- n: 10
+  at: "2026-12-16T04:40:28Z"
+  audit: |-
+    2 LOCKED rows: 2 hold (1 hub-and-spoke: wake reaches only the thread's own coordinator, coordinator tools only on coordinators, session_send_message denied on every thread, 0109's routed spawns included; 2 lastReportedTurn checked, set and flushed in one synchronous step before the wake), 0 not built, 0 superseded, 0 contradict
+- n: 11
+  at: "2026-12-16T13:21:19Z"
+  audit: |-
+    2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict. Row 1: index.js:641-642 denies session_send_message to every recorded thread, including those of deleted projects (records kept, marked removed, index.js:311-324); index.js:655-657 sends a removed thread's report to no one. Row 2: index.js:691-694 marks the turn reported and flushes before the wake.
+- n: 12
+  at: "2026-12-16T15:00:55Z"
+  audit: |-
+    2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict. Row 1: every recorded thread, removed ones included, is denied session_send_message (index.js:643, at create and at start); wake sends only to the thread's own project's coordinator; a panel-started coordinator is a top-level session with the same tools. Row 2: index.js:692-695 marks the turn reported and flushes before the wake.
+- n: 13
+  decision: 15
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-16T15:19:40Z"
+  attempt: 1
+  claim: |-
+    Spec 0110 row 18 (phase 4) sends a new coordinator a role brief as its first user message, which this row rules out: the owner's live check found a coordinator that never ran a turn stays hidden from DSH's sidebar and opens as an empty composer, and the owner chose a brief over a blank coordinator.
+  evidence: index.js:537
+  action: departed
+  proposal: |-
+    ASSUMED: every thread recorded for a project reports to its coordinator, whoever spawned it; the coordinator session runs in the project's first dir with no worktree. At creation it gets one role brief as its first user message (0110 row 18); beyond that it has its tools' descriptions and the reports.
+  options:
+  - |-
+    no brief: the coordinator stays blank and hidden from the sidebar until its first report or prompt
+  lean: the brief, as the owner chose
+- n: 14
+  at: "2026-12-16T15:53:34Z"
+  audit: |-
+    2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict. Row 1: every recorded thread, removed ones included, is denied session_send_message (index.js:673); a report goes only to the thread's own project's coordinator; the coordinator preset change touches no wake or isolation code. Row 2: index.js:722-725 marks the turn reported and flushes before the wake.
+- n: 15
+  at: "2026-12-16T17:29:27Z"
+  audit: |-
+    Rows 1-2 hold: threads get session_send_message denied at create and resume (index.js:720-723) and report only to their project's coordinator; wake checks turn > lastReportedTurn and records it on disk before followup (index.js:771-780; test 513-522).
+- n: 16
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T17:55:49Z"
+  attempt: 1
+  claim: |-
+    0115 P3 reworked wake: a held turn leaves lastReportedTurn alone, a sent one still records it before the wake, and a pending report is re-sent at start only when the coordinator's log lacks it, so no report arrives twice.
+  evidence: |-
+    `node --test --test-name-pattern="report discipline|coordinator: created" test/` pass 2, fail 0
+  action: decided
+- n: 17
+  at: "2026-12-16T21:15:38Z"
+  audit: |-
+    rows 1 and 2 hold: threads cannot reach any session but their own coordinator's report; lastReportedTurn is checked, recorded and flushed before the first await of the wake. Noted beyond the rows: a start-up re-send could race a live wake's pending report (0115 row 12), fixed separately
+- n: 18
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-16T21:16:14Z"
+  attempt: 1
+  claim: |-
+    The start-up re-send now skips a report a live wake is sending, closing the one path the audit found by which a report could reach the coordinator twice.
+  evidence: |-
+    `node --test --test-name-pattern="re-send at start leaves|report discipline" test/` pass 2, fail 0
+  action: decided
+- n: 19
+  at: "2026-12-16T21:32:18Z"
+  audit: |-
+    rows 1 and 2 hold after 0117: threads keep session_send_message denied from creation; the message and close tools go only from a coordinator to its own project's threads; lastReportedTurn is checked and flushed before any send, and the re-send skips reports in flight
+- n: 20
+  at: "2026-12-17T00:46:26Z"
+  audit: |-
+    Row 1 holds: threads are denied session_send_message (index.js:897), reports go only to the project's coordinator, and sensencajo's tools are registered for coordinators only. Row 2 holds: wake re-checks lastReportedTurn after its last await (the P4 fold wait) and records it before delivering; the start-up re-send sends only a report the coordinator's log lacks.
+- n: 21
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:11:41Z"
+  attempt: 1
+  claim: |-
+    0119 P1 refuses the coordinator's spawn tool at a budget and adds no thread-to-thread path; threads keep the session_send_message deny.
+  evidence: "`node --test --test-name-pattern=\"message tool\" test/` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 22
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:11:41Z"
+  attempt: 1
+  claim: |-
+    0119 P1 does not touch wake or report delivery; each thread turn is still reported at most once.
+  evidence: |-
+    `node --test --test-name-pattern="report discipline" test/` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 23
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:32:55Z"
+  attempt: 1
+  claim: |-
+    0119 P2's budget and runaway messages go only to the thread's own project coordinator (liveCoordinator), never thread to thread.
+  evidence: |-
+    `node --test --test-name-pattern="budget alerts" test/` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 24
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T01:32:56Z"
+  attempt: 1
+  claim: |-
+    0119 P2 changes wake only on a held turn, which still returns before recording or sending a report; each turn is reported at most once.
+  evidence: |-
+    `node --test --test-name-pattern="report discipline" test/` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 25
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T02:22:50Z"
+  attempt: 1
+  claim: |-
+    0120's handoff goes to the new thread from sensencajo, and reports still go only to the thread's own coordinator; threads never message each other.
+  evidence: "`node --test --test-name-pattern=\"escalation:\" test/` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 26
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T02:22:50Z"
+  attempt: 1
+  claim: |-
+    0120 only keeps the report text as lastReport where wake records the turn; each turn still wakes the coordinator at most once.
+  evidence: |-
+    `node --test --test-name-pattern="report discipline|escalation:" test/` ℹ pass 2 ℹ fail 0
+  action: decided
+- n: 27
+  at: "2026-12-17T02:55:07Z"
+  audit: |-
+    rows 1, 2 hold: reports go only to the project's coordinator, threads are denied session_send_message, one wake per turn recorded and flushed before the send
+- n: 28
+  at: "2026-12-17T02:55:07Z"
+  note: |-
+    Audit 2026-12-17, latent gap under row 1: the session_send_message deny covers only recorded thread sessions; a thread's subagents, created from DSH's subagent service context, would keep that tool if dsh-tool-session-control were enabled. Today it is disabled in DSH's web bundle (dsh-web-app cordis.patch.yml) and not enabled in the owner's profile, so no path exists.
+- n: 29
+  at: "2026-12-17T03:39:47Z"
+  note: |-
+    Fix outside any phase, from the 2026-12-17 audit (p0#28): a thread's subagents, at any depth, get the same session_send_message deny as the thread, found by walking session.header.parentSession while origin is subagent.
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:40:00Z"
+  attempt: 1
+  claim: |-
+    Thread isolation now reaches a thread's subagents at any depth; the coordinator's subagents keep the tool, and reports still go only to the project's coordinator.
+  evidence: |-
+    `node --test test/coordinator.test.js` 6 passed; with the thread-root check disabled, 1 failed
+  action: decided
+- n: 31
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:40:17Z"
+  attempt: 1
+  claim: |-
+    The thread-subagent deny (2026-12-17) does not touch wake or the report path; one wake per thread turn, recorded before the send, still holds.
+  evidence: "`node --test test/` ℹ pass 41 ℹ fail 0"
+  action: decided
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:54:17Z"
+  attempt: 1
+  claim: |-
+    0111 P1's read tool only reads memory files; it gives no session a path to another session, and threads keep the session_send_message deny.
+  evidence: "`node --test test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 33
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T03:54:17Z"
+  attempt: 1
+  claim: "0111 P1 does not touch wake or the report path."
+  evidence: "`node --test test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 34
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:06:32Z"
+  attempt: 1
+  claim: |-
+    0111 P2 touched index.js; no thread-to-thread path was added: topics are files only the append tool, on the coordinator, and the owner's command write.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 35
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:06:32Z"
+  attempt: 1
+  claim: |-
+    0111 P2 touched index.js; the wake path and lastReportedTurn are unchanged.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 36
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:17:55Z"
+  attempt: 1
+  claim: |-
+    0111 P3 touched index.js; no thread-to-thread path was added: rules reach sessions only by injection at their start.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 37
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:17:55Z"
+  attempt: 1
+  claim: |-
+    0111 P3 touched index.js; the wake path and lastReportedTurn are unchanged.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 42 ℹ fail 0"
+  action: decided
+- n: 38
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:59:27Z"
+  attempt: 1
+  claim: |-
+    0111 P4 touched index.js; no thread-to-thread path was added: the consolidation request goes from sensencajo to the coordinator only, and the rewrite tool is the coordinator's.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 39
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T13:59:27Z"
+  attempt: 1
+  claim: |-
+    0111 P4 touched index.js; the wake path and lastReportedTurn are unchanged.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 40
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T15:39:20Z"
+  attempt: 1
+  claim: |-
+    0121 P1: The review stays under the hub: the coordinator spawns the reviewer subagent and sends rework through sensencajo_message_thread; no thread messages another.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 41
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T15:39:20Z"
+  attempt: 1
+  claim: |-
+    0121 P1: No new wake: rework still goes through sensencajo_message_thread, which opens a thread turn.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 42
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T16:06:18Z"
+  attempt: 1
+  claim: |-
+    0121 P3 (2026-12-17): The coordinator still only hubs: it writes specs in its own folder and briefs threads; no thread messages another.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 43
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T16:06:18Z"
+  attempt: 1
+  claim: "0121 P3 (2026-12-17): No new wake: protocol text only."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 43 ℹ fail 0"
+  action: decided
+- n: 44
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:35:15Z"
+  attempt: 1
+  claim: |-
+    0122 P1 keeps hub and spoke: the checklist tool is registered on the coordinator only, and no thread gains a path to another session.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 45 ℹ fail 0"
+  action: decided
+- n: 45
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:35:15Z"
+  attempt: 1
+  claim: |-
+    0122 P1 changes only the report's text (criteria count and not-named line); wake still reports a turn once, guarded by lastReportedTurn.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 45 ℹ fail 0"
+  action: decided
+- n: 46
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:58:06Z"
+  attempt: 1
+  claim: |-
+    0122 P2's review tools act only on the coordinator's own threads; threads still never talk to each other.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 47
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T18:58:07Z"
+  attempt: 1
+  claim: |-
+    0122 P2's review goes through the coordinator: the brief and the record are its tools, threads get neither.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 48
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:30:12Z"
+  attempt: 1
+  claim: |-
+    0122 P3's memory tools stay on the coordinator; threads still never talk to each other.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 49
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:30:12Z"
+  attempt: 1
+  claim: |-
+    0122 P3 adds no thread tool; memory is written only through the coordinator.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 47 ℹ fail 0"
+  action: decided
+- n: 50
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:51:55Z"
+  attempt: 1
+  claim: |-
+    0122 P4 adds no route between threads; the scope finding reaches only the coordinator, in the report.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 51
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T19:51:55Z"
+  attempt: 1
+  claim: |-
+    0122 P4's scope line goes through the coordinator's report like the rest; threads get nothing new.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 52
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T20:30:22Z"
+  attempt: 1
+  claim: |-
+    0123 widens the threads' deny to session_send_message and rtk_run through one constant; threads and their subagents still cannot message any session (tests assert the exact deny list for threads and subagents).
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 53
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T20:30:22Z"
+  attempt: 1
+  claim: "0123 adds no wake and no route; reports reach the coordinator as before."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 54
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-17T20:33:30Z"
+  attempt: 1
+  claim: |-
+    0123 found that tersio's rtk_run runs every command in the home folder, so a thread denied only session_send_message can still do its shell work outside its worktree.
+  evidence: index.js:49-52
+  action: departed
+  proposal: |-
+    ASSUMED: thread sessions and their subagents get agent.ctx.tools.restrict({ deny: ['session_send_message', 'rtk_run'] }) when created or resumed (0123 row 1): no host tool gives a thread a path to another session, and none runs its shell outside its worktree.
+  options:
+  - |-
+    keep only session_send_message denied: threads write into the home folder through rtk_run
+  lean: deny both
+- n: 55
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:10:26Z"
+  attempt: 1
+  claim: |-
+    0124 keeps the hub: a coordinator's subagents are now also denied session_send_message, send_message and project_thread_message, so no subagent steers a thread around the coordinator (test asserts the exact deny for depth 1 and 2).
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 56
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:10:26Z"
+  attempt: 1
+  claim: "0124 adds no wake and no route."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 57
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:20:12Z"
+  attempt: 1
+  claim: |-
+    0124's wider deny keeps the hub: a coordinator's subagent also loses summon_expert and summon_experts, so it delegates to no one (test asserts the exact list).
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 58
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:20:12Z"
+  attempt: 1
+  claim: "0124's wider deny adds no wake and no route."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 48 ℹ fail 0"
+  action: decided
+- n: 59
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:41:51Z"
+  attempt: 1
+  claim: |-
+    0125 adds no message path between threads; a failed queued start goes to the coordinator through tellCoordinator.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 60
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T21:41:51Z"
+  attempt: 1
+  claim: |-
+    0125 adds no thread wake: the 'did not start' message is a coordinator follow-up of kind queued, like the budget alerts; a queued thread reports by turn as any thread.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 61
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:11:54Z"
+  attempt: 1
+  claim: |-
+    0125 P2 adds no message path between sessions; the cancel route only removes a store entry.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 62
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:11:54Z"
+  attempt: 1
+  claim: "0125 P2 wakes no thread: cancelling a queued start touches no session."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 50 ℹ fail 0"
+  action: decided
+- n: 63
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:34:39Z"
+  attempt: 1
+  claim: |-
+    0126 P1 adds no path between threads: held messages go back to the session that was to receive them, and the resume note goes to the coordinator.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 64
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:34:39Z"
+  attempt: 1
+  claim: |-
+    0126 P1 wakes no thread of its own accord: Resume only re-delivers messages that were already on their way to a session.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 65
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-17T22:39:46Z"
+  attempt: 1
+  claim: |-
+    0126 P1's review fix skips the report of a thread turn the pause gate refused; it adds no wake.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 51 ℹ fail 0"
+  action: decided
+- n: 66
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:39Z"
+  attempt: 1
+  claim: |-
+    0126 P2's step cap and pause at budget reach threads only through the gate and their coordinator; threads still never message each other, as decided.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 67
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:39Z"
+  attempt: 1
+  claim: |-
+    0126 P2 adds no tool; the coordinator stays the only session with the project's tools, as decided.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 68
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T04:18:59Z"
+  attempt: 1
+  claim: |-
+    0126 P2's capped turn reports once: wake still checks lastReportedTurn and records it before delivery, and the later working turn in the test adds no report.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 69
+  at: "2026-12-18T04:19:00Z"
+  note: |-
+    The 0126 P2 close-out for row 2 logged just before the one above stated the row wrongly; the one above replaces it.
+- n: 70
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T05:33:59Z"
+  attempt: 1
+  claim: |-
+    0127 P1 adds no message path: threads still report only to their project's coordinator.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 71
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T05:33:59Z"
+  attempt: 1
+  claim: "0127 P1 changed no report path: wake and lastReportedTurn are untouched."
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 52 ℹ fail 0"
+  action: decided
+- n: 72
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T07:47:35Z"
+  attempt: 1
+  claim: |-
+    After a rollover threads report to the project's new coordinatorSessionId; a report held during the rollover, or one that reaches a previous coordinator, goes to the current coordinator and to nothing else.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 54 ℹ fail 0"
+  action: decided
+- n: 73
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T07:47:35Z"
+  attempt: 1
+  claim: |-
+    0127 P2 left wake and lastReportedTurn alone; a report the rollover gate holds is moved once from project.held to the successor, so no report is sent twice.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 54 ℹ fail 0"
+  action: decided
+- n: 74
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T10:12:37Z"
+  attempt: 1
+  claim: |-
+    0128 P1 adds no message path: it only stores what a thread's report already said and when, and sends nothing new.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 55 ℹ fail 0"
+  action: decided
+- n: 75
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-18T10:12:37Z"
+  attempt: 1
+  claim: |-
+    0128 P1 keeps one wake per thread turn: lastStatus and lastReportAt are set beside lastReportedTurn in wake, after its turn check, and change neither the check nor when the wake is sent.
+  evidence: "`timeout 120 node --test --test-timeout=8000 test/` ℹ pass 55 ℹ fail 0"
+  action: decided
+- n: 76
+  at: "2026-12-19T01:42:03Z"
+  audit: |-
+    2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict; noted, not counted: 0119 row 8's runaway alert can wake the coordinator once mid-turn, under its own runawayAlerted flag, as a separate kind of message
+- n: 77
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:44:37Z"
+  attempt: 1
+  claim: |-
+    2026-12-19 left reports and messaging alone: index.js changed only the state route's rules read; a thread still reports only to its coordinator.
+  evidence: "`timeout 200 node --test --test-timeout=8000 test/` ℹ pass 57 ℹ fail 0"
+  action: decided
+- n: 78
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T02:44:37Z"
+  attempt: 1
+  claim: |-
+    2026-12-19 left wake untouched: index.js changed only the state route's rules read; one wake per thread turn holds.
+  evidence: "`timeout 200 node --test --test-timeout=8000 test/` ℹ pass 57 ℹ fail 0"
+  action: decided
+- n: 79
+  at: "2026-12-19T13:45:36Z"
+  audit: |-
+    2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict. Note: 0105 P1's PR body publishes the report on resolve and forgeSession.track only binds a record, neither a session message; a held turn can still wake the coordinator once with a runaway alert under its own flag, as noted at the last audit.
+- n: 80
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0105 P2's rounds send to the thread itself (its own pull request's feedback) and wake no one else; a round's non-done end reports only to the project's coordinator, as any report. No thread reaches another thread.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 81
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:05:24Z"
+  attempt: 1
+  claim: |-
+    0105 P2: a round's clean done end records lastReportedTurn and wakes nobody; any other end goes through the one existing delivery, so a turn still wakes the coordinator at most once. The P2 test ends round turns with no coordinator wake path taken.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 82
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:32Z"
+  attempt: 1
+  claim: |-
+    0105 P3 changes no report or message path; a round's done end still wakes nobody.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 83
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T14:32:32Z"
+  attempt: 1
+  claim: |-
+    0105 P3 changes only which report fields a round's done end sets; wake still records lastReportedTurn once per turn.
+  evidence: "`node --test test/pulls.test.js` ℹ tests 2 ℹ pass 2 ℹ fail 0"
+  action: decided
+- n: 84
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0129 P1 adds no message path between sessions."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 85
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-19T22:43:12Z"
+  attempt: 1
+  claim: "0129 P1 does not touch wake or reports."
+  evidence: "`node --test test/usage.test.js` ℹ pass 7 ℹ fail 0"
+  action: decided
+- n: 86
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0130 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): the rules message goes from sensencajo to its own thread; no thread-to-thread path.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 87
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T00:50:05Z"
+  attempt: 1
+  claim: |-
+    0130 P1 changed index.js (protocol texts, and the rules sent as a message at spawn): no change to wakes or lastReportedTurn.
+  evidence: |-
+    `timeout 280 node --test --test-timeout=60000 test/` tests 63, pass 63, fail 0
+  action: decided
+- n: 88
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:07Z"
+  attempt: 1
+  claim: |-
+    0130 P2 touched index.js: the archive pass and the contract-less review send nothing to any session; hub-and-spoke unchanged
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 89
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T01:29:07Z"
+  attempt: 1
+  claim: |-
+    0130 P2 touched index.js: no wake added; the archive pass wakes no coordinator
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` tests 65, pass 65, fail 0
+  action: decided
+- n: 90
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:21Z"
+  attempt: 1
+  claim: |-
+    0131 P1 has a thread read its own pull request's feedback from GitHub; reports still go only to the coordinator and no thread-to-thread path was added
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 91
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T02:16:21Z"
+  attempt: 1
+  claim: "0131 P1 left the turn/end wake and lastReportedTurn untouched"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 65, ℹ pass 65, ℹ fail 0
+  action: decided
+- n: 92
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: |-
+    0131 P2's notice goes only from sensencajo to a coordinator about its own subagents; no thread-to-thread path
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 93
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-20T04:48:45Z"
+  attempt: 1
+  claim: "0131 P2 left the turn/end wake and lastReportedTurn untouched"
+  evidence: |-
+    `timeout 290 node --test --test-timeout=200000 test/` ℹ tests 66, ℹ pass 66, ℹ fail 0
+  action: decided
+- n: 94
+  at: "2026-12-20T18:12:12Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 95
+  at: "2026-12-20T19:19:26Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 96
+  at: "2026-12-21T01:46:33Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 97
+  at: "2026-12-21T02:16:13Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 98
+  at: "2026-12-21T04:36:13Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 99
+  at: "2026-12-21T06:12:26Z"
+  audit: "2 LOCKED rows: 2 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 100
+  at: "2026-12-21T17:24:17Z"
+  audit: |-
+    rows 1-2 hold: threads and their subagents are denied session_send_message and get no sensencajo tools, reports go only to the project's coordinator; wake checks the turn after its last await, sets lastReportedTurn synchronously and flushes before the followup, and the start-up re-send sends only what the coordinator's log lacks (index.js:59, 2111, 2125, 2540-2613, 2697)
+- n: 101
+  at: "2026-12-21T23:49:42Z"
+  audit: |-
+    At 2026-12-22: rows 1 and 2 hold; none contradicted, superseded or unbuilt. The runaway alert (0119 row 8) stays a separate message outside row 2, as p0#76 and p0#79 note; 0141's notice for a held turn goes to the thread, not the coordinator.
+- n: 102
+  at: "2026-12-22T01:30:01Z"
+  audit: |-
+    At 2026-12-22: rows 1 and 2 hold; none contradicted, superseded or unbuilt. 0142's watch reports go only to the project's coordinator, come from the forge and not from a thread's turn end, and leave lastReportedTurn alone. The runaway alert stays outside row 2, as p0#76 notes.
+- n: 103
+  at: "2026-12-22T16:34:33Z"
+  audit: |-
+    At 2026-12-22: 2 LOCKED rows: both hold. Noted, not counted: threads are not denied DSH's schedule_edit, which can rewrite another session's scheduled task; the newest forze threads were not offered it and no thread has used it.
+- n: 104
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:54Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (2026-12-22, 0131 p0#3-4) left row 1 as it was: only the coordinator's review brief reply changed; no message path was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 105
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:33:54Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (2026-12-22, 0131 p0#3-4) left row 2 as it was: the wake and lastReportedTurn were not touched; the warning goes in a tool's reply.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 106
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:25Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0144 phase 1) left row 1 as it was: the new route is read-only and answers who a session belongs under; no message path was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 107
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:26Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0144 phase 1) left row 2 as it was: the wake and lastReportedTurn were not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 108
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:33Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0145 phase 1) left row 1 as it was: a title goes to DSH, the panel, the pull request and the project's own coordinator; no message path was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 109
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:33Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0145 phase 1) left row 2 as it was: the wake and lastReportedTurn were not touched, and naming a session starts no turn.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 110
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:23Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0145 phase 2) left row 1 as it was: a coordinator's title goes to DSH only; no message path was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 111
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:24Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0145 phase 2) left row 2 as it was: the wake and lastReportedTurn were not touched, and naming a session starts no turn.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 112
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:31Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0145 phase 3) left row 1 as it was: the refusal answers the coordinator's own tool call; no message path was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 113
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:31Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0145 phase 3) left row 2 as it was: the wake and lastReportedTurn were not touched, and a refused start makes no session.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 114
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:45Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0146 phase 1) left row 1 as it was: the new sentences go to the project's own coordinator, in a merge message or the reply to its own call.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 115
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:45Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0146 phase 1) left row 2 as it was: the wake and lastReportedTurn were not touched, and no message was added, only words to the merge message.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 116
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:22Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2) left row 1 as it was: no message was added and none changed its receiver.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 117
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:23Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2) left row 2 as it was: the wake and lastReportedTurn were not touched; a compaction is no turn.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 118
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:45:43Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), with the message it keeps for a reload, left row 1 as it was: the one message added goes from sensencajo to the thread it was already meant for, and carries only what its own coordinator wrote.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="waited behind a summary" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 119
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:45:43Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), with the message it keeps for a reload, left row 2 as it was: the wake and lastReportedTurn were not touched; the message sent again starts a turn of the thread, which reports once as any other.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 120
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:26:52Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), as the code stands at its end, left row 1 as it was: the message sent again after a reload goes to the thread it was meant for and carries only what its own coordinator wrote. An earlier close-out cites this test under a name it no longer has.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="no thread read before" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 121
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T21:26:53Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2), as the code stands at its end, left row 2 as it was: the wake and lastReportedTurn were not touched; the message sent again starts a turn of the thread, which reports once as any other.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 122
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:16Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1) left row 1 as it was: the verdict goes to the thread's own coordinator inside its report; the reviewer reaches no thread.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="reviews a done thread itself" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 123
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:23Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1) left row 2 as it was: lastReportedTurn is still recorded before anything is sent, and the report is sent once, after the review.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="reviews a done thread itself|woken once per thread turn" test/coordinator.test.js` ℹ pass 2 ℹ fail 0
+  action: decided
+- n: 124
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:38:38Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1), as the code stands at its end, left row 1 as it was: the verdict goes to the thread's own coordinator inside its report; the reviewer reaches no thread.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="reviews a done thread itself" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 125
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:38:45Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1), as the code stands at its end, left row 2 as it was: lastReportedTurn is still recorded before anything is sent, and the report is sent once, after the review.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="reviews a done thread itself|woken once per thread turn" test/coordinator.test.js` ℹ pass 2 ℹ fail 0
+  action: decided
+- n: 126
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:35Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0148 phase 1) left row 1 as it was: it takes tools away and adds no message path.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 127
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:46:36Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0148 phase 1) left row 2 as it was: the wake was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 128
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:01Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0150 phase 1) left row 1 as it was: both sentences go to the project's own coordinator, in the reply to its own call and in a message it already got.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="a start names the open work" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 129
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:02Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0150 phase 1) left row 2 as it was: the wake was not touched and no message was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 130
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:28Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0149 phase 1) left row 1 as it was: it adds no message path.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="message tool: the coordinator steers its own threads" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 131
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:28Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0149 phase 1) left row 2 as it was: the wake was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="woken once per thread turn" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 132
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0152 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; they add no message path between threads.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 133
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:33Z"
+  attempt: 1
+  claim: |-
+    Spec 0152 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; the code that wakes the coordinator is untouched.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 134
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0153 changes how a thread's report is queued at its project's coordinator; it still goes to that coordinator alone.
+  evidence: |-
+    `node --test --test-name-pattern='woken once per thread turn' test/coordinator.test.js` pass 1 fail 0
+  action: decided
+- n: 135
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0153 changes how the wake is sent, not when: the turn check and the recording of lastReportedTurn before it are untouched, and one report is sent per turn.
+  evidence: |-
+    `node --test --test-name-pattern='woken once per thread turn' test/coordinator.test.js` pass 1 fail 0
+  action: decided
+- n: 136
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:39Z"
+  attempt: 1
+  claim: |-
+    0155 p1 added one listener that sets the effort of DSH's request to summarize a thread; it sends no message, so a thread still reports to its coordinator alone.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 137
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:39Z"
+  attempt: 1
+  claim: |-
+    0155 p1 added one listener that sets the effort of DSH's request to summarize a thread; it wakes nobody and leaves lastReportedTurn alone.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 138
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0156 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; the report still goes to the project's coordinator alone, and the pull request's message too.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 139
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:12Z"
+  attempt: 1
+  claim: |-
+    0156 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; when a report is sent and when lastReportedTurn is recorded did not change, only what the report says.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

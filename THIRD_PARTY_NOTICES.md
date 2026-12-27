@@ -2,15 +2,15 @@
 
 ## dsh (DeepSeek Harness)
 
-`forks/` holds modified copies of eleven `@deepseek-ai/dsh` client packages
+`plugins/ui/forks/` holds modified copies of eleven `@deepseek-ai/dsh` client packages
 (`dsh-client-ui-approval`, `dsh-client-ui-chat`, `dsh-client-ui-conversation`,
 `dsh-client-ui-deliverables`, `dsh-client-ui-layout`,
 `dsh-client-ui-model-selection`,
 `dsh-client-ui-session-panel`, `dsh-client-ui-sidebar`,
 `dsh-client-ui-sidebar-browser`,
 `dsh-client-ui-user-questions`, `dsh-client-ui-workspace`), version
-0.3.0-rc.2, each with its own `LICENSE`. In the repository, `patches/` holds
-the changes made to them. `coordinator/client.js` draws a few of dsh's icons and
+0.3.0-rc.2, each with its own `LICENSE`. In the repository, `plugins/ui/patches/` holds
+the changes made to them. `plugins/projects/client/index.js` draws a few of dsh's icons and
 copies the look of its controls. All are covered by dsh's licence:
 
 ```text
@@ -40,7 +40,7 @@ SOFTWARE.
 ## Code dsh bundles into the copied packages
 
 dsh's own builds of these packages inline the libraries below, and the copies
-in `forks/` keep them: Lexical 0.49.0 (`lexical`, with dsh's patch, and
+in `plugins/ui/forks/` keep them: Lexical 0.49.0 (`lexical`, with dsh's patch, and
 `@lexical/clipboard`, `extension`, `history`, `html`, `plain-text`,
 `selection`, `text`, `utils`) in `dsh-client-ui-conversation`; clsx 2.1.1 in
 `dsh-client-ui-conversation`, `dsh-client-ui-user-questions` and
@@ -114,7 +114,7 @@ SOFTWARE.
 
 ## Lucide icons
 
-`lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `src/client/icons.json`, and nine for kinds of files, written out in `src/client/styles.css`. The copies of dsh's session panel and Browser tab in `forks/` draw eight more.
+`plugins/ui/lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `plugins/ui/client/icons.json`, and nine for kinds of files, written out in `plugins/ui/client/styles.css`. The copies of dsh's session panel and Browser tab in `plugins/ui/forks/` draw eight more.
 
 ```text
 ISC License
@@ -164,7 +164,7 @@ SOFTWARE.
 
 ## Octicons
 
-`src/client/styles.css` and `lib/client.js` contain five drawings from @primer/octicons 19.44.0 (https://primer.style/octicons): git-pull-request, git-pull-request-draft, git-pull-request-closed, git-merge and x-circle.
+`plugins/ui/client/styles.css` and `plugins/ui/lib/client.js` contain five drawings from @primer/octicons 19.44.0 (https://primer.style/octicons): git-pull-request, git-pull-request-draft, git-pull-request-closed, git-merge and x-circle.
 
 ```text
 MIT License
@@ -192,7 +192,7 @@ SOFTWARE.
 
 ## Allo
 
-`src/client/fonts/allo.woff2` and `lib/client.js` contain a part of the variable font Allo 1.2.5 (https://github.com/joshpuckett/allo, npm package allo-font), changed by `src/client/fonts/make.py`: Latin and Russian letters only, two of its three axes fixed, other names for its weights, and no ligatures.
+`plugins/ui/client/fonts/allo.woff2` and `plugins/ui/lib/client.js` contain a part of the variable font Allo 1.2.5 (https://github.com/joshpuckett/allo, npm package allo-font), changed by `plugins/ui/client/fonts/make.py`: Latin and Russian letters only, two of its three axes fixed, other names for its weights, and no ligatures.
 
 ```text
 Copyright 2026 Josh Puckett (https://joshpuckett.me)

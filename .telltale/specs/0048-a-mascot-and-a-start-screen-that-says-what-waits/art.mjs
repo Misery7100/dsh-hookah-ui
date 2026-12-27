@@ -3,8 +3,8 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 const at = file => new URL(`../../../${file}`, import.meta.url)
-const { COAL, COAL_SMALL } = await import(at('src/client/brand-art.js'))
-const { act, coal } = await import(at('src/coal/figure.js'))
+const { COAL, COAL_SMALL } = await import(at('plugins/ui/client/brand-art.js'))
+const { act, coal } = await import(at('plugins/ui/coal/figure.js'))
 
 // The tab shows it at 16 px, dsh's list of plugins larger: the picture picks its cut by its own size.
 writeFileSync(at('icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>.i{fill:#2b2b2b}.s{display:none}@media (prefers-color-scheme:dark){.i{fill:#e8e8e8}}@media (max-width:20px){.s{display:inline}.l{display:none}}</style><g class="l"><path class="i" d="${COAL}"/></g><path class="i s" d="${COAL_SMALL}"/></svg>\n`)
@@ -15,7 +15,7 @@ const him = (pose, theme, x, y, k) => `<g transform="translate(${x} ${y}) scale(
 
 const png = (file, size, k, round) => {
   const s = 512, svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" rx="${round ? 114 : 0}" fill="#e4ded4"/>${him(cold, 'light', s / 2 - 1.5 * k, s / 2 + 48 * k, k)}</svg>`
-  execFileSync('rsvg-convert', ['-w', size, '-h', size, '-o', at(`home/${file}`).pathname], { input: svg })
+  execFileSync('rsvg-convert', ['-w', size, '-h', size, '-o', at(`plugins/ui/home/${file}`).pathname], { input: svg })
 }
 png('icon-192.png', 192, 3.5, true)
 png('icon-512.png', 512, 3.5, true)

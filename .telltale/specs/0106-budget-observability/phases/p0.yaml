@@ -1,0 +1,39 @@
+# telltale: the log of spec 0106 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 106
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-16T22:37:38Z"
+  note: |-
+    Owner's live check of P1 passed (2026-12-17): after a DSH restart the panel showed usage on the project head, coordinator and thread rows; a smoke thread whose subagent counted .md files was archived by the coordinator, and the subagent was tracked (a cursor with parent in store.json).
+- n: 2
+  at: "2026-12-16T22:55:59Z"
+  note: |-
+    Owner's live check of P2 passed (2026-12-17): four prices saved in Settings › Sensencajo, the panel shows cost. Owner's feedback: the Prices editor wraps badly (truncated model names, fields split over two lines), and peak hours differ by provider: DeepSeek doubles 01:00-04:00 and 06:00-10:00 UTC on weekdays, Qwen's Model Studio discounts 40% from 22:00 to 08:00 daily.
+- n: 3
+  at: "2026-12-17T00:32:51Z"
+  note: |-
+    Owner's live check of P3 passed (2026-12-17): Settings lists one line per price with Edit and Remove; the Edit dialog saves a line's hours and multiplier and shows a refusal for bad hours inside the dialog; the panel's costs show after the recount.
+- n: 4
+  at: "2026-12-17T00:44:09Z"
+  note: |-
+    Owner's live check of P4 passed (2026-12-17): a test-3 coordinator's thread reports ended with 'Usage since the last report: …', the second report counting only its own turn.
+- n: 5
+  decision: 9
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-21T04:40:05Z"
+  attempt: 1
+  claim: |-
+    a thread row's cost dash tooltip no longer names the unpriced models: 0128 row 13 (LOCKED) keeps models off thread rows, and the owner chose a tooltip that names none (0128 p0#43 declined)
+  evidence: client.js:1594-1599
+  action: departed
+  proposal: |-
+    ASSUMED: A row or project head shows "$<cost>" (two decimals; "<$0.01" below a cent) after its tokens only when every model in its ledger has a price; otherwise it shows tokens only, and on a thread row the dash's title reads "No price for this thread's model; add one under Settings › Prices", naming no model (0128 row 13).
+  options:
+  - |-
+    keep naming the models on thread rows: contradicts 0128 row 13, which the owner kept
+  lean: name no model

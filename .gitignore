@@ -156,7 +156,7 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Package copies (build output, see build.mjs)
+# Package copies (build output, see plugins/ui/build.mjs)
 .forks/
 forks/
 

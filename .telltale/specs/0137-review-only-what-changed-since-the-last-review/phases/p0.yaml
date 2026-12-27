@@ -1,0 +1,214 @@
+# telltale: the log of spec 0137 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 137
+phase: 0
+entries:
+- n: 1
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T04:03:23Z"
+  attempt: 1
+  claim: |-
+    row 2 is new with this draft and nothing of it is built: no code reads or writes reviewSkip, so no tool can set it; this branch's client.js and index.js changes (0134 check files, 0128 report scrub) do not touch review skipping
+  evidence: |-
+    `grep -c reviewSkip index.js client.js store.js` index.js:0 client.js:0 store.js:0
+  action: decided
+- n: 2
+  at: "2026-12-21T04:34:07Z"
+  audit: |-
+    1 LOCKED row: 0 hold, 1 not built, 0 superseded, 0 contradict (row 2: nothing reads or writes reviewSkip yet)
+- n: 3
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-21T04:40:34Z"
+  attempt: 1
+  claim: |-
+    2026-12-21 touched client.js for 0128 row 13 only; nothing reads or writes reviewSkip, so no review is skipped
+  evidence: |-
+    `grep -c reviewSkip index.js client.js store.js` index.js:0 client.js:0 store.js:0
+  action: decided
+- n: 4
+  at: "2026-12-21T06:14:38Z"
+  audit: "1 LOCKED rows: 1 hold, 0 not built, 0 superseded, 0 contradict"
+- n: 5
+  at: "2026-12-21T17:22:51Z"
+  audit: |-
+    row 2 holds: reviewSkip is written only by editProject through the owner's POST /sensencajo/project (the edit slash command cannot set it); no model tool takes a skip glob, which test/coordinator.test.js:2868 checks over every tool's parameters; carriedReview reads only the stored setting (index.js:561-563, 608-610, 2509-2510)
+- n: 6
+  at: "2026-12-21T23:49:43Z"
+  audit: |-
+    At 2026-12-22: row 2 holds; reviewSkip is written only by the owner's edit route. Row 2's 'skips a review only by project.reviewSkip' is read with row 4, which also carries a review when nothing changed.
+- n: 7
+  at: "2026-12-22T01:30:02Z"
+  audit: |-
+    At 2026-12-22: row 2 holds; reviewSkip is written only by the owner's edit route. Read with row 4, as p0#6 says.
+- n: 8
+  at: "2026-12-22T16:34:33Z"
+  audit: |-
+    At 2026-12-22: 1 LOCKED row: row 2 holds. A review that carries because nothing changed is row 4's; 0143's by sets no skip glob.
+- n: 9
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-22T21:34:01Z"
+  attempt: 1
+  claim: |-
+    The reviewer model warning (2026-12-22, 0131 p0#3-4) left row 2 as it was: project.reviewSkip was not touched and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 10
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T18:40:33Z"
+  attempt: 1
+  claim: |-
+    The sidebar owners map (0144 phase 1) left row 2 as it was: project.reviewSkip was not touched and no tool was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 11
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-23T20:10:40Z"
+  attempt: 1
+  claim: |-
+    Thread titles (0145 phase 1) left row 2 as it was: project.reviewSkip was not touched, and the new parameter only names the thread.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 12
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T03:52:34Z"
+  attempt: 1
+  claim: |-
+    Coordinator titles (0145 phase 2) left row 2 as it was: project.reviewSkip was not touched, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 13
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T04:12:37Z"
+  attempt: 1
+  claim: |-
+    Refusing an untitled start (0145 phase 3) left row 2 as it was: project.reviewSkip was not touched, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 14
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T05:32:52Z"
+  attempt: 1
+  claim: |-
+    Keeping the checkout up to date (0146 phase 1) left row 2 as it was: project.reviewSkip was not touched, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 15
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T20:29:29Z"
+  attempt: 1
+  claim: |-
+    Compacting through DSH's own command (0135 phase 2) left row 2 as it was: project.reviewSkip was not touched, and no tool parameter was added.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 16
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:10:28Z"
+  attempt: 1
+  claim: |-
+    Running the review before the report (0147 phase 1) left row 2 as it was: a carried review still comes only from project.reviewSkip or an unchanged commit, and starts no reviewer.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 17
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:47:04Z"
+  attempt: 1
+  claim: |-
+    Hiding unused tools from the coordinator (0148 phase 1) left row 2 as it was: project.reviewSkip was not touched.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 18
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:55:11Z"
+  attempt: 1
+  claim: |-
+    Naming overlapping work and an idle project (0150 phase 1) left row 2 as it was: project.reviewSkip is only read, to leave shared files out of a hint; no review is skipped by it.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 19
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-24T23:57:36Z"
+  attempt: 1
+  claim: |-
+    Turning what a review missed into a review rule (0149 phase 1) left row 2 as it was: no rule skips a review.
+  evidence: |-
+    `node --test --test-timeout=200000 --test-name-pattern="carried reviews" test/coordinator.test.js` ℹ pass 1 ℹ fail 0
+  action: decided
+- n: 20
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-25T15:00:34Z"
+  attempt: 1
+  claim: |-
+    Spec 0152 p1 changed only three sentences of the thread's and the coordinator's prompts in index.js; a thread not starting its own reviewer skips no review: the owed one is still sensencajo's, and only reviewSkip can skip it.
+  evidence: |-
+    `git diff --stat -- index.js` 1 file changed, 3 insertions(+), 3 deletions(-); `node --test --test-timeout=60000 --test-force-exit test/` tests 90, pass 90, fail 0
+  action: decided
+- n: 21
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T01:13:30Z"
+  attempt: 1
+  claim: |-
+    0153 p1 changed only how two messages to the coordinator are sent (joinTurn, deliverReport, the pull request watch); reviews are still skipped only by project.reviewSkip.
+  evidence: "`node --test test/` pass 91 fail 0"
+  action: decided
+- n: 22
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-26T08:20:40Z"
+  attempt: 1
+  claim: |-
+    0155 p1 added one listener that sets the effort of DSH's request to summarize a thread; reviews are still skipped only by project.reviewSkip.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided
+- n: 23
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T05:45:13Z"
+  attempt: 1
+  claim: |-
+    0156 p1 named a report's task by its title, raised its text limit, and had a pull request's message name the thread that took over after an escalation; reviews are still skipped only by project.reviewSkip.
+  evidence: "`node --test test/` pass 92 fail 0"
+  action: decided

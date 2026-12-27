@@ -9,7 +9,7 @@ decisions:
   text: |-
     The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx"
   history:
   - at: "2026-12-25T01:24:44Z"
     field: text
@@ -21,16 +21,16 @@ decisions:
   text: |-
     On a page other than Chat the button works and has the same dot; a press goes to Chat and opens the panel once it stands there, docked or as an overlay, whichever the room allows (owner 2A, 2026-12-25). Without a way to the chat (dsh's own header) it stays out of use, grey and without a dot.
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/visibility.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/visibility.ts"
   - |-
-    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationSession.tsx
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/ConversationSession.tsx
 - id: 3
   grade: ASSUMED
   text: |-
     An open section of work (Subagents, Background jobs, another plugin's activity) has no number beside its title (owner 3A, 2026-12-25). A folded one says what is inside: 'N running' (what the header's button counts), 'N failed' in red, or both; with neither, 'N finished'. Tasks that only wait and apps that pause are named by none of the three. A subagent that crashed counts as finished, as in the line under the list. Change requests have no count either (spec 0045 row 4).
   paths:
-  - ".forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx"
-  - ".forks/dsh-client-ui-session-panel/src/client/fold.ts"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/SessionPanel.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/src/client/fold.ts"
   history:
   - at: "2026-12-25T01:24:44Z"
     field: text
@@ -48,8 +48,8 @@ decisions:
   text: |-
     A pinned session's pin is the first thing on the row's second line, 12px, in the line's grey (also where a waiting session's words are amber), 6px before its words (owner 4B, 2026-12-25). It stands there in every state: at rest, with a dot, under the pointer, open. The title line holds the title, the request icon and the corner (dot or ···) only.
   paths:
-  - src/client/styles.css
-  - ".forks/dsh-client-ui-workspace/src/client/rows/Rows.tsx"
+  - plugins/ui/client/styles.css
+  - "plugins/ui/.forks/dsh-client-ui-workspace/src/client/rows/Rows.tsx"
   history:
   - at: "2026-12-25T01:24:44Z"
     field: text

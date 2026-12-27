@@ -10,7 +10,7 @@ decisions:
     While a card waits on a wide screen and the floor is held, the card's bottom stays at the transcript's floor, fully above the composer: whenever the card or the transcript above it changes height, and whenever the transcript scrolls without the reader. A card that appears holds the floor only if the reader was within 48 px of it as it appeared. Which takeovers this covers: row 10; what counts as the reader's scroll: row 11.
   paths:
   - |-
-    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
   history:
   - at: "2026-12-21T05:14:06Z"
     field: text
@@ -30,7 +30,7 @@ decisions:
     When the card leaves (last answer sent, or skipped through) while the floor is held (row 1), the transcript lands at the floor, so ui-chat follows the answers and the agent's next output as after a sent message; a reader away from the floor stays where they are.
   paths:
   - |-
-    .forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx
   history:
   - at: "2026-12-21T05:14:06Z"
     field: text
@@ -43,24 +43,24 @@ decisions:
   text: |-
     On wide screens the card's top is the question alone: 14px/24px, weight 400, --dsw-alias-label-primary, always in full and wrapping; no header label, no expand/collapse toggle.
   paths:
-  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
   - |-
-    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
 - id: 4
   grade: ASSUMED
   text: |-
     Option descriptions are always in full and wrapping (13px/20px, --dsw-alias-label-secondary); no expand/collapse toggle on wide screens.
   paths:
-  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
   - |-
-    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
 - id: 5
   grade: ASSUMED
   text: |-
     A chosen option of a question with one answer (owner 1A, 2026-12-21) keeps the row fill and shows an 18px check in --hui-blue at the row's right, vertically centred; its letter badge stays a plain label. The same mark shows on the chosen row of a reopened, answered card. With several answers there are boxes instead (spec 0042 row 18).
   paths:
   - |-
-    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
   history:
   - at: "2026-12-24T13:44:27Z"
     field: text
@@ -72,7 +72,7 @@ decisions:
   text: |-
     On wide screens the card has no close button (owner 2A, 2026-12-21). While a card waits and is on screen, Esc anywhere on the page calls the dismissFlow the button did (hide a tool-call card, cancel an unnamed one), except when the key comes from another conversation or from a text field outside the card, a dialog, menu or listbox is open, the key repeats or composes, or the card is busy; dsh's Escape-to-stop shortcut stands aside while a question waits. Narrow screens keep close and minimize.
   paths:
-  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
   history:
   - at: "2026-12-21T05:28:08Z"
     field: text
@@ -87,21 +87,21 @@ decisions:
     Skip is drawn in --dsw-alias-label-primary, 14px, as in the reference; the pager stays --dsw-alias-label-secondary.
   paths:
   - |-
-    .forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.module.css
 - id: 8
   grade: ASSUMED
   text: |-
     The footer's primary button keeps dsh's wording: Next before the last question, Submit on it.
   paths:
-  - ".forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx"
 - id: 9
   grade: ASSUMED
   text: |-
     An answered batch (owner 3A, 2026-12-21) renders on the agent's side at every width, left-aligned at the transcript's text edge: no fill, a 1px inset outline in color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) (the question card's hairline), radius 14px, padding 14px 18px, width 100% up to 480px. Each item is the question (14px/22px, label secondary) then the answer (14px/22px, label primary; 'Skipped' in label secondary), 12px apart, with no header label on screen or in the copied text. Time and copy stay below the card, left-aligned. Since 2026-12-22 the answer stands 8px under its question and pairs 20px apart.
   paths:
-  - ".forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.tsx"
   - |-
-    .forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.module.css
+    plugins/ui/.forks/dsh-client-ui-user-questions/src/client/QuestionReplyView.module.css
   history:
   - at: "2026-12-21T05:28:08Z"
     field: text

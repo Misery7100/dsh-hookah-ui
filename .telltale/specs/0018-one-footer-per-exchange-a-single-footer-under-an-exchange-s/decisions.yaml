@@ -9,7 +9,7 @@ decisions:
   text: |-
     An exchange opens at a turn holding a node dsh marks groupTree 'exchange' (the owner's message, or a steering message claimed for Step 1, which opened the turn) and runs through every following turn in timeline.turnOrder up to the next such turn; later steering and notices never split one. When the loaded window starts mid-exchange, the exchange starts at the first loaded turn. A press in an interactive reply goes on with the exchange (spec 0031 row 16).
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/exchange.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/exchange.ts"
   history:
   - at: "2026-12-21T22:07:57Z"
     field: text
@@ -27,7 +27,7 @@ decisions:
   text: |-
     Only the exchange's footer turn shows footer actions: the last turn of the exchange whose turn tail has a closing reply. Every other turn's tail renders only its tail slot (the Edited line), never actions, and takes no room when that slot is empty. Every footer, the owner's messages' and the exchange's alike, the last ones included, keeps its room but is invisible until the message (for a reply: any seat of its exchange but the owner's messages; between two seats the footer stays, beside the column it goes) or the footer is hovered, a button in it has keyboard focus, its menu or panel is open, or an action in it is ongoing; it fades over 80ms after 100ms. Devices without hover show every footer always.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/TurnTailNodeView.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/TurnTailNodeView.tsx"
   history:
   - at: "2026-12-22T00:03:28Z"
     field: text
@@ -60,7 +60,7 @@ decisions:
   text: |-
     Usage: with two or more turns and token usage on every one, the button shows the exchange's total and its panel is titled 'Exchange usage': uncached input, output and total summed; cache read, cache write and reasoning summed only when every turn reports them; provider/model routes merged without repeats. Then a 'Turns' section with the panel's own heading (the number of turns at its right, 16px above it) and one row per turn ('Turn N', plus the notice title when a notice woke it) with that turn's total; the list is at most 200px high, about 8 turns, and scrolls beyond with faded edges. Otherwise the footer turn's own usage panel, as today. Shown only in dsh's detailed usage mode, as today. The Usage button matches the footer's icon buttons: 24px high, 14px icon, label-primary on hover and while its panel is open; its tooltip reads 'Exchange usage' or 'Turn usage' and is off while the panel is open. Neither this panel nor the session statistics panels under the composer, which share its look, draws a rule under a heading; a heading stands 10px above its rows.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.tsx"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/TurnUsagePanel.tsx"
   history:
   - at: "2026-12-22T00:03:28Z"
     field: text
@@ -90,24 +90,24 @@ decisions:
   text: |-
     Spec 0017's footers on demand (rows 1-3 and 12: the ··· in the margin, the unfolding bar, its narrow fallback) are removed from src/client/styles.css; the owner's own message footer and Edited lines are unchanged.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 8
   grade: ASSUMED
   text: |-
     A turn with no tail node is left out of the exchange's Copy, Usage and turn count, and does not hold back the footer. 'Turn N' counts the exchange's loaded turns from 1. The merged provider/model list shows only when every turn reports routes (dsh's per-turn rule). A turn holding a turn-trigger node (a notice, or dsh's empty retry message) gets the title of its first one, as its notice line shows it.
   paths:
-  - ".forks/dsh-client-ui-chat/src/client/chat/exchange.ts"
+  - "plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/exchange.ts"
   from: p2#5
 - id: 9
   grade: ASSUMED
   text: |-
     A turn tail seat whose tail holds no element other than slot wrappers ([data-slot], [data-slot-item]) is display: none.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
   from: p2#2
 - id: 10
   grade: ASSUMED
   text: |-
     Where an exchange ends with a turn tail that shows nothing (after a failure), before the owner's next message or as the last seat after a failed turn's line, that tail keeps 20px. With the 24px of the line before it and the 8px after it that is 52px to the next message, and as much room above the input field as under a footer (44px). Everywhere else such a tail takes no room (row 2).
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css

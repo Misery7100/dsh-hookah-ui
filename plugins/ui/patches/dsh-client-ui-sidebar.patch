@@ -1,0 +1,203 @@
+diff --git a/src/client/SidebarRoot.module.css b/src/client/SidebarRoot.module.css
+index 77c69c5..05e2a95 100644
+--- a/src/client/SidebarRoot.module.css
++++ b/src/client/SidebarRoot.module.css
+@@ -599,7 +599,7 @@
+   min-height: 0;
+   display: grid;
+   grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
+-  grid-template-rows: 8px max-content 2px max-content;
++  grid-template-rows: max-content max-content 2px max-content;
+   align-content: start;
+   margin-left: -4px;
+   margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
+@@ -627,7 +627,20 @@
+   pointer-events: none;
+ }
+ 
+-.scrollArea::before { grid-row: 1; }
++/* hookah-harness (spec 0042 row 36): in the place of the first gap, which it
++   outgrows. The gap keeps its 8px for who may not start a session. */
++.root:not(.collapsed) .scrollArea > .newSessionRow {
++  grid-column: 2;
++  grid-row: 1;
++  margin-bottom: 14px;
++}
++
++/* Inside its box, like the rows below: the scrolling part starts at its edge. */
++.root:not(.collapsed) .newSession:focus-visible {
++  outline-offset: -2px;
++}
++
++.scrollArea::before { grid-row: 1; min-height: 8px; }
+ .scrollArea::after { grid-row: 3; }
+ 
+ .scrollFade {
+@@ -754,7 +767,15 @@
+     min-width: 31px;
+   }
+   .panelEntry:has(.panelUnpin):hover .panelTrailing,
+-  .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing { opacity: 0; }
++  .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing,
++  /* hookah-harness: Open Artifacts' own mark ("Update") stands at the row's end and gives way to the action as well. */
++  .panelEntry:has(.panelUnpin):hover :global(.oau-mark-pill),
++  .panelEntry:has(.panelUnpin):has(:focus-visible) :global(.oau-mark-pill) { opacity: 0; }
++}
++
++/* hookah-harness: where nothing hovers the action always shows, and the mark stands before it. */
++@media not (hover: hover) {
++  .panelEntry:has(.panelUnpin) :global(.oau-mark-pill) { right: 30px; }
+ }
+ 
+ .panelList {
+diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
+index d1a99e1..848b496 100644
+--- a/src/client/SidebarRoot.tsx
++++ b/src/client/SidebarRoot.tsx
+@@ -283,6 +283,36 @@ export function SidebarRoot({
+     </Tooltip>
+   )
+ 
++  // The label fades before the hover/focus shortcut, including on translucent backgrounds.
++  // hookah-harness (spec 0042 row 36): the first row of what scrolls; dsh has it above, where it stays.
++  const newSession = canStartSession && (
++    <div className={css.newSessionRow}>
++      {renderSlot('sidebar.session.action', { wide }, {
++        children: (
++          <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500} side={captionTooltipSide} disabled={wide}>
++            <button
++              type="button"
++              className={css.newSession}
++              aria-label={t('session.new.label')}
++              aria-keyshortcuts={newShortcut?.aria}
++              onClick={openNewSession}
++            >
++              <span className={css.newSessionLabelMask}><span className={css.newSessionContent}>
++                {wide
++                  ? <IconNewChatOutlineMedium size={14} />
++                  : <IconNewChatOutlineRegular size={windowsTitlebar ? 16 : 18} />}
++                {wide && <span className={clsx(css.newSessionLabel, css.wide)}>{t('session.new')}</span>}
++              </span></span>
++              {wide && newShortcut !== undefined && newShortcut.keys.length > 0 && <span className={css.newSessionShortcut} aria-hidden="true">
++                <ShortcutKeys keys={newShortcut.keys} />
++              </span>}
++            </button>
++          </Tooltip>
++        ),
++      })}
++    </div>
++  )
++
+   return (
+     <div
+       ref={column}
+@@ -356,41 +386,13 @@ export function SidebarRoot({
+         {!darwinDesktop && toggle}
+       </div>
+ 
+-      {/* The label fades before the hover/focus shortcut, including on translucent backgrounds. */}
+-      {canStartSession && (
+-        <div className={css.newSessionRow}>
+-          {renderSlot('sidebar.session.action', { wide }, {
+-            children: (
+-              <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500} side={captionTooltipSide} disabled={wide}>
+-                <button
+-                  type="button"
+-                  className={css.newSession}
+-                  aria-label={t('session.new.label')}
+-                  aria-keyshortcuts={newShortcut?.aria}
+-                  onClick={openNewSession}
+-                >
+-                  <span className={css.newSessionLabelMask}><span className={css.newSessionContent}>
+-                    {wide
+-                      ? <IconNewChatOutlineMedium size={14} />
+-                      : <IconNewChatOutlineRegular size={windowsTitlebar ? 16 : 18} />}
+-                    {wide && <span className={clsx(css.newSessionLabel, css.wide)}>{t('session.new')}</span>}
+-                  </span></span>
+-                  {wide && newShortcut !== undefined && newShortcut.keys.length > 0 && <span className={css.newSessionShortcut} aria-hidden="true">
+-                    <ShortcutKeys keys={newShortcut.keys} />
+-                  </span>}
+-                </button>
+-              </Tooltip>
+-            ),
+-          })}
+-        </div>
+-      )}
+-
+       <div className={css.scrollRegion}>
+         <div
+           ref={scrollHandoff.bindViewportRef}
+           className={css.scrollArea}
+           data-sidebar-scrollport={wide ? '' : undefined}
+         >
++          {newSession}
+           {panels.length > 0 && (
+             <nav className={css.panelList} aria-label={t('panels.label')}>
+               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
+index 30be94c..0c771be 100644
+--- a/src/client/contract/slots.ts
++++ b/src/client/contract/slots.ts
+@@ -254,7 +254,7 @@ export type SidebarRootInjected = {
+   hooks: {
+     panels: ObservableSnapshot<readonly SidebarPanelMetadata[]>
+     shortcuts: ObservableSnapshot<readonly ShortcutCatalogEntry[]>
+-    /** Ids of unpinned panel launchers held in memory until plugin reload. */
++    /** Ids of unpinned panel launchers, kept in the browser's storage (hookah-harness, spec 0046 row 1). */
+     entryPins: ObservableSnapshot<readonly string[]>
+     /** Whether `sidebar.panellist.actions` has registrations. */
+     entryActions: ObservableSnapshot<boolean>
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 878f3b5..c51051e 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -70,6 +70,8 @@ export function apply(ctx: ClientContext): void {
+   ctx.effect(() => ctx.slots.subscribe('sidebar.panellist', syncPanels), 'ui-sidebar: panel entries')
+   ctx.effect(() => ctx.locale.subscribe(syncPanels), 'ui-sidebar: panel labels')
+   const panelPins = createPanelPins()
++  // hookah-harness (spec 0046 row 1): one list for all browsers, with the plugin's own settings.
++  ctx.inject(['configForms'] as never, (c: any) => { c.effect(() => panelPins.share(c.configForms.get('hookah-ui')), 'ui-sidebar: shared pins') })
+   const entryActions = {
+     getSnapshot: () => ctx.slots.entriesOfSlot('sidebar.panellist.actions').length > 0,
+     subscribe: (listener: () => void) => ctx.slots.subscribe('sidebar.panellist.actions', listener),
+diff --git a/src/client/panel-pins.ts b/src/client/panel-pins.ts
+index 72d0157..185d57f 100644
+--- a/src/client/panel-pins.ts
++++ b/src/client/panel-pins.ts
+@@ -1,11 +1,10 @@
+-/** In-memory pin choices for the global panel launchers. */
++/** Pin choices for the global panel launchers. */
+ import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import { keepPins } from '../../../../client/pins.js'
+ 
+ /** Panel whose launcher always shows and never enters the customization list. */
+ export const FIXED_PANEL_ID = 'plugins'
+ 
+-const NO_PANELS: readonly string[] = []
+-
+ /** Unpinned panel ids and their only mutation. */
+ export interface PanelPins {
+   /** Unpinned panel ids; ids of panels that are not registered stay listed. */
+@@ -19,17 +18,10 @@ export interface PanelPins {
+ }
+ 
+ /**
+- * Create the in-memory panel pin list; the snapshot keeps its reference until the list changes.
+- * @returns Unpinned panel ids and the pin mutation.
++ * Create the panel pin list; the snapshot keeps its reference until the list changes. dsh keeps it in memory; hookah-harness
++ * keeps it on the host, for all browsers, and a copy in this one (spec 0046 row 1).
++ * @returns Unpinned panel ids, the pin mutation, and `share`, which connects the host's settings.
+  */
+-export function createPanelPins(): PanelPins {
+-  const store = createSnapshotStore<{ readonly unpinned: readonly string[] }>({ unpinned: NO_PANELS })
+-  return {
+-    unpinned: { getSnapshot: () => store.getSnapshot().unpinned, subscribe: listener => store.subscribe(listener) },
+-    setPinned: (id, pinned) => {
+-      const current = store.getSnapshot().unpinned
+-      if (id === FIXED_PANEL_ID || pinned !== current.includes(id)) return
+-      store.set({ unpinned: pinned ? current.filter(entry => entry !== id) : [...current, id] })
+-    },
+-  }
++export function createPanelPins(): PanelPins & { share(settings: unknown): () => void } {
++  return keepPins(createSnapshotStore<unknown>([], { persist: { name: 'hookah-harness.unpinnedPanels' } }), FIXED_PANEL_ID, 'unpinnedPanels')
+ }

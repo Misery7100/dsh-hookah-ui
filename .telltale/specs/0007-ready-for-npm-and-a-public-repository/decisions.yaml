@@ -9,9 +9,9 @@ decisions:
   text: |-
     lib/copies.cjs finds a dsh package by walking up from dirname(realpathSync(process.argv[1])) to the first node_modules/<name>/package.json. forks/<pkg>/upstream.json is { version, imports }, imports being the dsh packages the copy's host half imports by name; matches(pkg) is true only when the running dsh has @deepseek-ai/<pkg> at that version and every listed import, so any miss keeps the stock row. The cordis.patch.yml guards require lib/copies.cjs through createRequire(new URL('node_modules/dsh-hookah-ui/index.js', baseUrl)) inside try/catch (an error keeps stock dsh), and index.js's startup warning reads versions the same way. No path from the build machine is recorded.
   paths:
-  - cordis.patch.yml
-  - index.js
-  - build.mjs
+  - plugins/ui/cordis.patch.yml
+  - plugins/ui/host/index.js
+  - build/index.mjs
   history:
   - at: "2026-12-20T17:16:11Z"
     field: grade
@@ -41,7 +41,7 @@ decisions:
   text: |-
     A copy's host half (forks/<pkg>/lib/index.js) gets each bare import rewritten at build time to a top-level await import of dsh's own ESM entry for that package, found by lib/copies.cjs dshImport (walk up from the running dsh's bin, read exports['.'].import, else module, else main): one instance of each dsh package. No node_modules symlink is written; the build fails on any bare import form it does not rewrite (multi-line, side-effect, dynamic), and esbuild's module-path comments that leave the repository are stripped from each copy's lib/client.js.
   paths:
-  - build.mjs
+  - plugins/ui/build.mjs
   history:
   - at: "2026-12-20T17:16:11Z"
     field: grade
@@ -73,7 +73,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    package.json files lists index.js, cordis.patch.yml, lib/client.js, lib/copies.cjs, forks/ and THIRD_PARTY_NOTICES.md; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+    package.json files lists, per plugin, its patch file, host/ and what it runs in the browser (lib/ or client/), for the look also home/ and forks/, and THIRD_PARTY_NOTICES.md; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists no .forks/, patches/, test/, build/ or .telltale/ path.
   paths:
   - package.json
   history:
@@ -83,12 +83,17 @@ decisions:
       package.json files adds forks/; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
     why: lib/copies.cjs ships too
     from: p1#8
+  - at: "2026-12-27T10:06:01Z"
+    field: text
+    was: |-
+      package.json files lists index.js, cordis.patch.yml, lib/client.js, lib/copies.cjs, forks/ and THIRD_PARTY_NOTICES.md; prepublishOnly runs npm run build && npm test; npm pack --dry-run lists the four forks/<pkg>/ copies and no .forks/, patches/, src/, test/ or .telltale/ path.
+    why: "Spec 0051 P1, the owner's plan of 2026-12-27"
 - id: 5
   grade: ASSUMED
   text: |-
     An installed package (no build.mjs beside index.js) warns, when versions differ: 'dsh-hookah-ui: this release's package copies were built for dsh <built>, but dsh <installed> is running, so the composer, session panel, question card and sidebar show stock dsh. Update dsh-hookah-ui to a release built for dsh <installed>.'; when the running version cannot be read, 'dsh <installed>' reads 'another dsh version' and the last clause 'a release built for your dsh'; when forks/ is missing: 'dsh-hookah-ui: this install has no package copies, so the composer, session panel, question card and sidebar show stock dsh. Install dsh-hookah-ui from npm, which ships them built.' A checkout keeps spec 0004 row 6's messages.
   paths:
-  - index.js
+  - plugins/ui/host/index.js
   history:
   - at: "2026-12-20T17:24:24Z"
     field: text

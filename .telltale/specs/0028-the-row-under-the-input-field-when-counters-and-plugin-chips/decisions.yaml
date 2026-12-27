@@ -9,7 +9,7 @@ decisions:
   text: |-
     On screens 768px and wider the row under the docked input field holds what spec 0035 row 1 says; the context is a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-22T22:31:20Z"
     field: text
@@ -27,8 +27,8 @@ decisions:
   text: |-
     The session card: menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context bar's. What it holds, its width and its rows are spec 0035 rows 2 to 7. Headings 13px, rows 12px/18px, all regular weight.
   paths:
-  - patches/dsh-client-ui-conversation.patch
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
   history:
   - at: "2026-12-22T22:31:20Z"
     field: text
@@ -46,7 +46,7 @@ decisions:
   text: |-
     A click on the context bar opens the card and the next one closes it, as do a press outside and Escape; a press in the card does not. A popover that a plugin's chip opens belongs to the card; while a control in the card says aria-expanded=true, Escape is the popover's and the next one the card's. The card's Escape puts the focus on the bar and does not count towards dsh's Esc Esc. Opened from the keyboard, the card takes the focus. (Owner 2026-12-23: click only)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-22T22:31:20Z"
     field: text
@@ -65,7 +65,7 @@ decisions:
   text: |-
     When the docked row is short of width the workspace's name fades first, down to four letters, then the model's effort and name end in dots; the permission control and the bar keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name); at 400px or less the model is its icon. Nothing overlaps. The start screen keeps its own limits. Supersedes spec 0001 row 43 for the docked row. (Canvas, tight places)
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-22T22:31:21Z"
     field: text
@@ -78,7 +78,7 @@ decisions:
   text: |-
     Before a model has reported its context the bar is a 14px sliders icon (spec 0042 row 15), named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
   paths:
-  - patches/dsh-client-ui-conversation.patch
+  - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
   - at: "2026-12-22T22:31:21Z"
     field: grade

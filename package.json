@@ -19,31 +19,25 @@
   "icon": "./icon.svg",
   "type": "module",
   "exports": {
-    ".": "./index.js",
-    "./client": "./lib/client.js",
+    ".": "./plugins/ui/host/index.js",
+    "./client": "./plugins/ui/lib/client.js",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
-    "index.js",
-    "session-files.js",
-    "gateway.js",
-    "artifacts.css",
-    "cordis.patch.yml",
     "icon.svg",
-    "home/",
     "locale/",
-    "lib/client.js",
-    "lib/copies.cjs",
-    "lib/splash.json",
-    "forks/",
-    "coordinator/package.json",
-    "coordinator/index.js",
-    "coordinator/store.js",
-    "coordinator/client.js",
-    "coordinator/cordis.patch.yml",
-    "coordinator/icon.svg",
-    "coordinator/locale/",
+    "plugins/ui/cordis.patch.yml",
+    "plugins/ui/host/",
+    "plugins/ui/home/",
+    "plugins/ui/lib/",
+    "plugins/ui/forks/",
+    "plugins/projects/package.json",
+    "plugins/projects/cordis.patch.yml",
+    "plugins/projects/host/",
+    "plugins/projects/client/",
+    "plugins/projects/icon.svg",
+    "plugins/projects/locale/",
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
@@ -52,8 +46,8 @@
   "dsh": {
     "bundle": {
       "patch": [
-        "./cordis.patch.yml",
-        "./coordinator/cordis.patch.yml"
+        "./plugins/ui/cordis.patch.yml",
+        "./plugins/projects/cordis.patch.yml"
       ]
     },
     "client": {
@@ -63,8 +57,8 @@
     }
   },
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node build.mjs --check && node --test",
+    "build": "node build/index.mjs",
+    "test": "node build/index.mjs --check && node --test",
     "prepublishOnly": "npm run build && npm test"
   },
   "config": {

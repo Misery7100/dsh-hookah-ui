@@ -1,0 +1,32 @@
+# telltale: the graded decision rows of spec 0155. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 155
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A listener on DSH's llm/stream event, registered with { global: true, prepend: true }, sets options.reasoningEffort on a request whose purpose is 'compaction', that names no reasoningEffort, and whose sessionId is a thread in store.data.threads. The value is reasoningEffort of the config in that session's requestHeader().
+  paths:
+  - plugins/projects/host/index.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The effort copied is the one the thread's last request ran at, also when DSH filled in the model's default. Nothing is changed when that request's config holds no effort, when its provider or model differs from the summary request's, when options is frozen, or when no live agent has the session.
+  paths:
+  - plugins/projects/host/index.js
+  history:
+  - at: "2026-12-27T04:49:14Z"
+    field: text
+    was: |-
+      Nothing is changed when the last request's provider or model differs from the summary request's, when that request named no effort, when options is frozen, or when no live agent has the session.
+    why: |-
+      An effort DSH filled in is the one the request really ran at, so the summary should start like that request; falling back to the provider's default could differ and miss the cache.
+    from: p1#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The listener always returns next(); an error while it looks up the effort is swallowed without a log line, and the request goes out as DSH made it.
+  paths:
+  - plugins/projects/host/index.js

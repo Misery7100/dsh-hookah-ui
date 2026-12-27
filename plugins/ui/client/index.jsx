@@ -1,0 +1,140 @@
+import { useEffect, useState } from 'react'
+import css from './styles.css'
+import replyCss from './replies/reply.css'
+import icon from '../../../icon.svg'
+import { FAILED, statusLine } from './status-line.js'
+import { installIcons } from './icons.js'
+import { CoalMark, HookahName, CoalFrame } from './brand.jsx'
+import { Peek } from './peek.jsx'
+import { brandTab } from './tab.js'
+import { watchWork } from './work.js'
+import { watchSheets } from './sheets.js'
+import { watchCopied } from './copied.js'
+import { rememberFrame } from './frame.js'
+import { Reply } from './replies/Reply.jsx'
+import { SettingsRow } from './replies/SettingsRow.jsx'
+import { Here, NS, Offline, texts } from './here.jsx'
+import { requestSource, taskSource, watchEnds } from './desk.js'
+import { Desk, deskTexts, times } from './desk.jsx'
+import { updateSource, watchUpdates } from './updates.js'
+
+export const inject = ['slots']
+
+// One clock for every row's relative time; it runs only while a row is mounted.
+const listeners = new Set()
+let timer
+function useMinute() {
+  const [t, set] = useState(Date.now)
+  useEffect(() => {
+    listeners.add(set)
+    timer ??= setInterval(() => { const n = Date.now(); listeners.forEach(f => f(n)) }, 60000)
+    return () => {
+      listeners.delete(set)
+      if (!listeners.size) { clearInterval(timer); timer = undefined }
+    }
+  }, [])
+  return t
+}
+
+// Line 2 of a session row (p2#4).
+function StatusLine({ sessionId, useSessionStatus, useSessions }) {
+  const status = useSessionStatus(map => map.get(sessionId))
+  const updatedAt = useSessions(list => list.byId[sessionId]?.updatedAt)
+  const line = statusLine(status, updatedAt, useMinute())
+  return <span data-hookah-ui-status="" data-hui-failed={line === FAILED ? '' : undefined}>{line}</span>
+}
+
+// Spec 0046: a newer version of a plugin waits.
+function UpdateDot({ useUpdates, wide, t }) {
+  return useUpdates(waits => waits) ? <span data-hui-update={wide ? 'row' : 'rail'}><span data-hui-heard="">{t('update')}</span></span> : null
+}
+
+export function apply(ctx) {
+  ctx.effect(() => {
+    const root = document.documentElement
+    const style = document.createElement('style')
+    style.dataset.plugin = 'hookah-ui'
+    style.textContent = css + replyCss
+    root.dataset.hookahUi = ''
+    document.head.appendChild(style)
+    return () => {
+      style.remove()
+      delete root.dataset.hookahUi
+    }
+  }, 'hookah-ui scope')
+  ctx.inject(['theme'], installIcons)
+  ctx.effect(() => watchWork(), 'hookah-ui working group')
+  ctx.effect(() => watchSheets(), 'hookah-ui sheets')
+  ctx.effect(() => watchCopied(), 'hookah-ui copied')
+  ctx.effect(() => rememberFrame(), 'hookah-ui first frame')
+  ctx.effect(() => brandTab(icon), 'hookah-ui browser tab')
+
+  const cell = (key, options, component) => ctx.slots.inject(key, () => ctx.slots.register({ name: key, ...options }, component))
+  cell('sidebar.session.row.trailing', { id: 'hookah-ui-status', order: -1 }, StatusLine)
+  // Spec 0031 row 1: a code block in the language hookah-ui is an interactive reply.
+  ctx.inject(['sessions'], c => {
+    // The composer's own way: the message shows at once and the view follows it.
+    const send = async (sessionId, text) => {
+      const { kind } = await c.sessions.scope(sessionId).get('conversation').sendSession(c.sessions.binding(sessionId).session, text, [], 'queue')
+      if (kind === 'error') throw new Error('not sent')
+    }
+    c.slots.inject('conversation.chat.markdown.fence', () => c.slots.register(
+      { name: 'conversation.chat.markdown.fence', key: 'hookah-ui', id: 'hookah-ui-reply' }, props => <Reply {...props} send={send} />))
+  })
+  // The host half's own entry (cordis.patch.yml) holds the setting; the row shows while the host serves it.
+  ctx.inject(['configForms'], c => {
+    const form = c.configForms.get('hookah-ui'), name = 'settings.general.group.display.item'
+    c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
+      { name, id: 'hookah-ui-replies', order: 13.5, inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
+  })
+  // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
+  ctx.inject(['locale', 'connection'], c => {
+    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang] }]))), 'hookah-ui words')
+    const say = c.locale.bind('settings'), account = c.locale.bind('settings.account'), signedIn = () => account('signedIn')
+    const own = (name, component) => c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-here', order: -1, locale: NS }, component))
+    own('sidebar.footer.action', props => <Here {...props} signedIn={signedIn} />)
+    own('conversation.input.dock', props => <Offline {...props} connection={c.connection} say={say} />)
+  })
+  // Spec 0048 row 3. The automation tasks come when the host has them and this peer may read them.
+  const tasks = taskSource()
+  ctx.inject(['remote', 'remote.schedule', 'remoteAccess'], c => {
+    c.remoteAccess.whenAccess('schedule/catalog', () => tasks.open(() => c.remote.schedule.catalog(), listener => {
+      const stops = [c.remote.$on('schedule/changed', listener), c.on('connection/reset', listener)]
+      return () => { for (const stop of stops) stop() }
+    }))
+  })
+  ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
+    const marks = c.uiSession.sessionStatus, requests = requestSource(c.slots)
+    c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
+    const face = {
+      hooks: { tasks: tasks.face, requests, ready: marks.readingReady },
+      time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),
+      open: id => { c.uiWorkspace.openSession(id) },
+      openTasks: () => { c.layout.selectPanel('schedules') },
+      markRead: id => { marks.mark(id, false).catch(() => {}) },
+    }
+    c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
+  })
+  // Spec 0046: who may not manage plugins is told of no update.
+  ctx.inject(['locale', 'layout', 'remote', 'remote.pluginManager', 'remoteAccess'], c => {
+    const updates = updateSource(), name = 'sidebar.panellist.trailing', words = c.locale.bind('pluginManager')
+    c.remoteAccess.whenAccess('pluginManager/listVersions', () => {
+      const stops = [
+        watchUpdates(updates, {
+          manager: c.remote.pluginManager, changed: listener => c.remote.$on('plugin-manager/changed', listener),
+          panel: c.layout.panelInfo, refresh: () => words('refresh'),
+        }),
+        c.slots.inject(name, () => c.slots.register({ name, id: 'plugins', locale: NS, inject: () => ({ hooks: { updates: updates.face } }) }, UpdateDot)),
+      ]
+      return () => { for (const stop of stops) stop() }
+    })
+  })
+  // Spec 0013 row 1: Mr. Coal shadows dsh-client-ui-brand-official's whale (priority 0) in every
+  // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
+  cell('sidebar.brand.mark', { priority: -1 }, CoalMark)
+  cell('sidebar.brand.name', { priority: -1 }, HookahName)
+  ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.input.overlay', () =>
+    c.slots.register({ name: 'conversation.input.overlay', id: 'hookah-ui-coal', order: -10 }, Peek)))
+  ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.hero.frame', () =>
+    c.slots.register({ name: 'conversation.hero.frame', id: 'pixel-whale', priority: -1, inject: () => ({ hooks: { ready: c.uiSession.sessionStatus.readingReady } }) }, CoalFrame)))
+}

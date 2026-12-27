@@ -9,35 +9,35 @@ decisions:
   text: |-
     The four cards that wait for the user (question, plan review, command approval, computer-use approval) are one card: the input field's fill, a 1px --hui-ring line, 14px corners, 20px at the sides; first what is asked, in the body size and not bold, then what is needed to answer, then one row with what goes back or aside at the left and the buttons at the right. No card has a header, a status or an amber frame of its own (owner 2026-12-23: 2A).
   paths:
-  - patches/dsh-client-ui-user-questions.patch
-  - patches/dsh-client-ui-approval.patch
-  - src/client/styles.css
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-approval.patch
+  - plugins/ui/client/styles.css
 - id: 2
   grade: ASSUMED
   text: |-
     The running tool group above says who waits, without the tool's name or detail and without the gradient: 'Waiting for your answer' for a question, 'Waiting for your review' for a plan, 'Waiting for your approval' for a command or computer use, in every language dsh ships (owner 2026-12-23: 2A).
   paths:
-  - patches/dsh-client-ui-chat.patch
-  - src/client/work.js
+  - plugins/ui/patches/dsh-client-ui-chat.patch
+  - plugins/ui/client/work.js
 - id: 3
   grade: ASSUMED
   text: |-
     A command approval is as wide as the conversation (owner 2026-12-23: 1A): 'Run this command?' ('Allow <tool>?' for any other tool), an amber tag for the access it asks for ('Full access', 'Workspace write'), what the agent or the rule gives as the reason in --dsw-alias-label-secondary, and the command in a code block with its line breaks and shell colours, long lines wrapped. A script of more than ten lines scrolls in its block, and its number of lines stands at the left of the buttons (owner: 3A).
   paths:
-  - patches/dsh-client-ui-approval.patch
-  - patches/dsh-client-ui-chat.patch
+  - plugins/ui/patches/dsh-client-ui-approval.patch
+  - plugins/ui/patches/dsh-client-ui-chat.patch
 - id: 4
   grade: ASSUMED
   text: |-
     A question card has two widths (owner 2026-12-23: 4A): 480px while every question of the set and every option's description take at most three lines at that width, the conversation's width as soon as one takes more. The set keeps one width. Plan reviews and computer use are 480px wide.
   paths:
-  - patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
 - id: 5
   grade: ASSUMED
   text: |-
     The question card has no scroll area of its own from 480px up: it is as tall as it needs to be and stands in the transcript, which scrolls. On a phone, where it takes the input field's place, it is 70dvh tall at most and question and answers scroll as one. The questions at the end of a text stand on a line of their own in weight 500 and the primary label's colour, what led to them is in the secondary's; a text that is all question, or ends with none, is in the primary's as a whole. The question is Markdown with its line breaks kept. A question or description without any backtick shows file names, --flags, names_with_underscores and calls() as code.
   paths:
-  - patches/dsh-client-ui-user-questions.patch
+  - plugins/ui/patches/dsh-client-ui-user-questions.patch
   history:
   - at: "2026-12-26T09:35:48Z"
     field: text
@@ -50,13 +50,13 @@ decisions:
   text: |-
     Every part of these cards that scrolls fades at the edge that has more behind it, as spec 0016 row 7's areas do.
   paths:
-  - src/client/styles.css
+  - plugins/ui/client/styles.css
 - id: 7
   grade: ASSUMED
   text: |-
     The approval card is an eighth package copy, dsh-client-ui-approval, under the terms of spec 0001 row 8; dsh-cua draws its question with the same card. While the copy is off dsh's own card shows.
   paths:
-  - patches/dsh-client-ui-approval.patch
+  - plugins/ui/patches/dsh-client-ui-approval.patch
 - id: 8
   grade: ASSUMED
   text: |-
