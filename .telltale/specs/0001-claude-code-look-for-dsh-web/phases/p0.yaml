@@ -2382,3 +2382,13 @@ entries:
     the package name in the row is hookah-harness; no Claude name anywhere it ships
   evidence: "`npm test` 339 passed"
   action: decided
+- n: 226
+  decision: 6
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-27T06:44:55Z"
+  attempt: 1
+  claim: |-
+    the banners are redrawn from Mr. Coal's own drawing; no brand asset of anybody else
+  evidence: "`npm test` 339 passed"
+  action: decided

@@ -13,3 +13,7 @@ entries:
   at: "2026-12-26T20:46:30Z"
   note: |-
     Fresh review of the banner: 6 low findings, all fixed (test, light file's unused mask, art.mjs, row 8, 0048 note). Not checked: GitHub and npm themselves.
+- n: 3
+  at: "2026-12-27T06:44:55Z"
+  note: |-
+    Owner 2026-12-27: the banner's crack had an awkward outline and its shadow looked strange. At this size the glow fills the whole crack in a finer light (figure.js, large), and his shadow lies only under his standing front, soft all round, drawn in art.mjs; in the app both stay as they were.

@@ -41,11 +41,16 @@ const roll = ([lit, body, under], name, { n, from, to, y, lift, r, life, go, see
   return { css, art: layer(under, 1.04, 0, 0) + layer(body, .9, -.05, -.12) + layer(lit, .64, -.13, -.3, .7) }
 }
 const LOOK = {
-  dark: { smoke: ['#d3c7b9', '#a3978c', '#756a62'], field: '#36302d', edge: '#7a6255', back: .3, front: .72, air: .6, fire: .8, blend: 'overlay', mask: ' mask="url(#M)"' },
-  light: { smoke: ['#fdfaf6', '#e6dfd7', '#cfc6bc'], field: '#fffdfb', edge: '#d8c8bc', back: .6, front: .85, air: .42, fire: .6, blend: 'multiply', mask: '' },
+  dark: { shade: [.62, .4], pool: .5, smoke: ['#d3c7b9', '#a3978c', '#756a62'], field: '#36302d', edge: '#7a6255', back: .3, front: .72, air: .6, fire: .8, blend: 'overlay', mask: ' mask="url(#M)"' },
+  light: { shade: [.34, .2], pool: .34, smoke: ['#fdfaf6', '#e6dfd7', '#cfc6bc'], field: '#fffdfb', edge: '#d8c8bc', back: .6, front: .85, air: .42, fire: .6, blend: 'multiply', mask: '' },
 }
 const k = 2.42, X = 1020, Y = 262, END = 1240
-const stands = (t, vein) => ({ ...act('work', t), vein, mood: {}, lid: 1, eyes: 'open', bits: [], end: [(END - X) / k, 30 / k], look: [-1.3, .1] })
+const stands = (t, vein) => ({ ...act('work', t), vein, mood: {}, lid: 1, eyes: 'open', bits: [], lit: 0, large: true, look: [-1.3, .1] })
+/**
+ * What lies on the field under him, at this size finer than his own: a shadow only where his front stands on it, dark at
+ * his foot and soft all round, and, `warm`, the light of his heat.
+ */
+const under = (c, warm) => `<g clip-path="url(#U)"><g transform="translate(${X} ${Y}) scale(${k})">${warm ? `<ellipse cx="-8" cy="1" rx="78" ry="21" fill="url(#W)"/>` : `<g fill="#140b08"><ellipse cx="-8" cy="0" rx="40" ry="6.5" opacity="${c.shade[1]}" filter="url(#B)"/><ellipse cx="-8.5" cy="0" rx="32.5" ry="2.1" opacity="${c.shade[0]}" filter="url(#A)"/></g>`}</g></g>`
 for (const [theme, c] of Object.entries(LOOK)) {
   const file = at(`.github/assets/banner-${theme}.svg`), was = readFileSync(file, 'utf8')
   // Kept from the banner before: the ground (its gradient and its dots), the name and the frame.
@@ -57,7 +62,9 @@ for (const [theme, c] of Object.entries(LOOK)) {
   const css = `@keyframes heat{from{opacity:0}to{opacity:1}}.h{animation:heat 3.6s ease-in-out infinite alternate}${back.css}${front.css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}`
   const more = glow('G', 1010, 230, 560, c.air, '#ff7a3c') + glow('F', 1000, 250, 330, c.fire, '#ff7d33')
     + (c.mask && '<linearGradient id="MG"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity=".4"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient><mask id="M"><rect width="1280" height="320" fill="url(#MG)"/></mask>')
+    + `<clipPath id="U"><path d="M742 ${Y + .8}H${END}V320H742Z"/></clipPath><radialGradient id="W"><stop stop-color="#ff7a3c" stop-opacity="${c.pool}"/><stop offset=".5" stop-color="#ff7a3c" stop-opacity="${c.pool * .3}"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>`
+    + ['A', 1.3, 'B', 4].reduce((all, one, i, list) => i % 2 ? all : `${all}<filter id="${one}" x="-40%" y="-300%" width="180%" height="700%"><feGaussianBlur stdDeviation="${list[i + 1] * 1.6} ${list[i + 1]}"/></filter>`, '')
     + `<linearGradient id="H" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c.smoke[1]}" stop-opacity="0"/><stop offset=".7" stop-color="${c.smoke[1]}" stop-opacity=".8"/></linearGradient>`
-  const art = `<rect width="1280" height="320" fill="url(#G)"/><g opacity="${c.back}">${back.art}</g><rect x="742" y="${Y}" width="${END - 742}" height="110" rx="30" fill="${c.field}" stroke="${c.edge}" stroke-width="1.5"/>${him(stands(3, [.6, .8]), theme, X, Y, k)}<g class="h">${him(stands(5.3, [1.08, 1]), theme, X, Y, k)}</g><g opacity="${c.front}"${c.mask}><rect y="${Y}" width="742" height="58" fill="url(#H)"/>${front.art}</g><rect class="h" width="1280" height="320" fill="url(#F)" style="mix-blend-mode:${c.blend}"/>`
+  const art = `<rect width="1280" height="320" fill="url(#G)"/><g opacity="${c.back}">${back.art}</g><rect x="742" y="${Y}" width="${END - 742}" height="110" rx="30" fill="${c.field}" stroke="${c.edge}" stroke-width="1.5"/><g class="h">${under(c, true)}</g>${under(c)}${him(stands(3, [.6, .8]), theme, X, Y, k)}<g class="h">${him(stands(5.3, [1.08, 1]), theme, X, Y, k)}</g><g opacity="${c.front}"${c.mask}><rect y="${Y}" width="742" height="58" fill="url(#H)"/>${front.art}</g><rect class="h" width="1280" height="320" fill="url(#F)" style="mix-blend-mode:${c.blend}"/>`
   writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320"><title>Hookah Harness</title><style>${css}</style><defs>${defs}${more}</defs><g clip-path="url(#c)">${ground}<g>${art}</g><g transform="translate(88 96) scale(4.5)">${name}</g>${frame}`)
 }
