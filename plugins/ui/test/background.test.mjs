@@ -18,7 +18,7 @@ const load = async (options) => {
 }
 // dsh's own reader of tool-call arguments, so the test knows how it hands out strings.
 const { PartialArguments } = await load({ entryPoints: [join(dshRoot, 'node_modules/@deepseek-ai/dsh-util-values/src/partial-json.ts')] })
-const { backgroundWork, backgroundWords, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
+const { atWork, backgroundWork, backgroundWords, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
   entryPoints: ['plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts'],
 })
 
@@ -189,4 +189,13 @@ test('a card names a job\'s exit code and the reason somebody gave, and a subage
   assert.equal(lines('name').length, 8)
   assert.deepEqual(new Set(lines('name').map(subagentName)), new Set(['agent-60']))
   assert.deepEqual(new Set(lines('from').map(subagentName)), new Set([undefined]), 'where it comes from stays a sentence')
+})
+
+test('of a coordinator\'s threads the line tells those at work, not those that wait for the owner (0163 row 1)', () => {
+  const items = new Map([['hookah-threads', [item('merge me', 'attention'), item('a'), item('b', 'waiting')]], ['subagents', [item('s', 'attention')]]])
+  const left = atWork(items)
+  assert.deepEqual([left.get('hookah-threads').map(({ text }) => text), left.get('subagents').length, items.get('hookah-threads').length], [['a'], 1, 3])
+  const none = new Map([['subagents', []]])
+  assert.equal(atWork(none), none)
+  assert.equal(atWork(undefined), undefined)
 })

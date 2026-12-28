@@ -91,6 +91,7 @@ export function hookRuntime() {
       return context
     },
     useContext: (context) => context.value,
+    useSyncExternalStore: (subscribe, getSnapshot) => { React.useEffect(() => subscribe(() => {}), [subscribe]); return getSnapshot() },
     Fragment: function Fragment({ children }) { return children },
   }
   /** The host tree with every function component expanded, each keeping its hooks under its position. */

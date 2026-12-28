@@ -1963,3 +1963,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 207
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:51:10Z"
+  attempt: 1
+  claim: |-
+    0163 p1: still one factory from client/index.jsx; a test reads what it asks the module table for: react, its jsx runtime and dsh's controls
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided

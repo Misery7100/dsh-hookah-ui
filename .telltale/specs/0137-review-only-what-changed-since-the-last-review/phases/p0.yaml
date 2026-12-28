@@ -295,3 +295,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 32
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    0163 p1: Skip review is still set only in the project's settings; nothing on the host changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided

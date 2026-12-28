@@ -27,6 +27,7 @@ async function mount(state, { slot = 'main', onPost, t = (key) => key, navigator
     const reply = (status, body) => ({ ok: status < 300, status, json: async () => body })
     const read = (value) => (value.error === undefined ? reply(200, value) : reply(503, value))
     if (url === '/hookah/projects/state') return reply(200, { refreshMs: 60000, defaults: {}, ...state })
+    if (url === '/hookah/projects/owners') return reply(200, { refreshMs: 60000, owners: state.owners ?? {} })
     if (url === '/hookah/projects/models') return read(page.models)
     if (url === '/hookah/projects/presets') return read(presets)
     if (url === '/hookah/providers/state') return providers === undefined ? reply(404, {}) : reply(200, providers)
@@ -194,10 +195,8 @@ test('session owners: read only while the sidebar has the service, set at each r
   }
 })
 
-test('panel state: a read its own reload or unmount aborted shows no error', async () => {
-  const runtime = hookRuntime()
-  const sets = []
-  const React = { ...runtime.React, useState: (initial) => { const [value, set] = runtime.React.useState(initial); return [value, (next) => { sets.push(next); set(next) }] } }
+test('panel state: a read its own unmount aborted shows no error, then or when the page is back', async () => {
+  const runtime = hookRuntime(), { React } = runtime
   let Page
   loadClient(React).api.apply({
     effect: (fn) => fn(), inject: () => {},
@@ -211,7 +210,10 @@ test('panel state: a read its own reload or unmount aborted shows no error', asy
     runtime.render(Page, { useSessionStatus: () => new Map(), t: (key) => key })
     runtime.unmount()
     await settle()
-    assert.deepEqual(sets, [])
+    const alerts = nodes(runtime.render(Page, { useSessionStatus: () => new Map(), t: (key) => key })).filter((n) => n.props?.role === 'alert')
+    assert.deepEqual(alerts, [])
+    runtime.unmount()
+    await settle()
   } finally {
     globalThis.fetch = saved
   }
@@ -1185,8 +1187,8 @@ test('pull requests: a thread\'s states, number, signals and actions; the tab wi
 test('way back: a session of a project shows its project in the header and leads to its page, a thread\'s row opened (0129 P1)', async () => {
   const thread = (sessionId, task, state) => threadOf(sessionId, task, state, { lastReportAt: Date.now() })
   const project = projectOf('dot', 'Dot', { threads: [thread('w1', 'working one', 'working'), thread('w2', 'other one', 'idle'), thread('r1', 'done one', 'resolved')] })
-  const owner = (kind) => ({ projectId: 'dot', name: 'Dot', kind }), sessions = { w1: owner('thread'), r1: owner('thread'), hub: owner('coordinator') }
-  await over({ projects: [project], sessions }, { t: 'en' }, async (page) => {
+  const owner = (kind) => ({ projectId: 'dot', name: 'Dot', kind }), sessions = { w1: owner('thread'), r1: owner('thread'), hub: owner('coordinator'), old: owner('coordinator') }
+  await over({ projects: [project], sessions, owners: { hub: 'hub', w1: 'hub' } }, { t: 'en' }, async (page) => {
     // Row 1: dsh's session header seat, left of agent-preset's -10, given the session id.
     const seat = page.registered['conversation.session.header.actions']
     assert.deepEqual([seat.options.id, seat.options.order], ['hookah-projects', -20])
@@ -1223,8 +1225,10 @@ test('way back: a session of a project shows its project in the header and leads
     assert.equal(await header('stranger'), null)
     await land()
     assert.deepEqual(expanded(), [])
-    // A coordinator lands on the project's page with no row opened.
-    await back('hub')
+    // A coordinator's session has its project as a view, and no way back (0163 row 7).
+    assert.equal(await header('hub'), null)
+    // One before it has no such view, and lands on the project's page with no row opened.
+    await back('old')
     assert.deepEqual([onProject(), expanded()], [true, []])
   })
 })
@@ -1286,5 +1290,158 @@ test('proposed rules: on the project\'s page with Add to rules and Dismiss, and 
   await over({ projects: [projectOf('dot', 'Dot')] }, { t: 'en' }, async (page) => {
     await page.open('Dot')
     assert.equal(page.find((n) => n.props['aria-label'] === 'Proposed rules'), undefined)
+  })
+})
+
+/** A store as dsh's services are: a value, its listeners, and how often it is watched. */
+const store = (value) => {
+  const told = new Set()
+  return { told, getSnapshot: () => value, subscribe: (fn) => { told.add(fn); return () => told.delete(fn) }, set: (next) => { value = next; for (const fn of [...told]) fn() } }
+}
+
+/** The browser half in a session: dsh's services, the state and owners it reads, and what it registered there. */
+async function inSession({ project, owners }, body) {
+  const runtime = hookRuntime(), slots = new Map(), disposers = [], reads = [], opened = [], logged = mock.method(console, 'error', () => {})
+  const mounted = store(undefined), status = store(new Map()), locale = store({ revision: 1 })
+  const services = {
+    sessionPanelActivities: { register: (activity) => { services.activity = activity; return () => { services.activity = undefined } } },
+    'uiSession.sessionStatus': status, uiSession: { sessionStatus: status },
+    sidebarRight: { mounted, openResource: (...args) => { if (services.noTab) throw new Error('no type'); opened.push(args) } },
+  }
+  let dictionary
+  const t = (key) => dictionary.en[key] ?? key
+  const ctx = {
+    get: (name) => services[name],
+    effect: (fn) => { const off = fn(); disposers.push(off); return off },
+    // As dsh's: a service that was not asked for by its name is not there.
+    inject: (names, fn) => { if (names.every((n) => services[n] !== undefined)) fn({ effect: ctx.effect, ...Object.fromEntries(names.map((n) => [n, services[n]])) }) },
+    locale: { ...locale, register: (_ns, d) => { dictionary = d; return () => {} }, bind: () => t },
+    slots: { inject: (_owner, fn) => fn(), register: (options, component) => { slots.set(options.name, { options, component }); return () => slots.delete(options.name) } },
+    layout: layoutStub(), uiWorkspace: { openSession: (id) => opened.push(id) },
+  }
+  const saved = globalThis.fetch, reply = (value) => ({ ok: true, status: 200, json: async () => value })
+  const said = { project, owners }
+  globalThis.fetch = async (url, init) => {
+    reads.push(url)
+    if (init?.method === 'POST' && said.refuse !== undefined && url.endsWith('/project/archive')) return { ok: false, status: 409, json: async () => ({ error: said.refuse }) }
+    return reply(url === '/hookah/projects/owners' ? { refreshMs: 60000, owners: said.owners } : { refreshMs: 60000, defaults: {}, projects: [structuredClone(said.project)] })
+  }
+  try {
+    loadClient(runtime.React).api.apply(ctx)
+    await settle()
+    // Whatever the body watches ends with it, also when an assertion fails: a poll's timer would keep the run alive.
+    const watch = (source, fn) => { const off = source.subscribe(fn); disposers.push(off); return off }
+    await body({ ctx, watch, runtime, slots, services, reads, opened, mounted, status, locale, said, logged, t })
+  } finally {
+    runtime.unmount()
+    for (const off of disposers) off?.()
+    logged.mock.restore()
+    globalThis.fetch = saved
+  }
+}
+const ledOf = () => projectOf('dot', 'Dot', {
+  coordinator: { sessionId: 'hub', state: 'idle', live: true }, queued: [{ id: 'q1', task: 'wait for it', startsAt: new Date(2026, 11, 29, 18, 5).toISOString(), factor: 2 }, { id: 'q2', task: 'no time yet' }],
+  threads: [
+    threadOf('w1', 'write it', 'working', { step: 13, usage: { cost: 0.45 } }),
+    threadOf('m1', 'ready\none', 'resolved', { fullTask: 'ready one, in full', pr: { number: 214, state: 'open', checks: 'success', mergeReady: true }, usage: { cost: 1.5 } }),
+    threadOf('c1', 'red one', 'resolved', { pr: { number: 9, state: 'open', checks: 'failure', stuck: 'checks', rounds: 3 } }),
+    threadOf('b1', 'stuck one', 'idle', { lastStatus: 'blocked', lastReportAt: 5 }),
+    threadOf('a1', 'old one', 'archived'),
+  ],
+})
+
+test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s order, with a word at its end (0163 rows 1-4)', async () => {
+  await inSession({ project: ledOf(), owners: { hub: 'hub', w1: 'hub', m1: 'hub' } }, async ({ watch, slots, services, reads, opened, status, locale, runtime, logged, t }) => {
+    const { activity } = services
+    assert.deepEqual([activity.id, activity.title(), activity.order > 100 && activity.order < 200], ['hookah-threads', 'Threads', true], 'after change requests, before subagents')
+    // A thread's own panel has no such section, and reads no projects for it.
+    const other = activity.observe('w1'), offOther = watch(other, () => {})
+    assert.deepEqual([other.getSnapshot(), reads.filter((url) => url.endsWith('/state')).length], [[], 0])
+    assert.equal(other.getSnapshot(), other.getSnapshot(), 'the same list while nothing changed')
+
+    let told = 0
+    const hub = activity.observe('hub'), off = watch(hub, () => { told++ })
+    await settle()
+    const lines = hub.getSnapshot()
+    assert.ok(told > 0)
+    assert.deepEqual(lines.map(({ id, status: at, time }) => [id, at, time]), [
+      ['m1', 'attention', 'ready'], ['c1', 'attention', 'CI failed'],
+      ['w1', 'running', 'step 13'], ['b1', 'waiting', 'blocked'], ['queued:q1', 'waiting', 'at 18:05'], ['queued:q2', 'waiting', 'queued'],
+    ])
+    assert.equal(hub.getSnapshot(), lines)
+    assert.deepEqual([lines[0].text, lines[0].details], ['ready one', { title: 'ready one, in full', statusText: 'Ready to merge', description: ['PR #214 · $1.50'] }])
+    assert.doesNotMatch(JSON.stringify(lines), /threads\/|\/w\//, 'no branch and no path (0128 row 13)')
+
+    // Row 3: beside the coordinator; a start in the queue opens nothing.
+    lines[0].action.onClick()
+    assert.deepEqual(opened, [['dsh-resource://subagentchat/session/m1', { kind: 'subagentchat', destination: 'sidebar' }]])
+    assert.equal(lines[4].action, undefined)
+    services.noTab = true
+    lines[0].action.onClick()
+    assert.deepEqual([opened.at(-1), logged.mock.calls.length], ['m1', 1], 'without dsh\'s tab, in the main view')
+
+    // The mark is the page's own.
+    const seat = slots.get('conversation.session.panel.activity.item.status')
+    assert.equal(seat.options.key, 'hookah-threads')
+    const mark = (itemId) => runtime.render(seat.component, { ...seat.options.inject('hub'), itemId, useSessionStatus: (select) => select(status.getSnapshot()) })
+    assert.deepEqual([nodes(mark('c1'))[0].props['data-tone'], mark('gone')], ['bad', null])
+
+    // A dialog makes a thread the owner's; its click stays the same one.
+    status.set(new Map([['w1', { pendingInteraction: {} }]]))
+    const asks = hub.getSnapshot().find(({ id }) => id === 'w1')
+    assert.deepEqual([asks.status, asks.time, asks.action.onClick === lines[2].action.onClick], ['attention', 'asks you', true])
+    const before = hub.getSnapshot()
+    locale.set({ revision: 2 })
+    assert.notEqual(hub.getSnapshot(), before, 'worded again in another language')
+    assert.equal(t('threadsTitle'), 'Threads')
+
+    off(); offOther()
+  })
+})
+
+test('the view Project: there only while a coordinator is on screen; no title, no way back, no question of its own (0163 rows 5, 6)', async () => {
+  const project = ledOf(), asking = new Map([['hub', { pendingInteraction: { questions: [{ question: 'Which one?' }] } }]])
+  await inSession({ project, owners: { hub: 'hub', w1: 'hub' } }, async ({ ctx, watch, services, slots, mounted, opened, runtime, said }) => {
+    const view = () => slots.get('conversation.view'), show = async (id) => { mounted.set(id); await settle() }
+    assert.equal(view(), undefined)
+    await show('w1')
+    assert.equal(view(), undefined, 'not in a thread')
+    await show('hub')
+    assert.deepEqual([view().options.id, view().options.label()], ['hookah-project', 'Project'])
+    const { component, options } = view()
+    const props = { ...options.inject('hub'), useSessionStatus: (select) => select(asking) }
+    const render = async () => { runtime.render(component, props); await settle(); return runtime.render(component, props) }
+    const tree = await render()
+    const text = flat(tree)
+    assert.match(text, /2 need you · 1 working/)
+    assert.match(text, /Threads 6/)
+    assert.doesNotMatch(text, /Which one\?/, 'the coordinator\'s question stands in the input field')
+    assert.deepEqual([inClass(tree, 'hui-pj-back').length, inClass(tree, 'hui-pj-to').length, inClass(tree, 'hui-pj-strip').length], [0, 0, 1])
+    assert.ok(nodes(tree).some((n) => n.props['data-conversation-composer-overlay'] === ''), 'dsh lays the input field over it')
+    assert.equal(opened.length, 0)
+
+    // An archive of the project takes the session on screen along: the page comes, with the outcome (0128 row 29).
+    const press = async (label) => { buttonsIn(runtime.render(component, props)).find((n) => labelOf(n) === label || flat(n) === label).props.onClick({}); await settle(); return runtime.render(component, props) }
+    await press('Settings for Dot')
+    await press('Archive…')
+    said.refuse = 'a thread still works'
+    await press('Stop and archive')
+    ctx.layout.set(null)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    assert.deepEqual(ctx.layout.selected, ['hookah-projects'])
+
+    // A new coordinator took over: read again at once, the old one's view goes.
+    const lines = services.activity.observe('hub')
+    watch(lines, () => {})
+    assert.equal(lines.getSnapshot().length, 6)
+    said.owners = { new: 'new', hub: 'new' }
+    await press('Pause')
+    await settle()
+    assert.equal(view(), undefined, 'the session on screen coordinates nothing now')
+    assert.deepEqual(lines.getSnapshot(), [], 'nor has it threads, though the projects as read still name it')
+    await show('new')
+    assert.equal(view().options.id, 'hookah-project')
+    await show('w1')
+    assert.equal(view(), undefined, 'gone with the coordinator')
   })
 })

@@ -7,18 +7,18 @@ import { DeleteProject, NewThread } from './dialogs.jsx'
 import { Cell, Ring, Strip, Week, levelOf } from './numbers.jsx'
 import { List, Mark, OpenPr, PauseButton, Post, RolloverButton, StartCoordinator, restsSince } from './rows.jsx'
 import { ProjectSettings } from './settings.jsx'
-import { contextOf, kilo, money, pausedText, rolloverLimit, threadRows } from './state.js'
+import { contextOf, isWorking, kilo, money, pausedText, rolloverLimit, threadRows } from './state.js'
 import { fill, plural } from './words.js'
 
 /** The coordinator's context against the size a new one takes over at; its name opens its session, and the whole figure is the target. */
-function Coordinator({ project, data, now, openSession, reload, t }) {
+function Coordinator({ project, data, now, inside, openSession, reload, t }) {
   const coordinator = project.coordinator, live = project.archivedAt === undefined, limit = rolloverLimit(data.defaults), used = contextOf(coordinator), archived = coordinator?.state === 'archived'
   if (coordinator === undefined) return <Cell name={t('coordinator')} value={<>{t('nobody')}<span className="hui-pj-sr">. {t('noCoordinator')}</span></>} about={t('noCoordinator')}>{live && <StartCoordinator project={project} reload={reload} t={t} />}</Cell>
   const about = archived ? t('noCoordinator') : [`${restsSince(coordinator, now, t)}.`, limit > 0 && fill(t('rollsOverAt'), { limit: kilo(limit) }),
     // Hookah's own waits show here, since dsh lists no job for them (0141 row 6).
     project.prWaits > 0 && plural(t, 'watchingPulls', project.prWaits)].filter(Boolean).join(' ')
   return <Cell about={about} level={archived ? undefined : levelOf(used, limit)}
-    name={<button type="button" className="hui-pj-to" aria-label={`${fill(t('openSessionOf'), { task: t('coordinator') })}. ${about}`} onClick={() => openSession(coordinator.sessionId)}>{t('coordinator')}<IconRightUpOutlineRegular size={13} aria-hidden="true" /></button>}
+    name={inside ? t('coordinator') : <button type="button" className="hui-pj-to" aria-label={`${fill(t('openSessionOf'), { task: t('coordinator') })}. ${about}`} onClick={() => openSession(coordinator.sessionId)}>{t('coordinator')}<IconRightUpOutlineRegular size={13} aria-hidden="true" /></button>}
     value={archived ? t('stateArchived') : used === undefined ? t(coordinator.state === 'working' ? 'stateWorking' : 'stateIdle') : kilo(used)}
     // While a rollover runs it says so, with no second Roll over (0127 row 17).
     words={!archived && (project.rollover !== undefined ? t('takingOver') : used !== undefined && (limit > 0 ? fill(t('ofContext'), { limit: kilo(limit) }) : t('contextWord')))}>
@@ -99,10 +99,12 @@ function Pulls({ pulls, t }) {
   </>
 }
 
-/** Open | Pull requests | History; one row at a time is open over all of them (0128 row 2). */
-function Threads({ project, data, asking, reload, t, ...rest }) {
+/** Open | Pull requests | History; in a coordinator's session the first is called Threads. One row at a time is open over all of them (0128 row 2). */
+function Threads({ project, data, asking, inside, reload, t, ...rest }) {
   const [tab, setTab] = useState('open'), [opened, setOpened] = useState(undefined), pulls = usePulls(project, data.forge === true)
-  const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking }), { history } = threadRows([project], { history: true })
+  const { needs: all, progress } = threadRows([project], { history: false, projectRows: false, asking }), { history } = threadRows([project], { history: true })
+  // In its own session the coordinator's question stands in the input field below.
+  const needs = inside ? all.filter(row => row.kind !== 'coordinator') : all
   const resolved = history.filter(row => row.state === 'resolved').map(row => row.thread)
   // The way back from a thread's session opens its row once, on History when it is there (0129 row 6).
   useEffect(() => {
@@ -115,7 +117,7 @@ function Threads({ project, data, asking, reload, t, ...rest }) {
     setTimeout(() => globalThis.document?.querySelector?.('.hui-pj-name[aria-expanded="true"]')?.scrollIntoView?.({ block: 'center' }))
   })
   const list = { opened, setOpened, reload, t, ...rest }
-  const tabs = [['open', fill(t('filterOpen'), { n: needs.length + progress.length })],
+  const tabs = [['open', fill(t(inside ? 'filterThreads' : 'filterOpen'), { n: needs.length + progress.length })],
     ...data.forge === true ? [['pulls', pulls?.items === undefined ? t('pullList') : fill(t('filterPulls'), { n: pulls.items.length })]] : [],
     ['history', fill(t('filterHistory'), { n: history.length })]]
   return <>
@@ -135,12 +137,19 @@ function Threads({ project, data, asking, reload, t, ...rest }) {
   </>
 }
 
-export function Project({ project, data, onBack, reload, t, ...rest }) {
+/** '3 need you · 2 working', where the page has the project's name. */
+function Summary({ project, asking, t }) {
+  const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking }), waits = needs.filter(row => row.kind !== 'coordinator').length, works = progress.filter(isWorking).length
+  return <p className="hui-pj-sub hui-pj-sum">{waits > 0 && <span className="hui-pj-state" data-tone="ask">{plural(t, 'needYou', waits)}</span>}{waits > 0 && works > 0 && ' · '}{works > 0 ? fill(t('workingCount'), { n: works }) : waits === 0 && t('nothingWorks')}</p>
+}
+
+/** `inside`: as the view of its coordinator's session, whose header has the name and the way out (0163 row 5). */
+export function Project({ project, data, onBack, inside, reload, t, ...rest }) {
   const [dialog, setDialog] = useState(undefined), close = () => setDialog(undefined)
-  const archived = project.archivedAt !== undefined, rules = project.ruleProposals ?? [], all = { project, data, reload, t, ...rest }
+  const archived = project.archivedAt !== undefined, rules = project.ruleProposals ?? [], all = { project, data, inside, reload, t, ...rest }
   return <>
-    <button type="button" className="hui-pj-back" onClick={onBack}><IconChevronLeftOutlineRegular size={14} aria-hidden="true" />{t('title')}</button>
-    <header className="hui-pj-top"><h1>{project.name}</h1>
+    {!inside && <button type="button" className="hui-pj-back" onClick={onBack}><IconChevronLeftOutlineRegular size={14} aria-hidden="true" />{t('title')}</button>}
+    <header className="hui-pj-top"><h1 className={inside ? 'hui-pj-sr' : undefined}>{project.name}</h1>{inside && <Summary {...all} />}
       {archived ? <Post url="/hookah/projects/project/archive" body={{ projectId: project.id, archived: false }} failed="unarchiveFailed" reload={reload} t={t} aria-label={fill(t('unarchiveOf'), { name: project.name })}>{t('unarchive')}</Post>
         : <PauseButton project={project} reload={reload} t={t} kind={project.pausedAt === undefined ? 'quiet' : 'line'} bare={project.pausedAt === undefined} />}
       <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => setDialog('settings')}>{t('settings')}</Button>

@@ -76,7 +76,7 @@ index 0d74952..f4d5736 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..7f44b09 100644
+index c8149dc..1ad857e 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
 @@ -1,36 +1,33 @@
@@ -107,7 +107,7 @@ index c8149dc..7f44b09 100644
  import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from './activities.ts'
  import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
-+import { JOBS } from './background.ts'
++import { JOBS, THREADS } from './background.ts'
 +import { FOLD_LIMIT, foldItems, MIN_FOLD_HIDDEN } from './fold.ts'
  import type { NS, SessionPanelKey } from './locales.ts'
 +import { jobNotes, subagentName, type CardNote } from './card.ts'
@@ -171,7 +171,7 @@ index c8149dc..7f44b09 100644
    item: SessionPanelActivityItem,
    statusIcon: ReactNode,
    statusLabel: string,
-@@ -271,21 +270,44 @@ function buildHoverDetails(
+@@ -271,21 +270,45 @@ function buildHoverDetails(
    if (details?.usage?.tokens !== undefined) {
      facts.push({ kind: 'tokens', label: formatActivityTokens(details.usage.tokens, t) })
    }
@@ -195,8 +195,10 @@ index c8149dc..7f44b09 100644
      title: details?.title === null ? undefined : (details?.title ?? item.text),
      status: {
 -      label: statusLabel,
+-      time: rowTime === statusLabel ? undefined : rowTime,
 +      label: phrase ? t('activity.after', { status: statusLabel, duration: ran }) : statusLabel,
-       time: rowTime === statusLabel ? undefined : rowTime,
++      // Spec 0163 row 4: a thread's line ends in its state, which the card has in full.
++      time: rowTime === statusLabel || activityId === THREADS ? undefined : rowTime,
      },
      statusIcon,
 -    lines: details?.description,
@@ -220,7 +222,7 @@ index c8149dc..7f44b09 100644
  /** Props of one rendered activity item row. */
  interface ActivityItemRowProps {
    readonly activityId: string
-@@ -316,7 +338,7 @@ function ActivityItemRow({
+@@ -316,7 +339,7 @@ function ActivityItemRow({
    const trailingTime = stopping ? t('activity.stop.stopping') : rowTime
    const statusLabel = stopping
      ? t('activity.stop.stopping')
@@ -229,7 +231,7 @@ index c8149dc..7f44b09 100644
    const action = item.action
    const isExpand = action?.kind === 'expand'
    const isGoto = action?.kind === 'goto'
-@@ -393,10 +415,11 @@ function ActivityItemRow({
+@@ -393,10 +416,11 @@ function ActivityItemRow({
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
@@ -242,7 +244,7 @@ index c8149dc..7f44b09 100644
        </span>
      )
      : undefined
-@@ -459,8 +482,9 @@ function ActivityItemRow({
+@@ -459,8 +483,9 @@ function ActivityItemRow({
      </div>
    )
  
@@ -254,7 +256,7 @@ index c8149dc..7f44b09 100644
      'conversation.session.panel.activity.item.details',
      { itemId: item.id },
      { entryKey: activityId },
-@@ -518,9 +542,7 @@ export interface ActivitySectionProps {
+@@ -518,9 +543,7 @@ export interface ActivitySectionProps {
  /**
   * Render one activity section as a single ordered list (active items
   * `attention` → `running` → `waiting`, followed by settled items newest-first).
@@ -265,7 +267,7 @@ index c8149dc..7f44b09 100644
   * @param props - activity identity, items, overlay callback, fold controls, slot renderer, context-menu hook, and copy.
   * @returns the activity section list.
   */
-@@ -538,16 +560,19 @@ export function ActivitySection({
+@@ -538,16 +561,19 @@ export function ActivitySection({
    const isExpanded = expanded ?? localExpanded
    const toggleFold = useCallback((): void => {
      const next = !isExpanded
@@ -290,7 +292,7 @@ index c8149dc..7f44b09 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +678,7 @@ export function ActivitySection({
+@@ -653,7 +679,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -299,7 +301,7 @@ index c8149dc..7f44b09 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +693,45 @@ export function ActivitySection({
+@@ -668,33 +694,45 @@ export function ActivitySection({
      )
    }
  
@@ -590,14 +592,14 @@ index 0000000..1becfdf
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..2ae670a
+index 0000000..632b154
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
 @@ -0,0 +1,64 @@
 +/** hookah-harness (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
-+import { backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
++import { atWork, backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
 +import { en } from './locales.ts'
 +import type { BackgroundLineProps, SessionIslandPart } from './slots.ts'
 +import { useLogRead } from './use-background-items.ts'
@@ -626,7 +628,7 @@ index 0000000..2ae670a
 +  const calls = useChat(snapshot => snapshot.legacy.runningCalls)
 +  const read = useLogRead(useSession)
 +  const { words, only, job } = useMemo(() => {
-+    const work = read ? backgroundWork(parts, items, waitedOnCommands(calls)) : []
++    const work = read ? backgroundWork(parts, atWork(items), waitedOnCommands(calls)) : []
 +    const said = backgroundWords(work, t('panel.name') === en['panel.name'], t)
 +    return { ...said, job: isJob(work) ? said.only : undefined }
 +  }, [parts, items, calls, read, t])
@@ -2790,10 +2792,10 @@ index fe6f11f..fed35bb 100644
    )
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..9c49bca
+index 0000000..a158237
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,172 @@
 +/**
 + * hookah-harness (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
@@ -2813,6 +2815,9 @@ index 0000000..9c49bca
 +}
 +
 +/** English nouns and verbs of the activities dsh ships; others read as their title and count. */
++/** Id of the activity Projects reports a coordinator's threads under. */
++export const THREADS = 'hookah-threads'
++
 +const PHRASES: Readonly<Record<string, readonly [one: string, many: string]>> = {
 +  subagents: ['subagent working', 'subagents working'],
 +  [JOBS]: ['background job running', 'background jobs running'],
@@ -2902,6 +2907,19 @@ index 0000000..9c49bca
 +    calls.push(node)
 +  }
 +  return best?.description
++}
++
++/**
++ * Hookah Harness (spec 0163 row 1): of a coordinator's threads the chat's line tells those at work. One that waits for
++ * the owner, such as a pull request before its merge, is on the header button instead.
++ * @param items - the Session's activity items by activity id.
++ * @returns the same items, of the threads only the running ones.
++ */
++export function atWork(
++  items: ReadonlyMap<string, readonly SessionPanelActivityItem[]> | undefined,
++): ReadonlyMap<string, readonly SessionPanelActivityItem[]> | undefined {
++  const threads = items?.get(THREADS)
++  return items === undefined || threads === undefined ? items : new Map(items).set(THREADS, threads.filter(({ status }) => status === 'running'))
 +}
 +
 +/**

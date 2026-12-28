@@ -1,0 +1,216 @@
+# telltale: the log of phase 1 of spec 0163: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 163
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-28T22:33:12Z"
+  plan: |-
+    Rows 1-7. New plugins/projects/client/live.js: one shared, counted read of /state and of /owners for whoever looks (page, panel section, view, sidebar). New coordinator.jsx: the activity 'Threads' through sessionPanelActivities (rows 1-4: items from threadRows, mark through the item.status slot, a click through sidebarRight.openResource) and the view through conversation.view, registered only while sidebarRight.mounted is a current coordinator (rows 5, 6). Project.jsx takes 'inside' for the view: no title, no back link. index.jsx: the dialogs of running archives become one part for page and view; SessionBack says nothing for a coordinator (row 7). words.js, page.css, tests. Not settled by the spec: which states count as needs/works/waits for dsh's order; the words at a line's end; where Open session leads from inside the view; what the archive hold does when the view started it; without the subagent plugin a click opens the session itself.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    The row names three groups but not which state is in which, nor dsh's own limits: a line dsh calls failed counts as settled and folds away.
+  evidence: plugins/projects/client/coordinator.jsx:16
+  action: departed
+  proposal: |-
+    ASSUMED: In the section Threads a line is dsh's attention when the owner's turn is due (a failed CI too), running when the thread works, a round is fixed or its pull request opens, and waiting otherwise: checks, a review, what the coordinator answers, idle, queued.
+  options:
+  - "failed for a red CI: dsh would fold it away as settled"
+  - "running for every open thread: the panel's count would never fall"
+  lean: attention, running, waiting as proposed
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    The canvas had the word CI failed in red; dsh gives a line's end no state to style, and the look's own test forbids :has() over classes.
+  evidence: plugins/ui/test/css.test.mjs:18-27
+  action: departed
+  proposal: |-
+    ASSUMED: The word at a line's end is grey for every state; the mark before the line has the colour.
+  options:
+  - "a red word: a slow selector or a change in the copy of the panel"
+  lean: grey word, coloured mark
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    dsh repeats a line's end in its hover card, so a card said CI failed twice.
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: In the look, the hover card of a thread's line leaves out the word at the line's end, since the state stands in it in full; in dsh's own look the word stands twice.
+  options:
+  - "no state in full: one word fewer, but no round and no age"
+  lean: left out by our copy of the panel
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    The chat tab belongs to dsh's subagent plugin; without it openResource throws.
+  evidence: plugins/projects/client/index.jsx:101
+  action: departed
+  proposal: |-
+    ASSUMED: Where dsh has no chat tab for the right sidebar, a click on a thread's line opens the thread in the main view, and the console says why.
+  options:
+  - "do nothing: a line that does not answer"
+  lean: open it in the main view
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    dsh lets a plugin switch to another view only with a focus that view takes; Chat takes none. The coordinator's question stands in the input field under every view.
+  evidence: plugins/projects/client/Project.jsx:106
+  action: departed
+  proposal: |-
+    ASSUMED: In the view Project the coordinator's own question has no row and the figure Coordinator is no link; its question stands in the input field below.
+  options:
+  - a row whose Answer leads nowhere
+  lean: no row
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:44:49Z"
+  attempt: 1
+  claim: |-
+    The page is shown again after an archive that clears the screen (0128 row 29); an archive started in the view would throw the owner out to the page.
+  evidence: plugins/projects/client/index.jsx:66
+  action: departed
+  proposal: |-
+    ASSUMED: Projects brings its page back after an archive only when the page, not the view, was drawn last.
+  options:
+  - "always: the view's owner lands on the old page"
+  lean: only from the page
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:44:50Z"
+  attempt: 1
+  claim: |-
+    dsh tells of the next session while the last one still closes; a view registered in that moment asks for the closed one and dsh logs an error.
+  evidence: plugins/projects/client/index.jsx:116
+  action: departed
+  proposal: |-
+    ASSUMED: The view Project is put in and taken out one microtask after the session on screen changed.
+  options:
+  - "at once: an error at a change from a blank session"
+  lean: one microtask later
+- n: 9
+  at: "2026-12-28T22:44:50Z"
+  note: |-
+    Rows 1-7 hold in a browser over the trial dsh with a made-up coordinator, desktop light and dark and a phone: seven lines in order, the thread beside, the view under the menu, none in another session. Not tried: a real thread's conversation beside its coordinator while it works.
+- n: 10
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:50:58Z"
+  attempt: 1
+  claim: |-
+    The row leaves out resolved threads, yet its own examples ready and CI failed are states of resolved threads whose pull request is open; and running checks have the mark of work.
+  evidence: plugins/projects/client/state.js:28-36
+  action: departed
+  proposal: |-
+    ASSUMED: The section Threads has every thread the pages list as open, a resolved one too while its pull request is open; only threads resolved without one, merged, closed or archived are not in it. Running checks stand among what works.
+  options:
+  - |-
+    leave out every resolved thread: what waits for the owner's merge would not be there
+  lean: as the pages list them
+- n: 11
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:50:58Z"
+  attempt: 1
+  claim: |-
+    What a section reports as needing a person or running is also told at the end of the chat and on the panel's button; a pull request before its merge would look like running work there.
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts:120
+  action: departed
+  proposal: |-
+    ASSUMED: The line at the end of a coordinator's chat tells the threads at work; the button of the session panel has its amber dot while one needs the owner.
+  options:
+  - "neither: a closed panel says nothing of threads"
+  lean: work in the line, need on the button
+- n: 12
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:50:58Z"
+  attempt: 1
+  claim: |-
+    The host calls former coordinators coordinator too; they have no view Project.
+  evidence: plugins/projects/host/routes.js:173-181
+  action: departed
+  proposal: |-
+    ASSUMED: The current coordinator's session has no way back to the project's page; a former one's and a thread's have it until the old page goes.
+  options:
+  - "none for every coordinator: a former one's session leads nowhere"
+  lean: only the current one has none
+- n: 13
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T22:50:58Z"
+  attempt: 1
+  claim: |-
+    Archiving a project from its view archives the session on screen, and the view goes with the dialog that tells the outcome.
+  evidence: plugins/projects/client/index.jsx:68
+  action: departed
+  proposal: |-
+    ASSUMED: When the project was archived from its view, the project's page comes in its place with the outcome; an archived thread changes nothing on screen.
+  options:
+  - "the start screen: a refusal is not seen"
+  lean: "the project's page"
+- n: 14
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    The row does not say where the view's own buttons open a session, nor what stands where the project's name was.
+  evidence: plugins/projects/client/coordinator.jsx:79
+  action: departed
+  proposal: |-
+    ASSUMED: In the view every button that opens a thread's session opens it beside the coordinator, on History too, and the head has '3 need you · 2 working' where the page has the name.
+  options:
+  - "the main view: the coordinator leaves the screen"
+  lean: beside
+- n: 15
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    Who coordinates is asked of the host all the time, in dsh's own look too, since the view must be there before its menu opens.
+  evidence: plugins/projects/client/index.jsx:122
+  action: departed
+  proposal: |-
+    ASSUMED: The host's list of owners is read every refreshMs wherever dsh has a right sidebar, and at once after a change made on the page or in the view.
+  options:
+  - "only in the look: no view in dsh's own"
+  lean: always
+- n: 16
+  at: "2026-12-28T22:50:59Z"
+  review: |-
+    17 findings: 9 fixed (rollover's stale lines, former coordinators' way back, archive from the view, owners read after a change, running checks, chat line, old errors, tests, README), 6 logged (p1#10-15), 2 already logged (p1#4, p1#5); the panel folds long lists as dsh does

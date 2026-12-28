@@ -12,6 +12,10 @@
 .hui-pj-say { margin: 0; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere }
 .hui-pj-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px }
 .hui-pj-end { justify-content: flex-end }
+/* As a view of the coordinator's session the page ends above the input field, whose height dsh gives. */
+.hui-pj-view { box-sizing: border-box; padding-bottom: calc(var(--dsh-composer-height, 152px) + 8px) }
+.hui-pj-view > .hui-pj-page { max-width: 896px; padding: 12px 32px 24px }
+.hui-pj-sum { flex: 1 0 auto; max-width: 100% }
 .hui-pj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:focus-visible, .hui-pj-tabs button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--hui-kit-blue); outline-offset: 2px; border-radius: 6px }
 

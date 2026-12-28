@@ -1,6 +1,5 @@
 // What the pages read from the host and send to it.
 import { useEffect, useState } from 'react'
-import { scrubOwn } from './state.js'
 
 export async function getJson(url, signal) {
   const response = await fetch(url, { credentials: 'same-origin', signal })
@@ -45,21 +44,12 @@ export function poll(url, onData, onError) {
   }
 }
 
-/** Fetch the host's panel state now and every refreshMs while mounted; reload() fetches again now. */
-export function usePanelState() {
-  const [state, setState] = useState({ loading: true })
-  const [generation, setGeneration] = useState(0)
-  useEffect(() => poll('/hookah/projects/state',
-    (data) => setState({ data: scrubOwn(data) }),
-    (error) => setState((previous) => ({ ...previous, loading: false, error: String(error?.message ?? error) }))), [generation])
-  return { ...state, reload: () => setGeneration((n) => n + 1) }
-}
-
 /**
  * What outlives the page: DSH unmounts it when it clears an archived session it last showed, and the panel then
- * selects itself again (0128 rows 1, 29). The view, the thread Archive dialog's job, and how long to hold the panel.
+ * selects itself again (0128 rows 1, 29). The view, the thread Archive dialog's job, how long
+ * to hold the panel, and which of the page and a coordinator's view was drawn last (0163 row 5).
  */
-export const kept = { view: { view: 'dashboard' }, archive: undefined, projectArchive: undefined, holdUntil: 0, notify: undefined, reload: undefined }
+export const kept = { view: { view: 'dashboard' }, archive: undefined, projectArchive: undefined, holdUntil: 0, home: undefined, notify: undefined, reload: undefined }
 
 /** Run an archive with the panel held while it is in flight and for 3 s after. */
 export const holding = async (run) => {

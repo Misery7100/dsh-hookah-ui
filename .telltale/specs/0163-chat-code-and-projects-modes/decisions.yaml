@@ -1,0 +1,209 @@
+# telltale: the graded decision rows of spec 0163. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 163
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A coordinator's session panel has a section Threads: one line for each thread of its project that the pages list as open and each start that waits in the queue, in the order needs the owner, works, waits. A line has the mark of a Projects row (0162 row 3), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00).
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-28T22:51:35Z"
+    field: text
+    was: |-
+      A coordinator's session panel has a section Threads: one line for each open thread of its project and each start that waits in the queue, in the order needs the owner, works, waits. A line has the mark of a Projects row (0162 row 3), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00). Resolved and archived threads are not in it.
+    why: |-
+      Its examples ready and CI failed belong to resolved threads with an open pull request (row 24).
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The section Threads has no figures, no charts and no button for a new thread; its title shows what dsh's sections show.
+  paths:
+  - "plugins/projects/client/**"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A click on a line opens the thread's session beside the coordinator, as dsh's chat tab in the right sidebar. A start in the queue has no session and opens nothing.
+  paths:
+  - "plugins/projects/client/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The hover card of a line shows the whole task, the state in full and below it the pull request's number and the cost; no model, id, branch or path (0128 row 13).
+  paths:
+  - "plugins/projects/client/**"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause, Settings and New thread. It is the project page of 0162 without its title and back link, and the input field stays under it.
+  paths:
+  - "plugins/projects/client/**"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The view Project is registered only while the session on screen is a project's current coordinator, so no other session offers it; in dsh's own look too.
+  paths:
+  - "plugins/projects/client/**"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    In a coordinator's session the header has no way back to the project's page, since the view replaces it; a thread's session keeps its way back until the old page goes.
+  paths:
+  - "plugins/projects/client/**"
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The sidebar's top row has the switch: three icon buttons, Chat, Code, Projects, in one tray between the wordmark and the collapse button. The badge HARNESS goes from the sidebar's wordmark. The folded sidebar has the three buttons in a column.
+  paths:
+  - "plugins/ui/client/**"
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode.
+  paths:
+  - "plugins/ui/client/**"
+- id: 10
+  grade: ASSUMED
+  text: |-
+    In Projects the sidebar lists projects, not sessions: name, below it who waits ('3 need you · 2 working', 'Idle · 3h ago', 'No coordinator'), and the mark. A row opens the current coordinator's session. Archived projects stand under one fold.
+  paths:
+  - "plugins/ui/client/**"
+  - "plugins/projects/client/**"
+- id: 11
+  grade: ASSUMED
+  text: |-
+    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one.
+  paths:
+  - "plugins/ui/.forks/dsh-client-ui-workspace/**"
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Chat has one workspace of its own that Hookah creates through dsh's registry (0110 row 1), by default <dsh home>/hookah-harness/chat. The sidebar shows its sessions as Pinned and Recents, one line each, without the workspace's name. A chat has no session panel and no folder picker.
+  paths:
+  - "plugins/ui/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-workspace/**"
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Settings, Hookah Harness has a group Modes: Chat on or off, Projects on or off, Show project sessions in Code (off), Folder for chats, Open at (last used).
+  paths:
+  - "plugins/core/**"
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is.
+  paths:
+  - "plugins/ui/client/**"
+  - "plugins/projects/client/**"
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A project without a coordinator opens a page with its name and an input field: the first message starts its coordinator.
+  paths:
+  - "plugins/projects/client/**"
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The page Projects in dsh's main slot and its entry in the sidebar's list go once the start screen and the view Project hold all it did.
+  paths:
+  - "plugins/projects/client/**"
+- id: 17
+  grade: ASSUMED
+  text: |-
+    In the section Threads a line is dsh's attention when the owner's turn is due (a failed CI too), running when the thread works, a round is fixed, its pull request opens or its checks run, and waiting otherwise: a review, what the coordinator answers, idle, queued.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#2
+  history:
+  - at: "2026-12-28T22:51:35Z"
+    field: text
+    was: |-
+      In the section Threads a line is dsh's attention when the owner's turn is due (a failed CI too), running when the thread works, a round is fixed or its pull request opens, and waiting otherwise: checks, a review, what the coordinator answers, idle, queued.
+    why: Running checks have the mark of work, so they stand there (p1#10).
+- id: 18
+  grade: ASSUMED
+  text: |-
+    The word at a line's end is grey for every state; the mark before the line has the colour.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#3
+- id: 19
+  grade: ASSUMED
+  text: |-
+    In the look, the hover card of a thread's line leaves out the word at the line's end, since the state stands in it in full; in dsh's own look the word stands twice.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#4
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Where dsh has no chat tab for the right sidebar, a click on a thread's line opens the thread in the main view, and the console says why.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#5
+- id: 21
+  grade: ASSUMED
+  text: |-
+    In the view Project the coordinator's own question has no row and the figure Coordinator is no link; its question stands in the input field below.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#6
+- id: 22
+  grade: ASSUMED
+  text: |-
+    Projects brings its page back after an archive only when the page, not the view, was drawn last.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#7
+- id: 23
+  grade: ASSUMED
+  text: |-
+    The view Project is put in and taken out one microtask after the session on screen changed.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#8
+- id: 24
+  grade: ASSUMED
+  text: |-
+    The section Threads has every thread the pages list as open, a resolved one too while its pull request is open; only threads resolved without one, merged, closed or archived are not in it. Running checks stand among what works.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#10
+- id: 25
+  grade: ASSUMED
+  text: |-
+    The line at the end of a coordinator's chat tells the threads at work; the button of the session panel has its amber dot while one needs the owner.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#11
+- id: 26
+  grade: ASSUMED
+  text: |-
+    The current coordinator's session has no way back to the project's page; a former one's and a thread's have it until the old page goes.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#12
+- id: 27
+  grade: ASSUMED
+  text: |-
+    When the project was archived from its view, the project's page comes in its place with the outcome; an archived thread changes nothing on screen.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#13
+- id: 28
+  grade: ASSUMED
+  text: |-
+    In the view every button that opens a thread's session opens it beside the coordinator, on History too, and the head has '3 need you · 2 working' where the page has the name.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#14
+- id: 29
+  grade: ASSUMED
+  text: |-
+    The host's list of owners is read every refreshMs wherever dsh has a right sidebar, and at once after a change made on the page or in the view.
+  paths:
+  - "plugins/projects/client/**"
+  from: p1#15

@@ -107,6 +107,13 @@ model, else on the one in Settings, else on DSH's default subagent model.
 - A report owes no new review when the last one held every criterion and nothing changed
   since, or only files your Skip review list names.
 
+## In the coordinator's session
+
+The session panel lists the project's open threads, one line each with its state. A click opens
+the thread beside the coordinator. The menu that switches between Chat and Trajectory has a third
+view there, Project: spend, threads, pull requests, history, proposed rules, settings and pause,
+with the input field still below.
+
 ## The coordinator's tools
 
 Every tool a session has is described in each request it makes. A coordinator starts

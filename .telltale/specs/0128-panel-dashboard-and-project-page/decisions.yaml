@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: LOCKED
   text: |-
-    The panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. No sidebar, no second panel, no URL routing.
+    Until 0163's last phase the panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. Beside it a coordinator's session has the project's page as its view Project and its threads in the session panel (0163 rows 1 to 7). No URL routing.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -29,6 +29,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       Words only: the tab is called Projects since 0051 P2, and the browser half is several files since P5.
+  - at: "2026-12-28T22:31:59Z"
+    field: text
+    was: |-
+      The panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. No sidebar, no second panel, no URL routing.
+    why: |-
+      Owner, 2026-12-29, on the canvas Chat, Code and Projects modes (0163): the project's page becomes a view of its coordinator's session, the overview the start screen of the Projects mode.
 - id: 2
   grade: LOCKED
   text: |-

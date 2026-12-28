@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A coordinator's session lists its project's threads in the session panel, one line each with its state, like subagents. A click opens the thread beside the coordinator.
+
+- A coordinator's session has a view Project beside Chat and Trajectory: spend, threads, pull requests, history, settings and pause, with the input field still below.
+
 ### Changed
 
 - "+" in the input field opens a small card: add a file, goal, plan mode as a switch, commands and skills, access, and the controls of your plugins. Access and plugins are no longer in the session card.

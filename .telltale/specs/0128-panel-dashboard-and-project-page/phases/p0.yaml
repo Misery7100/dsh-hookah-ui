@@ -1187,3 +1187,46 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 112
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    0163 p1: the page keeps its two views and the way between them; the project's page is a view of its coordinator's session as well
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided
+- n: 113
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    0163 p1: only a thread's row opens in place, one at a time, on the page and in the view
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided
+- n: 114
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: "0163 p1: the overview is untouched, with no New thread and no picker"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided
+- n: 115
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T22:50:59Z"
+  attempt: 1
+  claim: |-
+    0163 p1: no line of the section Threads and no hover card has a branch, path, id, model or effort; a test reads the lines for them
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
+  action: decided
