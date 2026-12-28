@@ -2705,3 +2705,14 @@ entries:
   at: "2026-12-28T20:11:03Z"
   note: |-
     The close-out of row 3 for the lists a command opens (spec 0161 p3) was written before its test run was read: one test failed then, on a selector list that could not be filed. Since the rule was split, all 410 pass.
+- n: 259
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T20:20:23Z"
+  attempt: 1
+  claim: |-
+    one more rule in the look's sheet, for a row under the pointer in dsh's lists, under html[data-hookah-ui]; no copy touched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 411 tests, 0 failed
+  action: decided

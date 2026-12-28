@@ -21,3 +21,23 @@ entries:
   - "leave the \"/\", as the reference"
   - take it away again
   lean: take it away again
+- n: 2
+  at: "2026-12-28T20:20:23Z"
+  note: |-
+    Owner 2026-12-28: the list of models scrolled by itself while the pointer rested at its lower edge, from the model selector and from the / card. dsh scrolls whatever row is marked into sight, also one the pointer marked.
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T20:20:23Z"
+  attempt: 1
+  claim: |-
+    dsh scrolls a row the pointer marked wholly into sight, which brings the next row under the resting pointer, on to the list's end (measured: from 0 to 191 of 191px with the pointer 1px above the edge)
+  evidence: plugins/ui/client/styles/overlays.css:36-44
+  action: decided
+  proposal: |-
+    ASSUMED: In the lists of models, commands and files a row under the pointer counts as in sight once half of it is (scroll-margin-block -14px, where one can hover), so a resting pointer scrolls at most once. Arrow keys bring the marked row wholly into sight as before.
+  options:
+  - |-
+    change the hover in the copies: exact, but dsh's popup for commands is not copied
+  lean: one rule in the sheet

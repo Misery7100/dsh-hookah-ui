@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The menu over the input field no longer has a dark band at its lower edge.
 
+- A list of models, commands or files no longer scrolls to its end by itself while the pointer rests at its lower edge.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

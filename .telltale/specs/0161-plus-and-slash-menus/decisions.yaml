@@ -144,6 +144,13 @@ decisions:
   paths:
   - plugins/ui/patches/dsh-client-ui-model-selection.patch
   from: p3#5
+- id: 13
+  grade: ASSUMED
+  text: |-
+    In the lists of models, commands and files a row under the pointer counts as in sight once half of it is (scroll-margin-block -14px, where one can hover), so a resting pointer scrolls at most once. Arrow keys bring the marked row wholly into sight as before.
+  paths:
+  - plugins/ui/client/styles/overlays.css
+  from: p0#3
 declined:
 - from: p2#2
   at: "2026-12-28T11:32:23Z"
