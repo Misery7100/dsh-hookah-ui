@@ -130,6 +130,13 @@ test('a sheet that opens turns each of its shadows into the same one', () => {
   for (const [, list] of moving) assert.deepEqual(kinds(list), kinds(still))
 })
 
+// dsh takes the role off a right click's menu while it fades out: a rule that asks for it lets go too early.
+test('a menu keeps its form until it is gone', () => {
+  const rules = readCss('plugins/ui/client/styles.css').match(/[^{}]*\[data-menu-material\][^{}]*\[role='menu'\][^{}]*(?=\{)/g)
+  assert.ok(rules.length > 0)
+  for (const rule of rules) assert.match(rule, /:is\(\[role='menu'\], \[data-context-menu\]\)/)
+})
+
 test('a rule cut in the wrong place stops the build', () => {
   assert.throws(() => compile('a:hover::before { content: "}" } b { color: red }'), /css\.mjs/)
 })

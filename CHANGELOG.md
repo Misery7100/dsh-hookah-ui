@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Toasts slide in and out, and only fade where reduced motion is asked for.
 
+### Fixed
+
+- A menu opened with a right click no longer grows for a moment while it closes.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

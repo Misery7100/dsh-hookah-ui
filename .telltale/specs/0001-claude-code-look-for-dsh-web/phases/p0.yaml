@@ -2648,3 +2648,13 @@ entries:
     one shadow role, --hui-lift, for toasts, menus and cards; set under html[data-hookah-ui], with a fallback in the copies
   evidence: "`node --test plugins/ui/test/` fail 0"
   action: decided
+- n: 253
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T10:56:18Z"
+  attempt: 1
+  claim: |-
+    a right click's menu keeps its rows while dsh fades it out; the rules stay under html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/` fail 0"
+  action: decided

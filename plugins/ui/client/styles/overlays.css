@@ -29,9 +29,11 @@ html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hu
   --hui-red: #f2827d;
 }
 /* Closer rows where a pointer can hover (owner 2A, 2026-12-28): 28px, and on a right click 26px and words only, as the
-   reference's. A submenu keeps its icons, which tell its rows apart; a phone's sheet keeps its own form. */
+   reference's. A submenu keeps its icons, which tell its rows apart; a phone's sheet keeps its own form.
+   A right click's menu loses its role as soon as it leaves: its own mark stays until it is gone. */
+@keyframes hookah-ui-menu-out { to { box-shadow: 0 0 0 1px transparent, 0 4px 12px transparent } }
 @media (hover: hover) and (width >= 480px) {
-  html[data-hookah-ui] [data-menu-material][role='menu']:not([class*="_compactList"], [data-composer-overlay] *) [role^='menuitem'][class*="_item"] {
+  html[data-hookah-ui] [data-menu-material]:is([role='menu'], [data-context-menu]):not([class*="_compactList"], [data-composer-overlay] *) [role^='menuitem'][class*="_item"] {
     min-height: min(28px, var(--dsh-menu-row-height, 28px));
     padding-block: 4px;
   }
@@ -41,7 +43,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hu
     font-size: 13px;
     line-height: 20px;
   }
-  html[data-hookah-ui] [data-menu-material][data-context-menu][role='menu'] [role='menuitem'][class*="_item"]:not([data-contextual] *) {
+  html[data-hookah-ui] [data-menu-material][data-context-menu] [role='menuitem'][class*="_item"]:not([data-contextual] *) {
     min-height: 26px;
     padding: 3px 10px;
   }
@@ -52,6 +54,10 @@ html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hu
     height: 1px;
     margin: 5px 10px;
     background: var(--hui-menu-line);
+  }
+  /* dsh fades what is in it; its ring and shadow go along. */
+  html[data-hookah-ui] [data-menu-material]:is([data-menu-phase='dismiss'], [data-menu-phase='replace']) {
+    animation: hookah-ui-menu-out var(--dsh-menu-dismiss, 80ms) ease-in both;
   }
 }
 
