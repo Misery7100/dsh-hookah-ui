@@ -275,3 +275,13 @@ entries:
     the command's row and description changed; reviewSkip and who may set it did not
   evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
   action: decided
+- n: 30
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: "0162 p1 touched the client's pages, not the skip globs or their route"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided

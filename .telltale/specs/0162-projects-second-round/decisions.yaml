@@ -1,0 +1,66 @@
+# telltale: the graded decision rows of spec 0162. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 162
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Needs you holds what only the owner can do: the coordinator's session waits on a question, a plan or an approval; a pull request ready to merge, failed after its rounds, or not opened; a paused project; and, only while a project has no coordinator, a thread that is blocked, asks, awaits review or failed its check. With a coordinator those four stand under In progress and say whose turn it is: 'Blocked · the coordinator answers', 'Asks the coordinator', 'Done · in review', 'Check failed · the coordinator decides'. A rollover that is due is no row, since it starts by itself (amends 0128 rows 6, 7, 10, 11).
+  paths:
+  - "plugins/projects/client/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The coordinator's row reads dsh's session status, which the page's slot receives as useSessionStatus: its title is the question, else 'The coordinator waits for you'; below it 'The coordinator asks you'; its one action, Answer, opens the coordinator's session. A question the coordinator only writes in its text is not seen.
+  paths:
+  - "plugins/projects/client/**"
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A row's mark is the sidebar's: a 6px dot, grey and pulsing while something works, amber for what waits for the owner, red for what failed; a green circled check for ready to merge and approved; a clock for a queued start; nothing for what rests. A state is coloured in words only when it is the owner's or failed. The mark and the cost stand on the title's line, whether the row is open or not.
+  paths:
+  - "plugins/projects/client/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    No spend yet reads $0.00. Calls on a model without a price read 'no price', with the tooltip that says where to set one: a zero there would be wrong.
+  paths:
+  - "plugins/projects/client/**"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    No accent colour on the pages: bars, meters and switches are the look's blue #2a7bdc, amber near a limit, red at it; other days' bars are grey.
+  paths:
+  - "plugins/projects/client/**"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A project's page is one column: back link, title with Pause, Settings and New thread, a strip of four figures, proposed rules, the tabs, the rows (owner: 1A). The strip: Coordinator, a button that opens its session, with its context, 'of <limit> tokens' and a ring; Today with seven bars, and 'of <budget>' when there is one; Last 7 days with the coordinator's part; Passed at the first try with the last eight squares. Without a coordinator the first cell says so and starts one; while a rollover is due it offers Roll over. The side column and Setup are gone: what Setup listed is in the settings (amends 0128 rows 15 to 18). The tabs keep the name Open <n> of 0128 row 2.
+  paths:
+  - "plugins/projects/client/**"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    All projects: the same strip with Today, Last 7 days, Read from the cache and Threads done; then Needs you, Projects and Working now as before (owner: 2A). Page titles are 20px on a 28px line and the pages start 48px in, as dsh's other pages do.
+  paths:
+  - "plugins/projects/client/**"
+- id: 8
+  grade: ASSUMED
+  text: |-
+    An opened row shows the report, the criteria under 'Done when, <k> of <n> shown', then its actions: Open session, the row's own, Resolve, and a '…' menu with Copy branch, Copy worktree path, Copy session ID and Archive (owner: 3). The menu belongs to the opened row, so 0128 row 13 holds.
+  paths:
+  - "plugins/projects/client/**"
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A pull request's mark is the sidebar's: red when its checks failed, a green circled check when it is approved, grey and pulsing while checks run, else the pull request icon in grey.
+  paths:
+  - "plugins/projects/client/**"
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The check is one script in a field with line numbers, and Run it now runs what the field holds, saved first, and says 'Passed in <n> s' or its exit code with the last lines (owner: 5A). It runs through dsh's shell with the check's time limit in a new worktree of the folder's HEAD, which is removed after it, never in the owner's checkout; one at a time for a folder. The files it depends on and those that need no review stand below it as fields.
+  paths:
+  - "plugins/projects/**"

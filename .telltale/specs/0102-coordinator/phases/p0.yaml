@@ -1377,3 +1377,14 @@ entries:
     0158 took the prices out of Projects' defaults and put a history of them into its store; the behaviour this row decides is as it was
   evidence: "`node --test plugins/projects/test/` in 0158 P2: 98 tests, 0 fail"
   action: decided
+- n: 148
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: |-
+    0162 p1: a new coordinator hears which threads waited and asks them itself; no thread talks to a thread
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided

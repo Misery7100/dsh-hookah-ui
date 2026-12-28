@@ -154,7 +154,7 @@ const controls = (h) => new Proxy({
   writeClipboard: async (text) => { try { await navigator.clipboard.writeText(text); return true } catch { return false } },
   Switch: function Switch({ checked, onChange, label, ...rest }) { return h('button', { ...rest, role: 'switch', 'aria-label': label, 'aria-checked': checked, onClick: () => onChange(!checked) }) },
   Menu: function Menu({ open, anchor, items, selectedId, onSelect }) {
-    return [anchor, open && h('div', { role: 'menu' }, items.map(({ id, label }) => h('div', { key: id, role: 'menuitem', 'data-selected': id === selectedId, onClick: () => onSelect(id) }, label)))]
+    return [anchor, open && h('div', { role: 'menu' }, items.filter(({ type }) => type === undefined).map(({ id, label }) => h('div', { key: id, role: 'menuitem', 'data-selected': id === selectedId, onClick: () => onSelect(id) }, label)))]
   },
   Tooltip: function Tooltip({ label, children }) { return [children, h('span', { role: 'tooltip' }, label)] },
   Modal: function Modal({ title, closeLabel, onClose, footer, className, children }) {

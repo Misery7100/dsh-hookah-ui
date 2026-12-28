@@ -1,0 +1,151 @@
+# telltale: the log of phase 1 of spec 0162: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 162
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-28T21:17:00Z"
+  plan: |-
+    state.js: whose turn a state is, the coordinator's question and a thread's own as rows, no rollover row (1, 2). rows.jsx: marks, cost, the opened row with its menu (3, 4, 8). numbers.jsx: the strip, a ring and the week; Days, Figure and Meter go (5, 6, 7). Project.jsx: one column, the strip, pull request marks (6, 9). Overview.jsx: the strip (7). index.jsx: hands useSessionStatus to the pages (2). words.js, page.css, kit.css: words, sizes, blue (5, 7). client.test.js: the same behaviours in the new form. Not settled by the spec: a thread's own dialog, such as an approval, is the owner's even with a coordinator, since only a person can answer it: a row. What the side column alone said (idle since, pull requests watched) goes into the Coordinator figure's tooltip and accessible name. Locked rows 1, 2, 3 and 13 of 0128 stay as they are.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T21:24:58Z"
+  attempt: 1
+  claim: |-
+    a thread's session can wait on its own dialog, such as an approval, which only a person can answer
+  evidence: plugins/projects/client/state.js:88-100
+  action: decided
+  proposal: |-
+    ASSUMED: a thread whose own session waits on a question, a plan or an approval of dsh stands under Needs you as 'Asks you' with Answer, also while the project has a coordinator.
+  options:
+  - "leave it under In progress: the thread stands still and nobody is told"
+  lean: Needs you
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T21:24:58Z"
+  attempt: 1
+  claim: |-
+    moving a row's button into the opened part shifts its cost sideways, the jump the owner reported
+  evidence: plugins/projects/client/rows.jsx:130-160
+  action: departed
+  proposal: |-
+    ASSUMED: a row keeps its own action where it is while it is open; the opened part has Open session (unless the row's action opens it), Open PR (unless the row's action is it), Resolve and the '…' menu.
+  options:
+  - "as drawn: the button moves down, the cost moves right"
+  lean: the button stays
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T21:24:58Z"
+  attempt: 1
+  claim: |-
+    the owner, 2026-12-28, of the photographed list: align it into a proper table, trim the title
+  evidence: plugins/projects/client/page.css:55-75
+  action: decided
+  proposal: |-
+    ASSUMED: a page's lists are one table: title, cost and button share columns over Needs you, In progress and Working now, buttons are equally wide, and a long title is cut. Below 620px each row has its own columns and no cost.
+  options:
+  - each row its own width
+  lean: one table
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T21:24:58Z"
+  attempt: 1
+  claim: |-
+    the sidebar draws a failed change request as a red circled cross, not as a dot, and the approved sketch does so too
+  evidence: plugins/ui/client/styles/cards.css:44-50
+  action: departed
+  proposal: "ASSUMED: what failed has a red circled cross in place of a red dot."
+  options:
+  - a red dot, as the row says
+  lean: the cross
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:24:58Z"
+  attempt: 1
+  claim: |-
+    the approved sketch gives a request whose checks run the grey icon, the row a pulsing dot
+  evidence: plugins/projects/client/Project.jsx:95-115
+  action: departed
+  proposal: |-
+    ASSUMED: a request whose checks run has the grey pull request icon and says 'Checks running'.
+  options:
+  - a pulsing dot
+  lean: the icon, as drawn
+- n: 7
+  at: "2026-12-28T21:25:47Z"
+  note: |-
+    Built beside the rows: the coordinator's idle time and watched pull requests moved into its figure's tooltip and accessible name (0141 row 6); tabs keep 'Open n' (LOCKED 0128 row 2) where the sketch said Threads; an archived project's header has Settings, as Setup's Edit is gone; the sentence on owed reviews is gone, the rows say it.
+- n: 8
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T21:31:12Z"
+  attempt: 1
+  claim: |-
+    a new coordinator's first message named no threads, and a report made without one is stored only as a status
+  evidence: plugins/projects/host/reports.js:82-96
+  action: departed
+  proposal: |-
+    ASSUMED: a new coordinator's first message lists the open threads that are blocked, have a question, failed their check or are owed a review, and tells it to ask each again (amends 0110 row 18). A coordinator archived in dsh counts as none: its threads' reports are the owner's, Blocked opens the session, and the strip says Archived.
+  options:
+  - "say nothing: a thread reads 'the coordinator answers' and nobody does"
+  lean: tell it
+- n: 9
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:31:12Z"
+  attempt: 1
+  claim: |-
+    the approved sketch gives a failed check that is the coordinator's turn no mark and grey words; the row names no exception
+  evidence: plugins/projects/client/rows.jsx:10-18
+  action: departed
+  proposal: |-
+    ASSUMED: a row that is the coordinator's turn has no mark, a failed check too; a request that is approved but not ready to merge reads Approved with the green check.
+  options:
+  - a red cross that asks nothing of the owner
+  lean: no mark, as drawn
+- n: 10
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:31:12Z"
+  attempt: 1
+  claim: |-
+    a due rollover starts by itself, so its words left the project's row as well; a paused project's one is refused by the host
+  evidence: plugins/projects/host/coordinator.js:44-50
+  action: departed
+  proposal: |-
+    ASSUMED: a project's row does not say Rollover due (amends 0128 row 8); its page offers Roll over in the ring's place, except while paused, and says 'a new one takes over' while one runs.
+  options:
+  - amber words for what needs nobody
+  lean: leave them out
+- n: 11
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:31:12Z"
+  attempt: 1
+  claim: the row names who acts, not the order inside Needs you
+  evidence: plugins/projects/client/state.js:4-6
+  action: departed
+  proposal: |-
+    ASSUMED: Needs you holds, in this order: asks you, the pull request states, check failed, review owed, asks, blocked, paused. With no tokens read today, 'Read from the cache' says 'Nothing yet today'.
+  options:
+  - review owed first, as 0128 row 6
+  lean: "a person's question first, then what is ready or failed"
+- n: 12
+  at: "2026-12-28T21:32:52Z"
+  review: |-
+    13 findings: 8 fixed (1, 2, 3, 5, 8, 9, 10 and the refused button of 6), 5 logged (p1#8-11: 4, 7, 11, 12, 13)

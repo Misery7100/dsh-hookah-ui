@@ -1,6 +1,7 @@
 /* Styles of kit.jsx, in dsh's own colours, so it stands in either look. Doubled classes outweigh dsh's CSS modules. */
 /* What waits for the owner: the look's amber is legible as a text on white; dsh's own stands in without it. */
-.hui-kit { --hui-kit-ask: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+/* Rings, bars and meters are the look's blue, in either look. */
+.hui-kit, .hui-kit-dialog { --hui-kit-ask: var(--hui-amber, var(--dsw-alias-state-warn-primary)); --hui-kit-blue: #2a7bdc }
 .hui-kit-button.hui-kit-button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; line-height: 20px }
 /* Busy, but still holding the keyboard. */
 .hui-kit-button.hui-kit-button[aria-disabled=true] { opacity: .5; cursor: default }

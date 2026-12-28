@@ -1,14 +1,18 @@
 // What a thread, a pull request and a project owe the owner, as the rows say it (0128 rows 6-12, 0105 p3). No drawing here.
 import { fill } from './words.js'
 
-// The Needs you states in their order, then In progress (0128 rows 6-7, 0105 p3#2); each state's colour (row 10).
-export const NEEDS = ['reviewOwed', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'asks', 'blocked', 'rolloverDue', 'paused']
+// The Needs you states in their order, then In progress (0162 row 1, 0105 p3#2).
+export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'paused']
 
-export const PROGRESS = ['working', 'fixing', 'prOpening', 'checksRunning', 'awaitingReview', 'idle', 'queued']
+// What a thread reports goes to its project's coordinator: these are the owner's only while there is none.
+const REPORTED = ['checkFailed', 'reviewOwed', 'asks', 'blocked']
+
+export const PROGRESS = ['working', 'fixing', 'prOpening', 'checksRunning', 'awaitingReview', ...REPORTED, 'idle', 'queued']
 
 export const HISTORY = ['resolved', 'archived', 'merged', 'prClosed']
 
-export const stateLabel = (state, t) => t(`state${state[0].toUpperCase()}${state.slice(1)}`)
+/** A state in words; `theirs` when it is the coordinator's turn. */
+export const stateLabel = ({ state, theirs, kind, thread }, t) => t(state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'reviewApproved' : state === 'asksYou' && kind === 'coordinator' ? 'stateCoordinatorAsks' : `state${state[0].toUpperCase()}${state.slice(1)}${theirs ? 'Theirs' : ''}`)
 
 export const STUCK = { checks: 'ciFailed', conflict: 'mergeConflict', review: 'reviewNotSettled' }
 
@@ -61,41 +65,53 @@ export const pausedText = (project, t) => (project.pauseReason === 'owner' ? t('
 /** A row counted as working: a working thread, in a round or not (0105 p3#6). */
 export const isWorking = (row) => row.state === 'working' || (row.state === 'fixing' && row.thread?.state === 'working')
 
-/** The rows of a Threads card: open ones (with the project rows on the dashboard) or the closed ones (0128 rows 6-7). */
-export function threadRows(projects, { history, projectRows }) {
-  const rows = []
+/** Whether somebody takes the threads' reports: one archived in dsh gets none. */
+export const hasCoordinator = (project) => project.coordinator !== undefined && project.coordinator.state !== 'archived'
+
+/** Text about several threads, each named by its task: no path, branch or id stands on a row (0128 row 13). */
+const nameThreads = (text, threads) => threads.reduce((said, thread) => [thread.worktree, thread.branch, thread.sessionId].filter(Boolean)
+  .reduce((line, own) => line.split(own).join(`“${thread.task}”`), said), text)
+
+/**
+ * The rows of a list of threads: open ones (with the paused projects on the overview) or the closed ones. `asking` is dsh's
+ * session status by id: a session whose dialog waits for a person is the owner's, whoever its reports go to (0162 row 2).
+ */
+export function threadRows(projects, { history, projectRows, asking }) {
+  const rows = [], dialogOf = id => asking?.get(id)?.pendingInteraction
   for (const project of projects) {
+    const led = hasCoordinator(project)
     for (const thread of project.threads) {
-      const state = threadState(thread, project)
+      let state = threadState(thread, project)
       if (HISTORY.includes(state) !== history) continue
-      rows.push({ key: thread.sessionId, kind: 'thread', state, project, thread, at: (state === 'checkFailed' ? thread.check.at : thread.lastReportAt) ?? thread.createdAt ?? 0 })
+      if (!history && dialogOf(thread.sessionId) !== undefined) state = 'asksYou'
+      rows.push({ key: thread.sessionId, kind: 'thread', state, theirs: led && REPORTED.includes(state), project, thread, at: (state === 'checkFailed' ? thread.check.at : thread.lastReportAt) ?? thread.createdAt ?? 0 })
     }
     if (history || project.archivedAt !== undefined) continue
     for (const entry of project.queued ?? []) {
       rows.push({ key: `queued:${entry.id}`, kind: 'queued', state: 'queued', project, entry, at: entry.startsAt ? Date.parse(entry.startsAt) : Infinity })
     }
-    if (!projectRows) continue
-    if (project.coordinator?.contextHigh && project.rollover === undefined) {
-      rows.push({ key: `rollover:${project.id}`, kind: 'coordinator', state: 'rolloverDue', project, at: project.coordinator.lastTurnAt ?? 0 })
-    }
-    if (project.pausedAt !== undefined) rows.push({ key: `paused:${project.id}`, kind: 'paused', state: 'paused', project, at: Date.parse(project.pausedAt) })
+    const dialog = led ? dialogOf(project.coordinator.sessionId) : undefined
+    if (dialog !== undefined) rows.push({ key: `asks:${project.id}`, kind: 'coordinator', state: 'asksYou', project, question: dialog.questions?.[0]?.question && nameThreads(dialog.questions[0].question, project.threads), at: project.coordinator.lastTurnAt ?? 0 })
+    if (projectRows && project.pausedAt !== undefined) rows.push({ key: `paused:${project.id}`, kind: 'paused', state: 'paused', project, at: Date.parse(project.pausedAt) })
   }
   if (history) return { history: rows.sort((a, b) => b.at - a.at) }
   const order = (row, list) => list.indexOf(row.state)
   return {
-    needs: rows.filter((row) => NEEDS.includes(row.state)).sort((a, b) => order(a, NEEDS) - order(b, NEEDS) || a.at - b.at),
-    progress: rows.filter((row) => PROGRESS.includes(row.state)).sort((a, b) => order(a, PROGRESS) - order(b, PROGRESS) || a.at - b.at),
+    needs: rows.filter((row) => NEEDS.includes(row.state) && !row.theirs).sort((a, b) => order(a, NEEDS) - order(b, NEEDS) || a.at - b.at),
+    progress: rows.filter((row) => row.theirs || (PROGRESS.includes(row.state) && !NEEDS.includes(row.state))).sort((a, b) => order(a, PROGRESS) - order(b, PROGRESS) || a.at - b.at),
   }
 }
 
 /** What a row's signal column says (0128 row 10). */
 export function signalOf(row, now, t) {
-  const { state, thread, project, entry } = row
+  const { state, theirs, thread, project, entry } = row
+  // Whose turn it is, in place of the exit code, which the opened row's report explains.
+  if (theirs) return [state !== 'asks' && t(`${state}Whose`), thread.lastReportAt !== undefined && ago(state === 'checkFailed' ? thread.check.at : thread.lastReportAt, now, t)].filter(Boolean).join(' · ')
   if (state === 'reviewOwed') return thread.lastReportAt === undefined ? '' : fill(t('doneAgo'), { ago: ago(thread.lastReportAt, now, t) })
   if (state === 'checkFailed') return fill(t('exitAgo'), { code: thread.check.exitCode, ago: ago(thread.check.at, now, t) })
   if (state === 'working') return thread.step === undefined ? '' : fill(t('stepN'), { n: thread.step })
   if (state === 'queued') return entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor })
-  if (state === 'rolloverDue') return project.coordinator.lastTurnAt === undefined ? '' : fill(t('idleAgo'), { ago: ago(project.coordinator.lastTurnAt, now, t) })
+  if (state === 'asksYou') return ''
   if (state === 'paused') return fill(t('since'), { time: clock(project.pausedAt) })
   const pr = thread?.pr
   if (state === 'fixing') return fill(t(pr.round !== undefined ? 'roundOf' : 'roundDue'), { k: pr.round?.k ?? (pr.rounds ?? 0) + 1, limit: pr.limit ?? 3 })
@@ -143,7 +159,7 @@ export const reportBody = (text) => {
 }
 
 // The states whose row action already opens the thread's session.
-export const OPENS_SESSION = new Set(['reviewOwed', 'asks', 'blocked'])
+export const OPENS_SESSION = new Set(['reviewOwed', 'asks', 'asksYou'])
 
 /** Each dir by the shortest tail of its path that no other dir shares: /a/b/c and /a/d/c read b/c and d/c. */
 export const shortNames = (dirs) => {

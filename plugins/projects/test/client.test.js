@@ -44,7 +44,9 @@ async function mount(state, { slot = 'main', onPost, t = (key) => key, navigator
   // t: 'en' reads the module's own English dictionary.
   const page = {
     Page, runtime, posted, copied, opened, layout, registered, dictionary, models, tree: undefined,
-    props: { ...registered[slot].options.inject(), t: t === 'en' ? (key) => dictionary.en[key] ?? key : t },
+    asking: new Map(),
+    // As dsh gives it to every slot.
+    props: { useSessionStatus: (select) => select(page.asking), ...registered[slot].options.inject(), t: t === 'en' ? (key) => dictionary.en[key] ?? key : t },
     render() { page.tree = runtime.render(Page, page.props); return page.tree },
     async refresh() { await settle(); page.render(); await settle(); return page.render() },
     find: (pred) => nodes(page.tree).find(pred),
@@ -58,10 +60,17 @@ async function mount(state, { slot = 'main', onPost, t = (key) => key, navigator
     row: (name) => inClass(page.tree, 'hui-pj-row').find((r) => nameOf(r) === name),
     rows: () => inClass(page.tree, 'hui-pj-row').filter((r) => !r.props.className.includes('hui-pj-project')),
     projects: () => inClass(page.tree, 'hui-pj-project'),
+    /** The strip's figures as read; one of them. */
+    cells: () => inClass(page.tree, 'hui-pj-cell').map(flat),
+    cell: (name) => inClass(page.tree, 'hui-pj-cell').find((n) => flat(n).startsWith(name)),
     /** Open or close a thread's row by its title; go to a project's page. */
     toggle: (name) => page.press(inClass(page.row(name), 'hui-pj-name')[0]),
     open: (name) => page.press(page.row(name)),
     more: () => inClass(page.tree, 'hui-pj-more')[0],
+    /** The opened row's … menu: press it, giving its rows; press it and choose one. */
+    async dots() { await page.press(nodes(page.more()).find((n) => n.props['aria-haspopup'] === 'menu')); return menuItems(page.more()) },
+    async fromDots(text) { await page.press((await page.dots()).find((n) => flat(n) === text)) },
+    toCoordinator: () => page.press(inClass(page.tree, 'hui-pj-to')[0]),
     tabs: () => buttonsIn(inClass(page.tree, 'hui-pj-tabs')[0]),
     tab: (label) => page.press(page.tabs().find((n) => flat(n).startsWith(label))),
     field: (label) => page.find((n) => ['input', 'textarea'].includes(n.type) && n.props['aria-label'] === label),
@@ -198,7 +207,7 @@ test('panel state: a read its own reload or unmount aborted shows no error', asy
   const saved = globalThis.fetch
   globalThis.fetch = (_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
   try {
-    runtime.render(Page, { t: (key) => key })
+    runtime.render(Page, { useSessionStatus: () => new Map(), t: (key) => key })
     runtime.unmount()
     await settle()
     assert.deepEqual(sets, [])
@@ -440,7 +449,7 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
   }
 })
 
-test('the overview: figures, Needs you in its order, the projects that need you first, and what works now (0051 p0#3, 1A)', async () => {
+test('the overview: figures, only what the owner can do under Needs you, the projects that need them first, and what works now (0162 rows 1, 2, 7)', async () => {
   const now = Date.now()
   const base = (id, extra = {}) => projectOf(id, id, { days: weekOf(now, [0, 0, 0, 0, 0, 0, 0]), todayCost: 0, ...extra })
   const thread = (sessionId, task, extra = {}) => threadOf(sessionId, task, 'idle', { branch: `b/${sessionId}`, createdAt: now - 99 * min, ...extra })
@@ -449,8 +458,8 @@ test('the overview: figures, Needs you in its order, the projects that need you 
       days: weekOf(now, [2, 1, 0, 0, 0, 3, 4], [50, 60, null, null, null, 70, 80]), todayCost: 4, budget: { daily: 5 },
       coordinator: { sessionId: 'hub-a', state: 'idle', context: 152000, contextHigh: true, lastTurnAt: now - 40 * min },
       threads: [
-        thread('r1', 'review me', { reviewOwed: true, lastStatus: 'done', lastReportAt: now - 4 * min, usage: { total: 117000, cachedShare: 67, cost: 0.01 }, model: 'p/m1' }),
-        thread('r2', 'failed check', { lastStatus: 'done', lastReportAt: now - 3 * min, check: { at: now - 2 * min, passed: false, exitCode: 1 } }),
+        thread('r1', 'in review', { reviewOwed: true, lastStatus: 'done', lastReportAt: now - 4 * min }),
+        thread('r2', 'failed alpha', { lastStatus: 'done', lastReportAt: now - 3 * min, check: { at: now - 2 * min, passed: false, exitCode: 1 } }),
         thread('r3', 'busy', { state: 'working', step: 14, usage: { unpriced: ['q/secret-model'] } }),
         thread('r4', 'quiet', { lastStatus: 'done', lastReportAt: now - 2 * 86400000 }),
         thread('r5', 'closed', { state: 'resolved', lastStatus: 'done', lastReportAt: now - 5 * min }),
@@ -460,6 +469,8 @@ test('the overview: figures, Needs you in its order, the projects that need you 
     base('bravo', {
       days: weekOf(now, [1, 1, 1, 1, 1, 1, 2], [null, null, null, null, null, null, 40]), todayCost: 2, pausedAt: new Date(now - 30 * min).toISOString(), pauseReason: 'daily budget',
       threads: [
+        thread('b4', 'review me', { reviewOwed: true, lastStatus: 'done', lastReportAt: now - 4 * min, usage: { total: 117000, cachedShare: 67, cost: 0.01 }, model: 'p/m1' }),
+        thread('b5', 'failed bravo', { lastStatus: 'done', lastReportAt: now - 3 * min, check: { at: now - 2 * min, passed: false, exitCode: 1 } }),
         thread('b1', 'which port', { lastStatus: 'question', lastReportAt: now - 9 * min }),
         // A question after a failed check asks the owner: the check is older than the report.
         thread('b2', 'which branch', { lastStatus: 'question', lastReportAt: now - 20 * min, check: { at: now - 30 * min, passed: false, exitCode: 1 } }),
@@ -472,31 +483,32 @@ test('the overview: figures, Needs you in its order, the projects that need you 
   await over({ projects }, { t: 'en' }, async (page) => {
     // 0128 row 3: the header has Add project only.
     assert.deepEqual(buttonsIn(inClass(page.tree, 'hui-pj-top')[0]).map(flat), ['Add project'])
-    // Done today: reported done today, resolved or not (r1, r2, r5); cached: today's share over every project's input.
-    const doneToday = [4, 3, 5].filter((m) => localDay(now - m * min) === localDay(now)).length
-    assert.equal(flat(inClass(page.tree, 'hui-pj-figures')[0]), `$6.00 today $18.00 this week 60% cached ${doneToday} threads done today`)
-    const week = nodes(inClass(page.tree, 'hui-pj-figures')[0]).find((n) => n.props.role === 'img')
+    // Done today: reported done today, resolved or not (r1, r2, r5, b4, b5); cached: today's share over every project's input.
+    const doneToday = [4, 3, 5, 4, 3].filter((m) => localDay(now - m * min) === localDay(now)).length
+    assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'Read from the cache 60% today', `Threads done ${doneToday} today`])
+    const week = nodes(inClass(page.tree, 'hui-pj-strip')[0]).find((n) => n.props.role === 'img')
     assert.equal(nodes(week).filter((n) => n.type === 'i').length, 7)
     assert.ok(week.props['aria-label'].endsWith('$6.00'), 'the values are read out')
 
     assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Projects', 'Working now'])
     // In its order, oldest first within a state; the project named; the state in words and colour.
     const sub = (name) => flat(inClass(page.row(name), 'hui-pj-sub')[0])
-    const rolling = 'Coordinator context 152K, past Roll over at 150K', paused = 'Paused: daily budget reached'
-    assert.deepEqual(page.rows().map(nameOf), ['review me', 'failed check', 'which branch', 'which port', 'stuck', rolling, paused, 'busy'], 'idle and queued threads stand on their project\'s page')
-    assert.deepEqual(['review me', 'failed check', 'which port', 'stuck', 'busy'].map(sub),
-      ['Review owed · alpha · done 4 min ago', 'Check failed · alpha · exit 1 · 2 min ago', 'Asks you · bravo · 9 min ago', 'Blocked · bravo · 1 min ago', 'Working · alpha · step 14'])
-    assert.deepEqual(['review me', 'failed check', 'busy'].map((name) => inClass(page.row(name), 'hui-pj-dot')[0].props['data-tone']), ['ask', 'bad', 'work'])
-    // 0128 row 13: a dash without a price, whose tooltip names no model.
+    const paused = 'Paused: daily budget reached', mark = (name) => inClass(page.row(name), 'hui-pj-mark')[0].props['data-tone']
+    // alpha has a coordinator, which gets its threads' reports; a rollover that is due starts by itself. bravo has none.
+    assert.deepEqual(page.rows().map(nameOf), ['failed bravo', 'review me', 'which branch', 'which port', 'stuck', paused, 'busy'], 'what rests or is the coordinator\'s stands on its project\'s page')
+    assert.deepEqual(['failed bravo', 'review me', 'which port', 'stuck', 'busy'].map(sub),
+      ['Check failed · bravo · exit 1 · 2 min ago', 'Review owed · bravo · done 4 min ago', 'Asks you · bravo · 9 min ago', 'Blocked · bravo · 1 min ago', 'Working · alpha · step 14'])
+    assert.deepEqual(['review me', 'failed bravo', 'busy'].map(mark), ['ask', 'bad', 'work'])
+    // 0162 row 4: nothing spent is $0.00; calls without a price say so, and the tooltip names no model.
     const cost = (name) => inClass(page.row(name), 'hui-pj-cost')[0]
-    assert.deepEqual([flat(cost('review me')), flat(cost('busy'))], ['$0.01', '—'])
+    assert.deepEqual(['review me', 'stuck', 'busy'].map((name) => flat(cost(name))), ['$0.01', '$0.00', 'no price'])
     assert.ok(cost('busy').props.title && !cost('busy').props.title.includes('secret-model'))
     // One action a row, Review the only filled one (0128 row 11).
     const act = (name) => buttonsIn(inClass(page.row(name), 'hui-pj-act')[0]).map((n) => [flat(n), n.props['data-variant']])
-    assert.deepEqual(['review me', 'failed check', 'which port', 'busy', rolling, paused].map(act),
-      [[['Review', 'primary']], [['See failure', 'outline']], [['Open session', 'outline']], [], [['Roll over', 'outline']], [['Resume', 'outline']]])
+    assert.deepEqual(['review me', 'failed bravo', 'which port', 'stuck', 'busy', paused].map(act),
+      [[['Review', 'primary']], [['See failure', 'outline']], [['Open session', 'outline']], [['Start coordinator', 'outline']], [], [['Resume', 'outline']]])
     // No model, session id, branch, path or Message anywhere.
-    for (const hidden of ['p/m1', 'secret-model', 'b/r1', '/w/r1', 'hub-a', 'Message']) assert.ok(!textOf(page.tree).includes(hidden), hidden)
+    for (const hidden of ['p/m1', 'secret-model', 'b/b4', '/w/b4', 'hub-a', 'Message']) assert.ok(!textOf(page.tree).includes(hidden), hidden)
 
     // 0128 row 2: opening one row closes the other; the opened row carries its action once.
     const expanded = (name) => inClass(page.row(name), 'hui-pj-name')[0].props['aria-expanded']
@@ -504,6 +516,7 @@ test('the overview: figures, Needs you in its order, the projects that need you 
     assert.equal(expanded('review me'), true)
     assert.deepEqual(buttonsIn(page.row('review me')).filter((n) => flat(n) === 'Review').length, 1)
     assert.equal(page.button('Open session', page.more()), undefined, 'Review already opens the session')
+    assert.equal(act('review me').length, 1, 'the row keeps its button, so nothing on it moves')
     // A click anywhere on the row toggles it, but not one on its buttons or inside its opened part.
     const inside = (selector) => ({ target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes(selector) ? {} : null) } })
     page.row('review me').props.onClick(inside('button'))
@@ -513,13 +526,26 @@ test('the overview: figures, Needs you in its order, the projects that need you 
     await page.open('review me')
     assert.equal(expanded('review me'), false)
     await page.toggle('review me')
-    await page.press(page.button('See failure', page.row('failed check')))
-    assert.deepEqual([expanded('review me'), expanded('failed check')], [false, true])
+    await page.press(page.button('See failure', page.row('failed bravo')))
+    assert.deepEqual([expanded('review me'), expanded('failed bravo')], [false, true])
 
     // The projects: what needs the owner first, then by name; Archived n switches the list.
     assert.deepEqual(page.projects().map(nameOf), ['bravo', 'alpha', 'charlie', 'delta', 'echo'])
-    assert.deepEqual(['bravo', 'alpha', 'charlie'].map(sub), ['Paused: daily budget reached · 3 need you', '2 need you · Rollover due · 1 working · 1 queued · 1 idle', 'No open threads'])
+    assert.deepEqual(['bravo', 'alpha', 'charlie'].map(sub), ['Paused: daily budget reached · 5 need you', '1 working · 1 queued · 2 in progress · 1 idle', 'No open threads'])
     assert.equal(flat(cost('alpha')), '$4.00 of $5.00')
+    // 0162 row 2: dsh's question card in the coordinator's session is the owner's to answer, and so is a thread's own.
+    page.asking = new Map([['hub-a', { pendingInteraction: { kind: 'question', questions: [{ question: 'Keep the old\nendpoint?' }] } }], ['r4', { pendingInteraction: { kind: 'approval' } }], ['b1', { running: true }]])
+    page.render()
+    assert.deepEqual(page.rows().slice(0, 2).map((row) => [nameOf(row), stateOf(row), mark(nameOf(row))]), [['quiet', 'Asks you', 'ask'], ['Keep the old endpoint?', 'The coordinator asks you', 'ask']])
+    await page.press(page.button('Answer', page.row('Keep the old endpoint?')))
+    await page.press(page.button('Answer', page.row('quiet')))
+    assert.deepEqual(page.opened.slice(-2), ['hub-a', 'r4'])
+    page.asking = new Map([['hub-a', { pendingInteraction: { kind: 'plan-review' } }]])
+    page.render()
+    assert.equal(nameOf(page.rows()[0]), 'The coordinator waits for you')
+    page.asking = new Map()
+    page.render()
+
     await page.click('Archived 1')
     assert.deepEqual(page.projects().map(nameOf), ['old'])
     await page.click('Active projects')
@@ -571,7 +597,11 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
   const status = () => flat(nodes(page.dialog()).find((n) => n.props.role === 'status'))
   const expanded = (name) => inClass(page.row(name), 'hui-pj-name')[0].props['aria-expanded']
   // The actions of the opened row that end a thread.
-  const ends = () => buttonsIn(page.more()).map(flat).filter((text) => ['Resolve', 'Archive'].includes(text))
+  const ends = async () => {
+    const own = [...buttonsIn(page.more()), ...await page.dots()].map(flat).filter((text) => ['Resolve', 'Archive…'].includes(text))
+    await page.dots()
+    return own
+  }
   try {
     // 0128 row 29: outside an archive the panel leaves dsh's choice alone.
     page.layout.set(null)
@@ -584,7 +614,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     assert.deepEqual(page.rows().map(stateOf), ['Working', 'Idle', 'Queued', 'Queued'], 'no rollover-due row on the project\'s page (0128 row 15)')
     assert.ok(page.rows().every((row) => !flat(inClass(row, 'hui-pj-sub')[0]).includes('Dot')), 'the project is not named on its own page')
     assert.equal(nodes(page.tree).find((n) => n.type === 'section' && n.props['aria-label'] === 'Needs you'), undefined)
-    assert.equal(inClass(page.row('sweep deps'), 'hui-pj-dot')[0].props['data-tone'], 'rest')
+    assert.equal(inClass(page.row('sweep deps'), 'hui-pj-mark')[0].props['data-tone'], 'clock')
     assert.equal(page.row('sweep deps').props.onClick, undefined, 'a queued start opens nothing')
 
     // An opened row: the report without its tag, its Task and Status lines and what Hookah appends; no path or branch (0128 rows 12, 13).
@@ -592,12 +622,15 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     assert.equal(textOf(nodes(page.more()).find((n) => n.type === 'pre')), 'Did the thing in its worktree/src on its branch.\nTask: a line of its own\nVerified: A1\n\nMore.')
     // 0143 rows 8, 11: which criteria are shown, and who settles the others.
     assert.deepEqual(nodes(page.more()).filter((n) => n.type === 'li').map((n) => [n.props['data-named'], flat(n)]),
-      [['', 'shown A1 · it works'], [undefined, '– not shown A2 · it is fast'], [undefined, '– A3 · is covered · settled by CI'], [undefined, '– A4 · reads well · settled by the owner']])
+      [['', 'shown A1 · it works'], [undefined, 'not shown A2 · it is fast'], [undefined, 'A3 · is covered · settled by CI'], [undefined, 'A4 · reads well · settled by the owner']])
+    assert.equal(flat(inClass(page.more(), 'hui-pj-when')[0]), 'Done when, 1 of 4 shown')
     const facts = () => flat(inClass(page.more(), 'hui-pj-note')[0])
     assert.equal(facts(), 'Turn 4 · 117K tokens · 67% cached · context 40K · no check command set')
-    for (const label of ['Copy branch', 'Copy path', 'Copy ID']) await page.press(page.button(label, page.more()))
+    assert.deepEqual((await page.dots()).map(flat), ['Copy branch', 'Copy worktree path', 'Copy session ID', 'Archive…'])
+    await page.dots()
+    for (const label of ['Copy branch', 'Copy worktree path', 'Copy session ID']) await page.fromDots(label)
     assert.deepEqual(page.copied, ['threads/s2', '/w/s2', 's2'])
-    assert.ok(page.button('Copied', page.more()))
+    assert.equal(flat(nodes(page.more()).find((n) => n.props.role === 'status')), 'Copied')
     await page.press(page.button('Open session', page.more()))
     assert.deepEqual(page.opened, ['s2'])
     // A folder with a check command set drops the note about it.
@@ -612,8 +645,8 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
 
     // Opening busy closes quiet; a working thread offers Archive, not Resolve.
     await page.toggle('busy')
-    assert.deepEqual([expanded('quiet'), expanded('busy'), ends()], [false, true, ['Archive']])
-    await page.press(page.button('Archive', page.more()))
+    assert.deepEqual([expanded('quiet'), expanded('busy'), await ends()], [false, true, ['Archive…']])
+    await page.fromDots('Archive…')
     assert.ok(textOf(page.dialog()).includes('busy') && textOf(page.dialog()).includes('threads/s1'))
     const buttons = () => buttonsIn(page.footer()).map(flat)
     assert.deepEqual(buttons(), ['Cancel', 'Stop and archive', 'Archive'])
@@ -639,9 +672,9 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     assert.deepEqual(page.rows().map((r) => [stateOf(r), nameOf(r)]), [['Archived', 'busy'], ['Resolved', 'done'], ['Archived', 'dirty']])
     assert.deepEqual(['dirty', 'done'].map((name) => buttonsIn(inClass(page.row(name), 'hui-pj-act')[0]).map(flat)), [[], ['Archive']])
     await page.toggle('dirty')
-    assert.deepEqual(ends(), [])
+    assert.deepEqual(await ends(), [])
     await page.toggle('done')
-    assert.deepEqual(ends(), ['Archive'])
+    assert.deepEqual(await ends(), ['Archive…'])
     await page.toggle('done')
     assert.equal(page.more(), undefined, 'a second click closes the open row')
 
@@ -668,7 +701,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     assert.deepEqual(page.layout.selected, ['hookah-projects'], 'the hold ran out')
     // Within the 3 s, opening a session from the page ends the hold: dsh showing it is not undone.
     page.layout.set('hookah-projects')
-    await page.click('Open')
+    await page.toCoordinator()
     assert.equal(page.opened.at(-1), 'c1')
     page.layout.set(null)
     await later()
@@ -678,7 +711,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     // A dialog closed while its archive runs stays closed when the reply lands.
     await page.tab('Open')
     await page.toggle('quiet')
-    await page.press(page.button('Archive', page.more()))
+    await page.fromDots('Archive…')
     cancelMidway = true
     await page.confirm('Archive')
     cancelMidway = false
@@ -702,7 +735,7 @@ test("a thread's own branch, path and id in its task and criteria are worded, as
     assert.deepEqual(page.rows().map((row) => [nameOf(row), inClass(row, 'hui-pj-name')[0].props.title]),
       [['push its branch', 'push its branch'], ['Push this thread', 'push its branch, then stop'], ['Sweep', 'sweep the deps']])
     await page.toggle('push its branch')
-    assert.deepEqual(nodes(page.more()).filter((n) => n.type === 'li').map(flat), ['– notNamed A1 · built in its worktree by this thread'])
+    assert.deepEqual(nodes(page.more()).filter((n) => n.type === 'li').map(flat), ['notNamed A1 · built in its worktree by this thread'])
   })
 })
 
@@ -729,8 +762,8 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
   try {
     await page.click('Archived 1')
     await page.open('Old')
-    assert.deepEqual(header(), ['Unarchive'])
-    await page.click('Edit')
+    assert.deepEqual(header(), ['Unarchive', 'Settings'])
+    await page.click('Settings')
     assert.deepEqual(buttonsIn(page.footer()).map(flat), ['Delete', 'Cancel', 'Save'], 'an archived project can be edited and deleted, not archived again')
     await page.confirm('Cancel')
     await page.click('Unarchive')
@@ -838,7 +871,7 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     let open
     gate = new Promise((resolve) => { open = resolve })
     refuse = 'no model'
-    const pending = page.button('Start coordinator').props.onClick()
+    const pending = page.button('Start a coordinator for Dot').props.onClick()
     await settle()
     page.render()
     assert.equal(page.button('Starting…').props.disabled, true)
@@ -849,19 +882,19 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     assert.deepEqual(page.alerts(), ['Not started: no model'])
     refuse = undefined
     projects[0].coordinator = { sessionId: 'c1', state: 'idle', live: true, context: 152000, contextHigh: true }
-    await page.click('Start coordinator')
-    assert.equal(page.button('Start coordinator'), undefined)
-    await page.click('Open')
+    await page.click('Start a coordinator for Dot')
+    assert.equal(page.button('Start a coordinator for Dot'), undefined)
+    await page.toCoordinator()
     assert.deepEqual(page.opened, ['c1'])
     // Roll over while due posts at once; while it runs the page says so and offers no second one (0127 row 17).
-    await page.click('Roll over')
+    await page.click('Roll over the coordinator of Dot')
     assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/rollover', { projectId: 'dot' }])
     projects[0].rollover = { from: 'c1', startedAt: '2026-12-18T10:00:00.000Z', by: 'owner' }
     page.runtime.unmount()
     page.render()
     await page.refresh()
-    assert.equal(page.button('Roll over'), undefined)
-    assert.ok(textOf(page.tree).includes(page.dictionary.en.rollingOver))
+    assert.equal(page.button('Roll over the coordinator of Dot'), undefined)
+    assert.ok(textOf(page.tree).includes(page.dictionary.en.takingOver))
     // With a coordinator, its preset is a text (0112 row 4).
     await page.click('Settings')
     await page.press(inDialog('Project'))
@@ -872,7 +905,7 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
   }
 })
 
-test('the side column: Coordinator, Spend, Quality and Setup (0051 p0#3, 2A)', async () => {
+test('the strip of one project (0162 row 6)', async () => {
   const now = Date.now()
   const done = (i, check) => threadOf(`d${i}`, `job ${i}`, 'resolved', {
     createdAt: now - 500 * min, lastStatus: 'done', lastReportAt: now - (100 - i) * min, turn: i, ...(check === undefined ? {} : { check: { at: now - (99 - i) * min, passed: check, exitCode: check ? 0 : 1 } }),
@@ -887,50 +920,52 @@ test('the side column: Coordinator, Spend, Quality and Setup (0051 p0#3, 2A)', a
   })
   await over({ projects: [project] }, { t: 'en' }, async (page) => {
     await page.open('Dot')
-    const card = (title) => nodes(inClass(page.tree, 'hui-pj-rail')[0]).find((n) => n.type === 'section' && flat(nodes(n).find((c) => c.type === 'h2')).startsWith(title))
-    const level = (title) => nodes(inClass(card(title), 'hui-pj-figure')[0]).find((n) => n.type === 'b').props['data-level']
-    assert.equal(flat(card('Coordinator')), 'Coordinator Open 152K of 150K tokens Idle, last at work 12 min ago. Roll over')
-    assert.equal(level('Coordinator'), 'soft')
-    // Its own waits show here, since dsh lists no job for them (0141 row 6).
+    const level = (name) => nodes(page.cell(name)).find((n) => n.type === 'b').props['data-level']
+    const again = async (changes) => { Object.assign(project, changes); page.runtime.unmount(); page.render(); await page.refresh() }
+    // Due: Roll over in place of the ring; when it last worked and what it watches in the tooltip and the name (0141 row 6).
+    assert.deepEqual(page.cells(), ['Coordinator 152K of 150K tokens Roll over', 'Today $4.50 of $5.00', 'Last 7 days $10.50 coordinator $2.50', 'Passed at the first try 60% of 5'])
+    assert.deepEqual(['Coordinator', 'Today', 'Last'].map(level), ['cap', 'soft', undefined], 'amber from 80% of a limit, red at it')
     for (const [prWaits, text] of [[1, 'It watches 1 pull request.'], [3, 'It watches 3 pull requests.']]) {
-      project.prWaits = prWaits
-      page.runtime.unmount()
-      page.render()
-      await page.refresh()
-      assert.ok(flat(card('Coordinator')).includes(text), text)
+      await again({ prWaits })
+      const about = `Idle, last at work 12 min ago. A new one takes over at 150K. ${text}`
+      assert.deepEqual([page.cell('Coordinator').props.title, inClass(page.tree, 'hui-pj-to')[0].props['aria-label']], [about, `Open the session of Coordinator. ${about}`])
     }
-
-    // Amber from 80% of the daily budget; each day the threads' part and the coordinator's, the seven days summed under them.
-    assert.ok(flat(card('Spend')).startsWith('Spend $4.50 today, of $5.00'), flat(card('Spend')))
-    assert.ok(flat(card('Spend')).endsWith('Threads $8.00 Coordinator $2.50'), flat(card('Spend')))
-    assert.equal(level('Spend'), 'soft')
-    const bars = inClass(card('Spend'), 'hui-pj-bar')
-    assert.deepEqual(bars.map((bar) => nodes(bar).filter((n) => n.type === 'i').map((n) => n.props['data-part'])), [[0], [1], [0, 1], [0], [0], [0], [0, 1]])
-    const days = inClass(card('Spend'), 'hui-pj-days')[0]
-    assert.match(nodes(days).filter((n) => n.props.title)[6].props.title, /\$4\.50\nThreads \$3\.25\nCoordinator \$1\.25$/)
-
     // 0128 row 17: a square per report, coloured by its check.
-    const squares = nodes(inClass(card('Quality'), 'hui-pj-squares')[0]).filter((n) => n.type === 'i')
+    const squares = nodes(inClass(page.tree, 'hui-pj-squares')[0]).filter((n) => n.type === 'i')
     assert.deepEqual(squares.map((n) => n.props.title.split(':')[0]), ['job 2', 'job 3', 'job 4', 'job 5', 'job 6', 'job 7', 'job 8', 'job 9'])
     assert.deepEqual(squares.slice(-3).map((n) => [n.props['data-check'], n.props.title]),
       [['none', 'job 7: no check · turn 7'], ['failed', 'job 8: check failed · turn 8'], ['passed', 'job 9: check passed · turn 9']])
-    assert.equal(flat(inClass(card('Quality'), 'hui-pj-note')[0]), '3 of 5 passed the check at the first try. 1 review is owed.')
-
-    const facts = () => nodes(card('Setup')).filter((n) => n.type === 'div' && nodes(n).some((c) => c.type === 'dt')).map((n) => [flat(nodes(n).find((c) => c.type === 'dt')), flat(nodes(n).find((c) => c.type === 'dd'))])
-    assert.deepEqual(facts(), [['Folders', 'app, lib'], ['Check', 'app: npm test'], ['Budget', '$5.00 a day, $20.00 a week, then pause'], ['Threads', 'up to 8']])
-    await page.click('Edit')
-    assert.equal(page.dialog().props['aria-label'], 'Settings for Dot')
-    await page.confirm('Cancel')
 
     // Red at the daily budget; no check anywhere; no coordinator.
-    Object.assign(project, { todayCost: 5, checks: {}, budget: { daily: 5 }, pauseAtBudget: false, coordinator: undefined })
-    page.runtime.unmount()
-    page.render()
+    await again({ todayCost: 5, checks: {}, coordinator: undefined })
+    assert.equal(level('Today'), 'cap')
+    assert.deepEqual(page.cells().filter((_, i) => i % 3 === 0), ['Coordinator None . What threads report reaches nobody but you. Start', 'Passed at the first try No check set'])
+    await again({ checks: { '/w/app': 'npm test' }, stats: {}, budget: undefined, coordinator: { sessionId: 'c1', state: 'working', live: true } })
+    assert.deepEqual(page.cells(), ['Coordinator Working', 'Today $5.00', 'Last 7 days $10.50 coordinator $2.50', 'Passed at the first try No reports yet'])
+  })
+})
+
+test('what a thread reports is the coordinator\'s turn while there is one (0162 row 1)', async () => {
+  const now = Date.now(), thread = (id, task, extra) => threadOf(id, task, 'idle', { createdAt: now, lastReportAt: now - 2 * min, ...extra })
+  const project = projectOf('dot', 'Dot', { coordinator: { sessionId: 'c1', state: 'idle', live: true }, threads: [
+    thread('t1', 'failed', { lastStatus: 'done', check: { at: now - min, passed: false, exitCode: 1 } }), thread('t2', 'finished', { lastStatus: 'done', reviewOwed: true }),
+    thread('t3', 'asking', { lastStatus: 'question' }), thread('t4', 'stuck', { lastStatus: 'blocked' })] })
+  await over({ projects: [project] }, { t: 'en' }, async (page) => {
+    await page.open('Dot')
+    assert.equal(page.find((n) => n.props['aria-label'] === 'Needs you'), undefined)
+    assert.deepEqual(page.rows().map((row) => flat(inClass(row, 'hui-pj-sub')[0])),
+      ['Check failed · the coordinator decides · 1 min ago', 'Done · in review · 2 min ago', 'Asks the coordinator · 2 min ago', 'Blocked · the coordinator answers · 2 min ago'])
+    assert.ok(page.rows().every((row) => inClass(row, 'hui-pj-mark')[0].props['data-tone'] === 'rest' && buttonsIn(inClass(row, 'hui-pj-act')[0]).length === 0))
+    await page.toggle('stuck')
+    assert.deepEqual(buttonsIn(page.more()).map(flat), ['Open session', 'Resolve', ''], 'its session stays within reach')
+    // Archived in dsh, a coordinator gets no reports: they are the owner's again.
+    project.coordinator = { sessionId: 'c1', state: 'archived', live: false }
     await page.refresh()
-    assert.equal(level('Spend'), 'cap')
-    assert.ok(flat(card('Quality')).includes('No check command is set'))
-    assert.deepEqual(facts().slice(1, 3), [['Check', 'none'], ['Budget', '$5.00 a day']])
-    assert.equal(flat(card('Coordinator')), 'Coordinator None. What threads report goes nowhere. Start coordinator')
+    assert.equal(page.cells()[0], 'Coordinator Archived')
+    assert.deepEqual(page.rows().map((row) => flat(inClass(row, 'hui-pj-act')[0])), ['See failure', 'Review', 'Open session', 'Open session'])
+    delete project.coordinator
+    await page.refresh()
+    assert.equal(flat(inClass(page.row('stuck'), 'hui-pj-act')[0]), 'Start coordinator')
   })
 })
 
@@ -992,13 +1027,13 @@ test('pull requests: a thread\'s states, number, signals and actions; the tab wi
       await page.toggle('failed')
       assert.deepEqual([page.alerts(), buttonsIn(page.row('failed')).filter((n) => flat(n) === 'Retry PR').length], [['Not done: this thread is not resolved'], 1], 'the refusal and its one button outlive opening the row')
       // An opened row has Open PR once, whatever the row's own action is; a failed push's line.
-      const prs = () => buttonsIn(page.more()).filter((n) => flat(n) === 'Open PR').length
+      const prs = (name) => buttonsIn(page.row(name)).filter((n) => flat(n) === 'Open PR').length
       await page.toggle('asking')
-      assert.equal(prs(), 1)
+      assert.equal(prs('asking'), 1)
       await page.press(page.button('Open PR', page.more()))
       assert.deepEqual(tabs.at(-1), [url(9), '_blank', 'noopener'])
       await page.toggle('waiting')
-      assert.equal(prs(), 1)
+      assert.equal(prs('waiting'), 1)
       assert.match(flat(page.more()), /Last push failed: push refused/)
       // p3#6: an archived thread whose pull request is still open reads Archived.
       await page.tab('History')
@@ -1015,7 +1050,8 @@ test('pull requests: a thread\'s states, number, signals and actions; the tab wi
       assert.deepEqual(page.tabs().map(flat), ['Open 10', 'Pull requests 2', 'History 4'])
       await page.tab('Pull requests')
       assert.deepEqual(page.rows().map((row) => [nameOf(row), flat(inClass(row, 'hui-pj-sub')[0])]),
-        [['#1 Ready thing', 'Checks passed · Approved · by me · ready now'], ['#20 Someone else', 'Draft · Review required · by bob']])
+        [['#1 Ready thing', 'Approved · Checks passed · by me · ready now'], ['#20 Someone else', 'Review required · Draft · by bob']])
+      assert.deepEqual(page.rows().map((row) => inClass(row, 'hui-pj-mark')[0].props['data-tone']), ['good', 'request'])
       assert.deepEqual(page.alerts(), ['Not read: o/x: not found'])
       await page.press(page.button('Open PR', page.row('#20 Someone else')))
       assert.deepEqual(tabs.at(-1), [url(20), '_blank', 'noopener'])

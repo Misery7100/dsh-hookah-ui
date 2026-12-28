@@ -60,6 +60,8 @@ export function routes(app) {
       const limit = store.data.defaults.rolloverTokens ?? 150000
       return {
         ...row, tokens,
+        // Archived in dsh, it gets no reports (0102 row 1): its threads' are the owner's again (0162 row 1).
+        ...(archived.has(row.sessionId) ? { state: 'archived' } : {}),
         ...(p.coordinatorContext === undefined ? {} : { context: p.coordinatorContext }),
         // When its last turn ended since this start, for 'Idle <ago>' (0128 p1#5).
         ...(app.turnEnded.has(row.sessionId) ? { lastTurnAt: app.turnEnded.get(row.sessionId) } : {}),

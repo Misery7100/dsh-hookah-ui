@@ -1103,3 +1103,46 @@ entries:
     the change is the row in dsh's command menu; the page, its views and its rows are untouched
   evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
   action: decided
+- n: 104
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: |-
+    0162 p1: two views in the module's state, a row's click opens the project, Projects leads back
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided
+- n: 105
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: |-
+    0162 p1: only thread rows open, one at a time; the tabs keep Open, Pull requests and History with their counts
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided
+- n: 106
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: "0162 p1: the overview's header holds the title and Add project only"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided
+- n: 107
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: |-
+    0162 p1: no row shows model, id, branch or path, a coordinator's question included; the three copies moved from buttons into the opened row's menu, as in the sketch the owner approved on 2026-12-28 (3 ok)
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided

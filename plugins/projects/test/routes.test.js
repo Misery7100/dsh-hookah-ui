@@ -478,3 +478,38 @@ test('panel history: 7 days of cost and cache share without a budget, today\'s c
   assert.deepEqual([asked.lastStatus, typeof asked.lastReportAt], ['question', 'number'])
   ctx.dispose()
 })
+
+test('a new coordinator is told which threads waited without one; archived in dsh it reads archived (0162 row 1)', async () => {
+  const root = tmp(), live = new Map(), archivedSessionIds = ['t5']
+  let command, route
+  const thread = (branch, extra) => ({ projectId: 'dot', branch, worktree: `/w/${branch}`, dir: '/w', task: branch, createdAt: 1, lastReportAt: 2, ...extra })
+  writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, defaults: {},
+    projects: { dot: { id: 'dot', name: 'Dot', dirs: ['/w'], preset: '', memory: '', threadDefaults: { provider: '', model: '' } } },
+    threads: { t1: thread('stuck', { lastStatus: 'blocked' }), t2: thread('asks', { lastStatus: 'question' }), t3: thread('calm', { lastStatus: 'working' }),
+      t4: thread('closed', { lastStatus: 'blocked', state: 'resolved' }), t5: thread('put-away', { lastStatus: 'blocked' }) } }))
+  const ctx = fakeCtx({
+    commands: { register: (def) => { command = def; return () => {} } },
+    agents: {
+      create: async ({ sessionId }) => {
+        const agent = { id: sessionId, status: 'idle', followups: [], session: { id: sessionId, metadata: { projectSeed: true }, record: async () => {} }, model: { current: () => undefined },
+          followup: async (message) => { agent.followups.push(message) }, systemPrompt: { section: () => () => {} }, ctx: { effect: (fn) => fn(), tools: { register: () => () => {}, restrict: () => () => {} } } }
+        live.set(sessionId, agent)
+        return { agent, dispose: async () => {} }
+      },
+      get: (id) => live.get(id),
+    },
+    workspaceRegistry: { archivedSessionIds, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
+  })
+  apply(ctx, { root })
+  const made = await command.handler({ agent: { id: 'user' }, rawInput: 'project coordinator dot' })
+  assert.equal(made.kind, 'success', made.text)
+  const [hub] = live.values(), brief = hub.followups[0].content[0].text
+  assert.match(brief, /These threads wait, and their last reports reached no coordinator:\n- stuck \(t1\): blocked\n- asks \(t2\): has a question\nAsk each with projects_message_thread /)
+  assert.match(brief, /Now reply in one line that you are ready, and wait for the owner or a report\.$/)
+  const state = async () => (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].coordinator.state
+  assert.equal(await state(), 'idle')
+  archivedSessionIds.push(hub.id)
+  assert.equal(await state(), 'archived')
+  ctx.dispose()
+})

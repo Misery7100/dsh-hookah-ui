@@ -225,7 +225,13 @@ export function coordinator(app) {
       model: options.model ?? stored?.model ?? '',
       reasoningEffort: options.effort ?? stored?.reasoningEffort ?? '',
     }
-    const { sessionId, home } = await openCoordinator(project, caller, defaults, coordinatorBrief(project))
+    // Reports made without a coordinator were skipped: only how each ended is stored (0162 row 1).
+    const archived = app.archivedIds()
+    const waiting = Object.entries(store.data.threads)
+      .filter(([id, t]) => t.projectId === project.id && t.removedAt === undefined && t.state !== 'resolved' && !archived.has(id)
+        && (t.lastStatus === 'blocked' || t.lastStatus === 'question' || t.check?.passed === false || app.reviewOwed(t)))
+      .map(([id, t]) => `- ${t.branch} (${id}): ${t.check?.passed === false ? 'its check failed' : t.lastStatus === 'question' ? 'has a question' : t.lastStatus === 'blocked' ? 'blocked' : 'done, review owed'}`)
+    const { sessionId, home } = await openCoordinator(project, caller, defaults, coordinatorBrief(project, waiting))
     return `coordinator ${sessionId} created for project ${id} in ${home}; its threads now report to it`
   }
 

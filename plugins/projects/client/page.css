@@ -1,11 +1,11 @@
 /* The Projects pages, in dsh's own colours, so they stand in either look. No boxes: space and hairlines part things.
-   Amber waits for the owner, red has failed, the accent works. The page measures itself, not the window. */
+   Amber waits for the owner, red has failed, grey works, blue measures (0162 rows 3, 5). The page measures itself, not the window. */
 .hui-pj { height: 100%; overflow: auto; container: hui-pj / inline-size; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px }
-.hui-pj-page { box-sizing: border-box; max-width: 1024px; margin: 0 auto; padding: 30px 32px 48px }
+.hui-pj-page { box-sizing: border-box; max-width: 1056px; margin: 0 auto; padding: 28px 48px 48px }
 .hui-pj-page h1, .hui-pj-page h2, .hui-pj-page h3, .hui-pj-page p { margin: 0 }
 .hui-pj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.hui-pj-top > h1 { flex: 1; min-width: 0; font-size: 22px; line-height: 30px; font-weight: 500; overflow-wrap: anywhere }
-.hui-pj-back { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: -6px 0 4px; border: 0; padding: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; cursor: pointer }
+.hui-pj-top > h1 { flex: 1; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 500; overflow-wrap: anywhere }
+.hui-pj-back { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: -10px 0 4px -4px; border: 0; padding: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; cursor: pointer }
 .hui-pj-back:hover { color: var(--dsw-alias-label-primary) }
 .hui-pj-note { font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere }
 .hui-pj-page > .hui-pj-note { padding-top: 16px }
@@ -13,32 +13,59 @@
 .hui-pj-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px }
 .hui-pj-end { justify-content: flex-end }
 .hui-pj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-tabs button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; border-radius: 6px }
+button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:focus-visible, .hui-pj-tabs button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--hui-kit-blue); outline-offset: 2px; border-radius: 6px }
 
-.hui-pj-figures { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 22px }
-.hui-pj-figures b { display: block; font-size: 20px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums }
-.hui-pj-figures span { font-size: 13px; color: var(--dsw-alias-label-tertiary) }
-.hui-pj-today { display: flex; align-items: center; gap: 16px }
-.hui-pj-week { display: flex; align-items: flex-end; gap: 3px; width: 92px; height: 26px }
+.hui-pj-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 20px; border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent) }
+.hui-pj-cell { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 11px 16px 12px; border-inline-start: 1px solid var(--dsw-alias-border-l2) }
+.hui-pj-cell:first-child { border-inline-start: 0 }
+.hui-pj-said { flex: 1; min-width: 0; font-size: 12px; line-height: 26px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-what { flex: 1 0 100%; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-said b { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary) }
+.hui-pj-said b > small { font-size: 14px; font-weight: 400 }
+.hui-pj-said b[data-level="soft"] { color: var(--hui-kit-ask) }
+.hui-pj-said b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
+.hui-pj-cell > .hui-kit-button { position: relative; margin: 0 -8px -3px 0; padding: 0 8px }
+/* The coordinator's whole figure leads to its session. */
+.hui-pj-to { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+.hui-pj-to::after { content: ''; position: absolute; inset: 0; border-radius: 12px }
+.hui-pj-to:hover { color: var(--dsw-alias-label-primary) }
+.hui-pj-ring { flex: none; fill: none; stroke-width: 3; stroke: var(--hui-kit-blue) }
+.hui-pj-ring > circle:first-child { stroke: var(--dsw-alias-border-l3) }
+.hui-pj-ring[data-level="soft"] > circle:last-child { stroke: var(--hui-kit-ask) }
+.hui-pj-ring[data-level="cap"] > circle:last-child { stroke: var(--dsw-alias-state-error-primary) }
+.hui-pj-week { flex: none; display: flex; align-items: flex-end; gap: 3px; width: 72px; height: 24px }
 .hui-pj-week i { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--dsw-alias-border-l3) }
-.hui-pj-week i:last-child { background: var(--dsw-alias-state-business-primary) }
+.hui-pj-week i:last-child { background: var(--hui-kit-blue) }
+.hui-pj-squares { flex: none; display: flex; gap: 3px; padding-bottom: 4px }
+.hui-pj-squares i { width: 9px; height: 9px; border-radius: 3px; background: var(--dsw-alias-border-l3) }
+.hui-pj-squares i[data-check="passed"] { background: var(--dsw-alias-state-success-primary) }
+.hui-pj-squares i[data-check="failed"] { background: var(--dsw-alias-state-error-primary) }
 
-.hui-pj-page .hui-pj-head { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 24px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
+.hui-pj-page .hui-pj-head { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 18px; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
+.hui-pj-tabs + .hui-pj-table > section:first-child > .hui-pj-head.hui-pj-head { margin-top: 10px }
+.hui-pj-strip + section > .hui-pj-head.hui-pj-head, .hui-pj-strip + .hui-pj-table > section:first-child > .hui-pj-head.hui-pj-head { margin-top: 0 }
+.hui-pj-tabs + .hui-pj-list > .hui-pj-row:first-child { margin-top: 12px }
 .hui-pj-head > span { font-weight: 400; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums }
 .hui-pj-head > button { margin-inline: auto -12px }
-.hui-pj-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto fit-content(240px); gap: 0 14px; align-items: center; margin: 0 -10px; padding: 9px 10px; border-radius: 10px }
+/* A page's lists are one table: their rows share the columns, so costs and buttons stand under each other, open or not. */
+.hui-pj-table, .hui-pj-list { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto fit-content(240px) }
+.hui-pj-table > section, .hui-pj-table > p, .hui-pj-list > .hui-pj-head, .hui-pj-list > .hui-pj-row { grid-column: 1 / -1; min-width: 0 }
+.hui-pj-table > .hui-pj-list { grid-template-columns: subgrid }
+.hui-pj-list > .hui-pj-row { grid-template-columns: subgrid }
+.hui-pj-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: start; margin: 0 -12px; padding: 9px 12px; border-radius: 10px }
 .hui-pj-row[data-click] { cursor: pointer }
 .hui-pj-row[data-click]:hover { background: var(--dsw-alias-interactive-bg-hover) }
-.hui-pj-row[data-open], .hui-pj-row[data-open]:hover { background: var(--dsw-alias-interactive-bg-hover); align-items: start }
-.hui-pj-row[data-open] > .hui-pj-dot { margin-top: 6px }
-.hui-pj-dot { box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: var(--dsw-alias-label-tertiary) }
-.hui-pj-dot[data-tone="rest"] { background: none; border: 1.5px solid var(--dsw-alias-label-tertiary) }
-.hui-pj-dot[data-tone="ask"] { background: var(--hui-kit-ask) }
-.hui-pj-dot[data-tone="bad"] { background: var(--dsw-alias-state-error-primary) }
-.hui-pj-dot[data-tone="good"] { background: var(--dsw-alias-state-success-primary) }
-.hui-pj-dot[data-tone="work"] { background: var(--dsw-alias-state-business-primary); animation: hui-pj-work 1.8s ease-in-out infinite }
-@keyframes hui-pj-work { 50% { opacity: .35 } }
-@media (prefers-reduced-motion: reduce) { .hui-pj-dot[data-tone="work"] { animation: none } }
+.hui-pj-row[data-open], .hui-pj-row[data-open]:hover { background: var(--dsw-alias-interactive-bg-hover) }
+/* The mark and the cost stand on the title's line, whether the row is open or not. */
+.hui-pj-mark { display: grid; place-items: center; width: 14px; height: 20px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-mark > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.hui-pj-mark > svg { width: 14px; height: 14px }
+.hui-pj-mark[data-tone="ask"] { color: var(--hui-kit-ask) }
+.hui-pj-mark[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }
+.hui-pj-mark[data-tone="good"] { color: var(--dsw-alias-state-success-primary) }
+.hui-pj-mark[data-tone="work"] > i { animation: hui-pj-work 1s ease-in-out infinite alternate }
+@keyframes hui-pj-work { to { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .hui-pj-mark[data-tone="work"] > i { animation: none } }
 .hui-pj-main { min-width: 0 }
 .hui-pj-name { display: block; box-sizing: border-box; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 button.hui-pj-name { cursor: pointer }
@@ -46,11 +73,14 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-sub { display: block; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-state[data-tone="ask"] { color: var(--hui-kit-ask) }
 .hui-pj-state[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }
-.hui-pj-state[data-tone="work"] { color: var(--dsw-alias-state-business-primary) }
-.hui-pj-cost { font-size: 13px; text-align: end; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
-.hui-pj-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 112px }
+.hui-pj-cost { margin-inline-start: 14px; font-size: 13px; line-height: 20px; text-align: end; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
+.hui-pj-act { grid-column: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; align-self: center; gap: 6px }
+.hui-pj-act:not(:empty) { margin-inline-start: 14px }
+.hui-pj-act > .hui-kit-button { flex: 1 0 auto; justify-content: center }
+.hui-pj-row[data-open] > .hui-pj-act { align-self: start; margin-block: 3px }
 .hui-pj-act > .hui-kit-failed { text-align: end }
-.hui-pj-project { grid-template-columns: 34px minmax(0, 1fr) 92px 84px 14px }
+.hui-pj-project { grid-template-columns: 34px minmax(0, 1fr) 92px 84px 14px; gap: 0 12px; align-items: center }
+.hui-pj-project > .hui-pj-week { width: 92px; height: 26px }
 .hui-pj-project > svg { color: var(--dsw-alias-label-tertiary) }
 .hui-pj-project > .hui-pj-cost > span { display: block; color: var(--dsw-alias-label-tertiary) }
 .hui-pj-folder { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--dsw-alias-interactive-bg-hover) }
@@ -60,48 +90,19 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-criteria { margin: 10px 0; padding: 0; list-style: none; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-criteria li { display: flex; gap: 8px; padding: 2px 0 }
 .hui-pj-criteria li > svg { flex: none; margin-top: 3px; color: var(--dsw-alias-state-success-primary) }
-.hui-pj-dash { flex: none; width: 14px; text-align: center; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-open { flex: none; box-sizing: border-box; width: 10px; height: 10px; margin: 5px 2px; border: 1.3px solid var(--dsw-alias-label-tertiary); border-radius: 50% }
+.hui-pj-page .hui-pj-when { margin-top: 12px; font-size: 13px }
+.hui-pj-when + .hui-pj-criteria { margin-top: 4px }
+.hui-pj-dots.hui-pj-dots { width: 32px; padding: 0 }
 
-.hui-pj-columns { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 44px; margin-top: 16px }
 .hui-pj-tabs { display: flex; gap: 2px; margin-inline: -10px; overflow: auto; scrollbar-width: none }
-.hui-pj-tabs button { flex: none; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--dsw-alias-label-secondary); font: inherit; white-space: nowrap; cursor: pointer }
+.hui-pj-tabs button { flex: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--dsw-alias-label-secondary); font: inherit; white-space: nowrap; cursor: pointer }
 .hui-pj-tabs button:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-tabs button[aria-pressed="true"] { background: var(--dsw-alias-interactive-bg-active); color: var(--dsw-alias-label-primary) }
-.hui-pj-columns > div > .hui-pj-tabs + .hui-pj-note { padding: 14px 0 }
+.hui-pj-tabs + .hui-pj-note, .hui-pj-table > .hui-pj-note:first-child { padding: 18px 0 }
 .hui-pj-rule { padding: 12px 0 }
 .hui-pj-rule > p:first-child { white-space: pre-wrap; overflow-wrap: anywhere }
 .hui-pj-rule + .hui-pj-rule { border-top: .5px solid var(--dsw-alias-border-l2) }
-
-.hui-pj-rail > section { padding: 18px 0; border-top: .5px solid var(--dsw-alias-border-l2) }
-.hui-pj-rail > section:first-child { border-top: 0; padding-top: 6px }
-.hui-pj-rail h2 { display: flex; align-items: center; min-height: 20px; margin-bottom: 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
-.hui-pj-rail h2 > button { margin: -6px -12px -6px auto }
-.hui-pj-figure { font-size: 13px; color: var(--dsw-alias-label-tertiary) }
-.hui-pj-figure b { font-size: 20px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary) }
-.hui-pj-figure b[data-level="soft"] { color: var(--hui-kit-ask) }
-.hui-pj-figure b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
-.hui-pj-meter { height: 4px; margin: 8px 0; border-radius: 2px; background: var(--dsw-alias-interactive-bg-active); overflow: hidden }
-.hui-pj-meter i { display: block; height: 100%; border-radius: 2px; background: var(--dsw-alias-state-business-primary) }
-.hui-pj-meter[data-level="soft"] i { background: var(--hui-kit-ask) }
-.hui-pj-meter[data-level="cap"] i { background: var(--dsw-alias-state-error-primary) }
-.hui-pj-days { display: flex; margin-top: 14px }
-.hui-pj-days > div { flex: 1; min-width: 0; text-align: center; font-size: 12px; line-height: 20px; color: var(--dsw-alias-label-tertiary) }
-.hui-pj-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; height: 84px; border-bottom: .5px solid var(--dsw-alias-border-l2) }
-.hui-pj-bar i { width: 72%; max-width: 26px; flex: none; box-sizing: border-box }
-.hui-pj-bar i:first-child { border-radius: 3px 3px 0 0 }
-.hui-pj-bar i[data-part="0"], .hui-pj-key i[data-part="0"] { background: var(--dsw-alias-state-business-primary) }
-.hui-pj-bar i[data-part="1"], .hui-pj-key i[data-part="1"] { background: var(--dsw-alias-border-l3) }
-.hui-pj-days > div:hover .hui-pj-bar { background: var(--dsw-alias-interactive-bg-hover) }
-.hui-pj-key { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-top: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
-.hui-pj-key i { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 2px }
-.hui-pj-squares { display: flex; gap: 4px; margin: 4px 0 10px }
-.hui-pj-squares i { width: 18px; height: 18px; border-radius: 5px; background: var(--dsw-alias-interactive-bg-active) }
-.hui-pj-squares i[data-check="passed"] { background: var(--dsw-alias-state-success-primary) }
-.hui-pj-squares i[data-check="failed"] { background: var(--dsw-alias-state-error-primary) }
-.hui-pj-facts { margin: 0; font-size: 13px }
-.hui-pj-facts > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 3px 0 }
-.hui-pj-facts dt { color: var(--dsw-alias-label-tertiary) }
-.hui-pj-facts dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere }
 
 .hui-pj-settings { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; height: min(440px, 60vh); color: var(--dsw-alias-label-primary) }
 .hui-pj-settings nav { display: flex; flex-direction: column; gap: 1px; margin-inline-start: -10px }
@@ -112,21 +113,23 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-start { display: flex; gap: 4px; margin-inline: -12px auto }
 .hui-pj-grow.hui-pj-grow { flex: 1; width: auto }
 .hui-pj-short.hui-pj-short { width: 110px }
-.hui-pj-full.hui-pj-full { width: 100% }
 .hui-pj-session > span:last-child { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
-@container hui-pj (width < 760px) {
-  .hui-pj-columns { grid-template-columns: minmax(0, 1fr) }
-  .hui-pj-rail { margin-top: 24px }
-  .hui-pj-rail > section:first-child { border-top: .5px solid var(--dsw-alias-border-l2); padding-top: 18px }
+@container hui-pj (width < 900px) {
+  .hui-pj-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .hui-pj-cell:nth-child(odd) { border-inline-start: 0 }
+  .hui-pj-cell:nth-child(n + 3) { border-top: 1px solid var(--dsw-alias-border-l2) }
 }
 @container hui-pj (width < 620px) {
   .hui-pj-page { padding: 22px 18px 36px }
-  .hui-pj-figures { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px 24px }
-  .hui-pj-week { width: 80px }
-  .hui-pj-row { grid-template-columns: 8px minmax(0, 1fr) fit-content(170px); min-height: 56px; box-sizing: border-box }
+  .hui-pj-cell { padding: 11px 12px 12px }
+  .hui-pj-cell > .hui-pj-week, .hui-pj-cell > .hui-pj-squares, .hui-pj-cell > .hui-pj-ring { display: none }
+  .hui-pj-cell { align-content: flex-start }
+  .hui-pj-said { white-space: normal; line-height: 20px }
+  .hui-pj-list > .hui-pj-row { grid-template-columns: 26px minmax(0, 1fr) fit-content(170px) }
+  .hui-pj-row { min-height: 56px; box-sizing: border-box }
   .hui-pj-row:not(.hui-pj-project) > .hui-pj-cost { display: none }
-  .hui-pj-act { min-width: 0 }
+  .hui-pj-act { grid-column: 3 }
   .hui-pj-project { grid-template-columns: 34px minmax(0, 1fr) auto 14px }
   .hui-pj-project > .hui-pj-week { display: none }
   .hui-pj-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere }

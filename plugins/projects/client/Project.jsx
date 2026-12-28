@@ -1,79 +1,51 @@
-// One project: its threads left, and at the side its coordinator, spend, quality and setup (0051 p0#3, 2A).
+// One project: a strip of figures, then its threads, pull requests and history (0162 row 6).
 import { useEffect, useState } from 'react'
-import { IconCheckOutlineRegular, IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconCheckOutlineRegular, IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconRightUpOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { getJson, kept, setBulkArchive, setProjectArchive, useSave } from './api.js'
 import { DeleteProject, NewThread } from './dialogs.jsx'
-import { Days, Figure, Meter, levelOf } from './numbers.jsx'
-import { List, OpenPr, OpenSession, PauseButton, Post, RolloverButton, restsSince } from './rows.jsx'
+import { Cell, Ring, Strip, Week, levelOf } from './numbers.jsx'
+import { List, Mark, OpenPr, PauseButton, Post, RolloverButton, StartCoordinator, restsSince } from './rows.jsx'
 import { ProjectSettings } from './settings.jsx'
-import { contextOf, kilo, money, pausedText, rolloverLimit, shortNames, threadRows } from './state.js'
+import { contextOf, kilo, money, pausedText, rolloverLimit, threadRows } from './state.js'
 import { fill, plural } from './words.js'
 
+/** The coordinator's context against the size a new one takes over at; its name opens its session, and the whole figure is the target. */
 function Coordinator({ project, data, now, openSession, reload, t }) {
-  const coordinator = project.coordinator, archived = project.archivedAt !== undefined, limit = rolloverLimit(data.defaults), used = contextOf(coordinator)
-  if (coordinator === undefined) {
-    return <section><h2>{t('coordinator')}</h2><p className="hui-pj-note">{t('noCoordinator')}</p>
-      {!archived && <div className="hui-pj-buttons"><Post url="/hookah/projects/project/coordinator" body={{ projectId: project.id }} failed="startFailed" busy={t('starting')} reload={reload} t={t}
-        aria-label={fill(t('startCoordinatorOf'), { name: project.name })}>{t('startCoordinator')}</Post></div>}</section>
-  }
-  return <section>
-    <h2>{t('coordinator')}<OpenSession kind="quiet" sessionId={coordinator.sessionId} task={t('coordinator')} openSession={openSession} t={t}>{t('open')}</OpenSession></h2>
-    {used !== undefined && <Figure value={kilo(used)} level={coordinator.contextHigh ? 'soft' : undefined}>{limit > 0 ? fill(t('ofContext'), { limit: kilo(limit) }) : t('contextWord')}</Figure>}
-    {used !== undefined && limit > 0 && <Meter value={used} limit={limit} level={coordinator.contextHigh ? 'soft' : undefined} />}
-    <p className="hui-pj-note">{[`${restsSince(coordinator, now, t)}.`,
-      // While a rollover runs it says so, with no second Roll over (0127 row 17).
-      project.rollover !== undefined ? t('rollingOver') : limit > 0 && !coordinator.contextHigh && fill(t('rollsOverAt'), { limit: kilo(limit) }),
-      // Hookah's own waits show here, since dsh lists no job for them (0141 row 6).
-      project.prWaits > 0 && plural(t, 'watchingPulls', project.prWaits)].filter(Boolean).join(' ')}</p>
-    {coordinator.contextHigh && project.rollover === undefined && !archived && <div className="hui-pj-buttons"><RolloverButton project={project} reload={reload} t={t} /></div>}
-  </section>
+  const coordinator = project.coordinator, live = project.archivedAt === undefined, limit = rolloverLimit(data.defaults), used = contextOf(coordinator), archived = coordinator?.state === 'archived'
+  if (coordinator === undefined) return <Cell name={t('coordinator')} value={<>{t('nobody')}<span className="hui-pj-sr">. {t('noCoordinator')}</span></>} about={t('noCoordinator')}>{live && <StartCoordinator project={project} reload={reload} t={t} />}</Cell>
+  const about = archived ? t('noCoordinator') : [`${restsSince(coordinator, now, t)}.`, limit > 0 && fill(t('rollsOverAt'), { limit: kilo(limit) }),
+    // Hookah's own waits show here, since dsh lists no job for them (0141 row 6).
+    project.prWaits > 0 && plural(t, 'watchingPulls', project.prWaits)].filter(Boolean).join(' ')
+  return <Cell about={about} level={archived ? undefined : levelOf(used, limit)}
+    name={<button type="button" className="hui-pj-to" aria-label={`${fill(t('openSessionOf'), { task: t('coordinator') })}. ${about}`} onClick={() => openSession(coordinator.sessionId)}>{t('coordinator')}<IconRightUpOutlineRegular size={13} aria-hidden="true" /></button>}
+    value={archived ? t('stateArchived') : used === undefined ? t(coordinator.state === 'working' ? 'stateWorking' : 'stateIdle') : kilo(used)}
+    // While a rollover runs it says so, with no second Roll over (0127 row 17).
+    words={!archived && (project.rollover !== undefined ? t('takingOver') : used !== undefined && (limit > 0 ? fill(t('ofContext'), { limit: kilo(limit) }) : t('contextWord')))}>
+    {/* A paused project's coordinator is not rolled over by the host. */}
+    {archived ? null : coordinator.contextHigh && project.rollover === undefined && project.pausedAt === undefined && live ? <RolloverButton project={project} reload={reload} t={t} /> : used !== undefined && limit > 0 && <Ring value={used} limit={limit} />}
+  </Cell>
 }
 
-function Spend({ project, t }) {
-  const days = project.days ?? [], today = project.todayCost ?? 0, daily = project.budget?.daily, week = of => days.reduce((sum, day) => sum + of(day), 0)
-  const parts = [
-    { of: day => Math.max(0, day.cost - (day.coordinator ?? 0)), name: cost => fill(t('legendThreads'), { cost: money(cost) }) },
-    { of: day => day.coordinator ?? 0, name: cost => fill(t('legendCoordinator'), { cost: money(cost) }) },
-  ]
-  return <section>
-    <h2>{t('spendTitle')}</h2>
-    <Figure value={money(today)} level={levelOf(today, daily)}>{daily === undefined ? t('today') : fill(t('todayOf'), { budget: money(daily) })}</Figure>
-    {daily > 0 && <Meter value={today} limit={daily} level={levelOf(today, daily)} />}
-    {days.length > 0 && <Days days={days} label={t('spend7')} parts={parts} />}
-    {days.length > 0 && <p className="hui-pj-key">{parts.map((part, k) => <span key={k}><i data-part={k} />{part.name(week(part.of))}</span>)}</p>}
-  </section>
-}
-
-/** The last 8 done reports as squares, and a sentence (0128 row 17). */
-function Quality({ project, t }) {
-  const stats = project.stats ?? {}
+/** The last 8 done reports as squares (0128 row 17). */
+function FirstTry({ project, t }) {
+  const { firstTryPasses = 0, doneReports = 0 } = project.stats ?? {}, checks = Object.values(project.checks ?? {}).some(command => command.trim())
   const done = project.threads.filter(thread => thread.lastStatus === 'done' && thread.lastReportAt !== undefined).sort((a, b) => b.lastReportAt - a.lastReportAt).slice(0, 8).reverse()
   const checkOf = thread => thread.check === undefined ? 'none' : thread.check.passed ? 'passed' : 'failed'
-  // The route's own flag: a working thread can owe its review too, though its row says Working (0128 row 32).
-  const owed = project.threads.filter(thread => thread.reviewOwed).length, checks = Object.values(project.checks ?? {}).some(command => command.trim())
   const about = thread => fill(t(`square_${checkOf(thread)}`), { task: thread.task, turn: thread.turn ?? '?' })
-  return <section>
-    <h2>{t('qualityTitle')}</h2>
-    {done.length > 0 && <div className="hui-pj-squares" role="img" aria-label={`${t('qualityLast')}: ${done.map(about).join('; ')}`}>{done.map(thread => <i key={thread.sessionId} data-check={checkOf(thread)} title={about(thread)} />)}</div>}
-    <p className="hui-pj-note">{[checks ? fill(t('firstTry'), { p: stats.firstTryPasses ?? 0, done: stats.doneReports ?? 0 }) : t('firstTryNoCheck'), owed > 0 && plural(t, 'reviewsOwed', owed)].filter(Boolean).join(' ')}</p>
-  </section>
+  if (!checks || doneReports === 0) return <Cell name={t('firstTry')} value={<small>{t(checks ? 'noReports' : 'noCheckSet')}</small>} />
+  return <Cell name={t('firstTry')} value={`${Math.round(100 * firstTryPasses / doneReports)}%`} words={fill(t('ofN'), { n: doneReports })}>
+    {done.length > 0 && <span className="hui-pj-squares" role="img" aria-label={`${t('qualityLast')}: ${done.map(about).join('; ')}`}>{done.map(thread => <i key={thread.sessionId} data-check={checkOf(thread)} title={about(thread)} />)}</span>}</Cell>
 }
 
-function Setup({ project, onEdit, t }) {
-  const names = shortNames(project.dirs), daily = project.budget?.daily, weekly = project.budget?.weekly
-  const checks = project.dirs.map((dir, i) => [names[i], (project.checks?.[dir] ?? '').trim()]).filter(([, command]) => command)
-  const budget = [daily !== undefined && fill(t('aDay'), { cost: money(daily) }), weekly !== undefined && fill(t('aWeek'), { cost: money(weekly) })].filter(Boolean)
-  const facts = [
-    [t(project.dirs.length > 1 ? 'folders' : 'folder'), names.join(', '), project.dirs.join('\n')],
-    [t('check'), checks.map(([name, command]) => project.dirs.length > 1 ? `${name}: ${command}` : command).join('\n') || t('none')],
-    [t('budgetLabel'), budget.length === 0 ? t('none') : budget.join(', ') + (project.pauseAtBudget ? t('thenPause') : '')],
-    ...project.maxOpenThreads === undefined ? [] : [[t('threadList'), fill(t('upTo'), { n: project.maxOpenThreads })]],
-  ]
-  return <section>
-    <h2>{t('setupTitle')}<Button kind="quiet" aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={onEdit}>{t('edit')}</Button></h2>
-    <dl className="hui-pj-facts">{facts.map(([name, value, title]) => <div key={name}><dt>{name}</dt><dd title={title}>{value}</dd></div>)}</dl>
-  </section>
+function Figures({ project, t, ...rest }) {
+  const days = project.days ?? [], today = project.todayCost ?? 0, daily = project.budget?.daily, week = of => days.reduce((sum, day) => sum + of(day), 0), led = week(day => day.coordinator ?? 0)
+  return <Strip label={t('figures')}>
+    <Coordinator project={project} t={t} {...rest} />
+    <Cell name={t('today')} value={money(today)} level={levelOf(today, daily)} words={daily !== undefined && fill(t('ofBudget'), { budget: money(daily) })}>{days.length > 0 && <Week days={days} label={t('spend7')} />}</Cell>
+    <Cell name={t('week')} value={money(week(day => day.cost))} words={led > 0 && fill(t('coordinatorPart'), { cost: money(led) })} />
+    <FirstTry project={project} t={t} />
+  </Strip>
 }
 
 /** One rule the coordinator proposes: its text, why, where it was seen, and the owner's answer (0140 row 8). */
@@ -105,7 +77,7 @@ function usePulls(project, forge) {
   }, [project.id, forge])
   return state
 }
-const CHECKS = { success: ['prChecksSuccess', 'good'], failure: ['prChecksFailure', 'bad'], pending: ['prChecksPending', 'work'] }
+const CHECKS = { success: 'prChecksSuccess', failure: 'prChecksFailure', pending: 'prChecksPending' }
 const REVIEW = { approved: 'reviewApproved', 'changes-requested': 'reviewChangesRequested', 'review-required': 'reviewReviewRequired' }
 
 function Pulls({ pulls, t }) {
@@ -113,21 +85,24 @@ function Pulls({ pulls, t }) {
   return <>
     {[pulls.error, ...pulls.errors ?? []].filter(Boolean).map(note => <Failed key={note}>{fill(t('pullsNotRead'), { reason: note })}</Failed>)}
     {(pulls.items ?? []).length === 0 && pulls.error === undefined && <p className="hui-pj-note">{t('noPulls')}</p>}
-    {(pulls.items ?? []).map(pr => { const [checks, tone] = CHECKS[pr.checks] ?? []; return <div key={pr.url} className="hui-pj-row">
-      <span className="hui-pj-dot" data-tone={tone ?? 'rest'} />
-      <div className="hui-pj-main"><span className="hui-pj-name" title={pr.title}>{`${fill(t('prNumber'), { n: pr.number })} ${pr.title}`}</span>
-        <span className="hui-pj-sub">{checks && <span className="hui-pj-state" data-tone={tone}>{t(checks)}</span>}
-          {[checks && '', pr.draft && t('draft'), REVIEW[pr.review] && t(REVIEW[pr.review]), pr.author && fill(t('byAuthor'), { author: pr.author }), pr.thread?.task.replace(/\s+/g, ' ')]
-            .filter(text => typeof text === 'string').join(' · ')}</span></div>
-      <span className="hui-pj-act"><OpenPr url={pr.url} label={fill(t('openPrNumber'), { n: pr.number })} t={t} /></span>
-    </div> })}
+    <div className="hui-pj-list">{(pulls.items ?? []).map(pr => {
+      // Failed checks first, as in the sidebar; then the approval, then the checks (0162 row 9).
+      const bad = pr.checks === 'failure', approved = pr.review === 'approved', words = [CHECKS[pr.checks], REVIEW[pr.review]].filter(Boolean).map(key => t(key))
+      const [first, ...more] = [...approved && !bad ? words.reverse() : words, pr.draft && t('draft'), pr.author && fill(t('byAuthor'), { author: pr.author }), pr.thread?.task.replace(/\s+/g, ' ')].filter(Boolean)
+      return <div key={pr.url} className="hui-pj-row">
+        <Mark tone={bad ? 'bad' : approved ? 'good' : 'request'} />
+        <div className="hui-pj-main"><span className="hui-pj-name" title={pr.title}>{`${fill(t('prNumber'), { n: pr.number })} ${pr.title}`}</span>
+          <span className="hui-pj-sub"><span className="hui-pj-state" data-tone={bad ? 'bad' : undefined}>{first}</span>{more.map(text => ` · ${text}`).join('')}</span></div>
+        <span className="hui-pj-act"><OpenPr url={pr.url} label={fill(t('openPrNumber'), { n: pr.number })} t={t} /></span>
+      </div>
+    })}</div>
   </>
 }
 
 /** Open | Pull requests | History; one row at a time is open over all of them (0128 row 2). */
-function Threads({ project, data, reload, t, ...rest }) {
+function Threads({ project, data, asking, reload, t, ...rest }) {
   const [tab, setTab] = useState('open'), [opened, setOpened] = useState(undefined), pulls = usePulls(project, data.forge === true)
-  const { needs, progress } = threadRows([project], { history: false, projectRows: false }), { history } = threadRows([project], { history: true })
+  const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking }), { history } = threadRows([project], { history: true })
   const resolved = history.filter(row => row.state === 'resolved').map(row => row.thread)
   // The way back from a thread's session opens its row once, on History when it is there (0129 row 6).
   useEffect(() => {
@@ -139,17 +114,17 @@ function Threads({ project, data, reload, t, ...rest }) {
     setOpened(focus)
     setTimeout(() => globalThis.document?.querySelector?.('.hui-pj-name[aria-expanded="true"]')?.scrollIntoView?.({ block: 'center' }))
   })
-  const list = { opened, setOpened, defaults: data.defaults, reload, t, ...rest }
+  const list = { opened, setOpened, reload, t, ...rest }
   const tabs = [['open', fill(t('filterOpen'), { n: needs.length + progress.length })],
     ...data.forge === true ? [['pulls', pulls?.items === undefined ? t('pullList') : fill(t('filterPulls'), { n: pulls.items.length })]] : [],
     ['history', fill(t('filterHistory'), { n: history.length })]]
   return <>
     <div className="hui-pj-tabs" role="group" aria-label={t('threadList')}>{tabs.map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
-    {tab === 'open' && <>
+    {tab === 'open' && <div className="hui-pj-table">
       <List title={t('needsYou')} rows={needs} {...list} />
       <List title={t('inProgress')} rows={progress} {...list} />
       {needs.length + progress.length === 0 && <p className="hui-pj-note">{t('noThreads')}</p>}
-    </>}
+    </div>}
     {tab === 'pulls' && <Pulls pulls={pulls} t={t} />}
     {tab === 'history' && <>
       {/* Every resolved thread at once (0130 row 8). */}
@@ -166,22 +141,16 @@ export function Project({ project, data, onBack, reload, t, ...rest }) {
   return <>
     <button type="button" className="hui-pj-back" onClick={onBack}><IconChevronLeftOutlineRegular size={14} aria-hidden="true" />{t('title')}</button>
     <header className="hui-pj-top"><h1>{project.name}</h1>
-      {archived ? <Post url="/hookah/projects/project/archive" body={{ projectId: project.id, archived: false }} failed="unarchiveFailed" reload={reload} t={t} aria-label={fill(t('unarchiveOf'), { name: project.name })}>{t('unarchive')}</Post> : <>
-        <PauseButton project={project} reload={reload} t={t} kind={project.pausedAt === undefined ? 'quiet' : 'line'} bare={project.pausedAt === undefined} />
-        <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => setDialog('settings')}>{t('settings')}</Button>
-        {/* A paused project starts nothing until Resume (0126 row 7). */}
-        {project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('newThread')}</Button>}
-      </>}</header>
+      {archived ? <Post url="/hookah/projects/project/archive" body={{ projectId: project.id, archived: false }} failed="unarchiveFailed" reload={reload} t={t} aria-label={fill(t('unarchiveOf'), { name: project.name })}>{t('unarchive')}</Post>
+        : <PauseButton project={project} reload={reload} t={t} kind={project.pausedAt === undefined ? 'quiet' : 'line'} bare={project.pausedAt === undefined} />}
+      <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => setDialog('settings')}>{t('settings')}</Button>
+      {/* A paused project starts nothing until Resume (0126 row 7). */}
+      {!archived && project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('newThread')}</Button>}</header>
     {project.pausedAt !== undefined && <p className="hui-pj-sub"><span className="hui-pj-state" data-tone="ask">{pausedText(project, t)}</span></p>}
-    <div className="hui-pj-columns">
-      <div>
-        {rules.length > 0 && <section aria-label={t('rulesTitle')}><h3 className="hui-pj-head">{t('rulesTitle')} <span>{rules.length}</span></h3>
-          <p className="hui-pj-note">{t('rulesCaption')}</p>{rules.map(proposal => <Rule key={proposal.id} project={project} proposal={proposal} reload={reload} t={t} />)}</section>}
-        <Threads {...all} />
-      </div>
-      <aside className="hui-pj-rail"><Coordinator {...all} /><Spend project={project} t={t} /><Quality project={project} t={t} />
-        <Setup project={project} onEdit={() => setDialog('settings')} t={t} /></aside>
-    </div>
+    <Figures {...all} />
+    {rules.length > 0 && <section aria-label={t('rulesTitle')}><h3 className="hui-pj-head">{t('rulesTitle')} <span>{rules.length}</span></h3>
+      <p className="hui-pj-note">{t('rulesCaption')}</p>{rules.map(proposal => <Rule key={proposal.id} project={project} proposal={proposal} reload={reload} t={t} />)}</section>}
+    <Threads {...all} />
     {/* Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29). */}
     {dialog === 'settings' && <ProjectSettings project={project} forge={data.forge === true} subagentModels={data.subagentModels} onClose={close} onSaved={reload} t={t}
       onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : setDialog(name)} />}

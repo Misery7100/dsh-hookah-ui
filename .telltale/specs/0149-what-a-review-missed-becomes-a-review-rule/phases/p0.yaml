@@ -118,3 +118,14 @@ entries:
     routes.js: only the one-line description of /projects became shorter; no behaviour changed
   evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
   action: decided
+- n: 12
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:32:52Z"
+  attempt: 1
+  claim: |-
+    0162 p1 touched the state route's coordinator only; the review rules' routes are as before
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
+  action: decided

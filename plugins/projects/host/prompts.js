@@ -5,13 +5,14 @@ import {
 } from './common.js'
 
 
-/** A new coordinator's first message: its role, its tools, and a one-line reply (0110 row 18). */
-export function coordinatorBrief(project) {
+/** A new coordinator's first message: its role, its tools, the threads that waited for one, and a one-line reply (0110 row 18, 0162 row 1). */
+export function coordinatorBrief(project, waiting = []) {
   return `You are the coordinator of the project ${project.name} (id ${project.id}), in ${project.dirs.join(', ')}. `
     + "Threads do the project's work: each is its own session in a git worktree. "
     + `Start one with the ${SPAWN_TOOL} tool. `
     + 'When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. '
     + `Save lasting facts about the project with ${MEMORY_TOOL}. `
+    + (waiting.length === 0 ? '' : `These threads wait, and their last reports reached no coordinator:\n${waiting.join('\n')}\nAsk each with ${MESSAGE_TOOL} to say again what it found or needs; its answer arrives here as a report. `)
     + 'Now reply in one line that you are ready, and wait for the owner or a report.'
 }
 

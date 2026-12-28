@@ -19,7 +19,9 @@ const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={si
   /* global ICON -- written by build.mjs */ dangerouslySetInnerHTML={{ __html: ICON }} />
 
 /** Two views in dsh's one main slot: all projects, and one of them (0128 row 1). */
-function Page({ t, openSession, renderFactorySlot }) {
+function Page({ t, openSession, renderFactorySlot, useSessionStatus }) {
+  // dsh gives every slot its session status: which session waits for a person (0162 row 2).
+  const asking = useSessionStatus(all => all)
   const { data, error, loading, reload } = usePanelState(), [, setTick] = useState(0), [adding, setAdding] = useState(false)
   // The view and the archive jobs live in `kept`, so dsh unmounting the page loses none of them (0128 rows 1, 29).
   kept.notify = () => setTick(n => n + 1)
@@ -28,7 +30,7 @@ function Page({ t, openSession, renderFactorySlot }) {
   const archiving = projectArchive && find(projectArchive.projectId), setView = next => { kept.view = next; kept.notify() }
   // A project that is gone from the answer shows the overview.
   const project = view.view === 'project' ? find(view.projectId) : undefined
-  const all = { data, now: Date.now(), openSession, reload, onArchive: thread => setArchive({ thread }), t }
+  const all = { data, asking, now: Date.now(), openSession, reload, onArchive: thread => setArchive({ thread }), t }
   return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj"><div className="hui-pj-page">
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}

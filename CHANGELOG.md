@@ -29,6 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Toasts, menus and cards have a softer shadow, most of all in the light theme.
 
+- A project's page is one column: coordinator, spend and first-try passes in a strip on top, then its threads. The Setup part is gone, as Settings holds the same.
+
+- "Needs you" in Projects lists only what waits for you. What a thread reports is the coordinator's to answer while the project has one, and the row says so. A coordinator that asks you something has a row there.
+
+- A new coordinator is told which threads waited while the project had none, and asks them again. One archived in dsh counts as none.
+
+- Threads in Projects stand in one table: titles are cut to fit, costs and buttons line up, and nothing moves when a row opens. Copy and Archive are in its "…" menu, and no spend reads $0.00.
+
+- Marks in Projects look as those of the sidebar: a dot, a green check, a red cross. Rings and bars are blue, amber near a limit and red at it.
+
 - Toasts slide in and out, and only fade where reduced motion is asked for.
 
 ### Fixed
