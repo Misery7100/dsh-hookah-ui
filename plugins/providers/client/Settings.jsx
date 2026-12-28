@@ -135,7 +135,7 @@ export function Settings({ source }) {
       : <ul className="hui-pv-list">{providers.map(provider => <Provider key={provider.id} provider={provider} source={source} />)}</ul>}
     <Group title="Where it comes from">
       <Row title="Update prices once a day" about="Prices come from models.dev. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. Nothing about you is sent."
-        hint={[listAt && `Updated ${ago(listAt)}.`, unread.length > 0 && `Not read: ${unread.map(({ list, why, at }) => `${list} (${why}; ${at ? `what it said ${ago(at)} counts` : 'nothing known yet'})`).join(', ')}.`].filter(Boolean).join(' ')}>
+        hint={[listAt && ago(listAt), unread.length > 0 && `Not read: ${unread.map(({ list, why, at }) => `${list} (${why}; ${at ? `what it said ${ago(at)} counts` : 'nothing known yet'})`).join(', ')}`].filter(Boolean).join(' · ')}>
         <Switch label="Update prices once a day" checked={update} onChange={update => { send('settings', { update }) }} /></Row>
       <Row title="Show what is left in the model menu"><Switch label="Show what is left in the model menu" checked={menu} onChange={menu => { send('settings', { menu }) }} /></Row>
       {sent.error && <Failed>{sent.error}</Failed>}

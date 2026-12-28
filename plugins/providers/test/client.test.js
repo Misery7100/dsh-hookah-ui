@@ -156,7 +156,7 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   const auto = { hours: 'Mon-Fri 01:00-04:00', peakFactor: 2, except: ['2027-01-01'], hoursFrom: 'Qwen Cloud' }, timed = price(1, { kind: 'seller', name: 'Alibaba' }, auto)
   now = { ...STATE, providers: STATE.providers.map((one, i) => i === 1 ? { ...one, models: [{ id: 'max', name: 'Max', price: timed, list: timed }] } : one) }
   tell(now); render()
-  assert.ok(textOf(tree).includes('×2 Mon–Fri 01:00–04:00 UTC (Qwen Cloud)') && textOf(tree).includes('Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts).'))
+  assert.ok(textOf(tree).includes('×2 Mon–Fri 01:00–04:00 UTC (Qwen Cloud)') && textOf(tree).includes('just now · Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts)'))
   assert.ok(all('tooltip', 'Nothing about you is sent').length === 1 && all('button', 'About: Update prices once a day').length === 1)
   await press('Edit the price of Max')
   assert.ok(textOf(tree).includes(`Left empty: ${hoursLine(timed)}, and not on Chinese public holidays.`))

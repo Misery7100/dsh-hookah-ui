@@ -21,3 +21,7 @@ entries:
   at: "2026-12-28T06:00:10Z"
   note: |-
     The owner, 2026-12-28, on the line under Update prices once a day: "We can put detailed description unto tooltip (info icon near name or question icon) and show only 'Last x min ago' under it". Built: an info icon beside the title with dsh's own tooltip, opened by hover, focus or a tap; under it 'Updated 4 min ago', and what could not be read, since that asks for attention.
+- n: 5
+  at: "2026-12-28T06:01:22Z"
+  note: |-
+    The owner, 2026-12-28, on that line: "Just '7 min ago'. No need for 'updated' and '.' in the end". So the line is the age alone, and what could not be read after a dot.
