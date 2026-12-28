@@ -103,8 +103,8 @@ function Provider({ provider, open, onOpen, source }) {
     </button>
     {open && <div id={id} className="hui-pv-open">
       {more.length > 0 && <p className="hui-kit-hint">{more.join(' · ')}</p>}
+      {provider.plan && <p className="hui-kit-hint">A plan has no price per token. Spend is counted at these prices.</p>}
       <Prices provider={provider} onEdit={setDialog} />
-      {provider.plan && <p className="hui-kit-hint">A plan has no price per token. Spend is counted at the prices above.</p>}
       <div className="hui-pv-acts">
         {qwen && left.state === 'not-connected' && <Button aria-haspopup="dialog" onClick={connect}>Connect</Button>}
         {connected && (left.state === 'signed-out' || left.error) && <Button aria-haspopup="dialog" onClick={connect}>Sign in again</Button>}

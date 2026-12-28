@@ -13,3 +13,7 @@ entries:
   at: "2026-12-28T05:24:45Z"
   note: |-
     The owner, 2026-12-28, on the bar of what is left: "Should it be blue? amber when 15% or less, red when 5% or less? Also what's better - show remaining quota or used quota?" Built: the switches' blue, amber from 15, red from 5, the number in the bar's colour once low, since a bar near 0 has almost no colour to show. Remaining stays: it is what decides whether work can go on, and a DeepSeek balance is a remainder too.
+- n: 3
+  at: "2026-12-28T05:30:16Z"
+  note: |-
+    The owner, 2026-12-28, on the note under a plan's prices: "Should we show this disclaimer above price list?" Moved above the prices, so it is read before them. Also asked whether peak hours are captured: they are not, models.dev has no field for them (0 of 10,417 priced rows); hours are typed in the price dialog.
