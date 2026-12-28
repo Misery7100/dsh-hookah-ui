@@ -3,7 +3,7 @@ import {
   IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconClockOutlineRegular, IconCloseOutlineRegular, IconCopyOutlineRegular,
   IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconRightUpOutlineRegular, Menu,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { approved, carryOut, choices, heard, notes, verdict } from './requests.js'
+import { approved, approvedOnes, carryOut, choices, heard, notes, verdict } from './requests.js'
 
 const icons = () => ({ changes: IconFilesDiffOutlineRegular, open: IconRightUpOutlineRegular, copy: IconCopyOutlineRegular, ready: IconCheckCircleOutlineRegular, merge: IconBranchOutlineRegular, auto: IconClockOutlineRegular, wait: IconClockOutlineRegular, remove: IconCloseOutlineRegular })
 const HOST = new Set(['ready', 'wait', 'merge', 'auto'])
@@ -43,6 +43,18 @@ function RequestMenu({ request, actions, say }) {
         <IconEllipsisOutlineRegular size={16} />
       </button>} />
   </span>
+}
+
+const NONE = []
+/** Marks the approved requests of a session in the sidebar, for styles/cards.css: its row's icon, or the lines of its hover card. */
+export function Approved({ sessionId, useSessions, useStates }) {
+  const linked = useSessions(({ byId }) => byId[sessionId]?.projectionValues?.forgeChangeRequests ?? NONE), states = useStates(all => all)
+  const own = useRef(null), ones = approvedOnes(linked, states).join()
+  useLayoutEffect(() => {
+    const row = own.current.closest('[data-hui-row="session"]'), marked = row ? [row] : [...own.current.closest('[data-hui-hover]')?.querySelectorAll('[data-forge-session-hover-change]') ?? []]
+    marked.forEach((node, i) => node.toggleAttribute('data-hui-approved', ones.split(',')[i] === 'true'))
+  }, [ones])
+  return <i ref={own} hidden />
 }
 
 /** What our rows have beside dsh's title and number: changed lines, checks and the menu. */

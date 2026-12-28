@@ -48,6 +48,13 @@ html[data-hookah-ui~="requests"] :is([data-forge-row-change], [data-forge-sessio
   --hui-request-size: 13px;
   --hui-request-ink: var(--hui-red);
 }
+/* Approved, with nothing in its way: as in the session panel, also while checks run (client/Request.jsx sets the mark). */
+html[data-hookah-ui~="requests"] [data-hui-row="session"][data-hui-approved] [data-forge-row-change="open"],
+html[data-hookah-ui~="requests"] [data-forge-session-hover-change="open"][data-hui-approved] {
+  --hui-request: var(--hui-pr-approved);
+  --hui-request-size: 13px;
+  --hui-request-ink: var(--dsw-alias-state-success-primary);
+}
 /* Spec 0042 row 26: a folded parent shows a nested session's request while it needs somebody: failed checks in red,
    a conflict or requested changes in amber. dsh calls all of these blocked. */
 html[data-hookah-ui] [data-hui-rolled] :is([data-forge-row-worktree], [data-forge-row-change]) {

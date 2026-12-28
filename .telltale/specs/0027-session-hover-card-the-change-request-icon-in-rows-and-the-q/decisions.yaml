@@ -33,7 +33,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The icon in a session row uses GitHub's Octicons (MIT): git-pull-request for an open request, green when its checks passed or there are none, label-secondary while they run, --hui-amber when it needs attention (changes requested or a conflict, also while checks run), label-tertiary before its state is known; a red x-circle of 13px in its place when checks failed, on a draft too; git-pull-request-draft and -closed in label-tertiary; git-merge in dsh's done violet. On an archived row every one is label-tertiary. (Owner 2026-12-22: 2A)
+    The icon in a session row uses GitHub's Octicons (MIT): git-pull-request for an open request, green when its checks passed or there are none, label-secondary while they run, --hui-amber when it needs attention (changes requested or a conflict, also while checks run), label-tertiary before its state is known; a red x-circle of 13px in its place when checks failed, on a draft too; a green check-circle of 13px, as in the session panel (spec 0042 row 27), on an open request that is approved, with no failed checks and no conflict, also while checks run; git-pull-request-draft and -closed in label-tertiary; git-merge in dsh's done violet. On an archived row every one is label-tertiary. (Owner 2026-12-22: 2A)
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -49,6 +49,13 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-28T20:28:17Z"
+    field: text
+    was: |-
+      The icon in a session row uses GitHub's Octicons (MIT): git-pull-request for an open request, green when its checks passed or there are none, label-secondary while they run, --hui-amber when it needs attention (changes requested or a conflict, also while checks run), label-tertiary before its state is known; a red x-circle of 13px in its place when checks failed, on a draft too; git-pull-request-draft and -closed in label-tertiary; git-merge in dsh's done violet. On an archived row every one is label-tertiary. (Owner 2026-12-22: 2A)
+    why: |-
+      the same request looked different in the session panel (owner, 2026-12-28)
+    from: p0#1
 - id: 3
   grade: ASSUMED
   text: |-

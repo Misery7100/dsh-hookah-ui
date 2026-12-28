@@ -1,6 +1,8 @@
 // The change requests of the session panel (spec 0042 row 27). dsh's forge plugin draws a card for each; its slot for other
 // plugins' buttons lets us add a second line and a menu, but hands over an address only. The status and the actions
 // come from the entry that plugin registers for the section.
+import { blocked } from './desk.js'
+
 const SECTION = 'conversation.session.panel.section'
 const still = value => ({ getSnapshot: () => value, subscribe: () => () => {} })
 const NOTHING = { hooks: { panel: still({ state: null }), locale: still(undefined) } }
@@ -34,7 +36,16 @@ export function verdict(snapshot) {
 }
 
 /** Approved, and nothing in the way: the icon says so. */
-export const approved = snapshot => snapshot?.state === 'open' && !snapshot.draft && snapshot.reviewDecision === 'approved' && !['bad', 'warn'].includes(verdict(snapshot)?.tone)
+export const approved = state => state?.state === 'open' && !state.draft && state.reviewDecision === 'approved' && !blocked(state)
+
+const urgency = state => !state ? 3 : state.state === 'merged' ? 4 : state.state === 'closed' ? 5 : state.draft ? 2 : blocked(state) ? 0 : 1
+/**
+ * Which of a session's requests are approved, in the order dsh's sidebar draws them: the most urgent first (its
+ * session-list.ts). Its icons carry no address, only their place.
+ * @returns {boolean[]}
+ */
+export const approvedOnes = (linked, states) => linked.filter(one => !one.dismissed).map(({ url }) => states.get(url))
+  .sort((a, b) => urgency(a) - urgency(b)).map(approved)
 
 /**
  * The rows of a request's menu, in groups; `text` ends the name of dsh's word for it. What cannot be undone is a second

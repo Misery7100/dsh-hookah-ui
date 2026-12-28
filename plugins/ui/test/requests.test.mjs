@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { approved, carryOut, choices, heard, notes, requestSection, verdict } from '../client/requests.js'
+import { approved, approvedOnes, carryOut, choices, heard, notes, requestSection, verdict } from '../client/requests.js'
 import { RESTYLED, switched, words } from '../client/restyle.js'
 
 const checks = (...states) => states.map(state => ({ state }))
@@ -29,6 +29,13 @@ test('the end of a request\'s line says what matters most', () => {
 test('a request is shown as approved while nothing is in its way', () => {
   const yes = { reviewDecision: 'approved' }
   assert.deepEqual([yes, { ...yes, checksRollup: 'pending', checks: checks('pending') }, {}, { ...yes, draft: true }, { ...yes, checksRollup: 'failure' }, { ...yes, mergeability: 'conflicting' }, { ...yes, state: 'merged' }].map(more => approved(open(more))), [true, true, false, false, false, false, false])
+})
+
+test('the sidebar\'s icons are marked by their place, the most urgent request first', () => {
+  const yes = { reviewDecision: 'approved' }, states = new Map(Object.entries({ merged: { ...yes, state: 'merged' }, draft: { ...yes, draft: true }, plain: {}, good: yes, late: { ...yes, checksRollup: 'pending' }, bad: { ...yes, checksRollup: 'failure' } }).map(([url, more]) => [url, open(more)]))
+  const ones = (...urls) => approvedOnes(urls.map(url => ({ url, dismissed: url === 'gone' })), states)
+  assert.deepEqual(ones('merged', 'unread', 'draft', 'plain', 'good', 'bad'), [false, false, true, false, false, false])
+  assert.deepEqual([ones('late'), ones('gone', 'good'), ones()], [[true], [true], []])
 })
 
 test('the facts are read where dsh\'s section reads them, and are missing without harm', () => {

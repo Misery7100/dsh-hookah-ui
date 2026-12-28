@@ -2727,3 +2727,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 411 tests, 0 failed
   action: decided
+- n: 261
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T20:28:17Z"
+  attempt: 1
+  claim: |-
+    a mark for approved requests in the sidebar: an entry in dsh's two slots for a session's row and card, styles in the look's sheet; no copy touched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 412 tests, 0 failed
+  action: decided

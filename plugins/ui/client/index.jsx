@@ -15,7 +15,7 @@ import { Reply } from './replies/Reply.jsx'
 import { Settings } from './Settings.jsx'
 import { words } from './restyle.js'
 import { requestSection } from './requests.js'
-import { RequestFacts } from './Request.jsx'
+import { Approved, RequestFacts } from './Request.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
 import { ownerSource, requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
@@ -103,6 +103,9 @@ export function apply(ctx) {
       return stop
     }, 'hookah-ui restyled plugins')
   })
+  // Spec 0027 row 2: an approved request has its own icon in the sidebar too. After dsh's entries, whose icons it marks.
+  const states = requestSource(ctx.slots)
+  for (const name of ['sidebar.session.row.trailing', 'sidebar.session.row.hover']) cell(name, { id: 'hookah-ui-approved', order: 100, inject: () => ({ hooks: { states } }) }, Approved)
   // Spec 0042 row 27, in dsh's own words.
   ctx.inject(['locale'], c => {
     const words = c.locale.bind('forgePanel'), name = 'forge.change-request.card.actions', say = (key, values) => words(`change.${key}`, values)
@@ -127,10 +130,10 @@ export function apply(ctx) {
   const owners = ownerSource()
   ctx.inject(['sessionOwners'], c => { c.effect(() => owners.from(c.sessionOwners), 'hookah-ui owners of sessions') })
   ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
-    const marks = c.uiSession.sessionStatus, requests = requestSource(c.slots)
+    const marks = c.uiSession.sessionStatus
     c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
     const face = {
-      hooks: { tasks: tasks.face, requests, owners: owners.face, ready: marks.readingReady },
+      hooks: { tasks: tasks.face, requests: states, owners: owners.face, ready: marks.readingReady },
       time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),
       open: id => { c.uiWorkspace.openSession(id) },
       openTasks: () => { c.layout.selectPanel('schedules') },

@@ -50,7 +50,7 @@ function asks(pending, words) {
 }
 
 /** Why a change request needs somebody, as dsh's own 'blocked' (toneOf in its forge panel); nothing where it does not. */
-function blocked(state) {
+export function blocked(state) {
   if (!state || state.state !== 'open' || state.draft) return undefined
   return state.checksRollup === 'failure' ? 'checks' : state.mergeability === 'conflicting' ? 'conflict'
     : state.reviewDecision === 'changes-requested' ? 'changes' : undefined

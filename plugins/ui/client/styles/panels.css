@@ -296,6 +296,7 @@ html[data-hookah-ui~="requests"] [data-forge-change] [data-row-part="icon"] > sv
 }
 html[data-hookah-ui~="requests"] [data-forge-change][data-hui-approved] {
   --hui-request: var(--hui-pr-approved);
+  --hui-request-size: 13px;
   --hui-request-ink: var(--dsw-alias-state-success-primary);
 }
 html[data-hookah-ui~="requests"] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="blocked"] {

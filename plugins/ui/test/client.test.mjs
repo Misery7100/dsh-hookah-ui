@@ -76,7 +76,7 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
-    'hookah.settings.module function', 'forge.change-request.card.actions function',
+    'hookah.settings.module function', 'sidebar.session.row.trailing function', 'sidebar.session.row.hover function', 'forge.change-request.card.actions function',
     'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function', 'sidebar.panellist.trailing function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.input.overlay function', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
