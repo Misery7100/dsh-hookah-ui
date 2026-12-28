@@ -64,7 +64,8 @@ button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:
 .hui-pj-mark { display: grid; place-items: center; width: 14px; height: 20px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-mark > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
 .hui-pj-mark > svg { width: 14px; height: 14px }
-.hui-pj-mark[data-tone="rest"] > i { width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--dsw-alias-label-tertiary); background: none }
+.hui-pj-mark[data-tone="rest"] { color: var(--dsw-alias-label-tertiary) }
+.hui-pj-mark[data-tone="rest"] > i { width: 8px; height: 1.5px; border-radius: 1px }
 .hui-pj-mark[data-tone="ask"] { color: var(--hui-kit-ask) }
 .hui-pj-mark[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }
 .hui-pj-mark[data-tone="good"] { color: var(--dsw-alias-state-success-primary) }

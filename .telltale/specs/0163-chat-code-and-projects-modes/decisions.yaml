@@ -230,11 +230,17 @@ decisions:
 - id: 30
   grade: ASSUMED
   text: |-
-    Every line of the section Threads has a mark. A thread that works has the turning loader of a subagent, a finished one its check; what rests has an empty 8px ring, and one that said it is done a check and the word done, on the Projects pages too. A thread counts as working from the moment dsh knows that its session runs. A line ends in a chevron, as a subagent's does.
+    Every line of the section Threads has the icon of a subagent or background job: the turning loader at work; a check for ready to merge, approved, said done and resolved; a cross for a failed check, CI, conflict or pull request; the amber badge for what else waits for the owner; a clock for a review, a queued start and what the coordinator answers; a dash for idle. A line names its icon in the field glyph, which the look's panel reads; without the look dsh draws its own icon for the line's status. A thread counts as working from the moment dsh knows that its session runs. A line ends in a chevron, as a subagent's does. On the Projects pages what rests has a dash too.
   paths:
   - "plugins/projects/client/**"
   - "plugins/ui/.forks/dsh-client-ui-session-panel/**"
   from: p0#2
+  history:
+  - at: "2026-12-28T23:24:42Z"
+    field: text
+    was: |-
+      Every line of the section Threads has a mark. A thread that works has the turning loader of a subagent, a finished one its check; what rests has an empty 8px ring, and one that said it is done a check and the word done, on the Projects pages too. A thread counts as working from the moment dsh knows that its session runs. A line ends in a chevron, as a subagent's does.
+    why: The owner asked for the icons of subagents and background jobs
 - id: 31
   grade: ASSUMED
   text: |-

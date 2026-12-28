@@ -2007,3 +2007,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 211
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:24:44Z"
+  attempt: 1
+  claim: |-
+    Only which icon stands before a thread's line changed; what this row settles was not touched
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

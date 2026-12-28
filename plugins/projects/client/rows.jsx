@@ -6,7 +6,7 @@ import { useSave } from './api.js'
 import { OPENS_SESSION, ago, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
-// Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, an empty ring rests (0162 row 3).
+// Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
 const TONE = {
   asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', reviewNotSettled: 'ask',
   checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',

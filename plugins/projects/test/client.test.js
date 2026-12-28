@@ -1382,16 +1382,15 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
     lines[0].action.onClick()
     assert.deepEqual([opened.at(-1), logged.mock.calls.length], ['m1', 1], 'without dsh\'s tab, in the main view')
 
-    // The mark is the page's own.
-    const seat = slots.get('conversation.session.panel.activity.item.status')
-    assert.equal(seat.options.key, 'hookah-threads')
-    const mark = (itemId) => runtime.render(seat.component, { ...seat.options.inject('hub'), itemId, useSessionStatus: (select) => select(status.getSnapshot()) })
-    assert.deepEqual([nodes(mark('c1'))[0].props['data-tone'], mark('gone')], ['bad', null])
+    // The icon is a subagent's (row 30): what became of it, not whose turn it is.
+    assert.deepEqual(Object.fromEntries(lines.map(({ id, glyph }) => [id, glyph])),
+      { m1: 'done', c1: 'failed', w1: 'running', b1: 'waiting', i1: 'done', 'queued:q1': 'waiting', 'queued:q2': 'waiting', d1: 'done' })
+    assert.equal(slots.get('conversation.session.panel.activity.item.status'), undefined)
 
     // A dialog makes a thread the owner's; its click stays the same one.
     status.set(new Map([['w1', { pendingInteraction: {} }]]))
     const asks = hub.getSnapshot().find(({ id }) => id === 'w1')
-    assert.deepEqual([asks.status, asks.time, asks.action.onClick === lines[2].action.onClick], ['attention', 'asks you', true])
+    assert.deepEqual([asks.status, asks.glyph, asks.time, asks.action.onClick === lines[2].action.onClick], ['attention', 'attention', 'asks you', true])
     // dsh knows of a run before the host's next answer: the line says so, and the answer is asked for (row 30).
     const asked = () => reads.filter((url) => url.endsWith('/state')).length, sofar = asked()
     status.set(new Map([['i1', { running: true }]]))

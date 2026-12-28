@@ -76,7 +76,7 @@ index 0d74952..f4d5736 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..55f116e 100644
+index c8149dc..c2e375a 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
 @@ -1,36 +1,33 @@
@@ -231,18 +231,16 @@ index c8149dc..55f116e 100644
    const action = item.action
    const isExpand = action?.kind === 'expand'
    const isGoto = action?.kind === 'goto'
-@@ -339,8 +362,9 @@ function ActivityItemRow({
-     }
-   }, [canHover, item.id, onDisarmStop])
- 
-+  // Spec 0163 row 30: a coordinator's thread that works or is finished has the mark of a subagent that does.
-   const statusNode = item.icon === undefined
--    ? renderSlot(
-+    ? activityId === THREADS && (item.status === 'running' || item.status === 'done') ? <ActivityStatusIcon status={item.status} /> : renderSlot(
+@@ -343,7 +366,7 @@ function ActivityItemRow({
+     ? renderSlot(
        'conversation.session.panel.activity.item.status',
        { itemId: item.id, status: item.status },
-       { entryKey: activityId, fallback: <ActivityStatusIcon status={item.status} /> },
-@@ -393,10 +417,11 @@ function ActivityItemRow({
+-      { entryKey: activityId, fallback: <ActivityStatusIcon status={item.status} /> },
++      { entryKey: activityId, fallback: <ActivityStatusIcon status={item.glyph ?? item.status} /> },
+     )
+     : (
+       <img
+@@ -393,10 +416,11 @@ function ActivityItemRow({
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
@@ -255,7 +253,7 @@ index c8149dc..55f116e 100644
        </span>
      )
      : undefined
-@@ -459,8 +484,9 @@ function ActivityItemRow({
+@@ -459,8 +483,9 @@ function ActivityItemRow({
      </div>
    )
  
@@ -267,7 +265,7 @@ index c8149dc..55f116e 100644
      'conversation.session.panel.activity.item.details',
      { itemId: item.id },
      { entryKey: activityId },
-@@ -518,9 +544,7 @@ export interface ActivitySectionProps {
+@@ -518,9 +543,7 @@ export interface ActivitySectionProps {
  /**
   * Render one activity section as a single ordered list (active items
   * `attention` → `running` → `waiting`, followed by settled items newest-first).
@@ -278,7 +276,7 @@ index c8149dc..55f116e 100644
   * @param props - activity identity, items, overlay callback, fold controls, slot renderer, context-menu hook, and copy.
   * @returns the activity section list.
   */
-@@ -538,16 +562,19 @@ export function ActivitySection({
+@@ -538,16 +561,19 @@ export function ActivitySection({
    const isExpanded = expanded ?? localExpanded
    const toggleFold = useCallback((): void => {
      const next = !isExpanded
@@ -303,7 +301,7 @@ index c8149dc..55f116e 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +680,7 @@ export function ActivitySection({
+@@ -653,7 +679,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -312,7 +310,7 @@ index c8149dc..55f116e 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +695,45 @@ export function ActivitySection({
+@@ -668,33 +694,45 @@ export function ActivitySection({
      )
    }
  
@@ -2801,6 +2799,27 @@ index fe6f11f..fed35bb 100644
        </Button>
      </Tooltip>
    )
+diff --git a/src/client/activities.ts b/src/client/activities.ts
+index 76df149..817d6ea 100644
+--- a/src/client/activities.ts
++++ b/src/client/activities.ts
+@@ -71,6 +71,8 @@ export interface SessionPanelActivityItem {
+   readonly text: string
+   /** Optional image URL (such as a native PNG data URL) rendered as a 16px icon instead of the default status glyph. */
+   readonly icon?: string | undefined
++  /** hookah-harness (spec 0163 row 30): the status whose glyph the row has, when it is not its own. */
++  readonly glyph?: SessionPanelActivityItemStatus | undefined
+   /**
+    * Optional trailing time or status-change timestamp for this item:
+    * - `number`: epoch ms when the item entered its current `status`; drives
+@@ -211,6 +213,7 @@ function sameItem(left: SessionPanelActivityItem, right: SessionPanelActivityIte
+     && left.status === right.status
+     && left.text === right.text
+     && left.icon === right.icon
++    && left.glyph === right.glyph
+     && left.time === right.time
+     && left.weight === right.weight
+     && left.onStop === right.onStop
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
 index 0000000..a158237

@@ -5,7 +5,7 @@ import kitCss from '../../../kit/kit.css'
 import { Failed, wear } from '../../../kit/kit.jsx'
 import css from './page.css'
 import { getJson, kept, setArchive } from './api.js'
-import { LineMark, View, threadsActivity } from './coordinator.jsx'
+import { View, threadsActivity } from './coordinator.jsx'
 import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
@@ -111,7 +111,6 @@ export function apply(ctx) {
   // A coordinator's threads in its session panel (0163 rows 1-4).
   ctx.inject(['sessionPanelActivities', 'uiSession', 'uiSession.sessionStatus'], scope => {
     scope.effect(() => scope.sessionPanelActivities.register(threadsActivity({ id: THREADS, status: scope.uiSession.sessionStatus, locale: ctx.locale, open: openBeside, t })), 'hookah-projects: threads in the session panel')
-    scope.effect(() => own('conversation.session.panel.activity.item.status', { key: THREADS, inject: sessionId => ({ sessionId }) }, LineMark), 'hookah-projects: marks of the threads')
   })
   // Its project as a view beside Chat, there only while a coordinator is on screen, so no other session offers it (0163 row 6).
   ctx.inject(['sidebarRight'], scope => scope.effect(() => {

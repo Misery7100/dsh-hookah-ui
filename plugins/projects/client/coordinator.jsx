@@ -1,12 +1,11 @@
 // A coordinator's session: its threads in the session panel, and its project as a view beside Chat and Trajectory (0163 rows 1-7).
-import { useSyncExternalStore } from 'react'
 import { Failed } from '../../../kit/kit.jsx'
 import { setArchive } from './api.js'
 import { FactoryContext } from './fields.jsx'
 import { Jobs, useJobs } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, usePanelState } from './live.js'
 import { Project } from './Project.jsx'
-import { Mark, toneOf } from './rows.jsx'
+import { toneOf } from './rows.jsx'
 import { HISTORY, NEEDS, clock, isWorking, money, saidDone, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
@@ -14,6 +13,9 @@ const WORKS = ['working', 'fixing', 'prOpening', 'checksRunning']
 
 /** Where a row stands in dsh's order: needs a person, at work, waits; what is finished folds away under them. */
 export const statusOf = row => HISTORY.includes(row.state) ? 'done' : NEEDS.includes(row.state) && !row.theirs ? 'attention' : WORKS.includes(row.state) || isWorking(row) ? 'running' : 'waiting'
+
+/** The icon of a line, one of a subagent's: what became of it, where that is told, else where it stands (0163 row 30). */
+export const glyphOf = row => ({ good: 'done', done: 'done', bad: 'failed' })[toneOf(row)] ?? (row.state === 'idle' ? 'inactive' : statusOf(row))
 
 /** The word at a line's end; for a finished one the time, which dsh words itself. */
 export function wordOf({ state, theirs, thread, entry, at }, t) {
@@ -31,7 +33,7 @@ export function lineOf(row, { open, now, t }) {
   const { kind, thread, entry } = row, task = text => text.replace(/\s+/g, ' ')
   const more = [thread?.pr?.number !== undefined && fill(t('linePr'), { n: thread.pr.number }), thread?.usage?.cost !== undefined && money(thread.usage.cost)].filter(Boolean).join(' · ')
   return {
-    id: row.key, status: statusOf(row), text: task(kind === 'thread' ? thread.task : entry.task), time: wordOf(row, t),
+    id: row.key, status: statusOf(row), glyph: glyphOf(row), text: task(kind === 'thread' ? thread.task : entry.task), time: wordOf(row, t),
     ...kind === 'thread' && { action: { kind: 'goto', onClick: open(thread.sessionId) } },
     details: { title: task((kind === 'thread' ? thread.fullTask ?? thread.task : entry.fullTask ?? entry.task)), statusText: [stateLabel(row, t), signalOf(row, now, t)].filter(Boolean).join(' · '), description: more ? [more] : undefined },
   }
@@ -71,14 +73,6 @@ export function threadsActivity({ id, status, locale, open, t }) {
       }
     },
   }
-}
-
-/** A line's mark, the same as on the pages (0162 row 3). */
-export function LineMark({ sessionId, itemId, useSessionStatus }) {
-  const asking = useSessionStatus(all => all)
-  useSyncExternalStore(panel.subscribe, panel.getSnapshot)
-  const row = rowsOf(sessionId, asking).find(({ key }) => key === itemId)
-  return row === undefined ? null : <Mark tone={toneOf(row)} />
 }
 
 /** The project of the coordinator on screen, under its session's own input field. */
