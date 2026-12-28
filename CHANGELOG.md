@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- "+" in the input field opens a small card: add a file, goal, plan mode as a switch, commands and skills, access, and the controls of your plugins. Access and plugins are no longer in the session card.
+
+- "/" opens a short list: three skills, model, access, compact and goal, with all skills and all commands one step further. What you type finds commands and skills in one list, and what a command does stands beside its row.
+
+- Mr. Coal stays in sight while a menu is open over the input field, unless the menu reaches him.
+
 - Toasts are cards of one width. Those of the sidebar, such as the one after archiving a session, have a title, details under it, actions in a row of their own and a cross. The time left stands beside the first action and stops while you point at one of them.
 
 - Up to three toasts of the sidebar stand at once, so archiving several sessions in a row keeps each Undo within reach. Before, the next one took the place of the last.

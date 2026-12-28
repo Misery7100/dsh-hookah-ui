@@ -424,3 +424,7 @@ entries:
   at: "2026-12-28T06:46:00Z"
   note: |-
     Owner 2026-12-28: he is drawn anew when the workspace changes, the start screen loads slowly, and the cream light in his crack looks strange when he fails. dsh builds the start screen anew for each workspace: the same coal now goes on in the new one, without an entrance. After a page load he comes once the loading picture starts to fade and 8 frames were quick (20 after it was gone): 1.2 s after the load instead of 1.7 to 2.0 s in dev. The rest of the load is dsh's: our script is 0.5 of 16.5 MB, minified. The crack has the light red of his inside.
+- n: 61
+  at: "2026-12-28T11:07:49Z"
+  note: |-
+    Owner 2026-12-28 picked 1A, 2A on the canvas 'Plus and slash menus': spec 0161.

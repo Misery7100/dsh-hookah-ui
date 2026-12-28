@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..4fb6d44 100644
+index fb8b1a5..1b8b80b 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -123,19 +123,33 @@ index fb8b1a5..4fb6d44 100644
            toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
-+          compact: undefined,
++          runCommand: undefined,
            hooks: {
 +            pluginEntries: aroundInput,
              stopShortcut,
              busyEnter: submissionPolicy.busyEnter,
              fileUploads: ABSENT_FILE_UPLOADS,
-@@ -570,7 +621,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -557,7 +608,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+         },
+         toggleCommandMenu: inputTriggers === undefined
+           ? undefined
+-          : (selection) => {
++          : (selection, huiPlus) => {
+             shell.dismissPopup()
+             const snapshot = shell.snapshot
+             inputTriggers.toggleSource('command', {
+@@ -566,11 +617,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+               quoted: false,
+               position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',
+               span: { ...selection, draftRev: snapshot.draftRev },
+-            })
++            }, huiPlus)
            },
          stop: () => { stop(sessionId) },
          retry: (failureSeq) => { inputHub.retry(sessionId, failureSeq) },
-+        compact: async () => {
++        runCommand: async (line) => {
 +          try {
-+            const result = await commands?.execute(sessionId, '/compact', [])
++            const result = await commands?.execute(sessionId, line, [])
 +            if (result?.ok === false) return result.error.message
 +            // The command's own outcome, good or bad, is a row of the conversation.
 +            return result?.value === undefined ? '' : null
@@ -148,8 +162,23 @@ index fb8b1a5..4fb6d44 100644
            stopShortcut,
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
+diff --git a/src/client/contract/input.ts b/src/client/contract/input.ts
+index 302ba21..cbdd90f 100644
+--- a/src/client/contract/input.ts
++++ b/src/client/contract/input.ts
+@@ -133,8 +133,8 @@ export interface InputTriggerController {
+    * @returns whether a preview opened.
+    */
+   openReference(source: string | undefined, reference: Pick<ReferenceInsert, 'ref' | 'appearance'>): boolean
+-  /** @param source - source name. @param hit - synthetic trigger hit. */
+-  toggleSource(source: string, hit: InputTriggerHit): void
++  /** @param source - source name. @param hit - synthetic trigger hit. @param huiPlus - our "+" card (spec 0161). */
++  toggleSource(source: string, hit: InputTriggerHit, huiPlus?: boolean): void
+ }
+ 
+ declare module '@deepseek-ai/cordis' {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..6c4d0f6 100644
+index ea9c713..5e13b5a 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -189,6 +218,15 @@ index ea9c713..6c4d0f6 100644
      /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
      'conversation.hero.options': { kind: 'list'; scope: 'session' }
      /**
+@@ -311,7 +318,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * Floating entries rendered inside the resident composer card; fixed overlays must portal to
+      * the document body because the docked composer contains them.
+      */
+-    'conversation.input.overlay': { kind: 'list'; scope: 'session' }
++    'conversation.input.overlay': { kind: 'list'; scope: 'session'; owner: { huiMenu?: HuiMenuFace } }
+     /**
+      * Ambient entries below the composer card; fixed overlays must portal to the document body
+      * because the docked composer contains them.
 @@ -391,6 +398,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
          'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
          'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
@@ -237,21 +275,65 @@ index ea9c713..6c4d0f6 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -646,7 +662,14 @@ export interface ComposerBarInjected {
+@@ -622,6 +638,20 @@ export interface ComposerFileIntakeTarget {
+  */
+ export type ComposerFileIntake = (target: ComposerFileIntakeTarget) => () => void
+ 
++/** hookah-harness (spec 0161): what the input field adds to the "+" and "/" cards. */
++export interface HuiMenuFace {
++  /** The access choice and what plugins add, each a whole row; one that draws nothing is not shown. */
++  readonly rows: readonly { readonly key: string; readonly group: 'access' | 'plugin'; readonly node: ReactNode }[]
++  /** What the rows Model and Access say at their end. */
++  readonly values: { readonly model: ReactNode; readonly access: ReactNode }
++  /** Plan mode, absent where it cannot be switched. */
++  readonly plan: { readonly on: boolean; readonly set: (on: boolean) => void } | undefined
++  /** The "+" card came or went. */
++  readonly onPlus: (open: boolean) => void
++  /** Put the keyboard back into the field. */
++  readonly focus: () => void
++}
++
+ /** Package-private operations injected into the resident composer bar. */
+ export interface ComposerBarInjected {
+   /** Document paste routing across mounted composers. */
+@@ -639,14 +669,23 @@ export interface ComposerBarInjected {
+   resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
+   /** Restart one failed file upload; absent without a session. */
+   retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
+-  toggleCommandMenu: ((selection: EditSelection) => void) | undefined
++  /** `huiPlus` (hookah-harness, spec 0161): open our "+" card. */
++  toggleCommandMenu: ((selection: EditSelection, huiPlus?: boolean) => void) | undefined
+   stop: (() => void) | undefined
+   /**
+    * Submit empty input to retry the displayed failed generation.
     * @param failureSeq - sequence of the displayed failed turn/end.
     */
    retry: ((failureSeq: SessionSeq) => void) | undefined
 +  /**
-+   * hookah-harness (spec 0035 row 6): run dsh's /compact for the session.
++   * hookah-harness (specs 0035 row 6, 0161 row 1): run one of dsh's commands for the session.
++   * @param line - the command as one types it, such as `/compact`.
 +   * @returns null once dsh took it, and what came of it shows in the conversation; else why not, empty without the command.
 +   */
-+  compact: (() => Promise<string | null>) | undefined
++  runCommand: ((line: string) => Promise<string | null>) | undefined
    hooks: {
 +    /** hookah-harness (spec 0035 row 2): what is registered around the input field, slot by slot. */
 +    pluginEntries: ObservableSnapshot<readonly PluginEntry[]>
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 1b98077..69bdbbd 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -97,7 +97,7 @@ export type {
+   MessageImageLabels, MessageImageLoader, MessageImageSource, MessageImagesContentInput, MessageImagesOwnerProps, UseConversation,
+   UserTextInput, UserTextInjected, UserTextNodeOwnerProps, UserTextNodeProps,
+   WorkspaceSelectedHandler, WorkspaceSessionAdopter,
+-  UseConversationViews,
++  UseConversationViews, HuiMenuFace,
+ } from './contract/slots.ts'
+ export type {
+   BeginCommandRequest, CommandClaim, ConsumeTokenRequest, DraftAttachmentId, DraftInitializationOptions,
 diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
 index 8db74a3..6e9e076 100644
 --- a/src/client/input/editor/DraftEditor.tsx
@@ -1167,7 +1249,7 @@ index 6d1af8d..ee25fbd 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..ec8fd84 100644
+index 7781523..e609c2c 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -73,14 +73,21 @@ export const zh = {
@@ -1178,7 +1260,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': '可用',
 +  'hui.compact.note': '将较早的消息整理为摘要',
 +  'hui.compact.now': '立即压缩',
-+  'hui.compact.none': '此会话无法使用 /compact',
++  'hui.command.none': '此会话无法使用 {command}',
 +  'hui.access': '权限',
    'settings.enter.title': '繁忙时的发送行为',
    'settings.enter.description': '智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为',
@@ -1263,7 +1345,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Free',
 +  'hui.compact.note': 'Summarizes older messages',
 +  'hui.compact.now': 'Compact now',
-+  'hui.compact.none': '/compact is not available in this session',
++  'hui.command.none': '{command} is not available in this session',
 +  'hui.access': 'Access',
    'settings.enter.title': 'Send behavior while busy',
    'settings.enter.description': 'What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior',
@@ -1502,7 +1584,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': '空き',
 +  'hui.compact.note': '古いメッセージを要約します',
 +  'hui.compact.now': '今すぐ圧縮',
-+  'hui.compact.none': 'このセッションでは /compact を使用できません',
++  'hui.command.none': 'このセッションでは {command} を使用できません',
 +  'hui.access': 'アクセス',
    'settings.enter.title': '実行中の送信動作',
    'settings.enter.description': 'エージェントの実行中にEnterキーと送信ボタンが行う動作。Cmd/Ctrl+Enterではもう一方の動作になります',
@@ -1587,7 +1669,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Libre',
 +  'hui.compact.note': 'Resume los mensajes antiguos',
 +  'hui.compact.now': 'Compactar ahora',
-+  'hui.compact.none': '/compact no está disponible en esta sesión',
++  'hui.command.none': '{command} no está disponible en esta sesión',
 +  'hui.access': 'Acceso',
    'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
    'settings.enter.description': 'Qué hacen los botones Intro y Enviar mientras el agente se está ejecutando; Cmd/Ctrl+Enter usa el otro comportamiento',
@@ -1672,7 +1754,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Libre',
 +  'hui.compact.note': 'Résume les anciens messages',
 +  'hui.compact.now': 'Compacter maintenant',
-+  'hui.compact.none': '/compact n’est pas disponible dans cette session',
++  'hui.command.none': '{command} n’est pas disponible dans cette session',
 +  'hui.access': 'Accès',
    'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
    'settings.enter.description': "Ce que font Entrée et le bouton Envoyer pendant l'exécution de l'agent ; Cmd/Ctrl+Entrée utilise l'autre comportement",
@@ -1757,7 +1839,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Frei',
 +  'hui.compact.note': 'Fasst ältere Nachrichten zusammen',
 +  'hui.compact.now': 'Jetzt verdichten',
-+  'hui.compact.none': '/compact ist in dieser Sitzung nicht verfügbar',
++  'hui.command.none': '{command} ist in dieser Sitzung nicht verfügbar',
 +  'hui.access': 'Zugriff',
    'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
    'settings.enter.description': 'Was die Eingabetaste und die Schaltfläche „Senden“ bewirken, während der Agent ausgeführt wird; Cmd/Strg+Enter verwendet das andere Verhalten',
@@ -1842,7 +1924,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Свободно',
 +  'hui.compact.note': 'Кратко пересказывает старые сообщения',
 +  'hui.compact.now': 'Сжать сейчас',
-+  'hui.compact.none': 'Команда /compact недоступна в этой сессии',
++  'hui.command.none': 'Команда {command} недоступна в этой сессии',
 +  'hui.access': 'Доступ',
    'settings.enter.title': 'Отправлять поведение во время занятости',
    'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
@@ -1927,7 +2009,7 @@ index 7781523..ec8fd84 100644
 +  'hui.free': 'Livre',
 +  'hui.compact.note': 'Resume as mensagens antigas',
 +  'hui.compact.now': 'Compactar agora',
-+  'hui.compact.none': '/compact não está disponível nesta sessão',
++  'hui.command.none': '{command} não está disponível nesta sessão',
 +  'hui.access': 'Acesso',
    'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
    'settings.enter.description': 'O que o botão Enter e o botão Enviar fazem enquanto o agente está em execução; Cmd/Ctrl+Enter usa o outro comportamento',
@@ -3623,7 +3705,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..b0c93f8 100644
+index fc64245..587b225 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3668,7 +3750,7 @@ index fc64245..b0c93f8 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,725 @@
+@@ -461,3 +441,730 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3699,6 +3781,11 @@ index fc64245..b0c93f8 100644
 +.huiSkin .add {
 +  background: transparent;
 +  color: var(--dsw-alias-label-primary);
++}
++
++/* Spec 0161 row 1: lit while its card is open. */
++.huiSkin .add[aria-expanded='true'] {
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
 +}
 +
 +.huiSkin .add svg {
@@ -4395,7 +4482,7 @@ index fc64245..b0c93f8 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..8f09efc 100644
+index 9ccf870..ba2685e 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4408,16 +4495,26 @@ index 9ccf870..8f09efc 100644
  import clsx from 'clsx'
  import {
 -  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
-+  focusWithoutRing, IconFolderCloseRegular, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
++  focusWithoutRing, IconFolderCloseRegular, IconPlusOutlineMedium, IconShieldOutlineRegular, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  // Type-only: the `useMobile` standard prop merge.
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-@@ -39,33 +39,54 @@ import {
+@@ -30,7 +30,7 @@ import type {} from '@deepseek-ai/dsh-goal/client'
+ // wire types: apiproxy's sessions contract declares it, and client-runtime's
+ // api-remotes import already places it in every client program.
+ import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
+-import type { ComposerBarProps, inputBarChildren } from '../contract/slots.ts'
++import type { ComposerBarProps, HuiMenuFace, inputBarChildren } from '../contract/slots.ts'
+ import { DraftEditor } from '../input/editor/DraftEditor.tsx'
+ import {
+   focusDraftEditor, installDraftFilePicker, installDraftKeyboardDismissal, installDraftKeymap, installDraftWheel,
+@@ -39,37 +39,60 @@ import {
  import { resolveSubmitMode } from '../input/submission-policy.ts'
  import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 +import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import { ContextMeter } from './ContextMeter.tsx'
++import { EntryRow, Reading } from './MenuEntries.tsx'
 +import { SessionMeter } from './SessionMeter.tsx'
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
@@ -4433,7 +4530,7 @@ index 9ccf870..8f09efc 100644
    retryFileUpload, registerFileIntake,
 -  toggleCommandMenu, stop, retry, t,
 -  renderSlot, renderSlotChain, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
-+  toggleCommandMenu, stop, retry, compact, t,
++  toggleCommandMenu, stop, retry, runCommand, t,
 +  renderSlot, renderSlotChain, usePluginEntries, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
    useAccess, useMobile, useDocumentPortal,
    useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
@@ -4471,7 +4568,20 @@ index 9ccf870..8f09efc 100644
    const uploadDenied = useAccess('fileUploads/upload') === false
    const stopAction = cancelDenied ? undefined : stop
    void useLexicon // hook seat stays bound by the inject compartment; text-ref decoration rides the shell's editor transforms
-@@ -154,6 +175,54 @@ export const InputBar = memo(function InputBar({
+   const commandMenuOpen = useMenuLauncher(source => source === 'command')
++  const [plusOpen, setPlusOpen] = useState(false)
+   const [activity, setActivity] = useState(false)
+   useEffect(() => { setActivity(false) }, [sessionId])
+   const promptError = useSession(s => s.promptError) ?? null
+@@ -86,6 +109,7 @@ export const InputBar = memo(function InputBar({
+   const removed = useSession(s => s.removed) ?? false
+   // Plan mode swaps the composer placeholder (the projection is the folded
+   // host value; owner-prop placeholders — hero, session-unavailable — win).
++  const hasPlan = useProjection('plan', plan => plan !== undefined)
+   const planActive = useProjection('plan', plan => plan !== undefined && (plan.pending ? !plan.active : plan.active))
+   // Absent (undefined: no frame yet) and cleared (null) both mean no goal.
+   const hasGoal = useProjection('goal', goal => goal != null)
+@@ -154,6 +178,54 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -4526,7 +4636,7 @@ index 9ccf870..8f09efc 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +273,49 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +276,49 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4576,7 +4686,7 @@ index 9ccf870..8f09efc 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,6 +462,11 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +465,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4584,11 +4694,22 @@ index 9ccf870..8f09efc 100644
 +    // Escape does; with no menu open this answers 'pass' and changes nothing.
 +    // (toggleCommandMenu would reopen it: commandMenuOpen goes false once the
 +    // menu takes the editor's focus, so its toggle no longer sees it open.)
-+    if (keyboard.arbitrate('escape', false) === 'consumed') return
++    // (In our card's second list the first Escape only goes back, spec 0161 row 5.)
++    if (keyboard.arbitrate('escape', false) === 'consumed') {
++      keyboard.arbitrate('escape', false)
++      return
++    }
      // The menu is a combobox over the editor, so the keyboard has to be there
      // before the launcher opens it: activating the button from the keyboard
      // leaves focus on the button, and restoring it afterwards would re-track an
-@@ -437,6 +554,135 @@ export const InputBar = memo(function InputBar({
+     // empty draft and close the menu again.
+     if (editor !== null) focusDraftEditor(editor, revealSelection)
+-    toggleCommandMenu?.(keyboard.caretSpan())
++    toggleCommandMenu?.(keyboard.caretSpan(), restyled)
+   }
+ 
+   // The no-session Workspace trigger: the resident editable div acts as the
+@@ -437,6 +561,147 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -4599,7 +4720,7 @@ index 9ccf870..8f09efc 100644
 +        className={css.add}
 +        aria-label={t('input.commands')}
 +        aria-haspopup="listbox"
-+        aria-expanded={commandMenuOpen}
++        aria-expanded={commandMenuOpen || plusOpen}
 +        disabled={locked || toggleCommandMenu === undefined}
 +        onMouseDown={keepFocus}
 +        onClick={onToggleCommandMenu}
@@ -4619,8 +4740,8 @@ index 9ccf870..8f09efc 100644
 +      onChange={onPickFiles}
 +    />
 +  )
-+  // hookah-harness (specs 0035 rows 1, 2, 0042 row 4): the access you always work with and what plugins add are in the
-+  // session card, in a session and on the start screen.
++  // hookah-harness (specs 0035 rows 1, 2, 0161 row 1): the access you always work with and what plugins add are in the
++  // "+" card, in a session and on the start screen.
 +  const plugins = usePluginEntries(entries => entries)
 +  const access = useProjection('permissions', selection => selection?.currentValue)
 +  const everyday = restyled && access === EVERYDAY_ACCESS
@@ -4700,18 +4821,30 @@ index 9ccf870..8f09efc 100644
 +      ))
 +      : renderSlot('conversation.composer.dock', {})
 +    : null
-+  // Mounted only while the card is open.
-+  const cardEntries = !restyled || sessionId === undefined ? [] : [
-+    { key: 'access', name: t('hui.access'), node: renderSlot('conversation.input.permission', { locked }) },
-+    ...input === undefined ? [] : plugins.filter(entry => !entry.own).map(entry => ({
-+      key: `${entry.slot}:${entry.id}`, name: entry.name, node: renderSlot(entry.slot, {}, { only: entry.id }),
-+    })),
-+  ]
-+  const onCompact = compact === undefined || commandsDenied || subagent !== null || removed ? undefined : (): void => {
-+    void compact().then((refused) => {
++  const run = runCommand === undefined || commandsDenied || subagent !== null || removed ? undefined : (line: string): void => {
++    void runCommand(line).then((refused) => {
 +      // The refusal belongs to the conversation that asked.
-+      if (refused !== null && shownSession.current === sessionId) showToast(refused === '' ? t('hui.compact.none') : refused)
++      if (refused !== null && shownSession.current === sessionId) showToast(refused === '' ? t('hui.command.none', { command: line.split(' ')[0] }) : refused)
 +    })
++  }
++  const onCompact = run === undefined ? undefined : (): void => { run('/compact') }
++  // What is in it is mounted only while the menu shows it.
++  const permission = renderSlot('conversation.input.permission', { locked })
++  const huiMenu: HuiMenuFace | undefined = !restyled || sessionId === undefined ? undefined : {
++    rows: [
++      { key: 'access', group: 'access', node: <EntryRow name={t('hui.access')} icon={<IconShieldOutlineRegular size={14} />} node={permission} /> },
++      ...input === undefined ? [] : plugins.filter(entry => !entry.own).map((entry): HuiMenuFace['rows'][number] => ({
++        key: `${entry.slot}:${entry.id}`, group: 'plugin',
++        node: <EntryRow name={entry.name} node={renderSlot(entry.slot, {}, { only: entry.id })} />,
++      })),
++    ],
++    values: {
++      model: <Reading>{modelSeat}</Reading>,
++      access: <Reading>{permission}</Reading>,
++    },
++    plan: run === undefined || !hasPlan ? undefined : { on: planActive, set: (on) => { run(on ? '/plan' : '/plan off') } },
++    onPlus: setPlusOpen,
++    focus: () => { if (editor !== null) focusDraftEditor(editor, revealSelection) },
 +  }
 +  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />
 +
@@ -4724,7 +4857,7 @@ index 9ccf870..8f09efc 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,11 +704,16 @@ export const InputBar = memo(function InputBar({
+@@ -458,17 +723,22 @@ export const InputBar = memo(function InputBar({
            their pointer events), so the WHOLE capsule is the pick target.
            pointerdown stops here so the Menu's outside-close cannot race the
            click's reopen (close-then-open flickers the chip's open echo). */}
@@ -4742,7 +4875,14 @@ index 9ccf870..8f09efc 100644
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
-@@ -489,6 +740,7 @@ export const InputBar = memo(function InputBar({
+       >
+         {sessionId !== undefined && (
+-          <div className={css.overlayAnchor} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
++          <div className={css.overlayAnchor} data-composer-overlay>{renderSlot('conversation.input.overlay', huiMenu === undefined ? {} : { huiMenu })}</div>
+         )}
+         {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
+         {renderSlot('conversation.input.attachments', {
+@@ -489,6 +759,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -4750,7 +4890,7 @@ index 9ccf870..8f09efc 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +748,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +767,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -4759,7 +4899,7 @@ index 9ccf870..8f09efc 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +756,68 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +775,68 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -4851,7 +4991,7 @@ index 9ccf870..8f09efc 100644
 +                {modelSeat}
 +              </div>
 +              {sessionId === undefined || workspaceTrigger || activity ? null : (
-+                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal} entries={cardEntries}
++                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
 +                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
 +              )}
              </div>
@@ -4924,6 +5064,157 @@ index 9ccf870..8f09efc 100644
      </div>
    )
  })
+diff --git a/src/client/skeleton/MenuEntries.module.css b/src/client/skeleton/MenuEntries.module.css
+new file mode 100644
+index 0000000..e8a28a1
+--- /dev/null
++++ b/src/client/skeleton/MenuEntries.module.css
+@@ -0,0 +1,96 @@
++/* hookah-harness (specs 0035, 0161): the access choice, then plugins, each with its name, in the "+" card. What a plugin
++   draws stays its own; here its control has the row's size and colours. */
++.entry {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  min-height: 28px;
++  padding: 0 9px;
++  font-size: 13px;
++  line-height: 20px;
++}
++
++/* A plugin with nothing to show, and dsh's access choice before it has loaded. */
++.entry:not(:has(.value :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
++  display: none;
++}
++
++.entry:has(:is(button, a[href], [role='button'], input):not(:disabled)) {
++  cursor: pointer;
++}
++
++/* The row has the fill, not also dsh's access choice in it. */
++@media (hover: hover) {
++  .value :global([data-slot='conversation.input.permission']) button:hover:not(:disabled) {
++    background: transparent;
++  }
++}
++
++.icon {
++  display: inline-flex;
++  flex: none;
++  color: var(--dsw-alias-label-secondary);
++  /* As the look has a menu's icons. */
++  opacity: 0.62;
++}
++
++.name {
++  flex: 1 0 auto;
++}
++
++.value {
++  display: flex;
++  align-items: center;
++  justify-content: flex-end;
++  min-width: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++}
++
++.value :is([data-slot], [data-slot-item]) > button {
++  height: 24px;
++  min-width: 0;
++  padding: 0;
++  background: transparent;
++  color: inherit;
++  font-size: 12px;
++  font-weight: 400;
++}
++
++/* dsh leaves the name out where its own row is narrow; here it is the reading. */
++.value :global([data-slot='conversation.input.permission'] [class*='_triggerLabel']) {
++  display: inline;
++}
++
++/* The row has the icon; the list opens beside the card. */
++.entry .value :global([data-slot='conversation.input.permission'] [class*='_triggerIcon']) {
++  display: none;
++}
++
++.entry .value :global([data-slot='conversation.input.permission'] [class*='_chevron']) {
++  transform: rotate(-90deg);
++  color: var(--dsw-alias-label-secondary);
++  opacity: 0.62;
++}
++
++.entry .value :global([data-slot='conversation.input.permission'] [class*='_chevron']) svg {
++  width: 12px;
++  height: 12px;
++}
++
++/* A reading alone, without what makes it look like a button. */
++.value[inert] :is(svg, :global([class*='_triggerIcon']), :global([class*='_chevron'])) {
++  display: none;
++}
++
++@media (width < 480px) {
++  .entry {
++    min-height: 44px;
++    font-size: 14px;
++  }
++
++  .value,
++  .value :is([data-slot], [data-slot-item]) > button {
++    font-size: 14px;
++  }
++}
+diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
+new file mode 100644
+index 0000000..15e5b20
+--- /dev/null
++++ b/src/client/skeleton/MenuEntries.tsx
+@@ -0,0 +1,43 @@
++/**
++ * hookah-harness (specs 0035, 0161): the access choice and what plugins add around the input field, as rows of the "+"
++ * card. Until spec 0161 they were rows of the session card.
++ */
++import { useRef, type PointerEvent, type ReactNode } from 'react'
++import css from './MenuEntries.module.css'
++
++/** An open menu of dsh's, other than the input field's own. */
++const OPEN_MENU = '[data-menu-material]:not([data-composer-overlay] *)'
++
++/** A press anywhere on a row presses the control in it, so a small icon is as easy to hit as a word. */
++export function EntryRow({ name, icon, node }: { name: string; icon?: ReactNode; node: ReactNode }): ReactNode {
++  // The press that closes a control's popover must not open it again.
++  const wasOpen = useRef(false)
++  const control = (row: HTMLElement): HTMLElement | null => row.querySelector('button, a[href], [role="button"], input')
++  return (
++    <div
++      className={css.entry}
++      onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) => {
++        // dsh's own menus do not say on their button that they are open.
++        wasOpen.current = control(event.currentTarget)?.getAttribute('aria-expanded') === 'true' || document.querySelector(OPEN_MENU) !== null
++      }}
++      onClick={(event) => {
++        // Only the row's own surface: a control in it, or a popover it opened elsewhere, has had its click.
++        const own = event.target === event.currentTarget || (event.target as Element).parentElement === event.currentTarget
++        if (own && !wasOpen.current) control(event.currentTarget)?.click()
++      }}
++    >
++      {icon !== undefined && <span className={css.icon} aria-hidden>{icon}</span>}
++      <span className={css.name}>{name}</span>
++      <span className={css.value}>{node}</span>
++    </div>
++  )
++}
++
++/**
++ * A control shown for its reading only, in a row that does something else.
++ * @param props.children - the control.
++ * @returns it, out of reach of a press and of the keyboard.
++ */
++export function Reading({ children }: { children: ReactNode }): ReactNode {
++  return <span className={css.value} inert>{children}</span>
++}
 diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
 new file mode 100644
 index 0000000..72f2088
@@ -5048,10 +5339,10 @@ index 0000000..72f2088
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..d225c41
+index 0000000..937429a
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,306 @@
+@@ -0,0 +1,230 @@
 +/* hookah-harness (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -5132,7 +5423,7 @@ index 0000000..d225c41
 +  color: var(--dsw-alias-label-secondary);
 +}
 +
-+.card:has(section, .value :is(button, [data-slot-item]:not(:empty))) > .nothing {
++.card:has(section) > .nothing {
 +  display: none;
 +}
 +
@@ -5268,72 +5559,6 @@ index 0000000..d225c41
 +  margin-top: 16px;
 +}
 +
-+/* Spec 0035 row 4: the access choice, then plugins, each with its name. What a plugin draws stays its own; here its
-+   control has the row's size and colours. */
-+.entries {
-+  margin: 12px -8px -6px;
-+}
-+
-+/* Spec 0042 row 4: before a session has begun the card has nothing else. */
-+.nothing + .dock:empty + .entries {
-+  margin-top: -6px;
-+}
-+
-+.entry {
-+  display: flex;
-+  align-items: center;
-+  justify-content: space-between;
-+  gap: 16px;
-+  min-height: 30px;
-+  padding: 0 8px;
-+  border-radius: 7px;
-+  font-size: 13px;
-+  line-height: 20px;
-+}
-+
-+/* A plugin with nothing to show, and dsh's access choice before it has loaded. */
-+.entry:not(:has(.value :is(button, [data-slot-item]:not(:empty)))) {
-+  display: none;
-+}
-+
-+.entry:has(:is(button, a[href], [role='button'], input):not(:disabled)) {
-+  cursor: pointer;
-+}
-+
-+@media (hover: hover) {
-+  .entry:has(:is(button, a[href], [role='button'], input):not(:disabled)):hover {
-+    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
-+  }
-+
-+  /* The row has the fill, not also dsh's access choice in it. */
-+  .value :global([data-slot='conversation.input.permission']) button:hover:not(:disabled) {
-+    background: transparent;
-+  }
-+}
-+
-+.entry > :first-child {
-+  flex: none;
-+}
-+
-+.value {
-+  display: flex;
-+  align-items: center;
-+  justify-content: flex-end;
-+  min-width: 0;
-+  color: var(--dsw-alias-label-secondary);
-+  font-size: 12px;
-+}
-+
-+.value :is([data-slot], [data-slot-item]) > button {
-+  height: 24px;
-+  min-width: 0;
-+  padding: 0;
-+  background: transparent;
-+  color: inherit;
-+  font-size: 12px;
-+  font-weight: 400;
-+}
-+
 +/* Spec 0029 row 6: the plugin's stylesheet makes it a sheet on a phone. */
 +@media (width < 480px) {
 +  .card {
@@ -5344,30 +5569,19 @@ index 0000000..d225c41
 +    line-height: 22px;
 +  }
 +
-+  .entry {
-+    min-height: 44px;
-+    font-size: 14px;
-+  }
-+
-+  .value,
-+  .value :is([data-slot], [data-slot-item]) > button {
-+    font-size: 14px;
-+  }
-+
 +  .compact > button {
 +    height: 36px;
 +  }
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..21e795f
+index 0000000..8c6aedc
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,153 @@
 +/**
-+ * hookah-harness (specs 0028, 0035): the context bar at the end of the composer's row, its reading as a
-+ * tooltip, and the session card a click opens: context, dsh's counters, the access choice, and whatever
-+ * plugins add around the input field. The row has no room for them, whatever their number.
++ * hookah-harness (specs 0028, 0035, 0161): the context bar at the end of the composer's row, its reading as a
++ * tooltip, and the session card a click opens: context and dsh's counters.
 + */
 +import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 +import { IconSlidersTwoOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -5376,52 +5590,19 @@ index 0000000..21e795f
 +import { contextParts, glance } from './session-glance.ts'
 +import css from './SessionMeter.module.css'
 +
-+/** A row of the card: a name, and the control or reading it stands for. */
-+export interface CardEntry {
-+  readonly key: string
-+  readonly name: string
-+  readonly node: ReactNode
-+}
-+
 +const TINT = { messageTokens: 'context.messages', toolsTokens: 'context.tools', systemTokens: 'context.system', free: 'hui.free' } as const
 +
 +/** An open menu of dsh's, other than the input field's own. */
 +const OPEN_MENU = '[data-menu-material]:not([data-composer-overlay] *)'
 +
-+/** A press anywhere on a row presses the control in it, so a small icon is as easy to hit as a word. */
-+function EntryRow({ name, node }: Omit<CardEntry, 'key'>): ReactNode {
-+  // The press that closes a control's popover must not open it again.
-+  const wasOpen = useRef(false)
-+  const control = (row: HTMLElement): HTMLElement | null => row.querySelector('button, a[href], [role="button"], input')
-+  return (
-+    <div
-+      className={css.entry}
-+      onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) => {
-+        // dsh's own menus do not say on their button that they are open.
-+        wasOpen.current = control(event.currentTarget)?.getAttribute('aria-expanded') === 'true' || document.querySelector(OPEN_MENU) !== null
-+      }}
-+      onClick={(event) => {
-+        // Only the row's own surface: a control in it, or a popover it opened elsewhere, has had its click.
-+        const own = event.target === event.currentTarget || (event.target as Element).parentElement === event.currentTarget
-+        if (own && !wasOpen.current) control(event.currentTarget)?.click()
-+      }}
-+    >
-+      <span>{name}</span>
-+      <span className={css.value}>{node}</span>
-+    </div>
-+  )
-+}
-+
 +/**
-+ * @param props.children - dsh's counters; mounted, as the entries are, only while the card is open.
-+ * @param props.entries - the access choice and what plugins add.
++ * @param props.children - dsh's counters; mounted only while the card is open.
 + * @param props.compact - asks dsh to compact the session; absent where the page may not.
 + * @param props.busy - whether the agent works or a message is on its way, when dsh refuses to compact.
-+ * @returns the bar, or sliders while no model has reported its context (spec 0042 row 15): the card has options only.
++ * @returns the bar, sliders where there are counters but no model has reported its context, or nothing without either.
 + */
-+export function SessionMeter({ useProjection, t, Portal, children, entries, compact, busy }: ContextMeterProps & {
++export function SessionMeter({ useProjection, t, Portal, children, compact, busy }: ContextMeterProps & {
 +  children: ReactNode
-+  entries: readonly CardEntry[]
 +  compact: (() => void) | undefined
 +  busy: boolean
 +}) {
@@ -5478,6 +5659,7 @@ index 0000000..21e795f
 +  )
 +  const parts = context === null ? [] : contextParts(context, breakdown)
 +  const tint = (key: keyof typeof TINT): string | undefined => ROWS.find(row => row.key === key)?.color
++  if (context === null && (stats === undefined || stats.steps === 0)) return null
 +  const level = context === null ? undefined : context.percent >= 85 ? 'high' : context.percent >= 60 ? 'warn' : undefined
 +  return (
 +    <>
@@ -5545,9 +5727,6 @@ index 0000000..21e795f
 +            </section>
 +          )}
 +          <div className={css.dock}>{children}</div>
-+          <div className={css.entries}>
-+            {entries.map(({ key, name, node }) => <EntryRow key={key} name={name} node={node} />)}
-+          </div>
 +        </div>
 +      </Portal>}
 +    </>

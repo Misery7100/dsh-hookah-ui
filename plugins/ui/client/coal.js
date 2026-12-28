@@ -491,9 +491,10 @@ export function stand(page, place, kid = false) {
       seat.append(box)
       seen = undefined
     }
-    // A menu over the field: he is behind it. Asked here and not in the stylesheet, where a `:has()` costs at every change of the page.
+    // A menu over the field that reaches him: he is behind it (spec 0161 row 7). Asked here and not in the stylesheet, where a `:has()` costs at every change of the page.
     if (!kid) {
-      const seat = small ? box.parentElement : box, under = box.closest('[data-composer-card]')?.querySelector(':scope > [data-composer-overlay] [data-menu-material]') != null
+      const seat = small ? box.parentElement : box, menus = box.closest('[data-composer-card]')?.querySelectorAll(':scope > [data-composer-overlay] [data-menu-material]') ?? []
+      const under = menus.length > 0 && [...menus].some(menu => menu.getBoundingClientRect().right > box.getBoundingClientRect().left)
       if (under !== seat.hasAttribute('data-hui-under')) seat.toggleAttribute('data-hui-under', under)
     }
     // Only what is painted of him takes a click, and only while he rests.

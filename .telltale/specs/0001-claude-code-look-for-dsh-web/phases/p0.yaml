@@ -2668,3 +2668,25 @@ entries:
     the input field's menu fades into its own fill; the rule stands under html[data-hookah-ui]
   evidence: "`node --test plugins/ui/test/` fail 0"
   action: decided
+- n: 255
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T11:16:19Z"
+  attempt: 1
+  claim: |-
+    added the menu package's copy (dsh-client-ui-input-trigger) as one more pair of rows in the ui part's patch, in the same form as the other copies; dsh itself is untouched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 405 pass, 0 fail
+  action: decided
+- n: 256
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T11:16:19Z"
+  attempt: 1
+  claim: |-
+    the plus and slash cards have their CSS in the copies' own modules; the look's stylesheet only places dsh's own menus beside them, with every selector under html[data-hookah-ui]
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 405 pass, 0 fail
+  action: decided

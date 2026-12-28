@@ -100,7 +100,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    A press on + while any input-trigger menu is open (the command menu, or one a typed / or @ opened) closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the command menu through toggleCommandMenu. (Supersedes p1#3.)
+    A press on + while any input-trigger menu is open (the "+" or "/" card, or the menu a typed @ opened) closes it all, as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false), once more when it answers 'consumed', since the first may only close the second list, and returns; with no menu open it answers 'pass' and the press opens the "+" card through toggleCommandMenu.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
@@ -110,6 +110,11 @@ decisions:
       A press on + while the command menu is open closes it: the conversation copy's InputBar dismisses the popup and returns instead of calling toggleCommandMenu, whose dismiss-then-toggle reopened it.
     why: "built: arbitrate closes any open trigger menu (p1#3, p1#6)"
     from: p1#6
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      A press on + while any input-trigger menu is open (the command menu, or one a typed / or @ opened) closes it as Escape does: the conversation copy's InputBar calls keyboard.arbitrate('escape', false) and returns when it answers 'consumed'; with no menu open it answers 'pass' and the press opens the command menu through toggleCommandMenu. (Supersedes p1#3.)
+    why: "spec 0161 row 5: our card may have a second list"
 - id: 10
   grade: ASSUMED
   text: |-

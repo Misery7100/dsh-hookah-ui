@@ -20,7 +20,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row of the session card: the plugin's name at the left, without an icon, what it draws, its icon included, at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
+    Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row under 'Plugins' of the "+" card (spec 0161 row 1; until then of the session card): the plugin's name at the left, without an icon, what it draws, its icon included, at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
@@ -30,6 +30,11 @@ decisions:
       Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row of the session card: the plugin's name at the left, what it draws at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
     why: "A plugin's icon cannot be taken out of what it draws."
     from: p2#2
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      Whatever a plugin adds to dsh's slots conversation.input.left, conversation.input.right and conversation.composer.dock is a row of the session card: the plugin's name at the left, without an icon, what it draws, its icon included, at the right. dsh's own entries of the first two slots stay in the row, since its agent preset choice shows only while a session needs it. An entry that draws nothing has no row.
+    why: spec 0161 row 1
 - id: 3
   grade: ASSUMED
   text: |-
@@ -46,9 +51,15 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The card's rows are 30px high and light up under the pointer; a press anywhere on one presses the control in it. The access row is the first and always there; its menu and dsh's confirmation open over the card, and Escape closes the menu before the card.
+    The rows of access and plugins, in the "+" card since spec 0161, are 28px high (44px on a phone) and light up under the pointer; a press anywhere on one presses the control in it. The access row stands above the plugins; its menu opens beside the card, and Escape closes the menu before the card.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      The card's rows are 30px high and light up under the pointer; a press anywhere on one presses the control in it. The access row is the first and always there; its menu and dsh's confirmation open over the card, and Escape closes the menu before the card.
+    why: spec 0161 row 1
 - id: 5
   grade: ASSUMED
   text: |-

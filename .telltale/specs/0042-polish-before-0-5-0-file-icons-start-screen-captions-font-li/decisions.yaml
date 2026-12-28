@@ -129,9 +129,15 @@ decisions:
 - id: 15
   grade: ASSUMED
   text: |-
-    Until a model has reported its context the button at the end of the row, on the start screen and in a new session, is dsh's sliders icon at 14px (Lucide sliders-horizontal), not a gauge: the card has options only. Then it is the context bar. (Owner 2026-12-24: 3b-A)
+    Until a model has reported its context or dsh has counted a step, the row has no button for the session card at its end (spec 0161 row 6). Then it is the context bar. (Until spec 0161: a sliders icon.)
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      Until a model has reported its context the button at the end of the row, on the start screen and in a new session, is dsh's sliders icon at 14px (Lucide sliders-horizontal), not a gauge: the card has options only. Then it is the context bar. (Owner 2026-12-24: 3b-A)
+    why: "spec 0161 row 6: the card has no options any more"
 - id: 16
   grade: ASSUMED
   text: |-

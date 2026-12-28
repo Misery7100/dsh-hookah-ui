@@ -1,0 +1,23 @@
+# telltale: the log of spec 0161 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 161
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T11:32:36Z"
+  attempt: 1
+  claim: |-
+    a "/" and a space typed before the draft stayed there after Escape or a pick, and a refused edit left no card at all; found by the review of phase 2 (its note calls this entry p2#5)
+  evidence: plugins/ui/test/plus-to-slash.test.mjs:1-61
+  action: departed
+  proposal: |-
+    ASSUMED: "+" opens a card 280px wide at the field's left end, 6px above it: 'Add a file', 'Goal', 'Plan mode' with a switch, 'Commands and skills', a line, the access choice, a line, then under 'Plugins' what plugins add (owner: 1A). Pressing a control leaves the card open. A command dsh does not offer has no row, as Goal after other text; the Plan mode switch stays wherever plan mode can be switched. 'Commands and skills', without ›, closes this card and types "/" before the draft, which opens the "/" card; the "/" goes again when the card closes with nothing picked and nothing typed after it. A "/" just typed at the caret serves as it is. Where the draft takes none, as with a command in it, the card opens without.
+  options:
+  - "leave the \"/\", as the reference"
+  - take it away again
+  lean: take it away again

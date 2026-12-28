@@ -1,0 +1,992 @@
+diff --git a/src/client/HuiMenu.module.css b/src/client/HuiMenu.module.css
+new file mode 100644
+index 0000000..8c7d865
+--- /dev/null
++++ b/src/client/HuiMenu.module.css
+@@ -0,0 +1,229 @@
++/* hookah-harness (spec 0161). Colours are the plugin's roles, dsh's where they are missing. */
++
++/* A line on the field's upper edge, as wide as the field: the lists stand on it. */
++.wrap {
++  position: absolute;
++  right: 0;
++  bottom: calc(100% + 6px);
++  left: 0;
++  z-index: 100;
++  container-type: inline-size;
++}
++
++.box {
++  position: absolute;
++  bottom: 0;
++  left: 0;
++  width: min(280px, 100%);
++}
++
++.anchor {
++  anchor-name: --hui-plus;
++}
++
++.card {
++  position: relative;
++  display: flex;
++  flex-direction: column;
++  box-sizing: border-box;
++  width: 100%;
++  padding: 5px;
++  overflow: hidden;
++  border: 0;
++  border-radius: 12px;
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
++  color: var(--dsw-alias-label-primary);
++  font-size: 13px;
++  line-height: 20px;
++  /* The look's height for a row of a menu. */
++  --dsh-menu-row-height: 28px;
++  --dsh-scrollbar-width: 6px;
++  --dsh-scrollbar-thumb-border: 2px;
++}
++
++.view {
++  min-height: 0;
++  overflow-y: auto;
++}
++
++/* It goes on below. */
++.view[data-more] {
++  mask-image: linear-gradient(to top, transparent, #000 20px);
++}
++
++.row {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  box-sizing: border-box;
++  min-height: 28px;
++  padding: 0 9px;
++  border-radius: 8px;
++  cursor: pointer;
++}
++
++.at {
++  anchor-name: --hui-at;
++  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
++
++.quiet {
++  color: var(--dsw-alias-label-secondary);
++}
++
++.icon {
++  display: inline-flex;
++  flex: none;
++  color: var(--dsw-alias-label-secondary);
++}
++
++.name {
++  flex: 1 1 auto;
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.end {
++  flex: 0 99 auto;
++  min-width: 0;
++  overflow: hidden;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.switch {
++  flex: none;
++  box-sizing: border-box;
++  width: 28px;
++  height: 16px;
++  padding: 2px;
++  border-radius: 8px;
++  background: var(--dsw-alias-border-l3);
++}
++
++.switch::before {
++  content: '';
++  display: block;
++  width: 12px;
++  height: 12px;
++  border-radius: 6px;
++  background: #fff;
++  transition: translate 120ms ease-out;
++}
++
++.switch[data-on] {
++  background: var(--hui-blue, var(--dsw-alias-brand-primary));
++}
++
++.switch[data-on]::before {
++  translate: 12px 0;
++}
++
++.title {
++  padding: 4px 9px 2px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++  line-height: 18px;
++}
++
++.line {
++  height: 1px;
++  margin: 4px 9px;
++  background: var(--hui-menu-line, var(--dsw-alias-border-l1));
++}
++
++.entry {
++  border-radius: 8px;
++}
++
++/* A part whose controls draw nothing, such as Plugins without plugins, has no heading and no line. */
++.entry:not(:has(button, a[href], [role='button'], input, [data-slot-item]:not(:empty))),
++.group:not(:has(.entry :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
++  display: none;
++}
++
++/* Neither a command, nor access, nor a plugin: nothing to show. */
++.box:not(:has(.row, .wait, .entry :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
++  visibility: hidden;
++}
++
++/* What the marked row does, beside it and as high as it needs, upwards: the field is below. */
++.said {
++  position: absolute;
++  position-anchor: --hui-at;
++  bottom: anchor(bottom);
++  left: 284px;
++  box-sizing: border-box;
++  /* Mr. Coal sits at the other end of the field. */
++  max-width: min(220px, 100cqw - 400px);
++  padding: 5px 9px;
++  border-radius: 8px;
++  background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
++  color: var(--dsw-alias-label-primary);
++  font-size: 12px;
++  line-height: 18px;
++  pointer-events: none;
++}
++
++.said > span {
++  display: -webkit-box;
++  overflow: hidden;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 4;
++}
++
++.back {
++  display: flex;
++  flex: none;
++  align-items: center;
++  gap: 6px;
++  min-height: 28px;
++  padding: 0 9px;
++  border: 0;
++  border-radius: 8px;
++  background: transparent;
++  color: var(--dsw-alias-label-secondary);
++  font: inherit;
++  text-align: left;
++  cursor: pointer;
++}
++
++.wait {
++  display: block;
++  height: 14px;
++  margin: 7px 9px;
++  border-radius: 4px;
++  background: var(--dsw-alias-bg-skeleton);
++}
++
++/* No room beside the card; a screen reader still has it. */
++@container (width < 540px) {
++  .said {
++    max-width: 1px;
++    max-height: 1px;
++    overflow: hidden;
++    opacity: 0;
++  }
++}
++
++@media (width < 480px) {
++  .row,
++  .back {
++    min-height: 44px;
++  }
++
++  .card {
++    font-size: 14px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .switch::before {
++    transition: none;
++  }
++}
+diff --git a/src/client/HuiMenu.tsx b/src/client/HuiMenu.tsx
+new file mode 100644
+index 0000000..71cf05e
+--- /dev/null
++++ b/src/client/HuiMenu.tsx
+@@ -0,0 +1,268 @@
++/**
++ * hookah-harness (spec 0161): the "+" and "/" menus as a narrow card at the field's left end; a full list takes the
++ * first one's place, and what a command does stands beside its row. The focus stays in the field, as with dsh's menu, so its keys come through `onKeys`. Which row is
++ * next is asked of the page: a plugin that draws nothing has no row there.
++ */
++import { MenuSurface, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconPlanOutlineRegular, IconTerminalOutlineRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
++import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
++import clsx from 'clsx'
++import type { ArbitrateKey, ArbitrateOutcome } from '@deepseek-ai/dsh-client-ui-conversation/client'
++import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
++import { huiLists, PLUS, type HuiItem, type HuiOpener, type HuiPart, type HuiSide, type HuiWord } from '../core/hui-lists.ts'
++import type { MenuState } from '../core/contract.ts'
++import type { MenuKey } from './locales.ts'
++import type { HuiMenuFace, MenuViewInjected } from './slots.ts'
++import css from './HuiMenu.module.css'
++
++/** Every row of "/" at the size for a finger. */
++const MAX_HEIGHT = 480
++/** The page's title row stays in sight. */
++const TOP_MARGIN = 48
++
++const CONTROL = 'button:not(:disabled), a[href], [role="button"], input:not(:disabled)'
++/** A menu or dialog of dsh's that one of our rows opened. */
++const OPEN_ELSEWHERE = '[data-menu-material]:not([data-composer-overlay] *), [role="dialog"][aria-modal="true"]'
++
++type Props = Pick<MenuViewInjected, 'onPick' | 'onDismiss' | 'onSlash' | 'onKeys'> & PropsLocale<'slash.menu'> & { state: MenuState; hui: HuiMenuFace }
++
++/** One list with a hint that it goes on below. */
++function List({ children, back, maxHeight }: { children: ReactNode; back?: ReactNode; maxHeight: number }) {
++  const view = useRef<HTMLDivElement>(null)
++  const [more, setMore] = useState(false)
++  const look = (): void => {
++    const el = view.current
++    setMore(el !== null && el.scrollTop + el.clientHeight < el.scrollHeight - 1)
++  }
++  useLayoutEffect(look)
++  return (
++    <MenuSurface className={css.card} style={{ maxHeight }}>
++      {back}
++      <div ref={view} className={css.view} data-more={more || undefined} onScroll={look}>{children}</div>
++    </MenuSurface>
++  )
++}
++
++export function HuiMenu({ state, hui, onPick, onDismiss, onSlash, onKeys, t }: Props) {
++  const plus = state.groups.some(group => group.source === PLUS)
++  const query = plus ? '' : state.hit?.query ?? ''
++  const { main, side: sides } = huiLists(state.groups, plus, query, hui.plan !== undefined)
++  const [side, setSide] = useState<HuiSide | null>(null)
++  /** Key of the marked row. */
++  const [at, setAt] = useState<string | null>(null)
++  const wrap = useRef<HTMLDivElement>(null)
++  const box = useRef<HTMLDivElement>(null)
++  const id = useId()
++  const maxHeight = useAnchoredMaxHeight(wrap, MAX_HEIGHT, state, TOP_MARGIN)
++  // "+" shows no skills at first, so it does not wait for them.
++  const pending = state.groups.some(group => group.status === 'pending' && (!plus || group.source === 'command'))
++  const open = side !== null && sides[side].length > 0 ? side : null
++  const rows = new Map<string, HuiItem | HuiOpener>()
++  for (const part of open === null ? main : sides[open]) for (const row of part.rows) rows.set(row.key, row)
++
++  const element = (key: string): HTMLElement | null => wrap.current?.querySelector<HTMLElement>(`[data-hui-pick="${CSS.escape(key)}"]`) ?? null
++  const seen = (): HTMLElement[] =>
++    [...box.current?.querySelectorAll<HTMLElement>('[data-hui-pick]') ?? []].filter(row => row.getClientRects().length > 0)
++
++  // The first row is marked once everything has come, so that a slow source cannot move the mark; and again for other words.
++  const marked = useRef(query)
++  useLayoutEffect(() => {
++    if (pending) return
++    if (at !== null && marked.current === query && (element(at)?.getClientRects().length ?? 0) > 0) return
++    marked.current = query
++    // What one typed in full is what one means, also where it stands lower, such as a skill under commands.
++    const exact = query === '' ? undefined : [...rows.values()].find(row => 'item' in row && row.item.name.toLowerCase() === query.toLowerCase())
++    const first = exact?.key ?? seen()[0]?.dataset.huiPick ?? null
++    if (first !== at) setAt(first)
++  })
++
++  const act = (key: string): ArbitrateOutcome => {
++    const row = rows.get(key)
++    if (row === undefined) {
++      // With the focus on it, the menu it opens takes the arrows.
++      const control = element(key)?.querySelector<HTMLElement>(CONTROL)
++      control?.focus()
++      control?.click()
++      return 'consumed'
++    }
++    if ('open' in row) {
++      if (row.open === 'slash') {
++        // A control pressed before may have the focus; what one types next belongs in the field.
++        if (!(document.activeElement as HTMLElement | null)?.isContentEditable) hui.focus()
++        onSlash()
++        return 'consumed'
++      }
++      setSide(row.open)
++      setAt(null)
++      return 'consumed'
++    }
++    if (row.end === 'plan' && hui.plan !== undefined) {
++      hui.plan.set(!hui.plan.on)
++      return 'consumed'
++    }
++    // Rows of the words before stay in sight while the next ones are looked up; they cannot be picked.
++    if (state.groups.find(group => group.source === row.source)?.status !== 'ready') return 'consumed'
++    onPick(row.source, row.index)
++    return 'pick-highlighted'
++  }
++  const back = (): void => {
++    setAt(open === null ? null : `open:${open}`)
++    setSide(null)
++  }
++  // A second Escape before the next drawing, as from a second press on "+", closes it all.
++  const went = useRef(false)
++  useLayoutEffect(() => { went.current = false })
++  const handle = (key: ArbitrateKey): ArbitrateOutcome | undefined => {
++    if (key === 'up' || key === 'down') {
++      const list = seen(), now = list.findIndex(row => row.dataset.huiPick === at)
++      const next = list[now < 0 ? key === 'down' ? 0 : list.length - 1 : (now + (key === 'down' ? 1 : -1) + list.length) % list.length]
++      if (next?.dataset.huiPick === undefined) return undefined
++      setAt(next.dataset.huiPick)
++      next.scrollIntoView({ block: 'nearest' })
++      return 'consumed'
++    }
++    if (key === 'enter' || key === 'tab') return at !== null ? act(at) : pending || plus ? 'consumed' : 'pass'
++    if (key === 'escape' && open !== null && !went.current) {
++      went.current = true
++      back()
++      return 'consumed'
++    }
++    return undefined
++  }
++  useLayoutEffect(() => {
++    onKeys(handle)
++    return () => { onKeys(null) }
++  })
++
++  // Back in the first list, its row may be further down.
++  useLayoutEffect(() => { if (open === null && at !== null) element(at)?.scrollIntoView({ block: 'nearest' }) }, [open])
++  // Other words, another list.
++  useLayoutEffect(() => { setSide(null) }, [query, plus])
++
++  // A press outside closes it. What a control in a row opens stands elsewhere in the page but reaches this card through
++  // React, so a press there is one inside.
++  const inside = useRef(false)
++  useEffect(() => {
++    const begin = (): void => { inside.current = false }
++    const end = (event: Event): void => {
++      // The field keeps it open, and "+" closes it itself; the controls under the field have menus of their own.
++      const kept = (event.target as Element | null)?.closest?.('[data-composer-card] :is([contenteditable="true"], [aria-haspopup="listbox"])')
++      if (!inside.current && kept == null) onDismiss()
++    }
++    document.addEventListener('pointerdown', begin, true)
++    document.addEventListener('pointerdown', end)
++    return () => {
++      document.removeEventListener('pointerdown', begin, true)
++      document.removeEventListener('pointerdown', end)
++    }
++  }, [onDismiss])
++  useEffect(() => {
++    if (!plus) return
++    hui.onPlus(true)
++    return () => { hui.onPlus(false) }
++    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new face with every render of the field, the same setter in it.
++  }, [plus])
++  // The look's stylesheet puts dsh's menus beside the card while this is set.
++  useEffect(() => {
++    if (!plus) return
++    document.documentElement.setAttribute('data-hui-plus', '')
++    return () => { document.documentElement.removeAttribute('data-hui-plus') }
++  }, [plus])
++  // A press on a control in a row took the focus out of the field, and a control that is switched off meanwhile loses it.
++  const outside = useRef<(event: KeyboardEvent) => void>(() => {})
++  useLayoutEffect(() => {
++    outside.current = (event) => {
++      const now = document.activeElement, own = wrap.current
++      if (own === null || (now !== document.body && !own.contains(now) && now !== own.closest('[data-composer-card]'))) return
++      if (own.querySelector('[data-hui-pick] [aria-expanded="true"]') !== null || document.querySelector(OPEN_ELSEWHERE) !== null) return
++      const key = ({ ArrowUp: 'up', ArrowDown: 'down', Escape: 'escape' } as const)[event.key as 'ArrowUp']
++      if (key === undefined) return
++      event.preventDefault()
++      event.stopPropagation()
++      hui.focus()
++      if (handle(key) === undefined) onDismiss()
++    }
++  })
++  useEffect(() => {
++    const listen = (event: KeyboardEvent): void => { outside.current(event) }
++    document.addEventListener('keydown', listen, true)
++    return () => { document.removeEventListener('keydown', listen, true) }
++  }, [])
++
++  // A press beside a control leaves the keyboard in the field.
++  const keep = (event: MouseEvent): void => {
++    if (wrap.current?.contains(event.target as Node) === true && (event.target as Element).closest(CONTROL) === null) event.preventDefault()
++  }
++  const press = (key: string) => (event: MouseEvent): void => {
++    event.preventDefault()
++    if (event.button === 0) act(key)
++  }
++  const drawn = (row: HuiItem | HuiOpener, icons: boolean): ReactNode => {
++    const opener = 'open' in row, end = opener ? undefined : row.end
++    const name = opener || row.word !== undefined ? t(`hui.${row.word as HuiWord}`) : row.item.label ?? row.item.name
++    const Icon = opener ? IconTerminalOutlineRegular : row.item.icon === undefined && end === 'plan' ? IconPlanOutlineRegular : typeof row.item.icon === 'string' ? undefined : row.item.icon
++    const kind = opener || end !== 'kind' ? undefined : t(row.source === 'skill' ? 'hui.a.skill' : 'hui.a.command')
++    // A name in the reader's language is not what one types.
++    const alias = !opener && end === 'alias' && name.toLowerCase() !== row.item.name.toLowerCase() ? row.item.name : undefined
++    return (
++      <div
++        key={row.key}
++        id={`${id}${row.key}`}
++        data-hui-pick={row.key}
++        role="option"
++        aria-selected={row.key === at}
++        aria-checked={end === 'plan' ? hui.plan?.on : undefined}
++        aria-describedby={row.key === at && said !== undefined ? `${id}said` : undefined}
++        aria-expanded={opener ? false : undefined}
++        className={clsx(css.row, row.key === at && css.at, opener && !icons && css.quiet)}
++        onMouseDown={press(row.key)}
++        onMouseMove={() => { if (row.key !== at) setAt(row.key) }}
++      >
++        {icons && Icon !== undefined && <span className={css.icon} aria-hidden><Icon size={14} /></span>}
++        <span className={css.name}>{name}</span>
++        {end === 'model' || end === 'access' ? <span className={css.end}>{hui.values[end]}</span> : null}
++        {kind !== undefined || alias !== undefined ? <span className={css.end}>{kind ?? alias}</span> : null}
++        {end === 'plan' && hui.plan !== undefined ? <span className={css.switch} data-on={hui.plan.on || undefined} aria-hidden /> : null}
++        {(opener && row.open !== 'slash') || end === 'model' || end === 'access' ? <span className={css.icon} aria-hidden><IconChevronRightOutlineRegular size={12} /></span> : null}
++      </div>
++    )
++  }
++  const part = ({ key, title, rows: own, pending: waits }: HuiPart, first: boolean, icons = false): ReactNode => (
++    <div key={key} role="presentation">
++      {title !== undefined ? <div className={css.title} role="presentation">{t(title as MenuKey)}</div> : first ? null : <div className={css.line} role="presentation" />}
++      {own.map(row => drawn(row, icons))}
++      {waits === true && <div role="status" aria-label={t('loading')}><span className={css.wait} style={{ width: '32%' }} /><span className={css.wait} style={{ width: '48%' }} /></div>}
++    </div>
++  )
++  const row = at === null ? undefined : rows.get(at)
++  const said = plus || row === undefined || 'open' in row ? undefined : row.item.description
++  const list = (content: ReactNode, parts: readonly HuiPart[]): ReactNode => (
++    <div role="listbox" aria-label={t('suggestions.aria')} aria-activedescendant={parts.some(one => one.rows.some(own => own.key === at)) ? `${id}${String(at)}` : undefined}>{content}</div>
++  )
++  const entries = (group: 'access' | 'plugin'): ReactNode => hui.rows.filter(one => one.group === group).map(one => (
++    <div key={one.key} id={`${id}entry:${one.key}`} data-hui-pick={`entry:${one.key}`} className={clsx(css.entry, at === `entry:${one.key}` && css.at)} onMouseMove={() => { if (at !== `entry:${one.key}`) setAt(`entry:${one.key}`) }}>
++      {one.node}
++    </div>
++  ))
++  const shown = open === null ? main : sides[open]
++  if (main.length === 0 && !plus) return null
++  return (
++    <div ref={wrap} className={css.wrap} data-trigger-menu="" onMouseDown={keep} onPointerDownCapture={() => { inside.current = true }}>
++      <div ref={box} className={clsx(css.box, plus && css.anchor)}>
++        <List key={open ?? ''} maxHeight={maxHeight} back={open === null ? undefined : (
++          <button type="button" className={css.back} onMouseDown={(event) => { event.preventDefault(); back() }}>
++            <span className={css.icon} aria-hidden><IconChevronLeftOutlineRegular size={12} /></span>{t(open === 'skills' ? 'hui.skills' : 'hui.commands')}
++          </button>
++        )}>
++          {list(shown.map((one, index) => part(one, index === 0, plus)), shown)}
++          {plus && <>
++            <div role="group" aria-label={t('hui.access')} className={css.group}>{main.length > 0 && <div className={css.line} />}{entries('access')}</div>
++            <div role="group" aria-label={t('hui.plugins')} className={css.group}>
++              <div className={css.line} /><div className={css.title}>{t('hui.plugins')}</div>{entries('plugin')}
++            </div>
++          </>}
++        </List>
++      </div>
++      {said !== undefined && <div id={`${id}said`} role="tooltip" className={css.said}><span>{said}</span></div>}
++    </div>
++  )
++}
+diff --git a/src/client/MenuView.tsx b/src/client/MenuView.tsx
+index d2533d5..a00e032 100644
+--- a/src/client/MenuView.tsx
++++ b/src/client/MenuView.tsx
+@@ -18,11 +18,13 @@ import clsx from 'clsx'
+ import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import css from './MenuView.module.css'
+-import type { MenuViewInjected } from './slots.ts'
++import { HuiMenu } from './HuiMenu.tsx'
++import { PLUS } from '../core/hui-lists.ts'
++import type { HuiMenuFace, MenuViewInjected } from './slots.ts'
+ import type { MenuKey } from './locales.ts'
+ 
+ /** Full menu props: injected face + the locale seat. */
+-export type MenuViewProps = MenuViewInjected & PropsLocale<'slash.menu'>
++export type MenuViewProps = MenuViewInjected & PropsLocale<'slash.menu'> & { huiMenu?: HuiMenuFace | undefined }
+ 
+ /** Height cap that fits the two headings and eight built-in command rows. */
+ const MAX_HEIGHT = 400
+@@ -44,7 +46,24 @@ function optionId(source: string, index: number): string {
+  * @param props - injected face (the menu store and the pick route); `t` rides the standard locale seat.
+  * @returns the dropdown while open; null while closed.
+  */
+-export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t }: MenuViewProps) {
++export function MenuView(props: MenuViewProps) {
++  const { menu, huiMenu, onPick, onDismiss, onSlash, onKeys, t } = props
++  const state = useSyncExternalStore(
++    fn => menu.subscribe(fn),
++    () => menu.getSnapshot(),
++  )
++  // hookah-harness (spec 0161): "+" and "/" have a card of ours; "@" and a field without the look keep dsh's.
++  if (huiMenu === undefined || (state.hit !== null && state.hit.trigger !== '/')) return <DshMenu {...props} />
++  if (!state.open) return null
++  return (
++    <HuiMenu
++      key={state.groups.some(group => group.source === PLUS) ? 'plus' : 'slash'}
++      state={state} hui={huiMenu} onPick={onPick} onDismiss={onDismiss} onSlash={onSlash} onKeys={onKeys} t={t}
++    />
++  )
++}
++
++function DshMenu({ menu, headers, onPick, onCrumb, onHover, onDismiss, t }: MenuViewProps) {
+   const state = useSyncExternalStore(
+     fn => menu.subscribe(fn),
+     () => menu.getSnapshot(),
+diff --git a/src/client/controller.ts b/src/client/controller.ts
+index d2f1b44..5c017bf 100644
+--- a/src/client/controller.ts
++++ b/src/client/controller.ts
+@@ -15,6 +15,7 @@ import type {
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import { detectTrigger } from '../core/detect.ts'
+ import { MENU_CLOSED, menuReduce, seedGroups } from '../core/menu.ts'
++import { PLUS } from '../core/hui-lists.ts'
+ import type { MenuEvent, MenuState, TriggerHit } from '../core/contract.ts'
+ import type {
+   ClientSessionContext, InputTriggerCandidate, InputTriggerCrumb, InputTriggerSource, PickAction,
+@@ -87,6 +88,52 @@ export class InputTriggerController {
+   readonly lexicon: SnapshotStore<ReadonlyMap<TriggerChar, readonly string[]>> =
+     createSnapshotStore<ReadonlyMap<TriggerChar, readonly string[]>>(new Map())
+ 
++  /** hookah-harness (spec 0161): our card's answer to a key, while it is open. */
++  huiKeys: ((key: ArbitrateKey) => ArbitrateOutcome | undefined) | null = null
++
++  /** hookah-harness (spec 0161): the draft as last tracked. */
++  private huiSeen: { draft: string; caret: number; guard: TriggerGuard; draftRev: number } | null = null
++
++  /** hookah-harness (spec 0161): the draft with the "/" that `huiSlash` typed, as long as nothing came of it. */
++  private huiTyped: string | null = null
++
++  /**
++   * hookah-harness (spec 0161): from the "+" card to the "/" card. A "/" is typed before the draft, where dsh takes every
++   * command and what one types next filters them; one just typed at the caret serves as it is. Where the draft takes none,
++   * as with a command in it already, the card opens without.
++   */
++  readonly huiSlash = (): void => {
++    const seen = this.huiSeen, hit = this.hit
++    if (this.disposed || hit === null) return
++    this.stopFetch()
++    this.reduce({ type: 'close' })
++    this.dismissed = null
++    if (seen !== null) {
++      const live = detectTrigger(seen.draft, seen.caret, seen.guard)
++      if (live?.trigger === '/' && live.query === '') {
++        this.track(seen.draft, seen.caret, seen.guard, seen.draftRev)
++        return
++      }
++    }
++    const draft = seen?.draft ?? ''
++    if ((seen === null || seen.guard.tier === 'plain') && this.execute({ text: '/' }, { start: 0, end: 0, draftRev: hit.span.draftRev })) {
++      this.huiTyped = `/${draft}`
++      return
++    }
++    const roster = this.deps.roster.sources(hit.trigger)
++    this.hit = hit
++    this.menu.set(seedGroups(this.menu.getSnapshot(), roster))
++    this.reduce({ type: 'hit', hit })
++    this.fetchCandidates(hit, roster)
++  }
++
++  /** hookah-harness (spec 0161): the "/" we typed goes when its card closes without a pick and nothing was typed after it. */
++  private huiUntype(): void {
++    const seen = this.huiSeen, typed = this.huiTyped
++    this.huiTyped = null
++    if (typed !== null && seen?.draft === typed) this.execute({ text: '' }, { start: 0, end: 1, draftRev: seen.draftRev })
++  }
++
+   /** The authoritative hit: single truth for span CAS material (menu snapshot never carries it alone). */
+   private hit: TriggerHit | null = null
+   /**
+@@ -125,8 +172,11 @@ export class InputTriggerController {
+    */
+   track(draft: string, caret: number, guard: TriggerGuard, draftRev: number): void {
+     if (this.disposed) return
++    this.huiSeen = { draft, caret, guard, draftRev }
+     const launched = this.launcher.getSnapshot() !== null
+     this.clearLauncher()
++    // hookah-harness (spec 0161): "+" stays open while the draft is as it was, so the keyboard can leave the field and return.
++    if (this.menu.getSnapshot().open && this.menu.getSnapshot().groups.some(group => group.source === PLUS) && this.hit?.span.draftRev === draftRev) return
+     const raw = detectTrigger(draft, caret, guard)
+     if (raw === null) {
+       // A launcher-opened menu is opened by a gesture, not by a typed token:
+@@ -168,7 +218,8 @@ export class InputTriggerController {
+       this.reduce({ type: 'close' })
+       return
+     }
+-    if (launched || !prev.open || prev.hit === null || prev.hit.trigger !== hit.trigger) {
++    // hookah-harness (spec 0161): a letter typed while "+" is open starts the "/" menu afresh.
++    if (launched || !prev.open || prev.hit === null || prev.hit.trigger !== hit.trigger || prev.groups.some(group => group.source === PLUS)) {
+       this.menu.set(seedGroups(this.menu.getSnapshot(), roster))
+     }
+     this.reduce({ type: 'hit', hit })
+@@ -183,8 +234,9 @@ export class InputTriggerController {
+    * mutation pipeline.
+    * @param source - registered source name under `hit.trigger`.
+    * @param hit - synthetic hit carrying position and pick-time draft CAS.
++   * @param huiPlus - hookah-harness (spec 0161): our "+" card, which has every source of the trigger and stays open without any.
+    */
+-  toggleSource(source: string, hit: TriggerHit): void {
++  toggleSource(source: string, hit: TriggerHit, huiPlus = false): void {
+     if (this.disposed) return
+     if (this.launcher.getSnapshot() === source && this.menu.getSnapshot().open) {
+       this.dismiss()
+@@ -198,10 +250,12 @@ export class InputTriggerController {
+     this.stopFetch()
+     this.hit = hit
+     this.launcher.set(source)
+-    this.menu.set(seedGroups(this.menu.getSnapshot(), [match]))
++    const roster = huiPlus ? this.deps.roster.sources(hit.trigger) : [match]
++    this.menu.set(seedGroups(this.menu.getSnapshot(), huiPlus ? [{ name: PLUS }, ...roster] : roster))
+     this.reduce({ type: 'hit', hit })
+-    this.refreshHeaders(hit, [match])
+-    this.fetchCandidates(hit, [match])
++    if (huiPlus) this.reduce({ type: 'source-settled', generation: this.menu.getSnapshot().generation, source: PLUS, items: [{ name: PLUS }] })
++    this.refreshHeaders(hit, roster)
++    this.fetchCandidates(hit, roster)
+   }
+ 
+   /**
+@@ -266,6 +320,8 @@ export class InputTriggerController {
+     if (composing || this.disposed) return 'pass'
+     const state = this.menu.getSnapshot()
+     if (!state.open) return 'pass'
++    const own = this.huiKeys?.(key)
++    if (own !== undefined) return own
+     switch (key) {
+       case 'up': {
+         this.reduce({ type: 'move', dir: -1 })
+@@ -282,6 +338,7 @@ export class InputTriggerController {
+         this.rememberDismissed()
+         this.stopFetch()
+         this.reduce({ type: 'close' })
++        this.huiUntype()
+         return 'consumed'
+       }
+       case 'enter': {
+@@ -452,6 +509,7 @@ export class InputTriggerController {
+     this.rememberDismissed()
+     this.stopFetch()
+     this.reduce({ type: 'close' })
++    this.huiUntype()
+   }
+ 
+   /** Re-fetch the currently open menu without changing its hit or visible rows. */
+@@ -596,6 +654,7 @@ export class InputTriggerController {
+       span: hit.span,
+     })
+     this.stopFetch()
++    this.huiTyped = null
+     // A settling pick is the user's decision about this token: the menu stays
+     // closed for it until the text changes, so a settled command that opens a
+     // surface of its own does not bring the menu back when that surface closes
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 525184e..e15ed66 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -80,6 +80,8 @@ export function apply(ctx: ClientContext): void {
+           onCrumb: (source, index) => { controller.pickCrumb(source, index) },
+           onHover: (source, index) => { controller.hover(source, index) },
+           onDismiss: () => { controller.dismiss() },
++          onSlash: controller.huiSlash,
++          onKeys: (handle) => { controller.huiKeys = handle },
+         }
+       },
+     }, MenuView))
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index 63f0780..76b819e 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -15,6 +15,16 @@ export const zh = {
+   'drill.key': 'Tab',
+   'crumbs.aria': '目录导航',
+   'suggestions.aria': '触发候选建议',
++  'hui.file': '添加文件',
++  'hui.plan': '计划模式',
++  'hui.compact': '压缩会话',
++  'hui.access': '权限',
++  'hui.all': '指令和技能',
++  'hui.commands': '所有指令',
++  'hui.skills': '所有技能',
++  'hui.plugins': '插件',
++  'hui.a.command': '指令',
++  'hui.a.skill': '技能',
+ } satisfies Record<string, string>
+ 
+ /** The slash.menu namespace key union. */
+@@ -31,6 +41,16 @@ export const en = {
+   'drill.key': 'Tab',
+   'crumbs.aria': 'Folder navigation',
+   'suggestions.aria': 'Trigger suggestions',
++  'hui.file': 'Add a file',
++  'hui.plan': 'Plan mode',
++  'hui.compact': 'Compact session',
++  'hui.access': 'Access',
++  'hui.all': 'Commands and skills',
++  'hui.commands': 'All commands',
++  'hui.skills': 'All skills',
++  'hui.plugins': 'Plugins',
++  'hui.a.command': 'command',
++  'hui.a.skill': 'skill',
+ } satisfies Record<MenuKey, string>
+ 
+ /** Japanese copy, checked against the English keys. */
+@@ -44,6 +64,16 @@ export const ja = {
+   'drill.key': 'Tab',
+   'crumbs.aria': 'フォルダナビゲーション',
+   'suggestions.aria': '候補を表示',
++  'hui.file': 'ファイルを追加',
++  'hui.plan': 'プランモード',
++  'hui.compact': 'セッションを圧縮',
++  'hui.access': 'アクセス',
++  'hui.all': 'コマンドとスキル',
++  'hui.commands': 'すべてのコマンド',
++  'hui.skills': 'すべてのスキル',
++  'hui.plugins': 'プラグイン',
++  'hui.a.command': 'コマンド',
++  'hui.a.skill': 'スキル',
+ } satisfies Record<keyof typeof en, string>
+ 
+ /** Spanish dictionary, checked against the English keys. */
+@@ -57,6 +87,16 @@ export const es = {
+   'drill.key': 'Pestaña',
+   'crumbs.aria': 'Navegación de carpetas',
+   'suggestions.aria': 'Sugerencias de activación',
++  'hui.file': 'Añadir un archivo',
++  'hui.plan': 'Modo plan',
++  'hui.compact': 'Compactar la sesión',
++  'hui.access': 'Acceso',
++  'hui.all': 'Comandos y habilidades',
++  'hui.commands': 'Todos los comandos',
++  'hui.skills': 'Todas las habilidades',
++  'hui.plugins': 'Complementos',
++  'hui.a.command': 'comando',
++  'hui.a.skill': 'habilidad',
+ } satisfies Record<keyof typeof en, string>
+ 
+ /** French dictionary, checked against the English keys. */
+@@ -70,6 +110,16 @@ export const fr = {
+   'drill.key': 'Onglet',
+   'crumbs.aria': 'Navigation dans les dossiers',
+   'suggestions.aria': 'Suggestions de déclenchement',
++  'hui.file': 'Ajouter un fichier',
++  'hui.plan': 'Mode plan',
++  'hui.compact': 'Compacter la session',
++  'hui.access': 'Accès',
++  'hui.all': 'Commandes et compétences',
++  'hui.commands': 'Toutes les commandes',
++  'hui.skills': 'Toutes les compétences',
++  'hui.plugins': 'Extensions',
++  'hui.a.command': 'commande',
++  'hui.a.skill': 'compétence',
+ } satisfies Record<keyof typeof en, string>
+ 
+ /** German dictionary, checked against the English keys. */
+@@ -83,6 +133,16 @@ export const de = {
+   'drill.key': 'Tab',
+   'crumbs.aria': 'Ordnernavigation',
+   'suggestions.aria': 'Trigger-Vorschläge',
++  'hui.file': 'Datei hinzufügen',
++  'hui.plan': 'Planmodus',
++  'hui.compact': 'Sitzung verdichten',
++  'hui.access': 'Zugriff',
++  'hui.all': 'Befehle und Fähigkeiten',
++  'hui.commands': 'Alle Befehle',
++  'hui.skills': 'Alle Fähigkeiten',
++  'hui.plugins': 'Plugins',
++  'hui.a.command': 'Befehl',
++  'hui.a.skill': 'Fähigkeit',
+ } satisfies Record<keyof typeof en, string>
+ 
+ /** Russian dictionary, checked against the English keys. */
+@@ -96,6 +156,16 @@ export const ru = {
+   'drill.key': 'Вкладка',
+   'crumbs.aria': 'Навигация по папкам',
+   'suggestions.aria': 'Триггерные предложения',
++  'hui.file': 'Добавить файл',
++  'hui.plan': 'Режим плана',
++  'hui.compact': 'Сжать сессию',
++  'hui.access': 'Доступ',
++  'hui.all': 'Команды и навыки',
++  'hui.commands': 'Все команды',
++  'hui.skills': 'Все навыки',
++  'hui.plugins': 'Плагины',
++  'hui.a.command': 'команда',
++  'hui.a.skill': 'навык',
+ } satisfies Record<keyof typeof en, string>
+ 
+ /** Portuguese dictionary, checked against the English keys. */
+@@ -109,4 +179,14 @@ export const pt = {
+   'drill.key': 'Guia',
+   'crumbs.aria': 'Navegação de pastas',
+   'suggestions.aria': 'Sugestões de gatilho',
++  'hui.file': 'Adicionar um arquivo',
++  'hui.plan': 'Modo de plano',
++  'hui.compact': 'Compactar a sessão',
++  'hui.access': 'Acesso',
++  'hui.all': 'Comandos e habilidades',
++  'hui.commands': 'Todos os comandos',
++  'hui.skills': 'Todas as habilidades',
++  'hui.plugins': 'Plugins',
++  'hui.a.command': 'comando',
++  'hui.a.skill': 'habilidade',
+ } satisfies Record<keyof typeof en, string>
+diff --git a/src/client/slots.ts b/src/client/slots.ts
+index d07fdc0..70e830a 100644
+--- a/src/client/slots.ts
++++ b/src/client/slots.ts
+@@ -3,6 +3,10 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+ import type { InputTriggerCrumb, PickAction } from '../types.ts'
+ import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
+ import type { MenuState } from '../core/contract.ts'
++import type { HuiMenuFace } from '@deepseek-ai/dsh-client-ui-conversation/client'
++import type { ArbitrateKey, ArbitrateOutcome } from '../types.ts'
++
++export type { HuiMenuFace }
+ 
+ /** Injected business face of the MenuView overlay entry (copy rides the standard locale seat, not this face). */
+ export interface MenuViewInjected {
+@@ -32,4 +36,11 @@ export interface MenuViewInjected {
+   onCrumb: (source: string, index: number) => void
+   /** Dismiss the menu (external pointer outside the composer area). */
+   onDismiss: () => void
++  /** hookah-harness (spec 0161): from the "+" card to the "/" card. */
++  onSlash: () => void
++  /**
++   * hookah-harness (spec 0161): take the keys while our card is open.
++   * @param handle - answers a key, or undefined to leave it to the controller; null gives them back.
++   */
++  onKeys: (handle: ((key: ArbitrateKey) => ArbitrateOutcome | undefined) | null) => void
+ }
+diff --git a/src/core/hui-lists.ts b/src/core/hui-lists.ts
+new file mode 100644
+index 0000000..812eebd
+--- /dev/null
++++ b/src/core/hui-lists.ts
+@@ -0,0 +1,106 @@
++/** hookah-harness (spec 0161): which rows our "+" and "/" cards have, and in which lists. No React, no page. */
++import type { InputTriggerCandidate } from '../types.ts'
++import type { MenuState } from './contract.ts'
++
++/** The group that keeps the "+" card open where dsh offers no command, such as in a subagent's session. */
++export const PLUS = '#plus'
++
++/** The full lists, each in place of the first. */
++export type HuiSide = 'commands' | 'skills'
++
++/** Words of ours, under `hui.` in the menu's dictionary. */
++export type HuiWord = 'file' | 'plan' | 'compact' | 'access' | 'all' | 'commands' | 'skills'
++
++/** A row for one of dsh's candidates. */
++export interface HuiItem {
++  readonly key: string
++  readonly source: string
++  readonly index: number
++  readonly item: InputTriggerCandidate
++  /** Our name for it; else its own. */
++  readonly word?: HuiWord
++  /** What its end shows. */
++  readonly end?: 'model' | 'access' | 'plan' | 'kind' | 'alias'
++}
++
++/** A row that opens a list; `slash` is the "/" card. */
++export interface HuiOpener { readonly key: string; readonly open: HuiSide | 'slash'; readonly word: HuiWord }
++
++/** Rows under one heading; a line stands between two parts without one. */
++export interface HuiPart {
++  readonly key: string
++  /** Source whose name is the heading. */
++  readonly title?: string
++  readonly rows: readonly (HuiItem | HuiOpener)[]
++  /** Nothing has come yet. */
++  readonly pending?: true
++}
++
++/** The first list and those it opens. */
++export interface HuiLists { readonly main: readonly HuiPart[]; readonly side: Readonly<Record<HuiSide, readonly HuiPart[]>> }
++
++const FEW = 3
++
++/**
++ * Arrange what dsh's sources offer.
++ * @param groups - the menu's groups, in dsh's order.
++ * @param plus - whether "+" opened the menu.
++ * @param query - what is typed after the "/".
++ * @param canPlan - whether plan mode can be switched. dsh does not offer the command after other text, but a switch leaves that alone.
++ * @returns the lists; a part without rows is left out.
++ */
++export function huiLists(groups: MenuState['groups'], plus: boolean, query: string, canPlan = false): HuiLists {
++  const real = groups.filter(group => group.source !== PLUS)
++  const all = (group: MenuState['groups'][number], prefix: string, end: HuiItem['end']): HuiItem[] => group.items.map((item, index) => ({
++    key: `${prefix}${group.source}:${String(index)}`, source: group.source, index, item, ...end === undefined ? {} : { end },
++  }))
++  const waits = (group: MenuState['groups'][number]): boolean => group.status === 'pending' && group.items.length === 0
++  const filled = (parts: readonly HuiPart[]): readonly HuiPart[] => parts.filter(part => part.rows.length > 0 || part.pending === true)
++  if (!plus && query !== '') {
++    const rows = real.flatMap(group => all(group, '', 'kind'))
++    return {
++      main: filled([{ key: 'found', rows, ...rows.length === 0 && real.some(waits) ? { pending: true as const } : {} }]),
++      side: { commands: [], skills: [] },
++    }
++  }
++  const commands = real.find(group => group.source === 'command')
++  const skills = real.find(group => group.source === 'skill')
++  const named = (name: string, more: Pick<HuiItem, 'word' | 'end'> = {}): HuiItem[] => {
++    const index = commands?.items.findIndex(item => item.name === name) ?? -1
++    const item = commands?.items[index]
++    return item === undefined ? [] : [{ key: `command:${String(index)}`, source: 'command', index, item, ...more }]
++  }
++  const plan = named('plan', { word: 'plan', end: 'plan' })
++  if (canPlan && plan.length === 0) plan.push({ key: 'command:plan', source: 'command', index: -1, item: { name: 'plan' }, word: 'plan', end: 'plan' })
++  // Whatever is not a skill is a command, also from a source of a plugin.
++  const everything: HuiPart = { key: 'command', rows: real.filter(group => group !== skills).flatMap(group => all(group, 'side:', 'alias')) }
++  const learned: HuiPart = { key: 'skill', rows: skills === undefined ? [] : all(skills, 'side:', 'alias') }
++  const side = { commands: filled([everything]), skills: filled([learned]) }
++  const opener = (open: HuiSide, word: HuiWord): HuiOpener[] => side[open].length === 0 ? [] : [{ key: `open:${open}`, open, word }]
++  const wait = commands !== undefined && waits(commands) ? { pending: true as const } : {}
++  const slash: HuiOpener[] = side.commands.length + side.skills.length === 0 ? [] : [{ key: 'open:slash', open: 'slash', word: 'all' }]
++  if (plus) return {
++    main: filled([{
++      key: 'add', ...wait,
++      rows: [...named('file', { word: 'file' }), ...named('goal'), ...plan, ...slash],
++    }]),
++    side: { commands: [], skills: [] },
++  }
++  return {
++    main: filled([
++      ...skills === undefined ? [] : [{
++        key: 'skills', title: 'skill', ...waits(skills) ? { pending: true as const } : {},
++        rows: [...all(skills, '', undefined).slice(0, FEW), ...skills.items.length > FEW ? opener('skills', 'skills') : []],
++      }],
++      {
++        key: 'session', ...wait,
++        rows: [
++          ...named('model', { end: 'model' }), ...named('permission', { word: 'access', end: 'access' }),
++          ...named('compact', { word: 'compact' }), ...named('goal'),
++        ],
++      },
++      { key: 'all', rows: opener('commands', 'commands') },
++    ]),
++    side,
++  }
++}

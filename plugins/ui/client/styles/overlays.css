@@ -14,6 +14,19 @@ html[data-hookah-ui] [data-menu-material] {
 html[data-hookah-ui] [data-trigger-menu] {
   --dsw-specific-menu: var(--dsw-menu-surface-fill);
 }
+/* Spec 0161 row 8: the list a command opens there, such as the models, leaves Mr. Coal his place; and what a control in
+   the "+" card opens stands beside that card (data-hui-plus and the anchor are the input-trigger copy's). */
+html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] {
+  right: auto;
+  width: min(320px, 100%);
+  /* On the start screen of a low window dsh measures up to the window's edge, under the title row. */
+  max-height: min(320px, 50dvh - 60px) !important;
+}
+@media (width >= 768px) {
+  html[data-hookah-ui][data-hui-plus] body > [data-menu-material][data-anchor-side] {
+    inset: auto auto anchor(--hui-plus bottom) calc(anchor(--hui-plus right) + 4px) !important;
+  }
+}
 /* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
    30px and compact 24px rows keep theirs). Icons read grey through opacity,
    so destructive rows keep their hue. */

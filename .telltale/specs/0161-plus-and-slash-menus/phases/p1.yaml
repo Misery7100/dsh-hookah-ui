@@ -1,0 +1,143 @@
+# telltale: the log of phase 1 of spec 0161: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 161
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-28T11:07:49Z"
+  plan: |-
+    Copy dsh-client-ui-input-trigger (build.mjs, host COPIES, cordis.patch.yml); HuiMenu.tsx + module css + words in it; controller: toggleSource with skills and '#plus', keys hook. Conversation copy: overlay slot passes huiMenu, EntryRow moves out of SessionMeter, run() for /plan, second press closes. coal.js rect test; overlays.css narrow lists. Tests, changelog. Unsettled: which three skills (first in dsh's order); order of all commands (dsh's).
+- n: 2
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T11:16:19Z"
+  attempt: 1
+  claim: |-
+    beside the 280px card a second of 240px reaches Mr. Coal on the start screen, whose field is 640px wide; 220px leaves him in sight
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-input-trigger/src/client/HuiMenu.module.css:1-60
+  action: departed
+  proposal: |-
+    ASSUMED: the second card is 220px wide, 4px beside the first; the rest of row 3 stands
+  options:
+  - "240px: he hides on the start screen"
+  - "220px: long names are cut a little sooner"
+  lean: "220px"
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T11:16:19Z"
+  attempt: 1
+  claim: |-
+    in a window about 720px high the list of models on the start screen went under the title row, which hid its search field
+  evidence: plugins/ui/client/styles/overlays.css:12-35
+  action: departed
+  proposal: |-
+    ASSUMED: the lists of models and access levels a command opens are at most 320px wide and min(320px, half the window less 60px) high
+  options:
+  - "leave dsh's height"
+  - a height from the window
+  lean: a height from the window
+- n: 4
+  at: "2026-12-28T11:16:19Z"
+  note: |-
+    With "/" already typed, a press on "+" shows the "/" card, not the "+" card: the field gets the keyboard back and dsh reads the draft again. Left so: both cards lead to all commands, and access is in both; plugins are reached with an empty field.
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T11:22:50Z"
+  attempt: 1
+  claim: |-
+    a blocked or removed session switches "+" off, so plugins' controls, which the session card showed there, cannot be reached in it
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:560-580
+  action: decided
+  proposal: |-
+    ASSUMED: "+" with access and plugins is off where the field is off: in a blocked or removed session
+  options:
+  - "+ opens there with plugins only"
+  - off with the field
+  lean: off with the field
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T11:22:50Z"
+  attempt: 1
+  claim: |-
+    after other text dsh offers no command that takes input, so Goal and Plan mode were gone; the switch leaves the text alone
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-input-trigger/src/core/hui-lists.ts:40-110
+  action: departed
+  proposal: |-
+    ASSUMED: after other text the "+" card has no Goal, as dsh cannot take it there, but keeps the Plan mode switch
+  options:
+  - "both gone, as in dsh's menu"
+  - the switch stays
+  lean: the switch stays
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T11:22:50Z"
+  attempt: 1
+  claim: |-
+    the first row was marked, also when a skill lower down had exactly the typed name
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-input-trigger/src/client/HuiMenu.tsx:60-100
+  action: departed
+  proposal: |-
+    ASSUMED: marked is the row whose name is exactly what is typed, else the first
+  options:
+  - always the first
+  - a score over both sources
+  lean: exact name, else the first
+- n: 8
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T11:22:50Z"
+  attempt: 1
+  claim: |-
+    Model and Access in "/" end in › as on the canvas, but dsh's own list takes the card's place on a press; resting on them does nothing
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-input-trigger/src/client/HuiMenu.tsx:195-240
+  action: departed
+  proposal: |-
+    ASSUMED: Model and Access in "/" end in their value and ›, and a press puts dsh's list in the card's place
+  options:
+  - "no ›"
+  - as on the canvas
+  lean: as on the canvas
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T11:22:51Z"
+  attempt: 1
+  claim: |-
+    the conversation copy runs also where the menu's copy does not match the installed dsh; then dsh's menu opens and plugins' controls have no place
+  evidence: plugins/ui/cordis.patch.yml:8-20
+  action: decided
+  proposal: |-
+    ASSUMED: the two copies are switched one by one; both are built from one dsh version, so they match together
+  options:
+  - a double guard on both, and on what depends on the conversation copy
+  - one by one
+  lean: one by one
+- n: 10
+  at: "2026-12-28T11:22:51Z"
+  note: |-
+    p1#4 no longer holds: "+" keeps its card while the draft stays as it was, so it opens over a typed "/" too.
+- n: 11
+  at: "2026-12-28T11:22:51Z"
+  note: |-
+    Keys, focus, the second press on "+", the height on a phone and Mr. Coal need a page; they were walked in a browser on dev, with made-up plugins, not in the suite, which has no page. The lists are in plus-slash.test.mjs. Additions kept: the typed name at the end of a row in the full lists, the heading over the three skills, icons only in "+".
+- n: 12
+  at: "2026-12-28T11:22:51Z"
+  review: |-
+    20 findings: 12 fixed, 7 logged (p1#5-9, p1#11), 1 (the older rows) amended after this phase

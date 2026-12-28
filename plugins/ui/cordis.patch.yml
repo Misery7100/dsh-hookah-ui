@@ -89,3 +89,10 @@
     - id: ui-sidebar-browser-copy
       name: ./forks/dsh-client-ui-sidebar-browser/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-ui-sidebar-browser') && c.beside(baseUrl, 'dsh-open-artifacts') && ctx.get('profileContext')?.name !== 'desktop' } catch { return false } })()"
+# The "+" and "/" menus as a narrow card (spec 0161).
+- id: ui-input-trigger
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-ui-input-trigger') } catch { return false } })()"
+- insert:
+    - id: ui-input-trigger-copy
+      name: ./forks/dsh-client-ui-input-trigger/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-ui-input-trigger') } catch { return false } })()"

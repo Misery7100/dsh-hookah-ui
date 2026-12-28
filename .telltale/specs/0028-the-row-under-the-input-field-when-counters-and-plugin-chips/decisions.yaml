@@ -25,7 +25,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The session card: menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context bar's. What it holds, its width and its rows are spec 0035 rows 2 to 7. Headings 13px, rows 12px/18px, all regular weight.
+    The session card: menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context bar's. What it holds is spec 0161 row 6, its width spec 0035. Headings 13px, rows 12px/18px, all regular weight.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   - plugins/ui/patches/dsh-client-ui-chat.patch
@@ -41,6 +41,11 @@ decisions:
     was: |-
       The session card: 296px wide, menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context reading's. Top to bottom: context (how much is used, tokens of capacity, the bar with its three parts and their rows), dsh's counters as two sections (title and total, then label and value rows, every row their popovers had; in dsh's Compact mode one line each: speed, cache hit), plugins' chips as they draw themselves, each on a 26px pill in --hui-icode, wrapping. Headings 13px, rows 12px/18px, all regular weight; dsh's words. In a window lower than 720px the card scrolls; otherwise a chip's own popover may leave it. (Owner 2026-12-23: 1A)
     why: "Superseded by spec 0035 rows 2, 4, 5 and 7 (owner 2026-12-23: 2A)."
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      The session card: menu fill, solid --hui-ring, 12px corners, 14px 16px padding, its right edge on the context bar's. What it holds, its width and its rows are spec 0035 rows 2 to 7. Headings 13px, rows 12px/18px, all regular weight.
+    why: access and plugins moved to the plus card
 - id: 3
   grade: ASSUMED
   text: |-
@@ -76,7 +81,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Before a model has reported its context the bar is a 14px sliders icon (spec 0042 row 15), named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+    Before there is any context or counter the button of the session card is absent (spec 0161 row 6). Once dsh has counters but no context yet, the card opens without its context section.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
@@ -111,3 +116,8 @@ decisions:
     was: |-
       Before a model has reported its context the bar is a 14px gauge icon, named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
     why: "Owner 2026-12-24: 3b-A"
+  - at: "2026-12-28T11:23:27Z"
+    field: text
+    was: |-
+      Before a model has reported its context the bar is a 14px sliders icon (spec 0042 row 15), named 'Session details' and the speed if known, that opens the same card without its context section; with nothing at all to show the card says 'Nothing to show yet'.
+    why: spec 0161 row 6
