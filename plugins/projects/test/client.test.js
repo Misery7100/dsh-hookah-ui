@@ -729,7 +729,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     await page.open('Dot')
     assert.equal(flat(page.find((n) => n.type === 'h1')), 'Dot')
     assert.deepEqual(page.tabs().map((n) => [flat(n), n.props['aria-pressed']]), [['Open 4', true], ['History 2', false]])
-    assert.deepEqual(page.rows().map(stateOf), ['Working', 'Idle', 'Queued', 'Queued'], 'no rollover-due row on the project\'s page (0128 row 15)')
+    assert.deepEqual(page.rows().map(stateOf), ['Working', 'Done', 'Queued', 'Queued'], 'no rollover-due row on the project\'s page (0128 row 15)')
     assert.ok(page.rows().every((row) => !flat(inClass(row, 'hui-pj-sub')[0]).includes('Dot')), 'the project is not named on its own page')
     assert.equal(nodes(page.tree).find((n) => n.type === 'section' && n.props['aria-label'] === 'Needs you'), undefined)
     assert.equal(inClass(page.row('sweep deps'), 'hui-pj-mark')[0].props['data-tone'], 'clock')
@@ -1346,7 +1346,7 @@ const ledOf = () => projectOf('dot', 'Dot', {
     threadOf('m1', 'ready\none', 'resolved', { fullTask: 'ready one, in full', pr: { number: 214, state: 'open', checks: 'success', mergeReady: true }, usage: { cost: 1.5 } }),
     threadOf('c1', 'red one', 'resolved', { pr: { number: 9, state: 'open', checks: 'failure', stuck: 'checks', rounds: 3 } }),
     threadOf('b1', 'stuck one', 'idle', { lastStatus: 'blocked', lastReportAt: 5 }),
-    threadOf('a1', 'old one', 'archived'),
+    threadOf('a1', 'old one', 'archived'), threadOf('d1', 'over one', 'resolved', { lastReportAt: 7 }), threadOf('i1', 'told one', 'idle', { lastStatus: 'done', lastReportAt: 9 }),
   ],
 })
 
@@ -1366,7 +1366,9 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
     assert.ok(told > 0)
     assert.deepEqual(lines.map(({ id, status: at, time }) => [id, at, time]), [
       ['m1', 'attention', 'ready'], ['c1', 'attention', 'CI failed'],
-      ['w1', 'running', 'step 13'], ['b1', 'waiting', 'blocked'], ['queued:q1', 'waiting', 'at 18:05'], ['queued:q2', 'waiting', 'queued'],
+      ['w1', 'running', 'step 13'], ['b1', 'waiting', 'blocked'], ['i1', 'waiting', 'done'], ['queued:q1', 'waiting', 'at 18:05'], ['queued:q2', 'waiting', 'queued'],
+      // Resolved, not archived: finished, with its time, which dsh folds away.
+      ['d1', 'done', 7],
     ])
     assert.equal(hub.getSnapshot(), lines)
     assert.deepEqual([lines[0].text, lines[0].details], ['ready one', { title: 'ready one, in full', statusText: 'Ready to merge', description: ['PR #214 · $1.50'] }])
@@ -1375,7 +1377,7 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
     // Row 3: beside the coordinator; a start in the queue opens nothing.
     lines[0].action.onClick()
     assert.deepEqual(opened, [['dsh-resource://subagentchat/session/m1', { kind: 'subagentchat', destination: 'sidebar' }]])
-    assert.equal(lines[4].action, undefined)
+    assert.equal(lines[5].action, undefined)
     services.noTab = true
     lines[0].action.onClick()
     assert.deepEqual([opened.at(-1), logged.mock.calls.length], ['m1', 1], 'without dsh\'s tab, in the main view')
@@ -1390,6 +1392,15 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
     status.set(new Map([['w1', { pendingInteraction: {} }]]))
     const asks = hub.getSnapshot().find(({ id }) => id === 'w1')
     assert.deepEqual([asks.status, asks.time, asks.action.onClick === lines[2].action.onClick], ['attention', 'asks you', true])
+    // dsh knows of a run before the host's next answer: the line says so, and the answer is asked for (row 30).
+    const asked = () => reads.filter((url) => url.endsWith('/state')).length, sofar = asked()
+    status.set(new Map([['i1', { running: true }]]))
+    assert.deepEqual(hub.getSnapshot().filter(({ id }) => id === 'i1').map(({ status: at, time }) => [at, time]), [['running', 'working']])
+    assert.equal(asked(), sofar + 1)
+    status.set(new Map([['i1', { running: true, completionUnread: true }]]))
+    assert.equal(asked(), sofar + 1, 'only a start or an end asks')
+    await settle()
+
     const before = hub.getSnapshot()
     locale.set({ revision: 2 })
     assert.notEqual(hub.getSnapshot(), before, 'worded again in another language')
@@ -1414,7 +1425,8 @@ test('the view Project: there only while a coordinator is on screen; no title, n
     const tree = await render()
     const text = flat(tree)
     assert.match(text, /2 need you · 1 working/)
-    assert.match(text, /Threads 6/)
+    assert.match(text, /Threads 7/)
+    assert.equal(buttonsIn(tree).some((n) => flat(n) === 'New thread'), false, 'threads start through the coordinator')
     assert.doesNotMatch(text, /Which one\?/, 'the coordinator\'s question stands in the input field')
     assert.deepEqual([inClass(tree, 'hui-pj-back').length, inClass(tree, 'hui-pj-to').length, inClass(tree, 'hui-pj-strip').length], [0, 0, 1])
     assert.ok(nodes(tree).some((n) => n.props['data-conversation-composer-overlay'] === ''), 'dsh lays the input field over it')
@@ -1433,7 +1445,7 @@ test('the view Project: there only while a coordinator is on screen; no title, n
     // A new coordinator took over: read again at once, the old one's view goes.
     const lines = services.activity.observe('hub')
     watch(lines, () => {})
-    assert.equal(lines.getSnapshot().length, 6)
+    assert.equal(lines.getSnapshot().length, 8)
     said.owners = { new: 'new', hub: 'new' }
     await press('Pause')
     await settle()

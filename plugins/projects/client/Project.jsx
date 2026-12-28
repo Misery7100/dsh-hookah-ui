@@ -153,8 +153,8 @@ export function Project({ project, data, onBack, inside, reload, t, ...rest }) {
       {archived ? <Post url="/hookah/projects/project/archive" body={{ projectId: project.id, archived: false }} failed="unarchiveFailed" reload={reload} t={t} aria-label={fill(t('unarchiveOf'), { name: project.name })}>{t('unarchive')}</Post>
         : <PauseButton project={project} reload={reload} t={t} kind={project.pausedAt === undefined ? 'quiet' : 'line'} bare={project.pausedAt === undefined} />}
       <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => setDialog('settings')}>{t('settings')}</Button>
-      {/* A paused project starts nothing until Resume (0126 row 7). */}
-      {!archived && project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('newThread')}</Button>}</header>
+      {/* A paused project starts nothing until Resume (0126 row 7); in its session the coordinator starts them (0163 row 5). */}
+      {!archived && !inside && project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('newThread')}</Button>}</header>
     {project.pausedAt !== undefined && <p className="hui-pj-sub"><span className="hui-pj-state" data-tone="ask">{pausedText(project, t)}</span></p>}
     <Figures {...all} />
     {rules.length > 0 && <section aria-label={t('rulesTitle')}><h3 className="hui-pj-head">{t('rulesTitle')} <span>{rules.length}</span></h3>

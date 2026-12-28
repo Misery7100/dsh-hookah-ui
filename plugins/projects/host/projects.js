@@ -96,6 +96,7 @@ export function projects(app) {
     // One workspace per project, at its home; its folders get none from Hookah (0113 row 3).
     const notes = await ensureWorkspaces([home])
     return {
+      id,
       text: [`project ${id} added; memory: ${memoryPath(cfg.root, store.data.projects[id])}`, ...notes].join('; '),
       ...(notes.length === 0 ? {} : { warning: notes.join('; ') }),
     }

@@ -41,7 +41,7 @@ export const usePanelState = () => ({ ...useSyncExternalStore(panel.subscribe, p
 export const useLeads = sessionId => { useSyncExternalStore(owners.subscribe, owners.getSnapshot); return leads(sessionId) }
 
 const made = new WeakMap()
-/** The rows of a coordinator's section Threads: what needs the owner, then what works or waits. Its own question stands in its input field. */
+/** The rows of a coordinator's section Threads: what needs the owner, what works or waits, then the resolved. Its own question stands in its input field. */
 export function rowsOf(sessionId, asking) {
   // The two answers come apart: after a rollover the old coordinator can still stand in the last one of the projects.
   const project = leads(sessionId) ? projectOf(sessionId) : undefined
@@ -49,7 +49,8 @@ export function rowsOf(sessionId, asking) {
   let last = made.get(project)
   if (last?.asking !== asking) {
     const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking })
-    made.set(project, last = { asking, rows: [...needs, ...progress].filter(row => row.kind !== 'coordinator') })
+    const { history } = threadRows([project], { history: true })
+    made.set(project, last = { asking, rows: [...[...needs, ...progress].filter(row => row.kind !== 'coordinator'), ...history.filter(row => row.thread.state === 'resolved')] })
   }
   return last.rows
 }

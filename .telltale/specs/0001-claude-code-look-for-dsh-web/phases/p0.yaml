@@ -2749,3 +2749,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 412 tests, 0 failed
   action: decided
+- n: 263
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    Renamed one custom property in the look's CSS; every rule keeps its scope, as css.test.mjs checks
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

@@ -3,25 +3,25 @@ import { useEffect, useState } from 'react'
 import { IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { useSave } from './api.js'
-import { OPENS_SESSION, ago, kilo, money, pausedText, pullAction, reportBody, scrub, signalOf, stateLabel } from './state.js'
+import { OPENS_SESSION, ago, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
-// Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time; what rests has no mark (0162 row 3).
+// Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, an empty ring rests (0162 row 3).
 const TONE = {
   asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', reviewNotSettled: 'ask',
   checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',
   working: 'work', fixing: 'work', prOpening: 'work', checksRunning: 'work',
-  readyToMerge: 'good', queued: 'clock',
+  readyToMerge: 'good', queued: 'clock', resolved: 'done', merged: 'done',
 }
-export const toneOf = ({ state, theirs, thread }) => theirs ? 'rest' : state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'good' : TONE[state] ?? 'rest'
+export const toneOf = ({ state, theirs, thread }) => theirs ? 'rest' : saidDone({ state, thread }) ? 'done' : state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'good' : TONE[state] ?? 'rest'
 
 const Request = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   <circle cx="3.75" cy="3.5" r="1.5" /><circle cx="3.75" cy="12.5" r="1.5" /><circle cx="12.25" cy="12.5" r="1.5" /><path d="M3.75 5v6M12.25 11V5.5a2 2 0 0 0-2-2H8M9.75 1.75 8 3.5l1.75 1.75" /></svg>
 const Failure = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="m5.75 5.75 4.5 4.5m0-4.5-4.5 4.5" /></svg>
-const MARKS = { bad: Failure, good: IconCheckCircleOutlineRegular, clock: IconClockOutlineRegular, request: Request }
+const MARKS = { bad: Failure, good: IconCheckCircleOutlineRegular, clock: IconClockOutlineRegular, done: IconCheckOutlineRegular, request: Request }
 
 /** The mark before a row: an icon for what has an outcome, else a dot. */
-export const Mark = ({ tone }) => { const Icon = MARKS[tone]; return <span className="hui-pj-mark" data-tone={tone}>{Icon ? <Icon size={14} aria-hidden="true" /> : tone !== 'rest' && <i />}</span> }
+export const Mark = ({ tone }) => { const Icon = MARKS[tone]; return <span className="hui-pj-mark" data-tone={tone}>{Icon ? <Icon size={14} aria-hidden="true" /> : <i />}</span> }
 
 /** A button that posts `body` to `url` and reads the pages again; a refusal stands beside it. `busy` is its label while it runs. */
 export function Post({ url, body, failed, wording = reason => reason, reload, t, busy, children, ...rest }) {

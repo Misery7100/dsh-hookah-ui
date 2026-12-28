@@ -294,7 +294,7 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    Adding a project (command or panel) does not start a coordinator, and the Add project dialog has no option to: coordinators stay opt-in (0102 row 6), started with the card's Start coordinator button or '/sensencajo project coordinator'.
+    A project added on the page starts its coordinator at once, on the project's coordinator defaults; when that fails the project stays, the dialog says 'its coordinator did not start: <reason>', and Start coordinator is on its page. The command 'project add' starts none: 'project coordinator' does.
   paths:
   - "plugins/projects/host/*.js"
   - "plugins/projects/client/**"
@@ -312,6 +312,12 @@ decisions:
     - "plugins/projects/host/*.js"
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T23:19:29Z"
+    field: text
+    was: |-
+      Adding a project (command or panel) does not start a coordinator, and the Add project dialog has no option to: coordinators stay opt-in (0102 row 6), started with the card's Start coordinator button or '/sensencajo project coordinator'.
+    why: |-
+      The owner, 2026-12-29: a new project starts its coordinator without an extra click (0163 p0#1)
 - id: 17
   grade: ASSUMED
   text: |-

@@ -7,16 +7,18 @@ import { Jobs, useJobs } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, usePanelState } from './live.js'
 import { Project } from './Project.jsx'
 import { Mark, toneOf } from './rows.jsx'
-import { NEEDS, clock, isWorking, money, signalOf, stateLabel } from './state.js'
+import { HISTORY, NEEDS, clock, isWorking, money, saidDone, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
 const WORKS = ['working', 'fixing', 'prOpening', 'checksRunning']
 
-/** Where a row stands in dsh's order: needs a person, at work, waits. */
-export const statusOf = row => NEEDS.includes(row.state) && !row.theirs ? 'attention' : WORKS.includes(row.state) || isWorking(row) ? 'running' : 'waiting'
+/** Where a row stands in dsh's order: needs a person, at work, waits; what is finished folds away under them. */
+export const statusOf = row => HISTORY.includes(row.state) ? 'done' : NEEDS.includes(row.state) && !row.theirs ? 'attention' : WORKS.includes(row.state) || isWorking(row) ? 'running' : 'waiting'
 
-/** The word at a line's end. */
-export function wordOf({ state, theirs, thread, entry }, t) {
+/** The word at a line's end; for a finished one the time, which dsh words itself. */
+export function wordOf({ state, theirs, thread, entry, at }, t) {
+  if (HISTORY.includes(state)) return at
+  if (saidDone({ state, thread })) return t('lineDone')
   if (state === 'working' && thread.step !== undefined) return fill(t('stepN'), { n: thread.step })
   if (state === 'fixing') return fill(t('lineRound'), { k: thread.pr.round?.k ?? (thread.pr.rounds ?? 0) + 1 })
   if (state === 'queued') return entry.startsAt === undefined ? t('lineQueued') : fill(t('lineAt'), { time: clock(entry.startsAt) })
@@ -44,7 +46,8 @@ export function threadsActivity({ id, status, locale, open, t }) {
     // After change requests (100), before subagents (200).
     order: 150,
     observe: sessionId => {
-      let was, lines = []
+      let was, lines = [], ran
+      const running = () => [...status.getSnapshot()].filter(([, of]) => of.running === true).map(([id]) => id).join()
       return {
         getSnapshot() {
           const rows = rowsOf(sessionId, status.getSnapshot()), words = locale.getSnapshot()
@@ -58,7 +61,10 @@ export function threadsActivity({ id, status, locale, open, t }) {
           let off
           // Which sessions lead is read all the time; the projects only for one that does.
           const turn = () => { if (leads(sessionId)) off ??= panel.subscribe(told); else { off?.(); off = undefined } }
-          const offs = [owners.subscribe(() => { turn(); told() }), status.subscribe(told), locale.subscribe(told)]
+          // A session that starts or stops may be a thread's: what became of it is asked at once, not at the next read.
+          const live = () => { const now = running(); if (now !== ran && off) panel.reload(); ran = now; told() }
+          ran = running()
+          const offs = [owners.subscribe(() => { turn(); told() }), status.subscribe(live), locale.subscribe(told)]
           turn()
           return () => { for (const stop of [...offs, off]) stop?.() }
         },

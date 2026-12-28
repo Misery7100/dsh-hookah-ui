@@ -48,7 +48,7 @@ export function Peek({ sessionId, useSession, useSessions, useSessionStatus, use
         }
       }
       const high = `${Math.round(top - first)}px`
-      if (high !== seat.style.getPropertyValue('--hui-lift')) seat.style.setProperty('--hui-lift', high)
+      if (high !== seat.style.getPropertyValue('--hui-raise')) seat.style.setProperty('--hui-raise', high)
     }
     // A change of size, of the text's too, can bring the end into view without a scroll.
     const watch = new ResizeObserver(all => { if (all.some(one => one.target === dock)) lift(); away() })

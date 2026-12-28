@@ -755,7 +755,8 @@ test('workspaces: sessions Hookah creates join DSH\'s workspace at their project
 
   // A refused pin is logged and the coordinator still starts (0113 row 9).
   ctx.agents.create = async (options) => { failPin.add(options.sessionId); return base().agents.create(options) }
-  const unpinned = await run('project coordinator three')
+  assert.equal((await run(`project add Unled ${repo2}`)).kind, 'success')
+  const unpinned = await run('project coordinator unled')
   assert.equal(unpinned.kind, 'success', unpinned.text)
   assert.match(warnings.at(-1), /^hookah-projects: coordinator session-\S+ not pinned: session '\S+' is archived$/)
   ctx.agents.create = base().agents.create

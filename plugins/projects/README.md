@@ -109,8 +109,9 @@ model, else on the one in Settings, else on DSH's default subagent model.
 
 ## In the coordinator's session
 
-The session panel lists the project's open threads, one line each with its state. A click opens
-the thread beside the coordinator. The menu that switches between Chat and Trajectory has a third
+A project you add on the page starts its coordinator by itself. Its session panel lists the
+project's threads, one line each with its state, the resolved ones folded under them. A click
+opens the thread beside the coordinator. The menu that switches between Chat and Trajectory has a third
 view there, Project: spend, threads, pull requests, history, proposed rules, settings and pause,
 with the input field still below.
 

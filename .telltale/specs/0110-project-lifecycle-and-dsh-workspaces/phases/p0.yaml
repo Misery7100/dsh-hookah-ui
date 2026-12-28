@@ -608,3 +608,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 75
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    The coordinator's start on Add project only creates or reuses the home's workspace and attaches its own session
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

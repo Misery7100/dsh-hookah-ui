@@ -28,7 +28,7 @@ html[data-hookah-ui] [data-hui-coal][data-hui-under][data-hui-under]:not([data-h
   clip-path: inset(-99px -99px calc(var(--hui-sunk) + 5px));
 }
 html[data-hookah-ui] [data-hui-peek][data-hui-under] {
-  clip-path: inset(-40px -60px calc(5px - var(--hui-lift, 0px)));
+  clip-path: inset(-40px -60px calc(5px - var(--hui-raise, 0px)));
 }
 @media (width < 480px) {
   html[data-hookah-ui] [data-hui-coal] {
@@ -54,7 +54,7 @@ html[data-hookah-ui] [data-hui-peek][data-hui-under] {
 html[data-hookah-ui] [data-hui-peek] {
   position: absolute;
   right: 0;
-  bottom: calc(100% + var(--hui-lift, 0px));
+  bottom: calc(100% + var(--hui-raise, 0px));
   width: 250px;
   height: 130px;
   clip-path: inset(-40px -60px 0);

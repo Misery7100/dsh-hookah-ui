@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    A coordinator's session panel has a section Threads: one line for each thread of its project that the pages list as open and each start that waits in the queue, in the order needs the owner, works, waits. A line has the mark of a Projects row (0162 row 3), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00).
+    A coordinator's session panel has a section Threads: one line for each thread of its project that the pages list as open, each start that waits in the queue and each resolved thread, in the order needs the owner, works, waits, finished. The finished ones stand behind dsh's own line 'Show 2 finished', newest first, with the time of their last report. A line has a mark (row 30), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -17,6 +17,12 @@ decisions:
       A coordinator's session panel has a section Threads: one line for each open thread of its project and each start that waits in the queue, in the order needs the owner, works, waits. A line has the mark of a Projects row (0162 row 3), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00). Resolved and archived threads are not in it.
     why: |-
       Its examples ready and CI failed belong to resolved threads with an open pull request (row 24).
+  - at: "2026-12-28T23:19:29Z"
+    field: text
+    was: |-
+      A coordinator's session panel has a section Threads: one line for each thread of its project that the pages list as open and each start that waits in the queue, in the order needs the owner, works, waits. A line has the mark of a Projects row (0162 row 3), the task and one short state at its end (ready, CI failed, step 13, in review, at 18:00).
+    why: |-
+      A resolved thread is listed too, folded with dsh's own line for what is finished
 - id: 2
   grade: ASSUMED
   text: |-
@@ -38,9 +44,16 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause, Settings and New thread. It is the project page of 0162 without its title and back link, and the input field stays under it.
+    A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause and Settings. It has no New thread: the coordinator starts threads. It is the project page of 0162 without its title and back link, and the input field stays under it.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-28T23:19:29Z"
+    field: text
+    was: |-
+      A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause, Settings and New thread. It is the project page of 0162 without its title and back link, and the input field stays under it.
+    why: |-
+      The owner works through the coordinator alone; the page of 0162 keeps its button until it goes (row 16)
 - id: 6
   grade: ASSUMED
   text: |-
@@ -168,10 +181,17 @@ decisions:
 - id: 24
   grade: ASSUMED
   text: |-
-    The section Threads has every thread the pages list as open, a resolved one too while its pull request is open; only threads resolved without one, merged, closed or archived are not in it. Running checks stand among what works.
+    The section Threads has every thread the pages list as open, a resolved one while its pull request is open among them, and the resolved ones as finished; merged, closed and archived ones are not in it. Running checks stand among what works.
   paths:
   - "plugins/projects/client/**"
   from: p1#10
+  history:
+  - at: "2026-12-28T23:19:29Z"
+    field: text
+    was: |-
+      The section Threads has every thread the pages list as open, a resolved one too while its pull request is open; only threads resolved without one, merged, closed or archived are not in it. Running checks stand among what works.
+    why: |-
+      Resolved threads are listed since the owner asked for them; archived ones are not
 - id: 25
   grade: ASSUMED
   text: |-
@@ -207,3 +227,18 @@ decisions:
   paths:
   - "plugins/projects/client/**"
   from: p1#15
+- id: 30
+  grade: ASSUMED
+  text: |-
+    Every line of the section Threads has a mark. A thread that works has the turning loader of a subagent, a finished one its check; what rests has an empty 8px ring, and one that said it is done a check and the word done, on the Projects pages too. A thread counts as working from the moment dsh knows that its session runs. A line ends in a chevron, as a subagent's does.
+  paths:
+  - "plugins/projects/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/**"
+  from: p0#2
+- id: 31
+  grade: ASSUMED
+  text: |-
+    The height Mr. Coal's box is raised by is --hui-raise. No script of the look writes a custom property that is also a token in tokens.css; a test holds that.
+  paths:
+  - "plugins/ui/client/**"
+  from: p0#3

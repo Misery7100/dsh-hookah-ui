@@ -11,8 +11,11 @@ export const PROGRESS = ['working', 'fixing', 'prOpening', 'checksRunning', 'awa
 
 export const HISTORY = ['resolved', 'archived', 'merged', 'prClosed']
 
+/** A thread at rest that said it is done. */
+export const saidDone = ({ state, thread }) => state === 'idle' && thread?.lastStatus === 'done'
+
 /** A state in words; `theirs` when it is the coordinator's turn. */
-export const stateLabel = ({ state, theirs, kind, thread }, t) => t(state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'reviewApproved' : state === 'asksYou' && kind === 'coordinator' ? 'stateCoordinatorAsks' : `state${state[0].toUpperCase()}${state.slice(1)}${theirs ? 'Theirs' : ''}`)
+export const stateLabel = ({ state, theirs, kind, thread }, t) => t(saidDone({ state, thread }) ? 'stateDone' : state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'reviewApproved' : state === 'asksYou' && kind === 'coordinator' ? 'stateCoordinatorAsks' : `state${state[0].toUpperCase()}${state.slice(1)}${theirs ? 'Theirs' : ''}`)
 
 export const STUCK = { checks: 'ciFailed', conflict: 'mergeConflict', review: 'reviewNotSettled' }
 
@@ -74,13 +77,15 @@ const nameThreads = (text, threads) => threads.reduce((said, thread) => [thread.
 
 /**
  * The rows of a list of threads: open ones (with the paused projects on the overview) or the closed ones. `asking` is dsh's
- * session status by id: a session whose dialog waits for a person is the owner's, whoever its reports go to (0162 row 2).
+ * session status by id: a session whose dialog waits for a person is the owner's, whoever its reports go to (0162 row 2),
+ * and one that runs is at work before the host's next answer says so (0163 row 30).
  */
 export function threadRows(projects, { history, projectRows, asking }) {
   const rows = [], dialogOf = id => asking?.get(id)?.pendingInteraction
   for (const project of projects) {
     const led = hasCoordinator(project)
-    for (const thread of project.threads) {
+    for (const known of project.threads) {
+      const thread = known.state === 'idle' && asking?.get(known.sessionId)?.running === true ? { ...known, state: 'working' } : known
       let state = threadState(thread, project)
       if (HISTORY.includes(state) !== history) continue
       if (!history && dialogOf(thread.sessionId) !== undefined) state = 'asksYou'

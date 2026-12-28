@@ -1,0 +1,39 @@
+# telltale: the log of spec 0163 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 163
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-28T23:19:28Z"
+  note: |-
+    The owner on phase 1 (2026-12-29): no New thread in the view, a new project starts its coordinator by itself, a mark on every line and the chevron, a turning loader for a thread that works, the input of the thread's tab must not move, resolved threads folded like finished subagents, archived ones not listed.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T23:19:28Z"
+  attempt: 1
+  claim: |-
+    A line at rest had no mark and one at work only a small grey dot, so nothing told that a thread runs; resolved threads were not listed at all
+  evidence: plugins/projects/client/coordinator.jsx:12-20
+  action: decided
+  proposal: |-
+    ASSUMED: Every line of the section Threads has a mark. A thread that works has the turning loader of a subagent, a finished one its check; what rests has an empty 8px ring, and one that said it is done a check and the word done, on the Projects pages too. A thread counts as working from the moment dsh knows that its session runs. A line ends in a chevron, as a subagent's does.
+  options:
+  - "dsh's clock for what rests: reads as a start that waits for its hour"
+  - "a grey filled dot: the same as the old mark for work"
+  lean: an empty ring
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T23:19:28Z"
+  attempt: 1
+  claim: |-
+    Mr. Coal's box over the input reads --hui-lift for his height, which is also the look's token for a shadow; where no script had set it yet, as in the right sidebar's chat, the rule was void and his box hung 42px below the input, so the tab scrolled
+  evidence: plugins/ui/client/styles/coal.css:50-60
+  action: decided
+  proposal: |-
+    ASSUMED: The height Mr. Coal's box is raised by is --hui-raise. No script of the look writes a custom property that is also a token in tokens.css; a test holds that.

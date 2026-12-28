@@ -1974,3 +1974,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
   action: decided
+- n: 208
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    No session event type was added; the panel reads dsh's session status and the host's own state
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 209
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    The browser half is still the one built factory; it takes one more icon from dsh's shared controls and requires nothing else
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 210
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    A project added on the page starts its coordinator through the same createCoordinator, which checks the model as before
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

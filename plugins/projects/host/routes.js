@@ -170,6 +170,16 @@ export function routes(app) {
     return owners
   }
 
+  /** A project added on the page starts with its coordinator (0110 row 16); one that does not start leaves the project, and a warning. */
+  async function addWithCoordinator(request) {
+    const { id, text, warning } = await app.addProject(request)
+    try {
+      return { text: `${text}; ${await app.createCoordinator(undefined, { id, options: {} })}`, ...warning === undefined ? {} : { warning } }
+    } catch (error) {
+      return { text, warning: [warning, `its coordinator did not start: ${error?.message ?? error}`].filter(Boolean).join('; ') }
+    }
+  }
+
   /** Whose session this is, for the way back in DSH's session header (0129 row 3). */
   function sessionRoute(request) {
     const id = new URL(request.url).searchParams.get('id')
@@ -416,7 +426,7 @@ export function routes(app) {
         }),
       }), 'hookah-projects: queued cancel route')
       ctx.effect(() => ctx.webServer.register({
-        kind: 'exact', path: '/hookah/projects/projects', auth: 'required', handler: jsonPost((body) => app.addProject(projectRequest(body))),
+        kind: 'exact', path: '/hookah/projects/projects', auth: 'required', handler: jsonPost((body) => addWithCoordinator(projectRequest(body))),
       }), 'hookah-projects: projects route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread/resolve', auth: 'required', handler: jsonPost(async (body) => ({ text: app.resolveThread(resolveRequest(body)) })),

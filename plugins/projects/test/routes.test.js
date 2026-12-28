@@ -361,13 +361,15 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
     agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm1' }) },
     modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm1' }] }] }) },
   }
-  apply(fakeCtx(services), { root })
+  let command
+  apply(fakeCtx({ ...services, commands: { register: (c) => { command = c; return () => {} } } }), { root })
   const post = async (path, body, owner = true, type = 'application/json') => {
     const req = { method: 'POST', headers: { 'content-type': type }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v }, writeHead(status) { this.status = status }, end(b) { this.body = JSON.parse(b) } }
     await routes[path].handler(req, res, { principal: { kind: owner ? 'owner' : 'guest' } })
     return [res.status, res.body]
   }
+  const run = (rawInput) => command.handler({ agent: { id: 'c' }, rawInput })
   for (const path of ['/hookah/projects/thread', '/hookah/projects/projects']) {
     assert.equal(routes[path].auth, 'required', path)
     assert.equal((await post(path, {}, true, 'text/plain'))[0], 415, path)
@@ -385,8 +387,13 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
   assert.equal((await post('/hookah/projects/thread', { projectId: 'dot', task: 'x' }, false))[0], 403)
   assert.deepEqual(await post('/hookah/projects/thread', { projectId: 'dot', task: '  \n ' }), [400, { error: 'task must not be empty' }])
   assert.match((await post('/hookah/projects/thread', { projectId: 'dot', dir: root, task: 'x' }))[1].error, /is not a dir of project dot/)
-  assert.equal(created.length, 0)
-  assert.equal(state.projects[0].coordinator, undefined, 'adding a project starts no coordinator')
+  // A project added on the page has its coordinator at once (0110 row 16, 0163).
+  assert.equal(created.length, 1)
+  assert.equal(state.projects[0].coordinator?.sessionId, created[0].sessionId)
+  assert.match(reply.text, /; coordinator session-\S+ created for project dot in /)
+  assert.equal(reply.warning, undefined)
+  assert.match(followups[0].content[0].text, /^You are the coordinator of the project Dot \(id dot\)/)
+  created.length = followups.length = 0
   const started = await post('/hookah/projects/thread', { projectId: 'dot', dir: other, task: ' fix it \n' })
   assert.equal(started[0], 200, started[1].error)
   assert.deepEqual(created[0].meta, { cwd: realpathSync(join(root, 'projects', 'dot')), agentPreset: 'plan' }, 'a thread started from the panel has no parent session')
@@ -394,29 +401,37 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
   assert.equal(followups.length, 1)
   assert.match(JSON.stringify(followups[0]), /fix it/)
 
-  // Start coordinator: an owner-only route that runs the command's createCoordinator with no options.
-  assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { coordinatorPreset: 'review' } }))[0], 200)
+  // Start coordinator: an owner-only route that runs the command's createCoordinator with no options. A project added by command has none yet.
+  await run(`project add Own ${other}`)
+  assert.equal((await post('/hookah/projects/project', { id: 'own', changes: { coordinatorPreset: 'review' } }))[0], 200)
   const coordinator = '/hookah/projects/project/coordinator'
   assert.equal(routes[coordinator].auth, 'required')
   assert.equal((await post(coordinator, { projectId: 'dot' }, false))[0], 403)
   assert.deepEqual(await post(coordinator, { projectId: 7 }), [400, { error: 'body must be { projectId }' }])
   assert.deepEqual(await post(coordinator, { projectId: 'nope' }), [400, { error: 'unknown project nope' }])
-  const [ok, made] = await post(coordinator, { projectId: 'dot', extra: true })
+  const [ok, made] = await post(coordinator, { projectId: 'own', extra: true })
   assert.equal(ok, 200, made.error)
-  assert.match(made.text, /^coordinator session-\S+ created for project dot in /)
+  assert.match(made.text, /^coordinator session-\S+ created for project own in /)
   assert.equal(created.length, 2)
-  assert.equal(created[1].meta.cwd, realpathSync(join(root, 'projects', 'dot')), 'in the project home')
+  assert.equal(created[1].meta.cwd, realpathSync(join(root, 'projects', 'own')), 'in the project home')
   assert.equal(created[1].meta.agentPreset, 'review', 'on the coordinator preset set in Settings')
   assert.equal('parentSession' in created[1].meta, false, 'a coordinator started from the panel is a top-level session')
   assert.deepEqual([created[1].agentOptions.provider, created[1].agentOptions.model], ['p', 'm1'], 'on the coordinator model the project stored')
   assert.deepEqual([created[1].recorded?.provider, created[1].recorded?.model], ['p', 'm1'], 'recorded in the session, so DSH\'s picker shows it')
   assert.equal(followups.length, 2)
-  assert.match(followups[1].content[0].text, /^You are the coordinator of the project Dot \(id dot\)/, 'the brief starts its first turn')
+  assert.match(followups[1].content[0].text, /^You are the coordinator of the project Own \(id own\)/, 'the brief starts its first turn')
   const after = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
-  assert.equal(after.projects[0].coordinator?.sessionId, made.text.split(' ')[1])
-  assert.match((await post(coordinator, { projectId: 'dot' }))[1].text, /already has coordinator/, 'a second click creates nothing')
+  assert.equal(after.projects.find((p) => p.id === 'own').coordinator?.sessionId, made.text.split(' ')[1])
+  assert.match((await post(coordinator, { projectId: 'own' }))[1].text, /already has coordinator/, 'a second click creates nothing')
   assert.equal(created.length, 2)
-  assert.equal((await post('/hookah/projects/projects', { name: 'Arc', dirs: [other] }))[0], 200)
+  await run(`project add Arc ${other}`)
+  // One that does not start leaves the project, and says why.
+  const make = services.agents.create
+  services.agents.create = async () => { throw new Error('no such preset') }
+  const [added, unled] = await post('/hookah/projects/projects', { name: 'Bare', dirs: [other] })
+  services.agents.create = make
+  assert.deepEqual([added, unled.warning], [200, 'its coordinator did not start: no such preset'])
+  assert.match(unled.text, /^project bare added/)
   assert.equal((await post('/hookah/projects/project/archive', { projectId: 'arc', archived: true }))[0], 200)
   assert.deepEqual(await post(coordinator, { projectId: 'arc' }), [400, { error: 'project arc is archived; unarchive it first' }])
   assert.equal(created.length, 2)

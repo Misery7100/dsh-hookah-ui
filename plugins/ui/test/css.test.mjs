@@ -149,3 +149,11 @@ test('a phone keeps its account row, its hint and its presses', () => {
   const field = readFileSync('plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css', 'utf8')
   assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 6px 0 auto 0;/, 'Safari draws the ellipsis in a block only')
 })
+
+test('a script writes no name that is a token: Mr. Coal got a shadow for a height by it (0163)', () => {
+  const tokens = new Set(readFileSync('plugins/ui/client/styles/tokens.css', 'utf8').match(/--hui-[\w-]+(?=:)/g))
+  const written = readdirSync('plugins/ui/client').filter(name => /\.jsx?$/.test(name))
+    .flatMap(name => [...readFileSync(`plugins/ui/client/${name}`, 'utf8').matchAll(/setProperty\('(--hui-[\w-]+)'/g)].map(([, own]) => `${name} ${own}`))
+  assert.ok(written.length > 0)
+  assert.deepEqual(written.filter(line => tokens.has(line.split(' ')[1])), [])
+})

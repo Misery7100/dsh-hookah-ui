@@ -1230,3 +1230,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 137, fail 0
   action: decided
+- n: 116
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    The page's two views are unchanged; only the view in the session lost a button
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 117
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    Threads in the session panel fold by dsh's own line; on the pages still only a thread row opens in place
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 118
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    The overview is unchanged and the project page keeps New thread; only the coordinator's own view has none
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 119
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:19:29Z"
+  attempt: 1
+  claim: |-
+    Lines and rows got marks and the word Done; none shows a model, id, branch or path
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

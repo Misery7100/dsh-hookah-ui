@@ -19,9 +19,15 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    A row's mark is the sidebar's: a 6px dot, grey and pulsing while something works, amber for what waits for the owner, red for what failed; a green circled check for ready to merge and approved; a clock for a queued start; nothing for what rests. A state is coloured in words only when it is the owner's or failed. The mark and the cost stand on the title's line, whether the row is open or not.
+    A row's mark is the sidebar's: a 6px dot, grey and pulsing while something works, amber for what waits for the owner, red for what failed; a green circled check for ready to merge and approved; a clock for a queued start; a check for what is done, resolved or merged; an empty ring for what rests. A state is coloured in words only when it is the owner's or failed. The mark and the cost stand on the title's line, whether the row is open or not.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-28T23:19:29Z"
+    field: text
+    was: |-
+      A row's mark is the sidebar's: a 6px dot, grey and pulsing while something works, amber for what waits for the owner, red for what failed; a green circled check for ready to merge and approved; a clock for a queued start; nothing for what rests. A state is coloured in words only when it is the owner's or failed. The mark and the cost stand on the title's line, whether the row is open or not.
+    why: What rests has a mark since 0163 row 30
 - id: 4
   grade: ASSUMED
   text: |-
