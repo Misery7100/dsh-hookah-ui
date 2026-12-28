@@ -2716,3 +2716,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 411 tests, 0 failed
   action: decided
+- n: 260
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T20:22:44Z"
+  attempt: 1
+  claim: |-
+    two fades in the lists of models, in the look's sheet under html[data-hookah-ui]; no copy touched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 411 tests, 0 failed
+  action: decided

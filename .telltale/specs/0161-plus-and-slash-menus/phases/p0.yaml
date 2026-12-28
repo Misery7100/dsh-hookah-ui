@@ -41,3 +41,20 @@ entries:
   - |-
     change the hover in the copies: exact, but dsh's popup for commands is not copied
   lean: one rule in the sheet
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T20:22:44Z"
+  attempt: 1
+  claim: |-
+    rows were cut through their letters under a provider's name that stays at the top of the lists of models (owner, 2026-12-28)
+  evidence: plugins/ui/client/styles/overlays.css:46-65
+  action: decided
+  proposal: |-
+    ASSUMED: In the lists of models a provider's name that stays at the top fades out over the rows under it (a shadow of the menu's colour, 8px), and the list fades over 24px at its lower edge while it goes on; nothing fades at the end. A browser without scroll-driven animations has the upper one only.
+  options:
+  - "a line under the name: rows are still cut"
+  - |-
+    a gradient in the heading's own box: it takes the presses of the row under it
+  lean: a shadow

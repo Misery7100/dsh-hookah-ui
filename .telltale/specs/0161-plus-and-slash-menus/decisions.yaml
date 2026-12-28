@@ -151,6 +151,13 @@ decisions:
   paths:
   - plugins/ui/client/styles/overlays.css
   from: p0#3
+- id: 14
+  grade: ASSUMED
+  text: |-
+    In the lists of models a provider's name that stays at the top fades out over the rows under it (a shadow of the menu's colour, 8px), and the list fades over 24px at its lower edge while it goes on; nothing fades at the end. A browser without scroll-driven animations has the upper one only.
+  paths:
+  - plugins/ui/client/styles/overlays.css
+  from: p0#4
 declined:
 - from: p2#2
   at: "2026-12-28T11:32:23Z"

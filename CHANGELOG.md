@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The lists of models and access levels that open from "/" are as narrow and close as that card. With Providers on, the list of models has your names for the providers and what is left, as the model menu does.
 
+- In the lists of models, rows fade out under the provider's name that stays at the top, and at the lower edge while the list goes on.
+
 - Mr. Coal stays in sight while a menu is open over the input field, unless the menu reaches him.
 
 - Toasts are cards of one width. Those of the sidebar, such as the one after archiving a session, have a title, details under it, actions in a row of their own and a cross. The time left stands beside the first action and stops while you point at one of them.

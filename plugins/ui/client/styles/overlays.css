@@ -43,6 +43,22 @@ html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] [d
     scroll-margin-block: -14px;
   }
 }
+/* A provider's name that stays at the top fades out over the rows under it; a shadow, since that takes no presses. And
+   the list fades where it goes on below. */
+html[data-hookah-ui] [data-menu-group-heading][data-stuck] {
+  border-radius: 0;
+  box-shadow: 0 8px 8px 3px var(--dsw-alias-menu-group-header-fill);
+}
+@keyframes hookah-ui-list-end { from { --hui-fade-end: 24px } to { --hui-fade-end: 0px } }
+@supports (animation-timeline: scroll()) {
+  html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] > [role='listbox'],
+  html[data-hookah-ui] [data-model-menu] .scrollable {
+    mask-image: linear-gradient(to top, transparent, #000 var(--hui-fade-end));
+    animation: hookah-ui-list-end linear both;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 24px) 100%;
+  }
+}
 /* A few levels of access need no search: with a pointer its field, which has the focus and so the keys, lies unseen
    behind the rows until one types. A press beside them focuses it again. */
 @media (hover: hover) {
