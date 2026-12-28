@@ -10,11 +10,11 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-WHOLE = [(6, 1), (27, -14), (54, -16), (82, -15), (84, -5), (104, -1), (106, 29), (105, 70), (100, 80), (79, 83), (40, 83.4), (6, 83), (0, 77), (-2, 42), (1, 11)]
+WHOLE = [(6, 1), (27, -9), (54, -11), (82, -10), (84, 0), (104, 4), (106, 34), (105, 63), (100, 73), (79, 83), (40, 83.4), (6, 83), (0, 77), (-2, 42), (1, 11)]
 RIM = [(-6, 1.2), (6, 1), (61, 0), (63, 10), (83, 14), (85, 44), (84, 73), (79, 83), (76.6, 87.8)]
 # On the mark's 24-unit box: 22.6 units wide, in the middle.
 K = 22.6 / 108
-BOX = [K, 0, 0, K, 12 - 52 * K, 12 - 33.5 * K]
+BOX = [K, 0, 0, K, 12 - 52 * K, 12 - 36.2 * K]
 
 
 def wedge(line, a, b):
@@ -34,7 +34,7 @@ def eyes(k, down=0):
 
 
 def edges(w):
-    return [LineString(p).buffer(w / 2, cap_style='flat', join_style='mitre') for p in (RIM, [(61, 0), (84, -16.4)], [(83, 14), (107, -3.1)])]
+    return [LineString(p).buffer(w / 2, cap_style='flat', join_style='mitre') for p in (RIM, [(61, 0), (84, -11.4)], [(83, 14), (107, 1.9)])]
 
 
 def path(shape):

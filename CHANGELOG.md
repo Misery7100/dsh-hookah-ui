@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** the look is a plugin of its own inside the package. Settings saved for it before are not read until the line `name: hookah-harness` is removed from the row `hookah-ui` in the profile's `cordis.patch.yml`.
 
-- Mr. Coal stands flat on the input field, his front and his side. The logo, the icons and the small coals have the same foot.
+- Mr. Coal is a proper block, seen from a little lower, and sits on the edge of the input field with the middle of his base. The logo, the icons and the small coals have the same shape.
 
 - On the light theme Mr. Coal is a lighter stone, and his glow and his shadow on the field are softer.
 

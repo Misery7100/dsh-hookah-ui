@@ -14,11 +14,12 @@ const HUES = {
 const COLD = { skin: ['#22304f', '#3f6dba', '#86aee8'], inside: HUES.blue.inside }
 export const hued = (part, much) => Object.keys(HUES).reduce((c, name) => much[name] > 0 && HUES[name][part] ? c.map((one, i) => mixc(one, HUES[name][part][i], clamp(much[name]))) : c, EMBER[part])
 let FIRE = EMBER.skin, IN = EMBER.inside, HOT = EMBER.spark[0]
-const OUT = [[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [84, 73], [79, 83], [40, 83.4], [6, 83], [0, 77], [-2, 42], [1, 11]], BACK = [21, -15]
+const OUT = [[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [84, 73], [79, 83], [40, 83.4], [6, 83], [0, 77], [-2, 42], [1, 11]], BACK = [21, -10]
 const SEAM = [[63, 10], [58, 19], [66, 28], [60, 38], [64, 48], [55, 58], [59, 68], [52, 82.6]], SIDE = [[60, 38], [70, 42], [76, 39]]
-// A point of his front, on his back: the side turns level towards the foot, so that he stands on all of it.
-// `turn`: how much higher the far end of the side is drawn than its near one, by height.
-const turn = y => BACK[1] + 12 * clamp((y - 44) / 29), back = p => [p[0] + BACK[0], p[1] + turn(p[1])]
+// He sits on the field's edge with the middle of his base: his front stands this far before it, his back as far behind.
+const SEAT = -BACK[1] / 2
+// A point of his front, on his back.
+const back = p => [p[0] + BACK[0], p[1] + BACK[1]]
 const span = run => { const a = run.map(i => OUT[i]); return [...a, ...a.map(back).reverse()] }
 const d = (p, shut = true) => 'M' + p.map(v => v.map(f).join(' ')).join('L') + (shut ? 'Z' : '')
 const part = (p, u) => { const k = clamp(u) * (p.length - 1), i = Math.floor(k), out = p.slice(0, i + 1); if (i < p.length - 1) out.push(p[i].map((v, j) => v + (p[i + 1][j] - v) * (k - i))); return out }
@@ -61,14 +62,9 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', [stone, bright, SHADE, DEEP, PIT] = theme === 'dark' ? ['#48423f', '#8b817a', '#141111', '#130d0b', '#150e0c'] : ['#5f5853', '#a39a92', '#2a2523', '#1f1816', '#2f2825'], carbon = mixc(stone, ASH, ash), pale = mixc(bright, '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
-  // His side is level at the foot and steeper further up. A gradient has one slope: the mean of that at his foot and that
-  // where the glow ends, so that it stands about as high at the far end as at the near one.
-  let low = 0, high = 84
-  for (let i = 0; i < 7; i++) { const y2 = (low + high) / 2; if (warmth(Math.hypot((84 - C[0]) * M.side, y2 - C[1], C[2] * M.side) + rise, back2) > .25) high = y2; else low = y2 }
-  const lean = (turn(high) + turn(E)) / 2 / E
   const map = (n, name, local, stop) => {
-    const { m: own, at: p, axis } = FACES[name], tilt = name === 'side' ? lean - SY : 0, m = tilt ? [own[0], lean, ...own.slice(2)] : own, k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
-    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? tilt ? `matrix(${g([1, tilt, 0, 1, 0, 0])}) ` : '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: steps + 1 }, (_, i) => `<stop offset="${Math.round(i / steps * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / steps))}/>`).join('')}</radialGradient>`
+    const { m, at: p, axis } = FACES[name], k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
+    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: steps + 1 }, (_, i) => `<stop offset="${Math.round(i / steps * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / steps))}/>`).join('')}</radialGradient>`
     return `url(#${id}${n})`
   }
   // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.
@@ -116,7 +112,7 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
       // Together they stay opaque until the last moment, so the glow goes out as one.
       return `<g clip-path="url(#${id}z${name})" opacity="${f(ease(blazing / .6))}">${out}</g>`
     }
-    const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * (name === 'side' ? turn(b) / E : m[1]) + b * m[3] + m[5]] }
+    const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
     const up = name => at => { const p = Array.from({ length: 15 }, (_, i) => on(name, -3 + 90 * i / 14, 86 - 90 * climb(i / 14, at))); return 'M' + on(name, -3, 90).map(f).join(' ') + 'L' + p[0].map(f).join(' ') + smooth(p).slice(smooth(p).indexOf('Q')) + 'L' + on(name, 87, 90).map(f).join(' ') + 'Z' }
     const ring = at => { const p = Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, l = closing(a, at); return on('top', 42 + 42 * Math.cos(a) * l, 42 + 42 * Math.sin(a) * l) }), hole = p.some(q => Math.hypot(q[0] - p[0][0], q[1] - p[0][1]) > 1); return d([[-4, 4], [88, 4], [109, -19], [17, -19]]) + (hole ? d(p) : '') }
     const flat = at => blaze - at > 0 ? tone(Math.min(1, .2 + .66 * clamp((blaze - at) / 14) + .14 * clamp((blaze - at - 14) / 120))) : null, spot = (name, pts, at) => { const c2 = flat(at); return c2 ? `<path d="${d(pts)}" fill="${mixc(c2[0], '#2a1210', name === 'wall' ? .3 : 0)}" fill-opacity="${f(c2[1])}"/>` : '' }
@@ -169,7 +165,8 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   // much of both is there, less while he comes and none where he is behind the field. The higher he is the wider it
   // falls, and the weaker; tipped on a corner he lets it out on the other side. `end`: where the field ends on the right,
   // and its round corner; without it he stands on open ground.
-  const spread = 1 + .5 * clamp((Math.max(0, -y) + 35 * Math.abs(Math.sin(rot * Math.PI / 180))) / 30), weak = spread ** -2, faint = theme === 'dark' ? 1 : .45, aside = x - rot * .9
+  // `seat`: where his front stands, on the field before its edge; behind the field he is all behind it.
+  const seat = SEAT * light, spread = 1 + .5 * clamp((Math.max(0, -y) + 35 * Math.abs(Math.sin(rot * Math.PI / 180))) / 30), weak = spread ** -2, faint = theme === 'dark' ? 1 : .45, aside = x - rot * .9
   const [, shine, far] = FIRE.map((one, i) => mixc(one, COLD.skin[i], ease(tide * 1.6))), field = h * light > .02 && end && !plain
   defs += `<radialGradient id="${id}s"><stop stop-color="${shine}" stop-opacity="${f(.36 * h * weak * faint)}"/><stop offset="1" stop-color="${shine}" stop-opacity="0"/></radialGradient>`
   if (field) defs += `<radialGradient id="${id}o"><stop stop-color="${mixc(shine, far, .5)}" stop-opacity="${f(.34 * h * weak * faint)}"/><stop offset="1" stop-color="${mixc(shine, far, .5)}" stop-opacity="0"/></radialGradient>`
@@ -180,11 +177,11 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const list = PIECES, centre = p => warmth(Math.hypot((p.c[0] - 42) * M.side, p.c[1] - C[1], 42 * M.side) + rise, back2, 1.2)
     defs += `<g id="${id}B">${body}</g>` + list.map((p, i) => `<clipPath id="${id}P${i}"><path d="${d(p.p)}"/></clipPath>`).join('')
     const one = (p, i) => {
-      const s2 = dropAt(p, since), w = centre(p), glow = c2 => mixc(c2, ink(w * deep), veil(w) * .95), depth = .96 - .5 * ease((since - .15) / .9), flat = 1 - ease(since / .4), behindIt = q => [q[0] + BACK[0] * depth, q[1] + (BACK[1] + (back(q)[1] - q[1] - BACK[1]) * flat) * depth]
+      const s2 = dropAt(p, since), w = centre(p), glow = c2 => mixc(c2, ink(w * deep), veil(w) * .95), depth = .96 - .5 * ease((since - .15) / .9)
       const slow = Math.exp(-((since / (.8 + p.r * .035)) ** 1.5)), skin = blazing // small pieces cool first; the inside keeps its heat longer than the skin
       const n = `${id}I${i}`, inner = shade => { const g = n + shade; if (!defs.includes(`"${g}"`)) defs += `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${f(p.c[0])}" y1="${f(p.c[1])}" x2="${f(p.c[0] + BACK[0] * depth)}" y2="${f(p.c[1] + BACK[1] * depth)}">${INWARDS.map(([at, w]) => { const v = w * (at < .08 ? skin * .5 + slow * .5 : slow); return `<stop offset="${at}" stop-color="${mixc(mixc(carbon, SHADE, shade ? .3 : .62), ink(v * deep), veil(v))}"/>` }).join('')}</linearGradient>`; return `url(#${g})` }
       if (s2.k < .02) return ''
-      const sides = p.p.map((q, m) => { const v = p.p[(m + 1) % p.p.length], nx = v[1] - q[1], ny = q[0] - v[0]; if (nx * BACK[0] + ny * BACK[1] <= 0) return ''; const up = -ny / Math.hypot(nx, ny), quad = d([q, v, behindIt(v), behindIt(q)])
+      const sides = p.p.map((q, m) => { const v = p.p[(m + 1) % p.p.length], nx = v[1] - q[1], ny = q[0] - v[0]; if (nx * BACK[0] + ny * BACK[1] <= 0) return ''; const up = -ny / Math.hypot(nx, ny), quad = d([q, v, [v[0] + BACK[0] * depth, v[1] + BACK[1] * depth], [q[0] + BACK[0] * depth, q[1] + BACK[1] * depth]])
         if (!onLine([(q[0] + v[0]) / 2, (q[1] + v[1]) / 2], [...OUT, OUT[0]], .15)) return `<path d="${quad}" fill="${inner(up > .35 ? 1 : 0)}"/>`
         const w2 = .88 * skin; return `<path d="${quad}" fill="${mixc(mixc(up > .35 ? mixc(carbon, pale, .3 + .3 * up) : mixc(carbon, SHADE, .32), ink(w2 * deep), veil(w2)), '#2a1210', veil(w2) * (up > .35 ? .06 : .2))}"/>` }).join('')
       return `<g transform="translate(${f(s2.x)} ${f(s2.y)}) rotate(${f(s2.a)} ${f(p.c[0])} ${f(p.c[1])}) translate(${f(p.c[0])} ${f(p.c[1])}) scale(${f(s2.k)}) translate(${f(-p.c[0])} ${f(-p.c[1])})">${sides}<g clip-path="url(#${id}P${i})"><use href="#${id}B"/></g></g>`
@@ -197,11 +194,11 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const back2s = list.map((p, i) => [p, i]), order = since < .3 ? back2s : back2s.slice().sort((a, b) => a[0].layer - b[0].layer)
     whole = order.filter(([p]) => p.layer < 1 || since < .3).map(q => one(...q)).join('') + mound(pile * 1.08, 45, 1.05) + (since < .3 ? '' : order.filter(([p]) => p.layer >= 1).map(q => one(...q)).join('')) + grains + floating(since, list, ASH)
   }
-  // Behind the field there is no ground under him. His shadow reaches from the left corner of his front to the end of his
+  // Behind the field there is no ground under him. His shadow lies all along his base, before his front and up his side. It reaches from the left corner of his front to the end of his
   // side and is deepest under the front; many faint ones, one in the other, give it an edge that fades out. It stays where it
   // is while he hops, nearly as wide, only fainter and softer. Under a heap, whose edges are thin, it is a flat faint line.
-  const up = clamp(-y / 30), soft = 1 + .5 * up, half = (47 - 5 * up) * (1 + squash * .5), mid = 3 - 9 * pile + x + rot * .15
-  const lens = i => { const wide = half + (-7 + 11 * i / 7) * soft, low = (2.4 + (6.4 * soft - 2.4) * i / 7) * (end ? 1 : .64) * (1 - .6 * pile), l = mid - wide, r = mid + wide; return `<path d="M${f(l)} 0C${f(l + 5)} ${f(low * .75)} ${f(l + 20)} ${f(low)} ${f(mid - 4)} ${f(low)}C${f(mid + 26)} ${f(low)} ${f(r - 14)} ${f(low * .78)} ${f(r)} 0Z"/>` }
+  const up = clamp(-y / 30), soft = 1 + .5 * up, half = (47 - 5 * up) * (1 + squash * .5), mid = 3 - 9 * pile + x + rot * .15, rear = seat + BACK[1] * (1 - pile)
+  const lens = i => { const wide = half + (-7 + 11 * i / 7) * soft, low = (2.4 + (6.4 * soft - 2.4) * i / 7) * (end ? 1 : .64) * (1 - .6 * pile), l = mid - wide, r = mid + wide; return `<path d="M${f(l)} ${f(seat)}C${f(l + 5)} ${f(seat + low * .75)} ${f(l + 20)} ${f(seat + low)} ${f(mid - 4)} ${f(seat + low)}C${f(mid + 28)} ${f(seat + low)} ${f(r - 16)} ${f(seat + low * .7)} ${f(r)} ${f(rear + low * .3)}L${f(mid)} ${f(rear)}Z"/>` }
   const shadow = `<g fill-opacity="${((theme === 'dark' ? .078 : .027) * (1 - .55 * up) * (1 - .3 * pile)).toFixed(4)}">${[0, 1, 2, 3, 4, 5, 6, 7].map(lens).join('')}</g>`
   let ground = clamp(1 - y / 12) * light, gust = ''
   if (flick !== undefined) {
@@ -209,8 +206,9 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     ground *= 1 - ease(flick / .4)
   }
   if (swept !== undefined && cap > .01) gust += shed(swept, cap, shaken, x, y, id, ASH)
-  const under = ground < .004 ? '<g></g>' : `<g opacity="${f(ground)}"${end ? ` clip-path="url(#${id}oc)"` : ''}>${field ? `<ellipse cx="${f(2 + aside)}" cy="1" rx="${f(104 * spread)}" ry="${f(24 * spread)}" fill="url(#${id}o)"/>` : ''}<ellipse cx="${f(4 + aside)}" cy="1" rx="${f(70 * (.4 + .6 * spread))}" ry="8" fill="url(#${id}s)"/>${shadow}</g>`
-  return `<defs>${defs}</defs>${under}<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, b.seed ?? i, ASH)).join('')}`
+  const under = ground < .004 ? '<g></g>' : `<g opacity="${f(ground)}"${end ? ` clip-path="url(#${id}oc)"` : ''}>${field ? `<ellipse cx="${f(2 + aside)}" cy="${f(1 + seat * .6)}" rx="${f(104 * spread)}" ry="${f(24 * spread)}" fill="url(#${id}o)"/>` : ''}<ellipse cx="${f(4 + aside)}" cy="${f(1 + seat * .6)}" rx="${f(70 * (.4 + .6 * spread))}" ry="${f(8 + seat * .6)}" fill="url(#${id}s)"/>${shadow}</g>`
+  const flying = `${gust}${bits.map((b, i) => b.kind === 'spark' ? plain ? '' : spark(b) : scatter(b, b.seed ?? i, ASH)).join('')}`
+  return `<defs>${defs}</defs>${under}<g transform="translate(${f(x)} ${f(y + seat)}) rotate(${f(rot)} ${f(pivot[0])} ${f(pivot[1])}) scale(${f(1 + squash * .5)} ${f(1 - squash)}) translate(-51 -82)">${whole}</g>${seat && flying ? `<g transform="translate(0 ${f(seat)})">${flying}</g>` : flying}`
 }
 // Ash as coal has it, `c` from 0 to 1 of it: his own skin turns pale, from the top and the edges down to his eyes. Where it
 // can lie is a soft picture of each face; clouds of noise on that decide where it does, and finer noise is its powder.

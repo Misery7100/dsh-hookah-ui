@@ -539,7 +539,7 @@ test('the ash is flicked away to the right, and only once he has fallen apart', 
   for (let now = 5000; now < 20000 && from === undefined; now += 16) if (him.at(now).pose.flick !== undefined) from = now
   assert.ok(from > 8000 && from < 8500, `${from}`)
   assert.equal(him.at(from + 500).pose.still, false, 'an old heap is drawn anew then')
-  const grains = coal({ ...act('fail', 20), flick: .4 }).split('</g>').at(-1), xs = [...grains.matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
+  const grains = coal({ ...act('fail', 20), flick: .4, lit: 0 }).split('</g>').at(-1), xs = [...grains.matchAll(/<rect x="([-\d.]+)"/g)].map(m => +m[1])
   assert.ok(xs.length > 15 && xs.reduce((a, b) => a + b, 0) / xs.length > 15)
   assert.equal(him.at(from + 1100).pose.flick, undefined)
   assert.equal(him.state, 'work')
@@ -614,7 +614,7 @@ test('the ash on his head is flicked off to the right, whatever comes next', () 
     him.ask(next, 3000)
     const { pose, rate } = him.at(3200)
     assert.ok(cap > .5 && pose.cap === cap && pose.swept === .2 && rate === 60, next)
-    const xs = [...coal({ ...act('cold', 1), cap, swept: .3 }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)"[^>]*fill="#/g)].map(m => +m[1])
+    const xs = [...coal({ ...act('cold', 1), cap, swept: .3, lit: 0 }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)"[^>]*fill="#/g)].map(m => +m[1])
     assert.ok(xs.length > 10 && xs.reduce((a, b) => a + b, 0) / xs.length > 0)
     assert.equal(pose.shaken, next === 'cold', 'woken, he shakes it off himself')
     for (let now = 3216; now < 6000; now += 16) if (now > 4450) assert.ok(!him.at(now).pose.cap, `${next}: none comes back`)
@@ -769,7 +769,7 @@ test('a click, and something else within its half second: no jerk', () => {
 
 test('his shadow goes with the jump: fainter the higher he is, but nearly as wide and in its place', () => {
   // Of its eight lenses: how strong each is, and the left and right ends of the outermost.
-  const shadow = more => { const [, o, l, r] = /<g fill-opacity="([^"]*)">(?:<path[^>]*>){7}<path d="M([-\d.]+) 0C.* ([-\d.]+) 0Z"\/><\/g>/.exec(coal({ end: [90, 20], ...more })); return { o: +o, l: +l, r: +r } }
+  const shadow = more => { const [, o, l, r] = /<g fill-opacity="([^"]*)">(?:<path[^>]*>){7}<path d="M([-\d.]+) [-\d.]+C.* ([-\d.]+) [-\d.]+L[^"]*Z"\/><\/g>/.exec(coal({ end: [90, 20], ...more })); return { o: +o, l: +l, r: +r } }
   const rest = shadow({ y: 0 })
   let o = rest.o
   for (const y of [-5, -10, -20, -26]) {
@@ -782,26 +782,27 @@ test('his shadow goes with the jump: fainter the higher he is, but nearly as wid
   assert.ok(Math.abs(tipped.l - rest.l) < 4 && Math.abs(tipped.r - rest.r) < 4)
   assert.ok(shadow({ theme: 'light' }).o < rest.o)
   // A heap lies flat, and more to the left than he stood.
-  const heap = shadow({ ...act('fail', 14) }), low = pose => Math.max(...[...coal({ end: [90, 20], ...pose }).matchAll(/<path d="M[-\d.]+ 0C[-\d.]+ [\d.]+ [-\d.]+ ([\d.]+) /g)].map(one => +one[1]))
+  const heap = shadow({ ...act('fail', 14) }), low = pose => Math.max(...[...coal({ end: [90, 20], ...pose }).matchAll(/<path d="M[-\d.]+ ([\d.]+)C[-\d.]+ [\d.]+ [-\d.]+ ([\d.]+) /g)].map(one => one[2] - one[1]))
   assert.ok(Math.abs((heap.l + heap.r) / 2 + 6) < 1 && heap.o < rest.o && low(act('fail', 14)) < low({}) / 2, JSON.stringify(heap))
 })
 
-test('his front and his side both stand on the field, and on a light page he is lighter and glows half as much on it', () => {
+test('he is a true block, and the edge of the field runs under the middle of his base', () => {
+  const rises = 10, drawn = more => coal({ ...act('work', 25), end: [90, 20], ...more }), corner = (x, y) => `L${x} ${y}L`
+  // The far corners, of his foot and of his top, each as high above the near one, and so his heat.
+  assert.ok(drawn().includes(corner(100, 83 - rises)) && drawn().includes(corner(104, 14 - rises)))
+  const lean = /id="hc\d+side"[^>]*gradientTransform="matrix\([-\d.]+ ([-\d.]+)/.exec(drawn())[1]
+  assert.ok(Math.abs(-84 * lean - rises) < .02)
+  const seat = more => +/<g transform="translate\(0 ([-\d.]+)\) rotate/.exec(drawn(more))[1]
+  assert.equal(seat(), rises / 2)
+  assert.equal(seat({ lit: 0 }), 0, 'behind the field all of him is behind it')
+})
+
+test('on a light page he is lighter and glows half as much on the field', () => {
   const drawn = theme => coal({ ...act('work', 25), end: [90, 20], theme })
-  const foot = drawn('dark').match(/L79 83L([-\d.]+) ([-\d.]+)L/)
-  assert.ok(foot && +foot[1] === 100 && +foot[2] >= 79 && +foot[2] <= 83, 'the far corner of his side')
   const glow = theme => +/id="hc\d+s"><stop stop-color="[^"]*" stop-opacity="([^"]*)"/.exec(drawn(theme))[1]
   assert.ok(glow('dark') > 0 && Math.abs(glow('light') / glow('dark') - .45) < .05, `${glow('light')} of ${glow('dark')}`)
   const stone = theme => parseInt(/id="hc\d+c"[^>]*><stop stop-color="#(..)/.exec(drawn(theme))[1], 16)
   assert.ok(stone('light') > stone('dark') + 15)
-})
-
-test('the heat on his side is as level as his foot while it is low, and steeper the higher it stands', () => {
-  // How much higher the same warmth lies at the far end of his side than at the near one.
-  const climbs = t => -84 * +/id="hc\d+side"[^>]*gradientTransform="matrix\([-\d.]+ ([-\d.]+)/.exec(coal({ ...act('work', t), end: [90, 20] }))[1]
-  const [low, high] = [climbs(25), climbs(21)]
-  assert.ok(low > 2.5 && low < 7, `low: ${low}`)
-  assert.ok(high > low + 1 && high < 11, `high: ${high}`)
 })
 
 test('asleep he sends up three letters, one after another, and none once he is awake', t => {
@@ -910,18 +911,18 @@ test('ash gathers slowly, as on real coal, also when the end was a while ago', (
 })
 
 test('shaken or flicked, the ash comes off every side, bit by bit, and leaves nothing', () => {
-  const grains = more => [...coal({ ...act('cold', 1), cap: 1, ...more }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="#/g)].map(m => [+m[1], +m[2]])
+  const grains = more => [...coal({ ...act('cold', 1), cap: 1, lit: 0, ...more }).split('</g>').at(-1).matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="#/g)].map(m => [+m[1], +m[2]])
   for (const shaken of [true, false]) {
     const all = [.1, .2, .3, .45].flatMap(swept => grains({ swept, shaken }))
     assert.ok(all.filter(([x, y]) => x < 30 && y > -70 && y < -25).length > 20, 'the front')
     assert.ok(all.filter(([x, y]) => x > 36 && y > -80 && y < -25).length > 8, 'the side')
     assert.ok(all.every(([, y]) => y <= 1), 'none falls through the field')
-    const last = coal({ ...act('cold', 1), cap: 1, swept: shaken ? 1.4 : 1, shaken }).split('</g>').at(-1)
+    const last = coal({ ...act('cold', 1), cap: 1, swept: shaken ? 1.4 : 1, shaken, lit: 0 }).split('</g>').at(-1)
     assert.doesNotMatch(last, /<ellipse/, 'nothing is cut off in the air')
   }
   // With his own clock: nothing hangs in the air when it is over.
   for (const how of ['shake', 'flick']) {
-    const him = life(), air = pose => /<ellipse/.test(coal(pose).split('</g>').at(-1))
+    const him = life(), air = pose => /<ellipse/.test(coal({ ...pose, lit: 0 }).split('</g>').at(-1))
     him.ask('done', 0, 180)
     for (let now = 0; now < 3000; now += 16) him.at(now)
     him.ask(how === 'shake' ? 'cold' : 'wait', 3000)
@@ -1076,10 +1077,10 @@ test('his light lies on the field and goes with the heat', () => {
   assert.ok(light({ heat: 1 }) > light({ heat: .6 }) && light({ heat: .6 }) > 0)
   assert.deepEqual([light({ heat: 0 }), light({ plain: true }), light({ lit: 0 })], [0, 0, 0])
   // Higher: wider and weaker; tipped to the right it comes out on the left; and never past the field's end.
-  const spot = more => { const svg = coal({ ...act('work', 6.3), end: [104, 27], rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="1" rx="([^"]*)"[^>]*o\)"/.exec(svg); return [+cx, +rx, light({ rot: 0, ...more })] }
+  const spot = more => { const svg = coal({ ...act('work', 6.3), end: [104, 27], rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="[^"]*" rx="([^"]*)"[^>]*o\)"/.exec(svg); return [+cx, +rx, light({ rot: 0, ...more })] }
   const [low, high] = [spot({ y: 0 }), spot({ y: -24 })]
   assert.ok(high[1] > low[1] * 1.3 && high[2] < low[2] * .6, `${low} ${high}`)
-  const near = more => { const svg = coal({ ...act('work', 6.3), rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="1" rx="([^"]*)"[^>]*s\)"/.exec(svg); return [+cx, +rx, +/id="hc\d+s"><stop [^>]*stop-opacity="([\d.]+)"/.exec(svg)[1]] }, [n0, n1, n2] = [near({ y: 0 }), near({ y: -24 }), near({ rot: 12 })]
+  const near = more => { const svg = coal({ ...act('work', 6.3), rot: 0, ...more }), [, cx, rx] = /<ellipse cx="([^"]*)" cy="[^"]*" rx="([^"]*)"[^>]*s\)"/.exec(svg); return [+cx, +rx, +/id="hc\d+s"><stop [^>]*stop-opacity="([\d.]+)"/.exec(svg)[1]] }, [n0, n1, n2] = [near({ y: 0 }), near({ y: -24 }), near({ rot: 12 })]
   assert.ok(n1[1] > n0[1] * 1.2 && n1[2] < n0[2] * .6 && n2[0] < n0[0] - 8, `${n0} ${n1} ${n2}`)
   assert.ok(spot({ rot: 12 })[0] < low[0] - 8 && spot({ rot: -12 })[0] > low[0] + 8)
   assert.match(coal({ ...act('work', 6.3), end: [90, 20] }), /M-300 \.8H70A20 20 0 0 1 90 20\.8V60/)

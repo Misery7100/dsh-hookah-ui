@@ -2508,3 +2508,13 @@ entries:
     one new rule in start.css, for a failed row's end; it stands under html[data-hookah-ui] like the others
   evidence: "`node --test plugins/ui/test/css.test.mjs` ℹ pass 12 ℹ fail 0"
   action: decided
+- n: 238
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:31:11Z"
+  attempt: 1
+  claim: |-
+    coal.css: four distances of Mr. Coal and the small ones changed; no new rule, every selector still under html[data-hookah-ui]
+  evidence: plugins/ui/client/styles/coal.css:70-131
+  action: decided
