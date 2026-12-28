@@ -25,3 +25,19 @@ entries:
   at: "2026-12-28T06:01:22Z"
   note: |-
     The owner, 2026-12-28, on that line: "Just '7 min ago'. No need for 'updated' and '.' in the end". So the line is the age alone, and what could not be read after a dot.
+- n: 6
+  at: "2026-12-28T08:11:40Z"
+  note: |-
+    Owner 2026-12-28, on a screenshot of a usage ring beside the account row: 'should we add similar as now we have Providers? so we can display remaining balances per provider and remaining subscription quota and renewal date. Canvas first'. Sketch 'What is left, in the sidebar' (A ring and tip, B ring and card, C ring with number and card): 'B'.
+- n: 7
+  at: "2026-12-28T08:23:28Z"
+  note: |-
+    Owner on the built ring (2026-12-28): 'Maybe tooltip on hover and full frame only after click to avoid occasional appearings?', to align cards, hover cards and context menus with the reference, and whether a quota that turns red when empty contradicts the context bar that turns red when full. Sketch: https://claude.ai/artifact/XqKk7CnzvUCWrpBb4ngQ2J. The tooltip is built now; surface and direction wait for the picks.
+- n: 8
+  at: "2026-12-28T08:24:18Z"
+  note: |-
+    Owner (2026-12-28), on the line 'qwen-token-plan-individual': 'can we map these out-of-box provider names to proper ones? e.g. Qwen Token Plan or so. Or maybe better would be to add an ability to rename the provider? in Providers interface at least (kinda alias) ... this can propagate into balance ring on hover as well as remainders displayed in model selector'. Both are built.
+- n: 9
+  at: "2026-12-28T08:27:56Z"
+  note: |-
+    Owner on the sketch 'Cards, menus and the quota' (2026-12-28): '1A, 2A, 3 - if we display used in the ring, then what should we display in settings and model selector?' Answered and built: a plan says what is used everywhere (ring, card, page, model menu), money says what is left.

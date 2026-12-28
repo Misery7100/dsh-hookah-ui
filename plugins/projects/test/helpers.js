@@ -77,6 +77,7 @@ export function hookRuntime() {
         if (typeof cleanup === 'function') cleanups.set(`${id}#${k}`, cleanup)
       }
     },
+    get useLayoutEffect() { return React.useEffect },
     useId: () => { const id = current.id; return `${id}#${slot(() => 0)}` },
     useRef: (initial = null) => current.slots[slot(() => ({ current: initial }))],
     // A context holds the last Provider value: the tree has one Provider, expanded depth first.

@@ -1015,7 +1015,7 @@ decisions:
 - id: 57
   grade: ASSUMED
   text: |-
-    Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
+    Overlay colour roles per theme at every width: Since 2026-12-28 the dark fill of menus, hover cards and toasts is #303030 (owner 2A), and on it the tertiary and caption labels are #a0a0a0 and the error colour #f2827d, also in the session's meter card and the usage card of Providers. What docks at the field (--dsw-specific-menu: to-dos, queue, goal, and dsh's popovers with it) stays #252525. Before: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
   paths:
   - "plugins/ui/client/styles/**"
   from: p6#4
@@ -1032,10 +1032,20 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-28T08:27:56Z"
+    field: text
+    was: |-
+      Overlay colour roles per theme at every width: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
+    why: "p0: owner 2A 2026-12-28"
+  - at: "2026-12-28T08:34:11Z"
+    field: text
+    was: |-
+      Overlay colour roles per theme at every width: Since 2026-12-28 the dark fill of menus, hover cards and toasts is #303030 (owner 2A), and on it the tertiary and caption labels are #a0a0a0 and the error colour #f2827d. Before: --dsw-menu-surface-fill and --dsw-alias-menu-group-header-fill #262626 dark / #ffffff light, --dsw-menu-backdrop-filter none, --dsw-alias-tooltip-bg/-label #000000/#e8e8e8 dark and #1f1f1f/#ffffff light, --dsw-alias-toast-bg/-label #262626/#e8e8e8 dark and #ffffff/#1f1f1f light, --cui-menu-line #333333/#e6e6e6, --cui-dialog #1f1f1f/#ffffff. The greys and the red named here are replaced by spec 0023 rows 1 and 6.
+    why: review 2026-12-28, findings 1 and 4
 - id: 58
   grade: ASSUMED
   text: |-
-    Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
+    A menu on a right click ([data-context-menu]) has no icons, 26px rows with 10px at the sides and 1px lines, where a pointer can hover and the page is 480px or wider; its submenus keep their icons (owner 2A, 2026-12-28). Other menus have 28px rows there (compact ones their own), the account's signed-out menu with 13px text like the rest. Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
   paths:
   - "plugins/ui/client/styles/**"
   from: p6#5
@@ -1058,6 +1068,16 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-28T08:27:56Z"
+    field: text
+    was: |-
+      Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
+    why: "p0: owner 2A 2026-12-28"
+  - at: "2026-12-28T08:34:11Z"
+    field: text
+    was: |-
+      A menu on a right click ([data-context-menu]) has no icons, 26px rows with 10px at the sides and 1px lines, where a pointer can hover and the page is 480px or wider; its submenus keep their icons (owner 2A, 2026-12-28). Wide-screen overlay shapes: menu cards ([data-menu-material]) 12px radius with a 1px --cui-menu-line ring and 0 8px 24px rgba(0,0,0,.24) shadow; rows of 8px radius, min-height min(32px, the menu's own row height) so dense and compact rows keep theirs, icons (checkmarks included) at 0.62 opacity; tooltips 6px; toasts (body > [role=alert]) 12px with the ring; modal dialogs ([role=presentation] > [role=dialog][aria-modal=true]) 16px radius, --cui-dialog fill, ring and 0 16px 48px shadow; inline role=alert errors and the image lightbox are untouched. Since 2026-12-22 the ring of menus, toasts and dialogs is the solid --hui-ring (#3d3d3d dark, #dedede light), so nothing behind shows through it.
+    why: "p0: owner 2026-12-28 on the account menu's size"
 - id: 59
   grade: ASSUMED
   text: |-

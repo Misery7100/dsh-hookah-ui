@@ -86,6 +86,7 @@
     animation: hookah-ui-sheet-out 160ms ease-in forwards;
   }
   html[data-hookah-ui] [data-menu-material] [class*="_heading"] {
+    --hui-menu-heading: 12px;
     padding-inline: 12px;
     font-size: 12px;
   }

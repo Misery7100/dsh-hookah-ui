@@ -151,6 +151,8 @@ test('Qwen Cloud: used parts of 1 become what is left; signed out and unknown an
   assert.deepEqual(seen.map(([url]) => new URL(url).origin), ['https://home.qwencloud.com', 'https://cs-data.qwencloud.com'])
   assert.ok(seen.every(([, init]) => init.redirect === 'manual' && !init.headers.cookie.includes('private') && init.headers['x-csrf-token'] === 't0k'))
   assert.equal(seen[1][1].body.get('sec_token'), 'st')
+  // Shown as used, so rounded towards what is left: 100% used only where nothing is.
+  for (const [used, left] of [[0, 100], [0.001, 100], [0.8401, 16], [0.85, 15], [0.991, 1], [1, 0]]) assert.equal((await quotaLeft(cookies, qwen({ per1MonthPercentage: used }))).windows[0].left, left, `${used} used`)
   for (const out of [new Response('<html>login', { status: 200 }), new Response('', { status: 302 }), new Response('', { status: 401 }), Response.json({ code: 'ConsoleNeedLogin' })]) assert.deepEqual(await quotaLeft(cookies, qwen(out)), { state: 'signed-out' })
   for (const odd of [undefined, {}, { per1MonthPercentage: 27 }, { per1MonthPercentage: '0.2' }]) await assert.rejects(quotaLeft(cookies, qwen(odd)), /does not know/)
   await assert.rejects(quotaLeft(cookies, qwen(new Response('', { status: 500 }))), /answered 500/)
@@ -185,6 +187,19 @@ function bench({ web = {}, root = mkdtempSync(join(tmpdir(), 'hui-')), ...servic
   return { root, routes, secrets, warnings, asked, events, call, service, stop: () => disposers.forEach((dispose) => dispose?.()) }
 }
 const line = ([, body], id) => body.providers.find((one) => one.id === id)
+
+test("a provider's name: a proper one where dsh has only the id, the owner's own above all (0158 row 21)", async () => {
+  const groups = [{ id: 'qwen-token-plan-individual', name: 'qwen-token-plan-individual', models: [] }, { id: 'gw', name: 'My gateway', models: [] }, { id: 'odd', name: 'odd', models: [] }]
+  const b = bench({ modelController: { catalog: async () => ({ groups, failures: [] }) } })
+  const names = ([, { providers }]) => providers.map(({ name, usual, renamed }) => [name, usual, renamed])
+  assert.deepEqual(names(await b.call('state')), [['Qwen Token Plan', 'Qwen Token Plan', true], ['My gateway', 'My gateway', false], ['odd', 'odd', false]])
+  assert.deepEqual(names(await b.call('name', { provider: 'gw', name: '  Home   box ' }))[1], ['Home box', 'My gateway', true])
+  assert.deepEqual(names(await b.call('name', { provider: 'gw', name: ' ' }))[1], ['My gateway', 'My gateway', false])
+  assert.deepEqual(names(await b.call('name', { provider: 'gw', name: 'My gateway' }))[1], ['My gateway', 'My gateway', true], 'named like dsh does, and still written over what its menu says')
+  await b.call('name', { provider: 'gw', name: '' })
+  for (const bad of [{ provider: 'gone', name: 'x' }, { provider: '__proto__', name: 'x' }, { provider: 'gw' }, { provider: 'gw', name: 'x'.repeat(41) }]) assert.equal((await b.call('name', bad))[0], 400)
+  b.stop()
+})
 
 test('prices: read once a day, own ones win, and who watches is told of a change only (0158 rows 4-7)', async () => {
   const b = bench({ web: { [LIST_URL]: () => Response.json(LIST), ...PAGES } })

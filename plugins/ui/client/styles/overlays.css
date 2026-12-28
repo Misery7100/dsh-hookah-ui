@@ -18,6 +18,43 @@ html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option'
   min-height: min(32px, var(--dsh-menu-row-height, 32px));
 }
 
+/* On the lighter dark surface small grey and red words need more light: in menus, hover cards, the session's meter card
+   and the usage card of Providers. */
+html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hui-hover], [data-hui-sheet], .hui-pv-card) {
+  --dsw-alias-label-tertiary: #a0a0a0;
+  --dsw-alias-label-caption: #a0a0a0;
+  --dsw-alias-hovercard-label-tertiary: #a0a0a0;
+  --dsw-alias-state-error-primary: #f2827d;
+  --dsw-alias-hovercard-state-error: #f2827d;
+  --hui-red: #f2827d;
+}
+/* Closer rows where a pointer can hover (owner 2A, 2026-12-28): 28px, and on a right click 26px and words only, as the
+   reference's. A submenu keeps its icons, which tell its rows apart; a phone's sheet keeps its own form. */
+@media (hover: hover) and (width >= 480px) {
+  html[data-hookah-ui] [data-menu-material][role='menu']:not([class*="_compactList"], [data-composer-overlay] *) [role^='menuitem'][class*="_item"] {
+    min-height: min(28px, var(--dsh-menu-row-height, 28px));
+    padding-block: 4px;
+  }
+  /* The account's menu while signed out: dsh makes it larger than its other menus. */
+  html[data-hookah-ui] [data-menu-material][class*="_signedOutMenu"] [role='menuitem'][class*="_item"] {
+    padding-inline: 8px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  html[data-hookah-ui] [data-menu-material][data-context-menu][role='menu'] [role='menuitem'][class*="_item"]:not([data-contextual] *) {
+    min-height: 26px;
+    padding: 3px 10px;
+  }
+  html[data-hookah-ui] [data-context-menu] [role='menuitem']:not([data-contextual] *) > [class*="_itemIcon"] {
+    display: none;
+  }
+  html[data-hookah-ui] [data-context-menu] [role='separator'] {
+    height: 1px;
+    margin: 5px 10px;
+    background: var(--hui-menu-line);
+  }
+}
+
 /* Not the check of the open page in the sidebar's More: dsh hides it through its opacity where the pin shows. */
 html[data-hookah-ui] [data-menu-material] :is([role^='menuitem'], [role='option']) svg:not([class*="_activeMark"]) {
   opacity: 0.62;

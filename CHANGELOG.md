@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Providers keeps the prices Projects counts spend with, from models.dev once a day or typed in by you. A plan's models have their list price. A new price leaves earlier spend as it was; the first price of a model counts for its earlier calls too.
 
+- With Providers on, a ring at the end of the account row in the sidebar fills with what is used of a plan: amber from 85%, red from 95%. With balances only it is a wallet. Pressing it opens every window, balance and reset time.
+
+- A provider can be renamed on the Providers page; the ring's card and the model menu use the name too. One that dsh knows by its id only, like `qwen-token-plan-individual`, has a proper name from the start.
+
 - Hours in which a model costs more or less come by themselves: DeepSeek's peak hours, and in a Qwen Token Plan Individual the night discount and DeepSeek's off-peak one. Chinese public holidays count as off-peak. They are read once a day with the prices; hours you type win.
 
 - To see what is left of a Qwen token plan, you paste a request copied from Qwen Cloud's page. Its sign-in part stays with dsh's keys, where dsh runs, and goes to qwencloud.com only. Qwen has no official way to ask, so this can stop working.
@@ -34,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mr. Coal comes sooner after the page has loaded, and stays where he is when you choose another workspace. When he fails, his crack glows in the same red as the rest of him.
 
 - While the command menu is open Mr. Coal stands behind it. Before, his feet stuck out between the menu and the input field.
+
+- Right-click menus have words only, and all menus have closer rows. On the dark theme menus, hover cards and toasts are a little lighter.
 
 - On the light theme Mr. Coal is a lighter stone, and his glow and his shadow on the field are softer.
 

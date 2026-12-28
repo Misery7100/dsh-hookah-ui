@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
-import { about, ago, amount, dollars, from, hoursLine, low, menuCss, menuText, parts } from '../client/say.js'
+import { pageOpener } from '../../../kit/page.js'
+import { about, ago, amount, dollars, from, gauge, hoursLine, inFoot, low, menuCss, menuText, parts, when } from '../client/say.js'
 import { openSource } from '../client/source.js'
 
 const NOW = Date.UTC(2026, 11, 27, 12), RESETS = Date.UTC(2027, 0, 12, 12)
@@ -14,21 +15,21 @@ test('hours that cost less are said as a discount, a lowered list price as such 
   assert.equal(from({ source: { kind: 'seller', name: 'Alibaba', less: 50 } }), 'Alibaba list less 50%')
 })
 
-test('a plan is amber at 15 percent left, red at 5 (0158 row 15)', () => {
-  assert.deepEqual([undefined, 100, 16, 15, 6, 5, 0].map(low), [undefined, undefined, undefined, 'amber', 'amber', 'red', 'red'])
+test('a plan is amber at 85 percent used, red at 95 (0158 row 15)', () => {
+  assert.deepEqual([undefined, 0, 84, 85, 94, 95, 100].map(low), [undefined, undefined, undefined, 'amber', 'amber', 'red', 'red'])
 })
 
 test('what is left, in words: money by currency, a plan by its tightest window (0158 rows 2, 3)', () => {
-  assert.deepEqual([amount(usd), amount(plan), amount({ state: 'unknown' })], [{ text: '$14.82' }, { text: '27% left', percent: 27 }, undefined])
+  assert.deepEqual([amount(usd), amount(plan), amount({ state: 'unknown' })], [{ text: '$14.82' }, { text: '73% used', percent: 73 }, undefined])
   assert.deepEqual(amount({ wallets: [{ currency: 'USD', paid: 1, bonus: 0 }, { currency: 'CNY', paid: 2, bonus: 0 }] }).text, '$1.00 + ¥2.00')
-  assert.deepEqual([menuText(usd), menuText(plan), menuText({ state: 'signed-out' })], ['$14.82 left', '27% left, until 12 Jan', undefined])
+  assert.deepEqual([menuText(usd), menuText(plan), menuText({ state: 'signed-out' })], ['$14.82 left', '73% used, resets 12 Jan', undefined])
   const old = { ...plan, at: Date.now() - 3 * 3600_000, error: 'no line' }
-  assert.deepEqual([menuText(old), menuText({ state: 'ready', wallets: [] }), menuText({ state: 'ready', windows: [{ name: 'Week', left: 5, resetsAt: Date.now() - 1000 }] })], ['27% left, 3 h ago', 'Nothing left', '5% left'])
+  assert.deepEqual([menuText(old), menuText({ state: 'ready', wallets: [] }), menuText({ state: 'ready', windows: [{ name: 'Week', left: 5, resetsAt: Date.now() - 1000 }] })], ['73% used, 3 h ago', 'Nothing left', '95% used'])
   assert.deepEqual([about({ id: 'deepseek-account', left: usd }, NOW), about({ id: 'qwen-token-plan-individual', left: plan }, NOW), about({ id: 'x', left: { state: 'unknown' } })],
-    ['dsh account · 2 min ago', 'Connected, until 12 Jan · just now', 'Cannot tell what is left'])
+    ['dsh account · 2 min ago', 'Connected, resets 12 Jan · just now', 'Cannot tell what is left'])
   assert.equal(about({ id: 'deepseek-official', left: { ...usd, error: 'no line' } }, NOW), 'Not read again: no line · 2 min ago')
-  assert.deepEqual([parts(usd), parts(plan)], [['$12.50 paid', '$2.32 bonus'], ['Month: 27% left, until 12 Jan', '5 hours: 80% left']])
-  assert.match(menuText({ state: 'ready', windows: [{ name: '5 hours', left: 3, resetsAt: Date.now() + 3600_000 }] }), /^3% left, until \d\d:\d\d$/)
+  assert.deepEqual([parts(usd), parts(plan)], [['$12.50 paid', '$2.32 bonus'], ['Month: 73% used, resets 12 Jan', '5 hours: 20% used']])
+  assert.match(menuText({ state: 'ready', windows: [{ name: '5 hours', left: 3, resetsAt: Date.now() + 3600_000 }] }), /^97% used, resets \d\d:\d\d$/)
   assert.deepEqual([ago(NOW - 3 * 3600_000, NOW), ago(NOW - 72 * 3600_000, NOW)], ['3 h ago', '3 days ago'])
 })
 
@@ -113,7 +114,7 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   let refuse, now = STATE, tell
   const source = { get: () => now, watch: (listener) => { tell = listener; return () => {} }, load: () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error(refuse) } }
   let page
-  api.apply({ effect: (fn) => fn(), slots: { inject: (name, fn) => { assert.equal(name, 'hookah.settings.module'); fn() }, register: (_at, Component) => { page = Component } } })
+  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'hookah.settings.module') page = Component } } })
   let tree
   const render = () => { tree = runtime.render(page, { source }) }
   const all = (role, name) => nodes(tree).filter((n) => (n.type === role || n.props.role === role) && `${n.props['aria-label'] ?? ''} ${textOf(n)}`.includes(name))
@@ -187,10 +188,76 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
     return ['Connect', 'Sign in again', 'Refresh', 'Disconnect'].filter((name) => all('button', name).some((n) => textOf(n).trim() === name))
   }
   assert.deepEqual(await buttons(1, { state: 'reading' }), [])
+  all('button', 'Rename').at(-1).props.onClick(); render()
+  type('Name', 'My plan')
+  await press('Save')
+  assert.deepEqual(sent.pop(), ['name', { provider: 'qwen-token-plan-individual', name: 'My plan' }])
   assert.deepEqual(await buttons(1, { state: 'not-connected', error: 'x' }), ['Connect'])
   assert.deepEqual(await buttons(1, { state: 'signed-out' }), ['Sign in again', 'Disconnect'])
   assert.deepEqual(await buttons(1, { ...plan, error: 'x' }), ['Sign in again', 'Refresh', 'Disconnect'])
   assert.deepEqual(await buttons(1, plan), ['Refresh', 'Disconnect'])
   assert.deepEqual(await buttons(0, { state: 'unknown' }), ['Refresh'])
   assert.deepEqual(await buttons(2, { state: 'unknown' }), [])
+})
+
+const qwen = (left) => ({ id: 'qwen-token-plan-individual', name: 'Qwen', plan: true, left }), deepseek = (left) => ({ id: 'deepseek-official', name: 'DeepSeek', left })
+
+test("a provider with another name than dsh's has it in the model menu, also where amounts are switched off (0158 row 21)", () => {
+  const providers = [{ id: 'a', name: 'My "plan"', renamed: true, left: plan }, { id: 'b', name: 'B', renamed: false, left: usd }]
+  const off = menuCss({ menu: false, providers }), on = menuCss({ menu: true, providers })
+  assert.match(off, /provider-id="a"\]\) > \[data-menu-group-heading\]::before \{ content: "My \\[^;]*; font-size: var/)
+  assert.ok(!off.includes('% used') && !off.includes('"b"'))
+  assert.ok(on.includes('73% used') && on.includes('$14.82 left'))
+  assert.equal(menuCss({ menu: false, providers: providers.slice(1) }), '')
+})
+
+test('the ring: the window with the least left of all plans, a wallet for balances only, dashes for what is not known (0158 row 19)', () => {
+  const ring = (...providers) => gauge(inFoot(providers))
+  assert.deepEqual(ring(deepseek(usd), qwen(plan)), { percent: 73, text: 'Qwen, Month: 73% used' })
+  assert.deepEqual(ring(deepseek(usd)), { wallet: true, text: 'DeepSeek: $14.82 left' })
+  const old = { at: Date.now() - 3 * 3600_000, error: 'no line' }
+  assert.deepEqual(ring(deepseek({ ...usd, ...old })), { wallet: true, text: 'DeepSeek: $14.82 left, 3 h ago' }, 'the last balance known, with its age')
+  assert.deepEqual(ring(qwen({ ...plan, ...old })), { percent: 73, text: 'Qwen, Month: 73% used, 3 h ago' })
+  assert.deepEqual(ring(deepseek({ state: 'ready', at: NOW, wallets: [] })), { wallet: true, text: 'DeepSeek: Nothing left' })
+  assert.deepEqual(ring(deepseek(usd), qwen({ state: 'signed-out' })), { text: 'Qwen: Signed out' })
+  assert.deepEqual([undefined, [], [qwen({ state: 'not-connected', error: 'x' }), deepseek({ state: 'unknown' }), qwen({ state: 'reading' })]].map((of) => gauge(inFoot(of))), [undefined, undefined, undefined])
+})
+
+test('the card: the shortest window first, and when each begins anew (0158 row 19)', () => {
+  const [one, two] = inFoot([qwen({ ...plan, error: 'no line' }), deepseek(usd)])
+  assert.deepEqual([one.windows.map(({ name }) => name), one.bad, two.sum, two.bonus], [['5 hours', 'Month'], 'Not read again: no line', '$14.82', '$2.32'])
+  assert.deepEqual(plan.windows.map(({ name }) => name), ['Month', '5 hours'], 'the state is left as it is')
+  const now = new Date(2026, 11, 28, 14).getTime(), hours = (n) => when(now + n * 3600_000, now)
+  assert.deepEqual([hours(2), hours(72), hours(17 * 24), hours(-1), when(undefined, now)], ['at 16:00', 'Thu 14:00', '14 Jan', '', ''])
+})
+
+test("the ring's card: reads again what can be read, and opens the page where dsh lets it (0158 row 19)", async () => {
+  globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
+  const runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url)), sent = []
+  let Left, opened = 0, refuse = false, page = () => { opened++ }
+  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'sidebar.footer.action') Left = Component } } })
+  const draw = (providers, rest) => runtime.render(Left, { source: { get: () => ({ providers }), watch: () => () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error('HTTP 502') } }, opener: () => page, wide: true, ...rest })
+  const button = (tree, name) => nodes(tree).find((n) => n.type === 'button' && `${n.props['aria-label'] ?? ''}${textOf(n)}`.includes(name))
+  const both = [qwen({ state: 'signed-out' }), deepseek(usd)]
+  assert.equal(draw(both, { wide: false }), null, 'not in the narrow sidebar')
+  let tree = draw(both)
+  assert.ok(textOf(tree).includes('Signed out'))
+  button(tree, 'Sign in again').props.onClick(); button(tree, 'See all').props.onClick()
+  assert.equal(opened, 2)
+  refuse = true
+  button(tree, 'Read again').props.onClick()
+  await settle()
+  assert.deepEqual(sent, [['refresh', { provider: 'deepseek-official' }]], 'a refused sign-in is not sent again')
+  page = undefined
+  tree = draw(both)
+  assert.ok(textOf(tree).includes('HTTP 502'))
+  assert.deepEqual([button(tree, 'See all'), button(tree, 'Sign in again')], [undefined, undefined], 'no way to the page, no button')
+})
+
+test("a plugin's own page is opened by dsh's settings store, and by nothing else (0158 row 20)", () => {
+  const asked = [], store = { create: () => ({ actions: { openSection: (id) => asked.push(id) } }) }
+  const slots = (shell, sections = [{ options: { id: 'hookah-harness' } }]) => ({ entries: (name) => (name === 'sidebar.settings' ? shell : sections) })
+  pageOpener(slots([{ options: {}, store }]), 'hookah-providers')()
+  assert.deepEqual(asked, ['hookah-harness'])
+  for (const other of [slots([]), slots([{ options: {} }]), slots([{ store: { create: () => ({ actions: {} }) } }]), slots([{ store }], []), {}]) assert.equal(pageOpener(other, 'x'), undefined)
 })

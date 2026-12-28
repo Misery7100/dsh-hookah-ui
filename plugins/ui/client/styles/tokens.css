@@ -202,11 +202,13 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --shiki-token-string-expression: #a3d17c;
   --shiki-token-keyword: #b9a5f0;
   --shiki-token-constant: #dfb26a;
-  --dsw-menu-surface-fill: #252525;
-  --dsw-alias-menu-group-header-fill: #252525;
+  --dsw-menu-surface-fill: #303030;
+  /* What docks at the field, itself #303030, stays darker than it. */
+  --dsw-specific-menu: #252525;
+  --dsw-alias-menu-group-header-fill: #303030;
   --dsw-alias-tooltip-bg: #000000;
   --dsw-alias-tooltip-label: var(--dsw-alias-label-primary);
-  --dsw-alias-toast-bg: #252525;
+  --dsw-alias-toast-bg: #303030;
   --hui-dialog: #1f1f1f;
   --dsw-alias-markdown-code-block: #1f1f1f;
   --hui-fence: #1f1f1f;

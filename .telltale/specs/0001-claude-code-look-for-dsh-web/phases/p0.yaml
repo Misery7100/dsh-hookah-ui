@@ -2558,3 +2558,31 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/client.test.mjs plugins/ui/test/css.test.mjs plugins/ui/test/requests.test.mjs` ℹ pass 21 ℹ fail 0
   action: decided
+- n: 243
+  at: "2026-12-28T08:27:56Z"
+  note: |-
+    Owner 2026-12-28, 2A on the sketch 'Cards, menus and the quota': menus on a right click without icons and in closer rows, and a lighter dark surface for menus, hover cards and toasts, as the reference. Rows 57 and 58 are amended.
+- n: 244
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:28:33Z"
+  attempt: 1
+  claim: |-
+    the new rules for right-click menus and the lighter surface all start with html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/css.test.mjs` ℹ pass 12 ℹ fail 0"
+  action: decided
+- n: 245
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:28:51Z"
+  attempt: 1
+  claim: |-
+    corrects the entry before: the test that every rule starts with html[data-hookah-ui] is in client.test.mjs (line 107), not in css.test.mjs; it passes with the new rules for right-click menus and the lighter surface
+  evidence: "`node --test plugins/ui/test/client.test.mjs` ℹ pass 1 ℹ fail 0"
+  action: decided
+- n: 246
+  at: "2026-12-28T08:34:10Z"
+  note: |-
+    Owner 2026-12-28, with pictures of the account menu beside the new right-click menu: 'Too big font size and paddings in settings context menu?' It had 38px rows and 14px text, the others 32px and 13px. All menus with icons have 28px rows now, as drawn for them on the sketch.

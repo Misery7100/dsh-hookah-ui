@@ -79,18 +79,18 @@ test('what could not be done is said, and a change that waits for a restart keep
 })
 
 /** The built browser half on a page: what it registers, and the settings page drawn as a tree of plain objects. */
-function page(access = true) {
+function page(access = true, asked) {
   const cells = [], slots = {}, focused = []
   let at = 0, entry, effects = []
   const cell = make => { const i = at++; if (!(i in cells)) cells[i] = make(); return [cells[i], value => { cells[i] = value }] }
   const element = (type, props) => ({ type, props })
   const shared = {
-    react: { useState: value => cell(() => value), useRef: value => cell(() => ({ current: value }))[0], useId: () => 'id', useEffect: run => { effects.push(run) } },
+    react: { useState: value => cell(() => typeof value === 'function' ? value() : value), useRef: value => cell(() => ({ current: value }))[0], useId: () => 'id', useEffect: run => { effects.push(run) } },
     'react/jsx-runtime': { jsx: element, jsxs: element, Fragment: 'fragment' },
     '@deepseek-ai/dsh-client-ui-primitives/client': { Switch: 'Switch', IconChevronLeftOutlineRegular: 'svg', IconChevronRightOutlineRegular: 'svg', IconWarningOutlineRegular: 'svg' },
   }
   const styles = [], document = { createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild: style => styles.push(style.textContent) } }
-  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} } })
+  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} }, ...asked && { [Symbol.for('hookah-harness.settings.page')]: asked } })
   const rows = { 'hookah-ui': true, 'hookah-projects': false }
   const ctx = {
     effect: run => run(), on: () => () => {}, inject: (_, run) => run(ctx),
@@ -123,6 +123,13 @@ function page(access = true) {
   }
   return { draw, slots, styles, focused, settle: () => new Promise(resolve => setTimeout(resolve)) }
 }
+
+test('a page asked for from elsewhere is open at once, and only that time (0158 row 20)', async () => {
+  const p = page(true, 'hookah-ui')
+  await p.settle()
+  const all = p.draw().all
+  assert.deepEqual(all.filter(e => e.type === 'slot').map(e => e.props.only), ['hookah-ui'])
+})
 
 test('the page lists each plugin with its switch, and opens what the plugin put there', async () => {
   const p = page()

@@ -19,6 +19,8 @@ const FRESH_MS = 10 * 60_000
 /** Where dsh keeps the Qwen Cloud sign-in, beside its other keys. */
 const QWEN_KEY = 'HOOKAH_QWEN_CLOUD_SIGN_IN'
 const BODY_LIMIT = 256 * 1024
+/** What a provider is called when dsh has nothing but its id for a name (0158 row 21). */
+const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek' }
 
 /** The version of dsh this package is built for, which DeepSeek is told. */
 const version = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).config.dsh
@@ -50,8 +52,9 @@ function file(path, empty) {
 export function apply(ctx, config = {}) {
   const root = config.root ?? join(homedir(), '.dsh', 'hookah-harness', 'providers'), fetch = config.fetch ?? globalThis.fetch
   mkdirSync(root, { recursive: true })
-  // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page.
-  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [] })
+  // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page,
+  // `names` what the owner calls a provider, by its id.
+  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {} })
   /** What was last read of each of LISTS: { at, value }. */
   const list = file(join(root, 'lists.json'), {})
   const lists = () => Object.fromEntries(Object.entries(list.read()).map(([key, { value }]) => [key, value]))
@@ -189,14 +192,16 @@ export function apply(ctx, config = {}) {
 
   async function state() {
     update()
-    const { update: updates, menu, own } = store.read(), known = lists(), all = await catalog()
+    const { update: updates, menu, own, names } = store.read(), known = lists(), all = await catalog()
     for (const { id } of all) read(id)
     tell().catch((error) => warn('prices not told', error))
     return {
       update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key]).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
       providers: all.map(({ id, name, models }) => {
         const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
-        return { id, name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
+        const usual = name === id && Object.hasOwn(NAMES, id) ? NAMES[id] : name, shown = Object.hasOwn(names, id) ? names[id] : usual
+        // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.
+        return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
       }),
     }
   }
@@ -205,6 +210,15 @@ export function apply(ctx, config = {}) {
     async settings(body) {
       for (const key of ['update', 'menu']) if (body[key] !== undefined && typeof body[key] !== 'boolean') throw new Error(`${key} is on or off`)
       change({ ...typeof body.update === 'boolean' && { update: body.update }, ...typeof body.menu === 'boolean' && { menu: body.menu } })
+    },
+    /** An empty name gives the usual one back. */
+    async name({ provider, name }) {
+      if (typeof name !== 'string') throw new Error('Type a name')
+      if (!(await catalog()).some(({ id }) => id === provider)) throw new Error('dsh does not list this provider now')
+      const said = name.trim().replace(/\s+/g, ' ')
+      if (said.length > 40) throw new Error('Use at most 40 characters')
+      const { [provider]: _, ...others } = store.read().names
+      change({ names: said === '' ? others : { ...others, [provider]: said } })
     },
     async price(body) {
       setOwn(checkOwn(body))

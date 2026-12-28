@@ -15,18 +15,18 @@ const money = (amount, currency) => {
   try { return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount) } catch { return `${amount.toFixed(2)} ${currency}` }
 }
 
-/** ', until <when>' of a window that has not begun anew since it was read. */
-const until = ({ resetsAt }, now = Date.now()) => resetsAt > now ? `, until ${day(resetsAt, now)}` : ''
+/** ', resets <when>' of a window that has not begun anew since it was read. */
+const until = ({ resetsAt }, now = Date.now()) => resetsAt > now ? `, resets ${day(resetsAt, now)}` : ''
 
 /** Of a plan's windows the one with the least left: it is the one that stops the work. */
 const tightest = windows => windows.reduce((least, one) => one.left < least.left ? one : least)
 
-/** How a plan's bar and number are coloured when little is left (0158 row 15). */
-export const low = percent => percent <= 5 ? 'red' : percent <= 15 ? 'amber' : undefined
+/** How a plan's bar and number are coloured when most of it is used (0158 row 15). */
+export const low = percent => percent >= 95 ? 'red' : percent >= 85 ? 'amber' : undefined
 
-/** The amount at the right of a line: { text, percent }, or undefined without a number. */
+/** The amount at the right of a line: { text, percent }, or undefined without a number. Money is what is left; a plan fills up, as the context does. */
 export function amount({ wallets, windows }) {
-  if (windows) { const { left } = tightest(windows); return { text: `${left}% left`, percent: left } }
+  if (windows) { const percent = 100 - tightest(windows).left; return { text: `${percent}% used`, percent } }
   if (wallets) return { text: wallets.map(({ currency, paid, bonus }) => money(paid + bonus, currency)).join(' + ') || 'Nothing left' }
 }
 
@@ -50,7 +50,7 @@ export function about({ id, left }, now = Date.now()) {
 /** The parts of what is left, when there is more than one. */
 export const parts = ({ wallets = [], windows = [] }) => [
   ...wallets.flatMap(({ currency, paid, bonus }) => bonus ? [`${money(paid, currency)} paid`, `${money(bonus, currency)} bonus`] : []),
-  ...windows.length > 1 ? windows.map(({ name, left, resetsAt }) => `${name}: ${left}% left${until({ resetsAt })}`) : [],
+  ...windows.length > 1 ? windows.map(({ name, left, resetsAt }) => `${name}: ${100 - left}% used${until({ resetsAt })}`) : [],
 ]
 
 /** USD per million tokens: two or three decimals, and for less than ten cents what is needed to tell it from zero. */
@@ -68,14 +68,37 @@ export const priceLine = price => `$${dollars(price.miss)} input, $${dollars(pri
 /** A text as a CSS string: what is not plain goes as its number, so nothing in it can end the string. */
 const quoted = value => `"${[...String(value)].map(c => /[\w .,%$:/-]/.test(c) ? c : `\\${c.codePointAt(0).toString(16)} `).join('')}"`
 
-/** The style that writes what is left beside each provider's name in dsh's model menu (0158 row 3). */
-export function menuCss({ menu, providers } = {}) {
-  if (!menu) return ''
-  const rules = providers.flatMap(({ id, left }) => {
-    const said = menuText(left)
-    return said === undefined ? [] : [`[data-model-menu] [data-menu-group]:has([data-provider-id=${quoted(id)}]) > [data-menu-group-heading]::after { content: ${quoted(said)} }`]
+/** The style that writes a provider's other name, and what is left beside it, in dsh's model menu (0158 rows 3, 21). */
+export function menuCss({ menu, providers = [] } = {}) {
+  const rules = providers.flatMap(({ id, name, renamed, left }) => {
+    const heading = `[data-model-menu] [data-menu-group]:has([data-provider-id=${quoted(id)}]) > [data-menu-group-heading]`, said = menu ? menuText(left) : undefined
+    return [...renamed ? [`${heading} { font-size: 0 }`, `${heading}::before { content: ${quoted(name)}; font-size: var(--hui-menu-heading, 11px) }`] : [], ...said === undefined ? [] : [`${heading}::after { content: ${quoted(said)} }`]]
   })
   return rules.length === 0 ? '' : `[data-model-menu] [data-menu-group-heading] { display: flex; justify-content: space-between; gap: 12px }
-[data-model-menu] [data-menu-group-heading]::after { flex: none; font-weight: 400; font-variant-numeric: tabular-nums }
+[data-model-menu] [data-menu-group-heading]::after { flex: none; margin-inline-start: auto; font-size: var(--hui-menu-heading, 11px); font-weight: 400; font-variant-numeric: tabular-nums }
 ${rules.join('\n')}`
+}
+
+/** When a window begins anew, after 'Resets': 'at 16:40' within a day, 'Tue 01:00' within a week, then the date. */
+export function when(time, now = Date.now()) {
+  if (!(time > now)) return ''
+  const at = new Date(time), clock = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return time - now < 86400_000 ? `at ${clock}` : time - now < 7 * 86400_000 ? `${at.toLocaleDateString('en-GB', { weekday: 'short' })} ${clock}` : day(time, now)
+}
+
+/** What the sidebar's card says of each provider; one that has nothing to say is left out. The shortest window comes first. */
+export const inFoot = (providers = []) => providers.flatMap(({ id, name, plan, left }) => {
+  const { state, wallets, windows, error, at } = left, out = state === 'signed-out'
+  if (!wallets && !windows && !out && !(error && state !== 'not-connected')) return []
+  const bonus = wallets?.filter(({ bonus }) => bonus > 0).map(({ bonus, currency }) => money(bonus, currency)).join(' + ')
+  return [{ id, name, at, again: !out, ...out && plan && { signIn: true }, ...windows && { windows: windows.toReversed() }, ...wallets && { sum: amount({ wallets }).text }, ...bonus && { bonus },
+    ...(out || error) && { bad: out ? 'Signed out' : `${at ? 'Not read again' : 'Not read'}: ${error}` } }]
+})
+
+/** What the ring says: the window with the least left of all plans, a wallet where there are balances only, or neither when one could not be read; undefined with nothing to show. */
+export function gauge(shown) {
+  if (shown.length === 0) return undefined
+  const plans = shown.flatMap(({ name, windows, bad, at }) => windows ? [{ plan: name, old: bad ? `, ${ago(at)}` : '', ...tightest(windows) }] : [])
+  if (plans.length > 0) { const { plan, name, left, old } = tightest(plans); return { percent: 100 - left, text: `${plan}, ${name}: ${100 - left}% used${old}` } }
+  return shown.every(({ sum }) => sum) ? { wallet: true, text: shown.map(({ name, sum, bad, at }) => `${name}: ${sum}${/\d/.test(sum) ? ' left' : ''}${bad ? `, ${ago(at)}` : ''}`).join('; ') } : { text: shown.filter(({ sum }) => !sum).map(({ name, bad }) => `${name}: ${bad}`).join('; ') }
 }

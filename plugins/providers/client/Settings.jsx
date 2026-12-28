@@ -5,6 +5,8 @@ import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-
 import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { about, ago, amount, dollars, from, hoursLine, low, parts, priceLine } from './say.js'
 
+/** The dialogs of a line that are not a model's: no model has such an id. */
+const RENAME = '\0name'
 const QWEN = 'qwen-token-plan-individual', QWEN_PAGE = 'https://home.qwencloud.com/billing/subscription/token-plan-individual'
 
 /** A button that keeps the keyboard while something runs: a press then does nothing. */
@@ -63,6 +65,15 @@ function PriceDialog({ provider, model, source, onClose }) {
   </Dialog>
 }
 
+function NameDialog({ provider, source, onClose }) {
+  const [name, setName] = useState(provider.name), [state, send] = useSend(source)
+  const save = async event => { event?.preventDefault(); if (state.busy === undefined && await send('name', { provider: provider.id, name })) onClose() }
+  return <Dialog title={`Rename ${provider.name}`} close="Close" onClose={onClose} footer={<Footer state={state} idle="Save" busy="Saving…" onClose={onClose} onSubmit={save} />}>
+    <form onSubmit={save}><Field label="Name" value={name} onChange={setName} placeholder={provider.usual} maxLength={40} data-modal-autofocus="" /></form>
+    <p className="hui-kit-hint">Shown here, at the ring in the sidebar and in the model menu. Left empty, it is {provider.usual} again.</p>
+  </Dialog>
+}
+
 function ConnectDialog({ source, onClose }) {
   const [request, setRequest] = useState(''), [state, send] = useSend(source)
   const connect = async () => { if (await send('connect', { request })) onClose(true) }
@@ -114,11 +125,13 @@ function Provider({ provider, source }) {
         {qwen && left.state === 'not-connected' && <Button aria-haspopup="dialog" onClick={connect}>Connect</Button>}
         {connected && (left.state === 'signed-out' || left.error) && <Button aria-haspopup="dialog" onClick={connect}>Sign in again</Button>}
         {(connected ? left.state !== 'signed-out' : provider.id.startsWith('deepseek-')) && <Act busy={state.busy !== undefined} onClick={() => send('refresh', { provider: provider.id })}>{state.busy === 'refresh' ? 'Reading…' : 'Refresh'}</Act>}
+        <Button kind="quiet" aria-haspopup="dialog" onClick={() => setDialog(RENAME)}>Rename</Button>
         {connected && <Act kind="quiet" busy={state.busy !== undefined} onClick={async () => { if (await send('disconnect', {})) line.current?.focus() }}>Disconnect</Act>}
         <span role="status" className="hui-pv-heard">{state.done === 'refresh' && [said?.text, about(provider)].filter(Boolean).join(', ')}</span>
         {state.error && <Failed>{state.error}</Failed>}
       </div>
     </div>}
+    {dialog === RENAME && <NameDialog provider={provider} source={source} onClose={() => setDialog(undefined)} />}
     {dialog === QWEN && <ConnectDialog source={source} onClose={closed} />}
     {model && <PriceDialog provider={provider} model={model} source={source} onClose={() => setDialog(undefined)} />}
   </li>

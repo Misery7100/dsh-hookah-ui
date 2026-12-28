@@ -2,6 +2,7 @@
 // which the plugin itself fills through the slot hookah.settings.module.
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconWarningOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { askedPage } from '../../../kit/page.js'
 
 const MODULE = 'hookah.settings.module'
 
@@ -26,7 +27,7 @@ function Plugin({ as: Tag, className, plugin, state, set, children }) {
 
 export function Settings({ plugins, usePlugins, set, renderSlot }) {
   const states = usePlugins(value => value)
-  const [open, setOpen] = useState(undefined), back = useRef(null), rows = useRef({}), left = useRef(undefined)
+  const [open, setOpen] = useState(askedPage), back = useRef(null), rows = useRef({}), left = useRef(undefined)
   // The keyboard goes where the reader went: to the way back, and from there to the row they came from.
   useEffect(() => {
     if (open !== undefined) back.current?.focus({ preventScroll: true })

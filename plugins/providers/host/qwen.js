@@ -61,7 +61,7 @@ export async function quotaLeft(cookies, fetch) {
     if (used === undefined || used === null) return []
     // A used part of 1; anything else would be a percentage, and 27 must not be read as 0.27.
     if (typeof used !== 'number' || !(used >= 0 && used <= 1)) throw new Error('Qwen Cloud answered in a form this version does not know')
-    return [{ name, left: Math.floor((1 - used) * 100 + 1e-9), ...Number.isFinite(resetsAt) && resetsAt > 1e12 && { resetsAt } }]
+    return [{ name, left: Math.max(0, Math.ceil((1 - used) * 100 - 1e-9)), ...Number.isFinite(resetsAt) && resetsAt > 1e12 && { resetsAt } }]
   })
   if (windows.length === 0) throw new Error('Qwen Cloud answered in a form this version does not know')
   return { state: 'ready', windows }
