@@ -324,7 +324,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       [next, [hub], undefined, undefined, undefined, 1, [hub]], 'DSH refused the archive as active: owed')
     assert.deepEqual(unpinned, [hub], 'p0: refused, the old coordinator is unpinned all the same, so one coordinator stays pinned')
     assert.equal((await state()).coordinator.sessionId, next)
-    assert.deepEqual(await owners(), { [next]: next, [busy]: next }, '0144 row 1: the old coordinator\'s thread belongs to the new one')
+    assert.deepEqual(await owners(), { [hub]: next, [next]: next, [busy]: next }, '0144 row 1: the old coordinator\'s thread belongs to the new one, and so does it')
     // p2#15: while DSH has not archived the old session, a message that reaches it goes on to the new coordinator.
     assert.deepEqual(await gate(hub, [message('late')], 4), { kind: 'reject' })
     await wait(20)

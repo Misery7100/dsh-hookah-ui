@@ -1,0 +1,217 @@
+# telltale: the log of phase 2 of spec 0163: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 163
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-28T23:37:57Z"
+  plan: |-
+    Files: plugins/ui/.forks/dsh-client-ui-workspace (service hookahModes from plugins/ui/client/modes.js: registered modes, the current one, kept in the browser; the list of sessions without a project's unless the setting shows them; in another mode the heading has the mode's name and the list is the mode's body, slot hookah.mode, while search, dialogs and scrolling stay dsh's; families.ts, FamilyToggle and huiNest go), plugins/ui/.forks/dsh-client-ui-sidebar (the switch in the logo row, a column on the rail, the mode's own first row in place of New session), plugins/ui/client/brand.jsx (no badge, row 8), plugins/ui/host/index.js (setting projectSessions), plugins/core/client (group Modes with that one switch, row 13; the others with Chat in phase 3), plugins/projects/client (registers the mode, its list, dot and New project; its sidebar entry only without the switch, row 16), plugins/projects/host/routes.js (owners names former coordinators, archived threads and threads without a coordinator too, row 11). Rows 8, 9, 10, 11, 13, 16. Agreed with the owner before this phase: a mode's button is there only when the mode is; Projects opens today's overview until phase 3; the mode follows the session on screen. Not settled by the spec, mine: Code goes back to the last session of Code, else to a new one; in the phone's drawer the first press only changes the list; projects stand by name, not by what waits, so rows do not jump; with the setting on, a project's session opened in Code leaves the mode at Code; a fork of a thread is a plain session.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-28T23:47:28Z"
+  attempt: 1
+  claim: |-
+    with a coordinator hidden, its project's home stands in Code as an empty workspace
+  evidence: plugins/projects/host/coordinator.js:237-262
+  action: decided
+  proposal: |-
+    ASSUMED: Code has no row for a workspace that holds a coordinator and no session of Code; one whose sessions are all threads keeps its row, and so does one with the new session on screen
+  options:
+  - "an empty row for each project's home: noise with every project"
+  - "hide every workspace left empty: a repository could not start a session"
+  lean: "hide the coordinators' homes"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T23:47:28Z"
+  attempt: 1
+  claim: the spec does not say when the mode changes by itself
+  evidence: plugins/ui/client/modes.js:49-63
+  action: decided
+  proposal: |-
+    ASSUMED: the mode follows a session or a mode's page that comes to the main view, once for each; a new session without a message changes nothing, and with 'Show project sessions in Code' on a project's session opened in Code leaves the mode
+  options:
+  - |-
+    the mode changes by the switch only: an opened thread has no row in the list beside it
+  lean: follow
+- n: 4
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:47:28Z"
+  attempt: 1
+  claim: |-
+    Chat, its folder and the mode to open at have nothing to set before Chat exists
+  evidence: plugins/core/client/settings.jsx:30-53
+  action: departed
+  proposal: |-
+    ASSUMED: until phase 3 the group Modes has 'Show project sessions in Code' only, kept with the look's settings as projectSessions; the group is there while the look and Projects are on
+  options:
+  - "all rows now: switches without an effect"
+  lean: one row now
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-28T23:47:28Z"
+  attempt: 1
+  claim: |-
+    the mode Code hides what the owners route names, so the route names every session of a project
+  evidence: plugins/projects/host/routes.js:158-177
+  action: decided
+  proposal: |-
+    ASSUMED: the owners route names former coordinators and archived threads too, under the current coordinator, and under the project's id while there is none; a removed thread and a fork of a thread are plain sessions
+  options:
+  - "a second route for the hidden ones: two answers that can differ"
+  lean: one map
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T23:47:53Z"
+  attempt: 1
+  claim: |-
+    the spec does not say what the main view shows when the reader presses a mode
+  evidence: plugins/ui/client/modes.js:79-87
+  action: decided
+  proposal: |-
+    ASSUMED: Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens
+  options:
+  - |-
+    a press changes the list only: the main view then belongs to another mode
+  - |-
+    remember the last session of each mode: Projects would have no way to its overview
+  lean: as proposed
+- n: 7
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:47:53Z"
+  attempt: 1
+  claim: |-
+    row 10 gives no order of the projects, and no place for one that opens no session
+  evidence: plugins/projects/client/Side.jsx:17-38
+  action: departed
+  proposal: |-
+    ASSUMED: projects stand by name, so no row moves when a thread starts to wait; a project without a coordinator, or archived, opens its page until phase 3
+  options:
+  - |-
+    those that wait first, as in the overview: rows change places under the pointer
+  lean: by name
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-28T23:55:22Z"
+  attempt: 1
+  claim: |-
+    the owner saw a project's workspace in Code whose other sessions were archived or unused; p2#2 kept such a row
+  evidence: plugins/ui/test/sessions.test.mjs:122-129
+  action: decided
+  proposal: |-
+    ASSUMED: Code has no row for a workspace that has sessions of a project and no session Code shows; an archived one counts where the view shows archived rows, an unused new session never does. It is back once a session of Code starts there
+  options:
+  - |-
+    keep a repository only threads work in: the owner asked why the row stays
+  lean: "hide it (owner 2026-12-29; replaces p2#2)"
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T23:55:22Z"
+  attempt: 1
+  claim: |-
+    a new session without a named workspace took the one of the session on screen, a coordinator's home
+  evidence: plugins/ui/test/modes.test.mjs:52-57
+  action: decided
+  proposal: |-
+    ASSUMED: a new session nobody named a workspace for starts in the workspace on screen if Code has a row for it, else in the latest one Code has; with none, dsh asks for a workspace. While the owners are not known yet, as in a tab's first second, dsh's own choice stands
+  options:
+  - "dsh's choice: Code starts in the folder it hides"
+  lean: as proposed
+- n: 10
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:55:22Z"
+  attempt: 1
+  claim: |-
+    row 13 has Projects on or off in the group Modes, and the same page has the plugin's own switch right above
+  evidence: plugins/core/client/settings.jsx:28-45
+  action: departed
+  proposal: |-
+    ASSUMED: the switch of the plugin Projects on Settings, Hookah Harness is the mode's too; the group Modes has none for it
+  options:
+  - "a second switch: two that mean nearly the same"
+  lean: one switch
+- n: 11
+  decision: 16
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:55:22Z"
+  attempt: 1
+  claim: with the switch in the sidebar the entry Projects would be there twice
+  evidence: plugins/projects/client/index.jsx:112-123
+  action: departed
+  proposal: |-
+    ASSUMED: with the look on, the entry Projects leaves the sidebar's list with phase 2, as agreed with the owner; the page itself stays until phase 3. Without the look the entry stays
+  options:
+  - "keep both until phase 3: two ways to one page"
+  lean: one way in
+- n: 12
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:55:22Z"
+  attempt: 1
+  claim: |-
+    the spec does not say what the search shows, nor what Code shows before the owners are known
+  evidence: plugins/projects/README.md:110-121
+  action: departed
+  proposal: |-
+    ASSUMED: the search finds the sessions of projects in every mode; until the host's first answer, and for up to one poll after a thread is made, Code can show a project's session
+  options:
+  - "hide in the search too: a thread could not be found by name"
+  - "an empty list until the first answer: Code waits for Projects"
+  lean: as proposed
+- n: 13
+  at: "2026-12-28T23:55:22Z"
+  review: |-
+    23 findings: 6 bugs fixed with tests, 7 logged (p2#8-14), the rest already logged or in the plan; 0006, 0010, 0042 and 0144 get their pointers as rows after the phase
+- n: 14
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:55:34Z"
+  attempt: 1
+  claim: the spec does not say whether a paused project waits for the owner
+  evidence: plugins/projects/test/side.test.js:37-39
+  action: departed
+  proposal: |-
+    ASSUMED: a paused project and a proposed rule count as waiting for the owner, in the switch and in the project's row, as on the overview
+  options:
+  - "count sessions only: a project that hit its budget would rest unseen"
+  lean: count them
+- n: 15
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:55:34Z"
+  attempt: 1
+  claim: the spec is silent on the other parts of the sidebar while a mode is on
+  evidence: plugins/ui/client/ModeSwitch.jsx:1-17
+  action: departed
+  proposal: |-
+    ASSUMED: without another mode there is no switch; in Projects the wordmark opens its overview; adding a workspace by the shortcut goes to Code; the shortcut for a new session stays dsh's in every mode
+  options:
+  - a switch with one button
+  lean: as proposed
+- n: 16
+  at: "2026-12-28T23:55:34Z"
+  note: |-
+    The review's 7 logged findings are p2#8 to #12, #14 and #15; the last two were logged after the review's entry.

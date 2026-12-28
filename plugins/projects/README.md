@@ -107,6 +107,15 @@ model, else on the one in Settings, else on DSH's default subagent model.
 - A report owes no new review when the last one held every criterion and nothing changed
   since, or only files your Skip review list names.
 
+## In the sidebar
+
+With the look on, the switch beside the name has a mode Projects. It lists the projects, each
+with who waits for you and what works, and a click opens its coordinator. Pressing Projects
+opens the page of all projects; "New project" adds one. An amber dot in the switch says that
+something waits for you, in whichever mode you are. In the mode Code the sidebar has no rows
+for coordinators and threads, nor for a workspace that has nothing else; Settings, Hookah Harness, "Show project sessions in Code" puts
+them back. Without the look, Projects is an entry in dsh's own list.
+
 ## In the coordinator's session
 
 A project you add on the page starts its coordinator by itself. Its session panel lists the

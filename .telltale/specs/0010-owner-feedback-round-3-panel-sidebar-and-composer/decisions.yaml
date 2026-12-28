@@ -30,10 +30,15 @@ decisions:
     why: "Spec 0044: the owner picked 1A"
 - id: 3
   grade: ASSUMED
-  text: |-
-    Pressing a family's 'N sessions' toggle while one of its nested sessions is the open session opens the parent session and stores the family folded; otherwise the toggle flips the stored fold as before. A family holding the open session still renders open (spec 0006 row 8), so the fold shows once the parent is open.
+  text: "Superseded by spec 0163 row 11: there are no families to fold any more."
   paths:
   - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      Pressing a family's 'N sessions' toggle while one of its nested sessions is the open session opens the parent session and stores the family folded; otherwise the toggle flips the stored fold as before. A family holding the open session still renders open (spec 0006 row 8), so the fold shows once the parent is open.
+    why: "0163 phase 2"
 - id: 4
   grade: ASSUMED
   text: |-

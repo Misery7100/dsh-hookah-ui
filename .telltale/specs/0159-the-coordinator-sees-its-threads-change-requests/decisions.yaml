@@ -25,9 +25,15 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    In the sidebar a request that a session under an owner named by another plugin (sessionOwners, 0038) has too is that session's: the owner's row has no icon for it, and folded it shows the urgent one beside the toggle as in 0042 row 26. A request the owner's row has alone keeps its icon at the title. Under dsh's own parents 0042 row 26 stays.
+    In the sidebar a request that a session under an owner named by another plugin (sessionOwners, 0038) has too is that session's: the owner's row has no icon for it, which shows only with 'Show project sessions in Code' on. A request the owner's row has alone keeps its icon at the title.
   paths:
   - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      In the sidebar a request that a session under an owner named by another plugin (sessionOwners, 0038) has too is that session's: the owner's row has no icon for it, and folded it shows the urgent one beside the toggle as in 0042 row 26. A request the owner's row has alone keeps its icon at the title. Under dsh's own parents 0042 row 26 stays.
+    why: "0163 phase 2: no session stands under another one"
 - id: 5
   grade: ASSUMED
   text: |-

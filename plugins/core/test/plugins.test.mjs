@@ -79,7 +79,7 @@ test('what could not be done is said, and a change that waits for a restart keep
 })
 
 /** The built browser half on a page: what it registers, and the settings page drawn as a tree of plain objects. */
-function page(access = true, asked) {
+function page(access = true, asked, modes = { status: 'loading' }) {
   const cells = [], slots = {}, focused = []
   let at = 0, entry, effects = []
   const cell = make => { const i = at++; if (!(i in cells)) cells[i] = make(); return [cells[i], value => { cells[i] = value }] }
@@ -94,6 +94,7 @@ function page(access = true, asked) {
   const rows = { 'hookah-ui': true, 'hookah-projects': false }
   const ctx = {
     effect: run => run(), on: () => () => {}, inject: (_, run) => run(ctx),
+    configForms: { get: () => ({ getSnapshot: () => modes, subscribe: () => () => {}, set: async (field, value) => { modes.sent = [field, value]; return !modes.refuses } }) },
     slots: { inject: (_, run) => run(), register: (options, component) => { slots[options.name] = { options, component }; return () => {} } },
     remoteAccess: { whenAccess: (_, run) => { if (access) run() } },
     remote: { $on: () => () => {}, pluginManager: {
@@ -117,7 +118,7 @@ function page(access = true, asked) {
       else if (node.props.ref) node.props.ref.current = { focus: () => focused.push(node.props.className) }
       return found.text = walk(node.props.children)
     }
-    walk(component({ ...props, usePlugins: pick => pick(hooks.plugins.getSnapshot()), renderSlot: (name, _, { only }) => element('slot', { name, only }) }))
+    walk(component({ ...props, usePlugins: pick => pick(hooks.plugins.getSnapshot()), useModes: pick => pick(hooks.modes.getSnapshot()), renderSlot: (name, _, { only }) => element('slot', { name, only }) }))
     for (const run of effects) run()
     return { all, find: (type, text = '') => all.find(e => e.type === type && (e.text + (e.props.label ?? '')).includes(text)) }
   }
@@ -148,6 +149,21 @@ test('the page lists each plugin with its switch, and opens what the plugin put 
   assert.equal(now.find('slot'), undefined, 'one that is off has nothing to set')
   now.find('Switch').props.onChange(true); await p.settle(); now = p.draw()
   assert.equal(now.find('slot').props.only, 'hookah-projects')
+})
+
+test('the group Modes is there with the look and Projects on, and says when a change was not saved (0163 row 13)', async () => {
+  const modes = { status: 'ready', writable: true, value: {}, refuses: true }, p = page(true, undefined, modes), LABEL = 'Show project sessions in Code'
+  await p.settle()
+  assert.equal(p.draw().find('Switch', LABEL), undefined, 'Projects is off')
+  p.draw().find('Switch', 'Projects').props.onChange(true); await p.settle()
+  let now = p.draw().find('Switch', LABEL)
+  assert.deepEqual([now.props.checked, now.props.disabled], [false, false])
+  now.props.onChange(true); await p.settle()
+  assert.deepEqual([modes.sent, p.draw().all.some(e => e.props.role === 'alert')], [['projectSessions', true], true])
+  Object.assign(modes, { refuses: false, value: { projectSessions: true } })
+  p.draw().find('Switch', LABEL).props.onChange(true); await p.settle()
+  now = p.draw()
+  assert.deepEqual([now.find('Switch', LABEL).props.checked, now.all.some(e => e.props.role === 'alert')], [true, false])
 })
 
 test('who may not manage plugins has no such page, and its styles reach no other plugin', () => {

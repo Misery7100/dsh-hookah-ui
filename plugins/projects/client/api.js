@@ -49,7 +49,7 @@ export function poll(url, onData, onError) {
  * selects itself again (0128 rows 1, 29). The view, the thread Archive dialog's job, how long
  * to hold the panel, and which of the page and a coordinator's view was drawn last (0163 row 5).
  */
-export const kept = { view: { view: 'dashboard' }, archive: undefined, projectArchive: undefined, holdUntil: 0, home: undefined, notify: undefined, reload: undefined }
+export const kept = { view: { view: 'dashboard' }, archive: undefined, projectArchive: undefined, adding: false, holdUntil: 0, home: undefined, notify: undefined, reload: undefined }
 
 /** Run an archive with the panel held while it is in flight and for 3 s after. */
 export const holding = async (run) => {

@@ -2760,3 +2760,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 264
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:48:24Z"
+  attempt: 1
+  claim: |-
+    0163 p2: the switch's rules are scoped as every rule of the look, as css.test.mjs checks; its component is in the sidebar copy
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
+  action: decided

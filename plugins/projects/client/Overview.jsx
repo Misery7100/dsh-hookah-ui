@@ -4,7 +4,7 @@ import { IconChevronRightOutlineRegular, IconFolderOpenOutlineRegular, IconPlusO
 import { Button } from '../../../kit/kit.jsx'
 import { Cell, Strip, Week } from './numbers.jsx'
 import { List } from './rows.jsx'
-import { isWorking, localDayOf, money, pausedText, shortNames, threadRows } from './state.js'
+import { isWorking, localDayOf, money, pausedText, shortNames, threadRows, waitsOf } from './state.js'
 import { fill, plural } from './words.js'
 
 const sum = (list, of) => list.reduce((total, item) => total + (of(item) ?? 0), 0)
@@ -49,9 +49,8 @@ export function Overview({ data, asking, onOpen, onAdd, t, ...rest }) {
   const [archived, setArchived] = useState(false), [opened, setOpened] = useState(undefined)
   const live = data.projects.filter(p => p.archivedAt === undefined), old = data.projects.filter(p => p.archivedAt !== undefined)
   const { needs, progress } = threadRows(live, { history: false, projectRows: true, asking })
-  // What waits for the owner first, a proposed rule too (0140 row 10).
-  const waits = project => needs.filter(row => row.project === project).length + (project.ruleProposals?.length ?? 0)
-  const shown = archived ? old : [...live].sort((a, b) => waits(b) - waits(a) || a.name.localeCompare(b.name))
+  // What waits for the owner first.
+  const shown = archived ? old : [...live].sort((a, b) => waitsOf(b, asking) - waitsOf(a, asking) || a.name.localeCompare(b.name))
   const list = { named: true, opened, setOpened, t, ...rest }
   return <>
     <header className="hui-pj-top"><h1>{t('title')}</h1>

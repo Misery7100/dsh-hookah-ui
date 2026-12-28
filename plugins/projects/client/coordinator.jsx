@@ -6,7 +6,7 @@ import { Jobs, useJobs } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, usePanelState } from './live.js'
 import { Project } from './Project.jsx'
 import { toneOf } from './rows.jsx'
-import { HISTORY, NEEDS, ago, clock, isWorking, money, saidDone, signalOf, stateLabel } from './state.js'
+import { ago, briefly, clock, HISTORY, isWorking, money, NEEDS, saidDone, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
 const WORKS = ['working', 'fixing', 'prOpening', 'checksRunning']
@@ -28,11 +28,10 @@ export function wordOf({ state, theirs, thread, entry, at }, t) {
   return t(`line${state[0].toUpperCase()}${state.slice(1)}${theirs ? 'Theirs' : ''}`)
 }
 
-const BRIEF = { agoNow: 'briefNow', agoMin: 'briefMin', agoHour: 'briefHour', agoDay: 'briefDay' }
 
 /** The state in the card over a line, with one age, worded as a subagent's: of a finished thread dsh tells it itself. */
 function stateOf(row, now, t) {
-  const brief = key => t(BRIEF[key] ?? key), { state, thread } = row
+  const brief = briefly(t), { state, thread } = row
   const more = HISTORY.includes(state) ? '' : state === 'idle' ? thread.lastReportAt !== undefined && ago(thread.lastReportAt, now, brief) : signalOf(row, now, brief)
   return [stateLabel(row, t), more].filter(Boolean).join(' · ')
 }

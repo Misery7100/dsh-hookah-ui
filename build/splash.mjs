@@ -3,7 +3,7 @@
 import { buildSync, transformSync } from 'esbuild'
 import { readFileSync } from 'node:fs'
 import { readCss } from './css.mjs'
-import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, LETTERS } from '../plugins/ui/client/brand-art.js'
+import { COAL, COAL_BOX, LETTERS, NAME_BOX } from '../plugins/ui/client/brand-art.js'
 
 /** A token's light and dark value in styles.css; dark falls back to light, as in the stylesheet. */
 export function tokenOf(styles, name) {
@@ -14,10 +14,9 @@ export function tokenOf(styles, name) {
   return { light, dark }
 }
 
-const at = ({ x, y, width, height, rx }) => `x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}"`
 const HTML = `<div id="hookah-ui-splash" aria-hidden="true"><i data-part="side"></i><i data-part="input"></i>`
   + `<i data-part="mark"><svg width="24" height="24" viewBox="${COAL_BOX}" fill="currentColor"><path d="${COAL}"/></svg>`
-  + `<svg data-part="name" width="132" height="24" viewBox="26 0 132 24" fill="currentColor"><path d="${LETTERS}"/><g transform="translate(${BADGE_SHIFT} 0)"><rect ${at(BADGE_RECT)}/><path data-letters d="${BADGE_LETTERS.join('')}"/></g></svg></i>`
+  + `<svg data-part="name" width="${NAME_BOX[2]}" height="${NAME_BOX[3]}" viewBox="${NAME_BOX.join(' ')}" fill="currentColor"><path d="${LETTERS}"/></svg></i>`
   + `<p data-part="words">Loading plugins…</p></div>`
 
 export function splashRows() {

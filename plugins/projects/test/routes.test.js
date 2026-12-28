@@ -55,7 +55,7 @@ test('panel state route reports projects, threads, and live state/model/tokens',
   ctx.dispose()
 })
 
-test('owners route: each open thread under its project\'s current coordinator, which is its own owner (0144 rows 1-2)', async () => {
+test('owners route: every session of a project under its current coordinator, which is its own owner; without one under the project (0144 rows 1-2, 0163 row 11)', async () => {
   const root = tmp()
   const repo = tmp()
   const thread = (projectId, rest) => ({ projectId, dir: '/r', worktree: '/w', branch: 'b', task: 't', createdAt: 1, ...rest })
@@ -82,7 +82,7 @@ test('owners route: each open thread under its project\'s current coordinator, w
   })
   apply(ctx, { root, refreshMs: 2000 })
   const read = async () => { const r = await routes['/hookah/projects/owners'].resource(new Request('http://x/hookah/projects/owners')); return [r.status, await r.json()] }
-  const owners = { c2: 'c2', c3: 'c3', open: 'c2', resolved: 'c2', other: 'c3' }
+  const owners = { c1: 'c2', c2: 'c2', c3: 'c3', open: 'c2', resolved: 'c2', archived: 'c2', other: 'c3', hubless: 'bare' }
   assert.deepEqual(await read(), [200, { refreshMs: 2000, owners }])
   // A thread the owner starts from the panel has no parent in DSH, and belongs to the coordinator all the same.
   const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ projectId: 'dot', task: 'from the panel' })) } }

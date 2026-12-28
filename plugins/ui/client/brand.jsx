@@ -1,6 +1,6 @@
 // Specs 0013 and 0048: Mr. Coal in place of the whale, as the sidebar's mark beside 'hookah' and on the start screen.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BADGE_LETTERS, BADGE_RECT, BADGE_SHIFT, COAL, COAL_BOX, LETTERS } from './brand-art.js'
+import { COAL, COAL_BOX, LETTERS, NAME_BOX } from './brand-art.js'
 import { POKE, stand } from './coal.js'
 import { NEWS, ashFirst, brokeOf, coalOf, leftOf } from './desk.js'
 import { useBroke, useHeld } from './held.js'
@@ -15,7 +15,7 @@ export function CoalMark({ size = 24 }) {
 }
 
 /**
- * 'hookah' and dsh's HARNESS badge (row 2), on BrandWordmark's metrics: 24 units tall.
+ * 'hookah' on BrandWordmark's metrics: 24 units tall (spec 0163 row 8).
  * dsh draws the name only while the sidebar is open, so it also says so to the stylesheet:
  * html[data-hui-side] (spec 0022 row 3), set before the browser paints.
  */
@@ -25,19 +25,8 @@ export function HookahName({ size = 24 }) {
     return () => { delete document.documentElement.dataset.huiSide }
   }, [])
   return (
-    <svg width={(size * 132) / 24} height={size} viewBox="26 0 132 24" fill="none" aria-hidden="true">
+    <svg width={(size * NAME_BOX[2]) / NAME_BOX[3]} height={size} viewBox={NAME_BOX.join(' ')} fill="none" aria-hidden="true">
       <path d={LETTERS} fill="currentColor" />
-      <g transform={`translate(${BADGE_SHIFT} 0)`}>
-        <rect {...BADGE_RECT} fill="currentColor" />
-        <g clipPath="url(#hookah-ui-badge-clip)">
-          {BADGE_LETTERS.map(d => <path key={d} d={d} fill="var(--dsw-alias-label-primary-inverted)" />)}
-        </g>
-        <defs>
-          <clipPath id="hookah-ui-badge-clip">
-            <rect width="46" height="14" transform="translate(132.348 5.5)" />
-          </clipPath>
-        </defs>
-      </g>
     </svg>
   )
 }

@@ -12,13 +12,15 @@ const buttonsIn = (tree) => nodes(tree).filter((n) => n.type === 'button')
 /** A component of the browser half over a polled state: the page unless `slot` names another. Clicks, picks and what each POST sent. */
 async function mount(state, { slot = 'main', onPost, t = (key) => key, navigatorValue, models = [], providers, presets = [] } = {}) {
   const runtime = hookRuntime(), registered = {}, opened = [], layout = layoutStub(), posted = [], copied = []
-  let dictionary
+  let dictionary, mode
   loadClient(runtime.React).api.apply({
     effect: (fn) => fn(),
     locale: { register: (_ns, d) => { dictionary = d; return () => {} }, bind: () => (key) => key },
     inject: () => {},
     slots: { inject: (_owner, fn) => fn(), register: (options, component) => { registered[options.name] = { options, component } } },
     layout,
+    // The look's switch, when a test sets a mode.
+    get: (name) => (name === 'hookahModes' && mode !== undefined ? { getSnapshot: () => ({ mode }) } : undefined),
     uiWorkspace: { openSession: (id) => opened.push(id) },
   })
   const saved = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, 'navigator')]
@@ -46,7 +48,7 @@ async function mount(state, { slot = 'main', onPost, t = (key) => key, navigator
   // t: 'en' reads the module's own English dictionary.
   const page = {
     Page, runtime, posted, copied, opened, layout, registered, dictionary, models, tree: undefined,
-    asking: new Map(),
+    asking: new Map(), inMode: (id) => { mode = id },
     // As dsh gives it to every slot.
     props: { useSessionStatus: (select) => select(page.asking), ...registered[slot].options.inject(), t: t === 'en' ? (key) => dictionary.en[key] ?? key : t },
     render() { page.tree = runtime.render(Page, page.props); return page.tree },
@@ -124,6 +126,40 @@ test('client module: React and dsh\'s controls come from the module table; the s
   assert.equal(registered.main.options.key, 'hookah-projects')
   assert.equal(registered['hookah.settings.module'].options.id, 'hookah-projects', 'its part of the package\'s settings page (0051 row 3)')
   assert.equal(registered['settings.section'], undefined, 'and no page of its own')
+})
+
+test('in the look\'s sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)', async () => {
+  const saved = globalThis.fetch, listed = new Set(), slots = {}, panels = [], logged = mock.method(console, 'error', () => {})
+  const state = { projects: [projectOf('dot', 'Dot', { coordinator: { sessionId: 'c1', state: 'idle' }, threads: [threadOf('t1', 'a', 'idle')] }), projectOf('new', 'New', { coordinator: { sessionId: 'new', state: 'idle' }, threads: [] })] }
+  let mode, over, gone = 0
+  globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => ({ refreshMs: 60000, ...url.endsWith('/owners') ? { owners: { c1: 'c1', t1: 'c1' } } : structuredClone(state) }) })
+  const marks = new Map(), status = { getSnapshot: () => marks, subscribe: () => () => {} }
+  const ctx = {
+    effect: (fn) => fn(), layout: { ...layoutStub(), selectPanel: (id) => { panels.push(id) } },
+    locale: { register: () => () => {}, bind: () => (key) => key },
+    slots: { inject: (_owner, fn) => fn(), register: (options, component) => { slots[options.name] = { options, component }; listed.add(options.name); return () => { listed.delete(options.name) } } },
+    inject: (names, fn) => { if (names[0] === 'hookahModes') fn({ ...ctx, effect: (run) => { over = run() }, uiSession: { sessionStatus: status }, hookahModes: { register: (entry) => { mode = entry; return () => { gone += 1 } } } }) },
+  }
+  try {
+    loadClient(hookRuntime().React).api.apply(ctx)
+    assert.deepEqual([listed.has('sidebar.panellist'), slots['hookah.mode'].options.id, mode.id, mode.panel, mode.label(), mode.first.label()], [false, 'projects', 'projects', 'hookah-projects', 'title', 'newProject'])
+    assert.equal(mode.holds('t1'), undefined, 'not known yet')
+    const stops = [mode.heard(() => {}), mode.waits.subscribe(() => {})]
+    await settle()
+    assert.deepEqual(['t1', 'c1', 'new', 'chat', 'toString'].map(mode.holds), [true, true, true, false, false], 'one that has its row before its owner too')
+    assert.equal(mode.waits.getSnapshot(), false)
+    marks.set('t1', { pendingInteraction: 'question' })
+    assert.equal(mode.waits.getSnapshot(), true, 'a thread asks')
+    mode.open()
+    mode.first.run()
+    assert.deepEqual(panels, ['hookah-projects', 'hookah-projects'])
+    for (const stop of stops) stop()
+    over()
+    assert.deepEqual([gone, listed.has('sidebar.panellist')], [1, true], 'the look is off: the entry is back')
+  } finally {
+    globalThis.fetch = saved
+    logged.mock.restore()
+  }
 })
 
 test('the page with no projects, and when the host cannot be read', async () => {
@@ -813,6 +849,11 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     page.layout.set(null)
     await later()
     assert.deepEqual(page.layout.selected, ['hookah-projects'])
+    page.inMode('code')
+    page.layout.set(null)
+    await later()
+    assert.deepEqual(page.layout.selected, ['hookah-projects'], 'nor once the reader pressed Code')
+    page.inMode('projects')
     const realNow = Date.now
     Date.now = () => realNow() + 3001
     try { page.layout.set(null); await later() } finally { Date.now = realNow }

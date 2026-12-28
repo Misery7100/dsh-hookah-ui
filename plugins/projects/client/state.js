@@ -1,5 +1,5 @@
 // What a thread, a pull request and a project owe the owner, as the rows say it (0128 rows 6-12, 0105 p3). No drawing here.
-import { fill } from './words.js'
+import { fill, plural } from './words.js'
 
 // The Needs you states in their order, then In progress (0162 row 1, 0105 p3#2).
 export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'paused']
@@ -104,6 +104,39 @@ export function threadRows(projects, { history, projectRows, asking }) {
   return {
     needs: rows.filter((row) => NEEDS.includes(row.state) && !row.theirs).sort((a, b) => order(a, NEEDS) - order(b, NEEDS) || a.at - b.at),
     progress: rows.filter((row) => row.theirs || (PROGRESS.includes(row.state) && !NEEDS.includes(row.state))).sort((a, b) => order(a, PROGRESS) - order(b, PROGRESS) || a.at - b.at),
+  }
+}
+
+/** How much of a project waits for the owner, a proposed rule too (0140 row 10). */
+export const waitsOf = (project, asking) => threadRows([project], { history: false, projectRows: true, asking }).needs.length + (project.ruleProposals?.length ?? 0)
+
+const BRIEF = { agoNow: 'briefNow', agoMin: 'briefMin', agoHour: 'briefHour', agoDay: 'briefDay' }
+/** An age in as few letters as a hover card has. */
+export const briefly = (t) => (key) => t(BRIEF[key] ?? key)
+
+/** The project whose session the main view has; `byId` are dsh's sessions, `owners` the host's map. */
+export function projectOnScreen(projects, byId, owners) {
+  let session = Object.values(byId).find(({ retainedBy }) => (retainedBy?.mainView ?? 0) > 0)
+  // A subagent or a side conversation belongs to the session it came from.
+  for (const seen = new Set(); ['subagent', 'side'].includes(session?.origin) && !seen.has(session.id) && byId[session.parentId] !== undefined;) { seen.add(session.id); session = byId[session.parentId] }
+  // A thread opens in its coordinator's place; without one the host names the project (0163 row 11).
+  const owner = owners?.[session?.id]
+  return owner === undefined ? undefined : projects.find(project => project.id === owner || project.coordinator?.sessionId === owner)?.id
+}
+
+/** A project's row in the sidebar (0163 row 10): its words, the tone of its dot, and the coordinator it opens, if there is one to open. */
+export function sideRow(project, asking, now, t) {
+  const led = hasCoordinator(project), sessionId = led ? project.coordinator.sessionId : undefined
+  if (project.archivedAt !== undefined) return { words: fill(t('sideArchived'), { ago: ago(Date.parse(project.archivedAt), now, briefly(t)) }) }
+  const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking })
+  const need = needs.length + (project.ruleProposals?.length ?? 0), working = progress.filter(isWorking).length
+  const leading = led && (project.coordinator.state === 'working' || asking?.get(sessionId)?.running === true)
+  const said = [project.pausedAt !== undefined && t('statePaused'), need > 0 && plural(t, 'needYou', need),
+    working > 0 ? fill(t('workingCount'), { n: working }) : leading && t(need > 0 ? 'working' : 'stateWorking'), !led && t('sideNoCoordinator')].filter(Boolean)
+  const last = Math.max(0, project.coordinator?.lastTurnAt ?? 0, ...project.threads.map((thread) => thread.lastReportAt ?? 0))
+  return {
+    words: said.join(' · ') || [t('sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
+    tone: need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading ? 'work' : undefined, sessionId,
   }
 }
 

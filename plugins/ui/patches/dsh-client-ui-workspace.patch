@@ -1,17 +1,43 @@
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7cba1a7..589bffc 100644
+index 7cba1a7..246eac8 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
-@@ -292,6 +292,8 @@ export type WorkspaceBrowserInjected = {
+@@ -141,6 +141,9 @@ export interface SessionRowTrailingOwnerProps {
+   readonly sessionId: SessionId
+ }
+ 
++/** hookah-harness (spec 0163): what `hookahModes` tells (client/modes.js). */
++export interface HuiModes { mode: string, modes: readonly { id: string, label: () => string }[] }
++
+ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+   interface SlotMap {
+     /** Directory-flow hole under the conversation empty-state picker (declared by the WorkspacePicker entry). */
+@@ -179,6 +182,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * its trailing status line. Mounted only while that card is open.
+      */
+     'sidebar.session.row.hover': { kind: 'list'; scope: 'root'; owner: SessionRowScheduleOwnerProps }
++    /** hookah-harness (spec 0163 row 10): a mode's list, by its id. */
++    'hookah.mode': { kind: 'list'; scope: 'root'; owner: Record<never, never> }
+     /**
+      * Legacy external Session menu rows, in ascending `order`, rendered
+      * together before the built-in Archive action. Built-in actions use
+@@ -292,7 +297,15 @@ export type WorkspaceBrowserInjected = {
      hostInfo: HostObservable<RemoteHostFacts>
      workspaceShortcuts: HostObservable<WorkspaceShortcutState>
      shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
 +    /** hookah-harness (spec 0038): owners that other plugins named, by session id. */
 +    sessionOwners: HostObservable<ReadonlyMap<string, string>>
++    /** hookah-harness (spec 0163): the sidebar's modes but Code, and the one that is on. */
++    modes: HostObservable<HuiModes>
++    /** hookah-harness (spec 0163 row 13): whether Code shows the sessions of the other modes too. */
++    everywhere: HostObservable<boolean>
    }
++  /** hookah-harness: put on a mode; `quiet` leaves the main view as it is. */
++  pickMode: (id: string, quiet?: boolean) => void
    /** Open the browser search and focus its input. */
    requestSearch: () => void
-@@ -497,11 +499,11 @@ export interface SessionRenameDialogInjected {
+   /** Request the existing directory picker. */
+@@ -497,11 +510,11 @@ export interface SessionRenameDialogInjected {
  /** Existing overlay share: the current notice and its dismissal. */
  export interface RowToastInjected {
    hooks: {
@@ -27,6 +53,14 @@ index 7cba1a7..589bffc 100644
  }
  
  /** Business callbacks injected into their keyed Toast presentations. */
+@@ -545,6 +558,7 @@ export type WorkspaceBrowserProps =
+     | 'sidebar.session.row.trailing'
+     | 'sidebar.session.row.leading'
+     | 'sidebar.session.row.hover'
++    | 'hookah.mode'
+   >
+   & PropsStore<WorkspaceViewStoreHandle>
+   & Omit<WorkspaceBrowserInjected, 'hooks'>
 diff --git a/src/client/contract/toast.ts b/src/client/contract/toast.ts
 index 9dedc8d..110c993 100644
 --- a/src/client/contract/toast.ts
@@ -40,137 +74,21 @@ index 9dedc8d..110c993 100644
    onDone: () => void
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
-diff --git a/src/client/families.ts b/src/client/families.ts
-new file mode 100644
-index 0000000..0be6a5b
---- /dev/null
-+++ b/src/client/families.ts
-@@ -0,0 +1,112 @@
-+/**
-+ * hookah-harness (spec 0006): child sessions nested one level under the
-+ * session they were forked or rewound from, when that session is listed in
-+ * the same group. Pure, so test/families.test.mjs runs it without a browser.
-+ */
-+import type { SessionId } from '@deepseek-ai/dsh-session/types'
-+
-+/** The most urgent child state a folded family shows, as StateDot names it (row 6). */
-+export type FamilyRoll = 'warning' | 'error' | 'done' | 'ongoing'
-+
-+/** Facts a parent row needs about its nested sessions. */
-+export interface Family {
-+  count: number
-+  open: boolean
-+  /** One of the nested sessions is the open session (spec 0010 row 3). */
-+  holdsCurrent?: true
-+  roll?: FamilyRoll
-+  /** Folded sessions with a change request (spec 0042 row 26); the stylesheet shows the one that needs somebody. */
-+  requests?: readonly SessionId[]
-+}
-+
-+/**
-+ * The stored folds after a toggle press: fold true folds, false unfolds,
-+ * absent flips (spec 0010 row 3).
-+ */
-+export function nextFolded(ids: readonly SessionId[], id: SessionId, fold?: boolean): SessionId[] {
-+  const folds = fold ?? !ids.includes(id)
-+  const rest = ids.filter(other => other !== id)
-+  return folds ? [...rest, id] : rest
-+}
-+
-+/**
-+ * Put each session under the top listed session of its parent chain (rows 1, 2).
-+ * A family sits where its first member sits in the caller's order, so the
-+ * newest activity of any member places it in 'updated' order (row 7).
-+ * @param members - one group's visible rows, in render order.
-+ * @param parentOf - the parent session id of any known session.
-+ * @param archived - archived ids: they may nest, never take children (row 7).
-+ * @returns top-level rows in render order, each with its children in caller order.
-+ */
-+export function nestFamilies<M extends { id: SessionId, blank: boolean }>(
-+  members: readonly M[],
-+  parentOf: (id: SessionId) => SessionId | undefined,
-+  archived: ReadonlySet<SessionId>,
-+): { member: M, children: M[] }[] {
-+  const byId = new Map(members.map(m => [m.id, m]))
-+  const listed = new Set(members.filter(m => !m.blank && !archived.has(m.id)).map(m => m.id))
-+  const rootOf = new Map<SessionId, SessionId>()
-+  for (const m of members) {
-+    if (m.blank) continue
-+    const seen = new Set([m.id])
-+    for (let p = parentOf(m.id); p !== undefined && !seen.has(p); p = parentOf(p)) {
-+      // An archived parent's children go top level (row 7), not on to its own parent.
-+      if (archived.has(p)) break
-+      seen.add(p)
-+      if (listed.has(p)) rootOf.set(m.id, p)
-+    }
-+  }
-+  // A parent cycle would nest two rows under each other: both stay top level.
-+  for (const id of [...rootOf].filter(([, root]) => rootOf.has(root)).map(([id]) => id)) rootOf.delete(id)
-+  const children = new Map<SessionId, M[]>()
-+  for (const m of members) {
-+    const root = rootOf.get(m.id)
-+    if (root !== undefined) children.set(root, [...(children.get(root) ?? []), m])
-+  }
-+  const out: { member: M, children: M[] }[] = []
-+  const placed = new Set<SessionId>()
-+  for (const m of members) {
-+    const root = rootOf.get(m.id) ?? m.id
-+    if (placed.has(root)) continue
-+    placed.add(root)
-+    out.push({ member: byId.get(root) ?? m, children: children.get(root) ?? [] })
-+  }
-+  return out
-+}
-+
-+/**
-+ * The state a folded family's toggle shows (row 6): waiting, then failed,
-+ * then unread, then running; none when every child is idle or archived.
-+ */
-+export function familyRoll(children: readonly {
-+  pendingInteraction?: string | undefined
-+  failed: boolean
-+  completed: boolean
-+  running: boolean
-+  runningSubagentCount?: number
-+  archived: boolean
-+}[]): FamilyRoll | undefined {
-+  const live = children.filter(c => !c.archived)
-+  if (live.some(c => c.pendingInteraction !== undefined)) return 'warning'
-+  if (live.some(c => c.completed && c.failed)) return 'error'
-+  if (live.some(c => c.completed)) return 'done'
-+  if (live.some(c => c.running || (c.runningSubagentCount ?? 0) > 0)) return 'ongoing'
-+  return undefined
-+}
-+
-+const FOLDED_KEY = 'hookah-harness:folded'
-+
-+/** Folded parent ids, from this browser (row 8). */
-+// ponytail: ids of deleted sessions stay in the list; prune against the session list if it ever grows large.
-+export function readFolded(): SessionId[] {
-+  try {
-+    const ids: unknown = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]')
-+    return Array.isArray(ids) ? ids.filter((id): id is SessionId => typeof id === 'string') : []
-+  } catch {
-+    return []
-+  }
-+}
-+
-+export function writeFolded(ids: readonly SessionId[]): void {
-+  try { localStorage.setItem(FOLDED_KEY, JSON.stringify(ids)) } catch { /* private mode: folds last until reload */ }
-+}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..6d7e32b 100644
+index dabb0b8..2e84d18 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -52,6 +52,7 @@ import {
+@@ -52,6 +52,9 @@ import {
  } from './contract/slots.ts'
  import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
  import { UiWorkspaceService } from './navigation.ts'
 +import { createSessionOwners } from './session-owners.ts'
++import { createModes } from '../../../../client/modes.js'
++import { currentRowSessionId, huiOffered } from './tree.ts'
  import { createWorkspaceViewStore } from './stores.ts'
  import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
  import { ArchiveSessionRowButton, SessionArchiveConfirmDialog } from './session-actions/ArchiveSession.tsx'
-@@ -61,10 +62,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
+@@ -61,10 +64,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
  import { SessionRenameDialog } from './session-actions/RenameSession.tsx'
  import { RowActionToast } from './session-actions/RowActionToast.tsx'
  import { registerToasts } from './toast/register.ts'
@@ -183,7 +101,7 @@ index dabb0b8..6d7e32b 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,9 +172,12 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +174,43 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -191,14 +109,45 @@ index dabb0b8..6d7e32b 100644
 +  // hookah-harness (spec 0038): other plugins name the session each session belongs under.
 +  const { getSnapshot: ownersNow, ...sessionOwners } = createSessionOwners()
 +  ctx.provide('sessionOwners', sessionOwners)
++  // hookah-harness (spec 0163 row 13): whether Code shows the sessions of the other modes too, one of the look's settings.
++  const everywhere = createSnapshotStore(false)
++  ctx.inject(['configForms'] as never, (c: any) => {
++    const form = c.configForms.get('hookah-ui')
++    const take = (): void => { everywhere.set(form.getSnapshot().value?.projectSessions === true) }
++    c.effect(() => { const stop = form.subscribe(take); take(); return () => { stop(); everywhere.set(false) } }, 'ui-workspace: project sessions in Code')
++  })
 +  const rowToast = createSnapshotStore<readonly RowToastState[]>([])
    let toastSeq = 0
 -  const notify = (toast: RowToast): void => { rowToast.set({ ...toast, seq: ++toastSeq }) }
 +  const notify = (toast: RowToast): void => { rowToast.set(stackToast(rowToast.getSnapshot(), { ...toast, seq: ++toastSeq }, toastsWait())) }
    const uiWorkspace = new UiWorkspaceService(
      ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
++    items => huiOffered(items, sessions.list.getSnapshot(), ownersNow(), workspaces.list.getSnapshot().archivedSessionIds),
    )
-@@ -327,7 +333,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
++  // hookah-harness (spec 0163 rows 8 to 11): the sidebar's modes, for the copy of ui-sidebar and for the plugins that bring one.
++  const modes = createModes({
++    storage: window.localStorage,
++    screen: {
++      getSnapshot: () => {
++        const list = sessions.list.getSnapshot(), id = currentRowSessionId(list)
++        // A new session is nobody's until its first message.
++        return { session: id !== undefined && list.byId[id]?.blank !== true ? id : undefined, panel: ctx.layout.panelInfo.getSnapshot().activePanelId }
++      },
++      subscribe: (listener) => { const stops = [sessions.list.subscribe(listener), ctx.layout.panelInfo.subscribe(listener)]; return () => { for (const stop of stops) stop() } },
++    },
++    all: () => everywhere.getSnapshot(),
++    show: (id) => {
++      const known = id !== undefined && sessions.list.getSnapshot().byId[id as SessionId] !== undefined && !workspaces.list.getSnapshot().archivedSessionIds.includes(id as SessionId)
++      if (known) uiWorkspace.openSession(id as SessionId)
++      else uiWorkspace.startSession()
++    },
++  })
++  ctx.provide('hookahModes' as never, modes as never)
++  ctx.effect(() => modes.start(), 'ui-workspace: the mode follows the main view')
+   ctx.slots.provideRoot({
+     hooks: { workspaces: workspaces.list },
+     keyedHooks: {
+@@ -327,7 +363,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -207,16 +156,34 @@ index dabb0b8..6d7e32b 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -408,7 +414,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +428,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+     // the current Session Workspace before the recent-Workspace fallback.
+     startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
+     open: openSession,
++    pickMode: modes.pick,
+     searchSessions,
+     searchResultLimit: sessions.searchResultLimit,
+     requestSessionRename,
+@@ -408,7 +445,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
 -      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog },
 +      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog,
-+      sessionOwners: { getSnapshot: ownersNow, subscribe: sessionOwners.subscribe } },
++      sessionOwners: { getSnapshot: ownersNow, subscribe: sessionOwners.subscribe },
++      modes: { getSnapshot: modes.getSnapshot, subscribe: modes.subscribe }, everywhere },
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
+@@ -425,6 +464,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+         'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
+         'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
+         'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
++        // hookah-harness (spec 0163 row 10): the list of a mode another plugin brings, by the mode's id.
++        'hookah.mode': { kind: 'list', scope: 'root' },
+       },
+       store: viewStore,
+       inject: browserInjected,
 diff --git a/src/client/locales.ts b/src/client/locales.ts
 index f47ef97..999b053 100644
 --- a/src/client/locales.ts
@@ -534,10 +501,34 @@ index f47ef97..999b053 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..9f310b9 100644
+index 4a7051e..fde7123 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
-@@ -417,7 +417,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -204,6 +204,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+     private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
+     private readonly notify: (toast: RowToast) => void,
+     recentViewLimit: ObservableSnapshot<number | undefined>,
++    private readonly huiOffered: (items: readonly WorkspaceView[]) => readonly WorkspaceView[] = items => items,
+   ) {
+     super(ctx, 'uiWorkspace')
+     this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
+@@ -378,11 +379,13 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+     const workspace = this.workspaces.list.getSnapshot()
+     const sessions = this.sessions.list.getSnapshot()
+     const current = this.mainReference?.sessionId
++    // hookah-harness (spec 0163 row 11): not by itself in a project's home, which Code has no row for.
++    const items = this.huiOffered(workspace.items)
+     const currentWorkspaceId = current === undefined
+       ? undefined
+-      : workspace.items.find(item => item.sessionIds.includes(current))?.workspaceId
++      : items.find(item => item.sessionIds.includes(current))?.workspaceId
+     const recent = workspace.phase === 'ready' && sessions.phase === 'ready'
+-      ? recentWorkspace(workspace.items, sessions.byId)
++      ? recentWorkspace(items, sessions.byId)
+       : undefined
+     const target = workspaceId ?? currentWorkspaceId ?? recent
+     if (target === undefined) {
+@@ -417,7 +420,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
      await this.workspaces.archiveSession(sessionId, options)
@@ -546,7 +537,7 @@ index 4a7051e..9f310b9 100644
    }
  
    async unarchiveSession(sessionId: SessionId): Promise<void> {
-@@ -427,7 +427,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -427,7 +430,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
      const archived = await this.workspaces.archiveAllSessions(workspaceId)
      const current = this.mainReference?.sessionId
@@ -555,7 +546,7 @@ index 4a7051e..9f310b9 100644
      return archived
    }
  
-@@ -486,7 +486,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -486,7 +489,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        }
        initial = 'connecting'
        void this.restoreSelection(workspace, sessions).then(
@@ -565,7 +556,16 @@ index 4a7051e..9f310b9 100644
          (reason: unknown) => {
            if (this.lifetime.signal.aborted) return
            initial = 'waiting'
-@@ -546,12 +547,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -525,7 +529,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+       && !workspaces.archivedSessionIds.includes(summary.id)) {
+       sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
+     }
+-    let target = workspace?.workspaceId ?? recentWorkspace(workspaces.items, sessions.byId)
++    let target = workspace?.workspaceId ?? recentWorkspace(this.huiOffered(workspaces.items), sessions.byId)
+     if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
+       const prepared = await this.initializeDefaultWorkspace(navigation)
+       if (navigation.aborted) return
+@@ -546,12 +550,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      }
    }
  
@@ -608,138 +608,6 @@ index 4a7051e..9f310b9 100644
      return true
    }
  
-diff --git a/src/client/rows/FamilyToggle.module.css b/src/client/rows/FamilyToggle.module.css
-new file mode 100644
-index 0000000..e7e0240
---- /dev/null
-+++ b/src/client/rows/FamilyToggle.module.css
-@@ -0,0 +1,90 @@
-+/* hookah-harness (spec 0006 rows 6 and 10): child rows on a rail, the parent's toggle. */
-+.child {
-+  position: relative;
-+  margin-inline-start: 16px;
-+}
-+.rail::after {
-+  content: '';
-+  position: absolute;
-+  top: 2px;
-+  bottom: 2px;
-+  left: calc(-6px - var(--dsh-sidebar-paint-inset, 0px));
-+  width: 1px;
-+  background: var(--hui-rail, var(--dsw-alias-border-l2));
-+  pointer-events: none;
-+}
-+.toggle {
-+  display: inline-flex;
-+  flex: none;
-+  align-items: center;
-+  gap: 5px;
-+  height: 18px;
-+  margin-inline-end: -4px;
-+  padding: 0 4px;
-+  border: 0;
-+  border-radius: 5px;
-+  background: none;
-+  color: inherit;
-+  font: inherit;
-+  font-size: 12px;
-+  line-height: 16px;
-+  cursor: pointer;
-+}
-+/* Owner 2026-12-20: hover brightens the words, no fill. */
-+.toggle:focus-visible {
-+  color: var(--dsw-alias-label-primary);
-+}
-+
-+@media (hover: hover) {
-+  .toggle:hover {
-+    color: var(--dsw-alias-label-primary);
-+  }
-+}
-+.toggle:focus-visible {
-+  outline: 1px solid currentColor;
-+  outline-offset: 1px;
-+}
-+.toggle > svg {
-+  fill: none;
-+  stroke: currentColor;
-+  stroke-width: 1.6;
-+  stroke-linecap: round;
-+  stroke-linejoin: round;
-+}
-+.toggle[aria-expanded='false'] > svg {
-+  transform: rotate(-90deg);
-+}
-+/* One icon at most: what fails first, then what waits for somebody. The rest, and a second one, wraps out of sight. */
-+.requests {
-+  display: flex;
-+  flex-wrap: wrap;
-+  max-width: 13px;
-+  height: 14px;
-+  /* With the toggle's own padding, 6px to its dot. */
-+  margin-inline-end: -4px;
-+  overflow: hidden;
-+}
-+.requests > span {
-+  display: contents;
-+}
-+.roll {
-+  width: 6px;
-+  height: 6px;
-+  flex: none;
-+  border-radius: 50%;
-+  corner-shape: round;
-+}
-+.roll[data-hui-roll='warning'] { background: var(--hui-amber, #d99f38); }
-+.roll[data-hui-roll='error'] { background: var(--hui-red, #ee6560); }
-+.roll[data-hui-roll='done'] { background: var(--hui-blue, #78a9ee); }
-+.roll[data-hui-roll='ongoing'] {
-+  background: var(--dsw-alias-label-secondary);
-+  animation: pulse 1s ease-in-out infinite alternate;
-+}
-+@keyframes pulse {
-+  from { opacity: 0.35; }
-+  to { opacity: 1; }
-+}
-+@media (prefers-reduced-motion: reduce) {
-+  .roll[data-hui-roll='ongoing'] { animation: none; }
-+}
-diff --git a/src/client/rows/FamilyToggle.tsx b/src/client/rows/FamilyToggle.tsx
-new file mode 100644
-index 0000000..9842585
---- /dev/null
-+++ b/src/client/rows/FamilyToggle.tsx
-@@ -0,0 +1,30 @@
-+// hookah-harness (spec 0006): the 'N sessions' toggle at the end of a parent row's
-+// second line (row 3), with the folded family's most urgent state (row 6). English only.
-+import type { ReactNode } from 'react'
-+import type { Family } from '../families.ts'
-+import css from './FamilyToggle.module.css'
-+
-+export { css as familyCss }
-+
-+/** @param props.request - draws the change request icon of one nested session (spec 0042 row 26). */
-+export function FamilyToggle({ family, onToggle, request }: { family: Family, onToggle: () => void, request: (id: NonNullable<Family['requests']>[number]) => ReactNode }) {
-+  const noun = family.count === 1 ? 'session' : 'sessions'
-+  return (
-+    <>
-+      {/* Beside the button, whose name would take the place of the icon's. */}
-+      {family.requests !== undefined && <span className={css.requests} data-hui-part="request" data-hui-rolled="">{family.requests.map(id => <span key={id}>{request(id)}</span>)}</span>}
-+      <button
-+        type="button"
-+        className={css.toggle}
-+        data-hui-family=""
-+        aria-expanded={family.open}
-+        aria-label={`${family.open ? 'Hide' : 'Show'} ${family.count} nested ${noun}`}
-+        onClick={(e) => { e.stopPropagation(); onToggle() }}
-+      >
-+        {!family.open && family.roll !== undefined && <span className={css.roll} data-hui-roll={family.roll} />}
-+        {family.count} {noun}
-+        <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-+      </button>
-+    </>
-+  )
-+}
 diff --git a/src/client/rows/Rows.module.css b/src/client/rows/Rows.module.css
 index 337de85..f83749e 100644
 --- a/src/client/rows/Rows.module.css
@@ -819,7 +687,7 @@ index 337de85..f83749e 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..d049e1e 100644
+index a040d1b..7afefa3 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
 @@ -9,11 +9,11 @@
@@ -836,16 +704,15 @@ index a040d1b..d049e1e 100644
    IconFolderCloseRegular, IconFolderOpenRegular,
    IconNewChatOutlineRegular, IconPinFillRegular,
    IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
-@@ -23,6 +23,8 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
+@@ -23,6 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
  import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
  import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
-+import { FamilyToggle, familyCss } from './FamilyToggle.tsx'
 +import { hoverStatusText } from './hover-status.ts'
  import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
  import css from './Rows.module.css'
  
-@@ -82,6 +84,16 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
+@@ -82,6 +83,16 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
    return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
  }
  
@@ -862,7 +729,7 @@ index a040d1b..d049e1e 100644
  /** Hover-card body: workspace title, display directory path, absolute creation time. */
  function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
    label: string
-@@ -90,10 +102,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
+@@ -90,10 +101,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
    t: RowTranslate
  }) {
    return (
@@ -876,7 +743,7 @@ index a040d1b..d049e1e 100644
      </div>
    )
  }
-@@ -213,6 +225,7 @@ function ProjectRow({
+@@ -213,6 +224,7 @@ function ProjectRow({
      <div
        className={clsx(css.projectRow, menuOpen && css.menuOpen)}
        data-row-key={`workspace:${group.key}`}
@@ -884,7 +751,7 @@ index a040d1b..d049e1e 100644
        role="treeitem"
        aria-expanded={row.expanded}
        onClick={onToggle}
-@@ -230,16 +243,16 @@ function ProjectRow({
+@@ -230,16 +242,16 @@ function ProjectRow({
          }}
        onDragEnd={() => { if (dragPreview.clear()) drag?.end() }}
      >
@@ -905,7 +772,7 @@ index a040d1b..d049e1e 100644
          {workspaceMenuTarget !== undefined && (
            renderFactorySlot('contextMenu.button', {
              target: { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } },
-@@ -373,16 +386,16 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
+@@ -373,16 +385,16 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
  function PinnedIndicator({ t }: { t: RowTranslate }) {
    const label = t('row.pinned')
    return (
@@ -926,7 +793,7 @@ index a040d1b..d049e1e 100644
   */
  function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
    node: SessionNode
-@@ -395,26 +408,18 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+@@ -395,26 +407,18 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
    // Archived rows show live activity but suppress idle and unread reminders.
    const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t)
      .filter(status => !(node.archived && status.state === 'idle'))
@@ -962,7 +829,7 @@ index a040d1b..d049e1e 100644
      </div>
    )
  }
-@@ -458,7 +463,7 @@ export function SearchResultItem({
+@@ -458,7 +462,7 @@ export function SearchResultItem({
          {/* Like session rows, the leading slot owns every row marker; on
              archived rows it stays blank — the grayed row carries the
              archived look. */}
@@ -971,27 +838,25 @@ index a040d1b..d049e1e 100644
            {!result.archived && primaryStatus.state !== 'idle' && (
              <SessionStatusDots statuses={statuses} />
            )}
-@@ -518,7 +523,7 @@ export function SearchResultItem({
+@@ -518,7 +522,7 @@ export function SearchResultItem({
   */
  export function SessionNodeItem({
    node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
 -  useContextMenu, onReveal, drag, home, useSessionAccess, t,
-+  useContextMenu, onReveal, drag, home, showPath = false, useSessionAccess, onToggleFamily, t,
++  useContextMenu, onReveal, drag, home, showPath = false, useSessionAccess, t,
  }: {
    useContextMenu: WorkspaceBrowserProps['useContextMenu']
    renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
-@@ -535,6 +540,10 @@ export function SessionNodeItem({
+@@ -535,6 +539,8 @@ export function SessionNodeItem({
    drag?: RowDragProps | undefined
    /** Host account home; POSIX home-rooted hover paths display as `~`. */
    home?: string | undefined
 +  /** hookah-harness (spec 0027 row 6): name the directory on the hover card; for a row outside any Workspace group. */
 +  showPath?: boolean
-+  /** hookah-harness (spec 0006): fold or unfold the sessions nested under this row. */
-+  onToggleFamily?: ((id: SessionNode['id'], fold?: boolean) => void) | undefined
    t: RowTranslate
  } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
-@@ -590,10 +599,17 @@ export function SessionNodeItem({
+@@ -590,6 +596,12 @@ export function SessionNodeItem({
      <div
        ref={rowRef}
        data-row-key={`session:${node.id}`}
@@ -1004,12 +869,7 @@ index a040d1b..d049e1e 100644
        className={clsx(
          css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
          row.archived && css.archived,
-         drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
-+        row.huiChild && familyCss.child, row.huiChild && drag?.marker !== 'after' && familyCss.rail,
-       )}
-       role="treeitem"
-       aria-selected={selected}
-@@ -643,7 +659,7 @@ export function SessionNodeItem({
+@@ -643,7 +655,7 @@ export function SessionNodeItem({
            and clears after the visible content is acknowledged. Archived rows keep the slot
            blank — the grayed row carries the archived look — and their live
            status stays on the hover card only. */}
@@ -1018,7 +878,7 @@ index a040d1b..d049e1e 100644
          {!row.archived && !row.blank && (showStatus
            ? <SessionStatusDots statuses={statuses} />
            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
-@@ -651,30 +667,53 @@ export function SessionNodeItem({
+@@ -651,30 +663,40 @@ export function SessionNodeItem({
        <MarqueeText
          ref={titleRef}
          className={css.title}
@@ -1051,19 +911,6 @@ index a040d1b..d049e1e 100644
            </span>
            {renderSlot('sidebar.session.row.trailing', { sessionId: node.id })}
 -          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
-+          {row.huiFamily !== undefined && onToggleFamily !== undefined && (
-+            <FamilyToggle
-+              family={row.huiFamily}
-+              request={id => renderSlot('sidebar.session.row.trailing', { sessionId: id }, { only: 'forge-panel.row' })}
-+              onToggle={() => {
-+                // Spec 0010 row 3: from an open nested session, go to the parent and fold.
-+                if (row.huiFamily?.holdsCurrent === true) {
-+                  onOpen(node.id)
-+                  onToggleFamily(node.id, true)
-+                } else onToggleFamily(node.id)
-+              }}
-+            />
-+          )}
          </span>
        )}
        {/* The strip's clicks stay in the strip: the trigger and every
@@ -1075,7 +922,7 @@ index a040d1b..d049e1e 100644
            {renderFactorySlot('contextMenu.button', {
              target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
              label: t('actions.session.aria', { name: title }),
-@@ -693,7 +732,7 @@ export function SessionNodeItem({
+@@ -693,7 +715,7 @@ export function SessionNodeItem({
        anchor={ownRow}
        content={<SessionHoverContent
          node={node}
@@ -1085,18 +932,19 @@ index a040d1b..d049e1e 100644
          renderSlot={renderSlot}
          t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..cc6d2a8 100644
+index c719749..84c7f21 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
-@@ -42,6 +42,7 @@ import {
+@@ -36,7 +36,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+ import type { DirectoryFlowOwnerProps, WorkspaceBrowserProps } from '../contract/slots.ts'
+ import type { ArchivedFilter, GroupNode, SessionNode, SessionOrderBy, SessionRowState } from '../tree.ts'
+ import {
+-  currentRowSessionId, deriveFlat, deriveGroups, deriveSearchResults, orderByRecency, sessionSearchIndex, owningGroupKey,
++  currentRowSessionId, deriveFlat, huiOffered, huiWithout, deriveGroups, deriveSearchResults, orderByRecency, sessionSearchIndex, owningGroupKey,
+   owningParentFolder, pinCurrentBlank, reconcileManualOrder, sessionMemberIds, UNGROUPED_KEY,
+ } from '../tree.ts'
  import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
- import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
- import { WorkspacePickFlow } from '../WorkspacePicker.tsx'
-+import { nextFolded, readFolded, writeFolded } from '../families.ts'
- import css from './WorkspaceBrowser.module.css'
- 
- /**
-@@ -141,7 +142,10 @@ function useNativeDragAcceptance(active: boolean): void {
+@@ -141,7 +141,10 @@ function useNativeDragAcceptance(active: boolean): void {
  }
  
  /** Grouping, ordering, and archived-filter menu; own open state so it resets with the wide chrome. */
@@ -1108,7 +956,7 @@ index c719749..cc6d2a8 100644
    groupBy: SessionGroupBy
    orderBy: SessionOrderBy
    archivedFilter: ArchivedFilter
-@@ -150,8 +154,9 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
+@@ -150,8 +153,9 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
    onArchivedFilterPick: (filter: ArchivedFilter) => void
    t: WorkspaceBrowserProps['t']
  }) {
@@ -1120,7 +968,7 @@ index c719749..cc6d2a8 100644
    const selectOption = useCallback((id: string): void => {
      if (id === 'workspace' || id === 'workspace-tree' || id === 'flat') onGroupPick(id)
      else if (id === 'manual' || id === 'updated') onOrderPick(id)
-@@ -159,7 +164,7 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
+@@ -159,7 +163,7 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
      else if (id === 'show-archived') onArchivedFilterPick('show')
      else if (id === 'only-archived') onArchivedFilterPick('only')
      setOpen(false)
@@ -1129,7 +977,7 @@ index c719749..cc6d2a8 100644
    return (
      <Menu
        open={open}
-@@ -258,7 +263,7 @@ type SessionTreeProps = Pick<
+@@ -258,7 +262,7 @@ type SessionTreeProps = Pick<
    WorkspaceBrowserProps,
    'useSessionStatus' | 'startSession' | 'open' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'
    | 'insertWorkspaceBefore' | 't' | 'usePanelInfo'
@@ -1138,7 +986,7 @@ index c719749..cc6d2a8 100644
  > & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
    | 'sidebar.session.row.trailing'
-@@ -350,7 +355,7 @@ Omit<ComponentProps<typeof ProjectRowItem>, 'group' | 'onToggle' | 'onCreate'> &
+@@ -350,7 +354,7 @@ Omit<ComponentProps<typeof ProjectRowItem>, 'group' | 'onToggle' | 'onCreate'> &
  
  /** The scrolling session tree; unmounting drops the sessions subscription and the session watermarks. */
  function SessionTree({
@@ -1147,7 +995,7 @@ index c719749..cc6d2a8 100644
    rowState, onLeaveArchivedOnly,
    workspaceReady, animationResetKey, usePanelInfo, useSessionAccess, useWorkspaceAccess,
    onSessionRenameRequest,
-@@ -362,6 +367,7 @@ function SessionTree({
+@@ -362,6 +366,7 @@ function SessionTree({
  }: SessionTreeProps) {
    const panelActive = usePanelInfo(info => info.activePanelId !== null)
    const statuses = useSessionStatus(s => s)
@@ -1155,35 +1003,18 @@ index c719749..cc6d2a8 100644
    const current = panelActive
      ? undefined
      : currentRowSessionId(list)
-@@ -373,6 +379,15 @@ function SessionTree({
-   const [storedWatermarks, setStoredWatermarks] = useState<Readonly<Record<string, number>>>({})
-   // Advances on user-driven watermark changes so AnimatedRows settles them; automatic raises animate.
-   const [watermarkMotionKey, setWatermarkMotionKey] = useState(0)
-+  // hookah-harness (spec 0006 row 8): folded families, kept in this browser.
-+  const [huiFolded, setHuiFolded] = useState(readFolded)
-+  const toggleFamily = useCallback((id: SessionId, fold?: boolean): void => {
-+    setHuiFolded((ids) => {
-+      const next = nextFolded(ids, id, fold)
-+      writeFolded(next)
-+      return next
-+    })
-+  }, [])
-   // Transient drag marker state; the selected mode owns the resulting order.
-   const [drag, setDrag] = useState<DragState | null>(null)
-   const sessionDropCommitted = useRef(false)
-@@ -412,8 +427,10 @@ function SessionTree({
+@@ -412,8 +417,9 @@ function SessionTree({
      () => deriveGroups(list, workspaces, rowState, statuses, {
        expandedGroups,
        ungroupedOrder: ungroupedSessionIds,
-+      huiFolded,
 +      huiOwners,
      }),
 -    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds],
-+    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds, huiFolded, huiOwners],
++    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds, huiOwners],
    )
    useEffect(() => {
      for (let key = revealGroup; key !== undefined; key = parents.get(key)) {
-@@ -646,9 +663,11 @@ function SessionTree({
+@@ -646,6 +652,7 @@ function SessionTree({
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
                onReveal={node.id === revealSessionId && group.key === revealGroup ? revealSession : undefined}
@@ -1191,11 +1022,7 @@ index c719749..cc6d2a8 100644
                drag={dragProps}
                home={home}
                useSessionAccess={useSessionAccess}
-+              onToggleFamily={toggleFamily}
-               t={t}
-             />
-           )
-@@ -703,12 +722,13 @@ function SessionTree({
+@@ -703,12 +710,13 @@ function SessionTree({
  
  /** The flat "In one list" body: every session is one draggable top-level row. */
  function FlatList({
@@ -1210,7 +1037,7 @@ index c719749..cc6d2a8 100644
    | 'useSessionAccess'
    | 'open'
    | 'onSessionRenameRequest'
-@@ -731,9 +751,10 @@ function FlatList({
+@@ -731,9 +739,10 @@ function FlatList({
    const revealSession = useCallback((node: SessionNode): void => { onSessionRevealed(node.id) }, [onSessionRevealed])
    const panelActive = usePanelInfo(info => info.activePanelId !== null)
    const statuses = useSessionStatus(s => s)
@@ -1223,7 +1050,7 @@ index c719749..cc6d2a8 100644
    )
    const [drag, setDrag] = useState<DragState | null>(null)
    const dropCommitted = useRef(false)
-@@ -777,6 +798,7 @@ function FlatList({
+@@ -777,6 +786,7 @@ function FlatList({
                renderSlot={renderSlot}
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
@@ -1231,15 +1058,43 @@ index c719749..cc6d2a8 100644
                onReveal={node.id === revealSessionId ? revealSession : undefined}
                useSessionAccess={useSessionAccess}
                drag={{
-@@ -936,6 +958,7 @@ export function WorkspaceBrowser({
+@@ -936,6 +946,8 @@ export function WorkspaceBrowser({
    useSectionScroller,
    useSessions,
    useSessionStatus,
 +  useSessionOwners,
++  useModes, useEverywhere, pickMode,
    useSessionAccess,
    useWorkspaceAccess,
    useWorkspaces,
-@@ -1108,6 +1131,7 @@ export function WorkspaceBrowser({
+@@ -970,6 +982,9 @@ export function WorkspaceBrowser({
+   const shortcutState = useWorkspaceShortcuts(state => state)
+   // Ordering remains live while the rail or search replaces the list body.
+   const list = useSessions(state => state)
++  // hookah-harness (spec 0163 row 11): the rows of Code; what is another mode's has no row unless the setting shows it.
++  const huiOwners = useSessionOwners(owners => owners), huiEverywhere = useEverywhere(on => on)
++  const huiMode = useModes(({ mode, modes }) => modes.find(({ id }) => id === mode))
+   const storedWorkspaces = useWorkspaces(state => state.items)
+   // The resolved name, not `t`, is the memo dependency: the bound seat keeps
+   // its identity across a language switch.
+@@ -1034,6 +1049,16 @@ export function WorkspaceBrowser({
+       ),
+     }
+   }), [currentBlank, list.byId, orderBy, orderState, sessionOrderByAccount, workspaces])
++  const huiWorkspaces = useMemo(
++    () => huiEverywhere ? orderedWorkspaces : huiOffered(orderedWorkspaces, list, huiOwners, archivedSessionIds, archivedFilter),
++    [archivedFilter, archivedSessionIds, huiEverywhere, huiOwners, list, orderedWorkspaces],
++  )
++  // The unused new session of a workspace without a row goes with it, or it would stand under Ungrouped.
++  const huiListed = useMemo(() => {
++    if (huiEverywhere) return list
++    const gone = new Set(orderedWorkspaces.filter(workspace => !huiWorkspaces.includes(workspace)).flatMap(({ sessionIds }) => sessionIds))
++    return huiWithout(list, { has: id => huiOwners.has(id) || gone.has(id) })
++  }, [huiEverywhere, huiOwners, huiWorkspaces, list, orderedWorkspaces])
+   const orderedUngroupedSessionIds = useMemo(() => {
+     const baseOrder = orderBy === 'updated'
+       ? orderByRecency(ungroupedMemberIds, list.byId)
+@@ -1108,6 +1133,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
@@ -1247,7 +1102,16 @@ index c719749..cc6d2a8 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1264,8 +1288,9 @@ export function WorkspaceBrowser({
+@@ -1146,6 +1172,8 @@ export function WorkspaceBrowser({
+   // states; the menu anchors on this button).
+   const wsPickerOpen = shortcutState.addRequested
+   const wsPlusRef = useRef<HTMLButtonElement>(null)
++  // hookah-harness: a workspace is added in Code, where its button is.
++  useEffect(() => { if (wsPickerOpen && huiMode !== undefined) pickMode('code', true) }, [wsPickerOpen, huiMode, pickMode])
+   const workspaceActionRequest = useWorkspaceActionRequest(value => value)
+ 
+   const openSearchResult = useCallback((sessionId: SessionId): void => {
+@@ -1264,11 +1292,12 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -1258,32 +1122,67 @@ index c719749..cc6d2a8 100644
 +        data-hui-open={searchExpanded || optionsOpen || undefined}>
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
-             {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
-@@ -1331,6 +1356,8 @@ export function WorkspaceBrowser({
+-            {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
++            {huiMode !== undefined ? huiMode.label() : groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
+           </span>
+         )}
+         {wide && (
+@@ -1329,8 +1358,10 @@ export function WorkspaceBrowser({
+           </div>
+         )}
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
-           {wide && (
+-          {wide && (
++          {wide && huiMode === undefined && (
              <ViewOptionsMenu
 +              open={optionsOpen}
 +              setOpen={setOptionsOpen}
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
-@@ -1418,6 +1445,7 @@ export function WorkspaceBrowser({
+@@ -1343,7 +1374,7 @@ export function WorkspaceBrowser({
+           {/* Adding is the button's one action, so a composition with no
+               picking affordance has nothing to offer here: the region hides the
+               button rather than leaving a dead one in the header. */}
+-          {directoryFlowAvailable && (
++          {directoryFlowAvailable && huiMode === undefined && (
+             <Tooltip label={t('workspace.add')} shortcutKeys={addShortcut?.keys} side="bottom" delayMs={500} portal>
+               <button
+                 ref={wsPlusRef}
+@@ -1415,12 +1446,15 @@ export function WorkspaceBrowser({
+               t={t}
+             />
+           )
++          : huiMode !== undefined
++            ? renderSlot('hookah.mode', {}, { only: huiMode.id })
            : groupBy === 'flat'
              ? (
                <FlatList
 +                useSessionOwners={useSessionOwners}
                  useSessionAccess={useSessionAccess}
                  usePanelInfo={usePanelInfo}
-                 list={list}
-@@ -1447,6 +1475,7 @@ export function WorkspaceBrowser({
-                 list={list}
+-                list={list}
++                list={huiListed}
+                 sessionIds={orderedFlatSessionIds}
+                 rowState={rowState}
+                 onLeaveArchivedOnly={leaveArchivedOnly}
+@@ -1444,14 +1478,15 @@ export function WorkspaceBrowser({
+                 useSessionAccess={useSessionAccess}
+                 useWorkspaceAccess={useWorkspaceAccess}
+                 usePanelInfo={usePanelInfo}
+-                list={list}
++                list={huiListed}
                  shortcuts={shortcuts}
                  useSessionStatus={useSessionStatus}
 +                useSessionOwners={useSessionOwners}
                  onSessionRenameRequest={requestSessionRename}
                  renderSlot={renderSlot}
                  renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
+                 useContextMenuOpener={useContextMenuOpener}
+-                workspaces={orderedWorkspaces}
++                workspaces={huiWorkspaces}
+                 ungroupedSessionIds={orderedUngroupedSessionIds}
+                 workspaceReady={workspaceReady}
+                 nestWorkspaces={groupBy === 'workspace-tree'}
 diff --git a/src/client/rows/hover-status.ts b/src/client/rows/hover-status.ts
 new file mode 100644
 index 0000000..c405874
@@ -1334,25 +1233,26 @@ index fae564a..ce9ed8f 100644
  }
 diff --git a/src/client/session-owners.ts b/src/client/session-owners.ts
 new file mode 100644
-index 0000000..0cdfbad
+index 0000000..74782ca
 --- /dev/null
 +++ b/src/client/session-owners.ts
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +/**
 + * hookah-harness (spec 0038): the optional `sessionOwners` client service.
 + * dsh's session header says who created a session; a plugin says here which
-+ * session it belongs under now, and the sidebar nests it there. Pure, so
-+ * test/families.test.mjs runs it without a browser.
++ * session it belongs to now: a request both have is that one's, and Code
++ * leaves it to the plugin's own mode (spec 0163 row 11). Pure, so
++ * test/sessions.test.mjs runs it without a browser.
 + */
 +
 +/** Owners named by other plugins, each under its own source key. */
 +export interface SessionOwners {
 +  /**
 +   * Replace everything `source` says about owners. Of two sources that name an
-+   * owner for the same session, the one that was set first keeps it. A session
-+   * named as its own owner stays at the top level, whoever created it.
++   * owner for the same session, the one that was set first keeps it. Any name
++   * makes a session the plugin's, its own too or one that is no session's.
 +   * @param source - the calling plugin's namespace.
-+   * @param owners - session id to the id of the session it belongs under.
++   * @param owners - session id to the id of the session it belongs to.
 +   * @returns a dispose that clears the source, whatever it has set since.
 +   */
 +  set: (source: string, owners: Readonly<Record<string, string>>) => () => void
@@ -1727,42 +1627,28 @@ index 0000000..22db90c
 +export const toastsWait = (): boolean => document.querySelector(
 +  `[data-hui-toast][role]:focus-within${pointer === 'mouse' ? ', [data-hui-toast][role]:hover' : ''}`) !== null
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..e76ba21 100644
+index 6c97fc4..69b5182 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
-@@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
- import { TextSearchIndex, type SearchKeys } from '@deepseek-ai/dsh-util-text-search'
- import { assertNever } from '@deepseek-ai/dsh-util-values'
- import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
-+import { familyRoll, nestFamilies, type Family } from './families.ts'
- 
- /** Group key for Sessions outside every Workspace. */
- export const UNGROUPED_KEY = ''
-@@ -78,6 +79,12 @@ export interface SessionNode {
+@@ -78,6 +78,8 @@ export interface SessionNode {
    updatedAt: number
    /** Workspace root the Session works in; absent when the Host reports none or an empty path. */
    cwd?: string
-+  /** hookah-harness (spec 0006): nested one level under its listed parent. */
-+  huiChild?: true
-+  /** hookah-harness (spec 0006): this row heads nested sessions. */
-+  huiFamily?: Family
 +  /** hookah-harness (spec 0027): dsh's forge plugin has a change request to show for the Session. */
 +  huiRequest?: true
  }
  
  /** Session order selected by the Workspace browser. */
-@@ -132,6 +139,10 @@ export interface TreeView {
+@@ -132,6 +134,8 @@ export interface TreeView {
    expandedGroups: readonly string[]
    /** Browser-local order for Sessions without a backing Workspace account. */
    ungroupedOrder?: readonly string[]
-+  /** hookah-harness (spec 0006): parents whose nested sessions are folded. */
-+  huiFolded?: readonly SessionId[]
 +  /** hookah-harness (spec 0038): the session each session belongs under, as other plugins say. */
 +  huiOwners?: ReadonlyMap<string, string>
  }
  
  interface Group {
-@@ -278,23 +289,23 @@ export interface SessionRowState {
+@@ -278,23 +282,23 @@ export interface SessionRowState {
  }
  
  /**
@@ -1792,7 +1678,7 @@ index 6c97fc4..e76ba21 100644
  }
  
  /**
-@@ -429,9 +440,68 @@ function sessionNode(
+@@ -429,9 +433,73 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -1816,7 +1702,7 @@ index 6c97fc4..e76ba21 100644
 +
 +/**
 + * hookah-harness (spec 0159): a session's change requests but those that a listed session under it, by an owner another
-+ * plugin named, has as well: that one's row, or this one's toggle, has their icon.
++ * plugin named, has as well: that one's row has their icon.
 + * ponytail: with one of its own left the icon is dsh's for all of them, the most urgent first; dsh's entry takes a session only.
 + */
 +function huiOwnRequests(member: SessionSummary, listed: readonly SessionSummary[], owners: ReadonlyMap<string, string> | undefined): readonly string[] {
@@ -1826,52 +1712,57 @@ index 6c97fc4..e76ba21 100644
 +
 +const huiBare = ({ huiRequest: _, ...node }: SessionNode): SessionNode => node
 +
-+/**
-+ * hookah-harness (spec 0006): each family's parent row, then its children unless
-+ * folded; a family holding the open session stays open (row 8).
-+ */
-+function huiNest(
++/** hookah-harness: rows for `members`, a request that one of them has under another's name being that one's only. */
++function huiRows(
 +  members: readonly SessionSummary[],
 +  list: SessionListState,
 +  statuses: SessionStatuses,
 +  pinned: ReadonlySet<SessionId>,
 +  archived: ReadonlySet<SessionId>,
-+  folded: readonly SessionId[] | undefined,
 +  owners: ReadonlyMap<string, string> | undefined,
-+  current: SessionId | undefined,
 +): SessionNode[] {
-+  // A named owner stands in for the header's parent, which only says who created the session (spec 0038).
-+  const parentOf = (id: SessionId): SessionId | undefined => (owners?.get(id) as SessionId | undefined) ?? list.byId[id]?.parentId
-+  return nestFamilies(members, parentOf, archived).flatMap(({ member, children }) => {
-+    const whole = sessionNode(member, list, statuses, pinned, archived)
-+    if (children.length === 0) return [whole]
-+    const own = huiOwnRequests(member, children, owners), node = own.length > 0 ? whole : huiBare(whole)
-+    const kids = children.map(child => ({ ...sessionNode(child, list, statuses, pinned, archived), huiChild: true as const }))
-+    const holdsCurrent = children.some(child => child.id === current)
-+    const open = folded?.includes(member.id) !== true || holdsCurrent
-+    const roll = familyRoll(kids)
-+    const family = { count: kids.length, open, ...(holdsCurrent ? { holdsCurrent: true as const } : {}), ...(roll === undefined ? {} : { roll }) }
-+    // One that the parent is linked to as well has its icon on the parent's own title already (spec 0042 row 26).
-+    // ponytail: a child with one more of its own still shows its most urgent, be it the shared one; the states are the forge plugin's.
-+    const requests = open ? [] : children.filter(child => !archived.has(child.id) && requestsOf(child).some(url => !own.includes(url))).map(child => child.id)
-+    return [{ ...node, huiFamily: requests.length === 0 ? family : { ...family, requests } }, ...(open ? kids : [])]
++  return members.map((member) => {
++    const node = sessionNode(member, list, statuses, pinned, archived)
++    return huiOwnRequests(member, members, owners).length > 0 ? node : huiBare(node)
 +  })
++}
++
++/**
++ * hookah-harness (spec 0163 row 11): the list without the sessions another plugin named an owner for: they are in that
++ * plugin's own mode. dsh's lists do without a session whose summary is missing, so nothing else has to know.
++ */
++export function huiWithout(list: SessionListState, owners: { has: (id: SessionId) => boolean }): SessionListState {
++  const ids = list.ids.filter(id => !owners.has(id))
++  return ids.length === list.ids.length ? list : { ...list, ids, byId: Object.fromEntries(Object.entries(list.byId).filter(([id]) => !owners.has(id))) as SessionListState['byId'] }
++}
++
++/**
++ * hookah-harness (spec 0163 row 11): the workspaces Code has. One with sessions of a project and nothing else to show,
++ * a coordinator's home or a repository only threads work in, has no row; a session of Code that starts there brings it.
++ */
++export function huiOffered<T extends { sessionIds: readonly SessionId[] }>(
++  workspaces: readonly T[], list: SessionListState, owners: ReadonlyMap<string, string>, archivedSessionIds: readonly SessionId[], archivedFilter: ArchivedFilter = 'default',
++): readonly T[] {
++  const archived = new Set(archivedSessionIds)
++  const stands = (id: SessionId): boolean => !owners.has(id) && list.byId[id] !== undefined && sessionVisible(list.byId[id], undefined, archived, archivedFilter)
++  const kept = workspaces.filter(({ sessionIds }) => !sessionIds.some(id => owners.has(id)) || sessionIds.some(stands))
++  return kept.length === workspaces.length ? workspaces : kept
 +}
 +
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +545,7 @@ export function deriveGroups(
+@@ -475,8 +543,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded
 -        ? sectionMembers(g.sessions, pinned, archived)
 -          .map(session => sessionNode(session, list, statuses, pinned, archived))
-+        ? huiNest(sectionMembers(g.sessions, pinned, archived), list, statuses, pinned, archived, view.huiFolded, view.huiOwners, current)
++        ? huiRows(sectionMembers(g.sessions, pinned, archived), list, statuses, pinned, archived, view.huiOwners)
          : [],
      })
    }
-@@ -526,6 +595,7 @@ export function deriveFlat(
+@@ -526,6 +593,7 @@ export function deriveFlat(
    sessionIds: readonly SessionId[],
    rowState: SessionRowState,
    statuses: SessionStatuses,
@@ -1879,16 +1770,13 @@ index 6c97fc4..e76ba21 100644
  ): SessionNode[] {
    const archived = new Set(rowState.archivedSessionIds)
    const pinned = new Set(rowState.pinnedSessionIds)
-@@ -536,8 +606,10 @@ export function deriveFlat(
+@@ -536,8 +604,7 @@ export function deriveFlat(
        ? [session]
        : []
    })
 -  return sectionMembers(members, pinned, archived)
 -    .map(session => sessionNode(session, list, statuses, pinned, archived))
-+  return sectionMembers(members, pinned, archived).map((session) => {
-+    const node = sessionNode(session, list, statuses, pinned, archived)
-+    return huiOwnRequests(session, members, huiOwners).length > 0 ? node : huiBare(node)
-+  })
++  return huiRows(sectionMembers(members, pinned, archived), list, statuses, pinned, archived, huiOwners)
  }
  
  /** Display label of each Session's Workspace: its first Workspace's title, else its cwd label. */

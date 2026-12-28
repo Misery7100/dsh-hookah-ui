@@ -10,13 +10,15 @@ import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
 import { Jobs, useJobs } from './jobs.jsx'
-import { leads, owners, useLeads, usePanelState } from './live.js'
+import { leads, owners, panel, useLeads, usePanelState } from './live.js'
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
+import { Side } from './Side.jsx'
+import { waitsOf } from './state.js'
 import { EN, fill } from './words.js'
 import { faced } from './command.js'
 
-const NS = 'hookah-projects', THREADS = 'hookah-threads'
+const NS = 'hookah-projects', THREADS = 'hookah-threads', MODE = 'projects'
 
 const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
   /* global ICON -- written by build.mjs */ dangerouslySetInnerHTML={{ __html: ICON }} />
@@ -25,9 +27,12 @@ const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={si
 function Page({ t, openSession, renderFactorySlot, useSessionStatus }) {
   // dsh gives every slot its session status: which session waits for a person (0162 row 2).
   const asking = useSessionStatus(all => all)
-  const { data, error, loading, reload } = usePanelState(), [adding, setAdding] = useState(false)
+  const { data, error, loading, reload } = usePanelState()
   useJobs('page', reload)
-  const { view } = kept, setView = next => { kept.view = next; kept.notify() }
+  // The sidebar's New project opens the dialog from outside, also before the page is there.
+  const { view, adding } = kept, setView = next => { kept.view = next; kept.notify() }, setAdding = next => { kept.adding = next; kept.notify() }
+  // Left open it would be there again on the next visit.
+  useEffect(() => () => { kept.adding = false }, [])
   // A project that is gone from the answer shows the overview.
   const project = view.view === 'project' ? data?.projects.find(p => p.id === view.projectId) : undefined
   const all = { data, asking, now: Date.now(), openSession, reload, onArchive: thread => setArchive({ thread }), t }
@@ -64,6 +69,8 @@ export function apply(ctx) {
   // selects the page again, after dsh's own update has run (0128 row 29).
   ctx.effect(() => ctx.layout.panelInfo.subscribe(() => {
     if (ctx.layout.panelInfo.getSnapshot().activePanelId !== null || Date.now() >= kept.holdUntil) return
+    // The reader went to Code meanwhile (0163 row 8).
+    if (ctx.get('hookahModes')?.getSnapshot().mode === 'code') return
     if (kept.home === 'view') {
       // An archived project takes its coordinator's session along, the view and the dialog with it: the page has the outcome.
       if (kept.projectArchive === undefined) return
@@ -72,10 +79,10 @@ export function apply(ctx) {
     setTimeout(() => ctx.layout.selectPanel(NS))
   }), 'hookah-projects: keep the panel through an archive')
   const t = ctx.locale.bind(NS), own = (name, options, component) => ctx.slots.inject(name, () => ctx.slots.register({ name, locale: NS, ...options }, component))
-  own('sidebar.panellist', { id: NS, order: 20, label: () => t('title') }, Icon)
   // A row opens its session in the main view; dsh hides blank sessions, so for a new coordinator this is the only way in.
   // Opening a session ends any archive hold, so the page does not pull the owner back (0128 row 29).
-  own('main', { key: NS, inject: () => ({ t, openSession: sessionId => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) } }) }, Page)
+  const enter = sessionId => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) }
+  own('main', { key: NS, inject: () => ({ t, openSession: enter }) }, Page)
   // The way back leads to the project's page, a thread's row opened there (0129 rows 1, 5).
   const back = ({ projectId, kind, sessionId }) => {
     kept.view = { view: 'project', projectId }
@@ -89,11 +96,11 @@ export function apply(ctx) {
   // dsh gives only its own commands a name and an icon in the menu, and has no way in for a plugin's.
   // ponytail: reads the service's private list; when dsh moves it, the row is a plain one again.
   ctx.inject(['inputTriggers', 'commandUi'], scope => scope.effect(() => faced(scope.inputTriggers.live?.sources, { label: () => t('title'), icon: Icon }), 'hookah-projects: command row'))
-  // The look's optional service: its sidebar nests each thread under its project's current coordinator. Read here and
-  // not in the page, which is there only while it is open (0144 rows 3-4).
+  // The look's optional service: a request a thread has as well is the thread's, and its mode Code leaves the sessions
+  // named here to the mode Projects. Read here and not in the page, which is there only while it is open (0144 rows 3-4).
   ctx.inject(['sessionOwners'], scope => scope.effect(() => {
     let clear
-    // Only the console tells: a changed contract would otherwise look like a sidebar that does not nest.
+    // Only the console tells: a changed contract would otherwise look like a sidebar with too many sessions.
     const told = () => {
       const { data, failure } = owners.getSnapshot()
       if (failure !== undefined) console.error('hookah-projects: session owners not set:', failure)
@@ -103,6 +110,29 @@ export function apply(ctx) {
     told()
     return () => { stop(); clear?.() }
   }, 'hookah-projects: session owners'))
+  // Its place in the sidebar: a mode of its own where the look has the switch (0163 rows 8-11), else an entry of the list.
+  const showPage = view => { kept.view = view; kept.notify?.(); ctx.layout.selectPanel(NS) }
+  const entry = () => own('sidebar.panellist', { id: NS, order: 20, label: () => t('title') }, Icon)
+  let listed = entry()
+  own('hookah.mode', { id: MODE, inject: () => ({ page: NS, openSession: enter, openPage: projectId => { showPage({ view: 'project', projectId }) }, t }) }, Side)
+  ctx.inject(['hookahModes', 'uiSession', 'uiSession.sessionStatus'], scope => scope.effect(() => {
+    const status = scope.uiSession.sessionStatus
+    listed?.()
+    listed = undefined
+    const off = scope.hookahModes.register({
+      id: MODE, order: 20, label: () => t('title'), Icon, panel: NS,
+      first: { label: () => t('newProject'), run: () => { kept.adding = true; showPage({ view: 'dashboard' }) } },
+      open: () => { showPage({ view: 'dashboard' }) },
+      // Not known before the host's first answer. The two answers come apart: a coordinator just made may have its row first.
+      holds: id => { const { data } = owners.getSnapshot(); return data && (Object.hasOwn(data, id) || (panel.getSnapshot().data?.projects ?? []).some(({ coordinator, threads }) => [coordinator, ...threads].some(one => one?.sessionId === id))) },
+      heard: told => { const stops = [owners.subscribe(told), panel.subscribe(told)]; return () => { for (const stop of stops) stop() } },
+      waits: {
+        getSnapshot: () => (panel.getSnapshot().data?.projects ?? []).some(project => project.archivedAt === undefined && waitsOf(project, status.getSnapshot()) > 0),
+        subscribe: told => { const stops = [panel.subscribe(told), status.subscribe(told)]; return () => { for (const stop of stops) stop() } },
+      },
+    })
+    return () => { off(); listed = entry() }
+  }, 'hookah-projects: a mode of the sidebar'))
   // A thread opens beside its coordinator, as dsh's own chat tab; where that is missing, in the main view.
   const openBeside = sessionId => {
     try { ctx.get('sidebarRight').openResource(`dsh-resource://subagentchat/session/${encodeURIComponent(sessionId)}`, { kind: 'subagentchat', destination: 'sidebar' }) }

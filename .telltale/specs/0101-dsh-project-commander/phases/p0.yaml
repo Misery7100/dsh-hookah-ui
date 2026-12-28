@@ -2029,3 +2029,36 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 213
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:48:24Z"
+  attempt: 1
+  claim: |-
+    0163 p2: no event types; the route of owners only names more of the stored sessions
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
+  action: decided
+- n: 214
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:48:25Z"
+  attempt: 1
+  claim: |-
+    0163 p2: the sidebar's list is in the same bundle and requires the same three modules, as client.test.js checks
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
+  action: decided
+- n: 215
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:48:25Z"
+  attempt: 1
+  claim: |-
+    0163 p2: no model or provider name was added; routes.js changed in sessionOwners only
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
+  action: decided

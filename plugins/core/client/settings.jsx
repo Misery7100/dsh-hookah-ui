@@ -25,8 +25,27 @@ function Plugin({ as: Tag, className, plugin, state, set, children }) {
   </Tag>
 }
 
-export function Settings({ plugins, usePlugins, set, renderSlot }) {
-  const states = usePlugins(value => value)
+/** The settings of the sidebar's modes (0163 row 13), while the look, which has the switch, and Projects are on. */
+function Modes({ form, set }) {
+  const id = useId(), [state, setState] = useState({})
+  if (form?.status !== 'ready') return null
+  const change = async (on) => {
+    setState({ saving: true })
+    setState({ failed: !await Promise.resolve(set('projectSessions', on)).then(done => done !== false, () => false) })
+  }
+  return <section className="hui-core-group" aria-labelledby={id}>
+    <h3 className="hui-core-title" id={id}>Modes</h3>
+    <p className="hui-core-about">What the switch above the sidebar shows.</p>
+    <div className="hui-core-item hui-core-line">
+      <div className="hui-core-text"><span>Show project sessions in Code</span><span className="hui-core-about">Coordinators and threads also stand in their workspaces, as plain rows.</span>
+        {state.failed && <span className="hui-core-about" role="alert">This could not be saved. Try again.</span>}</div>
+      <Switch checked={form.value?.projectSessions === true} label="Show project sessions in Code" disabled={state.saving || !form.writable} onChange={change} />
+    </div>
+  </section>
+}
+
+export function Settings({ plugins, usePlugins, useModes, set, setMode, renderSlot }) {
+  const states = usePlugins(value => value), modes = useModes(form => form)
   const [open, setOpen] = useState(askedPage), back = useRef(null), rows = useRef({}), left = useRef(undefined)
   // The keyboard goes where the reader went: to the way back, and from there to the row they came from.
   useEffect(() => {
@@ -45,6 +64,7 @@ export function Settings({ plugins, usePlugins, set, renderSlot }) {
           <IconChevronRightOutlineRegular aria-hidden="true" />
         </button>
       </Plugin>)}</ul>
+      {['hookah-ui', 'hookah-projects'].every(id => states[id]?.on) && <Modes form={modes} set={setMode} />}
     </div>
   }
   const state = states[plugin.id]

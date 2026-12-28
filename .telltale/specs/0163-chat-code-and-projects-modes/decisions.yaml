@@ -75,22 +75,43 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode.
+    Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode. A paused project and a proposed rule count, there and in the project's row, as on the overview.
   paths:
   - "plugins/ui/client/**"
+  history:
+  - at: "2026-12-28T23:55:55Z"
+    field: text
+    was: |-
+      Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode.
+    why: "Phase 2: says what counts"
+    from: p2#14
 - id: 10
   grade: ASSUMED
   text: |-
-    In Projects the sidebar lists projects, not sessions: name, below it who waits ('3 need you · 2 working', 'Idle · 3h ago', 'No coordinator'), and the mark. A row opens the current coordinator's session. Archived projects stand under one fold.
+    In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 working', 'Idle · 3h ago', 'No coordinator'), and the mark. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-28T23:55:55Z"
+    field: text
+    was: |-
+      In Projects the sidebar lists projects, not sessions: name, below it who waits ('3 need you · 2 working', 'Idle · 3h ago', 'No coordinator'), and the mark. A row opens the current coordinator's session. Archived projects stand under one fold.
+    why: "Phase 2: the order, and rows without a session to open"
+    from: p2#7
 - id: 11
   grade: ASSUMED
   text: |-
-    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one.
+    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode; until the host's first answer, and for up to one poll after a thread is made, Code can show one.
   paths:
   - "plugins/ui/.forks/dsh-client-ui-workspace/**"
+  history:
+  - at: "2026-12-28T23:55:55Z"
+    field: text
+    was: |-
+      In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one.
+    why: "Phase 2: the search and the first seconds"
+    from: p2#12
 - id: 12
   grade: ASSUMED
   text: |-
@@ -101,9 +122,16 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    Settings, Hookah Harness has a group Modes: Chat on or off, Projects on or off, Show project sessions in Code (off), Folder for chats, Open at (last used).
+    Settings, Hookah Harness has a group Modes: Chat on or off, Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page.
   paths:
   - "plugins/core/**"
+  history:
+  - at: "2026-12-28T23:55:55Z"
+    field: text
+    was: |-
+      Settings, Hookah Harness has a group Modes: Chat on or off, Projects on or off, Show project sessions in Code (off), Folder for chats, Open at (last used).
+    why: "Phase 2: the plugin's own switch stands right above"
+    from: p2#10
 - id: 14
   grade: ASSUMED
   text: |-
@@ -120,9 +148,16 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    The page Projects in dsh's main slot and its entry in the sidebar's list go once the start screen and the view Project hold all it did.
+    The page Projects in dsh's main slot goes once the start screen and the view Project hold all it did. Its entry in the sidebar's list is there only without the look, whose switch has its place.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      The page Projects in dsh's main slot and its entry in the sidebar's list go once the start screen and the view Project hold all it did.
+    why: "Phase 2: the switch took the entry's place"
+    from: p2#11
 - id: 17
   grade: ASSUMED
   text: |-
@@ -256,3 +291,43 @@ decisions:
   - "plugins/projects/client/**"
   - "plugins/ui/.forks/dsh-client-ui-session-panel/**"
   from: p0#6
+- id: 33
+  grade: ASSUMED
+  text: |-
+    the mode follows a session or a mode's page that comes to the main view, once for each; a new session without a message changes nothing, and with 'Show project sessions in Code' on a project's session opened in Code leaves the mode
+  from: p2#3
+- id: 34
+  grade: ASSUMED
+  text: |-
+    until phase 3 the group Modes has 'Show project sessions in Code' only, kept with the look's settings as projectSessions; the group is there while the look and Projects are on
+  from: p2#4
+- id: 35
+  grade: ASSUMED
+  text: |-
+    the owners route names former coordinators and archived threads too, under the current coordinator, and under the project's id while there is none; a removed thread and a fork of a thread are plain sessions
+  from: p2#5
+- id: 36
+  grade: ASSUMED
+  text: |-
+    Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens
+  from: p2#6
+- id: 37
+  grade: ASSUMED
+  text: |-
+    Code has no row for a workspace that has sessions of a project and no session Code shows; an archived one counts where the view shows archived rows, an unused new session never does. It is back once a session of Code starts there
+  from: p2#8
+- id: 38
+  grade: ASSUMED
+  text: |-
+    a new session nobody named a workspace for starts in the workspace on screen if Code has a row for it, else in the latest one Code has; with none, dsh asks for a workspace. While the owners are not known yet, as in a tab's first second, dsh's own choice stands
+  from: p2#9
+- id: 39
+  grade: ASSUMED
+  text: |-
+    without another mode there is no switch; in Projects the wordmark opens its overview; adding a workspace by the shortcut goes to Code; the shortcut for a new session stays dsh's in every mode
+  from: p2#15
+declined:
+- from: p2#2
+  at: "2026-12-28T23:55:55Z"
+  why: |-
+    Replaced by p2#8: the owner asked on 2026-12-29 why such a workspace still has a row

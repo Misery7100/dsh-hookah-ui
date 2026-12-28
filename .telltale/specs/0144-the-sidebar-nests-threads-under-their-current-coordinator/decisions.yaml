@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    GET /sensencajo/owners answers { refreshMs, owners }. owners maps every stored thread that has no removedAt and is not in DSH's archive set to its project's current coordinatorSessionId, whoever started it; a resolved thread is included. A project without a coordinator adds nothing, so its threads keep DSH's own parent.
+    GET /hookah/projects/owners answers { refreshMs, owners }. owners maps every stored thread that has no removedAt, resolved and archived ones too, to its project's current coordinatorSessionId, whoever started it, or to the project's id while it has no coordinator (0163 row 11).
   paths:
   - plugins/projects/host/routes.js
   history:
@@ -17,10 +17,15 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      GET /sensencajo/owners answers { refreshMs, owners }. owners maps every stored thread that has no removedAt and is not in DSH's archive set to its project's current coordinatorSessionId, whoever started it; a resolved thread is included. A project without a coordinator adds nothing, so its threads keep DSH's own parent.
+    why: "0163 phase 2: the mode Code hides what this route names"
 - id: 2
   grade: ASSUMED
   text: |-
-    owners also names each project's current coordinator as its own owner, so a coordinator a chat session started stays at the sidebar's top level and its threads nest under it, not under the chat.
+    owners also names each project's current coordinator as its own owner, and its former coordinators as the current one's, so the mode Code of the look's sidebar has no row for them (0163 row 11).
   paths:
   - plugins/projects/host/routes.js
   history:
@@ -30,6 +35,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      owners also names each project's current coordinator as its own owner, so a coordinator a chat session started stays at the sidebar's top level and its threads nest under it, not under the chat.
+    why: "0163 phase 2: former coordinators are hidden too, and nothing nests"
 - id: 3
   grade: ASSUMED
   text: |-
@@ -77,7 +87,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    In /sensencajo/owners a thread whose project record is gone is left out, like one whose project has no coordinator. Without DSH's workspace registry no thread counts as archived, as everywhere else in sensencajo.
+    In /hookah/projects/owners a thread whose project record is gone is left out. Whether a thread is archived in dsh makes no difference (0163 row 11).
   paths:
   - plugins/projects/host/routes.js
   from: p1#6
@@ -88,3 +98,8 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      In /sensencajo/owners a thread whose project record is gone is left out, like one whose project has no coordinator. Without DSH's workspace registry no thread counts as archived, as everywhere else in sensencajo.
+    why: "0163 phase 2"

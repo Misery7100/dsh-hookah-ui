@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { groupIn, groupOf, holder, placesIn, waiting } from '../client/work.js'
-import { BADGE_SHIFT, GLYPHS } from '../client/brand-art.js'
+import { GLYPHS, NAME_BOX } from '../client/brand-art.js'
 
 test('activities fall into the five groups and Wait', () => {
   const by = kinds => kinds.map(groupOf)
@@ -114,5 +114,5 @@ test('the wordmark letters keep BrandWordmark metrics', () => {
     assert.ok(Math.abs(b.x1 - b.x0 - 10.4) < 0.15, `glyph ${i} is ${b.x1 - b.x0} wide`)
     assert.ok(b.y0 > 4.5 && b.y1 < 18.75, `glyph ${i} spans y ${b.y0}-${b.y1}`)
   })
-  assert.ok(Math.abs(129.348 + BADGE_SHIFT - boxes[5].x1 - 7.83) < 0.1)
+  assert.ok(NAME_BOX[0] < boxes[0].x0 && NAME_BOX[0] + NAME_BOX[2] > boxes[5].x1, 'the box holds the word')
 })

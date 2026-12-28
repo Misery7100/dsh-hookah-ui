@@ -27,6 +27,69 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"]:not(:has([data-window-
   padding-block: 0;
   align-items: center;
 }
+/* Spec 0163 row 8: the switch between the modes, one tray beside the name; a column in the folded sidebar. */
+html[data-hookah-ui] [data-hui-modes] {
+  flex: none;
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hui-tray);
+}
+html[data-hookah-ui] [data-hui-modes] button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+html[data-hookah-ui] [data-hui-modes] button[aria-pressed="true"] {
+  background: var(--hui-tray-on);
+  color: var(--dsw-alias-label-primary);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-hui-modes] button:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+@media (hover: none) {
+  html[data-hookah-ui] [data-hui-modes="row"] button {
+    width: 38px;
+    height: 30px;
+  }
+}
+/* What waits for the reader in that mode (row 9). */
+html[data-hookah-ui] [data-hui-modes] i {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-modes="rail"] {
+  flex-direction: column;
+  align-self: center;
+  gap: 2px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+}
+html[data-hookah-ui] [data-hui-modes="rail"] button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+html[data-hookah-ui] [data-hui-modes="rail"] i {
+  top: 4px;
+  right: 4px;
+}
 /* Collapsed rail: the same 44 px top row, its toggle level with the header. */
 html[data-hookah-ui]:not([data-hui-side]) [data-slot="sidebar"]:not(:has([data-window-drag] + [data-window-drag])) [data-window-drag]:not([data-windows-titlebar] *) {
   box-sizing: border-box;
@@ -80,7 +143,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-scrollpo
   margin-top: -8px;
 }
 /* The session list fills the sidebar below the nav instead of hugging its
-   rows. Hugging, the list box shrinks the moment a workspace or family
+   rows. Hugging, the list box shrinks the moment a workspace
    collapses, so rows still gliding up from below are clipped at its new edge
    and the list turns scrollable for the glide: "Ungrouped" blinks out and back
    (owner 2026-12-20). Past one viewport the section is still capped at 100cqh
@@ -343,7 +406,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   display: flex;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-worktree],
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change]:not([data-hui-rolled] *) {
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change] {
   display: none;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-change] {

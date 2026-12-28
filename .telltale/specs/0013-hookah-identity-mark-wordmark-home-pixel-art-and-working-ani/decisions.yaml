@@ -21,7 +21,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96 (within .1: the original k sits .06 off that grid), x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
+    The wordmark keeps BrandWordmark's height (24 units = size); its HARNESS badge is gone (0163 row 8); 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96 (within .1: the original k sits .06 off that grid), x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. The viewBox is '26 0 72 24'.
   paths:
   - "plugins/ui/client/**"
   history:
@@ -36,6 +36,11 @@ decisions:
       The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96, x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
     why: "P2: BrandWordmark's k sits .06 off the 12.03 grid"
     from: p2#11
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      The wordmark keeps BrandWordmark's height (24 units = size) and its HARNESS badge paths; 'hookah' replaces 'deepseek' with glyphs on the same metrics: 10.4 wide on a 12.03 advance from x 26.96 (within .1: the original k sits .06 off that grid), x-height 8.03-18.62, ascender 4.63, stems 2.4, round strokes 2.0 across and 2.12 down. k is the original k; a is the original d with its stem stopping at 8.03; o is a ring of the d bowl's curves (half-width 5.2, inner 3.2); h is a 2.4 stem with an arch made of the d's bowl curves mirrored, meeting the stem with the d's junction notch. Two letters fewer: the badge moves left 24.01 units, keeping its 7.83 gap after the last letter, and the viewBox becomes '26 0 132 24'.
+    why: "0163 phase 2: the badge made room for the switch"
 - id: 3
   grade: ASSUMED
   text: |-
@@ -90,7 +95,7 @@ decisions:
     The home screen does not show the 'Preview' badge beside the headline (the span with the previewBadge class is hidden by CSS). The headline is 'Which flavor today?', in each of dsh's languages.
   paths:
   - "plugins/ui/client/**"
-  - "plugins/ui/.forks/dsh-client-ui-conversation/src/client/locales.ts"
+  - plugins/ui/.forks/dsh-client-ui-conversation/src/client/locales.ts
   history:
   - at: "2026-12-26T08:48:26Z"
     field: text

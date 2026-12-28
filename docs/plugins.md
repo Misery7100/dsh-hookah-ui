@@ -90,6 +90,10 @@ export function apply(ctx) {
 - Give classes a prefix of the plugin's own, such as `hui-hello-`.
 - Neither half imports from another plugin. It asks dsh for a service and does without it
   when it is not there, as Projects does with the prices of Providers.
+- A plugin with sessions of its own can be a mode in the look's sidebar: register it with the
+  service `hookahModes` (its fields are in `plugins/ui/client/modes.js`), put its list into the
+  slot `hookah.mode` under the same id, and name its sessions with `sessionOwners`, so that Code
+  leaves them out. Projects does all three.
 - What only this plugin needs from the build goes into `plugins/hello/build.mjs`.
 
 ## 4. Put it into the package

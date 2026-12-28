@@ -1,0 +1,102 @@
+// Spec 0163 rows 8 to 11: which mode the sidebar is in.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createModes } from '../client/modes.js'
+
+const store = value => { const heard = new Set(); return { getSnapshot: () => value, set(next) { value = next; for (const tell of [...heard]) tell() }, subscribe(tell) { heard.add(tell); return () => { heard.delete(tell) } }, heard } }
+
+/** The page: `on` puts something in the main view, `owned` are the sessions of projects, undefined before the first answer. */
+function page({ kept, owned = ['hub', 't1'], everywhere = false, register = true } = {}) {
+  const saved = new Map(kept ? [['hookah-harness:mode', kept]] : []), shown = [], opened = []
+  const screen = store({ session: undefined, panel: null }), ids = store(owned), waits = store(false)
+  const modes = createModes({ storage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value) } }, screen, all: () => everywhere, show: id => { shown.push(id) } })
+  const bring = () => modes.register({ id: 'projects', order: 20, label: () => 'Projects', Icon: null, first: {}, panel: 'board', open: () => { opened.push('board'); screen.set({ ...screen.getSnapshot(), panel: 'board' }) }, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits })
+  const drop = register ? bring() : undefined
+  const stop = modes.start()
+  return { modes, saved, shown, opened, ids, waits, bring, drop, stop, screen, on: (session, panel = null) => { screen.set({ session, panel }) }, mode: () => modes.getSnapshot().mode }
+}
+
+test('the mode goes with the session that comes to the main view, and with the mode\'s own page', () => {
+  const p = page()
+  assert.equal(p.mode(), 'code')
+  p.on('t1'); assert.equal(p.mode(), 'projects')
+  assert.equal(p.saved.get('hookah-harness:mode'), 'projects')
+  p.on('chat'); assert.equal(p.mode(), 'code')
+  p.on('chat', 'board'); assert.equal(p.mode(), 'projects', 'its page')
+  p.on('chat'); assert.equal(p.mode(), 'code', 'the page closed over the same session')
+  p.on('t1', 'plugins'); assert.equal(p.mode(), 'code', 'behind another panel nothing is opened')
+  p.on('t1'); assert.equal(p.mode(), 'projects')
+  p.on(undefined); assert.equal(p.mode(), 'projects', 'a new session is nobody\'s yet')
+})
+
+test('what the reader picks stays until something else comes to the main view', () => {
+  const p = page()
+  p.on('chat')
+  p.modes.pick('projects', true)
+  assert.deepEqual([p.mode(), p.opened], ['projects', []], 'quiet: the list only')
+  p.on('chat'); assert.equal(p.mode(), 'projects', 'the list of sessions told of something else')
+  p.modes.pick('projects', true)
+  assert.deepEqual(p.opened, ['board'], 'pressed again it opens the page')
+  p.on('hub')
+  p.modes.pick('code')
+  assert.deepEqual([p.mode(), p.shown], ['code', ['chat']], 'back to the last session of Code')
+})
+
+test('without a session of Code to go back to, Code opens a new one', () => {
+  const p = page()
+  p.on('hub')
+  p.modes.pick('code')
+  assert.deepEqual(p.shown, [undefined])
+})
+
+test('a project\'s session that was on screen before its mode was there is not where Code goes back to', () => {
+  const p = page({ register: false })
+  p.on('t1')
+  p.bring()
+  assert.equal(p.mode(), 'projects')
+  p.on('t1', 'board')
+  p.modes.pick('code')
+  assert.deepEqual([p.mode(), p.shown], ['code', [undefined]])
+})
+
+test('before the owners are known nothing moves; a thread they name later takes the mode along', () => {
+  const p = page({ kept: 'projects', owned: null })
+  p.ids.set(undefined)
+  p.on('hub'); assert.equal(p.mode(), 'projects')
+  p.modes.pick('code'); assert.deepEqual(p.shown, ['hub'], 'the session on screen stays')
+  p.modes.pick('projects')
+  p.on('hub')
+  p.ids.set([]); assert.equal(p.mode(), 'code')
+  p.ids.set(['hub']); assert.equal(p.mode(), 'projects')
+})
+
+test('the mode kept from last time waits for its plugin; without it the sidebar is Code\'s', () => {
+  const p = page({ kept: 'projects', register: false })
+  p.on('chat')
+  assert.deepEqual([p.mode(), p.modes.getSnapshot().modes.length, p.saved.get('hookah-harness:mode')], ['code', 0, 'projects'])
+  const drop = p.bring()
+  assert.equal(p.mode(), 'code', 'now it follows the session on screen')
+  p.on('t1'); assert.equal(p.mode(), 'projects')
+  drop()
+  assert.deepEqual([p.mode(), p.modes.getSnapshot().modes.length, p.ids.heard.size, p.waits.heard.size], ['code', 0, 0, 0])
+})
+
+test('where Code shows every session, a thread opened there leaves it on', () => {
+  const p = page({ everywhere: true })
+  p.on('t1'); assert.equal(p.mode(), 'code')
+  p.modes.pick('projects'); assert.equal(p.mode(), 'projects')
+  p.on('chat'); assert.equal(p.mode(), 'code')
+})
+
+test('a listener is told of a mode, of what waits and of nothing else; a storage that refuses costs only the memory', () => {
+  const p = page(); let told = 0
+  p.modes.subscribe(() => { told += 1 })
+  p.waits.set(false); assert.equal(told, 0)
+  p.waits.set(true); assert.deepEqual([told, p.modes.getSnapshot().modes[0].waits], [1, true])
+  p.on('chat'); assert.equal(told, 1)
+  const before = p.modes.getSnapshot(); assert.equal(p.modes.getSnapshot(), before)
+  const no = () => { throw new Error('refused') }
+  const modes = createModes({ storage: { getItem: no, setItem: no }, screen: store({ session: undefined, panel: null }), all: () => false, show() {} })
+  modes.pick('projects')
+  assert.equal(modes.getSnapshot().mode, 'code')
+})

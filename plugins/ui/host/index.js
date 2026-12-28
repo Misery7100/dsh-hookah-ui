@@ -154,6 +154,8 @@ export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
   /** The other plugins that keep their own look, 'requests', 'insights' or 'artifacts' (spec 0051 row 17; client/restyle.js). */
   stockLook: z.array(z.string()).volatile(),
+  /** Whether the sidebar's mode Code shows the sessions of projects too (spec 0163 row 13). */
+  projectSessions: z.boolean().volatile(),
   /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; client/pins.js). */
   unpinnedPanels: z.array(z.string()).volatile(),
   unpinnedViews: z.array(z.string()).volatile(),

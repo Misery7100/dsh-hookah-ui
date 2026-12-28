@@ -7,6 +7,7 @@
 .hui-core-item { padding: 14px 0 }
 .hui-core-item + .hui-core-item { border-top: .5px solid var(--dsw-alias-border-l2) }
 .hui-core-head { margin-bottom: 14px }
+.hui-core-group { margin-top: 22px; padding-top: 18px; border-top: .5px solid var(--dsw-alias-border-l2) }
 .hui-core-line { display: flex; align-items: center; gap: 14px }
 .hui-core-icon { box-sizing: border-box; flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 9px; background: var(--dsw-alias-interactive-bg-hover); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
 .hui-core-open, .hui-core-back { display: flex; align-items: center; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer }

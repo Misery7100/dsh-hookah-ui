@@ -160,12 +160,16 @@ export function routes(app) {
    * parent only says who created a session, so it is wrong after a rollover and missing for a thread the panel started.
    */
   function sessionOwners() {
-    const archived = app.archivedIds()
     const owners = {}
-    for (const { coordinatorSessionId: id } of Object.values(store.data.projects)) if (id !== undefined) owners[id] = id
+    // Without a coordinator the project's id stands for it: every session of a project is named, archived ones and former
+    // coordinators too, for the mode Code hides what is named (0163 row 11).
+    const ownerOf = (project) => project.coordinatorSessionId ?? project.id
+    for (const project of Object.values(store.data.projects)) {
+      for (const id of [project.coordinatorSessionId, ...project.previousCoordinators ?? []]) if (id !== undefined) owners[id] = ownerOf(project)
+    }
     for (const [sessionId, thread] of Object.entries(store.data.threads)) {
-      // Without a coordinator it is undefined, so the JSON leaves the thread out.
-      if (thread.removedAt === undefined && !archived.has(sessionId)) owners[sessionId] = store.data.projects[thread.projectId]?.coordinatorSessionId
+      const project = store.data.projects[thread.projectId]
+      if (thread.removedAt === undefined && project !== undefined) owners[sessionId] = ownerOf(project)
     }
     return owners
   }

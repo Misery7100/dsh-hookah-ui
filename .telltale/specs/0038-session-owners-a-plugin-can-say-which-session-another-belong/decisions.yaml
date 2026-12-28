@@ -19,9 +19,15 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The sidebar's parent of a session is its owner from the service, else the parentId in dsh's header, at every step up the chain; the header's parent is not tried when an owner is named. The nesting rules of spec 0006 (same group, archived, one level, cycles) stay as they are.
+    Superseded by spec 0163 row 11: the sidebar nests nothing. An owner named by the service says that a session belongs to that plugin's mode, and whose a shared change request is (0159 row 4).
   paths:
   - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      The sidebar's parent of a session is its owner from the service, else the parentId in dsh's header, at every step up the chain; the header's parent is not tried when an owner is named. The nesting rules of spec 0006 (same group, archived, one level, cycles) stay as they are.
+    why: "0163 phase 2"
 - id: 4
   grade: ASSUMED
   text: |-
@@ -48,8 +54,14 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    A session named as its own owner stays at the top level whoever created it, and what belongs to it nests under it. A source does this for an owner whose header names a listed parent; without it the topmost listed session of the chain takes the family (spec 0006 row 2).
+    A session named as its own owner is the one the others belong to. The sidebar treats it like them: Code has no row for it (0163 row 11).
   from: p1#4
+  history:
+  - at: "2026-12-28T23:55:56Z"
+    field: text
+    was: |-
+      A session named as its own owner stays at the top level whoever created it, and what belongs to it nests under it. A source does this for an owner whose header names a listed parent; without it the topmost listed session of the chain takes the family (spec 0006 row 2).
+    why: "0163 phase 2"
 - id: 9
   grade: ASSUMED
   text: |-

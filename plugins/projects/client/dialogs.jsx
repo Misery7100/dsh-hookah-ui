@@ -43,7 +43,7 @@ export function AddProject({ onClose, onSaved, t }) {
     // Added, but a folder got no dsh workspace: the dialog stays on the warning, with Add spent.
     if (reply.warning === undefined) onClose()
   }
-  return <Dialog title={t('addProject')} close={t('close')} onClose={onClose}
+  return <Dialog title={t('newProject')} close={t('close')} onClose={onClose}
     footer={<Footer state={state} onClose={onClose} onSubmit={onAdd} idle={t('add')} busy={t('adding')} disabled={name.trim() === '' || dirs.length === 0 || state.done === true} t={t} />}>
     <Group hint={t('addProjectHint')}><Row title={t('nameLabel')}><Field label={t('nameLabel')} value={name} onChange={setName} data-modal-autofocus="" /></Row></Group>
     <Folders dirs={dirs} min={0} onChange={setDirs} typed={typed} setTyped={setTyped} t={t} />

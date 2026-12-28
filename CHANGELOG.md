@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A switch beside the name in the sidebar has Code and Projects. Projects lists your projects, each with who waits for you and what works; a click opens its coordinator. The switch follows the session you open and has an amber dot while something waits for you.
+
 - A coordinator's session lists its project's threads in the session panel, one line each with its state and the icons of subagents, the resolved ones folded. A click opens the thread beside the coordinator.
 
 - A coordinator's session has a view Project beside Chat and Trajectory: spend, threads, pull requests, history, settings and pause, with the input field still below.
 
 ### Changed
+
+- In Code the sidebar has no rows for coordinators and threads, nor for a workspace with nothing else in it, and no session stands under another one. "Show project sessions in Code" in Settings, Hookah Harness brings them back as plain rows. The search finds them either way.
+
+- With the look on, Projects is in the switch and not in the sidebar's list. The badge HARNESS beside the name is gone.
 
 - A project you add starts its coordinator by itself.
 

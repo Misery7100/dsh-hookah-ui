@@ -72,7 +72,7 @@ test('every kind of surface, line and text has the value measured from the refer
     '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#dedede', '#3d3d3d'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],
     '--dsw-alias-markdown-code-block': ['#f7f7f7', '#1f1f1f'], '--dsw-menu-surface-fill': ['#ffffff', '#303030'], '--dsw-alias-toast-bg': ['#ffffff', '#303030'],
-    '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'],
+    '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'], '--hui-tray': ['#ebebeb', '#2b2b2b'], '--hui-tray-on': ['#ffffff', '#454545'],
     '--dsw-alias-label-primary': ['#1f1f1f', '#efefef'], '--dsw-alias-label-secondary': ['#5f5f5f', '#9c9c9c'], '--dsw-alias-label-tertiary': ['#737373', '#8e8e8e'],
   }
   for (const [name, values] of Object.entries(roles)) assert.deepEqual([light[name], dark[name]], values, name)

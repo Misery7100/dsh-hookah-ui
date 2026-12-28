@@ -1,0 +1,39 @@
+// A project's row in the sidebar's mode Projects (0163 row 10).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { projectOnScreen, sideRow, waitsOf } from '../client/state.js'
+import { EN } from '../client/words.js'
+
+const now = 1e12, hour = 3600000
+const row = (extra, asking = new Map()) => { const { words, tone, sessionId } = sideRow(project(extra), asking, now, key => EN[key]); return [words, tone, sessionId] }
+const project = extra => ({ id: 'p', name: 'P', threads: [], coordinator: { sessionId: 'c', state: 'idle' }, ...extra })
+const thread = (sessionId, state, extra) => ({ sessionId, state, createdAt: 1, worktree: '/w', branch: 'b', ...extra })
+
+test('a row says who waits and what works, else since when it rests', () => {
+  assert.deepEqual(row({}), ['Idle', undefined, 'c'])
+  assert.deepEqual(row({ coordinator: { sessionId: 'c', state: 'idle', lastTurnAt: now - 5 * hour }, threads: [thread('t', 'idle', { lastReportAt: now - 3 * hour })] }), ['Idle · 3h ago', undefined, 'c'])
+  const threads = [thread('a', 'working'), thread('b', 'idle')]
+  assert.deepEqual(row({ threads }), ['1 working', 'work', 'c'])
+  assert.deepEqual(row({ threads }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 working', 'ask', 'c'])
+  assert.deepEqual(row({}, new Map([['c', { running: true }]])), ['Working', 'work', 'c'], 'the coordinator itself')
+  assert.deepEqual(row({ pausedAt: '2026-01-01', pauseReason: 'owner', ruleProposals: [{}, {}] }), ['Paused · 2 need you', 'ask', 'c'])
+})
+
+test('without a coordinator, or with one archived in dsh, the row opens no session', () => {
+  assert.deepEqual(row({ coordinator: undefined }), ['No coordinator', undefined, undefined])
+  assert.deepEqual(row({ coordinator: { sessionId: 'c', state: 'archived' }, threads: [thread('b', 'idle', { lastStatus: 'blocked' })] }), ['1 needs you · No coordinator', 'ask', undefined])
+  assert.deepEqual(row({ archivedAt: new Date(now - 48 * hour).toISOString() }), ['Archived 2d ago', undefined, undefined])
+})
+
+test('the project on screen is the one of its session, also from a subagent\'s and without a coordinator', () => {
+  const projects = [project({ id: 'p' }), project({ id: 'q', coordinator: undefined })], owners = { c: 'c', t: 'c', u: 'q' }
+  const on = (id, more = {}) => projectOnScreen(projects, { ...more, [id]: { id, retainedBy: { mainView: 1 }, ...more[id] } }, owners)
+  assert.deepEqual([on('c'), on('t'), on('u'), on('chat')], ['p', 'p', 'q', undefined])
+  assert.equal(on('s', { s: { origin: 'subagent', parentId: 'side' }, side: { id: 'side', origin: 'side', parentId: 't' }, t: { id: 't' } }), 'p')
+  assert.equal(on('s', { s: { origin: 'subagent', parentId: 's' } }), undefined, 'a loop ends')
+  assert.deepEqual([projectOnScreen(projects, {}, owners), projectOnScreen(projects, { c: { id: 'c', retainedBy: { mainView: 1 } } }, undefined)], [undefined, undefined])
+})
+
+test('the dot in the switch counts a paused project and a proposed rule too', () => {
+  assert.deepEqual([{}, { pausedAt: '2026-01-01' }, { ruleProposals: [{}] }].map(extra => waitsOf(project(extra))), [0, 1, 1])
+})
