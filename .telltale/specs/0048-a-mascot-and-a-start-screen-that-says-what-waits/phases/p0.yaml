@@ -420,3 +420,7 @@ entries:
   at: "2026-12-28T06:27:51Z"
   note: |-
     The owner, 2026-12-28, on the level foot: "It's a bit awkward that lower border if fully flat and upper one is kinda spatial"; on the sketch 'How Mr. Coal sits on the field' (05e26025): "I would pick B - it looks more consistent". B: full perspective again, seen from a little lower (10 units of rise for 15, top and foot alike), his front flat and wide, the field's edge under the middle of his base.
+- n: 60
+  at: "2026-12-28T06:46:00Z"
+  note: |-
+    Owner 2026-12-28: he is drawn anew when the workspace changes, the start screen loads slowly, and the cream light in his crack looks strange when he fails. dsh builds the start screen anew for each workspace: the same coal now goes on in the new one, without an entrance. After a page load he comes once the loading picture starts to fade and 8 frames were quick (20 after it was gone): 1.2 s after the load instead of 1.7 to 2.0 s in dev. The rest of the load is dsh's: our script is 0.5 of 16.5 MB, minified. The crack has the light red of his inside.

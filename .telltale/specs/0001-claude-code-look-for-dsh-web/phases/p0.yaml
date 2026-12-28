@@ -2518,3 +2518,12 @@ entries:
     coal.css: four distances of Mr. Coal and the small ones changed; no new rule, every selector still under html[data-hookah-ui]
   evidence: plugins/ui/client/styles/coal.css:70-131
   action: decided
+- n: 239
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:46:01Z"
+  attempt: 1
+  claim: "brand.jsx and coal.js: how he is mounted; no stylesheet changed"
+  evidence: "`git diff --stat -- plugins/ui/client/styles` prints nothing"
+  action: decided

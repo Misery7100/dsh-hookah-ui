@@ -454,7 +454,7 @@ export function routes(app) {
     ctx.inject(['commands'], (ctx) => {
       ctx.effect(() => ctx.commands.register({
         name: 'projects',
-        description: 'Manage projects, coordinators and project memory, and spawn, resolve and archive worktree threads',
+        description: 'Manage projects and their threads',
         input: { hint: 'project add|list|edit|rm|archive|unarchive|pause|resume|rollover|coordinator …, thread <projectId> <task>, thread resolve|archive <sessionId>, memory set|append <projectId> <text>, rules set <projectId> <text>' },
         handler: async ({ agent, rawInput }) => {
           try {

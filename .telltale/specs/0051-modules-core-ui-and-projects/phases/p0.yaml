@@ -21,3 +21,7 @@ entries:
   at: "2026-12-27T13:33:29Z"
   note: |-
     The review record p5#6 says 39 findings; the two reports held 41 (22 and 19). The two not counted are the opened row's extra button and the defaults page's order, both kept as built.
+- n: 5
+  at: "2026-12-28T06:46:12Z"
+  note: |-
+    Owner 2026-12-28: the row of /projects in the command menu has a capital, an icon and a short description, as dsh's own rows. dsh offers plugins no way in for the first two; client/command.js adds them to what the menu's source answers, and leaves the plain row when dsh keeps its sources elsewhere.

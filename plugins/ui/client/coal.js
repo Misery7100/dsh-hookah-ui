@@ -427,6 +427,9 @@ export const dreams = big => [...Array.from({ length: 9 }, (_, i) => {
   const a = i / 8
   return { offset: a * DREAM.takes / DREAM.every, opacity: 0.5 * ease(a / 0.18) * (1 - ease((a - 0.55) / 0.45)), transform: `translate(${34 + (34 * a + 4 * Math.sin(a * 7)) * big}px, ${-88 - 50 * a * big}px) scale(${(7 + 8 * a) * big})` }
 }), { offset: 1, opacity: 0, transform: `translate(${34 + 34 * big}px, ${-88 - 50 * big}px) scale(${15 * big})` }]
+// dsh takes the start screen down for a moment when the workspace changes. Whoever stood there goes on where he was.
+const STAYS = 2000
+let parked
 /** Puts him on the input field in `page`, or, `small`, into what `place` finds; a `kid` is a subagent's, half his size. @returns {{ set(state: string, since?: number): void, breaks(): boolean | undefined, remains(told: () => void): boolean, theme(name: string): void, dispose(): void }} */
 export function stand(page, place, kid = false) {
   const box = document.createElement('div'), inner = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -440,7 +443,7 @@ export function stand(page, place, kid = false) {
   inner.append(svg)
   box.attachShadow({ mode: 'open' }).append(style, inner)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const small = place !== undefined, him = life(small), detail = kid ? { steps: 5, plain: true, lit: 0, end: [300, 0] } : small ? { steps: 9, lit: 0, end: [300, 0] } : { steps: 28, end: [104, 27] }
+  const small = place !== undefined, stood = !small && parked && performance.now() - parked.at < STAYS ? parked : undefined, him = stood?.him ?? life(small), detail = kid ? { steps: 5, plain: true, lit: 0, end: [300, 0] } : small ? { steps: 9, lit: 0, end: [300, 0] } : { steps: 28, end: [104, 27] }
   place ??= () => page.querySelector('[data-composer-card]')
   // His light ends where the field does, at its round corner.
   const sized = new ResizeObserver(() => {
@@ -449,17 +452,18 @@ export function stand(page, place, kid = false) {
     seen = undefined
   })
   if (!small) sized.observe(box)
-  let frame, drawn = -Infinity, rate = 60, seen, rise, theme = 'dark'
+  let frame, drawn = -Infinity, rate = 60, seen, rise, theme = stood?.theme ?? 'dark'
   const strikes = striker(kid)
   const mark = (name, on = false) => { if (on !== box.hasAttribute(name)) box.toggleAttribute(name, on) }
   // While the page loads, frames take long and the field still moves. He comes once it runs smoothly, `need` frames in a
   // row, his own among them: the first pictures of all are slow, so he rehearses the jump where nobody sees it.
-  const need = performance.now() < 10000 ? 20 : 3
-  let calmed = 0, before, since
+  const need = performance.now() < 10000 ? 8 : 3
+  if (stood) { inner.style.opacity = 0.999; detail.end = stood.end }
+  let calmed = stood ? true : 0, before, since
   const ready = now => {
     if (calmed === true) return true
     since ??= now
-    const loading = document.getElementById('hookah-ui-splash') !== null
+    const splash = document.getElementById('hookah-ui-splash'), loading = splash !== null && splash.dataset.lifted === undefined
     calmed = !loading && now - before < 45 ? calmed + 1 : 0
     before = now
     if (calmed >= need || now - since > 6000) {
@@ -611,11 +615,13 @@ export function stand(page, place, kid = false) {
   // On the way down: the editor lets no typing event past itself.
   for (const name of SAID) page.addEventListener(name, write, true)
   if (!kid) page.addEventListener(SENT, inhale, true)
-  frame = requestAnimationFrame(draw)
+  // Without a frame in which he is not there.
+  if (stood) draw(performance.now()); else frame = requestAnimationFrame(draw)
   return {
     set: go, breaks, remains,
     theme(name) { theme = name; seen = undefined; dream?.classList.toggle('dark', theme === 'dark') },
     dispose() {
+      if (!small && calmed === true && him.state !== undefined) parked = { him, theme, end: detail.end, at: performance.now() }
       cancelAnimationFrame(frame)
       sized.disconnect()
       removeEventListener('blur', watch)

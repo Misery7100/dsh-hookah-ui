@@ -134,8 +134,8 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const band = (from, to, tip = 1) => { const edge = k => p.map((q, m) => { const u = p[Math.max(0, m - 1)], v = p[Math.min(p.length - 1, m + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]), w = (a + (b - a) * m / (p.length - 1)) * k * (tip < 1 ? 1 + (tip - 1) * clamp((88 - q[1]) / (108 * high)) : 1); let nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l; if (nx < 0 || (Math.abs(nx) < .4 && ny > 0)) { nx = -nx; ny = -ny } return [q[0] + nx * w, q[1] + ny * w] }); return d([...edge(from), ...edge(to).reverse()]) }
     const hole = `<path d="${band(-.5, .5)}" fill="${gap}"/>` + (a > 1.5 ? `<path d="${band(-.5, -.12)}" fill="${wall}"/>` : '')
     body += large && name === 'front' ? `<g clip-path="url(#${id}vc)">${hole}</g>` : hole
-    // `glare`: the light his eyes have, out of his crack and the new ones in his front. On a skin that is red all over no red would be seen.
-    if (glare > .01) body += `<path d="${band(-.27, .27)}" fill="${EYE[1]}" opacity="${f(glare)}"/>`
+    // `glare`: the light inside him, out of his crack and the new ones in his front: the lightest red he has, seen on his red skin too.
+    if (glare > .01) body += `<path d="${band(-.27, .27)}" fill="${IN[2]}" opacity="${f(glare)}"/>`
     // `vein`: a glow that climbs in the crack from the foot, how far up and how strong: a bright line that thins out upwards
     // between dark rims, and light on the stone of many faint strokes, so that it ends nowhere. It never darkens a crack that
     // is hotter, and on the front it ends with him: his foot can stand in sight.
@@ -146,7 +146,7 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
     const halo = (large ? [15, 13.4, 11.9, 10.5, 9.2, 8, 6.9, 5.9, 5, 4.2, 3.5, 2.9, 2.4] : [10, 8, 6.4, 5, 3.7, 2.6]).map(w => `<path d="${d(p, false)}" stroke-width="${w}"/>`).join('')
     body += `<g style="mix-blend-mode:lighten"${name === 'front' ? ` clip-path="url(#${id}vc)"` : ''}><g fill="none" stroke="${rising('vh', [[0, IN[1], large ? .034 : .055], [.55, IN[0], large ? .026 : .039], [1, IN[0], 0]])}" stroke-linejoin="round" stroke-linecap="round">${halo}</g><path d="${large ? band(-.56, .56) : band(-.46, .46, .54)}" fill="${rising('v', [[0, IN[1], 1], [.5, mixc(IN[0], IN[1], .6), .95], [.82, IN[0], .7], [1, IN[0], 0]])}"/><path d="${large ? band(-.3, .3, .5) : band(-.2, .2, .25)}" fill="${rising('vk', [[0, IN[2], 1], [.35, mixc(IN[1], IN[2], .6), .9], [.7, IN[1], .5], [.9, IN[1], 0]])}"/></g>`
   })
-  if (cracks && thin > 0) body += growing(cracks, thin, mixc(DEEP, FIRE[0], .3 * ease(blaze / 120)), mixc(FIRE[0], FIRE[1], .45 * ease(blaze / 90)), EYE[1], glare)
+  if (cracks && thin > 0) body += growing(cracks, thin, mixc(DEEP, FIRE[0], .3 * ease(blaze / 120)), mixc(FIRE[0], FIRE[1], .45 * ease(blaze / 90)), IN[2], glare)
   EYES.forEach(([x, yy], i) => {
     // A hollow cut into the front, a little crooked as he is. It stays where it is; only the light in it moves.
     const box2 = i ? [-5.2, -8.9, 5.5, 8.7] : [-5.6, -8.7, 5.2, 9], b2 = i ? 2.3 : 2, [L, U, R2, B2] = box2

@@ -1849,3 +1849,33 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` 98 passed; `git diff plugins/projects/host` adds no model name
   action: decided
+- n: 196
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:46:40Z"
+  attempt: 1
+  claim: |-
+    routes.js: only the one-line description of /projects became shorter; no behaviour changed
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
+- n: 197
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:46:40Z"
+  attempt: 1
+  claim: |-
+    routes.js: only the one-line description of /projects became shorter; no behaviour changed
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
+- n: 198
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:47:10Z"
+  attempt: 1
+  claim: "client/command.js is plain code in the same bundle; it requires nothing"
+  evidence: |-
+    `grep -oE require lib/client.js | sort -u` react, react/jsx-runtime and dsh-client-ui-primitives/client only
+  action: decided

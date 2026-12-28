@@ -11,6 +11,7 @@ import { FactoryContext } from './fields.jsx'
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { EN, fill } from './words.js'
+import { faced } from './command.js'
 
 const NS = 'hookah-projects'
 
@@ -79,6 +80,9 @@ export function apply(ctx) {
   own('conversation.session.header.actions', { id: NS, order: -20, inject: sessionId => ({ sessionId, t, back }) }, SessionBack)
   // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).
   own('hookah.settings.module', { id: NS, inject: () => ({ t }) }, Defaults)
+  // dsh gives only its own commands a name and an icon in the menu, and has no way in for a plugin's.
+  // ponytail: reads the service's private list; when dsh moves it, the row is a plain one again.
+  ctx.inject(['inputTriggers', 'commandUi'], scope => scope.effect(() => faced(scope.inputTriggers.live?.sources, { label: () => t('title'), icon: Icon }), 'hookah-projects: command row'))
   // The look's optional service: its sidebar nests each thread under its project's current coordinator. Read here and
   // not in the page, which is there only while it is open (0144 rows 3-4).
   ctx.inject(['sessionOwners'], scope => scope.effect(() => {

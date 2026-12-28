@@ -138,9 +138,10 @@ test('his crack is lit in each state that has something to say, in its own colou
   const bare = one => coal(one).replace(/hc\d+/g, ''), light = (state, t, key) => { const pose = act(state, t); return pose[key] > .5 && bare(pose) !== bare({ ...pose, [key]: 0 }) }
   for (let t = 3; t < 12; t += .5) assert.ok(light('wait', t, 'ember'), `waiting at ${t}`)
   assert.ok(light('done', 6, 'ember') && light('fail', 1, 'glare'))
-  // In the colour of his eyes: the plain one of a failure, not the cream of work.
-  const red = coal(act('fail', 1.2)), eyes = hued('eyes', { red: 1 })[1]
-  assert.ok(red.split(`fill="${eyes}" opacity=`).length > 3, eyes)
+  // In the light red of what is inside him, not in the cream of his eyes.
+  const red = coal(act('fail', 1.2)), inside = hued('inside', { red: 1 })[2]
+  assert.ok(red.split(`fill="${inside}" opacity=`).length > 3, inside)
+  assert.ok(!red.includes(`fill="${hued('eyes', { red: 1 })[1]}" opacity=`))
   // It has gone out before he breaks, and nothing glows in a cold one.
   assert.ok(act('fail', BREAK).glare < .01)
   assert.ok(!act('cold', 5).ember && !act('cold', 5).glare)

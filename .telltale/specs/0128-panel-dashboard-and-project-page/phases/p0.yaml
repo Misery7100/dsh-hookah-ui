@@ -1063,3 +1063,43 @@ entries:
     0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
   evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
   action: decided
+- n: 100
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:47:10Z"
+  attempt: 1
+  claim: |-
+    the change is the row in dsh's command menu; the page, its views and its rows are untouched
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
+- n: 101
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:47:10Z"
+  attempt: 1
+  claim: |-
+    the change is the row in dsh's command menu; the page, its views and its rows are untouched
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
+- n: 102
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:47:10Z"
+  attempt: 1
+  claim: |-
+    the change is the row in dsh's command menu; the page, its views and its rows are untouched
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
+- n: 103
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:47:10Z"
+  attempt: 1
+  claim: |-
+    the change is the row in dsh's command menu; the page, its views and its rows are untouched
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided

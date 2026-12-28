@@ -333,7 +333,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
+    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture starts to fade and 8 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up. When dsh builds the start screen anew within 2 s, as for another workspace, the same coal goes on in it: no entrance, no frame without him, and whoever was woken stays awake.
   paths:
   - plugins/ui/client/coal.js
   - plugins/ui/coal/figure.js
@@ -356,6 +356,12 @@ decisions:
     was: |-
       He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), fewer than at a knock while he waits, since it is no jump. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
     why: "Review 2026-12-27: the last knock has three"
+  - at: "2026-12-28T06:46:12Z"
+    field: text
+    was: |-
+      He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
+    why: |-
+      Owner 2026-12-28: he is drawn anew when the workspace changes, and the start screen loads slowly
 - id: 14
   grade: ASSUMED
   text: |-

@@ -42,6 +42,8 @@ export function HookahName({ size = 24 }) {
   )
 }
 
+/** The end after which he was last woken. It outlives a change of the workspace, for which dsh builds the start screen anew. */
+let roused = -Infinity
 /** The conversation.hero.frame layer: Mr. Coal on the start screen's input field (spec 0048 row 2). */
 export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWorkspaces, useReady, children }) {
   const frame = useRef(null), him = useRef(undefined)
@@ -49,7 +51,7 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
   const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
   const says = useHeld(useMemo(() => coalOf({ sessions, status, spaces }), [sessions, status, spaces])), newest = useRef(undefined)
   // Woken by a click he stays awake until something newer ends.
-  const [woken, setWoken] = useState(-Infinity)
+  const [woken, setWoken] = useState(roused)
   const passed = says.state === 'done' && says.at <= woken, state = passed ? 'cold' : says.state, at = passed ? undefined : says.at
   newest.current = says.state === 'done' ? says.at : undefined
   // What ended unread comes on a stream of its own: before it he would take an old end for a new one. A guest never has it.
@@ -59,10 +61,10 @@ export function CoalFrame({ hero, useTheme, useSessions, useSessionStatus, useWo
     return () => { clearTimeout(timer) }
   }, [])
   const known = sessions.phase === 'ready' && (marks || late)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hero) return undefined
     him.current = stand(frame.current)
-    const wake = () => { if (newest.current !== undefined) setWoken(newest.current) }
+    const wake = () => { if (newest.current !== undefined) setWoken(roused = newest.current) }
     const page = frame.current
     page.addEventListener(POKE, wake)
     return () => { page.removeEventListener(POKE, wake); him.current.dispose(); him.current = undefined }

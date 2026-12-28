@@ -238,3 +238,13 @@ entries:
     0158 took the prices out of Projects' defaults and put a history of them into its store; the behaviour this row decides is as it was
   evidence: "`node --test plugins/projects/test/` in 0158 P2: 98 tests, 0 fail"
   action: decided
+- n: 26
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:46:40Z"
+  attempt: 1
+  claim: |-
+    routes.js: only the one-line description of /projects became shorter; no behaviour changed
+  evidence: "`node --test plugins/projects/test/` 99 passed, 0 failed"
+  action: decided
