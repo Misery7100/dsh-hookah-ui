@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Breaking:** the look is a plugin of its own inside the package. Settings saved for it before are not read until the line `name: hookah-harness` is removed from the row `hookah-ui` in the profile's `cordis.patch.yml`.
+- **Breaking:** the look is a plugin of its own inside the package. Settings saved before are not read until the `name:` line is removed from the rows `hookah-ui`, `ui-chat-copy` and `ui-conversation-copy` in the profile's `cordis.patch.yml`.
 
 - Mr. Coal is a proper block, seen from a little lower, and sits on the edge of the input field with the middle of his base. The logo, the icons and the small coals have the same shape.
 
