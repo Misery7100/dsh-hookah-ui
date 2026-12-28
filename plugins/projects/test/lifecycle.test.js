@@ -3,7 +3,7 @@ import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
 import { apply } from '../host/index.js'
-import { CRITERIA, tmp, wait, fakeCtx } from './helpers.js'
+import { CRITERIA, tmp, until, wait, fakeCtx } from './helpers.js'
 
 test('pause: stops the project\'s running turns, holds every message that would start a step, refuses spawns, and resume delivers the note then the held messages (0126 P1)', async () => {
   const root = tmp()
@@ -132,8 +132,8 @@ test('pause: stops the project\'s running turns, holds every message that would 
   await event(busy, 'turn/start', { turn: 3 })
   await event(busy, 'assistant/message', { message: { content: [{ type: 'text', text: `${'All set. '.repeat(700)}\nStatus: done` }] } })
   await event(busy, 'turn/end', { turn: 3, reason: { kind: 'blocked' } })
-  await wait(50)
   const reports = () => live.get(hubId).followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text)
+  await until(() => reports().at(-1)?.includes('turn="3"'))
   assert.match(reports().at(-1), /^<thread-report [^>]*turn="3" reason="blocked" status="working"[^>]*>\nStopped: the step cap of 100 model calls in one turn\nTask: Busy thread\n\nAll set\. /)
   assert.match(reports().at(-1), /\n\[summary cut at 5988 characters\]\nStatus: done\n/, 'the title, and 6000 characters of the text by default (0156 rows 1-2)')
   // 0128 rows 19, 21: the capped turn is stored as working, with its time; its step is gone once the turn ends.

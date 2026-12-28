@@ -9,6 +9,8 @@ export const CRITERIA = Object.freeze([{ id: 'A1', text: 'it works', check: 'npm
 /** What Hookah steers to a coordinator (0153 row 1); the stand-ins file it with the other messages the coordinator got. */
 export const isNews = (m) => ['projects-report', 'projects-pr-wait'].includes(m.source.kind)
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+/** Waits for what must come, however slow the machine; after five seconds the assertion that follows says what is missing. */
+export const until = async (there) => { for (let i = 0; i < 500 && !there(); i++) await wait(10) }
 
 /** A minimal stand-in for the Cordis context apply() receives. */
 export function fakeCtx(services = {}) {
