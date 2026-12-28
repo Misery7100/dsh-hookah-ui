@@ -1,0 +1,127 @@
+# telltale: the log of phase 1 of spec 0160: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 160
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-28T10:35:56Z"
+  plan: |-
+    patches/dsh-client-ui-workspace.patch: toast/Toast.tsx draws the card (rows 1-4), toast/parts.ts cuts the text (row 2), locales.ts gets 'toast.close' in eight languages, contract/toast.ts a field for it. client/styles/overlays.css: card, movement, dsh's own toasts (rows 1, 4, 5). Tests: parts in Node, rules in css.test.mjs, the rest live on dev. Unsettled: none load-bearing.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T10:43:02Z"
+  attempt: 1
+  claim: |-
+    words alone in a narrow line without a cross look like another kind of toast beside the cards (the owner, 2026-12-28: 'Inconsistent toast size looks strange tbh', 'Probably width should be the same')
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-workspace/src/client/toast/Toast.module.css:1-22
+  action: departed
+  proposal: |-
+    ASSUMED: Every toast is 340px wide, or as wide as the room, and every toast of the sidebar has the title at weight 500 and the cross, also words alone.
+  options:
+  - "words alone as narrow as they are: quieter, uneven stack"
+  lean: one width
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T10:43:02Z"
+  attempt: 1
+  claim: |-
+    with several toasts one that leaves moves the pointed one away from under the pointer
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-workspace/src/client/toast/Toast.tsx:50-75
+  action: departed
+  proposal: |-
+    ASSUMED: All toasts of the sidebar wait and show the pause sign while a mouse is on one of them or the focus is in one; a finger counts only by focus.
+  options:
+  - "only the pointed one waits: the stack moves under the pointer"
+  lean: all wait
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T10:43:02Z"
+  attempt: 1
+  claim: "dsh's own toasts were as wide as their words, which is uneven in a stack"
+  evidence: plugins/ui/client/styles/overlays.css:88-104
+  action: departed
+  proposal: |-
+    ASSUMED: The toasts of other parts of dsh are 340px wide too, their words at weight 500, on dsh's own timer, without pause, seconds or cross.
+  options:
+  - "leave their width: uneven stack"
+  lean: one width
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T10:43:02Z"
+  attempt: 1
+  claim: |-
+    the card's styles in the look's sheet left it unstyled with the look's own row switched off (spec 0001 row 3)
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-workspace/src/client/toast/Toast.module.css:1-27
+  action: decided
+  proposal: |-
+    ASSUMED: The card's styles are in the workspace copy, top centre where dsh's own toasts stand; the look's sheet gives it its place and turns its way.
+  options:
+  - "all in the look's sheet: a bare box without the look"
+  lean: in the copy
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T10:43:09Z"
+  attempt: 1
+  claim: |-
+    dsh keeps one notice of the sidebar: a second archive takes the first one's Undo away; places were defined for three toasts only
+  evidence: plugins/ui/.forks/dsh-client-ui-workspace/src/client/toast/stack.ts:1-8
+  action: decided
+  proposal: |-
+    ASSUMED: Up to three notices of the sidebar stand at once, the oldest nearest the corner; one that says the same replaces the former, and a fourth takes the oldest's place. Any number of toasts, dsh's among them, stands 8px apart, each placed by the one before it; the rest close up when one leaves.
+  options:
+  - "one at a time as dsh does: an Undo is lost"
+  - "no limit: they cover the chat"
+  lean: three
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T10:50:48Z"
+  attempt: 1
+  claim: |-
+    a follow-up of an archive stood beside the notice it replaces in dsh, and a fourth notice took one away that was being read
+  evidence: plugins/ui/.forks/dsh-client-ui-workspace/src/client/toast/stack.ts:4-14
+  action: decided
+  proposal: |-
+    ASSUMED: The last notice about an archived session takes the former's place; while a toast is pointed at or focused none makes room. The second click of a double click on a toast counts for none.
+  options:
+  - "by equal words only: two cards that contradict each other"
+  lean: by session
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T10:50:48Z"
+  attempt: 1
+  claim: |-
+    a toast of another part of dsh is taken out by dsh at once when its action is pressed, and stays unseen in the page for .84s after its time
+  evidence: plugins/ui/client/styles/overlays.css:74-100
+  action: departed
+  proposal: |-
+    ASSUMED: A toast of another part of dsh has its way out only when its time ends, and gives up its place in the stack as soon as it is unseen.
+  options:
+  - |-
+    a watcher that copies each of them as it goes: code on every change of the page
+  lean: leave it
+- n: 9
+  at: "2026-12-28T10:50:48Z"
+  note: |-
+    Reviewed bugs left as they are: focus falls to the page after the cross is pressed by keyboard, as with dsh's own; a plain notice has no sign, so none turns into a pause sign. Movement, pause, stack, touch and the look switched off were tried in a browser with the real component, not in unit tests.
+- n: 10
+  at: "2026-12-28T10:50:48Z"
+  review: |-
+    23 findings: 13 fixed (archive follow-up, dropping while read, stacking and see-through without the look, touch, sign after a pause, long words, double click, dsh's empty place, no-anchor browsers, dsh's sign, sentence ends, row number), 6 logged (p1#7, p1#8, p1#9 note, 0001 p0), 4 already logged (p1#2-6)

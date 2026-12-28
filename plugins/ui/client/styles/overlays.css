@@ -8,7 +8,7 @@
    corners, a hairline, rows with 8px corners. Row heights stay dsh's. */
 html[data-hookah-ui] [data-menu-material] {
   border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-lift);
 }
 /* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
    30px and compact 24px rows keep theirs). Icons read grey through opacity,
@@ -71,40 +71,66 @@ html[data-hookah-ui] [role='tooltip'] {
    stand beside the composer's seat where they fit, else right above it (spec
    0045 row 2). dsh sets how long they stay (--dsh-toast-hold), and `left` on
    the element. */
-@keyframes hookah-ui-toast-in { from { opacity: 0; transform: translateY(8px) } }
-@keyframes hookah-ui-toast-out { to { opacity: 0; visibility: hidden } }
+/* Spec 0160 rows 4 and 5. The sidebar's toasts are drawn by the workspace copy and get only their place here; the rest
+   are dsh's, which takes them out of the page a second after they begin to leave: unseen,
+   they give up their place at once. */
+html[data-hookah-ui] {
+  --hui-toast-way: 12px;
+  --hui-toast-floor: 16px;
+}
+@keyframes hookah-ui-toast-in { from { opacity: 0; transform: translateY(var(--hui-toast-way)) scale(0.97) } }
+@keyframes hookah-ui-toast-out {
+  16% { transform: translateY(var(--hui-toast-way)) scale(0.97) }
+  16%, to { opacity: 0; visibility: hidden }
+  17%, to { height: 0; margin-block: -8px; padding-block: 0; transform: none }
+}
+@keyframes hookah-ui-toast-fade { from { opacity: 0 } }
+@keyframes hookah-ui-toast-gone {
+  16%, to { opacity: 0; visibility: hidden }
+  17%, to { height: 0; margin-block: -8px; padding-block: 0; transform: none }
+}
+@keyframes hookah-ui-toast-sign { from { opacity: 0; transform: scale(0.5) } }
 html[data-hookah-ui] body > [role='alert'] {
   top: auto;
   right: 16px;
-  bottom: 16px;
+  bottom: var(--hui-toast-floor);
   left: auto !important;
+  margin: 0;
+  transition: top .16s ease-out, bottom .16s ease-out;
+  anchor-name: --hui-toast;
+}
+html[data-hookah-ui] body > [role='alert']:not([data-hui-toast]) {
   box-sizing: border-box;
-  max-width: 360px;
-  padding: 10px 14px 10px 12px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px;
   border-radius: 12px;
   background: var(--dsw-menu-surface-fill);
-  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-lift);
   font-size: 13px;
   line-height: 20px;
   transform: none;
-  animation: hookah-ui-toast-in .16s ease-out, hookah-ui-toast-out 1s ease var(--dsh-toast-hold, 3s) forwards;
+  animation: hookah-ui-toast-in .24s cubic-bezier(0.2, 0.9, 0.3, 1), hookah-ui-toast-out 1s ease-in var(--dsh-toast-hold, 3s) forwards;
 }
 @media (width >= 480px) {
-  html[data-hookah-ui][data-hui-docked] body > [role='alert'] {
-    bottom: 92px;
+  html[data-hookah-ui][data-hui-docked] {
+    --hui-toast-floor: 92px;
+  }
+  /* Each stands over the shadow of the one above it. */
+  html[data-hookah-ui] body > [role='alert'] {
+    z-index: calc(1300 - sibling-index());
   }
 }
-html[data-hookah-ui] body > [role='alert']:nth-child(1 of [role='alert']) {
-  anchor-name: --hui-toast;
-}
+/* All of them have the one name: each finds the toast before it, however many there are. Browsers without anchors get
+   room for three. */
 html[data-hookah-ui] body > [role='alert']:nth-child(2 of [role='alert']) {
-  anchor-name: --hui-toast-2;
-  bottom: 68px;
-  bottom: calc(anchor(--hui-toast top, 60px) + 8px);
+  bottom: calc(var(--hui-toast-floor) + 116px);
 }
 html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
-  bottom: 120px;
-  bottom: calc(anchor(--hui-toast-2 top, 112px) + 8px);
+  bottom: calc(var(--hui-toast-floor) + 232px);
+}
+html[data-hookah-ui] body > [role='alert']:nth-child(n + 2 of [role='alert']) {
+  bottom: calc(anchor(--hui-toast top) + 8px);
 }
 /* The open chat's field, and that of a subagent's chat in the open right sidebar: the later one in the page counts. A
    closed sidebar keeps its chat in the page, out of sight. */
@@ -128,13 +154,9 @@ html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
       bottom: 16px;
       position-try-fallbacks: --hui-over-seat;
     }
-    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(2 of [role='alert']) {
+    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(n + 2 of [role='alert']) {
       bottom: calc(anchor(--hui-toast top) + 8px);
-      position-try-fallbacks: --hui-over-seat-2;
-    }
-    html[data-hookah-ui][data-hui-docked] body > [role='alert']:nth-child(3 of [role='alert']) {
-      bottom: calc(anchor(--hui-toast-2 top) + 8px);
-      position-try-fallbacks: --hui-over-seat-3;
+      position-try-fallbacks: --hui-over-seat-next;
     }
   }
 }
@@ -143,15 +165,12 @@ html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
   position-area: none;
   bottom: calc(anchor(--hui-seat top) + 8px);
 }
-@position-try --hui-over-seat-2 {
+@position-try --hui-over-seat-next {
   position-area: none;
   bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast top)) + 8px);
 }
-@position-try --hui-over-seat-3 {
-  position-area: none;
-  bottom: calc(max(anchor(--hui-seat top), anchor(--hui-toast-2 top)) + 8px);
-}
 html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) {
+  animation: hookah-ui-toast-sign .28s cubic-bezier(0.3, 1.6, 0.5, 1) .1s backwards;
   align-self: flex-start;
   height: 20px;
 }
@@ -159,54 +178,55 @@ html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) >
   width: 16px;
   height: 16px;
 }
-/* The words, then their actions as buttons. */
+/* dsh's own: the words, then each action on a row of its own (spec 0160 row 5). */
 html[data-hookah-ui] body > [role='alert'] > span:last-child {
   overflow-wrap: anywhere;
+  font-weight: 500;
 }
 html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
-  display: inline-block;
-  margin: -2px -4px -2px 12px;
-  padding: 2px 10px;
-  border-radius: 6px;
-  background: var(--hui-rail);
+  display: block;
+  margin: 4px 0 0;
+  padding: 2px 0;
   color: var(--dsw-alias-label-primary);
+  font-weight: 500;
 }
-@media (hover: hover) {
-  html[data-hookah-ui] body > [role='alert'] > span:last-child > button:hover {
-    background-image: linear-gradient(var(--hui-hover) 0 0);
-    opacity: 1;
-  }
-}
-/* A finger needs more of it; the toast stays as high as its words. */
+/* A finger needs more of them. */
 @media (pointer: coarse) {
   html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
-    margin-block: -8px;
-    padding: 8px 14px;
+    min-height: 40px;
   }
 }
 @media (width < 480px) {
+  html[data-hookah-ui] {
+    --hui-toast-way: -12px;
+  }
   html[data-hookah-ui] body > [role='alert'] {
     top: calc(60px + env(safe-area-inset-top, 0px));
     right: 12px;
     bottom: auto;
     left: 12px !important;
-    width: auto;
-    max-width: none;
+    width: auto !important;
+    max-width: none !important;
   }
-  html[data-hookah-ui] body > [role='alert']:nth-child(2 of [role='alert']) {
-    top: calc(112px + env(safe-area-inset-top, 0px));
-    top: calc(anchor(--hui-toast bottom, 104px) + 8px);
+  html[data-hookah-ui] body > [role='alert']:nth-child(n + 2 of [role='alert']) {
+    top: calc(176px + env(safe-area-inset-top, 0px));
+    top: calc(anchor(--hui-toast bottom) + 8px);
     bottom: auto;
   }
-  html[data-hookah-ui] body > [role='alert']:nth-child(3 of [role='alert']) {
-    top: calc(164px + env(safe-area-inset-top, 0px));
-    top: calc(anchor(--hui-toast-2 bottom, 156px) + 8px);
-    bottom: auto;
+  html[data-hookah-ui] body > [role='alert']:nth-child(n + 3 of [role='alert']) {
+    top: calc(292px + env(safe-area-inset-top, 0px));
+    top: calc(anchor(--hui-toast bottom) + 8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-hookah-ui] body > [role='alert'] {
-    animation: hookah-ui-toast-out 1s ease var(--dsh-toast-hold, 3s) forwards;
+    transition: none;
+  }
+  html[data-hookah-ui] body > [role='alert'] > span:first-child:not(:last-child) {
+    animation: none;
+  }
+  html[data-hookah-ui] body > [role='alert']:not([data-hui-toast]) {
+    animation: hookah-ui-toast-fade .16s, hookah-ui-toast-gone 1s ease var(--dsh-toast-hold, 3s) forwards;
   }
 }
 

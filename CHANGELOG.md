@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Toasts are cards of one width. Those of the sidebar, such as the one after archiving a session, have a title, details under it, actions in a row of their own and a cross. The time left stands beside the first action and stops while you point at one of them.
+
+- Up to three toasts of the sidebar stand at once, so archiving several sessions in a row keeps each Undo within reach. Before, the next one took the place of the last.
+
+- Toasts, menus and cards have a softer shadow, most of all in the light theme.
+
+- Toasts slide in and out, and only fade where reduced motion is asked for.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

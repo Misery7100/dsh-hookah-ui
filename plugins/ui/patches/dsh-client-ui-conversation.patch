@@ -5048,7 +5048,7 @@ index 0000000..72f2088
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..236fcf9
+index 0000000..d225c41
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
 @@ -0,0 +1,306 @@
@@ -5116,7 +5116,7 @@ index 0000000..236fcf9
 +  padding: 14px 16px;
 +  border-radius: 12px;
 +  background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
-+  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), 0 8px 24px rgba(0, 0, 0, 0.24);
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
 +  color: var(--dsw-alias-label-primary);
 +  font-size: 12px;
 +  line-height: 18px;

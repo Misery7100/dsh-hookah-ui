@@ -106,7 +106,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, its actions as small buttons after the words. Its time stays dsh's. The archive toasts say 'Session archived' (or how many) with 'Undo' and 'Show archived', in the eight languages of the workspace copy.
+    A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill, ring and shadow, 12px corners, 13px type, a 16px sign; its width, its actions and its movement are in spec 0160. Its time stays dsh's. The archive toasts say 'Session archived' (or how many) with 'Undo' and 'Show archived', in the eight languages of the workspace copy.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -122,6 +122,12 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-28T10:52:40Z"
+    field: text
+    was: |-
+      A toast looks like our menus (owner 3A, 2026-12-23): the menus' fill and ring, 12px corners, 13px type, at most 360px wide, a 16px sign, its actions as small buttons after the words. Its time stays dsh's. The archive toasts say 'Session archived' (or how many) with 'Undo' and 'Show archived', in the eight languages of the workspace copy.
+    why: |-
+      spec 0160: the owner, 2026-12-28: one width, many at once, a softer shadow ('Let's put A')
 declined:
 - from: p2#3
   at: "2026-12-23T14:11:40Z"

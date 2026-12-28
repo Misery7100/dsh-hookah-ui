@@ -2607,3 +2607,44 @@ entries:
   evidence: |-
     `node --test plugins/providers/test/ plugins/core/test/ test/` 42 tests, 0 fail; the packed 0.7.0 started in a throwaway dsh 0.3.0-rc.2 and its page answered 200
   action: decided
+- n: 249
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T10:38:45Z"
+  attempt: 1
+  claim: |-
+    toasts restyled as cards; every rule still stands under html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/` tests 351, fail 0"
+  action: decided
+- n: 250
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T10:43:02Z"
+  attempt: 1
+  claim: |-
+    toasts: the look's rules stay under html[data-hookah-ui]; the card's own styles are in the workspace copy with stock fallbacks, looked at without the look's sheet
+  evidence: "`node --test plugins/ui/test/` fail 0"
+  action: decided
+- n: 251
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-28T10:50:48Z"
+  attempt: 1
+  claim: |-
+    workspace copy: the overlay's own share holds a list of notices and dismisses by seq, and the shared toast factory's props gain huiClose; nothing in dsh or in our copies outside this package reads either
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-workspace/src/client/contract/slots.ts:498-508
+  action: decided
+- n: 252
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T10:53:01Z"
+  attempt: 1
+  claim: |-
+    one shadow role, --hui-lift, for toasts, menus and cards; set under html[data-hookah-ui], with a fallback in the copies
+  evidence: "`node --test plugins/ui/test/` fail 0"
+  action: decided

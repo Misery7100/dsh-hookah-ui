@@ -1,0 +1,96 @@
+# telltale: the graded decision rows of spec 0160. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 160
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A toast of the sidebar is a card (owner D, 2026-12-28): 340px wide, as every toast, or as wide as the room; 12px corners, the menus' fill, ring and shadow, 13px type. A 16px sign, the title at weight 500, the details in the secondary colour, the actions as words in a row below (the first in the primary colour, the others secondary), a cross at the top right. Words alone are such a card too. A title or details longer than 120px scroll.
+  paths:
+  - "plugins/ui/client/styles/**"
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T10:52:40Z"
+    field: text
+    was: |-
+      A toast of the sidebar with details or actions is a card (owner D, 2026-12-28): 340px wide or as wide as the room, 12px corners, the menus' fill and ring, 13px type. A 16px sign, the title at weight 500, the details in the secondary colour, the actions as words in a row below (the first in the primary colour, the others secondary), a cross at the top right. Words alone stay one line without a cross.
+    why: |-
+      the owner, 2026-12-28: one width, many at once, a softer shadow ('Let's put A')
+    from: p1#2
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A text of two parts is title and details: cut after its first sentence, else at its first semicolon or Chinese comma, where the title then has at most 60 characters; the details begin with a capital. Else the whole text is the title.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The seconds left stand after the first action, out of a screen reader's hearing. The time of all toasts of the sidebar stops while a mouse is on one of them or the focus is in one, and a pause sign takes the place of each sign; then it goes on from where it was. A finger counts only by focus. How long a toast stays is dsh's.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T10:52:40Z"
+    field: text
+    was: |-
+      The seconds left stand after the first action, out of a screen reader's hearing. The time stops while a mouse is on the toast or the focus is in it, and a pause sign takes the place of the sign; then it goes on from where it was. How long a toast stays is dsh's.
+    why: one that leaves would move the pointed one away
+    from: p1#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A toast comes in .24s: up 12px (down below 480px, where it stands at the top), from .97 of its size; its sign follows. A toast of the sidebar leaves in .16s the way it came, also after an action or the cross, as a picture of itself that nothing can press; one of another part of dsh does so only when its time ends, and then gives up its place in the stack. With reduced motion they only fade.
+  paths:
+  - "plugins/ui/client/styles/**"
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  history:
+  - at: "2026-12-28T10:52:40Z"
+    field: text
+    was: |-
+      A toast comes in .24s: up 12px (down below 480px, where it stands at the top), from .97 of its size; its sign follows. It leaves in .16s the way it came, also after an action or the cross, as a picture of itself that nothing can press. With reduced motion it only fades.
+    why: dsh takes its own out itself
+    from: p1#8
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The toasts of other parts of dsh keep dsh's timer: they have the same width, surface and movement, their words at weight 500 and each action on a row below the words, but no pause, seconds or cross.
+  paths:
+  - "plugins/ui/client/styles/**"
+  history:
+  - at: "2026-12-28T10:52:40Z"
+    field: text
+    was: |-
+      The toasts of other parts of dsh keep dsh's timer: they have the same surface and movement and each action on a row below the words, but no pause, seconds or cross.
+    why: |-
+      the owner, 2026-12-28: one width, many at once, a softer shadow ('Let's put A')
+    from: p1#4
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Up to three notices of the sidebar stand at once, the oldest nearest the corner; one that says the same replaces the former, and a fourth takes the oldest's place. Any number of toasts, dsh's among them, stands 8px apart, each placed by the one before it; the rest close up when one leaves.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  - "plugins/ui/client/styles/**"
+  from: p1#6
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The card's styles are in the workspace copy, top centre where dsh's own toasts stand; the look's sheet gives it its place and turns its way.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  from: p1#5
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The last notice about an archived session takes the former's place; while a toast is pointed at or focused none makes room. The second click of a double click on a toast counts for none.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  from: p1#7
+- id: 9
+  grade: ASSUMED
+  text: |-
+    What floats has one shadow, --hui-lift (owner A, 2026-12-28): 0 4px 12px black at 8% in light and 20% in dark, beside the ring: toasts, menus, cards. Of two toasts the one below stands over the other's shadow, from 480px up. Dialogs keep their deeper one.
+  paths:
+  - "plugins/ui/client/styles/**"

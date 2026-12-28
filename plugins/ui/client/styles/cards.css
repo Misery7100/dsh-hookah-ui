@@ -7,7 +7,7 @@ html[data-hookah-ui] body > span > [class*="_card"][class*="_compact"] {
   width: 272px;
   padding: 12px 14px;
   border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--hui-ring), 0 8px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-lift);
 }
 /* Its shape and colour, in the row and in the row's hover card. dsh's glyph (its
    forge plugin) keeps its place and name; the Octicon is a mask over it, and
