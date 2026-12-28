@@ -41,3 +41,22 @@ entries:
   at: "2026-12-28T23:24:42Z"
   note: |-
     The owner on the marks (2026-12-29): 'Maybe better to reuse icons we use for subagents and background jobs? For consistency'. The section's lines name the panel's own icon now; the separate marks there are gone.
+- n: 5
+  at: "2026-12-28T23:31:20Z"
+  note: |-
+    The owner on the hover cards (2026-12-29): 'Need better and more consistent thread hover cards. Apart from that ok'. The card had the whole prompt as its title, the age twice and the cost without an icon.
+- n: 6
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T23:31:20Z"
+  attempt: 1
+  claim: |-
+    A thread's card with the whole task as title and its own wording did not match a subagent's card beside it
+  evidence: plugins/projects/client/coordinator.jsx:40-60
+  action: departed
+  proposal: |-
+    ASSUMED: The card over a thread's line has the parts of a subagent's: the thread's name; its icon with the state and one age, worded as there ('Resolved · 16m ago', 'CI failed · after 3 rounds'); tokens and cost beside the database icon ('900K tokens · $0.31'); the pull request's number beside a pull request icon. What is unknown has no line. The whole task is not in it: it is the thread's first message. It supersedes row 4.
+  options:
+  - "the prompt cut to two lines under the name: longer than any other card"
+  lean: no prompt

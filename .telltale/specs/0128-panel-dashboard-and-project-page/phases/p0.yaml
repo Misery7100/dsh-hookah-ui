@@ -1318,3 +1318,47 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 124
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:31:23Z"
+  attempt: 1
+  claim: |-
+    Only the hover card over a thread's line in the session panel changed; what this row settles was not touched
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 125
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:31:23Z"
+  attempt: 1
+  claim: |-
+    Only the hover card over a thread's line in the session panel changed; what this row settles was not touched
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 126
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:31:23Z"
+  attempt: 1
+  claim: |-
+    Only the hover card over a thread's line in the session panel changed; what this row settles was not touched
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided
+- n: 127
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T23:31:23Z"
+  attempt: 1
+  claim: |-
+    Only the hover card over a thread's line in the session panel changed; what this row settles was not touched
+  evidence: |-
+    `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
+  action: decided

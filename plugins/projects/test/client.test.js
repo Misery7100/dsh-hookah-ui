@@ -1343,7 +1343,7 @@ const ledOf = () => projectOf('dot', 'Dot', {
   coordinator: { sessionId: 'hub', state: 'idle', live: true }, queued: [{ id: 'q1', task: 'wait for it', startsAt: new Date(2026, 11, 29, 18, 5).toISOString(), factor: 2 }, { id: 'q2', task: 'no time yet' }],
   threads: [
     threadOf('w1', 'write it', 'working', { step: 13, usage: { cost: 0.45 } }),
-    threadOf('m1', 'ready\none', 'resolved', { fullTask: 'ready one, in full', pr: { number: 214, state: 'open', checks: 'success', mergeReady: true }, usage: { cost: 1.5 } }),
+    threadOf('m1', 'ready\none', 'resolved', { fullTask: 'ready one, in full', pr: { number: 214, state: 'open', checks: 'success', mergeReady: true }, usage: { total: 117000, cost: 1.5 } }),
     threadOf('c1', 'red one', 'resolved', { pr: { number: 9, state: 'open', checks: 'failure', stuck: 'checks', rounds: 3 } }),
     threadOf('b1', 'stuck one', 'idle', { lastStatus: 'blocked', lastReportAt: 5 }),
     threadOf('a1', 'old one', 'archived'), threadOf('d1', 'over one', 'resolved', { lastReportAt: 7 }), threadOf('i1', 'told one', 'idle', { lastStatus: 'done', lastReportAt: 9 }),
@@ -1371,7 +1371,11 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
       ['d1', 'done', 7],
     ])
     assert.equal(hub.getSnapshot(), lines)
-    assert.deepEqual([lines[0].text, lines[0].details], ['ready one', { title: 'ready one, in full', statusText: 'Ready to merge', description: ['PR #214 · $1.50'] }])
+    // The card has a subagent's parts (row 32): the name stands for the title, the whole task is not in it, an age is said once.
+    assert.deepEqual([lines[0].text, lines[0].details], ['ready one', { statusText: 'Ready to merge', description: ['PR #214', '$1.50'], usage: { tokens: 117000 } }])
+    const card = (key) => lines.find(({ id }) => id === key).details.statusText
+    assert.equal(card('d1'), 'Resolved', 'dsh adds the time of a finished one')
+    assert.match(card('i1'), /^Done · \d+d ago$/)
     assert.doesNotMatch(JSON.stringify(lines), /threads\/|\/w\//, 'no branch and no path (0128 row 13)')
 
     // Row 3: beside the coordinator; a start in the queue opens nothing.

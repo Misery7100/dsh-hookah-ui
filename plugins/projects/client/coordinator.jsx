@@ -6,7 +6,7 @@ import { Jobs, useJobs } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, usePanelState } from './live.js'
 import { Project } from './Project.jsx'
 import { toneOf } from './rows.jsx'
-import { HISTORY, NEEDS, clock, isWorking, money, saidDone, signalOf, stateLabel } from './state.js'
+import { HISTORY, NEEDS, ago, clock, isWorking, money, saidDone, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
 const WORKS = ['working', 'fixing', 'prOpening', 'checksRunning']
@@ -28,14 +28,24 @@ export function wordOf({ state, theirs, thread, entry, at }, t) {
   return t(`line${state[0].toUpperCase()}${state.slice(1)}${theirs ? 'Theirs' : ''}`)
 }
 
+const BRIEF = { agoNow: 'briefNow', agoMin: 'briefMin', agoHour: 'briefHour', agoDay: 'briefDay' }
+
+/** The state in the card over a line, with one age, worded as a subagent's: of a finished thread dsh tells it itself. */
+function stateOf(row, now, t) {
+  const brief = key => t(BRIEF[key] ?? key), { state, thread } = row
+  const more = HISTORY.includes(state) ? '' : state === 'idle' ? thread.lastReportAt !== undefined && ago(thread.lastReportAt, now, brief) : signalOf(row, now, brief)
+  return [stateLabel(row, t), more].filter(Boolean).join(' · ')
+}
+
 /** One line of the section, as dsh's panel takes it. A start in the queue has no session to open. */
 export function lineOf(row, { open, now, t }) {
-  const { kind, thread, entry } = row, task = text => text.replace(/\s+/g, ' ')
-  const more = [thread?.pr?.number !== undefined && fill(t('linePr'), { n: thread.pr.number }), thread?.usage?.cost !== undefined && money(thread.usage.cost)].filter(Boolean).join(' · ')
+  const { kind, thread, entry } = row, usage = thread?.usage
+  const more = [thread?.pr?.number !== undefined && fill(t('linePr'), { n: thread.pr.number }), usage?.cost !== undefined && money(usage.cost)].filter(Boolean)
   return {
-    id: row.key, status: statusOf(row), glyph: glyphOf(row), text: task(kind === 'thread' ? thread.task : entry.task), time: wordOf(row, t),
+    id: row.key, status: statusOf(row), glyph: glyphOf(row), text: (kind === 'thread' ? thread : entry).task.replace(/\s+/g, ' '), time: wordOf(row, t),
     ...kind === 'thread' && { action: { kind: 'goto', onClick: open(thread.sessionId) } },
-    details: { title: task((kind === 'thread' ? thread.fullTask ?? thread.task : entry.fullTask ?? entry.task)), statusText: [stateLabel(row, t), signalOf(row, now, t)].filter(Boolean).join(' · '), description: more ? [more] : undefined },
+    // The card is a subagent's: name, state, tokens and cost, pull request. The whole task is the thread's first message (0163 row 32).
+    details: { statusText: stateOf(row, now, t), description: more.length > 0 ? more : undefined, usage: usage?.total > 0 ? { tokens: usage.total } : undefined },
   }
 }
 

@@ -248,3 +248,11 @@ decisions:
   paths:
   - "plugins/ui/client/**"
   from: p0#3
+- id: 32
+  grade: ASSUMED
+  text: |-
+    The card over a thread's line has the parts of a subagent's: the thread's name; its icon with the state and one age, worded as there ('Resolved · 16m ago', 'CI failed · after 3 rounds'); tokens and cost beside the database icon ('900K tokens · $0.31'); the pull request's number beside a pull request icon. What is unknown has no line. The whole task is not in it: it is the thread's first message. It supersedes row 4.
+  paths:
+  - "plugins/projects/client/**"
+  - "plugins/ui/.forks/dsh-client-ui-session-panel/**"
+  from: p0#6

@@ -76,7 +76,7 @@ index 0d74952..f4d5736 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..c2e375a 100644
+index c8149dc..90cc20f 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
 @@ -1,36 +1,33 @@
@@ -171,12 +171,19 @@ index c8149dc..c2e375a 100644
    item: SessionPanelActivityItem,
    statusIcon: ReactNode,
    statusLabel: string,
-@@ -271,21 +270,45 @@ function buildHoverDetails(
-   if (details?.usage?.tokens !== undefined) {
-     facts.push({ kind: 'tokens', label: formatActivityTokens(details.usage.tokens, t) })
-   }
+@@ -268,24 +267,50 @@ function buildHoverDetails(
+ ): PanelDetailsRenderProps {
+   const details = item.details
+   const facts: PanelDetailsFact[] = []
+-  if (details?.usage?.tokens !== undefined) {
+-    facts.push({ kind: 'tokens', label: formatActivityTokens(details.usage.tokens, t) })
+-  }
 -  if (!isActiveStatus(item.status) && details?.usage?.durationMs !== undefined) {
 -    facts.push({ kind: 'duration', label: formatActivityDuration(details.usage.durationMs, t) })
++  // Spec 0163 row 32: a thread's cost stands with its tokens, its pull request beside an icon.
++  const cost = activityId === THREADS ? details?.description?.find(line => /^<?\$/.test(line)) : undefined
++  const spent = [details?.usage?.tokens === undefined ? undefined : formatActivityTokens(details.usage.tokens, t), cost].filter(part => part !== undefined)
++  if (spent.length > 0) facts.push({ kind: 'tokens', label: spent.join(' \u00b7 ') })
 +  // hookah-harness (spec 0042 row 25): how it ended and after how long are one phrase, where an activity has no words of its own.
 +  const ran = isActiveStatus(item.status) || details?.usage?.durationMs === undefined ? undefined : formatActivityDuration(details.usage.durationMs, t)
 +  const phrase = ran !== undefined && item.status !== 'inactive' && ownStatusText(activityId, item) === undefined
@@ -185,6 +192,7 @@ index c8149dc..c2e375a 100644
 +  const lines: string[] = [], notes: CardNote[] = []
 +  for (const line of details?.description ?? []) {
 +    if (activityId === JOBS) notes.push(...jobNotes(line))
++    else if (activityId === THREADS) { if (line !== cost) notes.push({ icon: 'request', text: line }) }
 +    else if (activityId !== SUBAGENTS) lines.push(line)
 +    else {
 +      const name = subagentName(line)
@@ -222,7 +230,7 @@ index c8149dc..c2e375a 100644
  /** Props of one rendered activity item row. */
  interface ActivityItemRowProps {
    readonly activityId: string
-@@ -316,7 +339,7 @@ function ActivityItemRow({
+@@ -316,7 +341,7 @@ function ActivityItemRow({
    const trailingTime = stopping ? t('activity.stop.stopping') : rowTime
    const statusLabel = stopping
      ? t('activity.stop.stopping')
@@ -231,7 +239,7 @@ index c8149dc..c2e375a 100644
    const action = item.action
    const isExpand = action?.kind === 'expand'
    const isGoto = action?.kind === 'goto'
-@@ -343,7 +366,7 @@ function ActivityItemRow({
+@@ -343,7 +368,7 @@ function ActivityItemRow({
      ? renderSlot(
        'conversation.session.panel.activity.item.status',
        { itemId: item.id, status: item.status },
@@ -240,7 +248,7 @@ index c8149dc..c2e375a 100644
      )
      : (
        <img
-@@ -393,10 +416,11 @@ function ActivityItemRow({
+@@ -393,10 +418,11 @@ function ActivityItemRow({
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
@@ -253,7 +261,7 @@ index c8149dc..c2e375a 100644
        </span>
      )
      : undefined
-@@ -459,8 +483,9 @@ function ActivityItemRow({
+@@ -459,8 +485,9 @@ function ActivityItemRow({
      </div>
    )
  
@@ -265,7 +273,7 @@ index c8149dc..c2e375a 100644
      'conversation.session.panel.activity.item.details',
      { itemId: item.id },
      { entryKey: activityId },
-@@ -518,9 +543,7 @@ export interface ActivitySectionProps {
+@@ -518,9 +545,7 @@ export interface ActivitySectionProps {
  /**
   * Render one activity section as a single ordered list (active items
   * `attention` → `running` → `waiting`, followed by settled items newest-first).
@@ -276,7 +284,7 @@ index c8149dc..c2e375a 100644
   * @param props - activity identity, items, overlay callback, fold controls, slot renderer, context-menu hook, and copy.
   * @returns the activity section list.
   */
-@@ -538,16 +561,19 @@ export function ActivitySection({
+@@ -538,16 +563,19 @@ export function ActivitySection({
    const isExpanded = expanded ?? localExpanded
    const toggleFold = useCallback((): void => {
      const next = !isExpanded
@@ -301,7 +309,7 @@ index c8149dc..c2e375a 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +679,7 @@ export function ActivitySection({
+@@ -653,7 +681,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -310,7 +318,7 @@ index c8149dc..c2e375a 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +694,45 @@ export function ActivitySection({
+@@ -668,33 +696,45 @@ export function ActivitySection({
      )
    }
  
@@ -1579,7 +1587,7 @@ index 406e7a2..78341fa 100644
 +  display: none;
  }
 diff --git a/src/client/PanelDetails.tsx b/src/client/PanelDetails.tsx
-index 72f807f..3bd5682 100644
+index 72f807f..da0a9bb 100644
 --- a/src/client/PanelDetails.tsx
 +++ b/src/client/PanelDetails.tsx
 @@ -4,7 +4,9 @@
@@ -1597,7 +1605,7 @@ index 72f807f..3bd5682 100644
    duration: IconClockOutlineRegular,
  } satisfies Record<PanelDetailsFact['kind'], typeof IconClockOutlineRegular>
  
-+const noteIcons = { name: 'bot', from: 'from', exit: 'terminal', reason: 'message' } satisfies Record<CardNote['icon'], FileIconName>
++const noteIcons = { name: 'bot', from: 'from', exit: 'terminal', reason: 'message', request: 'request' } satisfies Record<CardNote['icon'], FileIconName>
 +
  /**
 - * Internal props allowing `ActivitySection` to pass its rendered status glyph
@@ -3000,7 +3008,7 @@ index 0000000..a158237
 +export const isJob = (work: readonly BackgroundWork[]): boolean => work[0]?.id === JOBS
 diff --git a/src/client/card.ts b/src/client/card.ts
 new file mode 100644
-index 0000000..de676b2
+index 0000000..69527af
 --- /dev/null
 +++ b/src/client/card.ts
 @@ -0,0 +1,31 @@
@@ -3008,7 +3016,7 @@ index 0000000..de676b2
 +
 +/** One line of a card, by the icon it stands beside. */
 +export interface CardNote {
-+  readonly icon: 'name' | 'from' | 'exit' | 'reason'
++  readonly icon: 'name' | 'from' | 'exit' | 'reason' | 'request'
 +  readonly text: string
 +}
 +
@@ -3037,10 +3045,10 @@ index 0000000..de676b2
 +}
 diff --git a/src/client/file-icons.tsx b/src/client/file-icons.tsx
 new file mode 100644
-index 0000000..7a03f20
+index 0000000..9efde4e
 --- /dev/null
 +++ b/src/client/file-icons.tsx
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +/**
 + * hookah-harness (spec 0039): the row icons of Outputs and Sources, and those of the panel's cards, that dsh's icon set lacks, drawn by Lucide
 + * (ISC, THIRD_PARTY_NOTICES.md) at the weight of the plugin's other icons.
@@ -3060,6 +3068,7 @@ index 0000000..7a03f20
 +  bot: 'M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2',
 +  from: 'M15 10l5 5-5 5M4 4v7a4 4 0 0 0 4 4h12',
 +  terminal: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2M7 11l2-2-2-2M11 13h4',
++  request: 'M18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6M13 6h3a2 2 0 0 1 2 2v7M6 9v12',
 +  message: 'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z',
 +} as const
 +
