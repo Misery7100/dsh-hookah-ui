@@ -328,7 +328,7 @@ decisions:
 - id: 18
   grade: ASSUMED
   text: |-
-    Once a new coordinator has joined its workspace, sensencajo sends it one brief as a user message (source kind 'user'), whose first turn runs on the coordinator's model and takes the session out of DSH's blank state, so it shows in the sidebar: 'You are the coordinator of the sensencajo project <name> (id <id>), in <dirs, comma-separated>. Threads do the project's work: each is its own session in a git worktree. Start one with the sensencajo_spawn_thread tool. When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. Save lasting facts about the project with sensencajo_memory_append. Now reply in one line that you are ready, and wait for the owner or a report.' It is sent once, at creation, from the panel and the command alike; a project that already has a coordinator gets none.
+    Once a new coordinator has joined its workspace, sensencajo sends it one brief as a user message (source kind 'user'), whose first turn runs on the coordinator's model and takes the session out of DSH's blank state, so it shows in the sidebar: 'You are the coordinator of the sensencajo project <name> (id <id>), in <dirs, comma-separated>. Threads do the project's work: each is its own session in a git worktree. Start one with the sensencajo_spawn_thread tool. When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. Save lasting facts about the project with sensencajo_memory_append. Now reply in one line that you are ready, and wait for the owner or a report.' It is sent once, at creation, from the panel and the command alike; a project that already has a coordinator gets none. Threads that wait without a coordinator are listed in it (0162 row 16).
   paths:
   - plugins/projects/host/coordinator.js
   - plugins/projects/host/prompts.js
@@ -339,6 +339,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      Once a new coordinator has joined its workspace, sensencajo sends it one brief as a user message (source kind 'user'), whose first turn runs on the coordinator's model and takes the session out of DSH's blank state, so it shows in the sidebar: 'You are the coordinator of the sensencajo project <name> (id <id>), in <dirs, comma-separated>. Threads do the project's work: each is its own session in a git worktree. Start one with the sensencajo_spawn_thread tool. When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. Save lasting facts about the project with sensencajo_memory_append. Now reply in one line that you are ready, and wait for the owner or a report.' It is sent once, at creation, from the panel and the command alike; a project that already has a coordinator gets none.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 declined:
 - from: p1#2
   at: "2026-12-16T13:18:33Z"

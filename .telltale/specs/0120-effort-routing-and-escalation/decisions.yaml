@@ -257,7 +257,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    defaults.defaultThreadModel and defaults.defaultCoordinatorModel are { provider, model, effort }, effort "" meaning the model's default; setDefaults checks a non-empty effort with the model against the catalog, refusing as "the default <thread|coordinator> model model override rejected: <reason>", and an effort with an inherited (empty) model as "<key>: an effort needs a model". Settings › Sensencajo shows an Effort select after each default model field: "Default", then the chosen model's catalog efforts; it resets to Default when the model changes and is disabled while the model is inherited. project add copies the default thread effort into threadDefaults.reasoningEffort and the coordinator effort into coordinatorDefaults.reasoningEffort with their models. Supersedes 0107 row 24's "it carries no reasoning effort".
+    defaults.defaultThreadModel and defaults.defaultCoordinatorModel are { provider, model, effort }, effort "" meaning the model's default; setDefaults checks a non-empty effort with the model against the catalog, refusing as "the default <thread|coordinator> model model override rejected: <reason>", and an effort with an inherited (empty) model as "<key>: an effort needs a model". The effort stands in the model's own menu (0162 row 21). project add copies the default thread effort into threadDefaults.reasoningEffort and the coordinator effort into coordinatorDefaults.reasoningEffort with their models. Supersedes 0107 row 24's "it carries no reasoning effort".
   paths:
   - plugins/projects/host/projects.js
   - "plugins/projects/client/**"
@@ -275,10 +275,15 @@ decisions:
     - plugins/projects/host/projects.js
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      defaults.defaultThreadModel and defaults.defaultCoordinatorModel are { provider, model, effort }, effort "" meaning the model's default; setDefaults checks a non-empty effort with the model against the catalog, refusing as "the default <thread|coordinator> model model override rejected: <reason>", and an effort with an inherited (empty) model as "<key>: an effort needs a model". Settings › Sensencajo shows an Effort select after each default model field: "Default", then the chosen model's catalog efforts; it resets to Default when the model changes and is disabled while the model is inherited. project add copies the default thread effort into threadDefaults.reasoningEffort and the coordinator effort into coordinatorDefaults.reasoningEffort with their models. Supersedes 0107 row 24's "it carries no reasoning effort".
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 15
   grade: ASSUMED
   text: |-
-    The project Settings modal and Settings › Sensencajo show, after each thread and coordinator model, an Effort select labelled "<model label> effort": "Default", then that model's catalog efforts, and a stored effort the catalog does not list as "<effort> (not in the list)". It is disabled, with the hint "Follows DSH's default model and its effort", while the model is the default; changing a model resets its effort to Default. Without a catalog the model is a text field and no Effort select shows, and the stored effort is kept. The modal posts effort and coordinatorEffort when model or effort changes, each with its model. Supersedes 0107 row 10.
+    The project's settings and Settings › Hookah Harness › Projects hold a model and its effort in one menu (0162 row 21): a new model starts at its default effort, a default model has none, and a stored effort the catalog does not list is marked so. Without a catalog the model is a text field and the stored effort is kept. The window posts effort and coordinatorEffort when model or effort changes, each with its model. Supersedes 0107 row 10.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -294,6 +299,11 @@ decisions:
     was:
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      The project Settings modal and Settings › Sensencajo show, after each thread and coordinator model, an Effort select labelled "<model label> effort": "Default", then that model's catalog efforts, and a stored effort the catalog does not list as "<effort> (not in the list)". It is disabled, with the hint "Follows DSH's default model and its effort", while the model is the default; changing a model resets its effort to Default. Without a catalog the model is a text field and no Effort select shows, and the stored effort is kept. The modal posts effort and coordinatorEffort when model or effort changes, each with its model. Supersedes 0107 row 10.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 16
   grade: ASSUMED
   text: |-

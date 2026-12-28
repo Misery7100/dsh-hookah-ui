@@ -108,7 +108,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Needs you is a band across the full width of its card, with no inset: a faint red tint (rgba(242,90,90,0.05)), hairlines above and below (rgba(242,90,90,0.2)), and a red count pill; its rows keep the card's 20px left edge. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
+    What stands under Needs you, and in which order: 0162 rows 1, 11, 16 and 19. The rows stand in the page's one table without a tint (0162 row 13).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -123,10 +123,15 @@ decisions:
     was:
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T21:52:15Z"
+    field: text
+    was: |-
+      Needs you is a band across the full width of its card, with no inset: a faint red tint (rgba(242,90,90,0.05)), hairlines above and below (rgba(242,90,90,0.2)), and a red count pill; its rows keep the card's 20px left edge. It holds, in this order: review owed; check failed; asks you (lastStatus question); blocked (lastStatus blocked); rollover due (a coordinator at or past Roll over at); paused (a project paused for any reason). Within one state, oldest first.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 7
   grade: ASSUMED
   text: |-
-    In progress follows Needs you under its own header with a grey count pill and 12px more space above: working threads, then open idle threads with nothing owed, then queued starts by startsAt.
+    In progress follows Needs you: working threads, the ones that wait for the coordinator, open idle threads, then queued starts by startsAt (0162 rows 1 and 13).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -135,10 +140,15 @@ decisions:
     was:
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      In progress follows Needs you under its own header with a grey count pill and 12px more space above: working threads, then open idle threads with nothing owed, then queued starts by startsAt.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 8
   grade: ASSUMED
   text: |-
-    A project's row on the overview: a folder icon, its name, below it who waits (amber: the pause reason, '<k> need you', proposed rules, Rollover due) and what goes on ('<n> working', 'queued', 'in progress', 'idle', or 'No open threads'), seven small bars, today's cost with 'of $<budget>' below it, and a chevron. A click anywhere on it opens the project. Sorted by what waits, most first, then by name; 'Archived <n>' switches the list. No pages.
+    A project's row on the overview: a folder icon, its name, below it who waits (the pause reason, '<k> need you', proposed rules) and what goes on ('<n> working', 'queued', 'in progress', 'idle', or 'No open threads'), seven small bars, today's cost with 'of $<budget>' below it, and a chevron. A click anywhere on it opens the project. Sorted by what waits, most first, then by name; 'Archived <n>' switches the list. No pages. Rollover due stands on the project's page only (0162 row 18).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -160,6 +170,11 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      A project's row on the overview: a folder icon, its name, below it who waits (amber: the pause reason, '<k> need you', proposed rules, Rollover due) and what goes on ('<n> working', 'queued', 'in progress', 'idle', or 'No open threads'), seven small bars, today's cost with 'of $<budget>' below it, and a chevron. A click anywhere on it opens the project. Sorted by what waits, most first, then by name; 'Archived <n>' switches the list. No pages.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 9
   grade: ASSUMED
   text: |-
@@ -208,8 +223,7 @@ decisions:
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
 - id: 10
   grade: ASSUMED
-  text: |-
-    A row's state is an 8px dot and a word: amber for Review owed, Asks you, Blocked, Rollover due and Paused; red for Check failed, CI failed, Merge conflict and PR not opened; the accent for Working, Fixing, Opening PR and Checks running; green for Ready to merge, Merged and Resolved; a hollow grey ring for the rest. The signal after it: 'done <ago>', 'exit <code> · <ago>', '<ago>', 'step <n>', 'starts <HH:MM> · <factor>×', the pull request's round.
+  text: "A row's mark and the colour of its state: 0162 rows 3, 9, 15 and 17."
   paths:
   - "plugins/projects/client/**"
   history:
@@ -225,10 +239,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      A row's state is an 8px dot and a word: amber for Review owed, Asks you, Blocked, Rollover due and Paused; red for Check failed, CI failed, Merge conflict and PR not opened; the accent for Working, Fixing, Opening PR and Checks running; green for Ready to merge, Merged and Resolved; a hollow grey ring for the rest. The signal after it: 'done <ago>', 'exit <code> · <ago>', '<ago>', 'step <n>', 'starts <HH:MM> · <factor>×', the pull request's round.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 11
   grade: ASSUMED
   text: |-
-    One action per row: Review (primary) for Review owed; See failure (opens the row) for Check failed; Open session for Asks you and Blocked; Roll over for Rollover due; Resume for Paused; Cancel (quiet) for Queued; none for Working and Idle.
+    One action per row, in place while the row is open (0162 row 12): Review for a review owed; See failure for a failed check; Answer for a session that asks; Open session for blocked; Resume for paused; Cancel for queued; none for working, idle and what is the coordinator's turn.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -237,6 +256,11 @@ decisions:
     was:
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      One action per row: Review (primary) for Review owed; See failure (opens the row) for Check failed; Open session for Asks you and Blocked; Roll over for Rollover due; Resume for Paused; Cancel (quiet) for Queued; none for Working and Idle.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 12
   grade: ASSUMED
   text: |-
@@ -328,7 +352,7 @@ decisions:
 - id: 15
   grade: ASSUMED
   text: |-
-    The project page: a 'Projects' back link; the name, and right of it Pause (Resume when paused), Settings and New thread, or Unarchive alone when archived; the pause reason in amber when paused. Left: proposed rules, then the tabs Open, Pull requests (with dsh's forge) and History. Right, or below them under 760px of page width: Coordinator, Spend, Quality and Setup.
+    The project page is one column: 0162 rows 6 and 8. An archived project has Unarchive and Settings.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -344,10 +368,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      The project page: a 'Projects' back link; the name, and right of it Pause (Resume when paused), Settings and New thread, or Unarchive alone when archived; the pause reason in amber when paused. Left: proposed rules, then the tabs Open, Pull requests (with dsh's forge) and History. Right, or below them under 760px of page width: Coordinator, Spend, Quality and Setup.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 16
   grade: ASSUMED
   text: |-
-    The project page's Coordinator section: Open; the context used 'of <limit>K context' over a meter, amber when the rollover is due; a line with its state, 'A new one takes over at <limit>K' until then, a running rollover and watched pull requests; Roll over only when due; without a coordinator Start coordinator. Its Spend section: today's cost 'of $<budget> today' over a meter, amber from 80% of the daily budget and red at it; the last 7 days as columns stacked into the threads' cost and the coordinator's, with a tooltip a day, and a legend with each one's sum over these days. Unpriced calls count $0.
+    The coordinator and the spend stand in the project page's strip of figures: 0162 rows 6 and 18.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -377,10 +406,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      The project page's Coordinator section: Open; the context used 'of <limit>K context' over a meter, amber when the rollover is due; a line with its state, 'A new one takes over at <limit>K' until then, a running rollover and watched pull requests; Roll over only when due; without a coordinator Start coordinator. Its Spend section: today's cost 'of $<budget> today' over a meter, amber from 80% of the daily budget and red at it; the last 7 days as columns stacked into the threads' cost and the coordinator's, with a tooltip a day, and a legend with each one's sum over these days. Unpriced calls count $0.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 17
   grade: ASSUMED
   text: |-
-    The Quality section: up to 8 squares for the newest threads with lastStatus done, green when the check passed, red when it failed, grey without one, each with a tooltip; then a sentence with 'passed at the first try' (stats firstTryPasses, doneReports), or that no check command is set, and the reviews owed.
+    What passed at the first try stands in the project page's strip of figures, with the last eight squares: 0162 row 6.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -396,10 +430,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      The Quality section: up to 8 squares for the newest threads with lastStatus done, green when the check passed, red when it failed, grey without one, each with a tooltip; then a sentence with 'passed at the first try' (stats firstTryPasses, doneReports), or that no check command is set, and the reviews owed.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 18
   grade: ASSUMED
   text: |-
-    The Setup section, with Edit, which opens the settings, also of an archived project (there without Archive): Folder, Check ('none' without one), Budget ('$<n> a day, $<n> a week, then pause') and Threads 'up to <n>', which is one server setting for all projects. Models and presets stand in the settings only.
+    The project page has no Setup section: folder, check, budget and threads stand in the settings window (0162 row 20).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -415,6 +454,11 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-28T21:52:16Z"
+    field: text
+    was: |-
+      The Setup section, with Edit, which opens the settings, also of an archived project (there without Archive): Folder, Check ('none' without one), Budget ('$<n> a day, $<n> a week, then pause') and Threads 'up to <n>', which is one server setting for all projects. Models and presets stand in the settings only.
+    why: "the owner's second round on Projects, 2026-12-28 (1A, 2A, 3 ok, 4A, 5A)"
 - id: 19
   grade: ASSUMED
   text: |-
