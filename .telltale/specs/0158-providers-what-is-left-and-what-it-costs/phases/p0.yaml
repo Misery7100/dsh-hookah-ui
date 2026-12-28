@@ -9,3 +9,7 @@ entries:
   at: "2026-12-27T17:49:01Z"
   note: |-
     Owner, on the real Qwen account: fix the cached price of deepseek-v4-pro (Alibaba's China list names none, so cached tokens counted at 1.65 where others ask about 0.07) and the long numbers in the price dialog.
+- n: 2
+  at: "2026-12-28T05:24:45Z"
+  note: |-
+    The owner, 2026-12-28, on the bar of what is left: "Should it be blue? amber when 15% or less, red when 5% or less? Also what's better - show remaining quota or used quota?" Built: the switches' blue, amber from 15, red from 5, the number in the bar's colour once low, since a bar near 0 has almost no colour to show. Remaining stays: it is what decides whether work can go on, and a DeepSeek balance is a remainder too.

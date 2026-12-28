@@ -21,6 +21,9 @@ const until = ({ resetsAt }, now = Date.now()) => resetsAt > now ? `, until ${da
 /** Of a plan's windows the one with the least left: it is the one that stops the work. */
 const tightest = windows => windows.reduce((least, one) => one.left < least.left ? one : least)
 
+/** How a plan's bar and number are coloured when little is left (0158 row 15). */
+export const low = percent => percent <= 5 ? 'red' : percent <= 15 ? 'amber' : undefined
+
 /** The amount at the right of a line: { text, percent }, or undefined without a number. */
 export function amount({ wallets, windows }) {
   if (windows) { const { left } = tightest(windows); return { text: `${left}% left`, percent: left } }

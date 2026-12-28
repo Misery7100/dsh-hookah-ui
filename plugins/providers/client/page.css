@@ -12,8 +12,10 @@
 .hui-pv-name > [data-bad] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 .hui-pv-left { text-align: end; font-variant-numeric: tabular-nums }
 .hui-pv-meter { display: block; height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--dsw-alias-border-l2) }
-.hui-pv-meter > span { display: block; height: 100%; border-radius: 2px; background: var(--dsw-alias-state-business-primary) }
-.hui-pv-meter[data-low] > span { background: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+.hui-pv-meter > span { display: block; height: 100%; border-radius: 2px; background: #2a7bdc }
+.hui-pv-left[data-low=amber] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+.hui-pv-left[data-low=red] { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
+.hui-pv-left[data-low] > .hui-pv-meter > span { background: currentColor }
 .hui-pv-open { padding: 4px 0 16px 48px }
 .hui-pv-open > * + * { margin-top: 10px }
 .hui-pv-prices { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums }

@@ -2,12 +2,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
-import { about, ago, amount, dollars, from, menuCss, menuText, parts } from '../client/say.js'
+import { about, ago, amount, dollars, from, low, menuCss, menuText, parts } from '../client/say.js'
 import { openSource } from '../client/source.js'
 
 const NOW = Date.UTC(2026, 11, 27, 12), RESETS = Date.UTC(2027, 0, 12, 12)
 const usd = { state: 'ready', at: NOW - 120_000, wallets: [{ currency: 'USD', paid: 12.5, bonus: 2.32 }] }
 const plan = { state: 'ready', at: NOW, windows: [{ name: 'Month', left: 27, resetsAt: RESETS }, { name: '5 hours', left: 80 }] }
+
+test('a plan is amber at 15 percent left, red at 5 (0158 row 15)', () => {
+  assert.deepEqual([undefined, 100, 16, 15, 6, 5, 0].map(low), [undefined, undefined, undefined, 'amber', 'amber', 'red', 'red'])
+})
 
 test('what is left, in words: money by currency, a plan by its tightest window (0158 rows 2, 3)', () => {
   assert.deepEqual([amount(usd), amount(plan), amount({ state: 'unknown' })], [{ text: '$14.82' }, { text: '27% left', percent: 27 }, undefined])

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
-import { about, ago, amount, dollars, from, parts, priceLine } from './say.js'
+import { about, ago, amount, dollars, from, low, parts, priceLine } from './say.js'
 
 const QWEN = 'qwen-token-plan-individual', QWEN_PAGE = 'https://home.qwencloud.com/billing/subscription/token-plan-individual'
 
@@ -98,7 +98,7 @@ function Provider({ provider, open, onOpen, source }) {
     <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={onOpen}>
       <span className="hui-pv-letter" aria-hidden="true">{provider.name.slice(0, 1).toUpperCase()}</span>
       <span className="hui-pv-name">{provider.name}<span className="hui-kit-hint" data-bad={left.error || left.state === 'signed-out' ? '' : undefined}>{about(provider)}</span></span>
-      <span className="hui-pv-left">{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter" data-low={said.percent < 15 ? '' : undefined}><span style={{ width: `${said.percent}%` }} /></span>}</span>
+      <span className="hui-pv-left" data-low={low(said?.percent)}>{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter"><span style={{ width: `${said.percent}%` }} /></span>}</span>
       <IconChevronRightOutlineRegular aria-hidden="true" />
     </button>
     {open && <div id={id} className="hui-pv-open">

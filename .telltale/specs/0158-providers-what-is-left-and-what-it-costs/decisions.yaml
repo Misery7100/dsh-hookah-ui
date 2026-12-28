@@ -143,5 +143,12 @@ decisions:
 - id: 15
   grade: ASSUMED
   text: |-
-    A plan's bar turns amber under 15 percent left; a plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
+    A plan's bar is the switches' blue (#2a7bdc); at 15 percent left or less bar and number are amber, at 5 or less red. It shows what is left, not what is used. A plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
   from: p2#3
+  history:
+  - at: "2026-12-28T05:24:45Z"
+    field: text
+    was: |-
+      A plan's bar turns amber under 15 percent left; a plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
+    why: |-
+      The owner, 2026-12-28: blue, amber at 15 percent or less, red at 5 or less; the accent colour read as a warning.
