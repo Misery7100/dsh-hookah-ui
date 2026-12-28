@@ -796,6 +796,14 @@ test('his front and his side both stand on the field, and on a light page he is 
   assert.ok(stone('light') > stone('dark') + 15)
 })
 
+test('the heat on his side is as level as his foot while it is low, and steeper the higher it stands', () => {
+  // How much higher the same warmth lies at the far end of his side than at the near one.
+  const climbs = t => -84 * +/id="hc\d+side"[^>]*gradientTransform="matrix\([-\d.]+ ([-\d.]+)/.exec(coal({ ...act('work', t), end: [90, 20] }))[1]
+  const [low, high] = [climbs(25), climbs(21)]
+  assert.ok(low > 2.5 && low < 7, `low: ${low}`)
+  assert.ok(high > low + 1 && high < 11, `high: ${high}`)
+})
+
 test('asleep he sends up three letters, one after another, and none once he is awake', t => {
   const way = dreams(1), high = way.map(one => +/, (-[\d.]+)px/.exec(one.transform)[1])
   assert.ok(way.every((one, i) => one.opacity <= .5 && (!i || one.offset > way[i - 1].offset)) && way[0].opacity === 0 && way.at(-1).opacity === 0)

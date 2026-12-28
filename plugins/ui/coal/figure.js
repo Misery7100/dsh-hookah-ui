@@ -17,7 +17,8 @@ let FIRE = EMBER.skin, IN = EMBER.inside, HOT = EMBER.spark[0]
 const OUT = [[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [84, 73], [79, 83], [40, 83.4], [6, 83], [0, 77], [-2, 42], [1, 11]], BACK = [21, -15]
 const SEAM = [[63, 10], [58, 19], [66, 28], [60, 38], [64, 48], [55, 58], [59, 68], [52, 82.6]], SIDE = [[60, 38], [70, 42], [76, 39]]
 // A point of his front, on his back: the side turns level towards the foot, so that he stands on all of it.
-const back = p => [p[0] + BACK[0], p[1] + BACK[1] + 12 * clamp((p[1] - 44) / 29)]
+// `turn`: how much higher the far end of the side is drawn than its near one, by height.
+const turn = y => BACK[1] + 12 * clamp((y - 44) / 29), back = p => [p[0] + BACK[0], p[1] + turn(p[1])]
 const span = run => { const a = run.map(i => OUT[i]); return [...a, ...a.map(back).reverse()] }
 const d = (p, shut = true) => 'M' + p.map(v => v.map(f).join(' ')).join('L') + (shut ? 'Z' : '')
 const part = (p, u) => { const k = clamp(u) * (p.length - 1), i = Math.floor(k), out = p.slice(0, i + 1); if (i < p.length - 1) out.push(p[i].map((v, j) => v + (p[i + 1][j] - v) * (k - i))); return out }
@@ -60,9 +61,14 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
   FIRE = hued('skin', much); IN = hued('inside', much); HOT = hued('spark', much)[0]
   const id = 'hc' + count++, h = clamp(heat, 0, 1), ASH = theme === 'dark' ? '#8f8882' : '#a39c96', [stone, bright, SHADE, DEEP, PIT] = theme === 'dark' ? ['#48423f', '#8b817a', '#141111', '#130d0b', '#150e0c'] : ['#5f5853', '#a39a92', '#2a2523', '#1f1816', '#2f2825'], carbon = mixc(stone, ASH, ash), pale = mixc(bright, '#d9d3cc', ash), back2 = past ?? (() => h), deep = 1 - .34 * ease(tame); let defs = '' // overheated he is a deeper ember, or he would only be white
   const linear = (n, y1, y2, a, b, x1 = 0, x2 = 0) => { defs += `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; return `url(#${id}${n})` }
+  // His side is level at the foot and steeper further up. A gradient has one slope: the mean of that at his foot and that
+  // where the glow ends, so that it stands about as high at the far end as at the near one.
+  let low = 0, high = 84
+  for (let i = 0; i < 7; i++) { const y2 = (low + high) / 2; if (warmth(Math.hypot((84 - C[0]) * M.side, y2 - C[1], C[2] * M.side) + rise, back2) > .25) high = y2; else low = y2 }
+  const lean = (turn(high) + turn(E)) / 2 / E
   const map = (n, name, local, stop) => {
-    const { m, at: p, axis } = FACES[name], k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
-    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: steps + 1 }, (_, i) => `<stop offset="${Math.round(i / steps * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / steps))}/>`).join('')}</radialGradient>`
+    const { m: own, at: p, axis } = FACES[name], tilt = name === 'side' ? lean - SY : 0, m = tilt ? [own[0], lean, ...own.slice(2)] : own, k = M.side, D = (p - C[axis]) * (axis === 1 ? 1 : k), u = axis === 0 ? C[2] : C[0], v = axis === 1 ? C[2] : C[1], kv = axis === 1 ? k : 1, R = Math.sqrt(Math.max(1, M.far ** 2 - D * D)), g = v4 => v4.map(q => Math.round(q * 1e4) / 1e4).join(' ')
+    defs += `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${f(R)}" gradientTransform="${local ? tilt ? `matrix(${g([1, tilt, 0, 1, 0, 0])}) ` : '' : `matrix(${g(m)}) `}translate(${u} ${v}) scale(${g([1 / k, 1 / kv])})">${Array.from({ length: steps + 1 }, (_, i) => `<stop offset="${Math.round(i / steps * 1e3) / 1e3}" ${stop(Math.hypot(D, R * i / steps))}/>`).join('')}</radialGradient>`
     return `url(#${id}${n})`
   }
   // The same heat as on the face, some steps colder and later: for what lies deeper than the surface.
@@ -110,8 +116,8 @@ export function coal({ heat = 0, look = [0, 0], y = 0, squash = 0, past, theme =
       // Together they stay opaque until the last moment, so the glow goes out as one.
       return `<g clip-path="url(#${id}z${name})" opacity="${f(ease(blazing / .6))}">${out}</g>`
     }
-    const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * m[1] + b * m[3] + m[5]] }
-    const up = name => at => { const p = Array.from({ length: 15 }, (_, i) => on(name, -3 + 90 * i / 14, 86 - 90 * climb(i / 14, at))); return 'M' + on(name, -3, 104).map(f).join(' ') + 'L' + p[0].map(f).join(' ') + smooth(p).slice(smooth(p).indexOf('Q')) + 'L' + on(name, 87, 104).map(f).join(' ') + 'Z' }
+    const on = (name, a, b) => { const m = FACES[name].m; return [a * m[0] + b * m[2] + m[4], a * (name === 'side' ? turn(b) / E : m[1]) + b * m[3] + m[5]] }
+    const up = name => at => { const p = Array.from({ length: 15 }, (_, i) => on(name, -3 + 90 * i / 14, 86 - 90 * climb(i / 14, at))); return 'M' + on(name, -3, 90).map(f).join(' ') + 'L' + p[0].map(f).join(' ') + smooth(p).slice(smooth(p).indexOf('Q')) + 'L' + on(name, 87, 90).map(f).join(' ') + 'Z' }
     const ring = at => { const p = Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, l = closing(a, at); return on('top', 42 + 42 * Math.cos(a) * l, 42 + 42 * Math.sin(a) * l) }), hole = p.some(q => Math.hypot(q[0] - p[0][0], q[1] - p[0][1]) > 1); return d([[-4, 4], [88, 4], [109, -19], [17, -19]]) + (hole ? d(p) : '') }
     const flat = at => blaze - at > 0 ? tone(Math.min(1, .2 + .66 * clamp((blaze - at) / 14) + .14 * clamp((blaze - at - 14) / 120))) : null, spot = (name, pts, at) => { const c2 = flat(at); return c2 ? `<path d="${d(pts)}" fill="${mixc(c2[0], '#2a1210', name === 'wall' ? .3 : 0)}" fill-opacity="${f(c2[1])}"/>` : '' }
     burnt = { side: cover('side', side, up('side')) + (blaze > 0 ? `<path d="${d(side)}" fill="#2a1210" opacity="${f(.2 * blazing * clamp(blaze / 60))}"/>` : ''), top: cover('top', top, ring), floor: spot('floor', floor, 62), wall: spot('wall', wall, 66), front: cover('front', OUT, up('front')) }
