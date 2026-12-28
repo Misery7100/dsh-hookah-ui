@@ -84,15 +84,19 @@ export function useSave(url) {
   return [state, save]
 }
 
-/** The model catalog and preset list for the dropdowns; each is { error } when its route fails. */
+/**
+ * The model catalog and preset list for the dropdowns; each is { error } when its route fails. The providers have their
+ * names and what is left from the Providers plugin; none while it is off, and no amount while its own switch hides it.
+ */
 export function useChoices() {
   const [models, setModels] = useState(undefined)
-  const [presets, setPresets] = useState(undefined)
+  const [presets, setPresets] = useState(undefined), [providers, setProviders] = useState([])
   useEffect(() => {
     getJson('/hookah/projects/models').then(setModels, (e) => setModels({ error: String(e?.message ?? e) }))
     getJson('/hookah/projects/presets').then(setPresets, (e) => setPresets({ error: String(e?.message ?? e) }))
+    getJson('/hookah/providers/state').then(({ providers: all, menu }) => setProviders((all ?? []).map(({ id, name, left }) => ({ id, name, ...menu && { left } }))), () => {})
   }, [])
-  return { models, presets }
+  return { models, presets, providers }
 }
 
 /** Confirm an archive: what DSH's cleanup will do, then the host's report of what it did. */

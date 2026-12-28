@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { mock, test } from 'node:test'
 import { apply } from '../host/index.js'
 import { CRITERIA, isNews, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
@@ -1095,4 +1095,71 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
   } finally {
     mock.timers.reset()
   }
+})
+
+test('a folder\'s check is tried for the owner in a new worktree beside the threads\' own, removed after (0162 row 10)', async () => {
+  const root = tmp(), repo = join(tmp(), 'main'), git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' })
+  mkdirSync(repo)
+  git('init', '-q'); writeFileSync(join(repo, 'a.txt'), 'kept'); git('add', '.'); git('commit', '-qm', 'one')
+  writeFileSync(join(repo, 'a.txt'), 'not committed')
+  const pool = join(repo, 'pool'), blank = { preset: '', memory: '', threadDefaults: { provider: '', model: '' } }
+  writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, defaults: {}, projects: { dot: { id: 'dot', name: 'Dot', dirs: [repo, root], ...blank, checks: { [repo]: 'npm test' } } },
+    threads: { t1: { projectId: 'dot', dir: repo, branch: 'b', worktree: join(pool, 'b'), task: 't', createdAt: 1 } } }))
+  let route, spec, seen, finish, result = { exitCode: 0, stdout: { text: 'one\n412 passed\n' }, stderr: { text: '' } }
+  const ctx = fakeCtx({
+    commands: { register: () => () => {} }, agents: { get: () => undefined },
+    webServer: { register: (r) => { if (r.path === '/hookah/projects/project/check') route = r; return () => {} } },
+    sandboxPolicy: { resolve: () => ({ mode: 'workspace-write', workspaceRoot: '/elsewhere' }) },
+    shell: { resolve: (request) => request, execute: async (request) => { spec = request; seen = readFileSync(join(request.workdir, 'a.txt'), 'utf8'); return { result: () => new Promise((done) => { finish = () => done(result) }) } } },
+  })
+  apply(ctx, { root })
+  const post = async (body, kind = 'owner') => {
+    const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
+    const res = { setHeader() {}, writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
+    await route.handler(req, res, { principal: { kind } })
+    return res.body
+  }
+  const begun = async () => { finish = undefined; while (finish === undefined) await wait(5) }
+  assert.equal((await post({ id: 'dot', dir: repo }, 'guest')).error, 'owner access required')
+  assert.equal((await post({ id: 'dot', dir: '/else' })).error, '/else is not a folder of dot')
+  assert.equal((await post({ id: 'dot', dir: root })).error, 'no check command is set for this folder')
+
+  const first = post({ id: 'dot', dir: repo, command: 'rm -rf x' })
+  await begun()
+  assert.equal((await post({ id: 'dot', dir: repo })).error, 'this check is already running')
+  assert.equal(spec.command, 'npm test', 'the stored command, never one the request brings')
+  assert.equal(dirname(spec.workdir), pool, 'beside the threads\' worktrees')
+  assert.deepEqual([spec.sandboxPolicy, spec.env.HOOKAH_BASE_COMMIT], [{ mode: 'workspace-write', workspaceRoot: spec.workdir }, git('rev-parse', 'HEAD').trim()])
+  assert.equal(seen, 'kept', 'the committed files, not the owner\'s open edits')
+  finish()
+  const { run } = await first
+  assert.deepEqual([run.passed, run.exitCode, run.output], [true, 0, '412 passed'])
+  assert.equal(existsSync(spec.workdir), false)
+
+  result = { exitCode: 1, stdout: { text: 'Error: no port\n' }, stderr: { text: '' } }
+  const second = post({ id: 'dot', dir: repo })
+  await begun()
+  finish()
+  const failed = (await second).run
+  assert.deepEqual([failed.passed, failed.exitCode], [false, 1])
+  assert.match(failed.output, /Error: no port/)
+
+  // The repository's hooks never run: a thread can write them, and they would run outside its sandbox.
+  const hook = join(repo, '.git', 'hooks', 'post-checkout'), left = join(pool, 'hookah-check-run-0123abcd'), other = join(pool, 'hookah-check-run-89abcdef')
+  mkdirSync(dirname(hook), { recursive: true })
+  // What a run left when dsh stopped during it goes at the next one; one on a branch, as a thread's is, never does (0104 row 1).
+  git('worktree', 'add', '-q', '--detach', left)
+  git('worktree', 'add', '-q', '-b', 'threads/x', other)
+  writeFileSync(hook, `#!/bin/sh\ntouch ${join(root, 'escaped')}\nexit 1\n`, { mode: 0o755 })
+  result = { exitCode: null, signal: 'SIGKILL', stdout: { text: '' }, stderr: { text: '' } }
+  const third = post({ id: 'dot', dir: repo })
+  await begun()
+  assert.deepEqual([existsSync(left), existsSync(other)], [false, true])
+  finish()
+  assert.deepEqual([(await third).run.passed, (await third).run.signal], [false, 'SIGKILL'])
+  assert.equal(existsSync(join(root, 'escaped')), false)
+  git('worktree', 'remove', '--force', other)
+  assert.equal(git('worktree', 'list').trim().split('\n').length, 1)
+  assert.equal(readFileSync(join(repo, 'a.txt'), 'utf8'), 'not committed')
+  ctx.dispose()
 })

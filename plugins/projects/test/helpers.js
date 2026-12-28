@@ -153,11 +153,15 @@ const controls = (h) => new Proxy({
   // As dsh's: true only when the browser took the text.
   writeClipboard: async (text) => { try { await navigator.clipboard.writeText(text); return true } catch { return false } },
   Switch: function Switch({ checked, onChange, label, ...rest }) { return h('button', { ...rest, role: 'switch', 'aria-label': label, 'aria-checked': checked, onClick: () => onChange(!checked) }) },
-  Menu: function Menu({ open, anchor, items, selectedId, onSelect }) {
-    return [anchor, open && h('div', { role: 'menu' }, items.filter(({ type }) => type === undefined).map(({ id, label }) => h('div', { key: id, role: 'menuitem', 'data-selected': id === selectedId, onClick: () => onSelect(id) }, label)))]
+  // Headings as they stand; a row's submenu right after it, as if open.
+  Menu: function Menu({ open, anchor, items, selectedId, selectedIds = [selectedId], onSelect }) {
+    const rows = items.flatMap((item) => [item, ...item.submenu ?? []]).filter(({ type }) => type !== 'separator')
+    return [anchor, open && h('div', { role: 'menu' }, rows.map(({ id, type, text, label }) => type === 'label' ? h('div', { key: id, role: 'presentation' }, text)
+      : h('div', { key: id, role: 'menuitem', 'data-selected': selectedIds.includes(id), onClick: () => onSelect(id) }, label)))]
   },
   Tooltip: function Tooltip({ label, children }) { return [children, h('span', { role: 'tooltip' }, label)] },
-  Modal: function Modal({ title, closeLabel, onClose, footer, className, children }) {
+  Modal: function Modal({ title, closeLabel, onClose, footer, className, headless, children }) {
+    if (headless) return h('div', { role: 'dialog', className, 'aria-label': title }, children)
     return h('div', { role: 'dialog', className, 'aria-label': title }, title, h('button', { 'aria-label': closeLabel, onClick: onClose }), h('div', {}, children), h('footer', {}, footer))
   },
 }, { get: (own, name) => own[name] ?? (String(name).startsWith('Icon') ? () => h('svg', {}) : undefined) })

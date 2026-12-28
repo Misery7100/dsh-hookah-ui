@@ -1,16 +1,16 @@
 // Settings › Hookah Harness › Projects: what new projects copy, the alerts and the ladder.
 import { useEffect, useState } from 'react'
-import { Area, Button, Dialog, Failed, Field, Group, Row, Select } from '../../../kit/kit.jsx'
+import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { getJson, useChoices, useSave } from './api.js'
-import { defaultChanges, modelKey, rungName } from './changes.js'
+import { defaultChanges, rungName } from './changes.js'
 import { Footer } from './dialogs.jsx'
-import { ModelChoice, ModelField, PresetField, ReviewerWarning } from './fields.jsx'
+import { ModelField, PresetField, ReviewerWarning } from './fields.jsx'
 import { fill } from './words.js'
 
 const URL = '/hookah/projects/defaults'
 
 /** One new rung: a model and one of its efforts, or its default; Save posts the whole ladder (0120 row 5). */
-function RungDialog({ ladder, models, onClose, onSaved, t }) {
+function RungDialog({ ladder, models, providers, onClose, onSaved, t }) {
   const [rung, setRung] = useState({ provider: '', model: '', effort: '' }), [state, save] = useSave(URL)
   const onSave = async () => {
     const next = [...ladder, rung]
@@ -18,18 +18,16 @@ function RungDialog({ ladder, models, onClose, onSaved, t }) {
     onSaved(next)
     onClose()
   }
-  const efforts = (Array.isArray(models) ? models : []).find(m => modelKey(m) === modelKey(rung))?.efforts ?? []
   return <Dialog title={t('rungDialog')} close={t('close')} onClose={onClose}
     footer={<Footer state={state} onClose={onClose} onSubmit={onSave} idle={t('save')} busy={t('saving')} disabled={rung.model === ''} t={t} />}>
     <Group hint={t('ladderHint')}>
-      <Row title={t('rungModel')}><ModelChoice label={t('rungModel')} value={rung} models={models} first={t('chooseModel')} onChange={model => setRung({ ...model, effort: '' })} t={t} /></Row>
-      <Row title={t('rungEffort')}><Select label={t('rungEffort')} value={rung.effort} options={[{ id: '', label: t('effortDefault') }, ...efforts.map(id => ({ id, label: id }))]} onChange={effort => setRung({ ...rung, effort })} /></Row>
+      <ModelField label={t('rungModel')} value={rung} models={models} providers={providers} first={t('chooseModel')} onChange={setRung} t={t} />
     </Group>
   </Dialog>
 }
 
 /** The escalation ladder: a line per rung with Up, Down and Remove, then Add rung; each change posts the list (0120 row 5). */
-function Ladder({ initial, models, t }) {
+function Ladder({ initial, models, providers, t }) {
   const [ladder, setLadder] = useState(initial), [adding, setAdding] = useState(false), [state, save] = useSave(URL)
   const keep = async next => { if (await save({ changes: { ladder: next } }) !== undefined) setLadder(next) }
   const swap = (i, j) => keep(ladder.map((rung, k) => k === i ? ladder[j] : k === j ? ladder[i] : rung))
@@ -44,7 +42,7 @@ function Ladder({ initial, models, t }) {
       </Row>
     })}
     <Row><Button aria-haspopup="dialog" disabled={ladder.length >= 6} onClick={() => setAdding(true)}>{t('addRung')}</Button>{state.error !== undefined && <Failed>{fill(t('saveFailed'), { reason: state.error })}</Failed>}</Row>
-    {adding && <RungDialog ladder={ladder} models={models} onClose={() => setAdding(false)} onSaved={setLadder} t={t} />}
+    {adding && <RungDialog ladder={ladder} models={models} providers={providers} onClose={() => setAdding(false)} onSaved={setLadder} t={t} />}
   </Group>
 }
 
@@ -52,7 +50,7 @@ const NUMBERS = { runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, t
 const names = text => (text ?? '').split(/[\n,]/).map(name => name.trim()).filter(Boolean)
 
 export function Defaults({ t }) {
-  const [loaded, setLoaded] = useState({}), [form, setForm] = useState(undefined), { models, presets } = useChoices(), [state, save] = useSave(URL)
+  const [loaded, setLoaded] = useState({}), [form, setForm] = useState(undefined), { models, presets, providers } = useChoices(), [state, save] = useSave(URL)
   useEffect(() => {
     getJson('/hookah/projects/state').then(data => {
       // The ladder saves on its own (0120 row 5), so the form leaves it out. Numbers edit as text (0119 row 8).
@@ -78,15 +76,15 @@ export function Defaults({ t }) {
   const number = (key, label, hint, inputMode = 'numeric') => <Row title={t(label)} hint={t(hint)}><Field label={t(label)} className="hui-pj-short" inputMode={inputMode} value={form[key]} onChange={text => set({ [key]: text })} /></Row>
   return <div>
     <Group title={t('defaults')} hint={t('defaultsHint')}>
-      <ModelField label={t('threadModel')} value={form.defaultThreadModel} models={models} onChange={defaultThreadModel => set({ defaultThreadModel })} t={t} />
-      <ModelField label={t('coordinatorModel')} value={form.defaultCoordinatorModel} models={models} onChange={defaultCoordinatorModel => set({ defaultCoordinatorModel })} t={t} />
+      <ModelField label={t('threadModel')} value={form.defaultThreadModel} models={models} providers={providers} onChange={defaultThreadModel => set({ defaultThreadModel })} t={t} />
+      <ModelField label={t('coordinatorModel')} value={form.defaultCoordinatorModel} models={models} providers={providers} onChange={defaultCoordinatorModel => set({ defaultCoordinatorModel })} t={t} />
       <PresetField label={t('presetLabel')} value={form.defaultPreset} presets={presets} onChange={defaultPreset => set({ defaultPreset })} t={t} />
       <PresetField label={t('coordinatorPresetLabel')} value={form.defaultCoordinatorPreset ?? ''} presets={presets} onChange={defaultCoordinatorPreset => set({ defaultCoordinatorPreset })} t={t} />
       <Row tall title={t('hiddenToolsLabel')} hint={t('hiddenToolsHint')}><Area code rows={6} label={t('hiddenToolsLabel')} value={form.coordinatorHiddenTools} onChange={coordinatorHiddenTools => set({ coordinatorHiddenTools })} /></Row>
     </Group>
     {/* Read at each review brief, never copied into projects (0131 row 12). */}
     <Group title={t('reviewsTitle')} hint={t('reviewerHint')}>
-      <ModelField label={t('reviewerModel')} value={form.reviewerModel ?? { provider: '', model: '', effort: '' }} models={models} onChange={reviewerModel => set({ reviewerModel })} t={t} />
+      <ModelField label={t('reviewerModel')} value={form.reviewerModel ?? { provider: '', model: '', effort: '' }} models={models} providers={providers} onChange={reviewerModel => set({ reviewerModel })} t={t} />
       <ReviewerWarning value={form.reviewerModel} allowed={loaded.subagentModels} t={t} />
     </Group>
     <Group title={t('alertsTitle')}>
@@ -102,7 +100,7 @@ export function Defaults({ t }) {
       {state.error !== undefined && <Failed>{fill(t('saveFailed'), { reason: state.error })}</Failed>}
       {state.done && !dirty && <p className="hui-kit-hint" role="status">{t('saved')}</p>}
     </Row>
-    <Ladder initial={loaded.ladder} models={models} t={t} />
+    <Ladder initial={loaded.ladder} models={models} providers={providers} t={t} />
     {/* Providers has them (0158 row 7). */}
     <Group title={t('pricesTitle')} hint={t('pricesHint')} />
   </div>

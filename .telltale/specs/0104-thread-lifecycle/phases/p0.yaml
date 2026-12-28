@@ -654,3 +654,14 @@ entries:
     0158 took the prices out of Projects' defaults and put a history of them into its store; the behaviour this row decides is as it was
   evidence: "`node --test plugins/projects/test/` in 0158 P2: 98 tests, 0 fail"
   action: decided
+- n: 79
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: no thread's worktree or branch is removed; the one git worktree remove is for the check's own detached copy named hookah-check-run-<8 hex>, and gates.test.js shows one of that name on a branch stays
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

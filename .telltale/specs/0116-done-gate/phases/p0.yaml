@@ -603,3 +603,14 @@ entries:
     0158 took the prices out of Projects' defaults and put a history of them into its store; the behaviour this row decides is as it was
   evidence: "`node --test plugins/projects/test/` in 0158 P2: 98 tests, 0 fail"
   action: decided
+- n: 70
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: Run it now runs the stored check only: its owner-only route takes a project and a folder, and gates.test.js shows a command in the request is ignored
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

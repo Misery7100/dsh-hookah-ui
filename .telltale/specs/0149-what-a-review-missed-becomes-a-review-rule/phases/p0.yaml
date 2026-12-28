@@ -129,3 +129,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
   action: decided
+- n: 13
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: "0162 p2: review rules are still written only by the owner-only routes"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

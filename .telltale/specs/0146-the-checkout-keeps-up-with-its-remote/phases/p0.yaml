@@ -122,3 +122,14 @@ entries:
     The server was cut into files (0051 P4) with every function kept as it was: a folder's checkout still changes only by a fast-forward merge
   evidence: "`node --test plugins/projects/test/` tests 96, pass 96, fail 0"
   action: decided
+- n: 12
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: freshen runs the same git commands through a shared helper; a check's trial adds a detached worktree and leaves the folder's checkout as it was
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

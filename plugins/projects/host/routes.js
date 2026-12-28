@@ -361,8 +361,8 @@ export function routes(app) {
       chunks.push(chunk)
     }
     try {
-      const { text, warning } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-      send(200, { ok: true, text, ...(warning === undefined ? {} : { warning }) })
+      const { text, warning, run, dirs } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      send(200, { ok: true, text, ...(warning === undefined ? {} : { warning }), ...(run === undefined ? {} : { run }), ...(dirs === undefined ? {} : { dirs }) })
     } catch (error) {
       send(400, { error: error?.message ?? String(error) })
     }
@@ -385,6 +385,13 @@ export function routes(app) {
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/project', auth: 'required', handler: jsonPost((body) => app.editProject(editRequest(body))),
       }), 'hookah-projects: project route')
+      ctx.effect(() => ctx.webServer.register({
+        // It names the folder only: what runs is the command the owner stored (0116 row 1, 0162 row 10).
+        kind: 'exact', path: '/hookah/projects/project/check', auth: 'required', handler: jsonPost(async (body) => {
+          if (typeof body?.id !== 'string' || typeof body.dir !== 'string') throw new Error('body must be { id, dir }')
+          return { text: 'check run', run: await app.trialCheck(body.id, body.dir) }
+        }),
+      }), 'hookah-projects: tried check route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/defaults', auth: 'required', handler: jsonPost(async (body) => ({ text: await app.setDefaults(body?.changes) })),
       }), 'hookah-projects: defaults route')

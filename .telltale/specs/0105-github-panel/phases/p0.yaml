@@ -620,3 +620,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` in 0051 P6: 96 tests, 0 fail; with comments stripped the server files differ from cd6f35d only in contextHistory, coordinatorToday and worktreeKept
   action: decided
+- n: 67
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: the push is untouched, and nothing merges, closes or forces a pull request
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 68
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: git still runs through execFile with an argument array; the new helper only turns hooks off, and no tool reaches it
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

@@ -104,13 +104,29 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-rule > p:first-child { white-space: pre-wrap; overflow-wrap: anywhere }
 .hui-pj-rule + .hui-pj-rule { border-top: .5px solid var(--dsw-alias-border-l2) }
 
-.hui-pj-settings { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; height: min(440px, 60vh); color: var(--dsw-alias-label-primary) }
-.hui-pj-settings nav { display: flex; flex-direction: column; gap: 1px; margin-inline-start: -10px }
+.hui-pj-window.hui-pj-window { width: min(960px, 100%); height: min(709px, 100%); padding: 0; gap: 0 }
+.hui-pj-winhead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 6px 10px 6px 20px; border-bottom: .5px solid var(--dsw-alias-border-l2) }
+.hui-pj-winhead h2 { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 0; font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-winhead > .hui-kit-failed { flex: 0 1 auto; text-align: end }
+.hui-pj-winhead > button { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer }
+.hui-pj-winhead > button:hover { background: var(--dsw-alias-interactive-bg-hover) }
+.hui-pj-settings { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); color: var(--dsw-alias-label-primary) }
+.hui-pj-settings nav { display: flex; flex-direction: column; gap: 1px; padding: 12px 10px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, transparent) }
 .hui-pj-settings nav button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer }
 .hui-pj-settings nav button:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-settings nav button[aria-current] { background: var(--dsw-alias-interactive-bg-active) }
-.hui-pj-setpage { min-width: 0; overflow: auto; padding-inline-end: 6px }
-.hui-pj-start { display: flex; gap: 4px; margin-inline: -12px auto }
+.hui-pj-setpage { min-width: 0; overflow: hidden auto; padding: 18px 28px 28px }
+.hui-pj-setpage .hui-kit-group-title.hui-kit-group-title { font-size: 15px; line-height: 22px; color: inherit; overflow-wrap: anywhere }
+/* The numbers scroll with the script; both have the same lines. */
+.hui-pj-script { display: flex; max-height: 300px; overflow: auto; margin-top: 12px; border: 1px solid var(--dsw-alias-border-l3); border-radius: 10px; font-family: var(--dsw-font-mono, monospace); font-size: 13px; line-height: 20px }
+.hui-pj-script:focus-within { border-color: var(--hui-kit-blue) }
+.hui-pj-script > span { position: sticky; left: 0; flex: none; min-width: 1.5em; padding: 10px 0 10px 14px; text-align: end; white-space: pre; color: var(--dsw-alias-label-tertiary); background: var(--dsw-alias-bg-layer-2); user-select: none }
+.hui-pj-script > textarea.hui-kit-field { flex: 1 0 auto; width: auto; min-width: 0; min-height: 0; max-height: none; padding: 10px 14px; border: 0; line-height: 20px; white-space: pre; resize: none; overflow: hidden }
+.hui-pj-ran { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 14px }
+.hui-pj-ran > .hui-kit-hint > svg { margin-inline-end: 6px; vertical-align: -2px; color: var(--dsw-alias-state-success-primary) }
+.hui-pj-output { max-height: 180px; overflow: auto; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); font-family: var(--dsw-font-mono, monospace); font-size: 12px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere }
+.hui-pj-soft, .hui-pj-effort > span { color: var(--dsw-alias-label-tertiary) }
+.hui-pj-effort { display: flex; justify-content: space-between; gap: 16px }
 .hui-pj-grow.hui-pj-grow { flex: 1; width: auto }
 .hui-pj-short.hui-pj-short { width: 110px }
 .hui-pj-session > span:last-child { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -137,8 +153,11 @@ button.hui-pj-name { cursor: pointer }
   .hui-pj-back, .hui-pj-tabs button { min-height: 40px }
 }
 @media (width < 768px) {
-  .hui-pj-settings { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px }
-  .hui-pj-settings nav { flex-direction: row; overflow: auto; scrollbar-width: none }
+  .hui-pj-settings { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) }
+  .hui-pj-settings nav { flex-direction: row; overflow: auto; padding: 6px 10px; scrollbar-width: none }
+  .hui-pj-setpage { padding: 14px 18px 24px }
+  .hui-pj-winhead > button { width: 40px; height: 40px }
+  .hui-pj-script > textarea.hui-kit-field { font-size: 13px }
   .hui-pj-settings nav svg { display: none }
   .hui-pj-settings nav button { min-height: 40px }
 }

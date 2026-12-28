@@ -1,0 +1,96 @@
+# telltale: the log of phase 2 of spec 0162: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 162
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-28T21:34:16Z"
+  plan: |-
+    Host: checks.js gets trialCheck(id, dir) (row 10): the stored command only (0116 row 1), in a new detached worktree of the folder's HEAD, through dsh's shell with the check's time limit, one at a time per folder, removed after; routes.js gets the owner-only POST /hookah/projects/project/check. Client: settings.jsx becomes the window of row 20 with saving as you go; fields.jsx and kit.jsx get the model menu of row 21, used by defaults.jsx too; a script field with line numbers and Run it now (row 10); page.css, kit.css, words.js; tests for each. Not settled by the spec: where the trial's worktree stands and what sandbox it has without a session; how two saves in a row behave; whether the defaults page keeps its Save (row 21 changes only its menu, so it keeps it).
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:34:54Z"
+  attempt: 1
+  claim: |-
+    the row names a new worktree and dsh's shell, not where the worktree stands nor what sandbox a run without a session has
+  evidence: plugins/projects/host/checks.js:85-130
+  action: departed
+  proposal: |-
+    ASSUMED: the trial's worktree stands in the folder that holds the newest thread's worktree of that repository (without one, in check-runs of Hookah's own folder), so a relative path in the script means what it means for a thread; dsh's default sandbox policy applies with only that worktree as its workspace, and HOOKAH_BASE_COMMIT is the HEAD it was made from.
+  options:
+  - |-
+    dsh's configured workspace as the sandbox: the script cannot write in its own worktree
+  - "no sandbox: a pass that a thread would not get"
+  lean: "the threads' folder and sandbox"
+- n: 3
+  decision: 21
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T21:39:51Z"
+  attempt: 1
+  claim: |-
+    dsh's menu takes a heading as one text, so an amount cannot stand at its right end there
+  evidence: plugins/projects/client/fields.jsx:20-45
+  action: departed
+  proposal: |-
+    ASSUMED: a provider's heading in this menu reads '<name> · <what is left>' in one line; the names and amounts come from the Providers plugin's state and stay out while it is off or its switch for the model menu is off.
+  options:
+  - |-
+    our own menu in place of dsh's: its keyboard, phone sheet and submenu to be written again
+  lean: one line
+- n: 4
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:40:17Z"
+  attempt: 1
+  claim: |-
+    saving as you go needs a rule for what the host refuses, and Escape leaves no field
+  evidence: plugins/projects/client/settings.jsx:78-115
+  action: departed
+  proposal: |-
+    ASSUMED: saves go one after another, each with only its own field. A refused choice goes back, a refused text stays to be mended. Closing sends what is typed; if that is refused the window stays open once to show it, and a second close drops it. Archive and Delete send it first too.
+  options:
+  - a refused choice stays shown though it is not stored
+  lean: back to what is stored
+- n: 5
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:48:34Z"
+  attempt: 1
+  claim: |-
+    a run's result needs more than passed or an exit code, and dsh may stop during a run
+  evidence: plugins/projects/host/checks.js:90-160
+  action: departed
+  proposal: |-
+    ASSUMED: a pass shows the script's last line after its time, at most 200 characters; a script killed by a signal names it. Git runs with the repository's hooks off. A copy left behind when dsh stopped during a run is removed at that folder's next run.
+  options:
+  - "say only 'Passed in n s'"
+  lean: "the last line, a test runner's summary as a rule"
+- n: 6
+  at: "2026-12-28T21:48:34Z"
+  review: "18 findings: 17 fixed, 1 logged (p2#6)"
+- n: 7
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    a window that saves as it closes can close over a refusal or a warning nobody has read
+  evidence: plugins/projects/client/settings.jsx:98-160
+  action: departed
+  proposal: |-
+    ASSUMED: every field is saved by its own request, so a refused one holds up no other. A refusal stands at the head until its text is mended or put back. A refusal or warning that is new when the window closes, or when Archive or Delete is pressed, keeps the window; a second press 0.8 s later or more goes on.
+  options:
+  - |-
+    close at once and tell the refusal in a toast: the typed text is gone by then
+  lean: keep the window once
+- n: 8
+  at: "2026-12-28T21:49:58Z"
+  note: |-
+    The review entry says 1 logged as p2#6; the entry it means is p2#5. After the review, the cleanup of a stopped run was narrowed for 0104 row 1: only a worktree named hookah-check-run-<8 hex> that is on no branch.

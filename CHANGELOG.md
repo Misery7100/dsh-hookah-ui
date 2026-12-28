@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Marks in Projects look as those of the sidebar: a dot, a green check, a red cross. Rings and bars are blue, amber near a limit and red at it.
 
+- A project's settings are a window like dsh's own and save as you go. Archive and Delete are rows that say what they do.
+
+- One menu holds a model and its effort in the settings of Projects. The models stand under their provider, with your name for it and what is left when Providers is on.
+
+- A project's check is a script with line numbers. "Run it now" tries it in a fresh copy of the last commit and says whether it passed.
+
 - Toasts slide in and out, and only fade where reduced motion is asked for.
 
 ### Fixed

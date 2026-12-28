@@ -1146,3 +1146,44 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
   action: decided
+- n: 108
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: the two views and how they change are untouched; the settings are a dialog over the project page
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 109
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: "0162 p2: a thread row is still the only thing that opens in place"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 110
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: "0162 p2: the overview's header is untouched"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 111
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: "0162 p2: no row changed; the settings window shows models, as before"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

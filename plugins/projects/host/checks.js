@@ -1,4 +1,7 @@
 /** The project's check command, run before a thread's done report counts. */
+import { randomUUID } from 'node:crypto'
+import { existsSync, realpathSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { checkOf, userMessage } from './common.js'
 import { failurePacket, reportStatus } from './store.js'
 
@@ -84,6 +87,60 @@ export function checks(app) {
     return { status: result.exitCode === 0 && !result.timedOut ? 'passed' : 'failed', command, exitCode: result.exitCode, exit, output }
   }
 
+  /** The folders whose check is being tried now, each with its worktree's name. */
+  const trials = new Map()
+  const stopping = new AbortController()
+  ctx.effect(() => () => stopping.abort())
+
+  /** Remove what a run left in `home` when dsh stopped during it: only a worktree of this name that is on no branch, as a thread's always is (0104 row 1), and none that runs now. */
+  async function sweepTrials(dir, home) {
+    if (!existsSync(home)) return
+    const real = realpathSync(home), listed = (await app.bareGit(dir, ['worktree', 'list', '--porcelain'], { timeout: 10_000 })).stdout
+    for (const entry of listed.split('\n\n')) {
+      const path = /^worktree (.+)$/m.exec(entry)?.[1] ?? '', name = basename(path)
+      if (dirname(path) !== real || !/^detached$/m.test(entry) || !/^hookah-check-run-[0-9a-f]{8}$/.test(name) || [...trials.values()].includes(name)) continue
+      await dropTrial(dir, path)
+    }
+  }
+  const dropTrial = (dir, path) => app.bareGit(dir, ['worktree', 'remove', '--force', path], { timeout: 60_000 })
+    .catch((error) => ctx.logger?.warn?.(`hookah-projects: ${path} of a tried check was not removed: ${error?.message ?? error}`))
+
+  /**
+   * Run a folder's stored check once for the owner, as a thread's would run (0162 row 10): in a new worktree of the
+   * folder's HEAD that stands beside the threads' own, so a relative path in the script means the same, and under dsh's
+   * default sandbox with only that worktree writable. The worktree is removed after it.
+   */
+  async function trialCheck(id, dir) {
+    const project = store.data.projects[id], shell = ctx.get('shell')
+    if (project === undefined) throw new Error(`unknown project ${id}`)
+    if (!project.dirs.includes(dir)) throw new Error(`${dir} is not a folder of ${id}`)
+    const command = checkOf(project, dir)
+    if (command === undefined) throw new Error('no check command is set for this folder')
+    if (shell === undefined) throw new Error('dsh has no shell service')
+    if (trials.has(dir)) throw new Error('this check is already running')
+    const name = `hookah-check-run-${randomUUID().slice(0, 8)}`
+    trials.set(dir, name)
+    const beside = Object.values(store.data.threads).filter((t) => t.dir === dir && t.worktree).sort((a, b) => b.createdAt - a.createdAt)[0]
+    const home = beside === undefined ? join(cfg.root, 'check-runs') : dirname(beside.worktree), path = join(home, name)
+    try {
+      await sweepTrials(dir, home)
+      const head = (await app.bareGit(dir, ['rev-parse', 'HEAD'], { timeout: 10_000 })).stdout.trim()
+      await app.bareGit(dir, ['worktree', 'add', '--detach', path, head], { timeout: 120_000 })
+      const policy = ctx.get('sandboxPolicy')?.resolve(), started = Date.now()
+      const run = await shell.execute(shell.resolve({ command, workdir: path, timeoutMs: cfg.checkTimeoutMs, signal: stopping.signal,
+        sandboxPolicy: policy && { ...policy, workspaceRoot: path }, env: { HOOKAH_BASE_COMMIT: head } }))
+      const result = await run.result(), passed = result.exitCode === 0 && !result.timedOut
+      if (result.aborted) throw new Error('dsh stopped it')
+      const text = `${result.stdout?.text ?? ''}\n${result.stderr?.text ?? ''}`.trimEnd()
+      return { passed, seconds: Math.round((Date.now() - started) / 1000), timedOut: result.timedOut === true, ...(result.exitCode == null ? {} : { exitCode: result.exitCode }), ...(result.signal ? { signal: result.signal } : {}),
+        // The last line of one that passed is its summary, as a rule; one that failed shows what a thread would get.
+        output: (passed ? text.split('\n').at(-1).trim().slice(0, 200) : failurePacket(result.stdout?.text ?? '', result.stderr?.text ?? '')).split(path).join('.') }
+    } finally {
+      if (existsSync(path)) await dropTrial(dir, path)
+      trials.delete(dir)
+    }
+  }
+
   /** A worktree's HEAD when git status --porcelain prints nothing; a dirty worktree or a failing git gives undefined (0136 row 1). */
   async function cleanHead(worktree) {
     try {
@@ -120,6 +177,6 @@ export function checks(app) {
   }
 
   Object.assign(app, {
-    gates, cleanHead, isAncestor, guardStops,
+    gates, cleanHead, isAncestor, guardStops, trialCheck,
   })
 }

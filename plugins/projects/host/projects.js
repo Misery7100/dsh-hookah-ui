@@ -301,7 +301,8 @@ export function projects(app) {
       notes.push(selected.text)
       if (!selected.ok) warning = selected.text
     }
-    return { text: notes.join('; '), warning }
+    // As stored: a folder's real path, which may not be the one typed.
+    return { text: notes.join('; '), warning, dirs }
   }
 
   /** The project's budget after an edit: each USD amount above 0, null removing it (0119 row 3). */

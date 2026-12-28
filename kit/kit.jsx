@@ -14,9 +14,9 @@ export function Button({ kind = 'line', danger = false, bare = false, icon, chil
   </DshButton>
 }
 
-/** dsh's dialog; `size` is small (default) or wide. A field with data-modal-autofocus gets the keyboard. */
-export const Dialog = ({ title, close, onClose, size = 'small', footer, children }) =>
-  <Modal open title={title} closeLabel={close} onClose={onClose} footer={<div className="hui-kit-foot">{footer}</div>} className={`hui-kit-dialog hui-kit-${size}`} contentClassName="hui-kit-dialog-body">{children}</Modal>
+/** dsh's dialog. A field with data-modal-autofocus gets the keyboard. */
+export const Dialog = ({ title, close, onClose, footer, children }) =>
+  <Modal open title={title} closeLabel={close} onClose={onClose} footer={<div className="hui-kit-foot">{footer}</div>} className="hui-kit-dialog" contentClassName="hui-kit-dialog-body">{children}</Modal>
 
 /** A group of settings with an optional title and a line about it. */
 export const Group = ({ title, hint, children }) => <section className="hui-kit-group">
@@ -32,18 +32,21 @@ export const Row = ({ title, hint, about, tall = false, children }) => <div clas
   {children}
 </div>
 
-/** A choice out of `options` ({ id, label, short, title }): dsh's menu under a button that shows the chosen one, by its short name if it has one. */
-export function Select({ label, value, options, onChange, disabled = false }) {
+/**
+ * A choice out of `options` ({ id, label, short, title }, dsh's headings, separators and submenus among them): dsh's menu
+ * under a button that shows the chosen one. `also` are other chosen ids, `said` and `face` what the button says and shows.
+ */
+export function Select({ label, value, options, onChange, disabled = false, also, said, face }) {
   const [open, setOpen] = useState(false)
-  const at = options.findIndex(option => option.id === value), current = options[at]
+  const rows = options.filter(option => option.type === undefined), at = rows.findIndex(option => option.id === value), current = rows[at]
   // dsh's menu starts on its first row and Tab picks the row it is on, so start on the chosen one.
-  useEffect(() => { if (open && at > 0) document.querySelectorAll('.hui-kit-menu [role="menuitem"]')[at]?.focus() }, [open])
-  return <Menu portal autoFocus align="end" className="hui-kit-choice" open={open} onClose={() => setOpen(false)} selectedId={value} listClassName="hui-kit-menu"
-    items={options.map(({ id, label }) => ({ id, label }))}
+  useEffect(() => { if (open && at > 0) document.querySelectorAll('.hui-kit-menu [role^="menuitem"]')[at]?.focus() }, [open])
+  return <Menu portal autoFocus align="end" className="hui-kit-choice" open={open} onClose={() => setOpen(false)} {...also ? { selectedIds: [value, ...also] } : { selectedId: value }} listClassName="hui-kit-menu"
+    items={options.map(({ short: _short, title: _title, ...item }) => item)}
     onSelect={id => { setOpen(false); if (id !== value) onChange(id) }}
     anchor={<button type="button" className="hui-kit-select" disabled={disabled} aria-haspopup="menu" aria-expanded={open}
-      aria-label={`${label}: ${current?.label ?? ''}`} title={current?.title ?? (current?.short && current.label)} onClick={() => setOpen(!open)}>
-      <span>{current?.short ?? current?.label}</span><IconChevronDownOutlineRegular size={14} aria-hidden="true" />
+      aria-label={`${label}: ${said ?? current?.label ?? ''}`} title={current?.title ?? (current?.short && current.label)} onClick={() => setOpen(!open)}>
+      <span>{face ?? current?.short ?? current?.label}</span><IconChevronDownOutlineRegular size={14} aria-hidden="true" />
     </button>} />
 }
 

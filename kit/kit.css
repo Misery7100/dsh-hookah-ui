@@ -43,7 +43,6 @@ textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize:
 .hui-kit-foot > .hui-kit-failed { order: -1; flex: 1 0 100%; max-height: 25vh; overflow: auto }
 /* The dialog keeps to the window; what is too long scrolls inside, and the buttons stay in reach. */
 .hui-kit-dialog.hui-kit-dialog { width: min(480px, 100%); max-height: 100%; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
-.hui-kit-wide.hui-kit-wide { width: min(800px, 100%) }
 .hui-kit-dialog-body.hui-kit-dialog-body { min-height: 0; overflow: auto }
 @media (width < 768px) {
   .hui-kit-button.hui-kit-button { height: 36px }

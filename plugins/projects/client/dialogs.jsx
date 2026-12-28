@@ -7,10 +7,9 @@ import { shortNames } from './state.js'
 import { fill, plural } from './words.js'
 
 /** A dialog's buttons: the refusal or warning of the last save, Cancel, and the action. */
-export function Footer({ state, start, onClose, onSubmit, idle, busy, disabled = false, danger, t }) {
+export function Footer({ state, onClose, onSubmit, idle, busy, disabled = false, danger, t }) {
   const message = state.error !== undefined ? fill(t('saveFailed'), { reason: state.error }) : state.warning !== undefined ? fill(t('savedWithWarning'), { warning: state.warning }) : undefined
   return <>
-    {start}
     {message && <Failed>{message}</Failed>}
     <Button onClick={onClose}>{t('cancel')}</Button>
     <Button kind="main" danger={danger} disabled={disabled || state.saving} onClick={onSubmit}>{state.saving ? busy : idle}</Button>

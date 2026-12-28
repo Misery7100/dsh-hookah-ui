@@ -10,7 +10,7 @@ const labelOf = (n) => n.props['aria-label'] ?? flat(n)
 const buttonsIn = (tree) => nodes(tree).filter((n) => n.type === 'button')
 
 /** A component of the browser half over a polled state: the page unless `slot` names another. Clicks, picks and what each POST sent. */
-async function mount(state, { slot = 'main', onPost, t = (key) => key, navigatorValue, models = [], presets = [] } = {}) {
+async function mount(state, { slot = 'main', onPost, t = (key) => key, navigatorValue, models = [], providers, presets = [] } = {}) {
   const runtime = hookRuntime(), registered = {}, opened = [], layout = layoutStub(), posted = [], copied = []
   let dictionary
   loadClient(runtime.React).api.apply({
@@ -29,6 +29,7 @@ async function mount(state, { slot = 'main', onPost, t = (key) => key, navigator
     if (url === '/hookah/projects/state') return reply(200, { refreshMs: 60000, defaults: {}, ...state })
     if (url === '/hookah/projects/models') return read(page.models)
     if (url === '/hookah/projects/presets') return read(presets)
+    if (url === '/hookah/providers/state') return providers === undefined ? reply(404, {}) : reply(200, providers)
     if (url.startsWith('/hookah/projects/pulls?')) return state.pulls === undefined ? reply(503, { error: 'no forge' }) : reply(200, state.pulls)
     if (url.startsWith('/hookah/projects/session?')) {
       const owner = state.sessions?.[new URL(url, 'http://x').searchParams.get('id')]
@@ -216,124 +217,246 @@ test('panel state: a read its own reload or unmount aborted shows no error', asy
   }
 })
 
-test('project settings: six pages, prefilled, models from the catalog, a text field without one; Save sends only what changed', async () => {
+test('project settings: six pages, saved as you go: a choice at once, a text when it is left or the window closes; a refusal is told and a refused choice goes back', async () => {
   const project = projectOf('dot', 'Dot', {
     dirs: ['/r', '/s'], preset: 'implement', home: '/h/dot', threadModel: { provider: 'p', model: 'm1' }, checks: { '/r': 'npm test', '/s': 'make' },
     checkFiles: { '/r': ['jest.config.js'], '/s': ['Makefile'] }, reviewSkip: { '/s': ['CHANGELOG.md', 'NEWS.md'] }, budget: { daily: 5, weekly: 3 }, rules: 'Never push.',
   })
-  let warning = 'the running coordinator keeps its model: gone'
-  const options = {
-    models: [{ provider: 'p', model: 'm1' }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }], presets: { error: 'no preset registry is available' },
-    onPost: () => { const reply = warning && { warning }; warning = undefined; return reply },
-  }
-  await over({ forge: true, subagentModels: ['p/m1', 'q/flash'], projects: [project] }, options, async (page) => {
+  let answer
+  const options = { models: [{ provider: 'p', model: 'm1' }, { provider: 'q', model: 'flash', efforts: ['high', 'max'] }], presets: { error: 'no preset registry is available' }, onPost: (url) => { if (url.endsWith('/check')) return { run: options.run }; const reply = answer; answer = undefined; return reply }, run: { passed: true, seconds: 38, output: '412 passed' } }
+  await over({ forge: true, subagentModels: ['p/m1'], projects: [project] }, options, async (page) => {
     await page.open('Dot')
     await page.click('settingsOf')
-    const go = (id) => page.press(page.button(id, nodes(page.dialog()).find((n) => n.type === 'nav')))
-    assert.deepEqual(buttonsIn(nodes(page.dialog()).find((n) => n.type === 'nav')).map((n) => [flat(n), n.props['aria-current']]),
-      [['models', 'page'], ['projectGroup', undefined], ['rulesGroup', undefined], ['checksGroup', undefined], ['limitsGroup', undefined], ['pullsLabel', undefined]])
+    const nav = () => nodes(page.dialog()).find((n) => n.type === 'nav'), go = (id) => page.press(page.button(id, nav()))
+    const sent = () => page.posted.splice(0).map(([url, body]) => { assert.deepEqual([url, body.id], ['/hookah/projects/project', 'dot']); return body.changes })
+    const leave = async (label) => { page.field(label).props.onBlur(); await page.refresh() }
+    const choose = async (label, text) => { page.pick(label, text); await page.refresh() }
+    assert.deepEqual(buttonsIn(nav()).map((n) => [flat(n), n.props['aria-current']]),
+      [['generalGroup', 'page'], ['models', undefined], ['checksGroup', undefined], ['rulesGroup', undefined], ['limitsGroup', undefined], ['pullsLabel', undefined]])
 
-    assert.ok(page.dialog().props.className.split(' ').includes('hui-kit-wide'), 'the one wide dialog')
-    // Models: the model stands before its provider; an inherited one has no effort to choose (0120 row 15, 0131 row 17).
-    assert.deepEqual(pills(page.dialog()).map((n) => n.props['aria-label']), ['threadModel: m1 · p', 'effortOf: effortDefault', 'coordinatorModel: inheritModel', 'reviewerModel: inheritModel'])
-    assert.equal(menuItems(page.tree).length, 0, 'menus start closed')
-    assert.deepEqual(page.menu('coordinatorModel').map((n) => [flat(n), n.props['data-selected']]), [['inheritModel', true], ['m1 · p', false], ['flash · p', false]])
+    // General: folders, presets as a text while their list is unavailable, the memory file, then what ends the project.
+    for (const expected of ['dirsLabel', '/r', '/s', 'presetsUnavailable', '/h/dot', 'memoryHint', 'archiveProjectHint', 'deleteProjectHint']) assert.ok(textOf(page.dialog()).includes(expected), expected)
+    page.type('coordinatorPresetLabel', ' review ')
+    assert.deepEqual(sent(), [], 'nothing is sent while it is typed')
+    await leave('coordinatorPresetLabel')
+    assert.deepEqual(sent(), [{ coordinatorPreset: 'review' }])
+    assert.ok(textOf(page.dialog()).includes('saved'))
+    await leave('coordinatorPresetLabel')
+    assert.deepEqual(sent(), [], 'left unchanged, it sends nothing')
+    page.type('dirPlaceholder', '/half-typed')
+
+    // Models: under their provider, the effort in the same menu (0162 row 21, 0131 row 17).
+    await go('models')
+    assert.deepEqual(pills(page.dialog()).map((n) => n.props['aria-label']), ['threadList: m1 · p', 'coordinator: inheritModel', 'reviewer: inheritModel'])
+    assert.deepEqual(page.menu('coordinator').map((n) => [flat(n), n.props['data-selected']]), [['inheritModel', true], ['m1', false], ['flash', false]])
+    assert.deepEqual(nodes(page.tree).filter((n) => n.props.role === 'presentation').map(flat), ['p', 'q'])
     menuItems(page.tree)[2].props.onClick()
-    page.render()
-    assert.equal(menuItems(page.tree).length, 0, 'picking closes the menu')
+    await page.refresh()
     // The keyboard starts on the chosen row: dsh's Tab picks the row it is on, so another start would change the setting.
     const focused = [], query = globalThis.document.querySelectorAll
     globalThis.document.querySelectorAll = () => [0, 1, 2].map((row) => ({ focus: () => focused.push(row) }))
-    page.menu('coordinatorModel')
+    assert.deepEqual(page.menu('coordinator').map(flat), ['inheritModel', 'm1', 'flash', 'rungEffort effortDefault', 'effortDefault', 'high', 'max'])
     await settle()
-    page.pill('coordinatorModel').props.onClick()
-    page.render()
     globalThis.document.querySelectorAll = query
     assert.deepEqual(focused, [2])
-    assert.equal(page.pill('coordinatorModel').props['aria-label'], 'coordinatorModel: flash · p')
-    const efforts = (k) => pills(page.tree).filter((n) => n.props['aria-label'].startsWith('effortOf: '))[k]
-    const pickEffort = (k, text) => {
-      efforts(k).props.onClick()
-      page.render()
-      assert.deepEqual(menuItems(page.tree).map(flat), ['effortDefault', 'high', 'max'])
-      menuItems(page.tree).find((n) => flat(n) === text).props.onClick()
-      page.render()
-    }
-    pickEffort(1, 'max')
-    // A model dsh keeps from agents says so before it is saved, as a note: our own reviews use it (0147 p1#10).
-    const notes = () => nodes(page.tree).filter((n) => n.props.role === 'note').map(flat)
-    page.pick('reviewerModel', 'm1 · p')
-    assert.deepEqual(notes(), [], 'a model dsh allows shows no warning')
-    page.pick('reviewerModel', 'flash · p')
-    assert.deepEqual([notes(), page.alerts()], [['reviewerRefused'], []])
-    pickEffort(2, 'high')
+    menuItems(page.tree).at(-1).props.onClick()
+    await page.refresh()
+    assert.equal(page.pill('coordinator').props['aria-label'], 'coordinator: flash · q · max')
+    assert.deepEqual(sent(), [{ coordinatorProvider: 'q', coordinatorModel: 'flash', coordinatorEffort: '' }, { coordinatorProvider: 'q', coordinatorModel: 'flash', coordinatorEffort: 'max' }])
+    // A model dsh keeps from agents says so (0147 p1#10); a warning of the host is told and the choice stays.
+    answer = { warning: 'the running coordinator keeps its model' }
+    await choose('reviewer', 'flash')
+    assert.deepEqual([nodes(page.tree).filter((n) => n.props.role === 'note').map(flat), page.alerts()], [['reviewerRefused'], ['savedWithWarning']])
+    sent()
+    answer = 'unknown model'
+    await choose('threadList', 'flash')
+    assert.deepEqual([page.alerts(), page.pill('threadList').props['aria-label']], [['saveFailed'], 'threadList: m1 · p'], 'a refused choice goes back')
+    sent()
 
-    // Project: presets as a text while the list is unavailable, the folder and memory, then the folders.
-    await go('projectGroup')
-    for (const expected of ['presetsUnavailable', 'projectFolder', '/h/dot', 'projectFolderHint', 'memoryHint', 'dirsLabel', '/r', '/s']) assert.ok(textOf(page.dialog()).includes(expected), expected)
-    assert.deepEqual([page.field('presetLabel').props.value, page.field('memoryPath').props.value], ['implement', 'MEMORY.md'])
-    page.type('coordinatorPresetLabel', ' review ')
-    page.type('dirPlaceholder', '/half-typed')
-    await go('rulesGroup')
-    await go('projectGroup')
-    assert.equal(page.field('dirPlaceholder').props.value, '/half-typed', 'a folder not added yet outlives a look at another page')
-
-    // Rules (0111 row 5, 0149 row 6), sent trimmed.
-    await go('rulesGroup')
-    assert.deepEqual([page.field('rulesLabel').props.value, page.field('reviewRulesLabel').props.value], ['Never push.', ''])
-    page.type('rulesLabel', 'Never push.\nRun tests first.\n')
-    page.type('reviewRulesLabel', ' Cancelled where?\n')
-
-    // Checks: a group per folder, headed by its path: command, check files, skip review (0139 rows 2-5, 0134 row 7, 0137 row 3).
+    // Checks: a group per folder: the script with its numbers, check files, skip review (0139 rows 2-5, 0134 row 7, 0137 row 3).
     await go('checksGroup')
-    assert.deepEqual(inClass(page.dialog(), 'hui-kit-group').map((group) => [flat(inClass(group, 'hui-kit-group-title')[0]), nodes(group).filter((n) => n.type === 'textarea').map((n) => [n.props['aria-label'], n.props.value, n.props.rows, n.props.spellCheck])]), [
-      ['/r', [['checkCommandLabel: /r', 'npm test', 3, false], ['checkFilesLabel: /r', 'jest.config.js', 2, false], ['reviewSkipLabel: /r', '', 2, false]]],
-      ['/s', [['checkCommandLabel: /s', 'make', 3, false], ['checkFilesLabel: /s', 'Makefile', 2, false], ['reviewSkipLabel: /s', 'CHANGELOG.md\nNEWS.md', 2, false]]],
-    ])
-    page.type('checkCommandLabel: /r', 'npm run lint')
+    assert.deepEqual(inClass(page.dialog(), 'hui-kit-group-title').map(flat), ['/r', '/s'])
     page.type('checkCommandLabel: /s', ' make check\nmake lint \n')
+    assert.equal(flat(inClass(page.dialog(), 'hui-pj-script')[1].children[0]), '1 2 3')
+    // Run it now saves what the field holds first; the host is told only the folder.
+    answer = undefined
+    const run = () => buttonsIn(page.dialog()).filter((n) => flat(n) === 'runNow')[1]
+    await page.press(run())
+    await page.refresh()
+    assert.deepEqual(page.posted.splice(0), [['/hookah/projects/project', { id: 'dot', changes: { checks: { '/s': 'make check\nmake lint' } } }], ['/hookah/projects/project/check', { id: 'dot', dir: '/s' }]])
+    options.run = { passed: false, seconds: 3, exitCode: 2, output: 'Error: no port' }
+    await page.press(run())
+    await page.refresh()
+    assert.deepEqual([page.alerts(), flat(inClass(page.dialog(), 'hui-pj-output')[0])], [['checkFailedNow'], 'Error: no port'])
+    page.posted.splice(0)
     page.type('checkFilesLabel: /r', '')
-    page.type('checkFilesLabel: /s', ' Makefile\n\n test/baseline/** \n')
-    page.type('reviewSkipLabel: /r', 'README.md')
+    await leave('checkFilesLabel: /r')
     page.type('reviewSkipLabel: /s', ' CHANGELOG.md ,\n\nNEWS.md,')
+    await leave('reviewSkipLabel: /s')
+    assert.deepEqual(sent(), [{ checkFiles: { '/r': '' } }], 'spacing and separators alone send nothing')
 
-    // Limits (0119 row 3, 0126 rows 11-12): text fields, so the browser never blanks a typo.
+    // Limits (0119 row 3, 0126 rows 11-12): text fields, so the browser never blanks a typo; what is refused stays to be mended.
     await go('limitsGroup')
     assert.deepEqual(['budgetDaily', 'budgetWeekly', 'threadsPerDay'].map((key) => [page.field(key).props.value, page.field(key).props.type]), [['5', undefined], ['3', undefined], ['', undefined]])
+    answer = 'daily must be a number'
+    page.type('budgetDaily', 'seven')
+    await leave('budgetDaily')
+    assert.deepEqual([page.alerts(), page.field('budgetDaily').props.value], [['saveFailed'], 'seven'])
     page.type('budgetDaily', ' 7.5 ')
     page.type('budgetWeekly', '')
-    page.type('threadsPerDay', ' 2 ')
-    assert.equal(page.switched('pauseAtBudget').props['aria-checked'], false)
+    await leave('budgetWeekly')
     await page.press(page.switched('pauseAtBudget'))
-
-    // Pull requests (0105 row 3): open to switch while dsh's forge is there.
     await go('pullsLabel')
-    assert.deepEqual([page.switched('pullRequests').props['aria-checked'], page.switched('pullRequests').props.disabled, textOf(page.dialog()).includes('pullsNeedForge')], [false, false, false])
     await page.press(page.switched('pullRequests'))
+    assert.deepEqual(sent(), [{ budget: { daily: 'seven' } }, { budget: { daily: 7.5, weekly: null } }, { pauseAtBudget: true }, { pullRequests: true }])
 
-    // A folder dropped in this save loses its checks, and what was typed for it goes too.
-    await go('projectGroup')
+    // A folder removed takes its check with it; one not added yet outlives the look at other pages.
+    await go('generalGroup')
+    assert.equal(page.field('dirPlaceholder').props.value, '/half-typed')
     await page.press(buttonsIn(page.dialog()).find((n) => n.props['aria-label'] === 'removeDir'))
     await go('checksGroup')
     assert.equal(page.field('checkCommandLabel: /r'), undefined)
-    assert.equal(page.field('checkCommandLabel: /s').props.value, ' make check\nmake lint \n', 'an edit outlives a change of page')
+    assert.deepEqual(sent(), [{ dirs: ['/s'] }])
 
-    await page.confirm('save')
-    const change = ['/hookah/projects/project', { id: 'dot', changes: {
-      coordinatorProvider: 'p', coordinatorModel: 'flash', coordinatorEffort: 'max', reviewerProvider: 'p', reviewerModel: 'flash', reviewerEffort: 'high', coordinatorPreset: 'review',
-      dirs: ['/s'], checks: { '/s': 'make check\nmake lint' }, checkFiles: { '/s': 'Makefile, test/baseline/**' }, budget: { daily: 7.5, weekly: null }, maxThreadsPerDay: 2, pauseAtBudget: true,
-      pullRequests: true, rules: 'Never push.\nRun tests first.', reviewRules: 'Cancelled where?',
-    } }]
-    assert.deepEqual(page.posted, [change], 'spacing and separators alone send nothing for the globs of /s')
-    assert.ok(page.dialog(), 'a save the coordinator did not take stays open')
-    assert.deepEqual(page.alerts(), ['savedWithWarning'])
-    await page.confirm('save')
-    assert.deepEqual(page.posted, [change, change])
-    assert.equal(page.dialog(), undefined, 'a successful save closes the dialog')
-    // Nothing changed: Save closes without a post.
+    // Closing with the keyboard leaves no field: what is typed goes then, and a refusal is read before the window closes on it.
+    await go('rulesGroup')
+    page.type('rulesLabel', 'Never push.\nRun tests first.\n')
+    answer = 'too long'
+    await page.click('close')
+    assert.deepEqual([page.alerts(), page.dialog() !== undefined], [['saveFailed'], true])
+    await page.click('close')
+    assert.equal(page.dialog(), undefined)
+    assert.deepEqual(sent(), [{ rules: 'Never push.\nRun tests first.' }, { rules: 'Never push.\nRun tests first.' }])
+  })
+})
+
+test('settings save one field at a time: a refusal holds up no other field, stands until it is mended, and is seen before the window closes (0162 row 20)', async () => {
+  const project = projectOf('dot', 'Dot', { dirs: ['/r', '/s'], checks: { '/r': 'npm test' }, budget: { daily: 5 }, rules: '' })
+  const refuse = {}, replies = {}, gates = {}
+  const onPost = async (url, { changes }) => {
+    const key = url.endsWith('/check') ? 'run' : Object.keys(changes)[0]
+    const said = refuse[key] ?? replies[key]
+    await gates[key]
+    return said
+  }
+  await over({ forge: true, projects: [project] }, { models: [{ provider: 'p', model: 'm1' }, { provider: 'p', model: 'm2' }], onPost }, async (page) => {
+    const nav = () => nodes(page.dialog()).find((n) => n.type === 'nav'), go = (id) => page.press(page.button(id, nav()))
+    const sent = () => page.posted.splice(0).map(([, body]) => body.changes ?? body.dir)
+    const leave = async (label) => { page.field(label).props.onBlur(); await page.refresh() }
+    const hold = (key) => { let open; gates[key] = new Promise((done) => { open = done }); return () => { delete gates[key]; open() } }
+    const start = async () => { await page.open('Dot'); await page.click('settingsOf') }
+    await start()
+
+    // A folder is kept as the host stores it; one refused comes back to the field; one removed and added again has no check.
+    replies.dirs = { dirs: ['/r', '/s', '/real'] }
+    page.type('dirPlaceholder', '/link/')
+    await page.click('addDir')
+    await page.refresh()
+    assert.ok(textOf(page.dialog()).includes('/real') && !textOf(page.dialog()).includes('/link/'))
+    delete replies.dirs
+    refuse.dirs = 'not a directory: /typo'
+    page.type('dirPlaceholder', '/typo')
+    await page.click('addDir')
+    await page.refresh()
+    assert.deepEqual([page.field('dirPlaceholder').props.value, page.alerts()], ['/typo', ['saveFailed']])
+    delete refuse.dirs
+    await page.press(buttonsIn(page.dialog()).find((n) => n.props['aria-label'] === 'removeDir'))
+    page.type('dirPlaceholder', '/r')
+    await page.click('addDir')
+    await page.refresh()
+    sent()
+    await go('checksGroup')
+    assert.equal(page.field('checkCommandLabel: /r').props.value, '', 'the host dropped it with the folder')
+
+    // Run it now: named for its folder; a result is of the script that ran, and outlives the look at another page.
+    page.type('checkCommandLabel: /s', 'make')
+    replies.run = { run: { passed: true, seconds: 2, output: 'ok' } }
+    const named = () => buttonsIn(page.dialog()).find((n) => n.props['aria-label'] === 'runNow: /s')
+    const open = hold('run'), running = named().props.onClick()
+    await page.refresh()
+    assert.deepEqual([named().props['aria-disabled'], named().props.disabled], [true, false], 'it keeps the keyboard')
+    named().props.onClick()
+    await go('rulesGroup')
+    open()
+    await running
+    await go('checksGroup')
+    assert.ok(textOf(page.dialog()).includes('checkPassed'))
+    assert.deepEqual(sent(), [{ checks: { '/s': 'make' } }, '/s'], 'one run at a time')
+    page.type('checkCommandLabel: /s', 'make all')
+    assert.equal(textOf(page.dialog()).includes('checkPassed'), false)
+    page.type('checkCommandLabel: /s', 'make')
+
+    // A refused text stands at the head whatever else is saved, until it is put back.
+    refuse.budget = 'daily must be a number'
+    await go('limitsGroup')
+    page.type('budgetDaily', 'seven')
+    await leave('budgetDaily')
+    await page.press(page.switched('pauseAtBudget'))
+    assert.deepEqual(page.alerts(), ['saveFailed'])
+    page.type('budgetDaily', '5')
+    await leave('budgetDaily')
+    assert.deepEqual(page.alerts(), [])
+    sent()
+
+    // Two choices in a row, the first refused: the second stays.
+    await go('models')
+    refuse.provider = 'unknown model'
+    const answer = hold('provider')
+    page.pick('threadList', 'm1')
+    page.pick('threadList', 'm2')
+    await settle()
+    assert.equal(page.posted.length, 1)
+    answer()
+    delete refuse.provider
+    await page.refresh()
+    await page.refresh()
+    assert.equal(page.pill('threadList').props['aria-label'], 'threadList: m2 · p')
+    sent()
+
+    // Closing: what is refused holds up nothing else, and a refusal not seen yet keeps the window, however fast the second press.
+    await go('limitsGroup')
+    page.type('budgetDaily', 'seven')
+    await go('rulesGroup')
+    page.type('rulesLabel', 'Never push.')
+    await page.click('close')
+    await page.click('close')
+    assert.ok(page.dialog(), 'a double press does not go past it')
+    assert.deepEqual(sent().filter((changes) => changes.rules !== undefined), [{ rules: 'Never push.' }])
+    await go('limitsGroup')
+    page.type('budgetDaily', 'eight')
+    await new Promise((done) => setTimeout(done, 850))
+    await page.click('close')
+    assert.ok(page.dialog(), 'another text, another refusal')
+    await new Promise((done) => setTimeout(done, 850))
+    await page.click('close')
+    assert.equal(page.dialog(), undefined)
+
+    // A warning that comes while the window closes is read first.
+    delete refuse.budget
     await page.click('settingsOf')
-    await page.confirm('save')
-    assert.deepEqual([page.posted.length, page.dialog()], [2, undefined])
+    await go('models')
+    replies.coordinatorProvider = { warning: 'the running coordinator keeps its model' }
+    const reply = hold('coordinatorProvider')
+    page.pick('coordinator', 'm1')
+    const closing = page.button('close', page.dialog()).props.onClick()
+    reply()
+    await closing
+    await page.refresh()
+    assert.deepEqual(page.alerts(), ['savedWithWarning'])
+    await page.click('close')
+    assert.equal(page.dialog(), undefined)
+  })
+})
+
+test('the menu of models has the providers\' own names and what is left, where Providers is on (0162 row 21)', async () => {
+  const providers = { menu: true, providers: [{ id: 'q', name: 'My plan', left: { at: Date.now(), windows: [{ name: 'week', left: 54 }] } }] }
+  const project = projectOf('dot', 'Dot', { threadModel: { provider: 'q', model: 'gone', effort: 'low' } })
+  await over({ projects: [project] }, { models: [{ provider: 'p', model: 'm1' }, { provider: 'q', model: 'flash' }], providers }, async (page) => {
+    await page.open('Dot')
+    await page.click('settingsOf')
+    await page.press(page.button('models', nodes(page.dialog()).find((n) => n.type === 'nav')))
+    assert.deepEqual(page.menu('threadList').map(flat), ['inheritModel', 'notInList', 'm1', 'flash', 'rungEffort low', 'effortDefault', 'low'], 'what is set stays choosable')
+    assert.deepEqual(nodes(page.tree).filter((n) => n.props.role === 'presentation').map(flat), ['p', 'My plan · 46% used'])
   })
 })
 
@@ -349,18 +472,16 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
   try {
     assert.ok(textOf(page.tree).includes('defaultsHint'))
     assert.deepEqual(pills(page.tree).map((n) => n.props['aria-label']),
-      ['threadModel: inheritModel', 'coordinatorModel: m1 · p', 'effortOf: effortDefault', 'presetLabel: inheritPreset', 'coordinatorPresetLabel: inheritPreset', 'reviewerModel: inheritModel'])
+      ['threadModel: inheritModel', 'coordinatorModel: m1 · p', 'presetLabel: inheritPreset', 'coordinatorPresetLabel: inheritPreset', 'reviewerModel: inheritModel'])
     assert.equal(save().props.disabled, true, 'nothing to save yet')
-    // The default thread effort (0120 row 14): the model's efforts after Default; another model starts on its default.
-    page.pick('threadModel', 'flash · p')
-    assert.deepEqual(page.menu('effortOf').map(flat), ['effortDefault', 'high', 'max'])
-    menuItems(page.tree)[2].props.onClick()
-    page.render()
-    assert.equal(page.pill('effortOf').props['aria-label'], 'effortOf: max')
-    page.pick('threadModel', 'm1 · p')
-    assert.equal(page.pill('effortOf').props['aria-label'], 'effortOf: effortDefault')
-    page.pick('threadModel', 'flash · p')
-    page.pick('effortOf', 'max')
+    // The default thread effort (0120 row 14) stands in the model's menu; another model starts on its default.
+    page.pick('threadModel', 'flash')
+    page.pick('threadModel', 'max')
+    assert.equal(page.pill('threadModel').props['aria-label'], 'threadModel: flash · p · max')
+    page.pick('threadModel', 'm1')
+    assert.equal(page.pill('threadModel').props['aria-label'], 'threadModel: m1 · p')
+    page.pick('threadModel', 'flash')
+    page.pick('threadModel', 'max')
     page.pick('coordinatorPresetLabel', 'Plan')
     await page.press(save())
     assert.deepEqual(sent(), [{ defaultThreadModel: { provider: 'p', model: 'flash', effort: 'max' }, defaultCoordinatorPreset: 'plan' }])
@@ -369,12 +490,9 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
 
     // Reviewer model (0131 row 12); dsh's switch for agents' models is off: said at once, and saving still works (0131 p0#4).
     assert.deepEqual(notes(), [])
-    page.pick('reviewerModel', 'flash · p')
+    page.pick('reviewerModel', 'flash')
     assert.deepEqual(notes(), ['reviewerRefused'])
-    pills(page.tree).findLast((n) => n.props['aria-label'].startsWith('effortOf: ')).props.onClick()
-    page.render()
-    menuItems(page.tree).find((n) => flat(n) === 'high').props.onClick()
-    page.render()
+    page.pick('reviewerModel', 'high')
     await page.press(save())
     assert.deepEqual(sent(), [{ reviewerModel: { provider: 'p', model: 'flash', effort: 'high' } }])
 
@@ -403,13 +521,11 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
     // Escalation ladder (0120 row 5): Add rung picks a model and one of its efforts; Up, Down and Remove post the list.
     assert.ok(textOf(page.tree).includes('noRungs'))
     await page.click('addRung')
-    page.pick('rungModel', 'flash · p')
-    assert.deepEqual(page.menu('rungEffort').map(flat), ['effortDefault', 'high', 'max'])
-    menuItems(page.tree)[1].props.onClick()
-    page.render()
+    page.pick('rungModel', 'flash')
+    page.pick('rungModel', 'high')
     await page.confirm('save')
     await page.click('addRung')
-    page.pick('rungModel', 'm1 · p')
+    page.pick('rungModel', 'm1')
     await page.confirm('save')
     const one = { provider: 'p', model: 'flash', effort: 'high' }, two = { provider: 'p', model: 'm1', effort: '' }
     assert.deepEqual(sent(), [{ ladder: [one] }, { ladder: [one, two] }])
@@ -764,8 +880,8 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     await page.open('Old')
     assert.deepEqual(header(), ['Unarchive', 'Settings'])
     await page.click('Settings')
-    assert.deepEqual(buttonsIn(page.footer()).map(flat), ['Delete', 'Cancel', 'Save'], 'an archived project can be edited and deleted, not archived again')
-    await page.confirm('Cancel')
+    assert.deepEqual(['Archive…', 'Delete…'].map((name) => page.button(name, page.dialog()) !== undefined), [false, true], 'an archived project can be edited and deleted, not archived again')
+    await page.click('Close')
     await page.click('Unarchive')
     assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'old', archived: false }])
     await page.click('Projects')
@@ -837,12 +953,13 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
 
     // Settings › Archive: the confirmation, a refusal, then Stop and archive.
     await page.click('Settings')
-    assert.deepEqual(buttonsIn(page.footer()).map(flat), ['Archive', 'Delete', 'Cancel', 'Save'])
+    assert.deepEqual(['Archive…', 'Delete…'].map((name) => page.button(name, page.dialog()) !== undefined), [true, true])
     // Without dsh's forge the pull requests cannot be turned on, and it says why (0105 row 4).
     await page.press(inDialog('Pull requests'))
     assert.equal(page.switched(page.dictionary.en.pullRequests).props.disabled, true)
     assert.ok(textOf(page.dialog()).includes(page.dictionary.en.pullsNeedForge))
-    await page.confirm('Archive')
+    await page.press(inDialog('General'))
+    await page.press(page.button('Archive…', page.dialog()))
     assert.equal(page.dialog().props['aria-label'], 'Archive Dot?')
     assert.ok(textOf(page.dialog()).includes('1 session'))
     refuse = 'project dot not archived: thread s1 is still working (turn); add stop to stop it and archive'
@@ -861,7 +978,7 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'dot', archived: true, stop: true }])
     assert.equal(page.dialog(), undefined)
     await page.click('Settings')
-    await page.confirm('Delete')
+    await page.press(inDialog('Delete…'))
     assert.equal(page.dialog().props['aria-label'], 'Delete Dot?')
     await page.confirm('Delete')
     assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/delete', { projectId: 'dot' }])
@@ -897,7 +1014,6 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     assert.ok(textOf(page.tree).includes(page.dictionary.en.takingOver))
     // With a coordinator, its preset is a text (0112 row 4).
     await page.click('Settings')
-    await page.press(inDialog('Project'))
     assert.ok(textOf(page.dialog()).includes(page.dictionary.en.coordinatorPresetLocked))
     assert.equal(page.pill(page.dictionary.en.coordinatorPresetLabel), undefined)
   } finally {

@@ -285,3 +285,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
   action: decided
+- n: 31
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: "0162 p2: skip globs are still set only through the owner-only edit route"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

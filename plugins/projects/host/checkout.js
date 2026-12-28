@@ -15,6 +15,9 @@ export function checkout(app) {
     return run
   }
 
+  /** git in `dir` with the repository's own programs off: a thread can write its Git directory, and a hook left there must not run outside its sandbox. */
+  const bareGit = (dir, args, options) => quiet('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-C', dir, ...args], options)
+
   // ── The project folders' own checkouts (0146) ──
   // One folder at a time, as two folders may share a repository; a call joins the one for its folder that has not begun.
   // ponytail: one queue for every project, so a remote that does not answer holds the others up to 30 s; one per repository if that hurts.
@@ -38,8 +41,7 @@ export function checkout(app) {
     return run
   }
   async function freshenNow(dir) {
-    // A thread can write the repository's Git directory: a hook it left there must not run outside its sandbox.
-    const run = async (args, options) => (await quiet('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-C', dir, ...args], { env: { LC_ALL: 'C' }, ...options })).stdout.trim()
+    const run = async (args, options) => (await bareGit(dir, args, { env: { LC_ALL: 'C' }, ...options })).stdout.trim()
     const why = (error) => {
       const said = String(error?.stderr ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
       const line = said.find((l) => /^(error|fatal): /.test(l)) ?? said[0] ?? (error?.killed ? 'Git did not answer in time' : String(error?.message ?? error).split('\n')[0])
@@ -82,6 +84,6 @@ export function checkout(app) {
   }
 
   Object.assign(app, {
-    git, quiet, freshen,
+    git, quiet, bareGit, freshen,
   })
 }

@@ -1930,3 +1930,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
   action: decided
+- n: 204
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: no session event type was added; a check's trial is told only in its route's reply
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 205
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: the window and the model menu are in the same one bundle; React and dsh's controls still come from its require
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided
+- n: 206
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T21:49:58Z"
+  attempt: 1
+  claim: |-
+    0162 p2: no model or provider is named in code; the menu lists the live catalog and an empty choice inherits
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
+  action: decided

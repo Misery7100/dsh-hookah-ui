@@ -13,6 +13,32 @@ export const parseModelText = (text) => {
 
 export const sameModel = (a, b) => (a?.provider ?? '') === (b?.provider ?? '') && (a?.model ?? '') === (b?.model ?? '') && (a?.effort ?? '') === (b?.effort ?? '')
 
+const none = { provider: '', model: '', effort: '' }
+const lines = (globs) => Object.fromEntries(Object.entries(globs ?? {}).map(([dir, list]) => [dir, list.join('\n')]))
+
+/** A project's settings as the window edits them: numbers and globs as texts. */
+export const formOf = (project) => ({
+  threadModel: project.threadModel ?? none, coordinatorModel: project.coordinatorModel ?? none, reviewerModel: project.reviewerModel ?? none, preset: project.preset, coordinatorPreset: project.coordinatorPreset ?? '',
+  memory: project.memory, rules: project.rules ?? '', reviewRules: project.reviewRules ?? '', dirs: project.dirs, checks: project.checks ?? {}, checkFiles: lines(project.checkFiles), reviewSkip: lines(project.reviewSkip),
+  budget: Object.fromEntries(['daily', 'weekly'].map((period) => [period, String(project.budget?.[period] ?? '')])),
+  maxThreadsPerDay: String(project.maxThreadsPerDay ?? ''), pauseAtBudget: project.pauseAtBudget === true, pullRequests: project.pullRequests === true,
+})
+
+const mapped = (texts, of) => Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, of(text)]))
+const globList = (text) => text.split(/[,\n]/).map((glob) => glob.trim()).filter(Boolean)
+const trimmed = (text) => text.trim()
+const STORED = { memory: trimmed, rules: trimmed, reviewRules: trimmed, maxThreadsPerDay: trimmed, checks: (texts) => mapped(texts, trimmed), budget: (texts) => mapped(texts, trimmed), checkFiles: (texts) => mapped(texts, globList), reviewSkip: (texts) => mapped(texts, globList) }
+
+const PER_DIR = ['checks', 'checkFiles', 'reviewSkip']
+/** `per`, a form's or a project's, without what belongs to folders that are gone, as the host drops it. */
+export const ofDirs = (per, dirs) => Object.fromEntries(PER_DIR.map((key) => [key, Object.fromEntries(Object.entries(per[key] ?? {}).filter(([dir]) => dirs.includes(dir)))]))
+
+/** The project once `key` of its form is saved, as the next save compares with it. */
+export const savedAs = (project, key, value) => ({ ...project, [key]: STORED[key]?.(value) ?? value, ...key === 'dirs' && ofDirs(project, value) })
+
+/** What of the form's `key` is not stored. */
+export const unsaved = (project, key, value) => changesOf(project, { ...formOf(project), [key]: value })
+
 /** Only what the form changed; a model goes with its effort (0120 row 15). */
 export function changesOf(project, form) {
   const changes = {}
