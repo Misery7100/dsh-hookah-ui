@@ -462,11 +462,12 @@ export function stand(page, place, kid = false) {
   let calmed = stood ? true : 0, before, since
   const ready = now => {
     if (calmed === true) return true
-    since ??= now
     const splash = document.getElementById('hookah-ui-splash'), loading = splash !== null && splash.dataset.lifted === undefined
-    calmed = !loading && now - before < 45 ? calmed + 1 : 0
+    if (!loading) since ??= now
+    // One slow frame sets him back a little, and not to the start.
+    calmed = loading ? 0 : now - before < 45 ? calmed + 1 : Math.max(0, calmed - 3)
     before = now
-    if (calmed >= need || now - since > 6000) {
+    if (calmed >= need || now - since > 2000) {
       calmed = true
       // Not 1: the browser would paint him in another way then, and take 0.1 s for the first time.
       inner.style.opacity = 0.999
@@ -489,6 +490,11 @@ export function stand(page, place, kid = false) {
       if (!seat) return
       seat.append(box)
       seen = undefined
+    }
+    // A menu over the field: he is behind it. Asked here and not in the stylesheet, where a `:has()` costs at every change of the page.
+    if (!kid) {
+      const seat = small ? box.parentElement : box, under = box.closest('[data-composer-card]')?.querySelector(':scope > [data-composer-overlay] [data-menu-material]') != null
+      if (under !== seat.hasAttribute('data-hui-under')) seat.toggleAttribute('data-hui-under', under)
     }
     // Only what is painted of him takes a click, and only while he rests.
     svg.classList.toggle('idle', !kid && him.rests)

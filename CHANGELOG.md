@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mr. Coal comes sooner after the page has loaded, and stays where he is when you choose another workspace. When he fails, his crack glows in the same red as the rest of him.
 
+- While the command menu is open Mr. Coal stands behind it. Before, his feet stuck out between the menu and the input field.
+
 - On the light theme Mr. Coal is a lighter stone, and his glow and his shadow on the field are softer.
 
 - "Since you were here" always shows the workspace beside a session's name. How the session stands is at the end of the row: when it ended, "still working", or "failed" in red.

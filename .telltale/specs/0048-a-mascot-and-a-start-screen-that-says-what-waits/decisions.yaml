@@ -97,7 +97,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    On the start screen he stands at the end of the input field, 98 by 88 px; under 480 px 76 by 68, and 45 by 40 while something is listed. He shows one state for all sessions that are not archived, the first that applies: waiting, at work, failed, finished, cold. While someone writes he leans over and looks, once, not at every key. Read, the same coal shakes its ash off; only a broken one is swept away and replaced by a new one. The hookah of dots is gone. Whether and how he lives in a session is open.
+    On the start screen he stands at the end of the input field, 98 by 88 px; under 480 px 76 by 68, and 45 by 40 while something is listed. He shows one state for all sessions that are not archived, the first that applies: waiting, at work, failed, finished, cold. While someone writes he leans over and looks, once, not at every key. Read, the same coal shakes its ash off; only a broken one is swept away and replaced by a new one. The hookah of dots is gone. Whether and how he lives in a session is open. While a menu stands over the field he ends at its lower edge, so that he is behind it with his feet too, on the start screen as in a session; he does not move for it.
   history:
   - at: "2026-12-25T08:09:36Z"
     field: grade
@@ -128,6 +128,12 @@ decisions:
     field: paths
     was: []
     why: "owner 2026-12-26 on the trial in the dev dsh: 'Good'"
+  - at: "2026-12-28T07:25:32Z"
+    field: text
+    was: |-
+      On the start screen he stands at the end of the input field, 98 by 88 px; under 480 px 76 by 68, and 45 by 40 while something is listed. He shows one state for all sessions that are not archived, the first that applies: waiting, at work, failed, finished, cold. While someone writes he leans over and looks, once, not at every key. Read, the same coal shakes its ash off; only a broken one is swept away and replaced by a new one. The hookah of dots is gone. Whether and how he lives in a session is open.
+    why: |-
+      Owner 2026-12-28: under the command menu his feet stuck out over the field, which breaks the perspective
   paths:
   - plugins/ui/client/brand.jsx
   - plugins/ui/client/desk.js
@@ -333,7 +339,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture starts to fade and 8 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up. When dsh builds the start screen anew within 2 s, as for another workspace, the same coal goes on in it: no entrance, no frame without him, and whoever was woken stays awake.
+    He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture starts to fade and 8 frames were quick (a slow one takes 3 of them back), 2 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up. When dsh builds the start screen anew within 2 s, as for another workspace, the same coal goes on in it: no entrance, no frame without him, and whoever was woken stays awake.
   paths:
   - plugins/ui/client/coal.js
   - plugins/ui/coal/figure.js
@@ -362,6 +368,12 @@ decisions:
       He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture is gone and 20 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up.
     why: |-
       Owner 2026-12-28: he is drawn anew when the workspace changes, and the start screen loads slowly
+  - at: "2026-12-28T07:29:25Z"
+    field: text
+    was: |-
+      He jumps out from behind the input field on the start screen and lands on it with a little dust; in a session he comes up behind it in 0.55 s and only looks over, without a landing. When he climbs from there onto the edge while he is hot, he strikes four sparks (a small one two), about as many as at the last and weakest knock while he waits, since it is no jump. After a page load he waits until the loading picture starts to fade and 8 frames in a row were quick, 6 s at most, and rehearses unseen meanwhile. A broken one falls apart to the end; then, when somebody writes in the session or work begins, a flick from the left sends the ash off to the right in 1 s and a new one appears. A heap from before does not jump: it rises whole from behind the field's edge in 0.9 s, and is flicked away only once it lies there. It stays in sight while one reads further up. When dsh builds the start screen anew within 2 s, as for another workspace, the same coal goes on in it: no entrance, no frame without him, and whoever was woken stays awake.
+    why: |-
+      Seen 2026-12-28 while checking the menu: each slow frame started the count anew, so that he could come 6 s late
 - id: 14
   grade: ASSUMED
   text: |-

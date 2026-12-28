@@ -2527,3 +2527,12 @@ entries:
   claim: "brand.jsx and coal.js: how he is mounted; no stylesheet changed"
   evidence: "`git diff --stat -- plugins/ui/client/styles` prints nothing"
   action: decided
+- n: 240
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T07:25:32Z"
+  attempt: 1
+  claim: "coal.css: two new rules, both under html[data-hookah-ui]"
+  evidence: "`grep selectors in coal.css | grep -vc 'html\\[data-hookah-ui\\]'` 0"
+  action: decided
