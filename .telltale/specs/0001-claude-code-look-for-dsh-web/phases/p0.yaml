@@ -2658,3 +2658,13 @@ entries:
     a right click's menu keeps its rows while dsh fades it out; the rules stay under html[data-hookah-ui]
   evidence: "`node --test plugins/ui/test/` fail 0"
   action: decided
+- n: 254
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T11:00:02Z"
+  attempt: 1
+  claim: |-
+    the input field's menu fades into its own fill; the rule stands under html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/` fail 0"
+  action: decided

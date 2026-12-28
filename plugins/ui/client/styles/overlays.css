@@ -10,6 +10,10 @@ html[data-hookah-ui] [data-menu-material] {
   border-radius: 12px;
   box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-lift);
 }
+/* The menu over the input field fades its last row into dsh's colour for what docks at the field, which is darker. */
+html[data-hookah-ui] [data-trigger-menu] {
+  --dsw-specific-menu: var(--dsw-menu-surface-fill);
+}
 /* Rows: 8px corners, at most 32px (dsh's 34px standard row shrinks; dense
    30px and compact 24px rows keep theirs). Icons read grey through opacity,
    so destructive rows keep their hue. */
