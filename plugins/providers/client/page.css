@@ -48,20 +48,20 @@
 
 /* The ring at the end of dsh's account row, in either look; the row makes room while it is there (Left.jsx). */
 div[data-hui-left] { position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr) }
-[data-hui-left] [data-slot='sidebar.settings'] > :nth-child(2) { width: calc(100% - 34px) }
+[data-hui-left] [data-slot='sidebar.settings'] > :nth-child(2) { width: calc(100% - 30px) }
 /* In a grid this is laid out in the cell it names: the account row's, whatever its height. */
-.hui-pv-foot { position: absolute; grid-area: 2 / 1 / 3 / 2; inset-block: 0; inset-inline-end: 0; z-index: 1; height: 30px; margin-block: auto }
-.hui-pv-foot-open { position: relative; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--dsw-alias-label-secondary); cursor: pointer }
+.hui-pv-foot { position: absolute; grid-area: 2 / 1 / 3 / 2; inset-block: 0; inset-inline-end: 0; z-index: 1; height: 26px; margin-block: auto }
+.hui-pv-foot-open { position: relative; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--dsw-alias-label-secondary); cursor: pointer }
 .hui-pv-foot-open:is(:hover, [aria-expanded=true]) { background: var(--dsw-alias-interactive-bg-hover) }
 :is(.hui-pv-foot-open, .hui-pv-card button):focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
-.hui-pv-ring { width: 18px; height: 18px; fill: none; stroke-width: 2.4; transform: rotate(-90deg); color: #2a7bdc }
+.hui-pv-ring { width: 13px; height: 13px; fill: none; stroke-width: 1.9; transform: rotate(-90deg); color: #2a7bdc }
 .hui-pv-ring > circle { stroke: var(--dsw-alias-border-l3, var(--dsw-alias-border-l2)) }
 .hui-pv-ring > circle + circle { stroke: currentColor; stroke-linecap: round }
-.hui-pv-ring[data-blank] > circle { stroke: var(--dsw-alias-label-tertiary); stroke-dasharray: 2 2.02 }
+.hui-pv-ring[data-blank] > circle { stroke: var(--dsw-alias-label-tertiary); stroke-dasharray: 1.9 1.94 }
 .hui-pv-ring[data-low] > circle:first-child { stroke: currentColor; stroke-opacity: .38 }
 [data-low=amber]:is(.hui-pv-ring, .hui-pv-foot-line) { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 [data-low=red]:is(.hui-pv-ring, .hui-pv-foot-line) { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
-.hui-pv-wallet { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+.hui-pv-wallet { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
 .hui-pv-card { position: fixed; inset: auto; box-sizing: border-box; max-height: calc(100dvh - 80px); margin: 0; padding: 14px; overflow: auto; border: 1px solid var(--hui-ring, var(--dsw-alias-border-l2)); border-radius: 12px; background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu)); backdrop-filter: var(--dsw-menu-backdrop-filter); box-shadow: 0 8px 24px rgb(0 0 0 / 24%); color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums }
 .hui-pv-card button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer }
 .hui-pv-card button:hover { color: var(--dsw-alias-label-primary) }
@@ -89,5 +89,6 @@ div[data-hui-left] { position: relative; display: grid; grid-template: auto auto
 @media (pointer: coarse) {
   :is(.hui-pv-foot-open, .hui-pv-card-top > button, .hui-pv-card-end > button) { position: relative }
   :is(.hui-pv-foot-open, .hui-pv-card-top > button, .hui-pv-card-end > button)::after { content: ''; position: absolute; inset: -7px }
+  .hui-pv-foot-open::after { inset: -9px }
   :is(.hui-pv-card-top, .hui-pv-card-end) > button::after { inset: -14px }
 }

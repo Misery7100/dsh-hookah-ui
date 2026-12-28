@@ -3,11 +3,11 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { IconRefreshOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ago, gauge, inFoot, low, when } from './say.js'
 
-const TURN = 2 * Math.PI * 6.4
+const TURN = 2 * Math.PI * 5.5
 
-const Ring = ({ percent }) => <svg className="hui-pv-ring" viewBox="0 0 18 18" aria-hidden="true" data-low={low(percent)} data-blank={percent === undefined ? '' : undefined}>
-  <circle cx="9" cy="9" r="6.4" />
-  {percent > 0 && <circle cx="9" cy="9" r="6.4" strokeDasharray={`${(TURN * percent / 100).toFixed(2)} ${TURN.toFixed(2)}`} />}
+const Ring = ({ percent }) => <svg className="hui-pv-ring" viewBox="0 0 13 13" aria-hidden="true" data-low={low(percent)} data-blank={percent === undefined ? '' : undefined}>
+  <circle cx="6.5" cy="6.5" r="5.5" />
+  {percent > 0 && <circle cx="6.5" cy="6.5" r="5.5" strokeDasharray={`${(TURN * percent / 100).toFixed(2)} ${TURN.toFixed(2)}`} />}
 </svg>
 
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9.2 4.2 13 8l-3.8 3.8" /></svg>
