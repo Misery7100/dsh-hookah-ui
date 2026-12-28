@@ -2586,3 +2586,13 @@ entries:
   at: "2026-12-28T08:34:10Z"
   note: |-
     Owner 2026-12-28, with pictures of the account menu beside the new right-click menu: 'Too big font size and paddings in settings context menu?' It had 38px rows and 14px text, the others 32px and 13px. All menus with icons have 28px rows now, as drawn for them on the sketch.
+- n: 247
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:55:19Z"
+  attempt: 1
+  claim: |-
+    spec 0159 changes no style, only desk.js, desk.jsx and index.jsx; the test that every rule starts with html[data-hookah-ui] still passes
+  evidence: "`node --test plugins/ui/test/client.test.mjs` ℹ pass 1 ℹ fail 0"
+  action: decided

@@ -17,7 +17,7 @@ test('one package brings every plugin, each with what it runs and nothing else o
   const paths = files.map(f => f.path)
   assert.deepEqual(paths.filter(f => f.startsWith('plugins/projects/')).sort(), [
     'cordis.patch.yml', 'icon.svg', 'lib/client.js', 'locale/en.json', 'package.json',
-    ...'agents checkout checks common coordinator index lock memory models projects prompts pulls recovery reports reviews routes spend store threads'.split(' ').map(part => `host/${part}.js`),
+    ...'agents checkout checks common coordinator index lock memory models projects prompts pulls recovery reports requests reviews routes spend store threads'.split(' ').map(part => `host/${part}.js`),
   ].map(f => `plugins/projects/${f}`).sort())
   assert.deepEqual([...new Set(paths.filter(f => f.startsWith('plugins/ui/')).map(f => f.split('/')[2]))].sort(),
     ['cordis.patch.yml', 'forks', 'home', 'host', 'lib', 'package.json'])

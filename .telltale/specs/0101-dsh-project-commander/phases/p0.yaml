@@ -1879,3 +1879,22 @@ entries:
   evidence: |-
     `grep -oE require lib/client.js | sort -u` react, react/jsx-runtime and dsh-client-ui-primitives/client only
   action: decided
+- n: 199
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:54:24Z"
+  attempt: 1
+  claim: |-
+    requests.js (spec 0159) writes no session event of its own: a request is attached and taken off by dsh's forgeSession.track and dismiss, whose record dsh knows; what was seen to is in Hookah's store
+  evidence: "`grep -cE 'append|emit|parallel' plugins/projects/host/requests.js` 0"
+  action: decided
+- n: 200
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:54:24Z"
+  attempt: 1
+  claim: requests.js (spec 0159) names no model or provider and starts no turn
+  evidence: "`grep -ciE 'model|provider:' plugins/projects/host/requests.js` 0"
+  action: decided

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
 import { life } from '../client/coal.js'
-import { ashFirst, brokeOf, coalOf, leftOf, deskOf, quick, requestSource, taskSource, watchEnds } from '../client/desk.js'
+import { ashFirst, brokeOf, coalOf, leftOf, deskOf, ownerSource, quick, requestSource, taskSource, watchEnds } from '../client/desk.js'
 
 // The hook that keeps the rows in place, under just enough of React: `show(waits)` renders until nothing changes.
 const { outputFiles } = await build({ entryPoints: ['plugins/ui/client/desk.jsx'], bundle: true, format: 'esm', jsx: 'automatic', write: false,
@@ -22,13 +22,13 @@ const NOW = Date.parse('2026-12-25T12:00:00Z'), HOUR = 3_600_000
 const question = (options, rest = {}) => ({ kind: 'question', key: 'q', questions: [{ id: 'one', question: 'Which store?', options: options.map(label => ({ label })), ...rest }] })
 const asks = question(['Redis', 'Postgres'])
 /** `rows`: id to [summary, status]; every session is in the workspace 'parser'. */
-const desk = (rows, { archived = [], requests = {}, tasks = [] } = {}) => {
+const desk = (rows, { archived = [], requests = {}, tasks = [], ownerOf } = {}) => {
   const byId = Object.fromEntries(Object.entries(rows).map(([id, [one]]) => [id, { id, displayTitle: id, updatedAt: NOW - HOUR, blank: false, ...one }]))
   return deskOf({
     sessions: { byId, ids: Object.keys(byId).filter(id => byId[id].origin !== 'subagent') },
     status: new Map(Object.entries(rows).map(([id, [, its]]) => [id, { running: false, completionUnread: false, completionFailed: false, pendingInteraction: undefined, ...its }])),
     spaces: { archivedSessionIds: archived, items: [{ title: 'parser', sessionIds: Object.keys(byId) }] },
-    requests: new Map(Object.entries(requests)), tasks, now: NOW, words: text => text.en,
+    requests: new Map(Object.entries(requests)), tasks, now: NOW, words: text => text.en, ownerOf,
   })
 }
 const names = rows => rows.map(row => row.name)
@@ -270,6 +270,24 @@ test('next: change requests that need somebody, once each, then the tasks of a d
     works: [bound('clash'), { running: true }], hidden: [{ projectionValues: { forgeChangeRequests: [{ url: 'asked', dismissed: true }] } }, {}],
   }, { requests, tasks: [task('late', 23), task('soon', 1), task('tomorrow', 25), task('paused', 2, { status: 'paused' }), task('held', 0.5, { deliveryFloorEndsAt: new Date(NOW + 2 * HOUR).toISOString() })] })
   assert.deepEqual(next.map(row => [row.name, row.why ?? 'task', row.id]), [['Red', 'checks', 'second'], ['Clash', 'conflict', 'first'], ['Asked', 'changes', 'third'], ['soon', 'task', undefined], ['held', 'task', undefined], ['late', 'task', undefined]])
+})
+
+test('a request a coordinator has from its threads is the thread\'s: it opens the thread, and rests while that works (0159 row 5)', () => {
+  const bound = (...urls) => ({ projectionValues: { forgeChangeRequests: urls.map(url => ({ url, dismissed: false })) } })
+  const state = title => ({ state: 'open', draft: false, checksRollup: 'failure', title, number: 1 }), seen = 'https://github.com/O/r/pull/1'
+  const next = (its, rest) => desk({ hub: [{ ...bound(seen, 'own'), updatedAt: NOW }, {}], thread: [bound('https://github.com/o/r/pull/1/'), its] },
+    { requests: { [seen]: state('Shared'), 'https://github.com/o/r/pull/1/': state('Shared'), own: state('Own') }, ownerOf: id => 'hub', ...rest }).next.map(row => [row.name, row.id])
+  assert.deepEqual(next({}), [['Own', 'hub'], ['Shared', 'thread']])
+  assert.deepEqual(next({ running: true }), [['Own', 'hub']])
+  assert.deepEqual(next({}, { archived: ['thread'] }), [['Shared', 'hub'], ['Own', 'hub']], 'the thread is gone from the page')
+  let tell
+  const source = ownerSource(), named = new Map(), stop = source.from({ ownerOf: id => named.get(id), subscribe: run => { tell = run; return () => { tell = undefined } } })
+  const was = source.face.getSnapshot()
+  named.set('thread', 'hub'); tell()
+  assert.notEqual(source.face.getSnapshot(), was, 'the start screen looks again')
+  assert.equal(source.face.getSnapshot()('thread'), 'hub')
+  stop()
+  assert.deepEqual([source.face.getSnapshot()('thread'), tell], [undefined, undefined])
 })
 
 test('the tasks are read while somebody looks, and the newest answer counts', async () => {

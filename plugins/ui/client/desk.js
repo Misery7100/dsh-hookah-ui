@@ -56,19 +56,25 @@ function blocked(state) {
     : state.reviewDecision === 'changes-requested' ? 'changes' : undefined
 }
 
+/** An address as dsh compares them. */
+const bare = url => url.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase()
+
 /** When a task runs next: dsh holds an occurrence back until its shortest interval is over. */
 const due = task => Math.max(Date.parse(task.scheduledAt), Date.parse(task.deliveryFloorEndsAt ?? '') || 0)
 
 /**
  * @param {object} from - `sessions`, `status` and `spaces` as dsh's hooks give them, `requests` (change request states by
- * address), `tasks` (automation), `now`, and `words` for a localized reason.
+ * address), `tasks` (automation), `now`, `words` for a localized reason, and `ownerOf`, the session another plugin has one belong under.
  */
-export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words }) {
+export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words, ownerOf = () => undefined }) {
   const archived = new Set(spaces.archivedSessionIds)
   const space = new Map(spaces.items.flatMap(one => one.sessionIds.map(id => [id, one.title])))
   const newest = (a, b) => b.at - a.at
   const waits = [], since = [], blockedOnes = new Map(), asking = new Set(), working = new Set()
   let bound = false
+  const linked = id => byId[id]?.projectionValues?.forgeChangeRequests ?? []
+  // Spec 0159 row 5: a coordinator has its threads' requests too, and they are the threads'.
+  const given = new Set(ids.filter(id => ![undefined, id].includes(ownerOf(id)) && !archived.has(id)).flatMap(id => linked(id).filter(one => !one.dismissed).map(one => `${ownerOf(id)} ${bare(one.url)}`)))
   for (const [id, { pendingInteraction: pending, running }] of status) {
     const one = (pending || running) && home(byId, id)
     if (!one || archived.has(one.id)) continue
@@ -82,8 +88,9 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
     if (!one || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
     // Unread stays unread while it goes on: dsh wakes a session for a short turn each time a subagent of it ends.
     if (its?.completionUnread && its.pendingInteraction === undefined) since.push({ id, key: id, name: one.displayTitle, space: space.get(id), at: one.updatedAt, failed: its.completionFailed, busy: working.has(id) })
-    for (const { url, dismissed } of one.projectionValues?.forgeChangeRequests ?? []) {
+    for (const { url, dismissed } of linked(id)) {
       bound ||= !dismissed
+      if (given.has(`${id} ${bare(url)}`)) continue
       const state = requests.get(url), why = dismissed || asking.has(id) || working.has(id) ? undefined : blocked(state), had = blockedOnes.get(url)
       if (why && !(had?.at > one.updatedAt)) blockedOnes.set(url, { id, key: url, name: state.title, why, number: state.number, at: one.updatedAt })
     }
@@ -252,6 +259,17 @@ export function taskSource() {
 
 const NONE = new Map()
 const ROW = 'sidebar.session.row.trailing'
+/** Which session one belongs under, by dsh's `sessionOwners` once there is one (spec 0159); a new function when that changed. */
+export function ownerSource() {
+  const nobody = () => undefined, held = holder(nobody, nobody)
+  const from = owners => {
+    const read = () => { held.set(id => owners.ownerOf(id)) }, stop = owners.subscribe(read)
+    read()
+    return () => { stop(); held.set(nobody) }
+  }
+  return { face: held.face, from }
+}
+
 /** The change request states, by address: the ones the sidebar's icons have. dsh gives them to its entry there only. */
 export function requestSource(slots) {
   const held = holder(NONE, () => {

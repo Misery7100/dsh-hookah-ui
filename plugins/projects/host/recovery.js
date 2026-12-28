@@ -203,7 +203,7 @@ export function recovery(app) {
 
   function recover() {
     unreadAtStart = new Set(Object.values(store.data.threads).flatMap((t) => t.unread ?? []))
-    ctx.inject(['sessionController', 'workspaceRegistry'], () => resumeCutTurns().catch((error) =>
+    ctx.inject(['sessionController', 'workspaceRegistry'], () => app.cutTurnsResumed = resumeCutTurns().catch((error) =>
       ctx.logger?.warn?.(`hookah-projects: cut-off turns not resumed: ${error?.message ?? error}`)))
     for (const agent of ctx.agents?.list?.() ?? []) {
       const header = agent.session?.header

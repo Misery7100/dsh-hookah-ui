@@ -201,6 +201,27 @@ test('a request the parent is linked to as well does not show twice on its row (
   assert.equal(rolled([u], [gone]), undefined)
 })
 
+test('a request a thread has as well is the thread\'s, not its coordinator\'s (spec 0159 row 4)', async () => {
+  const { deriveGroups, deriveFlat } = await treeModule()
+  const session = (id, ...urls) => ({ id, blank: false, title: id, updatedAt: 0, retainedBy: {}, projectionValues: { forgeChangeRequests: urls.map(url => ({ url })) } })
+  const hub = (mine, huiFolded, owners = [['hub', 'hub'], ['t1', 'hub'], ['t2', 'hub']]) => {
+    const all = [session('hub', ...mine), session('t1', 'u'), session('t2', 'v')]
+    const list = { projectionsBySession: {}, ids: all.map(s => s.id), byId: Object.fromEntries(all.map(s => [s.id, s])) }
+    const [group] = deriveGroups(list, [{ workspaceId: 'w', path: '/w', title: 'w', createdAt: 0, sessionIds: list.ids }], { pinnedSessionIds: [], archivedSessionIds: [], archivedFilter: 'default' }, new Map(), { expandedGroups: ['w'], ungroupedOrder: [], huiFolded, huiOwners: new Map(owners) })
+    const row = group.sessions.find(one => one.id === 'hub')
+    return [row.huiRequest === true, row.huiFamily?.requests]
+  }
+  assert.deepEqual(hub(['u', 'v'], []), [false, undefined], 'its threads\' rows have them')
+  assert.deepEqual(hub(['u', 'v'], ['hub']), [false, ['t1', 't2']], 'folded, the toggle has')
+  assert.deepEqual(hub(['u', 'v', 'mine'], []), [true, undefined], 'one of its own')
+  assert.deepEqual(hub(['u'], [], []), [true, undefined], 'without owners it stands alone')
+  const flat = (...mine) => {
+    const all = [session('hub', ...mine), session('t1', 'u')], list = { projectionsBySession: {}, ids: ['hub', 't1'], byId: Object.fromEntries(all.map(s => [s.id, s])) }
+    return deriveFlat(list, list.ids, { pinnedSessionIds: [], archivedSessionIds: [], archivedFilter: 'default' }, new Map(), new Map([['hub', 'hub'], ['t1', 'hub']])).map(row => row.huiRequest === true)
+  }
+  assert.deepEqual([flat('u'), flat('u', 'mine')], [[false, true], [true, true]], 'in one list as well')
+})
+
 test('a blank session has no row, even while it is open', async () => {
   const { deriveFlat, sessionMemberIds } = await treeModule()
   const session = (id, blank) => ({ id, blank, title: id, updatedAt: 0, retainedBy: blank ? { mainView: 1 } : {} })

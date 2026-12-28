@@ -17,7 +17,7 @@ import { words } from './restyle.js'
 import { requestSection } from './requests.js'
 import { RequestFacts } from './Request.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
-import { requestSource, taskSource, watchEnds } from './desk.js'
+import { ownerSource, requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
 import { updateSource, watchUpdates } from './updates.js'
 
@@ -124,11 +124,13 @@ export function apply(ctx) {
       return () => { for (const stop of stops) stop() }
     }))
   })
+  const owners = ownerSource()
+  ctx.inject(['sessionOwners'], c => { c.effect(() => owners.from(c.sessionOwners), 'hookah-ui owners of sessions') })
   ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
     const marks = c.uiSession.sessionStatus, requests = requestSource(c.slots)
     c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
     const face = {
-      hooks: { tasks: tasks.face, requests, ready: marks.readingReady },
+      hooks: { tasks: tasks.face, requests, owners: owners.face, ready: marks.readingReady },
       time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),
       open: id => { c.uiWorkspace.openSession(id) },
       openTasks: () => { c.layout.selectPanel('schedules') },

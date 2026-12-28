@@ -1,0 +1,45 @@
+# telltale: the log of phase 1 of spec 0159: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 159
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-28T08:50:04Z"
+  plan: |-
+    Files: plugins/projects/host/requests.js (new part, rows 1-3), host/index.js (part and start), test/requests.test.js; plugins/ui/patches/dsh-client-ui-workspace.patch via .forks tree.ts (row 4), plugins/ui/client/{desk.js,desk.jsx,index.jsx} (row 5), families and desk tests; CHANGELOG. Not settled by the spec: nothing load-bearing; where the owners come from for the start screen: the public sessionOwners service (ownerOf, subscribe).
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T09:03:12Z"
+  attempt: 1
+  claim: |-
+    removing a project deletes its record first and leaves dsh's sessions as they are, so its requests stay on the coordinator
+  evidence: plugins/projects/host/projects.js:355-368
+  action: departed
+  proposal: |-
+    ASSUMED: Removing a project takes no request off its coordinator: what is in dsh stays (0110 row 7).
+  options:
+  - "take them off first: a session is resolved while its project goes"
+  lean: leave them
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T09:03:12Z"
+  attempt: 1
+  claim: |-
+    dsh's icon entry takes a session, not addresses, so a coordinator with a request of its own shows the most urgent of all
+  evidence: plugins/ui/patches/dsh-client-ui-workspace.patch:1354-1420
+  action: departed
+  proposal: |-
+    ASSUMED: The rule holds in one list too. With a request of its own left, the owner's icon is dsh's for all of its requests, the most urgent first.
+  options:
+  - |-
+    a copy of dsh's forge entry that takes addresses: one more package to patch
+  lean: accept it
+- n: 4
+  at: "2026-12-28T09:03:12Z"
+  review: |-
+    8 findings: 6 fixed (late provider, failed read, failed removal, crash recovery first, flat list, unarchive), 2 logged (p1: the icon with a request of its own, a removed project)

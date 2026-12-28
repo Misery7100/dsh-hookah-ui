@@ -16,6 +16,7 @@ import { checks } from './checks.js'
 import { reviews } from './reviews.js'
 import { spend } from './spend.js'
 import { pulls } from './pulls.js'
+import { requests } from './requests.js'
 import { agents } from './agents.js'
 import { routes } from './routes.js'
 
@@ -74,7 +75,7 @@ function start(ctx, cfg, lock) {
 
   // A part adds what others call to app, and calls theirs through it.
   const app = { ctx, cfg, store }
-  for (const part of [projects, memory, models, threads, checkout, coordinator, recovery, reports, checks, reviews, spend, pulls, agents, routes]) part(app)
+  for (const part of [projects, memory, models, threads, checkout, coordinator, recovery, reports, checks, reviews, spend, pulls, requests, agents, routes]) part(app)
 
   // In this order: dsh calls the listeners of an event as they were added.
   app.giveMemory()
@@ -98,5 +99,6 @@ function start(ctx, cfg, lock) {
   app.sendPending()
   app.recover()
   app.watchPulls()
+  app.shareRequests()
   app.serve()
 }

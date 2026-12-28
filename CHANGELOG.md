@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Projects, a new page: register a project, and a session of its own hands work to threads in git worktrees, reads their reports and keeps the project's memory. It does nothing until you add a project.
 
+- A project's coordinator has the change requests of its open threads on its own list, with their checks and states. A request leaves the list when its last thread is archived.
+
 - Two dsh on different profiles do not write to the same projects: the second one says on the page who has them, and opens them once that one stops. To use projects in both, set `root` of the row `hookah-projects` in one profile's `cordis.patch.yml`.
 
 - Providers, off until you switch it on in Settings, Hookah Harness: what is left at DeepSeek and in a Qwen token plan, on its page and beside the provider's name in the model menu. For other providers it says that it cannot tell.

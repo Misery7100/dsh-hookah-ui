@@ -200,11 +200,11 @@ const drafting = () => Boolean(document.querySelector('[data-composer-card] [con
  * the field near the top (ConversationRoot.module.css). The first row to come waits for the end of a draft; after the last
  * one has gone the field goes back to the middle. After a reload the last state holds until the sessions are known.
  */
-export function Desk({ useSessions, useSessionStatus, useWorkspaces, useTasks, useRequests, useReady, t, time, words, open, openTasks, markRead }) {
+export function Desk({ useSessions, useSessionStatus, useWorkspaces, useTasks, useRequests, useOwners, useReady, t, time, words, open, openTasks, markRead }) {
   const sessions = useSessions(all => all), status = useSessionStatus(all => all), spaces = useWorkspaces(all => all)
-  const { items: tasks, ready: read } = useTasks(all => all), requests = useRequests(all => all), marks = useReady(ready => ready)
+  const { items: tasks, ready: read } = useTasks(all => all), requests = useRequests(all => all), ownerOf = useOwners(one => one), marks = useReady(ready => ready)
   const now = useMinute()
-  const { waits, since, next, unsure } = useMemo(() => deskOf({ sessions, status, spaces, requests, tasks, now, words }), [sessions, status, spaces, requests, tasks, now, words])
+  const { waits, since, next, unsure } = useMemo(() => deskOf({ sessions, status, spaces, requests, tasks, now, words, ownerOf }), [sessions, status, spaces, requests, tasks, now, words, ownerOf])
   const { rows: asked, mine, steady, answer } = useAsked(waits)
   const some = asked.length + since.length + next.length > 0
   const [held, setHeld] = useState(() => { try { return localStorage.getItem(KEY) } catch { return null } })

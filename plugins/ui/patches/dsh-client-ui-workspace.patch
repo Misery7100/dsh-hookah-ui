@@ -1029,7 +1029,7 @@ index a040d1b..d049e1e 100644
          renderSlot={renderSlot}
          t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..466dd87 100644
+index c719749..cc6d2a8 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -42,6 +42,7 @@ import {
@@ -1139,7 +1139,35 @@ index c719749..466dd87 100644
                t={t}
              />
            )
-@@ -777,6 +796,7 @@ function FlatList({
+@@ -703,12 +722,13 @@ function SessionTree({
+ 
+ /** The flat "In one list" body: every session is one draggable top-level row. */
+ function FlatList({
+-  list, sessionIds, rowState, onLeaveArchivedOnly, useSessionStatus, useSessionAccess, open, onSessionRenameRequest,
++  list, sessionIds, rowState, onLeaveArchivedOnly, useSessionStatus, useSessionOwners, useSessionAccess, open, onSessionRenameRequest,
+   usePanelInfo, setSessionOrder, workspaceReady, animationResetKey,
+   revealSessionId, onSessionRevealed, renderSlot, renderFactorySlot, useContextMenuOpener, useContextMenu, home, t,
+ }: Pick<
+   SessionTreeProps,
+   | 'useSessionStatus'
++  | 'useSessionOwners'
+   | 'useSessionAccess'
+   | 'open'
+   | 'onSessionRenameRequest'
+@@ -731,9 +751,10 @@ function FlatList({
+   const revealSession = useCallback((node: SessionNode): void => { onSessionRevealed(node.id) }, [onSessionRevealed])
+   const panelActive = usePanelInfo(info => info.activePanelId !== null)
+   const statuses = useSessionStatus(s => s)
++  const huiOwners = useSessionOwners(owners => owners)
+   const rows = useMemo(
+-    () => deriveFlat(list, sessionIds, rowState, statuses),
+-    [list, sessionIds, rowState, statuses],
++    () => deriveFlat(list, sessionIds, rowState, statuses, huiOwners),
++    [list, sessionIds, rowState, statuses, huiOwners],
+   )
+   const [drag, setDrag] = useState<DragState | null>(null)
+   const dropCommitted = useRef(false)
+@@ -777,6 +798,7 @@ function FlatList({
                renderSlot={renderSlot}
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
@@ -1147,7 +1175,7 @@ index c719749..466dd87 100644
                onReveal={node.id === revealSessionId ? revealSession : undefined}
                useSessionAccess={useSessionAccess}
                drag={{
-@@ -936,6 +956,7 @@ export function WorkspaceBrowser({
+@@ -936,6 +958,7 @@ export function WorkspaceBrowser({
    useSectionScroller,
    useSessions,
    useSessionStatus,
@@ -1155,7 +1183,7 @@ index c719749..466dd87 100644
    useSessionAccess,
    useWorkspaceAccess,
    useWorkspaces,
-@@ -1108,6 +1129,7 @@ export function WorkspaceBrowser({
+@@ -1108,6 +1131,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
@@ -1163,7 +1191,7 @@ index c719749..466dd87 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1264,8 +1286,9 @@ export function WorkspaceBrowser({
+@@ -1264,8 +1288,9 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -1175,7 +1203,7 @@ index c719749..466dd87 100644
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
              {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
-@@ -1331,6 +1354,8 @@ export function WorkspaceBrowser({
+@@ -1331,6 +1356,8 @@ export function WorkspaceBrowser({
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
            {wide && (
              <ViewOptionsMenu
@@ -1184,7 +1212,15 @@ index c719749..466dd87 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
-@@ -1447,6 +1472,7 @@ export function WorkspaceBrowser({
+@@ -1418,6 +1445,7 @@ export function WorkspaceBrowser({
+           : groupBy === 'flat'
+             ? (
+               <FlatList
++                useSessionOwners={useSessionOwners}
+                 useSessionAccess={useSessionAccess}
+                 usePanelInfo={usePanelInfo}
+                 list={list}
+@@ -1447,6 +1475,7 @@ export function WorkspaceBrowser({
                  list={list}
                  shortcuts={shortcuts}
                  useSessionStatus={useSessionStatus}
@@ -1282,7 +1318,7 @@ index 0000000..0cdfbad
 +  }
 +}
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..ee0a266 100644
+index 6c97fc4..e76ba21 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
 @@ -15,6 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -1347,7 +1383,7 @@ index 6c97fc4..ee0a266 100644
  }
  
  /**
-@@ -429,9 +440,56 @@ function sessionNode(
+@@ -429,9 +440,68 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -1370,6 +1406,18 @@ index 6c97fc4..ee0a266 100644
 +}
 +
 +/**
++ * hookah-harness (spec 0159): a session's change requests but those that a listed session under it, by an owner another
++ * plugin named, has as well: that one's row, or this one's toggle, has their icon.
++ * ponytail: with one of its own left the icon is dsh's for all of them, the most urgent first; dsh's entry takes a session only.
++ */
++function huiOwnRequests(member: SessionSummary, listed: readonly SessionSummary[], owners: ReadonlyMap<string, string> | undefined): readonly string[] {
++  const given = new Set(listed.filter(one => one.id !== member.id && owners?.get(one.id) === member.id).flatMap(requestsOf))
++  return requestsOf(member).filter(url => !given.has(url))
++}
++
++const huiBare = ({ huiRequest: _, ...node }: SessionNode): SessionNode => node
++
++/**
 + * hookah-harness (spec 0006): each family's parent row, then its children unless
 + * folded; a family holding the open session stays open (row 8).
 + */
@@ -1386,8 +1434,9 @@ index 6c97fc4..ee0a266 100644
 +  // A named owner stands in for the header's parent, which only says who created the session (spec 0038).
 +  const parentOf = (id: SessionId): SessionId | undefined => (owners?.get(id) as SessionId | undefined) ?? list.byId[id]?.parentId
 +  return nestFamilies(members, parentOf, archived).flatMap(({ member, children }) => {
-+    const node = sessionNode(member, list, statuses, pinned, archived)
-+    if (children.length === 0) return [node]
++    const whole = sessionNode(member, list, statuses, pinned, archived)
++    if (children.length === 0) return [whole]
++    const own = huiOwnRequests(member, children, owners), node = own.length > 0 ? whole : huiBare(whole)
 +    const kids = children.map(child => ({ ...sessionNode(child, list, statuses, pinned, archived), huiChild: true as const }))
 +    const holdsCurrent = children.some(child => child.id === current)
 +    const open = folded?.includes(member.id) !== true || holdsCurrent
@@ -1395,7 +1444,6 @@ index 6c97fc4..ee0a266 100644
 +    const family = { count: kids.length, open, ...(holdsCurrent ? { holdsCurrent: true as const } : {}), ...(roll === undefined ? {} : { roll }) }
 +    // One that the parent is linked to as well has its icon on the parent's own title already (spec 0042 row 26).
 +    // ponytail: a child with one more of its own still shows its most urgent, be it the shared one; the states are the forge plugin's.
-+    const own = requestsOf(member)
 +    const requests = open ? [] : children.filter(child => !archived.has(child.id) && requestsOf(child).some(url => !own.includes(url))).map(child => child.id)
 +    return [{ ...node, huiFamily: requests.length === 0 ? family : { ...family, requests } }, ...(open ? kids : [])]
 +  })
@@ -1404,7 +1452,7 @@ index 6c97fc4..ee0a266 100644
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +533,7 @@ export function deriveGroups(
+@@ -475,8 +545,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded
@@ -1414,3 +1462,24 @@ index 6c97fc4..ee0a266 100644
          : [],
      })
    }
+@@ -526,6 +595,7 @@ export function deriveFlat(
+   sessionIds: readonly SessionId[],
+   rowState: SessionRowState,
+   statuses: SessionStatuses,
++  huiOwners?: ReadonlyMap<string, string>,
+ ): SessionNode[] {
+   const archived = new Set(rowState.archivedSessionIds)
+   const pinned = new Set(rowState.pinnedSessionIds)
+@@ -536,8 +606,10 @@ export function deriveFlat(
+       ? [session]
+       : []
+   })
+-  return sectionMembers(members, pinned, archived)
+-    .map(session => sessionNode(session, list, statuses, pinned, archived))
++  return sectionMembers(members, pinned, archived).map((session) => {
++    const node = sessionNode(session, list, statuses, pinned, archived)
++    return huiOwnRequests(session, members, huiOwners).length > 0 ? node : huiBare(node)
++  })
+ }
+ 
+ /** Display label of each Session's Workspace: its first Workspace's title, else its cwd label. */

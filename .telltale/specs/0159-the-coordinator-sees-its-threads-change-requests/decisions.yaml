@@ -1,0 +1,56 @@
+# telltale: the graded decision rows of spec 0159. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 159
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The change requests on the list of a project's open threads (not removed, not archived in dsh) are attached to its coordinator's session through dsh's forgeSession.track: those Hookah opened and all others dsh shows for the thread, whatever way they came. One the coordinator already had, or that the owner took off it, is left as it is. No message is sent to any model.
+  paths:
+  - plugins/projects/host/requests.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A request comes off the coordinator (forgeSession.dismiss) once no open thread has it: its threads are archived or removed, or it was taken off them. Only what Hookah attached is taken off. A thread whose list cannot be read keeps what it gave. A merged request stays until its thread is archived.
+  paths:
+  - plugins/projects/host/requests.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Brought in line one second after a tool result, a turn's end or a request record of a thread, after a coordinator's or thread's session starts, after a session is archived, and once at start. Sleeping threads are read, not woken; the coordinator's session is resolved only when something has to change, and not while it is archived. A new coordinator after a rollover gets all of them.
+  paths:
+  - plugins/projects/host/requests.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    In the sidebar a request that a session under an owner named by another plugin (sessionOwners, 0038) has too is that session's: the owner's row has no icon for it, and folded it shows the urgent one beside the toggle as in 0042 row 26. A request the owner's row has alone keeps its icon at the title. Under dsh's own parents 0042 row 26 stays.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+- id: 5
+  grade: ASSUMED
+  text: |-
+    On the start screen a request of a thread is listed for the thread only, never for its coordinator: it opens the thread, and is not listed while the thread works or asks.
+  paths:
+  - plugins/ui/client/desk.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Removing a project takes no request off its coordinator: what is in dsh stays (0110 row 7).
+  paths:
+  - plugins/projects/host/projects.js
+  from: p1#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The rule holds in one list too. With a request of its own left, the owner's icon is dsh's for all of its requests, the most urgent first.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-workspace.patch
+  from: p1#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The project is also brought in line when a thread leaves the archive and when a provider of dsh's forge comes or goes. A request no provider reads now is left alone, a thread whose list could not be read is read again with the next pass, and the coordinator is resolved only after the turns a crash cut off are taken up (0132).
+  paths:
+  - plugins/projects/host/requests.js
