@@ -1,0 +1,21 @@
+# telltale: the log of spec 0027 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 27
+phase: 0
+entries:
+- n: 1
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T20:28:17Z"
+  attempt: 1
+  claim: |-
+    the session panel shows an approved request with a green circled check, the sidebar's row and hover card showed the same one as open or running (owner, 2026-12-28)
+  evidence: plugins/ui/client/Request.jsx:45-60
+  action: departed
+  proposal: "ASSUMED: also in the row and its card"
+  options:
+  - "the word Approved in the card besides: dsh's line has no place for it"
+  lean: the icon only, as in the panel
