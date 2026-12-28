@@ -8,7 +8,9 @@ export const tmp = () => realpathSync(mkdtempSync(join(tmpdir(), 'hui-')))
 export const CRITERIA = Object.freeze([{ id: 'A1', text: 'it works', check: 'npm test' }])
 /** What Hookah steers to a coordinator (0153 row 1); the stand-ins file it with the other messages the coordinator got. */
 export const isNews = (m) => ['projects-report', 'projects-pr-wait'].includes(m.source.kind)
-export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// ponytail: a build server is slower and shared, so what these tests give git and timers to finish is longer there; `until` where that fails too.
+const PATIENCE = process.env.CI ? 4 : 1
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms * PATIENCE))
 /** Waits for what must come, however slow the machine; after five seconds the assertion that follows says what is missing. */
 export const until = async (there) => { for (let i = 0; i < 500 && !there(); i++) await wait(10) }
 
