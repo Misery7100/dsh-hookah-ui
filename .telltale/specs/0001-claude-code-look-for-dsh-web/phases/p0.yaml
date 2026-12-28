@@ -2536,3 +2536,25 @@ entries:
   claim: "coal.css: two new rules, both under html[data-hookah-ui]"
   evidence: "`grep selectors in coal.css | grep -vc 'html\\[data-hookah-ui\\]'` 0"
   action: decided
+- n: 241
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T07:53:49Z"
+  attempt: 1
+  claim: |-
+    The new rows and switches keep it: every rule starts with html[data-hookah-ui], with or without a word in it, the attribute and the one style go when the effect is disposed, and with a word missing or the look off dsh's own card and dashboards stand whole
+  evidence: |-
+    `node --test plugins/ui/test/client.test.mjs plugins/ui/test/css.test.mjs` ℹ pass 13 ℹ fail 0
+  action: decided
+- n: 242
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T08:02:42Z"
+  attempt: 1
+  claim: |-
+    After the review: the last rules for the forge plugin and dsh-context moved under their switch's word, and a test fails for one that stands outside
+  evidence: |-
+    `node --test plugins/ui/test/client.test.mjs plugins/ui/test/css.test.mjs plugins/ui/test/requests.test.mjs` ℹ pass 21 ℹ fail 0
+  action: decided

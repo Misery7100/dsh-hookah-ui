@@ -12,7 +12,10 @@ import { watchSheets } from './sheets.js'
 import { watchCopied } from './copied.js'
 import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
-import { SettingsRow } from './replies/SettingsRow.jsx'
+import { Settings } from './Settings.jsx'
+import { words } from './restyle.js'
+import { requestSection } from './requests.js'
+import { RequestFacts } from './Request.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
 import { requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
@@ -55,7 +58,7 @@ export function apply(ctx) {
     const style = document.createElement('style')
     style.dataset.plugin = 'hookah-ui'
     style.textContent = css + replyCss
-    root.dataset.hookahUi = ''
+    root.dataset.hookahUi = words()
     document.head.appendChild(style)
     return () => {
       style.remove()
@@ -89,7 +92,21 @@ export function apply(ctx) {
   ctx.inject(['configForms'], c => {
     const form = c.configForms.get('hookah-ui'), name = 'hookah.settings.module'
     c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
-      { name, id: 'hookah-ui', inject: () => ({ hooks: { replies: form }, setReplies: value => form.set('replies', value) }) }, SettingsRow))), 'hookah-ui replies setting')
+      { name, id: 'hookah-ui', inject: () => ({ hooks: { settings: form }, set: (field, value) => form.set(field, value) }) }, Settings))), 'hookah-ui settings')
+    c.effect(() => {
+      const wear = () => {
+        const { status, value } = form.getSnapshot(), root = document.documentElement, now = words(value?.stockLook)
+        if (status === 'ready' && root.dataset.hookahUi !== undefined && root.dataset.hookahUi !== now) root.dataset.hookahUi = now
+      }
+      const stop = form.subscribe(wear)
+      wear()
+      return stop
+    }, 'hookah-ui restyled plugins')
+  })
+  // Spec 0042 row 27, in dsh's own words.
+  ctx.inject(['locale'], c => {
+    const words = c.locale.bind('forgePanel'), name = 'forge.change-request.card.actions', say = (key, values) => words(`change.${key}`, values)
+    c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-request', order: 100, inject: sessionId => ({ ...requestSection(c.slots, sessionId), say }) }, RequestFacts))
   })
   // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
   ctx.inject(['locale', 'connection'], c => {

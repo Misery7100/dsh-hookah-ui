@@ -12,7 +12,7 @@ html[data-hookah-ui] body > span > [class*="_card"][class*="_compact"] {
 /* Its shape and colour, in the row and in the row's hover card. dsh's glyph (its
    forge plugin) keeps its place and name; the Octicon is a mask over it, and
    dsh's strokes and checks dot make way. */
-html[data-hookah-ui] :is([data-hui-part="request"] [data-forge-row-change], [data-hui-hover] [data-forge-session-hover-change] > span:first-child) > svg {
+html[data-hookah-ui~="requests"] :is([data-hui-part="request"] [data-forge-row-change], [data-hui-hover] [data-forge-session-hover-change] > span:first-child) > svg {
   width: 14px;
   height: 14px;
   stroke: none;
@@ -20,29 +20,29 @@ html[data-hookah-ui] :is([data-hui-part="request"] [data-forge-row-change], [dat
   background: currentColor;
   mask: var(--hui-request, var(--hui-pr)) center / var(--hui-request-size, 14px) no-repeat;
 }
-html[data-hookah-ui] [data-hui-part="request"] [data-checks] {
+html[data-hookah-ui~="requests"] [data-hui-part="request"] [data-checks] {
   display: none;
 }
-html[data-hookah-ui] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]) {
   --hui-request-ink: var(--dsw-alias-state-success-primary);
 }
-html[data-hookah-ui] :is([data-forge-row-change="blocked"], [data-forge-session-hover-change="blocked"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="blocked"], [data-forge-session-hover-change="blocked"]) {
   --hui-request-ink: var(--hui-amber);
 }
-html[data-hookah-ui] :is([data-forge-row-change="draft"], [data-forge-session-hover-change="draft"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="draft"], [data-forge-session-hover-change="draft"]) {
   --hui-request: var(--hui-pr-draft);
 }
-html[data-hookah-ui] :is([data-forge-row-change="closed"], [data-forge-session-hover-change="closed"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="closed"], [data-forge-session-hover-change="closed"]) {
   --hui-request: var(--hui-pr-closed);
 }
-html[data-hookah-ui] :is([data-forge-row-change="merged"], [data-forge-session-hover-change="merged"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="merged"], [data-forge-session-hover-change="merged"]) {
   --hui-request: var(--hui-pr-merged);
   --hui-request-ink: var(--dsw-alias-state-done-primary);
 }
-html[data-hookah-ui] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]):has([data-checks="pending"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change="open"], [data-forge-session-hover-change="open"]):has([data-checks="pending"]) {
   --hui-request-ink: var(--dsw-alias-label-secondary);
 }
-html[data-hookah-ui] :is([data-forge-row-change], [data-forge-session-hover-change]):has([data-checks="failure"]) {
+html[data-hookah-ui~="requests"] :is([data-forge-row-change], [data-forge-session-hover-change]):has([data-checks="failure"]) {
   --hui-request: var(--hui-pr-failed);
   /* A ring fills its box; the others have air around them. */
   --hui-request-size: 13px;
@@ -69,31 +69,36 @@ html[data-hookah-ui] [data-hui-rolled] [data-forge-row-change] > svg {
 }
 /* Row 6: the sections dsh's forge and schedule plugins add to the session card
    take the form of its own lines. */
-html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover], [data-session-schedule-tasks]) {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover],
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-tasks] {
   gap: 6px;
 }
-html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > div, [data-session-schedule-task]) > span:first-child {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover] > div > span:first-child,
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-task] > span:first-child {
   justify-content: center;
   width: 16px;
   height: 18px;
   color: var(--dsw-alias-label-tertiary);
 }
-html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > div, [data-session-schedule-task]) > span:first-child > svg {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover] > div > span:first-child > svg,
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-task] > span:first-child > svg {
   width: 14px;
   height: 14px;
 }
-html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover], [data-session-schedule-tasks]) span {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover] span,
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-tasks] span {
   font-family: inherit;
   line-height: 18px;
 }
 html[data-hookah-ui] [data-hui-hover] [data-session-schedule-task] > span {
   gap: 0;
 }
-html[data-hookah-ui] [data-hui-hover] [data-forge-session-hover] [class*="_hoverNote"] {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover] [class*="_hoverNote"] {
   color: var(--dsw-alias-label-secondary);
 }
 /* "2 more ..." starts where the texts do. */
-html[data-hookah-ui] [data-hui-hover] :is([data-forge-session-hover] > [class*="_hoverMore"], [data-session-schedule-tasks] > [class*="_omitted"]) {
+html[data-hookah-ui~="requests"] [data-hui-hover] [data-forge-session-hover] > [class*="_hoverMore"],
+html[data-hookah-ui] [data-hui-hover] [data-session-schedule-tasks] > [class*="_omitted"] {
   padding-left: 24px;
   color: var(--dsw-alias-label-secondary);
   line-height: 18px;

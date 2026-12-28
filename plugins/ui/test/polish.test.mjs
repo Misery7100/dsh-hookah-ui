@@ -109,14 +109,17 @@ test('a control of dsh with a fill of its own keeps it under the pointer', () =>
 test('the change requests of the session panel are found by dsh\'s names (rows 26 and 27)', () => {
   const css = readCss('plugins/ui/client/styles.css'), forge = join(dshRoot, 'node_modules/@deepseek-ai/dsh-experimental-client-ui-forge/src/client'), read = name => readFileSync(join(forge, name), 'utf8')
   const styles = read('Forge.module.css'), used = new Set([...css.slice(css.indexOf('[data-session-panel-section="change-requests"]'), css.indexOf('/* ---- Spec 0013')).matchAll(/\[class\*="_(\w+)"\]/g)].map(([, name]) => name))
-  assert.ok(used.size > 12, String(used.size))
-  for (const name of used) if (name !== 'actions' && name !== 'issue') assert.match(styles, new RegExp(`\\.${name}\\b`), name)
-  assert.match(read('ChangeRequestOverview.module.css'), /\.issue\b/)
+  assert.ok(used.size > 9, String(used.size))
+  for (const name of used) if (name !== 'actions') assert.match(styles, new RegExp(`\\.${name}\\b`), name)
   const source = ['ChangeRequestCard.tsx', 'ChangeRequestsSection.tsx', 'glyphs.tsx', 'SessionRowForge.tsx', 'mount.ts'].map(read).join('\n')
   for (const text of ['data-forge-change=', 'data-forge-panel=', 'data-forge-glyph=', 'data-forge-check=', 'data-forge-row-change=', 'data-forge-row-worktree=', 'data-row-part="icon"', "'change-requests'"]) assert.ok(source.includes(text), text)
-  // The facts of an open request stand in this order, the changed lines fourth, and the button after them: Merge lies on that line.
-  assert.match(read('ChangeRequestCard.tsx'), /<ChecksRow [^]*?\/>\s*<ReviewRow [^]*?\/>\s*<MergeStateRow [^]*?\/>\s*\{changes\}\s*<IssuesRow /)
-  assert.match(read('ChangeRequestCard.tsx'), /<Details [^]*?<ChangeRequestPrimary /)
+  // Our line and menu (client/Request.jsx) stand in the slot dsh has in the card's status, and do what dsh's section does.
+  assert.match(read('ChangeRequestCard.tsx'), /className=\{css\.status\}[^]*?css\.number[^]*?renderActions\?\.\(/)
+  assert.match(read('ChangeRequestCard.tsx'), /data-forge-opens=\{viewChanges === undefined \? 'link' : 'changes'\}/)
+  const face = /const sectionFace = [^]*?\n {2}\}/.exec(read('mount.ts'))[0], words = read('locales.ts')
+  for (const name of ['hooks: { panel:', 'openLink,', 'copyText,', 'remove:', 'markReady:', 'merge:', 'autoMerge:']) assert.ok(face.includes(name), name)
+  for (const key of ['number', 'actions', 'view', 'viewOn', 'viewChanges', 'copy', 'markReady', 'merge', 'mergeTitle', 'autoMerge', 'autoMergeTitle', 'autoMergeCancel', 'remove', 'review.approved', 'flag.conflicting', 'flag.changesRequested', 'flag.draft', 'ci.none', 'ci.running', 'ci.passed', 'ci.failed', 'ci.failedUnlisted', 'autoMergeOn', 'autoMergeOnTitle', 'autoMergeMethod', 'autoMergeBy',
+    ...['conflict', 'changesRequested', 'reviewRequired', 'checksFailed', 'checksPending', 'other'].map(why => `blocked.${why}`), ...['squash', 'merge', 'rebase'].flatMap(way => [`mergeMethod.${way}`, `mergeNote.${way}`])]) assert.ok(words.includes(`'change.${key}'`), key)
 })
 
 test('the font is in the built stylesheet, before the system\'s', () => {

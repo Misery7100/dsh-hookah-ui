@@ -232,4 +232,6 @@ html[data-hookah-ui] .hui-r-setting > div:first-child { flex: 1; display: flex; 
 html[data-hookah-ui] .hui-r-setting > div:first-child > div:first-child { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary) }
 html[data-hookah-ui] .hui-r-setting button { display: inline-flex; align-items: center; gap: 12px; border: 0; color: inherit; font: inherit; font-size: 14px; line-height: 22px; cursor: pointer }
 html[data-hookah-ui] .hui-r-setting [role="alert"] { color: var(--hui-red) }
+html[data-hookah-ui] .hui-r-setting button[role="switch"] { flex: none; gap: 0 }
+html[data-hookah-ui] .hui-r-group { margin: 20px 0 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
 @media (width < 768px) { html[data-hookah-ui] .hui-r-setting > div:first-child { padding-right: 16px } }

@@ -56,8 +56,9 @@ test('bundle registers, scopes, and cleans up', () => {
   const disposers = []
   const cells = []
   const slots = { inject: (key, fn) => { fn(); return () => {} }, register: (options, component) => cells.push([options.name, typeof component, options.priority ?? '']) }
+  const heard = new Set(), form = { now: { status: 'loading' }, getSnapshot: () => form.now, subscribe: listener => { heard.add(listener); return () => heard.delete(listener) }, tell(status, stockLook) { form.now = { status, value: { stockLook } }; heard.forEach(listener => listener()) } }
   const theme = { getTheme: () => ({ active: { icons: { 'dsw-icon-like-outline-regular': '<svg viewBox="0 0 16 16"></svg>' } } }) }
-  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.match(JSON.stringify(deps), /^\["(theme|sessions|configForms)"\]$|^\["locale","connection"\]$|^\["theme","uiSession","uiSession.sessionStatus"\]$|^\["remote","remote.schedule","remoteAccess"\]$|^\["locale","layout","uiWorkspace","uiSession","uiSession.sessionStatus"\]$|^\["locale","layout","remote","remote.pluginManager","remoteAccess"\]$/); fn({ ...ctx, theme, locale: { register: () => () => {}, bind: () => key => key }, connection: {}, remote: { pluginManager: {}, $on: () => () => {} }, layout: { panelInfo: { getSnapshot: () => ({}), subscribe: () => () => {} } }, remoteAccess: { whenAccess: (action, use) => { assert.match(action, /^(schedule\/catalog|pluginManager\/listVersions)$/); if (action !== 'schedule/catalog') disposers.push(use()) } }, uiSession: { sessionStatus: { getSnapshot: () => new Map(), subscribe: () => () => {} } }, configForms: { get: () => ({}), whileServed: (ids, register) => { assert.equal(ids[0], 'hookah-ui'); register(); return () => {} } } }) } }
+  const ctx = { effect: fn => { disposers.push(fn()) }, slots, inject: (deps, fn) => { assert.match(JSON.stringify(deps), /^\["(theme|sessions|configForms|locale)"\]$|^\["locale","connection"\]$|^\["theme","uiSession","uiSession.sessionStatus"\]$|^\["remote","remote.schedule","remoteAccess"\]$|^\["locale","layout","uiWorkspace","uiSession","uiSession.sessionStatus"\]$|^\["locale","layout","remote","remote.pluginManager","remoteAccess"\]$/); fn({ ...ctx, theme, locale: { register: () => () => {}, bind: () => key => key }, connection: {}, remote: { pluginManager: {}, $on: () => () => {} }, layout: { panelInfo: { getSnapshot: () => ({}), subscribe: () => () => {} } }, remoteAccess: { whenAccess: (action, use) => { assert.match(action, /^(schedule\/catalog|pluginManager\/listVersions)$/); if (action !== 'schedule/catalog') disposers.push(use()) } }, uiSession: { sessionStatus: { getSnapshot: () => new Map(), subscribe: () => () => {} } }, configForms: { get: () => form, whileServed: (ids, register) => { assert.equal(ids[0], 'hookah-ui'); register(); return () => {} } } }) } }
   mod.apply(ctx)
   assert.equal(copyRegular.attr('viewBox'), '0 0 24 24')
   assert.equal(copyRegular.attr('stroke-width'), '1.75')
@@ -75,7 +76,7 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(recreated.attr('viewBox'), '0 0 24 24')
   // Spec 0002 row 5: no Search row. Spec 0013 row 1: the hookah shadows brand-official's whale.
   assert.deepEqual(cells.map(c => c.join(' ').trim()), ['sidebar.session.row.trailing function', 'conversation.chat.markdown.fence function',
-    'hookah.settings.module function',
+    'hookah.settings.module function', 'forge.change-request.card.actions function',
     'sidebar.footer.action function', 'conversation.input.dock function', 'conversation.hero.desk function', 'sidebar.panellist.trailing function',
     'sidebar.brand.mark function -1', 'sidebar.brand.name function -1', 'conversation.input.overlay function', 'conversation.hero.frame function -1'])
   assert.ok(watchers.some(w => w.target === document.body), 'the working-group watch observes the page')
@@ -86,7 +87,10 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(document.title, 'DeepSeek Harness notes — Hookah Harness')
   assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?coal'])
   assert.match(tabIcon.href, /^data:image\/svg\+xml.*prefers-color-scheme/)
-  assert.equal(document.documentElement.dataset.hookahUi, '')
+  // Spec 0051 row 17: a plugin that keeps its own look loses its word, and all of them have one until the setting is known.
+  const worn = () => document.documentElement.dataset.hookahUi
+  assert.equal(worn(), 'requests insights')
+  for (const [status, stock, left] of [['loading', ['insights'], 'requests insights'], ['ready', ['insights', 'artifacts', 'other'], 'requests'], ['ready', ['requests', 'insights'], ''], ['ready', undefined, 'requests insights']]) { form.tell(status, stock); assert.equal(worn(), left) }
   assert.equal(head.children.length, 1)
   assert.equal(head.children[0].dataset.plugin, 'hookah-ui')
   const css = head.children[0].textContent
@@ -100,7 +104,7 @@ test('bundle registers, scopes, and cleans up', () => {
     if (p.startsWith('@keyframes')) assert.match(p, /^@keyframes hookah-ui-/)
     if (p.startsWith('@') || /^(from|to|\d+%)(\s*,\s*(from|to|\d+%))*$/.test(p)) continue
     for (const selector of topLevel(p))
-      assert.match(selector.trim(), /^html\[data-hookah-ui\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
+      assert.match(selector.trim(), /^html\[data-hookah-ui(~=(requests|insights))?\]/, `unscoped rule: ${selector.trim().slice(0, 60)}`)
   }
 
   disposers.forEach(dispose => dispose())
@@ -114,6 +118,7 @@ test('bundle registers, scopes, and cleans up', () => {
   }
   assert.equal(recreated.attr('viewBox'), '0 0 16 16')
   assert.equal('hookahUi' in document.documentElement.dataset, false)
+  assert.equal(heard.size, 0)
   assert.equal(listening.size, 0, 'no listener is left on the page')
   assert.equal(watchers.some(w => w.target === document.body), false)
 })

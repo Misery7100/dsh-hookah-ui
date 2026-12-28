@@ -152,6 +152,8 @@ const z = await (async () => (await import(copies.dshImport('@deepseek-ai/schema
 /** The setting 'Interactive replies' in Settings, Hookah Harness, Look; read at every turn. Another value counts as none. */
 export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
+  /** The other plugins that keep their own look, 'requests', 'insights' or 'artifacts' (spec 0051 row 17; client/restyle.js). */
+  stockLook: z.array(z.string()).volatile(),
   /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; client/pins.js). */
   unpinnedPanels: z.array(z.string()).volatile(),
   unpinnedViews: z.array(z.string()).volatile(),
@@ -188,7 +190,7 @@ export function apply(ctx, config) {
       const admission = web && ctx.bail(web, 'webserver/authorize', { headers, method: 'GET', url: new URL('http://dsh.invalid/'), transport: 'http', socket }, 'required')
       return admission?.kind === 'allow' && admission.peer?.principal?.kind === 'owner'
     }
-    const { request, authorize } = gateway({ key, live, names, signedIn })
+    const { request, authorize } = gateway({ key, live, names, signedIn, coloured: () => !(saved(config?.stockLook) ?? []).includes('artifacts') })
     ctx.on('webserver/request', request, { prepend: true })
     ctx.on('webserver/authorize', authorize, { prepend: true })
     // The way in is the owner's: nobody else's page is told its name.

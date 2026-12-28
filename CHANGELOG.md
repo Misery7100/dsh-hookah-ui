@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings have one page for the package, Hookah Harness. The look, Projects and Providers each have a switch there and a page with their own settings. Switched off, the look gives way to dsh's own at once, and Projects keeps its data.
 
+- Settings, Hookah Harness, Look: a switch each for Change requests, Context Insights and Open Artifacts. Switched off, that plugin has its own look again. The sidebar's order stays, and ended requests stay held back.
+
 ### Changed
 
 - **Breaking:** the look is a plugin of its own inside the package. Settings saved for it before are not read until the line `name: hookah-harness` is removed from the row `hookah-ui` in the profile's `cordis.patch.yml`.
@@ -34,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While the command menu is open Mr. Coal stands behind it. Before, his feet stuck out between the menu and the input field.
 
 - On the light theme Mr. Coal is a lighter stone, and his glow and his shadow on the field are softer.
+
+- A change request in the session panel is two lines: its title, then the number, the changed lines and how its checks stand. An approved one has a green check as its icon.
+
+- Change requests in the session panel no longer open in place. A press opens the changes page, with checks, reviewers and branch, and Merge is in the row's menu.
 
 - "Since you were here" always shows the workspace beside a session's name. How the session stands is at the end of the row: when it ended, "still working", or "failed" in red.
 

@@ -1,0 +1,96 @@
+// The change requests of the session panel (spec 0042 row 27). dsh's forge plugin draws a card for each; its slot for other
+// plugins' buttons lets us add a second line and a menu, but hands over an address only. The status and the actions
+// come from the entry that plugin registers for the section.
+const SECTION = 'conversation.session.panel.section'
+const still = value => ({ getSnapshot: () => value, subscribe: () => () => {} })
+const NOTHING = { hooks: { panel: still({ state: null }), locale: still(undefined) } }
+
+/** A session's change requests and what can be done with them; nothing where dsh's plugin is another one than ours was made for. */
+export function requestSection(slots, sessionId) {
+  try {
+    const face = slots.entries(SECTION).find(entry => entry.options.id === 'change-requests').inject(sessionId)
+    return [face.hooks.panel, face.hooks.locale].every(hook => typeof hook.subscribe === 'function') ? face : NOTHING
+  } catch { return NOTHING }
+}
+
+/**
+ * What stands at the end of the line: the one thing that matters most.
+ * @param {object | null | undefined} snapshot - the request's status as dsh reads it from the code host.
+ * @returns {{ tone: 'bad' | 'warn' | 'good' | 'quiet', count?: string, flag?: 'conflicting' | 'changesRequested' | 'draft' } | undefined}
+ *   `count` is checks passed of all that ran, `flag` the end of dsh's own word for it.
+ */
+export function verdict(snapshot) {
+  if (snapshot?.state !== 'open') return undefined
+  // Skipped and neutral ones say nothing, as on GitHub.
+  const ran = snapshot.checks.filter(({ state }) => state !== 'skipped' && state !== 'neutral')
+  const passed = ran.filter(({ state }) => state === 'success').length
+  // Of a list that is cut off, neither number is right.
+  const count = ran.length > 0 && !snapshot.checksTruncated ? `${passed}/${ran.length}` : undefined
+  if (snapshot.checksRollup === 'failure') return { tone: 'bad', count }
+  if (snapshot.mergeability === 'conflicting') return { tone: 'warn', flag: 'conflicting' }
+  if (snapshot.reviewDecision === 'changes-requested') return { tone: 'warn', flag: 'changesRequested' }
+  if (snapshot.draft) return { tone: 'quiet', flag: 'draft' }
+  return snapshot.checksRollup === 'none' ? undefined : { tone: snapshot.checksRollup === 'success' ? 'good' : 'quiet', count }
+}
+
+/** Approved, and nothing in the way: the icon says so. */
+export const approved = snapshot => snapshot?.state === 'open' && !snapshot.draft && snapshot.reviewDecision === 'approved' && !['bad', 'warn'].includes(verdict(snapshot)?.tone)
+
+/**
+ * The rows of a request's menu, in groups; `text` ends the name of dsh's word for it. What cannot be undone is a second
+ * step: merging asks how, and that press merges.
+ * @param {object} request - the panel's entry.
+ * @returns {{ id: string, text: string, disabled?: boolean, danger?: boolean, ways?: string[] }[][]}
+ */
+export function choices({ ref, snapshot }) {
+  const open = snapshot?.state === 'open', ways = snapshot?.mergeMethods ?? [], auto = snapshot?.autoMerge
+  const merging = !open ? [] : snapshot.draft ? [{ id: 'ready', text: 'markReady' }]
+    : snapshot.mergeReady && ways.length > 0 ? [{ id: 'merge', text: 'merge', ways }]
+    : auto?.enabled ? [{ id: 'wait', text: 'autoMergeCancel', disabled: !auto.canDisable }]
+    : [{ id: 'merge', text: 'merge', disabled: true }, ...auto?.canEnable && ways.length > 0 ? [{ id: 'auto', text: 'autoMerge', ways }] : []]
+  return [
+    [...snapshot && ref !== null ? [{ id: 'changes', text: 'viewChanges' }] : [], { id: 'open', text: 'viewOn' }, { id: 'copy', text: 'copy' }],
+    merging,
+    [{ id: 'remove', text: 'remove', danger: true }],
+  ].filter(group => group.length > 0)
+}
+
+const WAITS = { none: 'ci.none', pending: 'ci.running', success: 'ci.passed' }
+/** An open request's status for assistive technology: dsh's words, and the values they take. */
+export function heard(snapshot) {
+  if (snapshot?.state !== 'open') return []
+  const failed = snapshot.checksTruncated ? 0 : snapshot.checks.filter(check => check.state === 'failure').length, flag = verdict({ ...snapshot, checksRollup: 'none' })?.flag
+  return [
+    snapshot.checksRollup === 'failure' ? failed > 0 ? ['ci.failed', { count: failed }] : ['ci.failedUnlisted'] : [WAITS[snapshot.checksRollup] ?? 'ci.none'],
+    ...flag ? [[`flag.${flag}`]] : [], ...approved(snapshot) ? [['review.approved']] : [], ...snapshot.autoMerge?.enabled ? [['autoMergeOn']] : [],
+  ]
+}
+
+/** What dsh says beside the step that merges: why the host would refuse it, or how it will merge by itself. */
+export function notes({ snapshot }) {
+  if (snapshot?.state !== 'open' || snapshot.draft || snapshot.mergeReady && snapshot.mergeMethods.length > 0) return []
+  const auto = snapshot.autoMerge
+  if (auto?.enabled) return [['autoMergeOnTitle', { base: snapshot.baseBranch }], ...auto.method === null ? [] : [['autoMergeMethod', { method: auto.method }]], ...auto.enabledBy === null ? [] : [['autoMergeBy', { login: auto.enabledBy }]]]
+  const why = [
+    ['conflict', snapshot.mergeability === 'conflicting'], ['changesRequested', snapshot.reviewDecision === 'changes-requested'], ['reviewRequired', snapshot.reviewDecision === 'review-required'],
+    ['checksFailed', snapshot.checksRollup === 'failure'], ['checksPending', snapshot.checksRollup === 'pending'],
+  ].filter(([, so]) => so).map(([key]) => [`blocked.${key}`])
+  return why.length > 0 ? why : [['blocked.other']]
+}
+
+/**
+ * Do what was chosen in the menu. `headSha` is the commit the reader saw when it opened: with a newer one the host refuses.
+ * @returns {Promise<void> | undefined} the end of a step the host does.
+ */
+export function carryOut(chosen, request, actions, headSha) {
+  const [id, method] = chosen.split(':'), page = request.snapshot?.url ?? request.url
+  switch (id) {
+    case 'open': return void actions.openLink(page)
+    case 'copy': return void actions.copyText(page)
+    case 'remove': return void actions.remove(request)
+    case 'ready': return actions.markReady(request)
+    case 'wait': return actions.autoMerge(request, { enabled: false })
+    case 'merge': return headSha && method ? actions.merge(request, { method, headSha }) : undefined
+    case 'auto': return headSha && method ? actions.autoMerge(request, { enabled: true, method, headSha }) : undefined
+  }
+}

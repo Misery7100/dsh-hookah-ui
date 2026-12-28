@@ -347,9 +347,11 @@ decisions:
 - id: 27
   grade: ASSUMED
   text: |-
-    Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px; no count beside the heading, and what has ended is held back (spec 0045 row 4). Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    Change requests in the session panel (dsh's experimental forge plugin) are rows of two lines, without lines between them, and do not open. First line: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run), a title that fades, and a menu that is always there. Second line, 12px in label-secondary: the number, the changed lines in green and red, and at its end a dot and the first of these that holds: failed checks as passed/all in red, conflicts, changes requested (amber), draft, passed/all of the checks; skipped and neutral checks do not count, and a shortened list gives no count. An approved open request with none of the former in its way has a green circled check as its icon, also while checks run. A press anywhere on the row opens the changes, whose status has checks, reviewers, branch and issues. The menu is ours, in dsh's words: view changes, open on the host, copy link; ready for review, or merge or auto-merge with the ways as a second step, or cancel auto-merge; remove. Each way has dsh's line on what it does. Merge is grey while the host would refuse it, with the reasons above it; a running auto-merge says there into what, how and by whom. A merge sends the commit seen when the menu opened, and nothing without one. The row stays lit while its menu is open. Assistive technology hears the checks, a conflict, requested changes or draft, an approval and a running auto-merge in dsh's words. After a failed read only the number stands there, with dsh's notice below. Line and menu stand in dsh's slot forge.change-request.card.actions and take the status and the actions from the entry dsh's plugin registers for the section; where that is missing, or the look is off, dsh's own card stands whole. No count beside the heading, and what has ended is held back (spec 0045 row 4). On a request's own page Merge is a main button (row 22), quiet grey where the host would refuse it. (Owner 2026-12-28: B, approved icon, no dropdown)
   paths:
   - "plugins/ui/client/styles/**"
+  - plugins/ui/client/Request.jsx
+  - plugins/ui/client/requests.js
   history:
   - at: "2026-12-24T20:29:59Z"
     field: text
@@ -372,6 +374,24 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-28T07:53:32Z"
+    field: text
+    was: |-
+      Change requests in the session panel (dsh's experimental forge plugin, by stylesheet only) are rows like the panel's others, 32px, without lines between them: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run) in place of dsh's glyph and second check mark, a title that fades, the number in 13px; no count beside the heading, and what has ended is held back (spec 0045 row 4). Opened, the facts are lines of 25px and 13px in label-secondary under the title, without icons; each opens what it opened, its arrow comes with the pointer or the focus; only what is wrong is red, and the changed lines keep green and red. Merge is a main button (row 22) of 26px at the end of the changed lines, which stand last, below linked issues; it has a line of its own in a list under 250px, for fingers, and in German and Russian, whose words are long, and so have the buttons for an automatic merge. Where dsh shows a Merge the host would refuse (a request's own page, not the panel), it is quiet grey and does not react. For fingers the lines and the button are 40px. (Owner 2026-12-24: 19A)
+    why: |-
+      Owner 2026-12-28: 'B', the approved icon, and 'Do we really need the dropdown then?'
+  - at: "2026-12-28T07:53:32Z"
+    field: paths
+    was:
+    - "plugins/ui/client/styles/**"
+    why: |-
+      Owner 2026-12-28: 'B', the approved icon, and 'Do we really need the dropdown then?'
+  - at: "2026-12-28T08:02:36Z"
+    field: text
+    was: |-
+      Change requests in the session panel (dsh's experimental forge plugin) are rows of two lines, without lines between them, and do not open. First line: the sidebar's request icon with the state in its colour (failed checks first, grey while checks run), a title that fades, and a menu that is always there. Second line, 12px in label-secondary: the number, the changed lines in green and red, and at its end a dot and the first of these that holds: failed checks as passed/all in red, conflicts, changes requested (amber), draft, passed/all of the checks; skipped and neutral checks do not count, and a shortened list gives no count. An approved open request with none of the former in its way has a green circled check as its icon, also while checks run. A press anywhere on the row opens the changes, whose status has checks, reviewers, branch and issues. The menu is ours, in dsh's words: view changes, open on the host, copy link; ready for review, or merge or auto-merge with the ways as a second step, or cancel auto-merge; remove. Merge is grey while the host would refuse it, and sends the commit seen when the menu opened. After a failed read only the number stands there, with dsh's notice below. Line and menu stand in dsh's slot forge.change-request.card.actions and take the status and the actions from the entry dsh's plugin registers for the section; where that is missing, or the look is off, dsh's own card stands whole. No count beside the heading, and what has ended is held back (spec 0045 row 4). On a request's own page Merge is a main button (row 22), quiet grey where the host would refuse it. (Owner 2026-12-28: B, approved icon, no dropdown)
+    why: |-
+      Review 2026-12-28: what dsh said about merging was gone, assistive technology had no status, and what stays with a switch off was not named
 - id: 28
   grade: ASSUMED
   text: |-

@@ -249,6 +249,17 @@ test('from outside dsh itself is not shown in another page, and takes an artifac
   it.close()
 })
 
+test('its pages keep their own colours while the reader wants that, and still name our addresses (spec 0051 row 17)', async () => {
+  let ours = false
+  const it = await below((_, res) => { res.writeHead(200, { 'content-type': 'text/html', etag: '"1"' }); res.end('<html><head></head><body>x</body></html>') }), { request: handle } = gateway({ key: KEY, port: () => it.port, coloured: () => ours })
+  const dsh = createServer((req, res) => { void handle(req, res, assert.fail) }); dsh.unref()
+  const at = await listen(dsh), get = () => new Promise((done, failed) => { request({ host: '127.0.0.1', port: at, path: '/a/art_1a', agent: false, headers: { host: `${page}:${at}` } }, res => { assert.equal(res.headers.etag, undefined, 'an old copy is not called current after the switch'); let text = ''; res.on('data', part => { text += part }).on('end', () => done(text)) }).on('error', failed).end() })
+  assert.doesNotMatch(await get(), /<style>/)
+  ours = true
+  assert.match(await get(), /--open-artifacts-canvas/)
+  dsh.close(); it.close?.()
+})
+
 test('an answer nobody can send ends itself, not dsh', async () => {
   // The headers of an answer are sent from inside a callback: what fails there would be nobody's to catch.
   const it = await below((_, res) => { res.end('x') }), { request: handle } = gateway({ key: KEY, port: () => it.port })

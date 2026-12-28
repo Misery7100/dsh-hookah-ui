@@ -114,3 +114,11 @@ entries:
   at: "2026-12-25T00:04:47Z"
   note: |-
     Row 26's fix and the release of 0.5.0 read by a fresh reader: 4 findings, none blocking. Corrected: the changelog's sentence, addresses compared letter for letter, a part missing in the README. Left: a fork that starts with its parent's request and adds its own can still bring the shared one up a second time; that needs the forge plugin's states.
+- n: 29
+  at: "2026-12-28T07:53:32Z"
+  note: |-
+    Owner 2026-12-28 on the sketch 'Change requests' (Today, A close to reference, B in between, C one line): 'B, switches yes'. Then, on a screenshot of a circled check for an approved request: worth adding; 'we can be even closer to reference (maybe)'; and, seeing the arrow for opening a card: 'Do we really need the dropdown then?'. It is out: a press opens the changes page, whose status has the checks, reviewers and branch, and Merge moved into the row's menu.
+- n: 30
+  at: "2026-12-28T08:02:42Z"
+  note: |-
+    Reviewed by a fresh reader: 12 findings, all fixed; the one on ended requests held back with the switch off is named in spec 0051 row 17 instead.

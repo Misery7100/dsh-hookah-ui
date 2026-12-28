@@ -163,7 +163,7 @@ const reword = (res, change) => {
  * @returns {{ request: (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => Promise<void>) => Promise<void>, authorize: (request: object) => { kind: 'allow' } | undefined }}
  *   listeners of dsh's `webserver/request` and `webserver/authorize`.
  */
-export function gateway({ key, port = artifactsPort, live = () => {}, names, signedIn = () => false }) {
+export function gateway({ key, port = artifactsPort, live = () => {}, names, signedIn = () => false, coloured = () => true }) {
   const itsName = name => name === 'open-artifacts' ? '127.0.0.1' : `${name}.localhost`
 
   /** The server's addresses in a text, each turned into the origin that stands for it. */
@@ -314,7 +314,7 @@ export function gateway({ key, port = artifactsPort, live = () => {}, names, sig
     // An editor opened by itself, in a tab of the browser, names its inner page in its HTML.
     // Its dark colours for documents are in a layer, its light ones in none: where dsh is dark and the system light, light won.
     if (/\/editors\/docs\/assets\/[^/]+\.css$/.test(path)) return text => text.replace(':root{--doc-ground:', ':root:not([data-theme=dark]){--doc-ground:')
-    return html && PAGE.test(path) ? text => named(text).replace(/<\/head>/i, () => `${COLOURS}</head>`) : undefined
+    return html && PAGE.test(path) ? text => coloured() ? named(text).replace(/<\/head>/i, () => `${COLOURS}</head>`) : named(text) : undefined
   }
 
   const pass = (req, res, next) => {
@@ -383,7 +383,8 @@ export function gateway({ key, port = artifactsPort, live = () => {}, names, sig
           answer.off('data', take).off('end', all)
           const sent = Buffer.concat(parts).toString('latin1'), text = whole || start ? changed(sent) : sent
           parts = []
-          if (text !== sent) {
+          // A page's colours come and go with their switch: an old copy must not be called current.
+          if (text !== sent || !start && PAGE.test(path)) {
             for (const header of ['content-length', 'etag', 'last-modified']) delete given[header]
             // The server's files never change under their names. What is changed here may, with this plugin.
             if (/\bimmutable\b/.test(given['cache-control'] ?? '')) given['cache-control'] = 'private, max-age=86400'

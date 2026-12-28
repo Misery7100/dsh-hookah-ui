@@ -191,3 +191,17 @@ decisions:
   text: |-
     a coordinator's context is kept as its last value only (coordinatorContext); there is no contextHistory, and the state route has no coordinatorToday: today's coordinator part is in days
   from: p6#2
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Settings, Hookah Harness, Look has a group 'Restyle other plugins' with a switch each for Change requests, Context Insights and Open Artifacts, all on. The setting is stockLook, a list of those that keep their own look, empty by default; names in it that are not known here stay. The page's root names the restyled ones, html[data-hookah-ui~="requests"] and ~="insights", and their rules stand under these; a switch works at once. Open Artifacts' colours are added by the gateway, so its switch counts from the next page that opens. The three switches wait for each other's save, as they share the list. With every switch off, what is where stays the look's: the sidebar's order and folding, and ended requests held back in the session panel (spec 0045 row 4).
+  paths:
+  - plugins/ui/client/restyle.js
+  - plugins/ui/client/Settings.jsx
+  history:
+  - at: "2026-12-28T08:02:36Z"
+    field: text
+    was: |-
+      Settings, Hookah Harness, Look has a group 'Restyle other plugins' with a switch each for Change requests, Context Insights and Open Artifacts, all on. The setting is stockLook, a list of those that keep their own look, empty by default; names in it that are not known here stay. The page's root names the restyled ones, html[data-hookah-ui~="requests"] and ~="insights", and their rules stand under these; a switch works at once. Open Artifacts' colours are added by the gateway, so its switch counts from the next page that opens. The sidebar's order and folding stay the look's with every switch off.
+    why: |-
+      Review 2026-12-28: what dsh said about merging was gone, assistive technology had no status, and what stays with a switch off was not named
