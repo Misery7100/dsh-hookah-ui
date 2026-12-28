@@ -398,6 +398,9 @@ test('usage ledger: each call counted once per model and period, subagents into 
   assert.equal(await post({ rolloverTokens: 0 }), 200)
   assert.equal(await high(), false)
   assert.equal(project.threads.find((t) => t.sessionId === 'gone'), undefined)
+  // Other days without the hours are another price; the same days told again are not (0158 row 16).
+  for (const _ of [1, 2]) await providers.give({ ...qwen, hours: '' }, { ...pro, miss: 2, except: ['2026-10-01', '2026-10-02'] })
+  await wait(20)
   ctx.dispose()
   await wait(300)
   data = stored()
@@ -407,7 +410,8 @@ test('usage ledger: each call counted once per model and period, subagents into 
   assert.equal(data.projects.dot.coordinatorContext, 100, 'a recount keeps the coordinator\'s own figure')
   assert.deepEqual(data.threads.th.usage['qw/max'], { offPeak: { miss: 7000, hit: 0, write: 0, out: 3000, calls: 1 }, peak: { miss: 50, hit: 0, write: 0, out: 5, calls: 1 } }, 'both calls came before the hours went')
   assert.deepEqual(providers.adopted, [qwen], 'what was typed into Projects went to Providers')
-  assert.deepEqual([data.defaults.prices, data.prices.map((p) => [p.model, p.miss, p.hours, p.from === undefined])], [undefined, [['max', 1, qwen.hours, true], ['pro', 1, pro.hours, true], ['pro', 2, pro.hours, false], ['max', 1, '', false]]], 'the history')
+  assert.deepEqual([data.defaults.prices, data.prices.map((p) => [p.model, p.miss, p.hours, p.from === undefined])], [undefined, [['max', 1, qwen.hours, true], ['pro', 1, pro.hours, true], ['pro', 2, pro.hours, false], ['max', 1, '', false], ['pro', 2, pro.hours, false]]], 'the history')
+  assert.deepEqual(data.prices.at(-1).except, ['2026-10-01', '2026-10-02'])
   assert.equal(data.threads.th.unreported, undefined, 'a report spends what it counted')
 })
 

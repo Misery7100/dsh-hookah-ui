@@ -78,7 +78,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's price in force at the call's time (0158 row 7), else offPeak; a model with no line or no hours folds as offPeak. A line without hours in a store of before Providers takes that store's defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset.
+    Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's price in force at the call's time (0158 row 7), else offPeak; a model with no line or no hours folds as offPeak. A line without hours in a store of before Providers takes that store's defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset. A price may name days, 'YYYY-MM-DD' in UTC, on which its hours do not count (0158).
   paths:
   - plugins/projects/host/projects.js
   - plugins/projects/host/spend.js
@@ -108,6 +108,11 @@ decisions:
     was: |-
       Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's line at fold time, else offPeak; a model with no line or no hours folds as offPeak. A line without hours, stored before this row or posted without the field, takes the old global defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset; the state route serves each line with its hours, so the next save stores them. A POST carrying peakHours is refused as an unknown change.
     why: "spec 0158: the prices moved to Providers"
+  - at: "2026-12-28T05:53:36Z"
+    field: text
+    was: |-
+      Each price line carries hours: an optional day range (Mon..Sun, "A-B" or one day; absent is every day) then comma-separated HH:MM-HH:MM ranges in UTC, end exclusive; a range whose end is not after its start crosses midnight (22:00-08:00), and an equal start and end covers the whole day; days are checked against each minute's own UTC day, so "Mon-Fri 22:00-02:00" covers Monday 01:00 but not Saturday 01:00. Hours are stored trimmed; "" or whitespace means no window. A call folds into its model's peak bucket when its time falls inside the hours of its model's price in force at the call's time (0158 row 7), else offPeak; a model with no line or no hours folds as offPeak. A line without hours in a store of before Providers takes that store's defaults.peakHours, or "Mon-Fri 01:00-04:00, 06:00-10:00" when unset.
+    why: "0158 P3: Chinese public holidays are off-peak at DeepSeek"
 - id: 6
   grade: ASSUMED
   text: |-

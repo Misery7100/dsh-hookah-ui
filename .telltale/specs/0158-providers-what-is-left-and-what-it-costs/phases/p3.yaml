@@ -1,0 +1,121 @@
+# telltale: the log of phase 3 of spec 0158: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 158
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-28T05:49:41Z"
+  plan: |-
+    The owner, 2026-12-28: "Let's implement it, yes", on: peak hours read by themselves instead of typed. Files: plugins/providers/host/hours.js (new: readers of LiteLLM's list for DeepSeek, Qwen Cloud's docs page for the plan, holiday-cn), host/prices.js (hours go with a list price), host/index.js (four lists in one file, each a day old at most, each keeping its last), client/Settings.jsx and say.js (hours, their source and holidays under a model; an empty field means the hours kept up to date), plugins/projects/host/store.js and spend.js (a price's days without its hours), tests, CHANGELOG, README. Rows: 4, 5, 6, 7 of 0158 and 5 of 0106 change; the design's non-goal 'holidays in the hours' is lifted by the owner. Not settled by the spec: how a discount that ends or a reworded page is told apart; what counts as the base when a list has the peak price; own price against automatic hours.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T05:53:36Z"
+  attempt: 1
+  claim: |-
+    Hours of a price were typed only; the owner asked for them to be read, and approved three public pages
+  evidence: plugins/providers/host/hours.js
+  action: decided
+  proposal: |-
+    ASSUMED: Hours come by themselves with a list price: DeepSeek's own models from off_peak_pricing in LiteLLM's public price list (its windows turned round to the dear hours), the two discounts of the Qwen Token Plan Individual from https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview.md, and China's public holidays on weekdays of this year and the next from holiday-cn, on which dear hours do not count. They are read once a day under the switch of row 5, each list on its own: one that fails or cannot be understood keeps its last answer, and the page names it and why. A Qwen page without any percentage beside a model has no discounts any more; one that has it in other words is a failure. The dated model a page names stands for the undated one too.
+  options:
+  - "type them: what the owner did not want"
+  - |-
+    only DeepSeek's hours, Qwen's discounts by hand: they are limited in time, but the page tells when they end
+  lean: read all three
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T05:53:36Z"
+  attempt: 1
+  claim: |-
+    Alibaba's list has DeepSeek's peak price while models.dev has DeepSeek's own off-peak one; Projects multiplies the price outside the hours
+  evidence: plugins/providers/host/prices.js
+  action: departed
+  proposal: |-
+    ASSUMED: A price stands for what counts outside its hours: where the hours are the dear ones and the list has the dear price, input, cached and output are divided by the factor. For the Qwen plan the list always has the dear price; for DeepSeek's own models LiteLLM's two prices tell which one models.dev has.
+  options:
+  - |-
+    keep the list's number and write the cheap hours: Projects' text has one run of days and cannot say weekday nights and weekends
+  lean: divide
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T05:53:36Z"
+  attempt: 1
+  claim: Typed hours and hours kept up to date meet in one dialog
+  evidence: plugins/providers/client/Settings.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: An empty field for hours means, with the list price, the hours kept up to date, which stand under it, and with an own price none; My own price takes those hours along into the field. Typed hours win and stand on the price the page shows.
+  options:
+  - a second pair of radio buttons for hours
+  lean: the empty field
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T05:54:09Z"
+  attempt: 1
+  claim: |-
+    Four public pages are read now, on the clock and switch of the price list
+  evidence: plugins/providers/host/index.js
+  action: departed
+  proposal: |-
+    ASSUMED: List prices are read from https://models.dev/api.json, and hours from the three pages of the row on hours, when the kept ones are older than 24 hours, while the switch Update prices once a day is on (it is on at first). The requests name no model and nothing about the user. A failed or malformed answer keeps the last list; the next try is an hour later. What is due is read at once and told to Projects once.
+  options:
+  - "a switch per page: four for one question"
+  lean: one switch
+- n: 6
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-28T05:58:21Z"
+  attempt: 1
+  claim: |-
+    The owner, 2026-12-28: "Can't open both provider dropdowns at once - should we fix that?"
+  evidence: plugins/providers/client/Settings.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen account that is signed out or could not be read also has Sign in again.
+  options:
+  - "one at a time: two providers cannot be compared"
+  lean: each on its own
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T05:58:21Z"
+  attempt: 1
+  claim: How hours and lowered prices are said, and which plans have them
+  evidence: plugins/providers/client/say.js
+  action: decided
+  proposal: |-
+    ASSUMED: Under a model stand the price's source, 'less 50%' where the list has the dear price, and its hours with their source: 'x2 Mon–Fri …' where they cost more, '60% off 14:00–00:00 UTC' where they cost less. That Chinese holidays are left out is said in the price dialog. Only the Qwen Token Plan Individual has hours, since the page read is about it alone. Typed hours count on holidays too.
+  options:
+  - "'x0.4': the owner read it as a mistake"
+  lean: a percentage off
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-28T05:58:21Z"
+  attempt: 1
+  claim: |-
+    What tells an ended discount from a page in other words (review: wrapped lines, words without a percentage, an added condition were taken for an end or missed)
+  evidence: plugins/providers/host/hours.js
+  action: decided
+  proposal: |-
+    ASSUMED: On Qwen's page every line about nights or peak hours has to read as one of the two known sentences to its end, unless it says that something has ended or no longer applies; anything else is a failure and the last hours stay. Without such a line there is no discount. DeepSeek's own hours end when LiteLLM still names off-peak prices, but none of DeepSeek's; when it names none at all, that is a failure. A plan's model priced at its maker's list is not divided again.
+  options:
+  - |-
+    count any line with a percentage: a sentence about cached tokens froze the page
+  lean: lines about hours
+- n: 9
+  at: "2026-12-28T05:59:21Z"
+  review: |-
+    13 departures and 12 bugs: 9 bugs fixed (wrapped or reworded lines, an added condition, a renamed field, no windows at all, ranges before 08:00 in China, a maker's price halved twice, an own price filled in by a click, a frozen page, very long lines), departures 3 and 12 fixed on the page, the rest logged (p3#2-#8); left: the price file of dev from before this change, never released; typed hours on a lowered price move with it (p3#4); one odd row of DeepSeek's in LiteLLM keeps all its last hours, which the page says; a first price without hours when their page fails

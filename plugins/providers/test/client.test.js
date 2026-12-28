@@ -2,12 +2,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
-import { about, ago, amount, dollars, from, low, menuCss, menuText, parts } from '../client/say.js'
+import { about, ago, amount, dollars, from, hoursLine, low, menuCss, menuText, parts } from '../client/say.js'
 import { openSource } from '../client/source.js'
 
 const NOW = Date.UTC(2026, 11, 27, 12), RESETS = Date.UTC(2027, 0, 12, 12)
 const usd = { state: 'ready', at: NOW - 120_000, wallets: [{ currency: 'USD', paid: 12.5, bonus: 2.32 }] }
 const plan = { state: 'ready', at: NOW, windows: [{ name: 'Month', left: 27, resetsAt: RESETS }, { name: '5 hours', left: 80 }] }
+
+test('hours that cost less are said as a discount, a lowered list price as such (0158 row 16)', () => {
+  assert.equal(hoursLine({ hours: '14:00-00:00', peakFactor: 0.4, hoursFrom: 'Qwen Cloud' }), '60% off 14:00–00:00 UTC (Qwen Cloud)')
+  assert.equal(from({ source: { kind: 'seller', name: 'Alibaba', less: 50 } }), 'Alibaba list less 50%')
+})
 
 test('a plan is amber at 15 percent left, red at 5 (0158 row 15)', () => {
   assert.deepEqual([undefined, 100, 16, 15, 6, 5, 0].map(low), [undefined, undefined, undefined, 'amber', 'amber', 'red', 'red'])
@@ -97,12 +102,12 @@ test('the source: what was sent has the last word over a poll beside it, and a r
 
 const price = (miss, source, rest) => ({ miss, hit: miss / 10, output: miss * 4, hours: '', peakFactor: 1, source, ...rest })
 const listed = price(1.413, { kind: 'seller', name: 'Alibaba' })
-const STATE = { update: true, menu: true, listAt: Date.now(), busy: false, providers: [
+const STATE = { update: true, menu: true, listAt: Date.now(), unread: [{ list: 'LiteLLM', why: 'LiteLLM answered 500', at: Date.now() - 3 * 86400_000 }], busy: false, providers: [
   { id: 'deepseek-account', name: 'DeepSeek', plan: false, left: { ...usd, at: Date.now() }, models: [{ id: 'flash', name: 'Flash', price: price(0.15, { kind: 'own' }), list: price(0.2, { kind: 'provider', name: 'DeepSeek' }) }] },
   { id: 'qwen-token-plan-individual', name: 'Qwen Token Plan', plan: true, left: { state: 'not-connected' }, models: [{ id: 'max', name: 'Max', price: listed, list: listed }] },
   { id: 'gw', name: 'My gateway', plan: false, left: { state: 'unknown' }, models: [{ id: 'mine', name: 'Mine' }] }] }
 
-test('the page: a line per provider, one open at a time, prices edited and Qwen Cloud connected in dialogs (0158 rows 2, 6)', async () => {
+test('the page: a line per provider, each opened on its own, prices edited and Qwen Cloud connected in dialogs (0158 rows 2, 6)', async () => {
   globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   const sent = [], runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url))
   let refuse, now = STATE, tell
@@ -120,6 +125,8 @@ test('the page: a line per provider, one open at a time, prices edited and Qwen 
   assert.ok(textOf(tree).includes('$14.82'))
   await press('DeepSeek')
   await press('Qwen Token Plan')
+  assert.deepEqual(lines(), [true, true, false])
+  await press('DeepSeek')
   assert.deepEqual(lines(), [false, true, false])
   assert.ok(textOf(tree).includes('Alibaba list') && textOf(tree).includes('A plan has no price per token'))
 
@@ -145,6 +152,23 @@ test('the page: a line per provider, one open at a time, prices edited and Qwen 
   await press('Connect')
   assert.deepEqual([sent.pop(), all('dialog', '').length], [['connect', { request: 'curl x' }], 0])
 
+  // Hours kept up to date are said under the field and never saved as typed ones.
+  const auto = { hours: 'Mon-Fri 01:00-04:00', peakFactor: 2, except: ['2027-01-01'], hoursFrom: 'Qwen Cloud' }, timed = price(1, { kind: 'seller', name: 'Alibaba' }, auto)
+  now = { ...STATE, providers: STATE.providers.map((one, i) => i === 1 ? { ...one, models: [{ id: 'max', name: 'Max', price: timed, list: timed }] } : one) }
+  tell(now); render()
+  assert.ok(textOf(tree).includes('×2 Mon–Fri 01:00–04:00 UTC (Qwen Cloud)') && textOf(tree).includes('Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts).'))
+  assert.ok(all('tooltip', 'Nothing about you is sent').length === 1 && all('button', 'About: Update prices once a day').length === 1)
+  await press('Edit the price of Max')
+  assert.ok(textOf(tree).includes(`Left empty: ${hoursLine(timed)}, and not on Chinese public holidays.`))
+  await press('Save')
+  assert.deepEqual(sent.pop(), ['price', { provider: 'qwen-token-plan-individual', model: 'max', hours: '', peakFactor: 1 }])
+  await press('Edit the price of Max')
+  const choose = (at) => { nodes(tree).filter((n) => n.props.type === 'radio')[at].props.onChange(); render() }
+  choose(1); choose(0); choose(1)
+  await press('Save')
+  assert.deepEqual(sent.pop(), ['price', { provider: 'qwen-token-plan-individual', model: 'max', miss: 1, hit: 0.1, output: 4, hours: 'Mon-Fri 01:00-04:00', peakFactor: 2 }], 'an own price takes the hours along')
+  now = STATE; tell(now); render()
+
   await press('My gateway')
   await press('Edit the price of Mine')
   assert.ok(textOf(tree).includes('The first price of a model counts for its earlier calls too'))
@@ -159,7 +183,7 @@ test('the page: a line per provider, one open at a time, prices edited and Qwen 
   const buttons = async (at, left) => {
     now = { ...STATE, providers: STATE.providers.map((one, i) => i === at ? { ...one, left } : one) }
     tell(now); render()
-    if (!lines()[at]) await press(STATE.providers[at].name)
+    for (const [i, { name }] of STATE.providers.entries()) if (lines()[i] !== (i === at)) await press(name)
     return ['Connect', 'Sign in again', 'Refresh', 'Disconnect'].filter((name) => all('button', name).some((n) => textOf(n).trim() === name))
   }
   assert.deepEqual(await buttons(1, { state: 'reading' }), [])

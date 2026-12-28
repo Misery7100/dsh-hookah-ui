@@ -151,6 +151,7 @@ const controls = (h) => new Proxy({
   Menu: function Menu({ open, anchor, items, selectedId, onSelect }) {
     return [anchor, open && h('div', { role: 'menu' }, items.map(({ id, label }) => h('div', { key: id, role: 'menuitem', 'data-selected': id === selectedId, onClick: () => onSelect(id) }, label)))]
   },
+  Tooltip: function Tooltip({ label, children }) { return [children, h('span', { role: 'tooltip' }, label)] },
   Modal: function Modal({ title, closeLabel, onClose, footer, className, children }) {
     return h('div', { role: 'dialog', className, 'aria-label': title }, title, h('button', { 'aria-label': closeLabel, onClick: onClose }), h('div', {}, children), h('footer', {}, footer))
   },

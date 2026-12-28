@@ -1,7 +1,7 @@
 // What our plugins' pages share, built into each plugin's own browser file (spec 0051 row 2). dsh's controls come first:
 // this gives them our sizes and adds the rows of a settings page. A plugin that uses it puts kit.css on the page.
 import { useEffect, useState } from 'react'
-import { Button as DshButton, IconChevronDownOutlineRegular, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button as DshButton, IconChevronDownOutlineRegular, IconInfoOutlineRegular, Input, Menu, Modal, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** One class list; what is not a text is left out. */
 export const classes = (...names) => names.filter(name => typeof name === 'string' && name).join(' ')
@@ -25,9 +25,10 @@ export const Group = ({ title, hint, children }) => <section className="hui-kit-
   {children}
 </section>
 
-/** One setting: title and hint left, its control right; `tall` puts the control below them. */
-export const Row = ({ title, hint, tall = false, children }) => <div className="hui-kit-row" data-tall={tall ? '' : undefined}>
-  {title && <div className="hui-kit-text"><div className="hui-kit-title">{title}</div>{hint && <p className="hui-kit-hint">{hint}</p>}</div>}
+/** One setting: title and hint left, its control right; `tall` puts the control below them. `about` is a longer text behind an info icon, shown on hover, focus or a tap. */
+export const Row = ({ title, hint, about, tall = false, children }) => <div className="hui-kit-row" data-tall={tall ? '' : undefined}>
+  {title && <div className="hui-kit-text"><div className="hui-kit-title">{title}{about && <Tooltip label={about} side="top" maxWidth={320} portal openOnClick>
+    <button type="button" className="hui-kit-about" aria-label={`About: ${title}`}><IconInfoOutlineRegular aria-hidden="true" /></button></Tooltip>}</div>{hint && <p className="hui-kit-hint">{hint}</p>}</div>}
   {children}
 </div>
 

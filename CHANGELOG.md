@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Providers keeps the prices Projects counts spend with, from models.dev once a day or typed in by you. A plan's models have their list price. A new price leaves earlier spend as it was; the first price of a model counts for its earlier calls too.
 
+- Hours in which a model costs more or less come by themselves: DeepSeek's peak hours, and in a Qwen Token Plan Individual the night discount and DeepSeek's off-peak one. Chinese public holidays count as off-peak. They are read once a day with the prices; hours you type win.
+
 - To see what is left of a Qwen token plan, you paste a request copied from Qwen Cloud's page. Its sign-in part stays with dsh's keys, where dsh runs, and goes to qwencloud.com only. Qwen has no official way to ask, so this can stop working.
 
 - Settings have one page for the package, Hookah Harness. The look, Projects and Providers each have a switch there and a page with their own settings. Switched off, the look gives way to dsh's own at once, and Projects keeps its data.

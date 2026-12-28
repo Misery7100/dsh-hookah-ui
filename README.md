@@ -26,7 +26,8 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
   worktrees, reads their reports and keeps the project's memory. The page does nothing
   until you add a project.
 - **Providers**: what is left at DeepSeek and in a Qwen token plan, also in the model
-  menu, and what each model costs. Off until you switch it on.
+  menu, and what each model costs, peak hours and night discounts included. Off until
+  you switch it on.
 
 ## Install
 

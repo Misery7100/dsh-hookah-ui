@@ -1,8 +1,8 @@
 /** The public price list of models.dev, cut to what prices.js needs (0158 row 5). */
 
+import { page } from './hours.js'
+
 export const LIST_URL = 'https://models.dev/api.json'
-/** It is about 8 MB. */
-const MOST_BYTES = 64 * 1024 * 1024
 
 const amount = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0
 
@@ -20,8 +20,5 @@ export function cut(answer) {
 }
 
 export async function readList(fetch) {
-  const response = await fetch(LIST_URL, { signal: AbortSignal.timeout(60_000) })
-  if (!response.ok) throw new Error(`models.dev answered ${response.status}`)
-  if (Number(response.headers.get('content-length')) > MOST_BYTES) throw new Error('models.dev answered with too much')
-  return cut(await response.json())
+  return cut(await (await page(fetch, LIST_URL, 'models.dev')).json())
 }

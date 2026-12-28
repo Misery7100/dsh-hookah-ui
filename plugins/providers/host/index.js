@@ -3,11 +3,15 @@ import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { accountLeft, keyLeft } from './left.js'
+import { readDeepseek, readHolidays, readQwen } from './hours.js'
 import { readList } from './list.js'
 import { checkOwn, isPlan, priceOf } from './prices.js'
 import { quotaLeft, signInOf } from './qwen.js'
 
 export const name = 'hookah-providers'
+
+/** The public pages prices and hours come from, and what they are called on the page (0158 rows 5, 16). */
+const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeepseek], qwen: ['Qwen Cloud', readQwen], holidays: ['holiday-cn', readHolidays] }
 
 const HOUR = 3600_000, DAY = 24 * HOUR
 /** A reading older than this is taken again when a page asks (0158 row 9). */
@@ -48,7 +52,9 @@ export function apply(ctx, config = {}) {
   mkdirSync(root, { recursive: true })
   // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page.
   const store = file(join(root, 'store.json'), { update: true, menu: true, own: [] })
-  const list = file(join(root, 'list.json'), { at: 0, providers: {} })
+  /** What was last read of each of LISTS: { at, value }. */
+  const list = file(join(root, 'lists.json'), {})
+  const lists = () => Object.fromEntries(Object.entries(list.read()).map(([key, { value }]) => [key, value]))
   const warn = (what, error) => ctx.logger?.warn?.(`hookah-providers: ${what}: ${error?.message ?? error}`)
 
   /** dsh's providers and models. One that did not answer this time keeps the models it had. */
@@ -70,11 +76,11 @@ export function apply(ctx, config = {}) {
    * price has no numbers. One of a provider that did not answer is left out: nothing is known of it now.
    */
   async function prices() {
-    const all = await catalog(), { own } = store.read(), { providers } = list.read()
+    const all = await catalog(), { own } = store.read(), known = lists()
     const pairs = [...all.flatMap((group) => group.models.map((model) => [group.id, model.id])), ...own.map((one) => [one.provider, one.model])]
     return [...new Map(pairs.map((pair) => [JSON.stringify(pair), pair])).values()].flatMap(([provider, model]) => {
-      const price = priceOf(providers, own, provider, model)
-      const { source, ...numbers } = price ?? {}
+      const price = priceOf(known, own, provider, model)
+      const { source, hoursFrom, ...numbers } = price ?? {}
       return [{ provider, model, ...numbers }]
     })
   }
@@ -109,15 +115,32 @@ export function apply(ctx, config = {}) {
     },
   })
 
-  // ---- the list ----
+  // ---- the lists ----
 
-  let listError, tried = 0, updating
-  /** Read the list when it is a day old; after a failure not before an hour has passed (0158 row 5). */
+  /** By list: when it was last asked for, and why it did not answer. */
+  const tried = {}, failed = {}
+  let updating
+  /** Read what is a day old; after a failure not before an hour has passed (0158 row 5). */
   function update() {
-    if (!store.read().update || Date.now() - list.read().at < DAY || Date.now() - tried < HOUR - 60_000) return updating
-    tried = Date.now()
-    updating = readList(fetch).then((providers) => { list.write({ at: Date.now(), providers }); listError = undefined }, (error) => { listError = error.message; warn('no new prices', error) })
-      .then(tell).catch((error) => warn('prices not told', error)).finally(() => { updating = undefined })
+    if (updating !== undefined || !store.read().update) return updating
+    const now = Date.now(), kept = list.read()
+    const due = Object.keys(LISTS).filter((key) => now - (kept[key]?.at ?? 0) >= DAY && now - (tried[key] ?? 0) >= HOUR - 60_000)
+    if (due.length === 0) return undefined
+    // All at once and told once, so that a model's first price comes with its hours when both can be read.
+    updating = Promise.all(due.map(async (key) => {
+      const [who, read] = LISTS[key]
+      tried[key] = now
+      try {
+        const value = await read(fetch)
+        delete failed[key]
+        return [[key, { at: Date.now(), value }]]
+      } catch (error) {
+        failed[key] = String(error?.message ?? error)
+        warn(`${who} not read`, error)
+        return []
+      }
+    })).then((read) => { if (read.flat().length > 0) list.write({ ...list.read(), ...Object.fromEntries(read.flat()) }) }).then(tell)
+      .catch((error) => warn('prices not told', error)).finally(() => { updating = undefined })
     return updating
   }
 
@@ -166,14 +189,14 @@ export function apply(ctx, config = {}) {
 
   async function state() {
     update()
-    const { update: updates, menu, own } = store.read(), { at, providers } = list.read(), all = await catalog()
+    const { update: updates, menu, own } = store.read(), known = lists(), all = await catalog()
     for (const { id } of all) read(id)
     tell().catch((error) => warn('prices not told', error))
     return {
-      update: updates, menu, listAt: at || undefined, listError, busy: updating !== undefined || reading.size > 0,
+      update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key]).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
       providers: all.map(({ id, name, models }) => {
         const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
-        return { id, name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(providers, own, id, model.id), list: priceOf(providers, [], id, model.id) })) }
+        return { id, name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
       }),
     }
   }

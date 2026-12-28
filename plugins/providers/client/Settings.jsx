@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
-import { about, ago, amount, dollars, from, low, parts, priceLine } from './say.js'
+import { about, ago, amount, dollars, from, hoursLine, low, parts, priceLine } from './say.js'
 
 const QWEN = 'qwen-token-plan-individual', QWEN_PAGE = 'https://home.qwencloud.com/billing/subscription/token-plan-individual'
 
@@ -32,14 +32,19 @@ const number = value => value.trim() === '' ? null : Number(value.replace(',', '
 function PriceDialog({ provider, model, source, onClose }) {
   const { price, list } = model, start = price ?? list
   const [own, setOwn] = useState(price?.source.kind === 'own' || list === undefined), [state, send] = useSend(source), name = useId()
-  const [form, setForm] = useState({ miss: text(start?.miss), hit: text(start?.hit), output: text(start?.output), hours: price?.hours ?? '', peakFactor: text(price?.peakFactor ?? 1) })
+  const [form, setForm] = useState({ miss: text(start?.miss), hit: text(start?.hit), output: text(start?.output), hours: price?.hoursFrom ? '' : price?.hours ?? '', peakFactor: text(price?.hoursFrom ? 1 : price?.peakFactor ?? 1) })
   const field = (key, label, rest) => <Field label={label} value={form[key]} onChange={value => setForm({ ...form, [key]: value })} {...rest} />
   const save = async () => {
     const numbers = own && { miss: number(form.miss), hit: number(form.hit), output: number(form.output) }
     if (await send('price', { provider: provider.id, model: model.id, ...numbers, hours: form.hours, peakFactor: number(form.peakFactor) })) onClose()
   }
+  // An own price takes the hours along where they can be seen and changed; back at the list they are its own again.
+  const choose = value => {
+    setOwn(value)
+    if (list?.hoursFrom && (!value || price?.hoursFrom) && form.hours === (value ? '' : list.hours)) setForm({ ...form, hours: value ? list.hours : '', peakFactor: text(value ? list.peakFactor : 1) })
+  }
   const radio = (value, title, hint) => <label className="hui-pv-radio">
-    <input type="radio" name={name} checked={own === value} onChange={() => setOwn(value)} />
+    <input type="radio" name={name} checked={own === value} onChange={() => choose(value)} />
     <span>{title}<span className="hui-kit-hint">{hint}</span></span></label>
   return <Dialog title={`Price of ${model.name}`} close="Close" onClose={onClose} footer={<Footer state={state} idle="Save" busy="Saving…" onClose={onClose} onSubmit={save} />}>
     <div role="radiogroup" aria-label="Which price counts">
@@ -50,8 +55,8 @@ function PriceDialog({ provider, model, source, onClose }) {
       <div key={key}><span aria-hidden="true">{label}</span>{field(key, `${label}, dollars per million tokens`, { inputMode: 'decimal' })}</div>)}</div>}
     <div className="hui-pv-hours">
       <span aria-hidden="true">Cheaper or dearer hours, in UTC</span>
-      {field('hours', 'Cheaper or dearer hours, in UTC', { placeholder: 'None' })}
-      <p className="hui-kit-hint">For example Mon-Fri 01:00-04:00, 06:00-10:00</p>
+      {field('hours', 'Cheaper or dearer hours, in UTC', { placeholder: !own && list?.hours ? 'Kept up to date' : 'None' })}
+      <p className="hui-kit-hint">{!own && list?.hours ? `Left empty: ${hoursLine(list)}${list.except ? ', and not on Chinese public holidays' : ''}.` : `For example Mon-Fri 01:00-04:00, 06:00-10:00${list?.except ? '. Typed hours count on holidays too' : ''}`}</p>
     </div>
     {form.hours.trim() !== '' && <Row title="Price in those hours, times">{field('peakFactor', 'Price in those hours, times', { inputMode: 'decimal', className: 'hui-pv-short' })}</Row>}
     <p className="hui-kit-hint">{price === undefined ? 'The first price of a model counts for its earlier calls too.' : 'A new price counts from the next call. Earlier spend stays as it was.'}</p>
@@ -80,22 +85,22 @@ function Prices({ provider, onEdit }) {
   return <table className="hui-pv-prices">
     <thead><tr><th scope="col">$ per million tokens</th><th scope="col">Input</th><th scope="col">Cached</th><th scope="col">Output</th><td /></tr></thead>
     <tbody>{provider.models.map(model => <tr key={model.id}>
-      <th scope="row">{model.name}<span>{[from(model.price), model.price?.hours && `×${model.price.peakFactor} ${model.price.hours}`].filter(Boolean).join(' · ')}</span></th>
+      <th scope="row">{model.name}<span>{from(model.price)}</span>{model.price?.hours && <span>{hoursLine(model.price)}</span>}</th>
       {cell(model.price, 'miss')}{cell(model.price, 'hit')}{cell(model.price, 'output')}
       <td><button type="button" className="hui-pv-edit" aria-haspopup="dialog" aria-label={`Edit the price of ${model.name}`} onClick={() => onEdit(model.id)}>Edit</button></td>
     </tr>)}</tbody>
   </table>
 }
 
-function Provider({ provider, open, onOpen, source }) {
-  const id = useId(), [dialog, setDialog] = useState(undefined), [state, send] = useSend(source)
+function Provider({ provider, source }) {
+  const id = useId(), [open, setOpen] = useState(false), [dialog, setDialog] = useState(undefined), [state, send] = useSend(source)
   const { left } = provider, said = amount(left), more = parts(left), line = useRef(null)
   const qwen = provider.id === QWEN, connected = qwen && !['not-connected', 'reading'].includes(left.state)
   // The button that was pressed goes away with what it did, so the line takes the keyboard.
   const connect = () => setDialog(QWEN), closed = done => { setDialog(undefined); if (done) line.current?.focus() }
   const model = provider.models.find(one => one.id === dialog)
   return <li>
-    <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={onOpen}>
+    <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <span className="hui-pv-letter" aria-hidden="true">{provider.name.slice(0, 1).toUpperCase()}</span>
       <span className="hui-pv-name">{provider.name}<span className="hui-kit-hint" data-bad={left.error || left.state === 'signed-out' ? '' : undefined}>{about(provider)}</span></span>
       <span className="hui-pv-left" data-low={low(said?.percent)}>{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter"><span style={{ width: `${said.percent}%` }} /></span>}</span>
@@ -120,16 +125,17 @@ function Provider({ provider, open, onOpen, source }) {
 }
 
 export function Settings({ source }) {
-  const [state, setState] = useState(source.get()), [open, setOpen] = useState(undefined), [sent, send] = useSend(source)
+  const [state, setState] = useState(source.get()), [sent, send] = useSend(source)
   useEffect(() => { source.load(); return source.watch(setState) }, [])
   if (state === undefined) return <p className="hui-kit-hint" role="status">Reading…</p>
   if (state.error) return <Failed>{state.error}</Failed>
-  const { providers, update, menu, listAt, listError } = state
+  const { providers, update, menu, listAt, unread } = state
   return <div className="hui-pv">
     {providers.length === 0 ? <p className="hui-kit-hint">dsh lists no provider yet. Add one in Models.</p>
-      : <ul className="hui-pv-list">{providers.map(provider => <Provider key={provider.id} provider={provider} source={source} open={open === provider.id} onOpen={() => setOpen(open === provider.id ? undefined : provider.id)} />)}</ul>}
+      : <ul className="hui-pv-list">{providers.map(provider => <Provider key={provider.id} provider={provider} source={source} />)}</ul>}
     <Group title="Where it comes from">
-      <Row title="Update prices once a day" hint={['From models.dev. Nothing about you is sent.', listAt && `Last: ${ago(listAt)}.`, listError && `The last try failed: ${listError}.`].filter(Boolean).join(' ')}>
+      <Row title="Update prices once a day" about="Prices come from models.dev. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. Nothing about you is sent."
+        hint={[listAt && `Updated ${ago(listAt)}.`, unread.length > 0 && `Not read: ${unread.map(({ list, why, at }) => `${list} (${why}; ${at ? `what it said ${ago(at)} counts` : 'nothing known yet'})`).join(', ')}.`].filter(Boolean).join(' ')}>
         <Switch label="Update prices once a day" checked={update} onChange={update => { send('settings', { update }) }} /></Row>
       <Row title="Show what is left in the model menu"><Switch label="Show what is left in the model menu" checked={menu} onChange={menu => { send('settings', { menu }) }} /></Row>
       {sent.error && <Failed>{sent.error}</Failed>}

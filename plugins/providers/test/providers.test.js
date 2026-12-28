@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { apply } from '../host/index.js'
 import { accountLeft, keyLeft } from '../host/left.js'
+import { DEEPSEEK_URL, QWEN_URL, deepseekHours, holidaysUrl, peakOf, qwenHours, readHolidays } from '../host/hours.js'
 import { LIST_URL, cut } from '../host/list.js'
 import { checkOwn, listPrice, priceOf } from '../host/prices.js'
 import { quotaLeft, signInOf } from '../host/qwen.js'
@@ -35,9 +36,62 @@ test('a price is the owner\'s, the provider\'s, the plan\'s seller, the maker\'s
   assert.deepEqual(listPrice(providers, 'my-gateway', 'kimi-k3'), { miss: 3, hit: 0.35, output: 30, source: { kind: 'median', count: 5 } }, 'one at 0 is no seller')
   assert.equal(listPrice(providers, 'my-gateway', 'my-own-model'), undefined)
   const own = [checkOwn({ provider: 'my-gateway', model: 'kimi-k3', miss: 0, hit: 0, output: 0 }), checkOwn({ provider: 'deepseek-account', model: 'deepseek-flash', hours: ' Mon-Fri 01:00-04:00, 06:00-10:00 ', peakFactor: 2 })]
-  assert.deepEqual(priceOf(providers, own, 'my-gateway', 'kimi-k3'), { miss: 0, hit: 0, output: 0, hours: '', peakFactor: 1, source: { kind: 'own' } }, 'an own 0 is a price')
-  assert.deepEqual(priceOf(providers, own, 'deepseek-account', 'deepseek-flash'), { miss: 0.15, hit: 0.003, output: 0.6, hours: 'Mon-Fri 01:00-04:00, 06:00-10:00', peakFactor: 2, source: { kind: 'provider', name: 'DeepSeek' } }, 'own hours over the list\'s price')
-  assert.equal(priceOf(providers, [], 'my-gateway', 'my-own-model'), undefined)
+  assert.deepEqual(priceOf({ prices: providers }, own, 'my-gateway', 'kimi-k3'), { miss: 0, hit: 0, output: 0, hours: '', peakFactor: 1, source: { kind: 'own' } }, 'an own 0 is a price')
+  assert.deepEqual(priceOf({ prices: providers }, own, 'deepseek-account', 'deepseek-flash'), { miss: 0.15, hit: 0.003, output: 0.6, hours: 'Mon-Fri 01:00-04:00, 06:00-10:00', peakFactor: 2, source: { kind: 'provider', name: 'DeepSeek' } }, 'own hours over the list\'s price')
+  assert.equal(priceOf({ prices: providers }, [], 'my-gateway', 'my-own-model'), undefined)
+})
+
+const YEAR = new Date().getUTCFullYear()
+const WEEKDAYS = 'Mon-Fri 01:00-04:00, 06:00-10:00'
+/** LiteLLM's form: the prices per token are the peak ones, and what falls outside is named with its windows. */
+const LITELLM = { 'deepseek/deepseek-flash': { input_cost_per_token: 3e-7, output_cost_per_token: 1.2e-6, cache_read_input_token_cost: 6e-9,
+  off_peak_pricing: { input_cost_per_token: 1.5e-7, output_cost_per_token: 6e-7, cache_read_input_token_cost: 3e-9, windows: [{ hours_utc: ['00:00-01:00', '04:00-06:00', '10:00-00:00'], weekdays: [1, 2, 3, 4, 5] }, { hours_utc: '00:00-00:00', weekdays: [6, 7] }] } },
+'deepseek/flat': { input_cost_per_token: 1e-6 }, 'other/x': { input_cost_per_token: 1e-6 } }
+/** Qwen Cloud's page, its sentences as they stood on 2026-12-28. */
+const NIGHT = '  - **Qwen night discount**. For a limited time, calls to `qwen3.8-max` and `qwen3.8-flash` use 60% fewer Credits from 22:00 to 08:00 the next day (UTC+8).'
+const OFF_PEAK = '  - **DeepSeek off-peak discount**. For a limited time, calls to `deepseek-v4-pro-0813`, and `deepseek-v4.1-flash` use 50% fewer Credits during off-peak hours. Peak hours are 9:00–12:00 and 14:00–18:00 Beijing time (UTC+8) on weekdays. All other times are off-peak, including all day on weekends (even designated workdays) and Chinese public holidays.'
+const PAGE = `# Token Plan Individual\n\n  - \`qwen4-max-preview\` was retired at 10:00 on November 25, 2026. The preview discount no longer applies.\n${NIGHT}\n${OFF_PEAK}\n`
+const PAGES = { [DEEPSEEK_URL]: () => Response.json(LITELLM), [QWEN_URL]: () => new Response(PAGE), [holidaysUrl(YEAR)]: () => Response.json({ days: [{ date: `${YEAR}-01-01`, isOffDay: true }] }), [holidaysUrl(YEAR + 1)]: () => new Response('', { status: 404 }) }
+
+test('hours are read from three public pages, and a page in other words is a failure, not an end (0158 row 16)', async () => {
+  assert.deepEqual(deepseekHours(LITELLM), { 'deepseek-flash': { full: 0.3, hours: WEEKDAYS, factor: 2 } })
+  assert.deepEqual([{ hours_utc: '14:00-00:00' }, { hours_utc: '00:00-00:00' }, { weekday_timezone: 'Asia/Shanghai', windows: [{ hours_utc: ['10:00-01:00', '04:00-06:00'], weekdays: [1, 2, 3, 4, 5] }, { hours_utc: '00:00-24:00', weekdays: [6, 7] }] }].map(peakOf), ['00:00-14:00', '', WEEKDAYS])
+  assert.equal(peakOf({ hours_utc: '02:00-10:00' }), '00:00-02:00, 10:00-00:00')
+  for (const odd of [{}, { hours_utc: 'nights' }, { hours_utc: '01:00-02:00', weekday_timezone: 'Mars' }, { windows: [{ hours_utc: '01:00-02:00', weekdays: [2] }] }]) assert.throws(() => peakOf(odd))
+  const flash = LITELLM['deepseek/deepseek-flash']
+  assert.deepEqual(deepseekHours({ 'deepseek/x': LITELLM['deepseek/flat'], 'other/x': flash }), {}, 'DeepSeek has no peak hours any more')
+  for (const [answer, says] of [[{}, /no price list/], [{ 'deepseek/x': LITELLM['deepseek/flat'] }, /in another way/], [{ 'deepseek/x': { ...flash, output_cost_per_token: 9 } }, /do not fall alike/], [{ 'deepseek/x': { ...flash, off_peak_pricing: { ...flash.off_peak_pricing, windows: [{ hours_utc: 'x' }] } } }, /^Error: LiteLLM does not know the hours x/]]) assert.throws(() => deepseekHours(answer), says)
+
+  assert.deepEqual(qwenHours(PAGE), [{ models: ['qwen3.8-max', 'qwen3.8-flash'], hours: '14:00-00:00', factor: 0.4 }, { models: ['deepseek-v4-pro-0813', 'deepseek-v4.1-flash'], hours: WEEKDAYS, factor: 2, full: true, holidays: true }])
+  assert.deepEqual(qwenHours('# Token Plan Individual\nNo offers.'), [], 'the discounts have ended')
+  assert.deepEqual(qwenHours('# Token Plan Individual\nCache reads of `qwen4-max` cost 10%.\nThe night discount on `qwen3.8-max` has ended.'), [])
+  assert.throws(() => qwenHours('<html>Sign in'), /another page/)
+  for (const line of [NIGHT.replace('from 22:00', 'after 22:00'), OFF_PEAK.replace('on weekdays', 'daily'), NIGHT.replace('60%', '100%'), NIGHT.replaceAll('`', ''), NIGHT.replace('60% fewer', 'half the'), NIGHT.replace('(UTC+8).', '(UTC+8) on weekends only.'), NIGHT.replace(' use 60%', '\n use 60%'), OFF_PEAK.replace('9:00–12:00', '7:00–9:00'), OFF_PEAK.replace('Chinese public holidays.', 'every second Friday.')]) assert.throws(() => qwenHours(`# Token Plan Individual\n${line}`), /other words/, line)
+
+  const now = Date.UTC(2026, 11, 28), day = (date, isOffDay = true) => ({ date, isOffDay }), years = (next) => async (url) => url === holidaysUrl(2026) ? Response.json({ days: [day('2026-10-01'), day('2026-10-03'), day('2026-10-09', false)] }) : next()
+  assert.deepEqual(await readHolidays(years(() => Response.json({ days: [day('2027-01-01')] })), now), ['2026-10-01', '2027-01-01'], 'free weekdays only')
+  assert.deepEqual(await readHolidays(years(() => new Response('', { status: 404 })), now), ['2026-10-01'], 'next year is not out yet')
+  await assert.rejects(readHolidays(years(() => new Response('', { status: 500 })), now), /answered 500/)
+  await assert.rejects(readHolidays(async () => Response.json({ days: [] }), now), /no holidays of 2026/)
+})
+
+test('a list price comes with its provider\'s hours, on the price outside them; what is typed wins (0158 rows 4, 16)', () => {
+  const lists = { prices: cut({ ...LIST, alibaba: { name: 'Alibaba', models: { 'qwen3.8-max': model(2, 6, 0.2), 'deepseek-v4-pro': model(1.8, 3.6, 0.15), 'qwen4-max': model(1, 2, 0.1) } } }), deepseek: deepseekHours(LITELLM), qwen: qwenHours(PAGE), holidays: ['2026-10-01'] }
+  const plan = 'qwen-token-plan-individual', of = (provider, name, own = []) => { const { source, ...price } = priceOf(lists, own, provider, name); return price }
+  const peak = { hours: WEEKDAYS, peakFactor: 2, except: ['2026-10-01'] }, flash = { miss: 0.15, hit: 0.003, output: 0.6 }
+  assert.deepEqual(of('deepseek-account', 'deepseek-flash'), { ...flash, ...peak, hoursFrom: 'LiteLLM' })
+  const dear = { ...lists, prices: cut({ ...LIST, deepseek: { name: 'DeepSeek', models: { 'deepseek-flash': model(0.3, 1.2, 0.006) } } }) }
+  assert.deepEqual([priceOf(dear, [], 'deepseek-account', 'deepseek-flash')].map((p) => [p.miss, p.hit, p.output]), [[0.15, 0.003, 0.6]], 'a list with the peak price comes to the same')
+  assert.deepEqual(of(plan, 'qwen3.8-max'), { miss: 2, hit: 0.2, output: 6, hours: '14:00-00:00', peakFactor: 0.4, hoursFrom: 'Qwen Cloud' })
+  assert.deepEqual(of(plan, 'deepseek-v4-pro'), { miss: 0.9, hit: 0.075, output: 1.8, ...peak, hoursFrom: 'Qwen Cloud' }, 'the page names the dated model it stands for')
+  assert.equal(priceOf(lists, [], plan, 'deepseek-v4-pro').source.less, 50)
+  // Neither of Alibaba's lists has it: DeepSeek's own price is the one outside the hours already.
+  const made = { ...lists, prices: cut({ ...LIST, deepseek: { name: 'DeepSeek', models: { 'deepseek-v4.1-flash': model(0.15, 0.6, 0.003, 'deepseek/v4.1') } }, 'alibaba-token-plan': { name: 'Plan', models: { 'deepseek-v4.1-flash': model(0, 0, 0, 'deepseek/v4.1') } } }) }
+  assert.deepEqual([priceOf(made, [], plan, 'deepseek-v4.1-flash')].map((p) => [p.miss, p.peakFactor, p.source]), [[0.15, 2, { kind: 'maker', name: 'DeepSeek' }]])
+  assert.deepEqual([of(plan, 'qwen4-max').hours, of('my-gateway', 'qwen3.8-max').hours], ['', ''])
+  const own = (rest) => [checkOwn({ provider: plan, model: 'deepseek-v4-pro', ...rest })]
+  assert.deepEqual(of(plan, 'deepseek-v4-pro', own({ hours: 'Sat 01:00-02:00', peakFactor: 3 })), { miss: 0.9, hit: 0.075, output: 1.8, hours: 'Sat 01:00-02:00', peakFactor: 3 })
+  assert.deepEqual(of(plan, 'deepseek-v4-pro', own({ miss: 5, hit: 5, output: 5 })), { miss: 5, hit: 5, output: 5, hours: '', peakFactor: 1 })
 })
 
 test('a typed price is checked field by field (0158 row 6)', () => {
@@ -133,16 +187,16 @@ function bench({ web = {}, root = mkdtempSync(join(tmpdir(), 'hui-')), ...servic
 const line = ([, body], id) => body.providers.find((one) => one.id === id)
 
 test('prices: read once a day, own ones win, and who watches is told of a change only (0158 rows 4-7)', async () => {
-  const b = bench({ web: { [LIST_URL]: () => Response.json(LIST) } })
+  const b = bench({ web: { [LIST_URL]: () => Response.json(LIST), ...PAGES } })
   let told = 0
   const stop = b.service.watch(() => { told++ })
   await wait(20)
-  assert.deepEqual(b.asked, [LIST_URL], 'without a page open')
-  assert.deepEqual((await b.service.prices()).map((p) => [p.model, p.miss, p.peakFactor]), [['deepseek-flash', 0.15, 1], ['qwen4-max', 1.413, 1], ['my-own-model', undefined, undefined]], 'a model without a price has no numbers')
+  assert.deepEqual(b.asked.toSorted(), [LIST_URL, DEEPSEEK_URL, QWEN_URL, holidaysUrl(YEAR), holidaysUrl(YEAR + 1)].toSorted(), 'without a page open')
+  assert.deepEqual((await b.service.prices()).map((p) => [p.model, p.miss, p.peakFactor]), [['deepseek-flash', 0.15, 2], ['qwen4-max', 1.413, 1], ['my-own-model', undefined, undefined]], 'a model without a price has no numbers')
   const before = told
   await b.call('state')
   await wait(5)
-  assert.deepEqual([b.asked.filter((url) => url === LIST_URL).length, told], [1, before])
+  assert.deepEqual([b.asked.length, told], [5, before])
   assert.equal((await b.call('price', { provider: 'my-gateway', model: 'my-own-model', miss: 1, hit: 0.1, output: 2 }))[0], 200)
   assert.equal(told, before + 1)
   assert.deepEqual(await b.call('price', { provider: 'my-gateway', model: 'my-own-model', miss: 'x' }), [400, { error: 'Input must be a number, 0 or more' }])
@@ -161,8 +215,8 @@ test('prices: read once a day, own ones win, and who watches is told of a change
   // Off: nothing is asked. A failure keeps the page alive and is said.
   const failing = bench()
   await wait(20)
-  const [, { listError }] = await failing.call('state')
-  assert.equal(listError, 'offline')
+  const [, { unread }] = await failing.call('state')
+  assert.deepEqual(unread, ['models.dev', 'LiteLLM', 'Qwen Cloud', 'holiday-cn'].map((list) => ({ list, why: 'offline' })), 'and none was ever read')
   assert.equal(failing.asked.filter((url) => url === LIST_URL).length, 1, 'the next try is an hour away')
   failing.stop()
   const root = mkdtempSync(join(tmpdir(), 'hui-'))

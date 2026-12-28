@@ -14,7 +14,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A). A Qwen account that is signed out or could not be read also has Sign in again.
+    The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen account that is signed out or could not be read also has Sign in again.
   paths:
   - "plugins/providers/client/**"
   history:
@@ -23,6 +23,12 @@ decisions:
     was: |-
       The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A).
     why: p2#6
+  - at: "2026-12-28T05:59:32Z"
+    field: text
+    was: |-
+      The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A). A Qwen account that is signed out or could not be read also has Sign in again.
+    why: "The owner, 2026-12-28: both open at once"
+    from: p3#6
 - id: 3
   grade: ASSUMED
   text: |-
@@ -38,7 +44,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn, of two rows there the one with a cached price; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices if that is below the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source.
+    A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn, of two rows there the one with a cached price; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices if that is below the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source. A price stands for what counts outside its hours: where the hours are the dear ones and the list has the dear price, input, cached and output are divided by the factor. For the Qwen plan the list always has the dear price; for DeepSeek's own models LiteLLM's two prices tell which one models.dev has.
   paths:
   - plugins/providers/host/prices.js
   history:
@@ -58,16 +64,29 @@ decisions:
     was: |-
       A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices, at most at the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source.
     why: "Review of the fix: a list can hold a model twice"
+  - at: "2026-12-28T05:59:32Z"
+    field: text
+    was: |-
+      A model's price is the first of: the owner's own; the provider's own on models.dev when it is not 0; for Alibaba's plans the price of the same model at alibaba, then at alibaba-cn, of two rows there the one with a cached price; for a plan (token-plan or coding in the provider's name) the price of the model's maker; the median over all sellers of the same model that ask more than 0, field by field. Models are the same by the name after the last slash, in any case. Where a plan's model takes someone else's price and that list names no cached price, cached tokens count at the median of the other sellers' cached prices if that is below the input price, and the page says so; anywhere else a source without a cached price counts them as input. A seller without a cached price is left out of the cached median. List prices are rounded to six digits. The page names the source.
+    why: Hours come with the list price (row 16)
+    from: p3#3
 - id: 5
   grade: ASSUMED
   text: |-
-    List prices are read from https://models.dev/api.json when the kept ones are older than 24 hours, while the switch Update prices once a day is on (it is on at first). The request names no model and nothing about the user. A failed or malformed answer keeps the last list; the next try is an hour later.
+    List prices are read from https://models.dev/api.json, and hours from the three pages of row 16, when the kept ones are older than 24 hours, while the switch Update prices once a day is on (it is on at first). The requests name no model and nothing about the user. A failed or malformed answer keeps the last list; the next try is an hour later. What is due is read at once and told to Projects once.
   paths:
   - plugins/providers/host/list.js
+  history:
+  - at: "2026-12-28T05:59:32Z"
+    field: text
+    was: |-
+      List prices are read from https://models.dev/api.json when the kept ones are older than 24 hours, while the switch Update prices once a day is on (it is on at first). The request names no model and nothing about the user. A failed or malformed answer keeps the last list; the next try is an hour later.
+    why: Hours are read with the prices (owner, 2026-12-28)
+    from: p3#5
 - id: 6
   grade: ASSUMED
   text: |-
-    A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4). A comma counts as the decimal point. An own price of a model on no list is taken away with No price; there the dialog says that a first price counts for earlier calls too.
+    A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4). A comma counts as the decimal point. An own price of a model on no list is taken away with No price; there the dialog says that a first price counts for earlier calls too. An empty field for hours means, with the list price, the hours kept up to date, which stand under it, and with an own price none; My own price takes those hours along into the field. Typed hours win and stand on the price the page shows.
   paths:
   - "plugins/providers/client/**"
   - plugins/providers/host/prices.js
@@ -82,6 +101,12 @@ decisions:
     was: |-
       A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4).
     why: p2#4
+  - at: "2026-12-28T05:59:32Z"
+    field: text
+    was: |-
+      A price is edited in a dialog: list price kept up to date, or own price with input, cached and output; for both optional hours in UTC and what the price is multiplied by in them. A new price counts from the moment Projects learns of it, at once in the same dsh; earlier spend stays as it was (sketch 4). A comma counts as the decimal point. An own price of a model on no list is taken away with No price; there the dialog says that a first price counts for earlier calls too.
+    why: Typed hours and hours kept up to date meet in one dialog (row 16)
+    from: p3#4
 - id: 7
   grade: ASSUMED
   text: |-
@@ -152,3 +177,18 @@ decisions:
       A plan's bar turns amber under 15 percent left; a plan with several windows shows the one with the least left; the first letter of a provider stands for its logo.
     why: |-
       The owner, 2026-12-28: blue, amber at 15 percent or less, red at 5 or less; the accent colour read as a warning.
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Hours come by themselves with a list price: DeepSeek's own models from off_peak_pricing in LiteLLM's public price list (its windows turned round to the dear hours), the two discounts of the Qwen Token Plan Individual from https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview.md, and China's public holidays on weekdays of this year and the next from holiday-cn, on which dear hours do not count. They are read once a day under the switch of row 5, each list on its own: one that fails or cannot be understood keeps its last answer, and the page names it and why. A Qwen page without any percentage beside a model has no discounts any more; one that has it in other words is a failure. The dated model a page names stands for the undated one too.
+  from: p3#2
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Under a model stand the price's source, 'less 50%' where the list has the dear price, and its hours with their source: 'x2 Mon–Fri …' where they cost more, '60% off 14:00–00:00 UTC' where they cost less. That Chinese holidays are left out is said in the price dialog. Only the Qwen Token Plan Individual has hours, since the page read is about it alone. Typed hours count on holidays too.
+  from: p3#7
+- id: 18
+  grade: ASSUMED
+  text: |-
+    On Qwen's page every line about nights or peak hours has to read as one of the two known sentences to its end, unless it says that something has ended or no longer applies; anything else is a failure and the last hours stay. Without such a line there is no discount. DeepSeek's own hours end when LiteLLM still names off-peak prices, but none of DeepSeek's; when it names none at all, that is a failure. A plan's model priced at its maker's list is not divided again.
+  from: p3#8

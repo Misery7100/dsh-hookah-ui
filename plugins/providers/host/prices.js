@@ -85,9 +85,38 @@ export function checkOwn(entry) {
     : { ...price, miss: number('miss', 'Input'), hit: number('hit', 'Cached'), output: number('output', 'Output') }
 }
 
-/** The price in force: { miss, hit, output, hours, peakFactor, source }, or undefined when none is known. */
-export function priceOf(providers, own, provider, model) {
+/** A model by its own name, or by the dated one it stands for: 'deepseek-v4-pro' is 'deepseek-v4-pro-0813'. */
+const names = (models, model) => models.includes(model) || models.some((name) => name.startsWith(`${model}-`) && /^\d{4}$/.test(name.slice(model.length + 1)))
+
+/**
+ * A list price with the hours its provider names (0158 row 16). A price is what counts outside the hours, so where they
+ * are the dear ones and the list has the dear price, it is brought down to the other.
+ */
+function withHours(price, { deepseek = {}, qwen = [], holidays = [] }, provider, model) {
+  const own = listed(provider) === 'deepseek' ? deepseek[model] : undefined
+  const plan = provider === 'qwen-token-plan-individual' ? qwen.find((one) => names(one.models, model)) : undefined
+  const { hours, factor } = own ?? plan ?? {}
+  if (!hours) return { ...price, hours: '', peakFactor: 1 }
+  // models.dev has DeepSeek's own price outside the hours today; LiteLLM's tells which of the two a list means.
+  const isDear = ({ full, factor }) => factor > 1 && Math.abs(price.miss - full) < Math.abs(price.miss - full / factor)
+  const maker = price.source.kind === 'maker' ? deepseek[model] ?? { factor: 1 } : undefined
+  const dear = own ? isDear(own) : plan.full === true && (maker === undefined || isDear(maker))
+  const [miss, hit, output] = [price.miss, price.hit, price.output].map((n) => dear ? digits(n / factor) : n)
+  const except = own || plan.holidays ? holidays : []
+  return { ...price, ...dear && { source: { ...price.source, less: Math.round(100 - 100 / factor) } }, miss, hit, output, hours, peakFactor: factor, ...except.length > 0 && { except }, hoursFrom: own ? 'LiteLLM' : 'Qwen Cloud' }
+}
+
+/**
+ * The price in force: { miss, hit, output, hours, peakFactor, except, source, hoursFrom }, or undefined when none is
+ * known. What the owner typed wins: an own price has their hours or none, a list price theirs or else its provider's.
+ * @param lists - { prices, deepseek, qwen, holidays } as last read.
+ */
+export function priceOf(lists, own, provider, model) {
   const said = own.find((one) => one.provider === provider && one.model === model)
-  const { miss, hit, output, source } = said?.miss === undefined ? listPrice(providers, provider, model) ?? {} : { ...said, source: { kind: 'own' } }
-  return miss === undefined ? undefined : { miss, hit, output, hours: said?.hours ?? '', peakFactor: said?.peakFactor ?? 1, source }
+  if (said?.miss !== undefined) return { miss: said.miss, hit: said.hit, output: said.output, hours: said.hours, peakFactor: said.peakFactor, source: { kind: 'own' } }
+  const list = listPrice(lists.prices ?? {}, provider, model)
+  if (list === undefined) return undefined
+  const { except, hoursFrom, ...price } = withHours(list, lists, provider, model)
+  // Typed hours stand on the price the page shows, the one outside the provider's own.
+  return said?.hours ? { ...price, hours: said.hours, peakFactor: said.peakFactor } : { ...price, ...except && { except }, ...hoursFrom && { hoursFrom } }
 }

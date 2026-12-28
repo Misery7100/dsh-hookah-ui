@@ -17,3 +17,7 @@ entries:
   at: "2026-12-28T05:30:16Z"
   note: |-
     The owner, 2026-12-28, on the note under a plan's prices: "Should we show this disclaimer above price list?" Moved above the prices, so it is read before them. Also asked whether peak hours are captured: they are not, models.dev has no field for them (0 of 10,417 priced rows); hours are typed in the price dialog.
+- n: 4
+  at: "2026-12-28T06:00:10Z"
+  note: |-
+    The owner, 2026-12-28, on the line under Update prices once a day: "We can put detailed description unto tooltip (info icon near name or question icon) and show only 'Last x min ago' under it". Built: an info icon beside the title with dsh's own tooltip, opened by hover, focus or a tap; under it 'Updated 4 min ago', and what could not be read, since that asks for attention.

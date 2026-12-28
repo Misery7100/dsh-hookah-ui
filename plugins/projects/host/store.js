@@ -111,16 +111,22 @@ export function parsePeakHours(text) {
   return { days, ranges }
 }
 
+/** A price's hours, parsed, with the days on which they do not count; undefined without any (0158 row 16). */
+const hoursOf = (price) => {
+  const hours = price?.hours ? parsePeakHours(price.hours) : undefined
+  return hours && { ...hours, except: new Set(price.except) }
+}
+
 /** Whether epoch-ms `time` falls inside parsed peak hours. */
 export function isPeak(time, peak) {
   const date = new Date(time)
   const minute = date.getUTCHours() * 60 + date.getUTCMinutes()
-  return peak.days.has(date.getUTCDay()) && peak.ranges.some(([start, end]) => (start < end ? minute >= start && minute < end : minute >= start || minute < end))
+  return peak.days.has(date.getUTCDay()) && !peak.except?.has(date.toISOString().slice(0, 10)) && peak.ranges.some(([start, end]) => (start < end ? minute >= start && minute < end : minute >= start || minute < end))
 }
 
 /** The factor a price pays at `time`: its peakFactor inside its hours, 1 outside them or without hours. */
 export function priceFactor(price, time) {
-  const hours = price?.hours ? parsePeakHours(price.hours) : undefined
+  const hours = hoursOf(price)
   return hours !== undefined && isPeak(time, hours) ? price.peakFactor : 1
 }
 
@@ -130,7 +136,7 @@ export function priceFactor(price, time) {
  * the next such minute within 8 days, and `now` when none comes within them.
  */
 export function cheapestStart(price, now) {
-  const hours = price?.hours ? parsePeakHours(price.hours) : undefined
+  const hours = hoursOf(price)
   if (hours === undefined || price.peakFactor === 1) return now
   const cheap = (time) => isPeak(time, hours) === price.peakFactor < 1
   if (cheap(now)) return now
@@ -176,7 +182,7 @@ export function usageSummary(...ledgers) {
 
 /**
  * The price that counts for a call at `time`: the model's latest entry that had begun by then, else its first. Entries are
- * { provider, model, miss, hit, output, hours, peakFactor, from? }, oldest first; the first of a model has no `from`, and one
+ * { provider, model, miss, hit, output, hours, peakFactor, except?, from? }, oldest first; the first of a model has no `from`, and one
  * without numbers says that the model has no price since then.
  */
 export const priceAt = (prices, name, time) => {
@@ -186,7 +192,7 @@ export const priceAt = (prices, name, time) => {
 
 /** The ledger's key for calls at `time` under `price`: 'peak' or 'offPeak', with when the price began (0158 design 5.3). */
 export function periodOf(price, time) {
-  const period = price?.hours && isPeak(time, parsePeakHours(price.hours)) ? 'peak' : 'offPeak'
+  const hours = hoursOf(price), period = hours !== undefined && isPeak(time, hours) ? 'peak' : 'offPeak'
   return price?.from === undefined ? period : `${period}@${price.from}`
 }
 

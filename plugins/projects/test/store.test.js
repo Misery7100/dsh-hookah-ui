@@ -475,6 +475,11 @@ test('cheapestStart: the first minute a model pays its lowest factor, from the o
   assert.equal(priceFactor(peak, at('2026-12-21T04:00')), 1)
   assert.equal(priceFactor(night, at('2026-12-21T23:00')), 0.5)
   assert.equal(priceFactor(undefined, noon), 1)
+  // A holiday has none of the hours: the first cheap minute is at its midnight, and its calls are off-peak (0158 row 16).
+  const free = { ...peak, except: ['2026-12-21'] }
+  assert.deepEqual([priceFactor(free, at('2026-12-21T03:00')), priceFactor(free, at('2026-12-22T03:00'))], [1, 2])
+  assert.deepEqual([cheapestStart(free, at('2026-12-21T03:00')), cheapestStart({ ...peak, hours: 'Mon-Tue 00:00-24:00', except: ['2026-12-22'] }, at('2026-12-21T03:00'))], [at('2026-12-21T03:00'), at('2026-12-22T00:00')])
+  assert.equal(periodOf({ ...free, from: 5 }, at('2026-12-21T03:00')), 'offPeak@5')
 })
 
 test('a round report\'s replies, and which review threads are unanswered (0105 rows 9, 11)', () => {

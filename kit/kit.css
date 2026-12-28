@@ -26,6 +26,11 @@ textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize:
 .hui-kit-group + .hui-kit-group { margin-top: 26px }
 .hui-kit-group-title.hui-kit-group-title { margin: 0 0 2px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
 .hui-kit-hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere }
+.hui-kit-about { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: -2px 0 -2px 6px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--dsw-alias-label-tertiary); vertical-align: middle; cursor: pointer }
+.hui-kit-about::after { content: ''; position: absolute; inset: -12px }
+.hui-kit-about:hover { color: var(--dsw-alias-label-primary) }
+.hui-kit-about:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
+.hui-kit-about > svg { width: 14px; height: 14px }
 .hui-kit-row { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 10px 0 }
 .hui-kit-row + .hui-kit-row { border-top: .5px solid var(--dsw-alias-border-l2) }
 .hui-kit-row[data-tall] { flex-direction: column; align-items: stretch; gap: 8px }

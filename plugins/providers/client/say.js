@@ -58,7 +58,10 @@ export const dollars = n => n === 0 ? '0' : n >= .1 ? n.toLocaleString('en', { m
 
 export const from = price => price === undefined ? 'no price known' : {
   own: 'your price', provider: `${price.source.name} list`, seller: `${price.source.name} list`, maker: `${price.source.name} list`, median: price.source.count === 1 ? 'price of one seller' : `middle of ${price.source.count} sellers`,
-}[price.source.kind] + (price.source.cached ? ', cached price of others' : '')
+}[price.source.kind] + (price.source.less ? ` less ${price.source.less}%` : '') + (price.source.cached ? ', cached price of others' : '')
+
+/** When a price is another one: '×2 Mon–Fri 01:00–04:00, 06:00–10:00 UTC (LiteLLM)', '60% off 14:00–00:00 UTC (Qwen Cloud)'. */
+export const hoursLine = price => price?.hours ? `${price.peakFactor < 1 ? `${Math.round(100 - 100 * price.peakFactor)}% off` : `×${price.peakFactor}`} ${price.hours.replaceAll('-', '–')} UTC${price.hoursFrom ? ` (${price.hoursFrom})` : ''}` : ''
 
 export const priceLine = price => `$${dollars(price.miss)} input, $${dollars(price.hit)} cached, $${dollars(price.output)} output`
 

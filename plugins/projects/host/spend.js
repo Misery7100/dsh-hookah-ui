@@ -6,7 +6,7 @@ export function spend(app) {
   const { ctx, store } = app
 
   const nameOf = (price) => `${price.provider}/${price.model}`
-  const SAID = ['miss', 'hit', 'output', 'hours', 'peakFactor']
+  const SAID = ['miss', 'hit', 'output', 'hours', 'peakFactor', 'except']
 
   /** What the ledgers were counted under, as '<provider>/<model>@<from>', the key pricedCost looks up. */
   function counted() {
@@ -29,7 +29,7 @@ export function spend(app) {
     let { prices } = store.data, changed = false, recount = false
     for (const { provider, model, ...said } of given) {
       const name = nameOf({ provider, model }), last = prices.findLast((one) => nameOf(one) === name)
-      if (SAID.every((key) => last?.[key] === said[key])) continue
+      if (SAID.every((key) => String(last?.[key]) === String(said[key]))) continue
       changed = true
       prices.push({ provider, model, ...Object.fromEntries(SAID.filter((key) => said[key] !== undefined).map((key) => [key, said[key]])), ...(last === undefined ? {} : { from: now }) })
       recount ||= last === undefined && said.hours !== '' && keys.has(`${name}@`)

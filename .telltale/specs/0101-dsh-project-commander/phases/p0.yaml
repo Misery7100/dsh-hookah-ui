@@ -1827,3 +1827,25 @@ entries:
     0158 took the price list and its dialog off Projects' settings page, a line there says where it is; what this row decides is as it was
   evidence: "`node --test plugins/projects/test/client.test.js` in 0158 P2: 0 fail"
   action: decided
+- n: 194
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T05:54:21Z"
+  attempt: 1
+  claim: |-
+    The price history gained the days without hours (0158 row 16); still no session event type of our own, prices stay in Projects' own store
+  evidence: |-
+    `node --test plugins/projects/test/usage.test.js` 8 passed; `grep -rn "session/event" plugins/projects/host` shows listening only
+  action: decided
+- n: 195
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T05:54:21Z"
+  attempt: 1
+  claim: |-
+    The price history gained the days without hours (0158 row 16); no model or provider is named in Projects' code by it, the names stand in Providers
+  evidence: |-
+    `node --test plugins/projects/test/` 98 passed; `git diff plugins/projects/host` adds no model name
+  action: decided
