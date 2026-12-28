@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, with an ember in the crack that comes last, once his skin has been hot for three seconds, blue when he has finished: within 2.5 s blue climbs from his foot through what is left of his heat and takes the orange's place, his eyes turn blue, and a blue ember stays in the crack; red when he fails, where light of his eyes' colour shoots through his crack and the new ones in his front and is out before he falls apart along them, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+    The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. His front and his side both stand on the field, to the far corner. On a light page his stone is one step lighter (#5f5853 for #48423f). Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, with an ember in the crack that comes last, once his skin has been hot for three seconds, blue when he has finished: within 2.5 s blue climbs from his foot through what is left of his heat and takes the orange's place, his eyes turn blue, and a blue ember stays in the crack; red when he fails, where light of his eyes' colour shoots through his crack and the new ones in his front and is out before he falls apart along them, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
   history:
   - at: "2026-12-25T08:09:36Z"
     field: grade
@@ -80,6 +80,12 @@ decisions:
     was: |-
       The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, with an ember in the crack that comes last, once his skin has been hot for three seconds, blue when he has finished: within 2.5 s blue climbs from his foot through what is left of his heat and takes the orange's place, his eyes turn blue, and a blue ember stays in the crack; red when he fails, where light of his eyes' colour shoots through the cracks in his front and is out before he falls apart along them, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
     why: "Review 2026-12-27: his old crack is lit on the side too"
+  - at: "2026-12-28T06:15:55Z"
+    field: text
+    was: |-
+      The mascot is Mr. Coal: a worn block of hookah coal on the owner's own outline, with a fine pressed grain, one deep crack with a branch and two sunk eyes lit from inside; no hat, moustache, mouth or limbs. Heat comes from below, and the crack is colder than the skin while he heats and the warmer part while he cools. States: cold (he lands, glances about, dozes off after 14 s), at work (heat drawn up every 6.5 s), waiting (steady heat; hops and rocks in turn), finished (an ember that dies in 5 minutes while ash turns him pale, then asleep), failed (he burns up, breaks along his cracks and ends as a heap of ash). His glow, the light in his crack and his eyes have the colours of the dots beside the sessions: orange at work, amber when he asks, with an ember in the crack that comes last, once his skin has been hot for three seconds, blue when he has finished: within 2.5 s blue climbs from his foot through what is left of his heat and takes the orange's place, his eyes turn blue, and a blue ember stays in the crack; red when he fails, where light of his eyes' colour shoots through his crack and the new ones in his front and is out before he falls apart along them, none at rest; they blend from state to state. No dots or rings. He is drawn by the plugin's own code, and must not come near Grok Bot (flat simple shapes with large rounded eyes).
+    why: |-
+      Owner 2026-12-28 on the sketch 'Mr. Coal's foot and light theme': 1A, 2B, 3B, and the logo with it
   paths:
   - "plugins/ui/coal/**"
   - plugins/ui/client/coal.js
@@ -123,7 +129,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'; one that goes on, itself or by its subagents, stays and says 'still working'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
+    Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, with 'Mark all read'; one that goes on, itself or by its subagents, stays; after the name always the workspace, at the end how it stands: when it ended, 'still working', or 'failed' in red), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
   history:
   - at: "2026-12-25T07:03:56Z"
     field: grade
@@ -152,6 +158,12 @@ decisions:
       Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
     why: |-
       owner 2026-12-26: on each subagent's finish the unread state is lost and the main screen moves; ash is there almost at once
+  - at: "2026-12-28T06:15:55Z"
+    field: text
+    was: |-
+      Under the field of the start screen, in its column, up to three lists in this order: 'Waits for you' (a question with its words, an approval with the tool and the agent's reason, a plan), 'Since you were here' (sessions that ended unread, those with an error in red, with 'Mark all read'; one that goes on, itself or by its subagents, stays and says 'still working'), 'Next' (change requests that need somebody, automation of the next 24 hours). A list without content is not there; without any the screen is as before. The mascot is not part of it. (Owner 2026-12-25: 4A on the second canvas)
+    why: |-
+      Owner 2026-12-28 on the sketch 'Mr. Coal's foot and light theme': 1A, 2B, 3B, and the logo with it
 - id: 4
   grade: ASSUMED
   text: |-
@@ -219,7 +231,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    The logo is Mr. Coal in one colour (1A), on the same foot as he has: his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
   paths:
   - plugins/ui/client/brand-art.js
   - icon.svg
@@ -236,6 +248,12 @@ decisions:
     was: |-
       The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field, heating and cooling in 4.8 s each way. logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
     why: "Owner 2026-12-26: the new banner; its details are in spec 0021"
+  - at: "2026-12-28T06:15:55Z"
+    field: text
+    was: |-
+      The logo is Mr. Coal in one colour (1A): his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    why: |-
+      Owner 2026-12-28 on the sketch 'Mr. Coal's foot and light theme': 1A, 2B, 3B, and the logo with it
 - id: 11
   grade: ASSUMED
   text: |-
@@ -550,7 +568,7 @@ decisions:
 - id: 29
   grade: ASSUMED
   text: |-
-    There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; the higher he jumps the wider and weaker it is, at the top of a jump 1.4 times as wide and half as strong, and tipped on a corner he lets it out on the other side. Light and shadow are cut to the field's own shape, its round corner too: nothing of them is drawn in the air over its edge; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
+    There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow, on a light page at 45 % of it with a shadow at 70 % of what it was there; the higher he jumps the wider and weaker it is, at the top of a jump 1.4 times as wide and half as strong, and tipped on a corner he lets it out on the other side. Light and shadow are cut to the field's own shape, its round corner too: nothing of them is drawn in the air over its edge; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
   paths:
   - plugins/ui/coal/figure.js
   - plugins/ui/client/coal.js
@@ -572,6 +590,12 @@ decisions:
       There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
     why: |-
       owner 2026-12-26: 'Glow doesn't move and expand when Mr. Coal in air?' and 'Worth masking shadow and light probably? to avoid it in between Mr. Coal and input field as there is empty area'
+  - at: "2026-12-28T06:15:55Z"
+    field: text
+    was: |-
+      There is no fire. At work his glow rises on a draw every 6.5 s, and one to three small sparks come loose beside him, rise and go out within 2.4 s; when his state changes they fly on and fade. His light lies on the start screen's input field under him, about twice as wide as he is, in the colour and strength of his glow; the higher he jumps the wider and weaker it is, at the top of a jump 1.4 times as wide and half as strong, and tipped on a corner he lets it out on the other side. Light and shadow are cut to the field's own shape, its round corner too: nothing of them is drawn in the air over its edge; in a session he is behind the field, and none is seen. Small coals have neither. In a session he is drawn 30 times a second while sparks fly, 12 else.
+    why: |-
+      Owner 2026-12-28 on the sketch 'Mr. Coal's foot and light theme': 1A, 2B, 3B, and the logo with it
 - id: 30
   grade: ASSUMED
   text: |-

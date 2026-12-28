@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** the look is a plugin of its own inside the package. Settings saved for it before are not read until the line `name: hookah-harness` is removed from the row `hookah-ui` in the profile's `cordis.patch.yml`.
 
+- Mr. Coal stands flat on the input field, his front and his side. The logo, the icons and the small coals have the same foot.
+
+- On the light theme Mr. Coal is a lighter stone, and his glow and his shadow on the field are softer.
+
+- "Since you were here" always shows the workspace beside a session's name. How the session stands is at the end of the row: when it ended, "still working", or "failed" in red.
+
 - The setting "Interactive replies" moved from General to Hookah Harness, Look.
 
 ## [0.6.0] - 2026-12-27

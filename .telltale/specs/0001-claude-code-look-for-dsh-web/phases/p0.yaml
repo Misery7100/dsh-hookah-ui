@@ -2498,3 +2498,13 @@ entries:
     0158 adds a plugin row and its files to package.json; the package is still one for dsh 0.3.0-rc.2, with nothing of it needed at run time but dsh
   evidence: "`node --test plugins/core/test/ test/` in 0158 P2: 15 tests, 0 fail"
   action: decided
+- n: 237
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T06:16:43Z"
+  attempt: 1
+  claim: |-
+    one new rule in start.css, for a failed row's end; it stands under html[data-hookah-ui] like the others
+  evidence: "`node --test plugins/ui/test/css.test.mjs` ℹ pass 12 ℹ fail 0"
+  action: decided

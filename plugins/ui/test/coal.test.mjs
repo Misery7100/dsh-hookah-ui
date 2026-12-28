@@ -184,7 +184,7 @@ test('in the page: the sparks fly on in one line, and Reduce Motion has none', t
 
 test('he breaks along cracks that grew from the old ones, into pieces that fill him', () => {
   const area = p => Math.abs(p.reduce((n, q, i) => { const v = p[(i + 1) % p.length]; return n + q[0] * v[1] - v[0] * q[1] }, 0)) / 2
-  const whole = area([[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [83, 70], [76, 81], [40, 83], [9, 82], [0, 73], [-2, 42], [1, 11]])
+  const whole = area([[6, 1], [33, -1], [61, 0], [63, 10], [83, 14], [85, 44], [84, 73], [79, 83], [40, 83.4], [6, 83], [0, 77], [-2, 42], [1, 11]])
   assert.ok(Math.abs(PIECES.reduce((n, one) => n + area(one.p), 0) / whole - 1) < .01)
   assert.ok(PIECES.net.every(crack => crack.from >= 0 && crack.to <= 1))
   assert.ok(act('fail', BREAK - .01).cracks > .97)
@@ -784,6 +784,16 @@ test('his shadow goes with the jump: fainter the higher he is, but nearly as wid
   // A heap lies flat, and more to the left than he stood.
   const heap = shadow({ ...act('fail', 14) }), low = pose => Math.max(...[...coal({ end: [90, 20], ...pose }).matchAll(/<path d="M[-\d.]+ 0C[-\d.]+ [\d.]+ [-\d.]+ ([\d.]+) /g)].map(one => +one[1]))
   assert.ok(Math.abs((heap.l + heap.r) / 2 + 6) < 1 && heap.o < rest.o && low(act('fail', 14)) < low({}) / 2, JSON.stringify(heap))
+})
+
+test('his front and his side both stand on the field, and on a light page he is lighter and glows half as much on it', () => {
+  const drawn = theme => coal({ ...act('work', 25), end: [90, 20], theme })
+  const foot = drawn('dark').match(/L79 83L([-\d.]+) ([-\d.]+)L/)
+  assert.ok(foot && +foot[1] === 100 && +foot[2] >= 79 && +foot[2] <= 83, 'the far corner of his side')
+  const glow = theme => +/id="hc\d+s"><stop stop-color="[^"]*" stop-opacity="([^"]*)"/.exec(drawn(theme))[1]
+  assert.ok(glow('dark') > 0 && Math.abs(glow('light') / glow('dark') - .45) < .05, `${glow('light')} of ${glow('dark')}`)
+  const stone = theme => parseInt(/id="hc\d+c"[^>]*><stop stop-color="#(..)/.exec(drawn(theme))[1], 16)
+  assert.ok(stone('light') > stone('dark') + 15)
 })
 
 test('asleep he sends up three letters, one after another, and none once he is awake', t => {

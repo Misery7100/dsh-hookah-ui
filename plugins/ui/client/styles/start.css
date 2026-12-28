@@ -200,6 +200,9 @@ html[data-hookah-ui] [data-hui-line] [data-hui-end] {
   flex: none;
   margin-inline-start: auto;
 }
+html[data-hookah-ui] [data-hui-line] [data-hui-end="bad"] {
+  color: var(--dsw-alias-state-error-primary);
+}
 html[data-hookah-ui] [data-hui-lists] button[data-hui-line]:focus-visible {
   outline-offset: -2px;
   border-radius: 12px;

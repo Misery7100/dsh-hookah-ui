@@ -1,6 +1,6 @@
-"""Cuts the logo (Mr. Coal in one colour) out of his outline in src/coal/figure.js.
+"""Cuts the logo (Mr. Coal in one colour) out of his outline in plugins/ui/coal/figure.js.
 
-Prints the paths for src/client/brand-art.js. Needs shapely, which the plugin does not:
+Prints the paths for plugins/ui/client/brand-art.js. Needs shapely, which the plugin does not:
   python3 -m venv /some/where && /some/where/bin/pip install shapely && /some/where/bin/python logo.py
 """
 from math import hypot
@@ -10,8 +10,8 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-WHOLE = [(6, 1), (27, -14), (54, -16), (82, -15), (84, -5), (104, -1), (106, 29), (104, 55), (97, 66), (76, 81), (40, 83), (9, 82), (0, 73), (-2, 42), (1, 11)]
-RIM = [(-6, 1.2), (6, 1), (61, 0), (63, 10), (83, 14), (85, 44), (83, 70), (76, 81), (73, 85.7)]
+WHOLE = [(6, 1), (27, -14), (54, -16), (82, -15), (84, -5), (104, -1), (106, 29), (105, 70), (100, 80), (79, 83), (40, 83.4), (6, 83), (0, 77), (-2, 42), (1, 11)]
+RIM = [(-6, 1.2), (6, 1), (61, 0), (63, 10), (83, 14), (85, 44), (84, 73), (79, 83), (76.6, 87.8)]
 # On the mark's 24-unit box: 22.6 units wide, in the middle.
 K = 22.6 / 108
 BOX = [K, 0, 0, K, 12 - 52 * K, 12 - 33.5 * K]

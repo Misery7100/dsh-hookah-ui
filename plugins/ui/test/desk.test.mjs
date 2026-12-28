@@ -16,7 +16,7 @@ let cells = [], at = 0, dirty = false, effects = []
 const effect = (run, deps) => { const i = at++, was = cells[i]; if (!was || !deps || deps.some((d, n) => d !== was[n])) effects.push(run); cells[i] = deps ?? [] }
 globalThis.__desk = { useRef: value => cells[at] ? cells[at++] : (cells[at++] = { current: value }), useEffect: effect, useLayoutEffect: effect,
   useState(value) { const i = at++; cells[i] ??= [value]; return [cells[i][0], next => { cells[i] = [typeof next === 'function' ? next(cells[i][0]) : next]; dirty = true }] } }
-const { useAsked } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
+const { standing, useAsked } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
 
 const NOW = Date.parse('2026-12-25T12:00:00Z'), HOUR = 3_600_000
 const question = (options, rest = {}) => ({ kind: 'question', key: 'q', questions: [{ id: 'one', question: 'Which store?', options: options.map(label => ({ label })), ...rest }] })
@@ -343,6 +343,11 @@ test('the field\'s place belongs to the main start screen alone, and is given up
   for (const rule of rules) assert.match(rule, /\[data-phase=\\?["']?hero|\[data-conversation-variant=\\?["']?main/, rule)
   assert.ok(rules.some(rule => rule.includes(':not([data-hui-keyboard])')))
   assert.match(readFileSync('plugins/ui/lib/client.js', 'utf8'), /data-hui-lists/)
+})
+
+test('a row ends in how the session stands, and one that works again is not a failure', () => {
+  const t = key => key, end = (failed, busy) => standing({ failed }, busy, '5 min ago', t)
+  assert.deepEqual([end(false, false), end(false, true), end(true, false), end(true, true)], [{ end: '5 min ago' }, { end: 'busy' }, { end: 'failed', bad: true }, { end: 'busy' }])
 })
 
 test('every language has every word, and the conversation copy has the place', () => {

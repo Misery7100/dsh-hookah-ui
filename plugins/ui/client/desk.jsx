@@ -5,21 +5,21 @@ import { deskOf } from './desk.js'
 import { useHeld } from './held.js'
 
 export const deskTexts = {
-  en: { waits: 'Waits for you', since: 'Since you were here', next: 'Next', read: 'Mark all read', open: 'Open', plan: 'A plan to review', failed: 'ended with an error', busy: 'still working',
+  en: { waits: 'Waits for you', since: 'Since you were here', next: 'Next', read: 'Mark all read', open: 'Open', plan: 'A plan to review', failed: 'failed', busy: 'still working',
     checks: 'checks failed', conflict: 'has a conflict', changes: 'changes requested', task: 'automation', in: 'in {t}', more: 'Show {n} more', less: 'Show less', lost: 'Not sent. Open the session to answer.', sent: 'Answered: {a}' },
-  zh: { waits: '等待你处理', since: '你离开之后', next: '接下来', read: '全部标为已读', open: '打开', plan: '有计划待审阅', failed: '因错误结束', busy: '仍在运行',
+  zh: { waits: '等待你处理', since: '你离开之后', next: '接下来', read: '全部标为已读', open: '打开', plan: '有计划待审阅', failed: '失败', busy: '仍在运行',
     checks: '检查失败', conflict: '存在冲突', changes: '需要修改', task: '自动任务', in: '{t}后', more: '再显示 {n} 项', less: '收起', lost: '未发送。请打开会话回答。', sent: '已回答：{a}' },
-  ja: { waits: 'あなたの対応待ち', since: '前回以降', next: '次の予定', read: 'すべて既読にする', open: '開く', plan: '確認待ちのプラン', failed: 'エラーで終了', busy: '作業を継続中',
+  ja: { waits: 'あなたの対応待ち', since: '前回以降', next: '次の予定', read: 'すべて既読にする', open: '開く', plan: '確認待ちのプラン', failed: '失敗', busy: '作業を継続中',
     checks: 'チェックに失敗', conflict: '競合あり', changes: '変更の依頼あり', task: '自動タスク', in: '{t}後', more: 'さらに {n} 件を表示', less: '表示を減らす', lost: '送信できませんでした。セッションを開いて回答してください。', sent: '回答済み：{a}' },
-  es: { waits: 'Te esperan', since: 'Desde tu última visita', next: 'Lo siguiente', read: 'Marcar todo como leído', open: 'Abrir', plan: 'Un plan por revisar', failed: 'terminó con un error', busy: 'sigue trabajando',
+  es: { waits: 'Te esperan', since: 'Desde tu última visita', next: 'Lo siguiente', read: 'Marcar todo como leído', open: 'Abrir', plan: 'Un plan por revisar', failed: 'falló', busy: 'sigue trabajando',
     checks: 'fallaron las comprobaciones', conflict: 'tiene un conflicto', changes: 'se pidieron cambios', task: 'automatización', in: 'en {t}', more: 'Mostrar {n} más', less: 'Mostrar menos', lost: 'No se envió. Abre la sesión para responder.', sent: 'Respondido: {a}' },
-  fr: { waits: 'En attente de vous', since: 'Depuis votre passage', next: 'À suivre', read: 'Tout marquer comme lu', open: 'Ouvrir', plan: 'Un plan à relire', failed: 'terminée par une erreur', busy: 'toujours en cours',
+  fr: { waits: 'En attente de vous', since: 'Depuis votre passage', next: 'À suivre', read: 'Tout marquer comme lu', open: 'Ouvrir', plan: 'Un plan à relire', failed: 'échec', busy: 'toujours en cours',
     checks: 'vérifications en échec', conflict: 'a un conflit', changes: 'modifications demandées', task: 'automatisation', in: 'dans {t}', more: 'Afficher {n} de plus', less: 'Afficher moins', lost: 'Non envoyé. Ouvrez la session pour répondre.', sent: 'Répondu : {a}' },
-  de: { waits: 'Wartet auf Sie', since: 'Seit Ihrem letzten Besuch', next: 'Als Nächstes', read: 'Alle als gelesen markieren', open: 'Öffnen', plan: 'Ein Plan zur Prüfung', failed: 'mit einem Fehler beendet', busy: 'arbeitet noch',
+  de: { waits: 'Wartet auf Sie', since: 'Seit Ihrem letzten Besuch', next: 'Als Nächstes', read: 'Alle als gelesen markieren', open: 'Öffnen', plan: 'Ein Plan zur Prüfung', failed: 'fehlgeschlagen', busy: 'arbeitet noch',
     checks: 'Prüfungen fehlgeschlagen', conflict: 'hat einen Konflikt', changes: 'Änderungen angefordert', task: 'Automatisierung', in: 'in {t}', more: '{n} weitere anzeigen', less: 'Weniger anzeigen', lost: 'Nicht gesendet. Öffnen Sie die Sitzung, um zu antworten.', sent: 'Beantwortet: {a}' },
-  ru: { waits: 'Ждут вас', since: 'Пока вас не было', next: 'Дальше', read: 'Отметить всё прочитанным', open: 'Открыть', plan: 'План на проверку', failed: 'завершилось с ошибкой', busy: 'ещё работает',
+  ru: { waits: 'Ждут вас', since: 'Пока вас не было', next: 'Дальше', read: 'Отметить всё прочитанным', open: 'Открыть', plan: 'План на проверку', failed: 'ошибка', busy: 'ещё работает',
     checks: 'проверки не прошли', conflict: 'есть конфликт', changes: 'запрошены изменения', task: 'автоматизация', in: 'через {t}', more: 'Показать ещё {n}', less: 'Свернуть', lost: 'Не отправлено. Откройте сеанс, чтобы ответить.', sent: 'Ответ: {a}' },
-  pt: { waits: 'Esperam por você', since: 'Desde a sua visita', next: 'A seguir', read: 'Marcar tudo como lido', open: 'Abrir', plan: 'Um plano para revisar', failed: 'terminou com um erro', busy: 'ainda trabalhando',
+  pt: { waits: 'Esperam por você', since: 'Desde a sua visita', next: 'A seguir', read: 'Marcar tudo como lido', open: 'Abrir', plan: 'Um plano para revisar', failed: 'falhou', busy: 'ainda trabalhando',
     checks: 'verificações falharam', conflict: 'tem um conflito', changes: 'alterações solicitadas', task: 'automação', in: 'em {t}', more: 'Mostrar mais {n}', less: 'Mostrar menos', lost: 'Não enviado. Abra a sessão para responder.', sent: 'Respondido: {a}' },
 }
 
@@ -68,14 +68,17 @@ function Waiting({ row, mine, space, t, open, answer }) {
 }
 
 /** A row that opens something. `why` is a reason that has to be read; a workspace's name may give way. */
-const Line = ({ mark, name, about, why, end, onClick }) =>
-  <li><button type="button" data-hui-line="" onClick={onClick}>{mark}<span data-hui-name="">{name}</span><span data-hui-about={why ? 'why' : ''}>{why ?? about}</span><span data-hui-end="">{end}</span></button></li>
+const Line = ({ mark, name, about, why, end, bad, onClick }) =>
+  <li><button type="button" data-hui-line="" onClick={onClick}>{mark}<span data-hui-name="">{name}</span><span data-hui-about={why ? 'why' : ''}>{why ?? about}</span><span data-hui-end={bad ? 'bad' : ''}>{end}</span></button></li>
 
-/** One that ended unread, or goes on after that. */
+/** What stands at the end of its row: that it goes on, that it failed, or else `end`, when it ended. */
+export const standing = (row, busy, end, t) => busy ? { end: t('busy') } : row.failed ? { end: t('failed'), bad: true } : { end }
+
+/** One that ended unread, or goes on after that: beside its name always its workspace. */
 function Ended({ row, space, end, t, open }) {
   const busy = useHeld({ state: row.busy ? 'work' : 'done' }, row.id).state === 'work'
   return <Line mark={<span data-hui-dot={row.failed ? 'red' : 'blue'} aria-hidden="true" />} name={row.name}
-    about={busy ? t('busy') : space} why={row.failed && !busy ? t('failed') : undefined} end={end} onClick={() => { open(row.id) }} />
+    about={space} {...standing(row, busy, end, t)} onClick={() => { open(row.id) }} />
 }
 
 /** One list, folded to its first rows; `aside` is what stands at the end of its title. Rows that are `settled` do not count. */

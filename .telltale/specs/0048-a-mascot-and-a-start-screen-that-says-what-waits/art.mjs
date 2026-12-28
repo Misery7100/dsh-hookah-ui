@@ -47,10 +47,10 @@ const LOOK = {
 const k = 2.42, X = 1020, Y = 262, END = 1240
 const stands = (t, vein) => ({ ...act('work', t), vein, mood: {}, lid: 1, eyes: 'open', bits: [], lit: 0, large: true, look: [-1.3, .1] })
 /**
- * What lies on the field under him, at this size finer than his own: a shadow only where his front stands on it, dark at
+ * What lies on the field under him, at this size finer than his own: a shadow where his front and his side stand on it, dark at
  * his foot and soft all round, and, `warm`, the light of his heat.
  */
-const under = (c, warm) => `<g clip-path="url(#U)"><g transform="translate(${X} ${Y}) scale(${k})">${warm ? `<ellipse cx="-8" cy="1" rx="78" ry="21" fill="url(#W)"/>` : `<g fill="#140b08"><ellipse cx="-8" cy="0" rx="40" ry="6.5" opacity="${c.shade[1]}" filter="url(#B)"/><ellipse cx="-8.5" cy="0" rx="32.5" ry="2.1" opacity="${c.shade[0]}" filter="url(#A)"/></g>`}</g></g>`
+const under = (c, warm) => `<g clip-path="url(#U)"><g transform="translate(${X} ${Y}) scale(${k})">${warm ? `<ellipse cx="-8" cy="1" rx="78" ry="21" fill="url(#W)"/>` : `<g fill="#140b08"><ellipse cx="0" cy="0" rx="49" ry="6.5" opacity="${c.shade[1]}" filter="url(#B)"/><ellipse cx="1" cy="0" rx="42.5" ry="2.1" opacity="${c.shade[0]}" filter="url(#A)"/></g>`}</g></g>`
 for (const [theme, c] of Object.entries(LOOK)) {
   const file = at(`.github/assets/banner-${theme}.svg`), was = readFileSync(file, 'utf8')
   // Kept from the banner before: the ground (its gradient and its dots), the name and the frame.
