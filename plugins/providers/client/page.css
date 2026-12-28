@@ -67,7 +67,6 @@ div[data-hui-left] { position: relative; display: grid; grid-template: auto auto
 .hui-pv-card button:hover { color: var(--dsw-alias-label-primary) }
 .hui-pv-card-top, .hui-pv-card-end { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-label-secondary) }
 .hui-pv-card-top > span, .hui-pv-card-end > span { flex: 1 }
-.hui-pv-card-top > button { color: var(--dsw-alias-label-primary) }
 .hui-pv-card-top > button:hover { text-decoration: underline; text-underline-offset: 2px }
 .hui-pv-card-top svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
 .hui-pv-card > ul { display: grid; gap: 14px; margin: 12px 0; padding: 0; list-style: none }
@@ -79,7 +78,7 @@ div[data-hui-left] { position: relative; display: grid; grid-template: auto auto
 .hui-pv-foot-name, .hui-pv-foot-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px }
 :is(.hui-pv-foot-name, .hui-pv-foot-line) > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .hui-pv-foot-name > :first-child { font-weight: 500 }
-.hui-pv-foot-name > :nth-child(2):not(:last-child), .hui-pv-foot-line:not([data-low]) > :nth-child(3), .hui-pv-foot-line > :nth-child(2) { color: var(--dsw-alias-label-secondary) }
+.hui-pv-foot-name > :nth-child(2):not(:last-child), .hui-pv-foot-line > :nth-child(2) { color: var(--dsw-alias-label-secondary) }
 .hui-pv-foot-line > :first-child { color: var(--dsw-alias-label-primary) }
 .hui-pv-foot-line > :nth-child(3) { min-width: 62px; text-align: end }
 .hui-pv-foot-line > .hui-pv-meter { flex: 0 0 100%; margin: 5px 0 0 }

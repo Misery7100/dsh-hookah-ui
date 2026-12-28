@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An approved change request has the green circled check in the sidebar and in a session's hover card too, as in the session panel.
 
+- In the card of usage and balance, what is used of a plan stands out as a balance does, and "See all" is grey until you point at it.
+
 - Mr. Coal stays in sight while a menu is open over the input field, unless the menu reaches him.
 
 - Toasts are cards of one width. Those of the sidebar, such as the one after archiving a session, have a title, details under it, actions in a row of their own and a cross. The time left stands beside the first action and stops while you point at one of them.

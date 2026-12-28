@@ -60,3 +60,19 @@ entries:
   options:
   - names and amounts in the model menu only
   lean: in both
+- n: 12
+  decision: 19
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T20:53:42Z"
+  attempt: 1
+  claim: |-
+    in the card of usage and balance a balance was bright and what is used of a plan grey, and See all as bright as the numbers (owner, 2026-12-28)
+  evidence: plugins/providers/client/page.css:65-86
+  action: departed
+  proposal: |-
+    ASSUMED: In the card at the ring the numbers, percent used and balance, are bright (amber and red near the end); when a window begins anew, a bonus, the age and See all are grey, See all bright under the pointer.
+  options:
+  - "the balance grey too: nothing in the card stands out then"
+  - "See all grey only: two kinds of numbers stay"
+  lean: numbers bright, the rest grey
