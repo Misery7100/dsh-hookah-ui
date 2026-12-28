@@ -43,6 +43,7 @@ test('the model menu: a style per provider with a number, none when switched off
   const css = menuCss({ menu: true, providers })
   assert.ok(css.includes('[data-menu-group]:has([data-provider-id="deepseek-account"]) > [data-menu-group-heading]::after { content: "$14.82 left" }'))
   assert.ok(css.includes('[data-provider-id="odd\\5c u\\22 \\5d \\7b \\7d "]') && css.includes('content: "1.00 \\5c u\\22 \\7d  left"') && !css.includes('"none"'))
+  assert.ok(css.split('\n').every(rule => rule.startsWith(':is([data-model-menu], [data-composer-overlay]) ')), 'also in the list of the command /model (0161 row 8)')
   assert.deepEqual([menuCss({ menu: false, providers }), menuCss(), menuCss({ error: 'x' })], ['', '', ''])
 })
 

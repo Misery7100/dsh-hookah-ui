@@ -1,9 +1,9 @@
 diff --git a/src/client/HuiMenu.module.css b/src/client/HuiMenu.module.css
 new file mode 100644
-index 0000000..8c7d865
+index 0000000..5e2c0d4
 --- /dev/null
 +++ b/src/client/HuiMenu.module.css
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,237 @@
 +/* hookah-harness (spec 0161). Colours are the plugin's roles, dsh's where they are missing. */
 +
 +/* A line on the field's upper edge, as wide as the field: the lists stand on it. */
@@ -68,9 +68,18 @@ index 0000000..8c7d865
 +  cursor: pointer;
 +}
 +
++/* The mark's colour comes after it. */
++.back {
++  background: transparent;
++}
++
 +.at {
 +  anchor-name: --hui-at;
 +  background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
++}
++
++.back.at {
++  color: var(--dsw-alias-label-primary);
 +}
 +
 +.quiet {
@@ -192,7 +201,6 @@ index 0000000..8c7d865
 +  padding: 0 9px;
 +  border: 0;
 +  border-radius: 8px;
-+  background: transparent;
 +  color: var(--dsw-alias-label-secondary);
 +  font: inherit;
 +  text-align: left;
@@ -235,10 +243,10 @@ index 0000000..8c7d865
 +}
 diff --git a/src/client/HuiMenu.tsx b/src/client/HuiMenu.tsx
 new file mode 100644
-index 0000000..71cf05e
+index 0000000..7f200ab
 --- /dev/null
 +++ b/src/client/HuiMenu.tsx
-@@ -0,0 +1,268 @@
+@@ -0,0 +1,275 @@
 +/**
 + * hookah-harness (spec 0161): the "+" and "/" menus as a narrow card at the field's left end; a full list takes the
 + * first one's place, and what a command does stands beside its row. The focus stays in the field, as with dsh's menu, so its keys come through `onKeys`. Which row is
@@ -261,6 +269,8 @@ index 0000000..71cf05e
 +const TOP_MARGIN = 48
 +
 +const CONTROL = 'button:not(:disabled), a[href], [role="button"], input:not(:disabled)'
++/** Key of the row back above a full list. */
++const BACK = 'back'
 +/** A menu or dialog of dsh's that one of our rows opened. */
 +const OPEN_ELSEWHERE = '[data-menu-material]:not([data-composer-overlay] *), [role="dialog"][aria-modal="true"]'
 +
@@ -312,11 +322,19 @@ index 0000000..71cf05e
 +    marked.current = query
 +    // What one typed in full is what one means, also where it stands lower, such as a skill under commands.
 +    const exact = query === '' ? undefined : [...rows.values()].find(row => 'item' in row && row.item.name.toLowerCase() === query.toLowerCase())
-+    const first = exact?.key ?? seen()[0]?.dataset.huiPick ?? null
++    const first = exact?.key ?? seen().find(row => row.dataset.huiPick !== BACK)?.dataset.huiPick ?? null
 +    if (first !== at) setAt(first)
 +  })
 +
++  const back = (): void => {
++    setAt(open === null ? null : `open:${open}`)
++    setSide(null)
++  }
 +  const act = (key: string): ArbitrateOutcome => {
++    if (key === BACK) {
++      back()
++      return 'consumed'
++    }
 +    const row = rows.get(key)
 +    if (row === undefined) {
 +      // With the focus on it, the menu it opens takes the arrows.
@@ -345,17 +363,14 @@ index 0000000..71cf05e
 +    onPick(row.source, row.index)
 +    return 'pick-highlighted'
 +  }
-+  const back = (): void => {
-+    setAt(open === null ? null : `open:${open}`)
-+    setSide(null)
-+  }
 +  // A second Escape before the next drawing, as from a second press on "+", closes it all.
 +  const went = useRef(false)
 +  useLayoutEffect(() => { went.current = false })
 +  const handle = (key: ArbitrateKey): ArbitrateOutcome | undefined => {
 +    if (key === 'up' || key === 'down') {
 +      const list = seen(), now = list.findIndex(row => row.dataset.huiPick === at)
-+      const next = list[now < 0 ? key === 'down' ? 0 : list.length - 1 : (now + (key === 'down' ? 1 : -1) + list.length) % list.length]
++      const top = list.findIndex(row => row.dataset.huiPick !== BACK)
++      const next = list[now < 0 ? key === 'down' ? top : list.length - 1 : (now + (key === 'down' ? 1 : -1) + list.length) % list.length]
 +      if (next?.dataset.huiPick === undefined) return undefined
 +      setAt(next.dataset.huiPick)
 +      next.scrollIntoView({ block: 'nearest' })
@@ -477,7 +492,7 @@ index 0000000..71cf05e
 +  const row = at === null ? undefined : rows.get(at)
 +  const said = plus || row === undefined || 'open' in row ? undefined : row.item.description
 +  const list = (content: ReactNode, parts: readonly HuiPart[]): ReactNode => (
-+    <div role="listbox" aria-label={t('suggestions.aria')} aria-activedescendant={parts.some(one => one.rows.some(own => own.key === at)) ? `${id}${String(at)}` : undefined}>{content}</div>
++    <div role="listbox" aria-label={t('suggestions.aria')} aria-owns={open === null ? undefined : `${id}${BACK}`} aria-activedescendant={at === BACK || parts.some(one => one.rows.some(own => own.key === at)) ? `${id}${String(at)}` : undefined}>{content}</div>
 +  )
 +  const entries = (group: 'access' | 'plugin'): ReactNode => hui.rows.filter(one => one.group === group).map(one => (
 +    <div key={one.key} id={`${id}entry:${one.key}`} data-hui-pick={`entry:${one.key}`} className={clsx(css.entry, at === `entry:${one.key}` && css.at)} onMouseMove={() => { if (at !== `entry:${one.key}`) setAt(`entry:${one.key}`) }}>
@@ -490,7 +505,7 @@ index 0000000..71cf05e
 +    <div ref={wrap} className={css.wrap} data-trigger-menu="" onMouseDown={keep} onPointerDownCapture={() => { inside.current = true }}>
 +      <div ref={box} className={clsx(css.box, plus && css.anchor)}>
 +        <List key={open ?? ''} maxHeight={maxHeight} back={open === null ? undefined : (
-+          <button type="button" className={css.back} onMouseDown={(event) => { event.preventDefault(); back() }}>
++          <button type="button" id={`${id}${BACK}`} role="option" aria-selected={at === BACK} data-hui-pick={BACK} className={clsx(css.back, at === BACK && css.at)} onMouseDown={press(BACK)} onMouseMove={() => { if (at !== BACK) setAt(BACK) }}>
 +            <span className={css.icon} aria-hidden><IconChevronLeftOutlineRegular size={12} /></span>{t(open === 'skills' ? 'hui.skills' : 'hui.commands')}
 +          </button>
 +        )}>

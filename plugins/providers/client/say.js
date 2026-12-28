@@ -68,14 +68,17 @@ export const priceLine = price => `$${dollars(price.miss)} input, $${dollars(pri
 /** A text as a CSS string: what is not plain goes as its number, so nothing in it can end the string. */
 const quoted = value => `"${[...String(value)].map(c => /[\w .,%$:/-]/.test(c) ? c : `\\${c.codePointAt(0).toString(16)} `).join('')}"`
 
-/** The style that writes a provider's other name, and what is left beside it, in dsh's model menu (0158 rows 3, 21). */
+/** dsh's model menu, and the list of models the command /model opens over the field. */
+const MENU = ':is([data-model-menu], [data-composer-overlay])'
+
+/** The style that writes a provider's other name, and what is left beside it, there (0158 rows 3, 21). */
 export function menuCss({ menu, providers = [] } = {}) {
   const rules = providers.flatMap(({ id, name, renamed, left }) => {
-    const heading = `[data-model-menu] [data-menu-group]:has([data-provider-id=${quoted(id)}]) > [data-menu-group-heading]`, said = menu ? menuText(left) : undefined
-    return [...renamed ? [`${heading} { font-size: 0 }`, `${heading}::before { content: ${quoted(name)}; font-size: var(--hui-menu-heading, 11px) }`] : [], ...said === undefined ? [] : [`${heading}::after { content: ${quoted(said)} }`]]
+    const heading = `${MENU} [data-menu-group]:has([data-provider-id=${quoted(id)}]) > [data-menu-group-heading]`, said = menu ? menuText(left) : undefined
+    return [...renamed ? [`${heading} { font-size: 0 !important }`, `${heading}::before { content: ${quoted(name)}; font-size: var(--hui-menu-heading, 11px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }`] : [], ...said === undefined ? [] : [`${heading}::after { content: ${quoted(said)} }`]]
   })
-  return rules.length === 0 ? '' : `[data-model-menu] [data-menu-group-heading] { display: flex; justify-content: space-between; gap: 12px }
-[data-model-menu] [data-menu-group-heading]::after { flex: none; margin-inline-start: auto; font-size: var(--hui-menu-heading, 11px); font-weight: 400; font-variant-numeric: tabular-nums }
+  return rules.length === 0 ? '' : `${MENU} [data-menu-group-heading] { display: flex; justify-content: space-between }
+${MENU} [data-menu-group-heading]::after { flex: none; margin-inline-start: auto; padding-inline-start: 12px; font-size: var(--hui-menu-heading, 11px); font-weight: 400; font-variant-numeric: tabular-nums }
 ${rules.join('\n')}`
 }
 

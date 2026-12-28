@@ -17,10 +17,42 @@ html[data-hookah-ui] [data-trigger-menu] {
 /* Spec 0161 row 8: the list a command opens there, such as the models, leaves Mr. Coal his place; and what a control in
    the "+" card opens stands beside that card (data-hui-plus and the anchor are the input-trigger copy's). */
 html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] {
+  bottom: calc(100% + 6px);
   right: auto;
-  width: min(320px, 100%);
+  width: min(280px, 100%);
+  padding: 5px;
   /* On the start screen of a low window dsh measures up to the window's edge, under the title row. */
   max-height: min(320px, 50dvh - 60px) !important;
+}
+html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] [role='option'],
+html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] input {
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 13px;
+  line-height: 20px;
+}
+html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] [data-menu-group-heading] {
+  padding-inline: 9px;
+}
+/* A few levels of access need no search: with a pointer its field, which has the focus and so the keys, lies unseen
+   behind the rows until one types. A press beside them focuses it again. */
+@media (hover: hover) {
+  html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label*='/permission'] > input:placeholder-shown {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    opacity: 0;
+    cursor: default;
+  }
+}
+@media (width < 480px) {
+  html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] [role='option'],
+  html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label] input {
+    min-height: 44px;
+    font-size: 14px;
+  }
 }
 @media (width >= 768px) {
   html[data-hookah-ui][data-hui-plus] body > [data-menu-material][data-anchor-side] {

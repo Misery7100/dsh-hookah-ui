@@ -41,7 +41,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    'All skills ›' and 'All commands ›' put their list in the place of the first card on a press, Enter or Tab, with a row back above it, at every width; resting on them opens nothing. What the marked row does stands in a tip beside the card, 4px off, its lower edge on the row's, at most 220px wide and four lines; under 540px of field it is there for screen readers only. The "+" card has none.
+    'All skills ›' and 'All commands ›' put their list in the place of the first card on a press, Enter or Tab, with a row back above it, at every width; resting on them opens nothing. The row back is a row as the others: it lights up under the pointer, arrows reach it (up from the first row, down from the last), Enter goes back; the first row of the list has the mark at first. What the marked row does stands in a tip beside the card, 4px off, its lower edge on the row's, at most 220px wide and four lines; under 540px of field it is there for screen readers only. The "+" card has none.
   paths:
   - plugins/ui/patches/dsh-client-ui-input-trigger.patch
   history:
@@ -57,6 +57,12 @@ decisions:
       A row with › that has a list of ours opens it in a second card, 220px wide, 4px beside the first, on a press, Enter, Tab or after the pointer has rested on it for 200ms. The description of the marked row stands at that card's foot, two lines high always, so no row moves. Under 540px of field the second list takes the first one's place, with a row back above it.
     why: "the owner: the description beside the row, less width"
     from: p2#3
+  - at: "2026-12-28T20:14:53Z"
+    field: text
+    was: |-
+      'All skills ›' and 'All commands ›' put their list in the place of the first card on a press, Enter or Tab, with a row back above it, at every width; resting on them opens nothing. What the marked row does stands in a tip beside the card, 4px off, its lower edge on the row's, at most 220px wide and four lines; under 540px of field it is there for screen readers only. The "+" card has none.
+    why: the row back read as a heading (owner, 2026-12-28)
+    from: p3#4
 - id: 4
   grade: ASSUMED
   text: |-
@@ -98,7 +104,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The lists of models and access levels a command opens over the field are at most 320px wide and min(320px, half the window less 60px) high. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
+    The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
   paths:
   - plugins/ui/client/styles/overlays.css
   history:
@@ -108,6 +114,12 @@ decisions:
       The lists of models and access levels a command opens over the field are 320px wide at most. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
     why: in a low window the list went under the title row
     from: p1#3
+  - at: "2026-12-28T20:14:53Z"
+    field: text
+    was: |-
+      The lists of models and access levels a command opens over the field are at most 320px wide and min(320px, half the window less 60px) high. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
+    why: "rows of 42px beside the card's 28px (owner, 2026-12-28)"
+    from: p3#2
 - id: 9
   grade: ASSUMED
   text: |-
@@ -118,6 +130,20 @@ decisions:
   text: |-
     the two copies are switched one by one; both are built from one dsh version, so they match together
   from: p1#9
+- id: 11
+  grade: ASSUMED
+  text: |-
+    With a pointer, the search field over the access levels a command opens lies unseen behind the rows until one types; it has the focus, so arrows, Enter and Escape work, and a press beside the rows focuses it again. On touch, and in the list of models, it is in sight.
+  paths:
+  - plugins/ui/client/styles/overlays.css
+  from: p3#3
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The model-selection copy puts the provider's id (data-provider-id) on the name in the headings of the command /model, and the style of Providers (spec 0158 rows 3 and 21) writes the other name and what is left there as in the model menu. Without that copy the list has dsh's names and no amounts.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-model-selection.patch
+  from: p3#5
 declined:
 - from: p2#2
   at: "2026-12-28T11:32:23Z"

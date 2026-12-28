@@ -213,3 +213,30 @@ index 3cb84c2..986e43d 100644
            {pane.kind === 'effort' && (
              <>
                {state.error !== null && lastActionRef.current === 'load' && (
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 3918baa..8c1ba75 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -9,6 +9,7 @@
+  * inline error) without forking the state. Continuable subagents use the same entries with their own Session id.
+  */
+ // Type-only: the carrier types, the forwarded Host-event face and the ctx.remote merge.
++import { createElement } from 'react'
+ import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types'
+ import type {} from '@deepseek-ai/dsh-api-session-controller/client'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+@@ -52,11 +53,13 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
+   const rows: SelectOption[] = []
+   for (const group of orderModelProviders(directory.groups)) {
+     const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
++    // hookah-harness (spec 0161): the heading says which provider it is, as the model menu's rows do; the popup only draws it.
++    const heading = createElement('span', { 'data-provider-id': group.id }, name) as unknown as string
+     for (const model of group.models) {
+       rows.push({
+         id: rowId(group.id, model.id),
+         label: model.name,
+-        group: { name: group.id, label: name },
++        group: { name: group.id, label: heading },
+         ...(directory.current !== null
+           && directory.current.provider === group.id
+           && directory.current.model === model.id

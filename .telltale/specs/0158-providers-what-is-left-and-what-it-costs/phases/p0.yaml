@@ -45,3 +45,18 @@ entries:
   at: "2026-12-28T08:53:11Z"
   note: |-
     Owner 2026-12-28: 'make the quota ring a bit smaller (closer to reference) to reduce it's visual weight'. Measured in their picture: ring 12.5px, line 2px, button 25px. Was 15px, 2.4px and 30px.
+- n: 11
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T20:14:53Z"
+  attempt: 1
+  claim: |-
+    the list of the command /model, which the "/" card opens, had neither the names nor the amounts of the model menu (owner, 2026-12-28)
+  evidence: plugins/providers/client/say.js:70-85
+  action: departed
+  proposal: |-
+    ASSUMED: the list of /model over the input field has them too, by the same style and switch
+  options:
+  - names and amounts in the model menu only
+  lean: in both

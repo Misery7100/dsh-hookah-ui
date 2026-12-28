@@ -1,0 +1,83 @@
+# telltale: the log of phase 3 of spec 0161: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 161
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-28T20:07:49Z"
+  plan: |-
+    Owner 2026-12-28: the lists that Access and Model open from the / card have bigger rows than the + card, and the model list lacks the names and amounts of Providers; the row back does not light up. Files: plugins/ui/client/styles/overlays.css (row 8: 280px, 6px off, 28px rows, 13px, 44px on a phone; the search field of the access list shows once one types); plugins/ui/.forks/dsh-client-ui-input-trigger HuiMenu.tsx and its css (row 3: the row back is a row for pointer and arrows); plugins/ui/.forks/dsh-client-ui-model-selection index.ts (provider id on the group's heading); plugins/providers/client/say.js (0158 rows 3 and 21: the same style reaches that list); tests; changelog. Not settled by a row: how the id reaches the heading; the access list's search field.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T20:09:51Z"
+  attempt: 1
+  claim: |-
+    dsh's popup for a command has rows of 42px (32px and its padding), 320px of width and 11px headings, so Access and Model from the / card did not look like the card they came from
+  evidence: plugins/ui/client/styles/overlays.css:17-60
+  action: departed
+  proposal: |-
+    ASSUMED: The lists of models and access levels a command opens over the field have the measures of the / card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at 12px; at most min(320px, half the window less 60px) high. A menu of dsh's that a control in the + card opens stands beside the card, its lower edge on the card's, from 768px up.
+  options:
+  - |-
+    a copy of dsh-client-ui-commands with our own component: icons too, one more package to keep
+  - "styles only: no icons"
+  lean: styles only
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T20:09:51Z"
+  attempt: 1
+  claim: the access list has three rows under a search field that keeps the focus
+  evidence: plugins/ui/client/styles/overlays.css:36-41
+  action: decided
+  proposal: |-
+    ASSUMED: The search field over the three access levels a command opens is out of sight until one types; it keeps the focus, so arrows, Enter and Escape work. The list of models shows its field.
+  options:
+  - "always show it: a row more than the + card's list"
+  lean: show it once one types
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-28T20:09:51Z"
+  attempt: 1
+  claim: |-
+    the row back above a full list did not light up under the pointer and arrows passed it by, so it read as a heading
+  evidence: plugins/ui/patches/dsh-client-ui-input-trigger.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The row back above a full list is a row as the others: it lights up under the pointer, arrows reach it (up from the first row, down from the last), Enter goes back. The first row of the list has the mark at first.
+  options:
+  - "light up on hover only: the keyboard keeps Escape"
+  lean: a row as the others
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T20:09:51Z"
+  attempt: 1
+  claim: |-
+    the list of the command /model names a provider in a heading without its id, so Providers could not write its name and amount there
+  evidence: plugins/ui/patches/dsh-client-ui-model-selection.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The model-selection copy puts the provider's id (data-provider-id) on the name in the headings of the command /model, and the style of Providers (spec 0158 rows 3 and 21) writes the other name and what is left there as in the model menu. Without that copy the list has dsh's names and no amounts.
+  options:
+  - "dsh's popup copied with a field for it: one more package"
+  lean: the id in the heading
+- n: 6
+  at: "2026-12-28T20:11:03Z"
+  note: |-
+    Headings of these lists are dsh's 11px, as in the model menu, not the 12px of p3#2: at 12px a provider's name and what is left did not fit on one line in 280px. A name too long for the line ends in an ellipsis, in both places.
+- n: 7
+  at: "2026-12-28T20:14:44Z"
+  note: |-
+    After the review: with a pointer the unseen search field lies behind the rows, so a press beside them focuses it again; on touch, where dsh does not focus it, it stays in sight. The row back is an option with an id that the list owns. While sources load, Down starts under the row back. Kept: a name of dsh's own may wrap, only another name ends in an ellipsis; the rule holds for any count of access levels and for any list a command opens; a provider that failed to load keeps dsh's name; with the look off and Providers on, dsh's own list has names and amounts too. design.md section 4 (only made narrow) is superseded by row 8.
+- n: 8
+  at: "2026-12-28T20:14:44Z"
+  review: |-
+    17 findings: 5 fixed (keyboard on touch, focus beside the rows, the row back for screen readers, first Down while loading, a test for the heading's id), 7 logged (p3#7, rows 0158#3 and #21 amended), 5 already logged

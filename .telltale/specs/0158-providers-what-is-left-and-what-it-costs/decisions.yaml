@@ -32,7 +32,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    What is left shows in two places outside the settings: in the model menu, beside the provider's name in the list of models, which a switch on the page hides, and in the sidebar's foot (row 19). The input field stays as it is (sketch 2B). In the menu a number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
+    What is left shows in two places outside the settings: in the model menu and in the list the command /model opens, beside the provider's name, which a switch on the page hides, and in the sidebar's foot (row 19). The input field stays as it is (sketch 2B). In the menu a number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
   paths:
   - "plugins/providers/client/**"
   history:
@@ -47,6 +47,17 @@ decisions:
       In a chat what is left shows only in the model menu, beside the provider's name in the list of models; the input field stays as it is (sketch 2B). A switch on the page hides it. A number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
     why: |-
       p0#6: the owner asked for the balances and quotas beside the account and picked B on the sketch
+  - at: "2026-12-28T20:15:01Z"
+    field: text
+    was: |-
+      What is left shows in two places outside the settings: in the model menu, beside the provider's name in the list of models, which a switch on the page hides, and in the sidebar's foot (row 19). The input field stays as it is (sketch 2B). In the menu a number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
+    why: the list of /model over the field lacked them (owner, 2026-12-28)
+    from: p0#11
+  - at: "2026-12-28T20:15:10Z"
+    field: text
+    was: |-
+      What is left shows in two places outside the settings: in the model menu and in the list the command \/model opens, beside the provider\'s name, which a switch on the page hides, and in the sidebar's foot (row 19). The input field stays as it is (sketch 2B). In the menu a number that could not be read again shows its age instead of its end date; an empty balance says Nothing left.
+    why: stray backslashes from the shell taken out
 - id: 4
   grade: ASSUMED
   text: |-
@@ -247,7 +258,7 @@ decisions:
 - id: 21
   grade: ASSUMED
   text: |-
-    A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh's model menu, there also while amounts are switched off. dsh's own settings keep dsh's name, and a screen reader may hear both names in the model menu, since a style cannot take dsh's out.
+    A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh's model menu and in the list of the command /model, there also while amounts are switched off. dsh's own settings keep dsh's name, and a screen reader may hear both names in the model menu, since a style cannot take dsh's out.
   paths:
   - "plugins/providers/**"
   history:
@@ -256,3 +267,13 @@ decisions:
     was: |-
       A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh's model menu, there also while amounts are switched off. dsh's own settings keep dsh's name.
     why: review 2026-12-28, finding 8
+  - at: "2026-12-28T20:15:01Z"
+    field: text
+    was: |-
+      A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh's model menu, there also while amounts are switched off. dsh's own settings keep dsh's name, and a screen reader may hear both names in the model menu, since a style cannot take dsh's out.
+    why: the list of /model over the field lacked them (owner, 2026-12-28)
+  - at: "2026-12-28T20:15:10Z"
+    field: text
+    was: |-
+      A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh\'s model menu and in the list of the command \/model, there also while amounts are switched off. dsh's own settings keep dsh's name, and a screen reader may hear both names in the model menu, since a style cannot take dsh's out.
+    why: stray backslashes from the shell taken out

@@ -2690,3 +2690,18 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 405 pass, 0 fail
   action: decided
+- n: 257
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T20:10:03Z"
+  attempt: 1
+  claim: |-
+    touched the look's sheet for the lists a command opens; every selector still hangs on html[data-hookah-ui], and package copies keep their styles in their own modules
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 410 tests, 0 failed
+  action: decided
+- n: 258
+  at: "2026-12-28T20:11:03Z"
+  note: |-
+    The close-out of row 3 for the lists a command opens (spec 0161 p3) was written before its test run was read: one test failed then, on a selector list that could not be filed. Since the rule was split, all 410 pass.
