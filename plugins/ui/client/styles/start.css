@@ -22,6 +22,8 @@ html[data-hookah-ui] [data-hui-lists] header {
   gap: 12px;
   justify-content: space-between;
   margin-bottom: 6px;
+  /* In line with what the rows begin and end with. */
+  padding-inline: 14px;
 }
 html[data-hookah-ui] [data-hui-lists] h2 {
   margin: 0;

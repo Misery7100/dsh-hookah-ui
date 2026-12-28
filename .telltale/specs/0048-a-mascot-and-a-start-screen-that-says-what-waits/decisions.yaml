@@ -674,6 +674,13 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+- id: 35
+  grade: ASSUMED
+  text: |-
+    A list's title and 'Mark all read' on the start screen stand 14px in, in line with the rows' marks and times, as 'Show N more' does. The title stays with one list only: it is what says why these sessions are here.
+  paths:
+  - plugins/ui/client/styles/start.css
+  from: p0#62
 declined:
 - from: p2#6
   at: "2026-12-25T07:30:36Z"

@@ -2738,3 +2738,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 412 tests, 0 failed
   action: decided
+- n: 262
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-28T20:50:10Z"
+  attempt: 1
+  claim: |-
+    a padding for the start screen's list titles, in the look's sheet; no copy touched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/providers/test/ plugins/core/test/ test/` 412 tests, 0 failed
+  action: decided

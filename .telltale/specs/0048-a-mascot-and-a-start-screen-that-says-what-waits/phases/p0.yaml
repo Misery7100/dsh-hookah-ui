@@ -428,3 +428,20 @@ entries:
   at: "2026-12-28T11:07:49Z"
   note: |-
     Owner 2026-12-28 picked 1A, 2A on the canvas 'Plus and slash menus': spec 0161.
+- n: 62
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-28T20:50:10Z"
+  attempt: 1
+  claim: |-
+    a list's title and 'Mark all read' stood at the card's edges, 14px outside of what its rows begin and end with (owner, 2026-12-28)
+  evidence: plugins/ui/client/styles/start.css:20-29
+  action: decided
+  proposal: |-
+    ASSUMED: A list's title and 'Mark all read' on the start screen stand 14px in, in line with the rows' marks and times, as 'Show N more' does. The title stays with one list only: it is what says why these sessions are here.
+  options:
+  - "'Mark all read' only: the title then stands out alone"
+  - |-
+    no title for a single list: blue dots without a word for them, and the page changes when 'Next' comes
+  lean: both in line, title kept
