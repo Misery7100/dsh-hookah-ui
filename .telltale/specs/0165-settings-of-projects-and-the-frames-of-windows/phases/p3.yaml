@@ -1,0 +1,92 @@
+# telltale: the log of phase 3 of spec 0165: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 165
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-29T09:16:06Z"
+  plan: |-
+    Files: client/changes.js (values as texts and back, what a form changed), client/form.js, new (one engine that saves field by field, for a project and for all projects), client/values.jsx, new (the rows and groups both pages share: row 8, grey and the arrow back: row 9, tools: row 12, the ladder), client/fields.jsx (the menu of models: row 13), client/rules.jsx, new (row 10), client/settings.jsx and defaults.jsx (the pages: rows 8, 10, 11, 13), words.js, page.css; host/routes.js, memory.js, agents.js (names and default of models, memory files, tools that exist, name editable, memory not: rows 8, 12, 13). Not settled by the spec: which tools a group lists beyond the default list (those dsh has registered whose names belong to a group, and any other plugin's MCP tools as a group of their server); what the tagged default model stores (nothing: it follows dsh's default, so no row Default model is needed); how rungs are reordered (up and down buttons, not dragging).
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:35:27Z"
+  attempt: 1
+  claim: |-
+    the page of all projects cannot have a project's General page, and a long list of names under a value pushes the values apart
+  evidence: plugins/projects/client/defaults.jsx:14-32
+  action: departed
+  proposal: |-
+    ASSUMED: The page of all projects has the groups Coordinator, Threads, If a thread fails, Review, When you accept a thread and Spending. Under a value stands which projects have their own: one with its value, two or three by name, more as the first three and a number; archived ones are not named.
+  options:
+  - "name every project: lines without an end"
+  - "the project's six pages there too: a menu inside a menu"
+  lean: groups on one page
+- n: 3
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:35:27Z"
+  attempt: 1
+  claim: "the approved sketch splits the row's sentence into a group and a row"
+  evidence: plugins/projects/client/settings.jsx:88-92
+  action: departed
+  proposal: |-
+    ASSUMED: The one row about pull requests is 'Open its pull request' in the group 'When you accept a thread', on the page Checks and review and on the page of all projects, off by default.
+  options:
+  - "the whole sentence as the row's title: twice as long as any other"
+  lean: as in the sketch
+- n: 4
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:35:27Z"
+  attempt: 1
+  claim: |-
+    the row does not say what choosing the tagged default model stores, nor how a memory file's text is drawn
+  evidence: plugins/projects/client/fields.jsx:22-60
+  action: departed
+  proposal: |-
+    ASSUMED: The row of dsh's default model stores no choice, so it follows dsh when that changes; an effort chosen with it names the model. A memory file is drawn as Markdown. Only the file every session starts with is measured against memoryMaxChars, a topic shows its size alone. A button copies the path.
+  options:
+  - |-
+    store the model by name: a later change of dsh's default would not reach it
+  lean: follow dsh
+- n: 5
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:35:27Z"
+  attempt: 1
+  claim: |-
+    rules are split at blank lines, session rules past 8000 characters were saved without the owner being told, and one rule can be left half-written when another is begun
+  evidence: plugins/projects/client/rules.jsx:7-30
+  action: departed
+  proposal: |-
+    ASSUMED: A blank line inside a rule makes two of it. A rule being written is saved when another is begun or the window closes; Escape drops it. Session rules past rulesMaxChars are kept and the reply warns that sessions receive the first 8000 characters; review rules past 4000 are refused, as before.
+  options:
+  - |-
+    refuse session rules past 8000 too: rules.md edited by hand could not be mended here
+  lean: keep and warn
+- n: 6
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:36:10Z"
+  attempt: 1
+  claim: |-
+    the row names one group for GitHub and says nothing of tools that fit no group, nor of other servers' tools
+  evidence: plugins/projects/client/tools.js:1-23
+  action: departed
+  proposal: |-
+    ASSUMED: GitHub's tools are two groups, Read GitHub and Change GitHub. Another MCP server's tools are a group under its name. Hidden names in no group stand under Others, and stay there while the page is open. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
+  options:
+  - |-
+    list every tool: bash and read could be switched off, and the coordinator with them
+  lean: leave them out
+- n: 7
+  at: "2026-12-29T09:36:10Z"
+  review: |-
+    30 findings: 14 fixed (11 bugs, old field names in texts, grey switches and buttons, the missing check of the host's reply), 14 logged (p3#2-6), 2 already in the rows or the plan

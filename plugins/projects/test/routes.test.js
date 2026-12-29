@@ -117,7 +117,7 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
     // A session with no finished turn: the meter has no counts yet.
     tokenMeter: { contextPressure: () => ({}) },
     agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm1' }) },
-    modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm1' }, { id: 'flash', reasoning: { efforts: [{ id: 'high' }] } }] }] }) },
+    modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm1' }, { id: 'flash', name: 'Flash', reasoning: { efforts: [{ id: 'high', name: 'High' }], defaultEffort: 'high' } }] }] }) },
     agentPresets: {
       list: async () => [{ id: 'implement', name: 'Implement' }, { id: 'plan' }, { id: 'gone', broken: 'missing file' }],
       resolve: async (id) => { if (!['implement', 'plan'].includes(id)) throw new Error(`Unknown agent preset: ${id}`); return { id } },
@@ -125,8 +125,23 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   }
   const ctx = fakeCtx(services)
   apply(ctx, { root })
-  const read = async (path) => { const r = await routes[path].resource(new Request(`http://x${path}`)); return [r.status, await r.json()] }
-  assert.deepEqual(await read('/hookah/projects/models'), [200, [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high'] }]], 'each model with its efforts (0120 row 5)')
+  const read = async (path) => { const r = await routes[path.split('?')[0]].resource(new Request(`http://x${path}`)); return [r.status, await r.json()] }
+  assert.deepEqual(await read('/hookah/projects/models'), [200, [
+    { provider: 'p', model: 'm1', name: 'm1', efforts: [], effortNames: {}, usual: { effort: '' } },
+    { provider: 'p', model: 'flash', name: 'Flash', efforts: ['high'], effortNames: { high: 'High' }, defaultEffort: 'high' },
+  ]], 'each model with its name and efforts, and which is dsh\'s default (0120 row 5, 0165 row 13)')
+  // What a coordinator can do without: the list Hookah starts with, and what dsh has beside it (0165 row 12).
+  services.tools = { getAll: () => [{ name: 'mcp__shop__orders' }, { name: 'projects_threads' }] }
+  const tools = (await read('/hookah/projects/tools'))[1]
+  delete services.tools
+  assert.deepEqual([tools.includes('Artifact'), tools.includes('mcp__shop__orders'), tools.some((name) => name.startsWith('projects_'))], [true, true, false])
+  // Memory: the file every session starts with, then its topics; never the rules (0165 row 13).
+  const home = join(root, 'projects', 'dot')
+  mkdirSync(home, { recursive: true })
+  for (const [name, text] of [['MEMORY.md', 'Orders\n'], ['release.md', 'Tag first.\n'], ['rules.md', 'Never push.\n']]) writeFileSync(join(home, name), text)
+  assert.deepEqual(await read('/hookah/projects/memory?project=dot'), [200, { path: join(home, 'MEMORY.md'), most: 8000, files: [{ name: 'MEMORY.md', text: 'Orders' }, { name: 'release.md', text: 'Tag first.' }] }])
+  assert.equal((await read('/hookah/projects/memory?project=nope'))[0], 404)
+  rmSync(join(home, 'rules.md'))
   assert.deepEqual(await read('/hookah/projects/presets'), [200, [{ id: 'implement', name: 'Implement' }, { id: 'plan', name: 'plan' }]])
   const project = (await read('/hookah/projects/state'))[1].projects[0]
   assert.deepEqual([project.memory, project.threadModel, project.coordinatorModel, project.coordinatorPreset], ['MEMORY.md', { provider: 'p', model: 'flash', effort: 'high' }, { provider: '', model: '', effort: '' }, 'plan'], 'each model with its effort (0120 row 15)')
@@ -147,7 +162,8 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   assert.equal((await post({ id: 'dot', changes: { name: 'X' } }, { type: 'text/plain' }))[0], 415)
   assert.equal((await post('x'.repeat(70 * 1024)))[0], 413)
   assert.match((await post({ id: 'dot', changes: { bogus: 1 } }))[1].error, /unknown change bogus/)
-  assert.match((await post({ id: 'dot', changes: { name: 'X' } }))[1].error, /unknown change name/, 'the modal does not rename')
+  assert.match((await post({ id: 'dot', changes: { name: ' ' } }))[1].error, /name cannot be empty/)
+  assert.match((await post({ id: 'dot', changes: { memory: 'M.md' } }))[1].error, /unknown change memory/, 'where the memory lies is only shown (0165 row 13)')
   assert.match((await post({ id: 'dot', changes: { preset: 'gone' } }))[1].error, /Unknown agent preset: gone/)
   assert.match((await post({ id: 'dot', changes: { dirs: '/x' } }))[1].error, /dirs must be a list of paths/)
   assert.match((await post({ id: 'dot', changes: { dirs: ['rel'] } }))[1].error, /dir must be absolute: rel/)

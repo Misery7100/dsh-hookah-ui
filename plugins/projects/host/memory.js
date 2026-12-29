@@ -298,6 +298,12 @@ export function memory(app) {
     if (`${checkTopic(topic)}.md` === basename(index).toLowerCase()) throw new Error(`topic ${topic} is the memory file itself; choose another name`)
     return join(dirname(index), `${topic}.md`)
   }
+  /** The memory file and its topics as they stand, each with its text: { path, most, files: [{ name, text }] }. */
+  function memoryFiles(project) {
+    const index = memoryPath(cfg.root, project)
+    const files = [[basename(index), index], ...memoryTopics(index).map((topic) => [`${topic}.md`, topicPath(index, topic)])]
+    return { path: index, most: cfg.memoryMaxChars, files: files.map(([name, file]) => ({ name, text: readMemory(file)?.trim() })).filter(({ text }) => text) }
+  }
   /** The topic files beside MEMORY.md: the folder's other .md files whose names are topics. */
   const memoryTopics = (index) => {
     try {
@@ -391,6 +397,6 @@ export function memory(app) {
 
   Object.assign(app, {
     checkMemoryPath, polledRules, setMemory, appendMemory, setRules, memoryTool, memoryRewriteTool, memoryReadTool, proposeRuleTool,
-    answerRule, giveMemory,
+    answerRule, giveMemory, memoryFiles,
   })
 }

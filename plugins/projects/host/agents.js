@@ -2,6 +2,7 @@
 import { CHECKLIST_TOOL, STRING_OUTPUT, SUBAGENT_DENIED_TOOLS, THREAD_DENIED_TOOLS, promptSection } from './common.js'
 import { CHECKLISTS, coordinatorProtocol, threadProtocol } from './prompts.js'
 import { projectForCwd } from './store.js'
+import { COORDINATOR_HIDDEN_TOOLS } from './values.js'
 
 export function agents(app) {
   const { ctx, cfg, store } = app
@@ -237,7 +238,14 @@ export function agents(app) {
   /** Per thread session: its current turn's latest step, until the turn ends (0128 row 21). */
   const liveSteps = new Map()
 
+  /** What a coordinator can do without: every tool dsh has registered now, and those hidden from the start. */
+  function toolNames() {
+    let registered = []
+    try { registered = ctx.get('tools')?.getAll?.().map((tool) => tool.name) ?? [] } catch (error) { ctx.logger?.warn?.(`hookah-projects: the tools were not read: ${error?.message ?? error}`) }
+    return [...new Set([...COORDINATOR_HIDDEN_TOOLS, ...registered])].filter((name) => !name.startsWith('projects_')).sort()
+  }
+
   Object.assign(app, {
-    projectOfAgent, stepCapped, liveSteps, readPresets, equipAll, guardSteps,
+    toolNames, projectOfAgent, stepCapped, liveSteps, readPresets, equipAll, guardSteps,
   })
 }

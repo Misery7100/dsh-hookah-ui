@@ -240,11 +240,26 @@ export function routes(app) {
     if (controller === undefined) return json({ error: 'no model catalog is available' }, 503)
     try {
       const catalog = await controller.catalog()
-      // Each model's efforts, for the ladder's Effort select (0120 row 5).
-      return json(catalog.groups.flatMap((g) => g.models.map((m) => ({ provider: g.id, model: m.id, efforts: m.reasoning?.efforts?.map((e) => e.id) ?? [] }))))
+      const usual = ctx.get('agentDefaultModel')?.currentSelection()
+      // Each model's name and efforts as dsh has them, and which one is dsh's default (0120 row 5, 0165 row 13).
+      return json(catalog.groups.flatMap((g) => g.models.map((m) => {
+        const efforts = m.reasoning?.efforts ?? []
+        return {
+          provider: g.id, model: m.id, name: m.name ?? m.id, efforts: efforts.map((e) => e.id), effortNames: Object.fromEntries(efforts.map((e) => [e.id, e.name ?? e.id])),
+          ...(m.reasoning?.defaultEffort === undefined ? {} : { defaultEffort: m.reasoning.defaultEffort }),
+          ...(usual?.provider === g.id && usual.model === m.id ? { usual: { effort: usual.reasoningEffort ?? '' } } : {}),
+        }
+      })))
     } catch (error) {
       return json({ error: `the model catalog failed: ${error?.message ?? error}` }, 503)
     }
+  }
+
+  /** A project's memory files with their texts, for its settings to show (0165 row 13). */
+  function memoryRoute(request) {
+    const project = store.data.projects[new URL(request.url).searchParams.get('project')]
+    if (project === undefined) return json({ error: 'unknown project' }, 404)
+    return json(app.memoryFiles(project))
   }
 
   async function presetsRoute() {
@@ -255,7 +270,7 @@ export function routes(app) {
   }
 
   const EDITABLE = {
-    memory: 'string', dirs: 'array',
+    name: 'string', dirs: 'array',
     checks: 'object', checkFiles: 'globs', reviewSkip: 'globs', rules: 'string', reviewRules: 'string',
   }
 
@@ -370,8 +385,8 @@ export function routes(app) {
       chunks.push(chunk)
     }
     try {
-      const { text, warning, run, dirs, sessionId } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-      send(200, { ok: true, text, sessionId, ...(warning === undefined ? {} : { warning }), ...(run === undefined ? {} : { run }), ...(dirs === undefined ? {} : { dirs }) })
+      const { text, warning, run, dirs, sessionId, defaults } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      send(200, { ok: true, text, sessionId, ...(warning === undefined ? {} : { warning }), ...(run === undefined ? {} : { run }), ...(dirs === undefined ? {} : { dirs }), ...(defaults === undefined ? {} : { defaults }) })
     } catch (error) {
       send(400, { error: error?.message ?? String(error) })
     }
@@ -391,6 +406,8 @@ export function routes(app) {
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/models', resource: modelsRoute }), 'hookah-projects: models route')
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/pulls', resource: pullsRoute }), 'hookah-projects: pull requests route')
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/presets', resource: presetsRoute }), 'hookah-projects: presets route')
+      ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/memory', resource: memoryRoute }), 'hookah-projects: memory route')
+      ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/tools', resource: () => json(app.toolNames()) }), 'hookah-projects: tools route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/project', auth: 'required', handler: jsonPost((body) => app.editProject(editRequest(body))),
       }), 'hookah-projects: project route')

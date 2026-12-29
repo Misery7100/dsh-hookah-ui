@@ -152,13 +152,14 @@ const controls = (h) => new Proxy({
   Button: function Button({ variant = 'primary', size: _size, icon, children, ...rest }) { return h('button', { ...rest, 'data-variant': variant }, icon, children) },
   Input: function Input({ icon, className, ...rest }) { return h('span', { className }, icon, h('input', rest)) },
   // As dsh's: true only when the browser took the text.
+  MarkdownText: function MarkdownText({ text }) { return h('article', null, text) },
   writeClipboard: async (text) => { try { await navigator.clipboard.writeText(text); return true } catch { return false } },
   Switch: function Switch({ checked, onChange, label, ...rest }) { return h('button', { ...rest, role: 'switch', 'aria-label': label, 'aria-checked': checked, onClick: () => onChange(!checked) }) },
   // Headings as they stand; a row's submenu right after it, as if open.
   Menu: function Menu({ open, anchor, items, footer = [], search, selectedId, selectedIds = [selectedId], onSelect }) {
     const rows = [...items, ...footer].flatMap((item) => [item, ...item.submenu ?? []]).filter(({ type }) => type !== 'separator')
-    return [anchor, open && search && h('input', { 'aria-label': search.label, value: search.value, onChange: (event) => search.onChange(event.target.value) }), open && h('div', { role: 'menu' }, rows.map(({ id, type, text, label }) => type === 'label' ? h('div', { key: id, role: 'presentation' }, text)
-      : h('div', { key: id, role: 'menuitem', 'data-selected': selectedIds.includes(id), onClick: () => onSelect(id) }, label)))]
+    return [anchor, open && search && h('input', { 'aria-label': search.label, value: search.value, onChange: (event) => search.onChange(event.target.value) }), open && h('div', { role: 'menu' }, rows.map(({ id, type, text, label, disabled }) => type === 'label' ? h('div', { key: id, role: 'presentation' }, text)
+      : h('div', { key: id, role: 'menuitem', disabled, 'data-selected': selectedIds.includes(id), onClick: () => onSelect(id) }, label)))]
   },
   Tooltip: function Tooltip({ label, children }) { return [children, h('span', { role: 'tooltip' }, label)] },
   Modal: function Modal({ title, closeLabel, onClose, footer, className, headless, children }) {

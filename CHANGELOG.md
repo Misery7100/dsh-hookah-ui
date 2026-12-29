@@ -23,11 +23,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A gear at the top of a coordinator's session opens its project's settings, from any view.
 
+- A project's settings show what it remembers: the memory file with its size, and each topic, to read. A project can be renamed there.
+
+- The coordinator's tools are switched on and off in named groups, such as Read GitHub or Artifacts. Before, their names were typed into a text field.
+
 ### Changed
 
 - Projects follow the values in Settings, Hookah Harness, Projects, also when you change them later, until a project has its own. Before, a new project copied them once. Existing projects keep what they had; the old store stays beside the new one as `store.before-0165.json`.
 
-- A coordinator's preset can be changed while it runs. It takes effect at the next rollover.
+- A coordinator's preset can be changed while it runs. It takes effect at the next rollover, which "Roll over now" beside it starts at once.
+
+- A project's settings have the pages General, Coordinator, Threads, Checks and review, Rules and Memory. A value that follows all projects is grey; one of the project's own is not and has an arrow back.
+
+- Every limit, budget and the list of models for failed threads can be set for one project. The page Projects in Settings has the same groups, saves as you go and names the projects with a value of their own.
+
+- Rules are a list: add, change or remove one at a time. They are stored as before, with a blank line between them.
+
+- The menu of models in a project's settings has the names dsh shows, a tag on dsh's default model, and always the effort.
+
+- Where a project's memory file lies can no longer be changed in its settings, only seen.
 
 - Settings, dialogs, menus and cards have fainter edges, and settings have a line between the menu and the page. Text fields and secondary buttons are filled and have no outline.
 

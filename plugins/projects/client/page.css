@@ -152,6 +152,8 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-settings { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); color: var(--dsw-alias-label-primary) }
 .hui-pj-settings nav { display: flex; flex-direction: column; gap: 1px; padding: 12px 10px; border-inline-end: 1px solid var(--hui-win-line, var(--dsw-alias-border-l2)); background: var(--hui-win-nav, color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, transparent)) }
 .hui-pj-settings nav button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer }
+.hui-pj-settings nav button > span { flex: 1; min-width: 0; text-align: start }
+.hui-pj-settings nav small { font-size: 13px; color: var(--dsw-alias-label-tertiary) }
 .hui-pj-settings nav button:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-settings nav button[aria-current] { background: var(--dsw-specific-sidebar-nav-item-active, var(--dsw-alias-interactive-bg-active)) }
 .hui-pj-setpage { min-width: 0; overflow: hidden auto; padding: 18px 28px 28px }
@@ -165,9 +167,69 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-ran > .hui-kit-hint > svg { margin-inline-end: 6px; vertical-align: -2px; color: var(--dsw-alias-state-success-primary) }
 .hui-pj-output { max-height: 180px; overflow: auto; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); font-family: var(--dsw-font-mono, monospace); font-size: 12px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere }
 .hui-pj-soft, .hui-pj-effort > span { color: var(--dsw-alias-label-tertiary) }
+/* A value that follows all projects is grey, one of the project's own as bright as the rest (0165 row 9). */
+.hui-pj-value { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 60% }
+.hui-pj-value > .hui-kit-choice.hui-kit-choice { max-width: 100% }
+.hui-pj-value[data-follows] .hui-kit-select, .hui-pj-ladder[data-follows], .hui-pj-ladder[data-follows] .hui-kit-select, .hui-pj-value[data-follows] input, .hui-pj-value[data-follows] .hui-kit-button.hui-kit-button { color: var(--dsw-alias-label-secondary) }
+/* A switch has no text to be grey. */
+.hui-pj-value[data-follows] [role=switch] { opacity: .6 }
+.hui-pj-number { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-number .hui-kit-input.hui-kit-input { width: 96px }
+.hui-pj-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--dsw-alias-label-tertiary); cursor: pointer }
+.hui-pj-icon:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary) }
+.hui-pj-icon:disabled { opacity: .35; cursor: default }
+.hui-pj-icon:focus-visible, .hui-pj-return:focus-visible, .hui-pj-tools button:focus-visible, .hui-pj-files button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
+.hui-pj-tagged { display: flex; align-items: center; gap: 8px }
+.hui-pj-tagged > span { padding: 0 6px; border-radius: 6px; background: var(--hui-kit-fill); font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-ladder, .hui-pj-rules, .hui-pj-files, .hui-pj-tools ul { margin: 0; padding: 0; list-style: none }
+.hui-pj-ladder { margin-top: 4px }
+.hui-pj-ladder li { display: flex; align-items: center; min-height: 40px }
+.hui-pj-ladder li + li, .hui-pj-rules li + li { border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-ladder li > span:first-child { flex: none; width: 22px; font-size: 13px; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-ladder li > span:nth-child(2) { flex: 1; min-width: 0 }
+.hui-pj-now { padding: 0 0 8px }
+.hui-pj-after { margin-top: 22px }
+.hui-pj-return { display: flex; align-items: center; gap: 6px; height: 28px; margin: 0 auto 0 -6px; padding: 0 8px 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer }
+.hui-pj-return:hover { background: var(--dsw-alias-interactive-bg-hover) }
+.hui-pj-toolsabout.hui-pj-toolsabout { margin: 4px 0 8px }
+.hui-pj-tools + .hui-pj-tools { border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-tools > div { display: flex; align-items: center; gap: 10px; min-height: 52px }
+.hui-pj-tools button[aria-expanded] { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer }
+.hui-pj-tools button[aria-expanded] > svg { flex: none; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-tools button[aria-expanded=true] > svg { transform: rotate(90deg) }
+.hui-pj-tools button[aria-expanded] .hui-kit-hint { display: block }
+.hui-pj-tools small { margin-inline-start: 4px; font-size: 13px; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-tools ul { padding: 0 0 8px 24px }
+.hui-pj-tools li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; font-family: var(--dsw-font-mono, monospace); font-size: 12px; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere }
+.hui-pj-rules { margin-top: 4px }
+.hui-pj-rules li { display: flex; align-items: flex-start; gap: 4px; padding: 7px 0 }
+.hui-pj-rules li > p { flex: 1; min-width: 0; margin: 0; padding: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere }
+/* A rule's buttons come with the pointer or the keyboard; a touch screen always has them. */
+@media (hover: hover) {
+  .hui-pj-rules .hui-pj-icon { opacity: 0 }
+  .hui-pj-rules li:hover .hui-pj-icon, .hui-pj-rules li:focus-within .hui-pj-icon { opacity: 1 }
+}
+.hui-pj-editing { flex: 1; min-width: 0 }
+.hui-pj-editing > div { display: flex; align-items: center; gap: 8px; margin-top: 8px }
+.hui-pj-editing > div > .hui-kit-hint { flex: 1 }
+.hui-pj-files { margin-top: 6px }
+.hui-pj-files button { display: flex; align-items: center; gap: 12px; width: calc(100% + 20px); min-height: 44px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer }
+.hui-pj-files button:hover { background: var(--dsw-alias-interactive-bg-hover) }
+.hui-pj-files button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-files small { flex: none; font-size: 13px; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-files span > small { margin-inline-start: 10px }
+.hui-pj-files button > svg { flex: none; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-path { display: flex; align-items: center; gap: 4px; margin: 14px 0 0; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-path > code { min-width: 0; font-family: var(--dsw-font-mono, monospace); font-size: 12px; overflow-wrap: anywhere }
+.hui-pj-filehead { display: flex; align-items: center; gap: 14px; margin-top: 12px }
+.hui-pj-filehead > b { font-weight: 500 }
+.hui-pj-bar { width: 72px; height: 4px; border-radius: 2px; background: var(--hui-kit-fill); overflow: hidden }
+.hui-pj-bar > i { display: block; height: 100%; background: var(--hui-kit-blue) }
+.hui-pj-filetext { margin-top: 14px; overflow-wrap: anywhere }
+.hui-pj-allhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px }
+.hui-pj-allhead > .hui-kit-failed { flex: 0 1 auto; text-align: end }
 .hui-pj-effort { display: flex; justify-content: space-between; gap: 16px }
 .hui-pj-grow.hui-pj-grow { flex: 1; width: auto }
-.hui-pj-short.hui-pj-short { width: 110px }
 .hui-pj-session > span:last-child { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
 @container hui-pj (width < 900px) {
@@ -205,6 +267,7 @@ button.hui-pj-name { cursor: pointer }
   .hui-pj-setpage { padding: 14px 18px 24px }
   .hui-pj-winhead > button { width: 40px; height: 40px }
   .hui-pj-script > textarea.hui-kit-field { font-size: 13px }
+  .hui-pj-number .hui-kit-input.hui-kit-input { width: 78px }
   .hui-pj-settings nav svg { display: none }
   .hui-pj-settings nav button { min-height: 40px }
 }

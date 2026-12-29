@@ -169,7 +169,7 @@ export function ProjectDialogs({ project, data, dialog, setDialog, reload, t }) 
   if (dialog === 'delete') return <DeleteProject {...all} />
   if (dialog === 'thread') return <NewThread {...all} />
   // Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29).
-  return dialog === 'settings' && <ProjectSettings forge={data.forge === true} subagentModels={data.subagentModels} {...all}
+  return dialog === 'settings' && <ProjectSettings shared={data.defaults} forge={data.forge === true} subagentModels={data.subagentModels} {...all}
     onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : setDialog(name)} />
 }
 

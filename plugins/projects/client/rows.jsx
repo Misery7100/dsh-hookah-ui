@@ -45,8 +45,8 @@ export function PauseButton({ project, reload, t, ...rest }) {
 }
 
 /** Roll over: a fresh coordinator from the old one's handoff (0127 row 4). */
-export const RolloverButton = ({ project, reload, t }) => <Post kind="quiet" url="/hookah/projects/project/rollover" body={{ projectId: project.id }} failed="rolloverFailed" reload={reload} t={t}
-  icon={<IconRefreshOutlineRegular size={14} />} aria-label={fill(t('rolloverOf'), { name: project.name })}>{t('rollover')}</Post>
+export const RolloverButton = ({ project, reload, t, kind = 'quiet', children = t('rollover') }) => <Post kind={kind} url="/hookah/projects/project/rollover" body={{ projectId: project.id }} failed="rolloverFailed" reload={reload} t={t}
+  icon={<IconRefreshOutlineRegular size={14} />} aria-label={fill(t('rolloverOf'), { name: project.name })}>{children}</Post>
 
 /** Start the project's coordinator; its label says so in full wherever it stands. */
 export const StartCoordinator = ({ project, reload, t, children = t('start') }) => <Post url="/hookah/projects/project/coordinator" body={{ projectId: project.id }} failed="startFailed" busy={t('starting')} reload={reload} t={t}

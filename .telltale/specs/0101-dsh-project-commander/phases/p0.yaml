@@ -2254,3 +2254,33 @@ entries:
     threadDefaults is now the value threadModel, of all projects or the project's own; an empty one still inherits dsh's current default and a named one is still checked against the live catalog at spawn.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 234
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 added two routes to read by and no session event; what it stores stays in the plugin's own store
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 235
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3's pages are built into the same lazy factory and take the Markdown text and the icons from dsh's module table; the test that lists what the factory requires holds
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 236
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 shows the names of models from dsh's live catalog and names none itself; a choice is still checked against the catalog
+  evidence: "`node --test plugins/projects/test/routes.test.js` 0 failed"
+  action: decided

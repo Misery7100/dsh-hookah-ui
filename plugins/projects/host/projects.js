@@ -145,7 +145,7 @@ export function projects(app) {
       const told = await tellCoordinator(project, { model: follows('coordinatorModel'), preset: follows('coordinatorPreset') })
       if (told?.ok === false) failed.push(`${project.name}: ${told.text}`)
     }
-    return { text: `values of all projects updated: ${Object.keys(changes).join(', ') || 'nothing'}`, ...(failed.length === 0 ? {} : { warning: failed.join('; ') }) }
+    return { text: `values of all projects updated: ${Object.keys(changes).join(', ') || 'nothing'}`, defaults: app.sharedValues(), ...(failed.length === 0 ? {} : { warning: failed.join('; ') }) }
   }
 
   function listProjects() {
@@ -184,7 +184,7 @@ export function projects(app) {
   async function editProject({ id, options, follow = [] }) {
     const project = store.data.projects[id]
     if (project === undefined) throw new Error(`unknown project ${id}`)
-    if (options.name === '') throw new Error('name cannot be empty')
+    if (options.name?.trim() === '') throw new Error('name cannot be empty')
     if (options.memory === '') throw new Error('memory path cannot be empty')
     if (options.memory !== undefined) app.checkMemoryPath(project, options.memory)
     const dirs = options.dirs === undefined ? undefined : checkedDirs(options.dirs)
@@ -233,7 +233,8 @@ export function projects(app) {
     if (rulesNote !== undefined) notes.push(rulesNote)
     const selected = await tellCoordinator(project, { model: touched('coordinatorModel'), preset: touched('coordinatorPreset') })
     if (selected !== undefined) notes.push(selected.text)
-    const warning = selected?.ok === false ? selected.text : undefined
+    const long = options.rules?.trim().length ?? 0
+    const warning = [selected?.ok === false && selected.text, long > cfg.rulesMaxChars && `the rules are ${long} characters and sessions receive the first ${cfg.rulesMaxChars}`].filter(Boolean).join('; ') || undefined
     // dsh changes a session's preset only while it is blank (0112 row 3).
     if (touched('coordinatorPreset') && project.coordinatorSessionId !== undefined) notes.push('the coordinator takes its new preset at the next rollover')
     // As stored: a folder's real path, which may not be the one typed.

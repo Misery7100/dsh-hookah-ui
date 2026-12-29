@@ -66,10 +66,18 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    A project's settings have the pages General (name, folders, budgets, archive and delete), Coordinator (model, preset, roll over at, tools), Threads (model, preset, if a thread fails, threads a day, steps per turn, compact at, alert), Checks and review, Rules, Memory. The page Projects in dsh's settings has the same groups for all projects, saves as you go, and names under a value which projects have their own. (Owner 1A, 2026-12-29.)
+    A project's settings have the pages General (name, folders, budgets, archive and delete), Coordinator (model, preset, roll over at, tools), Threads (model, preset, if a thread fails, threads a day, steps per turn, compact at, alert), Checks and review, Rules, Memory. The page Projects in dsh's settings has the shared ones in the groups Coordinator, Threads, If a thread fails, Review, When you accept a thread and Spending, and saves as you go. Under a value stands which projects have their own: one with its value, two or three by name, more as the first three and a number; archived ones are not named. (Owner 1A, 2026-12-29.)
   paths:
   - plugins/projects/client/settings.jsx
   - plugins/projects/client/defaults.jsx
+  history:
+  - at: "2026-12-29T09:36:10Z"
+    field: text
+    was: |-
+      A project's settings have the pages General (name, folders, budgets, archive and delete), Coordinator (model, preset, roll over at, tools), Threads (model, preset, if a thread fails, threads a day, steps per turn, compact at, alert), Checks and review, Rules, Memory. The page Projects in dsh's settings has the same groups for all projects, saves as you go, and names under a value which projects have their own. (Owner 1A, 2026-12-29.)
+    why: |-
+      a project's General page has nothing for all projects, and a long list of names pushes the values apart
+    from: p3#2
 - id: 9
   grade: ASSUMED
   text: |-
@@ -79,28 +87,58 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    Rules are one row each, for sessions and for reviews, with add, edit and remove; they are stored as before, joined by a blank line, in the same files and fields and under the same limits of 8000 and 4000 characters. (Owner 3A.)
+    Rules are one row each, for sessions and for reviews, with add, edit and remove, stored as before: one text joined by blank lines in the same files and fields. A blank line inside a rule makes two of it. A rule being written is saved when another is begun or the window closes; Escape drops it. Session rules past 8000 characters are kept and the reply warns that sessions receive the first 8000; review rules past 4000 are refused.
   paths:
   - plugins/projects/client/settings.jsx
+  history:
+  - at: "2026-12-29T09:36:10Z"
+    field: text
+    was: |-
+      Rules are one row each, for sessions and for reviews, with add, edit and remove; they are stored as before, joined by a blank line, in the same files and fields and under the same limits of 8000 and 4000 characters. (Owner 3A.)
+    why: |-
+      what a blank line, a half-written rule and rules past the limit do was not said
+    from: p3#5
 - id: 11
   grade: ASSUMED
   text: |-
-    Opening pull requests is one row under Checks and review: 'Open a pull request when a thread is accepted', off by default, for all projects or one. (Owner 4A.)
+    Opening pull requests is one row, 'Open its pull request' in the group 'When you accept a thread', on the page Checks and review and on the page of all projects; off by default, for all projects or one. (Owner 4A.)
   paths:
   - plugins/projects/client/settings.jsx
+  history:
+  - at: "2026-12-29T09:36:10Z"
+    field: text
+    was: |-
+      Opening pull requests is one row under Checks and review: 'Open a pull request when a thread is accepted', off by default, for all projects or one. (Owner 4A.)
+    why: the approved sketch splits the sentence into a group and a row
+    from: p3#3
 - id: 12
   grade: ASSUMED
   text: |-
-    The coordinator's tools are groups with a switch each (dsh itself, artifacts, worktrees, agents, goals and to-dos, pictures, MCP resources, GitHub), a group opening to its tools; the names stored stay those of coordinatorHiddenTools. The tools a coordinator needs are not listed.
+    The coordinator's tools are groups with a switch each: Read GitHub, Change GitHub, artifacts, dsh itself, worktrees, agents, goals and to-dos, pictures, MCP resources, then one for each other MCP server, and Others for hidden names in no group. A group opens to its tools; the names stored stay those of coordinatorHiddenTools. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
   paths:
   - "plugins/projects/client/*.jsx"
+  history:
+  - at: "2026-12-29T09:36:10Z"
+    field: text
+    was: |-
+      The coordinator's tools are groups with a switch each (dsh itself, artifacts, worktrees, agents, goals and to-dos, pictures, MCP resources, GitHub), a group opening to its tools; the names stored stay those of coordinatorHiddenTools. The tools a coordinator needs are not listed.
+    why: "GitHub's tools split by what they do, and other names had no place"
+    from: p3#6
 - id: 13
   grade: ASSUMED
   text: |-
-    Memory shows its path as a text, which the settings route no longer takes, and lists its files; a click shows a file's text, read only, with its size against memoryMaxChars. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, and Effort always.
+    Memory shows its path as a text with a button that copies it, which the settings route no longer takes, and lists its files; a click shows a file as Markdown, read only. The file every session starts with is measured against memoryMaxChars, a topic shows its size alone. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, whose row stores no choice and so follows dsh, and Effort always, once there is a model.
   paths:
   - "plugins/projects/client/*.jsx"
   - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-29T09:36:10Z"
+    field: text
+    was: |-
+      Memory shows its path as a text, which the settings route no longer takes, and lists its files; a click shows a file's text, read only, with its size against memoryMaxChars. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, and Effort always.
+    why: |-
+      the row did not say what the default model's row stores nor how a file is drawn
+    from: p3#4
 - id: 14
   grade: ASSUMED
   text: |-

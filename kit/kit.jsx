@@ -18,9 +18,9 @@ export function Button({ kind = 'line', danger = false, bare = false, icon, chil
 export const Dialog = ({ title, close, onClose, footer, children }) =>
   <Modal open title={title} closeLabel={close} onClose={onClose} footer={<div className="hui-kit-foot">{footer}</div>} className="hui-kit-dialog" contentClassName="hui-kit-dialog-body">{children}</Modal>
 
-/** A group of settings with an optional title and a line about it. */
-export const Group = ({ title, hint, children }) => <section className="hui-kit-group">
-  {title && <h3 className="hui-kit-group-title">{title}</h3>}
+/** A group of settings with an optional title, what stands at the end of its line, and a line about it. */
+export const Group = ({ title, end, hint, children }) => <section className="hui-kit-group">
+  {end ? <div className="hui-kit-group-head"><h3 className="hui-kit-group-title">{title}</h3>{end}</div> : title && <h3 className="hui-kit-group-title">{title}</h3>}
   {hint && <p className="hui-kit-hint">{hint}</p>}
   {children}
 </section>

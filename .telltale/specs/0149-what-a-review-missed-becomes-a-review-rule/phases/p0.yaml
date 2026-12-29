@@ -180,3 +180,13 @@ entries:
     The routes that write review rules are untouched; the shared values hold none.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 18
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 lists the review rules and edits them in the owner's settings, through the owner-only route; no tool of a model writes them
+  evidence: "`node --test plugins/projects/test/routes.test.js` 0 failed"
+  action: decided

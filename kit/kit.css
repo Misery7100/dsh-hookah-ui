@@ -32,6 +32,8 @@ textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize:
 .hui-kit-group { min-width: 0; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
 .hui-kit-group + .hui-kit-group { margin-top: 26px }
 .hui-kit-group-title.hui-kit-group-title { margin: 0 0 2px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
+.hui-kit-group-head { display: flex; align-items: center; gap: 4px; min-height: 32px }
+.hui-kit-group-head > .hui-kit-group-title { flex: 1; min-width: 0 }
 .hui-kit-hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere }
 .hui-kit-about { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: -2px 0 -2px 6px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--dsw-alias-label-tertiary); vertical-align: middle; cursor: pointer }
 .hui-kit-about::after { content: ''; position: absolute; inset: -12px }

@@ -646,3 +646,13 @@ entries:
     A check command is still set only through the owner-only project route; it is no shared value and no tool sets it.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 74
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 moved the check to the page Checks and review; it still goes only through the owner-only edit route, and Run it now names the folder only
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

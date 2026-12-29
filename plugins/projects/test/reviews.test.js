@@ -111,7 +111,7 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   commit('CHANGELOG.md', 'notes')
   mkdirSync(join(repo, 'docs'))
   writeFileSync(join(repo, 'docs', 'x.md'), 'new, not committed')
-  assert.ok((await report()).includes(`\n\nReview: none owed, only CHANGELOG.md, docs/x.md changed since the review of ${first.slice(0, 7)}, which Skip review lists.\n`))
+  assert.ok((await report()).includes(`\n\nReview: none owed, only CHANGELOG.md, docs/x.md changed since the review of ${first.slice(0, 7)}, which the project lists as needing no second review.\n`))
   assert.equal((await thread()).reviewOwed, false)
 
   // Anything else owes a review; the brief reads the delta first, with the earlier verdicts (row 6).

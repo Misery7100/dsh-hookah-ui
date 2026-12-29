@@ -241,7 +241,7 @@ export function reviews(app) {
 
   /**
    * The report line when a done report owes no new review: nothing changed since the commit the last review saw, or only
-   * files Skip review lists (0137 rows 4-5), with the review it stands on. Undefined when a review is owed, or when anything cannot be listed.
+   * files its list of those that need no second review names (0137 rows 4-5), with the review it stands on. Undefined when a review is owed, or when anything cannot be listed.
    */
   async function carriedReview(thread) {
     const review = thread.review
@@ -261,7 +261,7 @@ export function reviews(app) {
     const skip = store.data.projects[thread.projectId]?.reviewSkip?.[thread.dir] ?? []
     if (skip.length === 0 || !files.every((file) => app.matchesAny(file, skip))) return undefined
     const listed = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`
-    return { review, line: `Review: none owed, only ${listed} changed since the review of ${sha}, which Skip review lists.` }
+    return { review, line: `Review: none owed, only ${listed} changed since the review of ${sha}, which the project lists as needing no second review.` }
   }
 
   /** Whether a thread owes a review of a done report: none recorded for that turn or a later one (0122 row 8). */

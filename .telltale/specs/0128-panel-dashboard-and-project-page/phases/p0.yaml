@@ -1936,3 +1936,41 @@ entries:
     Only the names under which settings are sent changed; no row shows a model.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 182
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 changed what the settings window holds, not what the main slot shows
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 183
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: "0165 p3 touched no thread row and no section of the project's view"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 184
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: "0165 p3 added no New thread button"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 185
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:28:28Z"
+  attempt: 1
+  claim: |-
+    0165 p3 put no model, id, branch or path on a thread's or coordinator's row; the memory path it shows is in the settings
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

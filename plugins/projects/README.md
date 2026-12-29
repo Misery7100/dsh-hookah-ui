@@ -40,7 +40,7 @@ git diff --quiet "$HOOKAH_BASE_COMMIT" -- tests/acceptance .dependency-cruiser.c
 Keep the files you guard out of files threads edit for their work. For example, keep
 import-linter's contracts in `.importlinter`, not in `pyproject.toml`.
 
-Or list them under **Check files** in project Settings, one glob per line. A
+Or list them under **Files the check depends on** in project Settings, with commas between the globs. A
 thread that changed one is sent back before its check runs, with the files named, unless
 its scope names the file.
 
@@ -88,11 +88,16 @@ telltale only while telltale's DSH plugin is loaded:
 
 ## Settings of all projects, and of one
 
-Models, presets, limits, budgets and the escalation ladder have one value for all
+Models, presets, tools, limits, budgets and the models for a failed thread have one value for all
 projects, in Settings › Hookah Harness › Projects. A project uses it, also when you change it
 later, until you set its own. A new coordinator preset takes effect at the next rollover.
 Projects made before this keep what they had: a value that differed became their own, and
 the store as it was is kept as `store.before-0165.json` beside it.
+
+In a project's settings a value that follows all projects is grey. One of its own is not, and
+the arrow beside it goes back to the value of all projects; so does an emptied number, but an
+empty budget or limit of threads a day means none. The page of all projects names those with
+a value of their own.
 
 ## Reviews
 
@@ -113,7 +118,7 @@ model, else on the one of all projects, else on DSH's default subagent model.
   rule: a question every later review of the project asks. It counts once you add it in the
   view Project of the coordinator's session; the project's Settings hold the list.
 - A report owes no new review when the last one held every criterion and nothing changed
-  since, or only files your Skip review list names.
+  since, or only files you list as needing no second review.
 
 ## In the sidebar
 
@@ -150,7 +155,7 @@ with the input field still below.
 
 Every tool a session has is described in each request it makes. A coordinator starts
 without the ones its job never needs, such as DSH's artifact, workflow and daemon tools and
-the GitHub tools that write to a repository. The list is in Settings, under the presets: take a name off it and new coordinators have that tool again, or empty it for the default list.
+the GitHub tools that write to a repository. They are in Settings, under Coordinator, Tools, in groups: switch one on and the coordinator has it from the next rollover on.
 
 ## Work while a merge waits
 

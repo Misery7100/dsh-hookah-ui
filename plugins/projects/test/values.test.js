@@ -89,13 +89,19 @@ test('a project follows all projects until a value is its own, and again once it
     assert.deepEqual([(await dot()).own, (await dot()).budget], [{ budgetDaily: null, ladder: [flash], rolloverTokens: 0, coordinatorHiddenTools: ['a'], coordinatorModel: { provider: 'p', model: 'm1', effort: '' } }, {}])
     assert.equal((await all({ coordinatorModel: null }))[0], 200)
     assert.deepEqual(selected, ['flash', 'm1'], 'one with a model of its own is left alone')
+    // The reply has the values as they are now, so an emptied field shows the usual one again (row 16).
+    assert.equal((await all({ rolloverTokens: 90000 }))[1].defaults.rolloverTokens, 90000)
+    assert.equal((await all({ rolloverTokens: null }))[1].defaults.rolloverTokens, 150000)
+    // Rules longer than what a session receives are kept, and the owner is told.
+    assert.match((await one({ rules: 'x'.repeat(8001) }))[1].warning, /^the rules are 8001 characters and sessions receive the first 8000$/)
+    assert.equal((await one({ rules: '' }))[1].warning, undefined)
     // Checked as those of all projects are, and nothing is written.
     assert.match((await one({ maxStepsPerTurn: 1.5 }))[1].error, /^maxStepsPerTurn must be a whole number/)
     assert.match((await one({ coordinatorHiddenTools: ['projects_status'] }))[1].error, /is one the coordinator needs$/)
     assert.match((await one({}, ['name']))[1].error, /^follow must be a list of values$/)
     assert.match((await one({ budgetDaily: 3 }, ['budgetDaily']))[1].error, /^budgetDaily is changed and given back at once$/)
     // Two edits at once of different values both hold; two of one value do not.
-    const twice = await Promise.all([one({ rolloverTokens: 5, coordinatorPreset: 'x' }), one({ memory: 'M.md', runawayUsd: 2 })])
+    const twice = await Promise.all([one({ rolloverTokens: 5, coordinatorPreset: 'x' }), one({ name: 'Dotted', runawayUsd: 2 })])
     assert.deepEqual([twice.map(([status]) => status), (await dot()).own.rolloverTokens, (await dot()).own.runawayUsd], [[200, 200], 5, 2])
     assert.equal((await one({ rolloverTokens: 0 }, ['runawayUsd', 'coordinatorPreset']))[0], 200)
     // Given back.

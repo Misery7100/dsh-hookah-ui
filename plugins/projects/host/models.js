@@ -127,7 +127,7 @@ export function models(app) {
 
   /** The rung after the failed thread's, or the first that differs from what it ran on (0120 row 7). */
   function nextRung(catalog, ladder, failed) {
-    if (ladder.length === 0) throw new Error('the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Hookah Harness › Projects')
+    if (ladder.length === 0) throw new Error('no model is listed for a thread that fails; name provider and model, or ask the owner to add one in Settings › Hookah Harness › Projects')
     const at = failed.rung !== undefined ? failed.rung + 1
       : ladder.findIndex((r) => failed.selection === undefined || !onRung(catalog, r, failed.selection))
     const rung = ladder[at]
