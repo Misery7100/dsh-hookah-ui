@@ -19,3 +19,19 @@ html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-co
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-chats] [data-hui-row="session"] > [data-hui-part="meta"] {
   display: none;
 }
+
+/* Spec 0163 row 45: the model is in the field of Chat's start screen, with free room under it. Its menu goes there and
+   leaves the greeting and Mr. Coal alone; in a window too low for that it goes up, as dsh has it. */
+@media (width >= 480px) {
+  html[data-hookah-ui][data-hui-plain]:not([data-hui-docked]) [data-model-menu] {
+    top: calc(anchor(bottom) + 8px);
+    bottom: 12px;
+    align-self: start;
+    position-try-fallbacks: --hui-model-above;
+  }
+}
+@position-try --hui-model-above {
+  top: 12px;
+  bottom: calc(anchor(top) + 8px);
+  align-self: end;
+}

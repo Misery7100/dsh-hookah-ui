@@ -466,6 +466,11 @@ decisions:
   text: |-
     The icon of Plugins is Lucide's plug wherever dsh draws plugin-pinwheel-outline.
   from: p0#14
+- id: 45
+  grade: ASSUMED
+  text: |-
+    In Chat's main view the input field is one line of 48px with nothing under it: plus, the text, the model with its effort in the secondary colour and no chevron, the context meter once the chat has one, send. A longer text takes the first rows and the controls stand in a row below it. Under 480px the effort is left out and stands in the model's menu. On the start screen the model's menu opens below the field, and above it in a window too low for that. Code and Projects keep the row under the field for the workspace, mode or project.
+  from: p0#17
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"

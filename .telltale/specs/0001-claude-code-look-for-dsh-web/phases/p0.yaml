@@ -2810,3 +2810,13 @@ entries:
   claim: "Only a mode's shape changed, no CSS (0163 row 8)"
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 269
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:06:20Z"
+  attempt: 1
+  claim: |-
+    The new rule in chat.css is scoped under html[data-hookah-ui]; the field's rules are in its package copy and follow the look's mark data-hui-plain (0163 row 45)
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided

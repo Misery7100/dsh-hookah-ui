@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A click on the name hookah opens the start screen in Projects too, not the New project dialog.
 
+- In Chat everything is in the input field's one line: the model stands before send, on the start screen and in a chat, and nothing is under the field.
+
 - Plugins has an electric plug for its icon.
 
 - The figures in Projects stand without lines between them, under shorter names: Cache hit and First-try passes.

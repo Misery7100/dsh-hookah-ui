@@ -3807,7 +3807,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..e2f74f3 100644
+index fc64245..766f801 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3852,7 +3852,7 @@ index fc64245..e2f74f3 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,731 @@
+@@ -461,3 +441,859 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4584,8 +4584,136 @@ index fc64245..e2f74f3 100644
 +    inset: -6px;
 +  }
 +}
++
++/* Spec 0163 row 45: in Chat everything is in the field's one line, the model and the meter before send, and nothing
++   stands under it. On more than one line the text has the card's width and the rest a row below it. */
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
++  --hui-meta-height: 0px;
++  --hui-inline: 1; /* InputBar.tsx measures by it */
++  --hui-ends: 88px; /* plus, send and three gaps */
++  --hui-room: 72px; /* the text's least width */
++  align-items: center;
++  padding: 8px;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .hero .huiCard {
++  --hui-room: 96px;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiMeta {
++  display: flex;
++  flex: 0 1 auto;
++  order: 1;
++  /* A row that wraps does not shrink its parts, so the name's room is said here. */
++  max-width: calc(100% - var(--hui-ends) - var(--hui-room));
++  height: auto;
++  margin: 0;
++  padding: 0;
++  container-type: normal;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiMeta > .huiMetaEnd {
++  gap: 8px;
++  margin-left: 0;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiActions {
++  order: 2;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > :is(.huiAdd, .huiMeta, .huiActions) {
++  margin-top: 6px;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > .huiMeta {
++  margin-left: auto;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > .huiActions {
++  margin-left: 0;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiMeta .huiSeats {
++  --dsh-composer-model-text-display: block;
++  --dsh-composer-model-icon-display: none;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] button:not(:disabled)) {
++  color: var(--dsw-alias-label-primary);
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] button) {
++  padding-inline: 8px;
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
++  color: var(--dsw-alias-label-secondary);
++}
++
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_chevron']) {
++  display: none;
++}
++
++@media (width >= 480px) {
++  /* The row that was below kept it off the window's edge. */
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .root:not(.hero) .huiCard {
++    margin-bottom: 12px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard :is(.add, .primary) {
++    width: 32px;
++    height: 32px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard .input {
++    min-height: 32px;
++    padding: 4px 4px 4px 6px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard .placeholder {
++    inset: 4px 4px auto 6px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] .input {
++    padding: 6px 8px 2px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] .placeholder {
++    inset: 6px 8px auto;
++  }
++}
++
++/* A finger's 40px for the model, in the same 48px. */
++@media (width >= 480px) and (hover: none) {
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard:not([data-hui-multiline]) {
++    padding-block: 4px;
++  }
++}
++
++@media (width < 480px) {
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
++    --hui-ends: 84px;
++    --hui-room: 56px;
++    gap: 0 4px;
++    margin-bottom: 0;
++    padding: 6px 8px;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard:not([data-hui-multiline]) > :is(.huiAdd, .huiActions, .scroll) {
++    margin-bottom: 0;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > :is(.huiAdd, .huiMeta, .huiActions) {
++    margin-top: 0;
++    padding-bottom: 0;
++  }
++
++  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
++    display: none;
++  }
++}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..055e589 100644
+index 9ccf870..07f7057 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4740,7 +4868,7 @@ index 9ccf870..055e589 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +276,49 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +276,51 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4771,8 +4899,10 @@ index 9ccf870..055e589 100644
 +        if (!oneLine) return true
 +        if (!was) return false
 +        // Two rows now and the draft is one line: go back only when it also fits beside + and send.
-+        const side = [card.querySelector(`.${css.huiAdd}`), card.querySelector(`.${css.huiActions}`)]
-+          .reduce((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
++        // In Chat the model stands in that line too (spec 0163 row 45).
++        const inline = getComputedStyle(card).getPropertyValue('--hui-inline') !== ''
++        const side = [css.huiAdd, css.huiActions, ...inline ? [css.huiMeta] : []].map(name => card.querySelector(`.${name}`))
++          .reduce<number>((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
 +        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
 +        return width > input.clientWidth - pad - side - 8
 +      })
@@ -4790,7 +4920,7 @@ index 9ccf870..055e589 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +465,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +467,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4813,7 +4943,7 @@ index 9ccf870..055e589 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +561,150 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +563,150 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -4964,7 +5094,7 @@ index 9ccf870..055e589 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,17 +726,22 @@ export const InputBar = memo(function InputBar({
+@@ -458,17 +728,22 @@ export const InputBar = memo(function InputBar({
            their pointer events), so the WHOLE capsule is the pick target.
            pointerdown stops here so the Menu's outside-close cannot race the
            click's reopen (close-then-open flickers the chip's open echo). */}
@@ -4989,7 +5119,7 @@ index 9ccf870..055e589 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +762,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +764,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -4997,7 +5127,7 @@ index 9ccf870..055e589 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +770,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +772,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5006,7 +5136,7 @@ index 9ccf870..055e589 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +778,63 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +780,63 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
