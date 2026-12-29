@@ -96,3 +96,20 @@ entries:
   - "2A round bubble"
   - "2B square bubble"
   lean: "2C"
+- n: 10
+  decision: 41
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T01:38:21Z"
+  attempt: 1
+  claim: |-
+    Projects had a folder with a board; the owner found a hierarchy too like a pipeline and layers too like Databricks, and picked 4A
+  evidence: plugins/projects/package.json
+  action: departed
+  proposal: |-
+    ASSUMED: In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat keeps the pen.
+  options:
+  - "4B a box"
+  - "4C a briefcase"
+  - "4D orbit"
+  lean: "4A"

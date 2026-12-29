@@ -422,8 +422,15 @@ decisions:
 - id: 41
   grade: ASSUMED
   text: |-
-    The icon of Chat in the switch is Lucide's messages-square, two bubbles; New chat keeps the pen.
+    In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat keeps the pen.
   from: p0#9
+  history:
+  - at: "2026-12-29T01:38:21Z"
+    field: text
+    was: |-
+      The icon of Chat in the switch is Lucide's messages-square, two bubbles; New chat keeps the pen.
+    why: The owner picked 4A for Projects, 2026-12-29.
+    from: p0#10
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"
