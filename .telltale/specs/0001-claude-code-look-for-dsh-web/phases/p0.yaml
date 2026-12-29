@@ -2791,3 +2791,13 @@ entries:
     chat.jsx only draws an icon, no rule in the plugin's own bundle; the mark's rules are in the sidebar copy's CSS module (0163 row 8)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 267
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:50:01Z"
+  attempt: 1
+  claim: |-
+    The one rule changed in the look's CSS keeps its html[data-hookah-ui] scope; a mode's return is in memory only (0163 rows 36, 43, 44)
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided

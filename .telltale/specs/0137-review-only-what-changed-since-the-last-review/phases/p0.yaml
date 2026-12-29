@@ -380,3 +380,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)
   action: decided
+- n: 40
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:50:02Z"
+  attempt: 1
+  claim: |-
+    Skip globs are still set by the owner's edit route only; only the client changed (0163 rows 36, 43)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)
+  action: decided

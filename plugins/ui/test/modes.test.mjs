@@ -10,7 +10,7 @@ function page({ kept, owned = ['hub', 't1'], everywhere = false, register = true
   const saved = new Map(kept ? [['hookah-harness:mode', kept]] : []), shown = [], opened = []
   const screen = store({ session: undefined, panel: null }), ids = store(owned), waits = store(false)
   const modes = createModes({ storage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value) } }, screen, all: () => everywhere, show: id => { shown.push(id) } })
-  const bring = () => modes.register({ id: 'projects', order: 20, label: () => 'Projects', Icon: null, first: {}, panel: 'board', open: () => { opened.push('board'); screen.set({ ...screen.getSnapshot(), panel: 'board' }) }, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits })
+  const bring = () => modes.register({ id: 'projects', order: 20, label: () => 'Projects', Icon: null, first: {}, panel: 'board', open: (last, shown) => { opened.push(shown || last === undefined ? 'board' : last); if (shown || last === undefined) screen.set({ ...screen.getSnapshot(), panel: 'board' }); else screen.set({ session: last, panel: null }) }, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits })
   const drop = register ? bring() : undefined
   const stop = modes.start()
   return { modes, saved, shown, opened, ids, waits, bring, drop, stop, screen, on: (session, panel = null) => { screen.set({ session, panel }) }, mode: () => modes.getSnapshot().mode }
@@ -40,6 +40,21 @@ test('what the reader picks stays until something else comes to the main view', 
   p.on('hub')
   p.modes.pick('code')
   assert.deepEqual([p.mode(), p.shown], ['code', ['chat']], 'back to the last session of Code')
+})
+
+test('a mode comes back to the session it had last; pressed there, or left from its page, to the page (row 36)', () => {
+  const p = page()
+  p.on('t1'); p.on('chat')
+  p.modes.pick('projects')
+  assert.deepEqual([p.mode(), p.opened], ['projects', ['t1']])
+  p.modes.pick('projects')
+  assert.deepEqual(p.opened, ['t1', 'board'])
+  p.modes.pick('code'); p.on('chat')
+  p.modes.pick('projects')
+  assert.deepEqual(p.opened, ['t1', 'board', 'board'], 'it was left from the page')
+  p.on('t1'); p.on('t1', 'plugins')
+  p.modes.pick('projects')
+  assert.deepEqual(p.opened.at(-1), 't1', 'from behind another panel back to the session')
 })
 
 test('without a session of Code to go back to, Code opens a new one', () => {

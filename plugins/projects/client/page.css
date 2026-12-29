@@ -190,6 +190,8 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-home > div:not([role]) { flex: 1; min-height: 0 }
 .hui-pj-under { width: 100%; max-width: none; padding: 0 20px 32px }
 .hui-pj-under > .hui-pj-strip { margin: 32px 0 0 }
+/* 640px for four: the week's bars need more than a number does. */
+@container hui-pj (width >= 900px) { .hui-pj-under > .hui-pj-strip { grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)) } }
 .hui-pj-under > .hui-pj-tabs { margin-top: 20px }
 .hui-pj-place { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-place:not(.hui-kit) { padding-inline: 8px }

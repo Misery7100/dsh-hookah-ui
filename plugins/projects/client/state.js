@@ -71,6 +71,10 @@ export const isWorking = (row) => row.state === 'working' || (row.state === 'fix
 /** Whether somebody takes the threads' reports: one archived in dsh gets none. */
 export const hasCoordinator = (project) => project.coordinator !== undefined && project.coordinator.state !== 'archived'
 
+/** Whether a session is still one of a project in use: its coordinator, or a thread not archived. */
+export const stands = (projects, sessionId) => projects.some((project) => project.archivedAt === undefined
+  && ((hasCoordinator(project) && project.coordinator.sessionId === sessionId) || project.threads.some((thread) => thread.sessionId === sessionId && thread.state !== 'archived')))
+
 /** Text about several threads, each named by its task: no path, branch or id stands on a row (0128 row 13). */
 const nameThreads = (text, threads) => threads.reduce((said, thread) => [thread.worktree, thread.branch, thread.sessionId].filter(Boolean)
   .reduce((line, own) => line.split(own).join(`“${thread.task}”`), said), text)

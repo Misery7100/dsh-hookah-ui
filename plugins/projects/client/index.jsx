@@ -16,7 +16,7 @@ import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { ProjectIcon as Icon } from './rows.jsx'
 import { Side } from './Side.jsx'
-import { hasCoordinator, waitsOf } from './state.js'
+import { hasCoordinator, stands, waitsOf } from './state.js'
 import { EN, fill } from './words.js'
 import { faced } from './command.js'
 
@@ -165,7 +165,8 @@ export function apply(ctx) {
     const off = scope.hookahModes.register({
       id: MODE, order: 20, label: () => t('title'), Icon, panel: NS,
       first: { label: () => t('newProject'), run: () => { kept.adding = true; showPage({ view: 'dashboard' }) } },
-      open: () => { showPage({ view: 'dashboard' }) },
+      // Back to where the reader was; pressed there, the overview (0163 row 36).
+      open: (last, shown) => { if (shown) showPage({ view: 'dashboard' }); else if (last !== undefined && stands(panel.getSnapshot().data?.projects ?? [], last)) enter(last); else showPage(kept.view) },
       // Not known before the host's first answer. The two answers come apart: a coordinator just made may have its row first.
       holds: id => { const { data } = owners.getSnapshot(); return data && (Object.hasOwn(data, id) || (panel.getSnapshot().data?.projects ?? []).some(({ coordinator, threads }) => [coordinator, ...threads].some(one => one?.sessionId === id))) },
       heard: told => { const stops = [owners.subscribe(told), panel.subscribe(told)]; return () => { for (const stop of stops) stop() } },

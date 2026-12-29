@@ -2117,3 +2117,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
   action: decided
+- n: 221
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:50:01Z"
+  attempt: 1
+  claim: |-
+    Still one lazy factory that requires the module table only (0163 rows 36, 43)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
+  action: decided

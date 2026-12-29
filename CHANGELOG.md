@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Under the input field a project's session names the project, not its folder.
 
+- Projects comes back to the coordinator or thread you left, as Chat and Code do. Press it again for the overview.
+
+- The input field on the start screen of Projects is as wide as in Chat and Code.
+
+- Plugins has an electric plug for its icon.
+
 - The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it still starts something new: a session, a chat or a project.
 
 - In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.

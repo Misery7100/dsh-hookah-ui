@@ -142,13 +142,13 @@ test('client module: React and dsh\'s controls come from the module table; the s
 })
 
 test('in the look\'s sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)', async () => {
-  const saved = globalThis.fetch, listed = new Set(), slots = {}, panels = [], logged = mock.method(console, 'error', () => {})
-  const state = { projects: [projectOf('dot', 'Dot', { coordinator: { sessionId: 'c1', state: 'idle' }, threads: [threadOf('t1', 'a', 'idle')] }), projectOf('new', 'New', { coordinator: { sessionId: 'new', state: 'idle' }, threads: [] })] }
+  const saved = globalThis.fetch, listed = new Set(), slots = {}, panels = [], opened = [], logged = mock.method(console, 'error', () => {})
+  const state = { projects: [projectOf('dot', 'Dot', { coordinator: { sessionId: 'c1', state: 'idle' }, threads: [threadOf('t1', 'a', 'idle'), threadOf('t9', 'b', 'archived')] }), projectOf('new', 'New', { coordinator: { sessionId: 'new', state: 'idle' }, threads: [] })] }
   let mode, over, gone = 0
   globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => ({ refreshMs: 60000, ...url.endsWith('/owners') ? { owners: { c1: 'c1', t1: 'c1' } } : structuredClone(state) }) })
   const marks = new Map(), status = { getSnapshot: () => marks, subscribe: () => () => {} }
   const ctx = {
-    effect: (fn) => fn(), layout: { ...layoutStub(), selectPanel: (id) => { panels.push(id) } },
+    effect: (fn) => fn(), layout: { ...layoutStub(), selectPanel: (id) => { panels.push(id) } }, uiWorkspace: { openSession: (id) => { opened.push(id) } },
     locale: { register: () => () => {}, bind: () => (key) => key },
     slots: { inject: (_owner, fn) => fn(), register: (options, component) => { slots[options.name] = { options, component }; listed.add(options.name); return () => { listed.delete(options.name) } } },
     inject: (names, fn) => { if (names[0] === 'hookahModes') fn({ ...ctx, effect: (run) => { over = run() }, uiSession: { sessionStatus: status }, hookahModes: { register: (entry) => { mode = entry; return () => { gone += 1 } } } }) },
@@ -165,7 +165,10 @@ test('in the look\'s sidebar Projects is a mode, and an entry of the list only w
     assert.equal(mode.waits.getSnapshot(), true, 'a thread asks')
     mode.open()
     mode.first.run()
-    assert.deepEqual(panels, ['hookah-projects', 'hookah-projects'])
+    assert.deepEqual([panels, opened], [['hookah-projects', 'hookah-projects'], []])
+    // Back to the session it had, unless that is on screen or archived (row 36).
+    for (const [last, shown] of [['t1', false], ['c1', false], ['t1', true], ['t9', false]]) mode.open(last, shown)
+    assert.deepEqual([panels.length, opened], [4, ['t1', 'c1']])
     for (const stop of stops) stop()
     over()
     assert.deepEqual([gone, listed.has('sidebar.panellist')], [1, true], 'the look is off: the entry is back')
@@ -680,7 +683,7 @@ test('the overview: figures, only what the owner can do under Needs you, the pro
     // 0128 row 3: the header has Add project only.
     assert.deepEqual(buttonsIn(inClass(page.tree, 'hui-pj-top')[0]).map(flat), ['Add project'])
     // Cached: today's share over every project's input. First try: every project's reports (0163 row 14).
-    assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'Read from the cache 60% today', 'Passed at the first try 5 of 8'])
+    assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'From the cache 60% today', 'First-try passes 5 of 8'])
     const week = nodes(inClass(page.tree, 'hui-pj-strip')[0]).find((n) => n.props.role === 'img')
     assert.equal(nodes(week).filter((n) => n.type === 'i').length, 7)
     assert.ok(week.props['aria-label'].endsWith('$6.00'), 'the values are read out')
@@ -1125,7 +1128,7 @@ test('the strip of one project (0162 row 6)', async () => {
     const level = (name) => nodes(page.cell(name)).find((n) => n.type === 'b').props['data-level']
     const again = async (changes) => { Object.assign(project, changes); page.runtime.unmount(); page.render(); await page.refresh() }
     // Due: Roll over in place of the ring; when it last worked and what it watches in the tooltip and the name (0141 row 6).
-    assert.deepEqual(page.cells(), ['Coordinator 152K of 150K tokens Roll over', 'Today $4.50 of $5.00', 'Last 7 days $10.50 coordinator $2.50', 'Passed at the first try 60% of 5'])
+    assert.deepEqual(page.cells(), ['Coordinator 152K of 150K tokens Roll over', 'Today $4.50 of $5.00', 'Last 7 days $10.50 coordinator $2.50', 'First-try passes 60% of 5'])
     assert.deepEqual(['Coordinator', 'Today', 'Last'].map(level), ['cap', 'soft', undefined], 'amber from 80% of a limit, red at it')
     for (const [prWaits, text] of [[1, 'It watches 1 pull request.'], [3, 'It watches 3 pull requests.']]) {
       await again({ prWaits })
@@ -1141,9 +1144,9 @@ test('the strip of one project (0162 row 6)', async () => {
     // Red at the daily budget; no check anywhere.
     await again({ todayCost: 5, checks: {} })
     assert.equal(level('Today'), 'cap')
-    assert.equal(page.cells()[3], 'Passed at the first try No check set')
+    assert.equal(page.cells()[3], 'First-try passes No check set')
     await again({ checks: { '/w/app': 'npm test' }, stats: {}, budget: undefined, coordinator: { sessionId: 'c1', state: 'working', live: true } })
-    assert.deepEqual(page.cells(), ['Coordinator Working', 'Today $5.00', 'Last 7 days $10.50 coordinator $2.50', 'Passed at the first try No reports yet'])
+    assert.deepEqual(page.cells(), ['Coordinator Working', 'Today $5.00', 'Last 7 days $10.50 coordinator $2.50', 'First-try passes No reports yet'])
   })
   // Without a coordinator the page has the strip.
   await over({ projects: [{ ...project, coordinator: undefined }] }, { t: 'en' }, async (page) => {
@@ -1577,7 +1580,7 @@ test('the start screen: a field to the coordinator chosen, what waits, what work
     // The one with something to answer, until another is chosen.
     assert.deepEqual([held, given.name, given.home.headline(), given.home.lists], [['cb'], 'hookah.projects.field', 'What are we building?', true])
     assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Working now'])
-    assert.deepEqual(page.cells().map((text) => text.split(' ')[0]), ['Today', 'Last', 'Read', 'Passed'])
+    assert.deepEqual(page.cells().map((text) => text.split(' ')[0]), ['Today', 'Last', 'From', 'First-try'])
     // It stays the one, whoever waits next.
     projects[0].threads.push(threadOf('a2', 'merge me too', 'resolved', { pr: { number: 8, url: 'u', state: 'open', checks: 'success', mergeReady: true } }), threadOf('a3', 'and me', 'resolved', { pr: { number: 9, url: 'u', state: 'open', checks: 'success', mergeReady: true } }))
     await page.refresh()

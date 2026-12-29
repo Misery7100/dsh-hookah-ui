@@ -374,7 +374,7 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens Pressing Chat opens the chat seen last in this window, else a new one.
+    Each mode comes back to where it was left in this tab: Code and Chat to the last session, else a new one; Projects to the last coordinator or thread still in use, or to its page when it was left from there or has none yet. Projects pressed while such a session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
   from: p2#6
   history:
   - at: "2026-12-29T00:38:17Z"
@@ -383,6 +383,13 @@ decisions:
       Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens
     why: Row 36 says what Projects and Code open, not Chat.
     from: p3#12
+  - at: "2026-12-29T01:50:01Z"
+    field: text
+    was: |-
+      Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens Pressing Chat opens the chat seen last in this window, else a new one.
+    why: |-
+      The owner asked for Projects to come back to its last session as Chat and Code do
+    from: p0#12
 - id: 37
   grade: ASSUMED
   text: |-
@@ -436,6 +443,16 @@ decisions:
   text: |-
     The project under the field of the start screen is chosen in dsh's menu as the workspace is in Code: a search from two projects on, by name or folder, the icon of Projects before each, New project… at the end, its left edge on the button's. Under the docked field a session of a project, coordinator or thread, has that icon and the project's name in place of the workspace, as a label like Code's. The look's copy of ui-conversation has the hoc slot hookah.composer.place for it.
   from: p0#11
+- id: 43
+  grade: ASSUMED
+  text: |-
+    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are From the cache and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14, and Today has half as much room again as the others there.
+  from: p0#13
+- id: 44
+  grade: ASSUMED
+  text: |-
+    The icon of Plugins is Lucide's plug wherever dsh draws plugin-pinwheel-outline.
+  from: p0#14
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"

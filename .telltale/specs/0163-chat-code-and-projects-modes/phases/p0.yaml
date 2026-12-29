@@ -130,3 +130,48 @@ entries:
     a menu under the docked field that goes to another coordinator: Code has none there
   - "coordinators only: a thread would name a folder"
   lean: a label, for threads too
+- n: 12
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T01:49:35Z"
+  attempt: 1
+  claim: |-
+    Chat and Code come back to their last session and Projects always opened its overview; the owner asked for the same in Projects
+  evidence: plugins/ui/client/modes.js
+  action: departed
+  proposal: |-
+    ASSUMED: Each mode comes back to where it was left in this tab: Code and Chat to the last session, else a new one; Projects to the last coordinator or thread still in use, or to its page when it was left from there or has none yet. Projects pressed while such a session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
+  options:
+  - "always the overview: a project's session is lost on each switch"
+  lean: "back to the session; a second press is the overview"
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T01:49:35Z"
+  attempt: 1
+  claim: |-
+    Projects' start screen had a field of 752px where Chat and Code have 640px, and its figures' labels were cut once it was as narrow
+  evidence: plugins/ui/client/styles/conversation.css
+  action: decided
+  proposal: |-
+    ASSUMED: The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are From the cache and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14, and Today has half as much room again as the others there.
+  options:
+  - "752px for all three: 0048 row 34 chose 640px"
+  - "figures two by two: a taller strip"
+  lean: "640px and shorter labels"
+- n: 14
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T01:50:01Z"
+  attempt: 1
+  claim: "Plugins had blocks for its icon; the owner asked for an electric plug"
+  evidence: plugins/ui/client/icons.json
+  action: decided
+  proposal: |-
+    ASSUMED: The icon of Plugins is Lucide's plug wherever dsh draws plugin-pinwheel-outline.
+  options:
+  - "plug-2: its shape is lost at 16px"
+  lean: plug

@@ -97,6 +97,8 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     // Still there until the other one comes, it says nothing of the mode.
     if (leaves && panel === null) { seen = `${session} ${to}`; return }
     if (panel === null && to !== undefined) last.set(to, session)
+    // Left from its page, a mode comes back to the page.
+    else if (panel !== null) last.delete(to)
     if (to === undefined) { if (panel !== null || session === undefined) seen = undefined; return }
     const shown = `${panel ?? session} ${to}`
     if (shown === seen) return
@@ -110,9 +112,10 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     const already = snapshot.mode === id
     go(id)
     if (quiet && !already) return
-    if (id !== CODE) return entries.get(id)?.open(last.get(id))
+    const { session, panel } = screen.getSnapshot(), entry = entries.get(id)
+    if (id !== CODE) return entry?.open(last.get(id), panel === null ? session !== undefined && session === last.get(id) : panel === entry.panel)
     // Asked again: a session kept before its mode was here may turn out to be that mode's.
-    show([screen.getSnapshot().session, last.get(CODE)].find(session => session !== undefined && [CODE, undefined].includes(modeOf(session))))
+    show([session, last.get(CODE)].find(one => one !== undefined && [CODE, undefined].includes(modeOf(one))))
   }
   make()
   return {
@@ -121,12 +124,12 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     /**
      * Bring a mode. `label` and `first.label` are functions, for the language may change; `Icon` takes `size`; `first` is its
      * row in place of New session; `panel` the main panel that belongs to it; `open` shows its page, or the session it had
-     * last, which it is given; `holds` says whether a session is its own, undefined while that is not known, and `heard`
+     * last, which it is given, with whether that or its page is on screen already; `holds` says whether a session is its own, undefined while that is not known, and `heard`
      * calls back when its answers may have changed; `waits` is a store of whether something waits for the reader. A mode
      * with workspaces of its own also has `keeps`, which knows them, `start`, the workspace a new session goes to, and
      * `home`, the greeting and the field's words of a new session, and the field's in a started one. With `lists` the sidebar
      * draws its sessions itself, under these headings, and the mode puts no list into `hookah.mode`.
-     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, panel?: string, open: (last?: string) => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void }, keeps?: (workspace: { path: string }) => boolean, start?: () => string | undefined, home?: { headline: () => string, placeholder: () => string, reply: () => string }, lists?: { pinned: () => string, recents: () => string, none: () => string } }} entry
+     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, panel?: string, open: (last?: string, shown?: boolean) => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void }, keeps?: (workspace: { path: string }) => boolean, start?: () => string | undefined, home?: { headline: () => string, placeholder: () => string, reply: () => string }, lists?: { pinned: () => string, recents: () => string, none: () => string } }} entry
      * @returns what takes it away again.
      */
     register(entry) {
