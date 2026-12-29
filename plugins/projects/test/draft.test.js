@@ -7,7 +7,7 @@ import { apply } from '../host/index.js'
 import { fakeCtx, tmp, wait } from './helpers.js'
 
 function host({ project = {}, threads = {}, archivedIds = [] } = {}) {
-  const root = tmp(), dir = tmp(), routes = {}, live = new Map(), created = [], pinned = [], archived = [], registered = []
+  const root = tmp(), dir = tmp(), routes = {}, live = new Map(), created = [], archived = [], registered = []
   const store = join(root, 'store.json')
   writeFileSync(store, JSON.stringify({ format: 1, defaults: {}, threads, projects: { dot: { id: 'dot', name: 'Dot', dirs: [dir], preset: '', threadDefaults: { provider: '', model: '' }, ...project } } }))
   const ctx = fakeCtx({
@@ -33,8 +33,8 @@ function host({ project = {}, threads = {}, archivedIds = [] } = {}) {
     sessionPersistence: { stat: async () => undefined },
     sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) }) },
     workspaceRegistry: {
-      list: () => [], archivedSessionIds: archivedIds, pinnedSessionIds: pinned, create: async () => ({ attachSession: async () => {} }),
-      pinSession: async (id) => { pinned.push(id) }, unpinSession: async () => {}, archiveSession: async (id) => { archived.push(id) },
+      list: () => [], archivedSessionIds: archivedIds, create: async () => ({ attachSession: async () => {} }),
+      archiveSession: async (id) => { archived.push(id) },
     },
   })
   apply(ctx, { root })
@@ -46,7 +46,7 @@ function host({ project = {}, threads = {}, archivedIds = [] } = {}) {
   }
   const read = async (path) => (await routes[path].resource(new Request(`http://x${path}`))).json()
   return {
-    live, created, pinned, archived, registered, post, routes,
+    live, created, archived, registered, post, routes,
     draft: (body = { projectId: 'dot' }, kind) => post('/hookah/projects/project/draft', body, kind),
     state: async () => (await read('/hookah/projects/state')).projects[0], owners: async () => (await read('/hookah/projects/owners')).owners,
     stored: () => JSON.parse(readFileSync(store, 'utf8')).projects.dot,
@@ -66,7 +66,7 @@ test('a draft counts as no coordinator until its first message, which makes it o
   assert.equal(status, 200)
   assert.deepEqual([other[1].sessionId, (await h.draft())[1].sessionId, h.created.length], [sessionId, sessionId, 1])
   const agent = h.live.get(sessionId), before = await h.state()
-  assert.deepEqual([before.coordinator, before.draft, agent.sent, h.pinned], [undefined, sessionId, [], []])
+  assert.deepEqual([before.coordinator, before.draft, agent.sent], [undefined, sessionId, []])
   assert.deepEqual(await h.owners(), { [sessionId]: 'dot', t1: 'dot' }, 'a session of the project, which nobody leads')
   assert.ok(h.registered.some(([id, name]) => id === sessionId && name === 'projects_spawn_thread'), 'its first turn has the tools')
 
@@ -79,7 +79,7 @@ test('a draft counts as no coordinator until its first message, which makes it o
   assert.match(brief, /threads\/one \(t1\): has a question/)
   assert.match(brief, /The owner's first message follows\.$/)
   const after = await h.state()
-  assert.deepEqual([after.coordinator.sessionId, after.draft, h.pinned], [sessionId, undefined, [sessionId]])
+  assert.deepEqual([after.coordinator.sessionId, after.draft], [sessionId, undefined])
   assert.deepEqual(await h.owners(), { [sessionId]: sessionId, t1: sessionId })
   assert.deepEqual((await h.step(sessionId, [said('more')], 2)).messages.length, 1, 'the brief comes once')
   assert.equal((await h.draft())[1].sessionId, sessionId, 'asked again it is the coordinator')

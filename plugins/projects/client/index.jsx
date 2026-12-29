@@ -11,6 +11,7 @@ import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
 import { Dialogs, useHome, useKept } from './jobs.jsx'
+import { followSuccessor } from './follow.js'
 import { ICONS, TARGET, entriesOf } from './menu.js'
 import { askOnNew, leads, owners, panel, reload, useLeads, usePanelState } from './live.js'
 import { Overview } from './Overview.jsx'
@@ -212,6 +213,13 @@ export function apply(ctx) {
     })
     return () => { off(); listed = entry() }
   }, 'hookah-projects: a mode of the sidebar'))
+  // After a rollover the new coordinator stands where the old one was (0165 row 20).
+  ctx.inject(['sessions', 'sidebarRight'], scope => scope.effect(() => followSuccessor({
+    list: scope.sessions.list,
+    onScreen: () => ctx.layout.panelInfo.getSnapshot().activePanelId === null && (ctx.get('hookahModes')?.getSnapshot().mode ?? MODE) === MODE && scope.sidebarRight.mounted.getSnapshot(),
+    hold: (sessionId, got) => hold(scope.sessions, sessionId, got),
+    open: (sessionId, viewed) => { enter(sessionId); if (viewed) { kept.show = sessionId; kept.notify() } },
+  }), 'hookah-projects: the successor of a coordinator on screen'))
   // A thread opens beside its coordinator, as dsh's own chat tab; where that is missing, in the main view.
   const openBeside = sessionId => {
     try { ctx.get('sidebarRight').openResource(`dsh-resource://subagentchat/session/${encodeURIComponent(sessionId)}`, { kind: 'subagentchat', destination: 'sidebar' }) }

@@ -650,3 +650,12 @@ entries:
     0165 p3 lets the owner rename a project; no workspace is deleted, retitled or reordered by it
   evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
   action: decided
+- n: 79
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "archive and unarchive only lost the pin; no workspace is touched"
+  evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
+  action: decided

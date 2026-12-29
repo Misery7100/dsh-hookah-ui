@@ -2011,3 +2011,39 @@ entries:
   claim: "0165 p4 put no model, id, branch or path on a row; the menu copies none"
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 190
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "a successor opens as a session; no page was added"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 191
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: nothing new opens in place
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 192
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: no New thread button came back
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 193
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "the header's gear and the view gained no text"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

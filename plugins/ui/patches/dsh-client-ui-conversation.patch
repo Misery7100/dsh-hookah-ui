@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..2562f1f 100644
+index fb8b1a5..693a459 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -85,7 +85,41 @@ index fb8b1a5..2562f1f 100644
    const viewActions = {
      getSnapshot: () => slots.entriesOfSlot('conversation.session.header.views.actions').length > 0,
      subscribe: (listener: () => void) => slots.subscribe('conversation.session.header.views.actions', listener),
-@@ -358,6 +386,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -337,6 +365,33 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+     openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
+   }
+ 
++  // hookah-harness (spec 0165): also for a coordinator's successor, which takes the place of the session on screen.
++  const moveDraftOf = (sessionId: SessionId | undefined): WorkspaceSessionAdopter => (nextId) => {
++    if (sessionId !== undefined && nextId !== sessionId) {
++      const from = inputHub.shell(sessionId)
++      // A draft with a submission in flight stays with the Session that is admitting it.
++      if (from.snapshot.phase !== 'plain' && from.snapshot.phase !== 'claimed') return
++      const draft = from.draftSnapshot
++      const attachmentIds = from.snapshot.attachmentIds
++      const next = inputHub.shell(nextId)
++      if (attachmentIds.length === 0 || next.addAttachments(attachmentIds)) {
++        const binding = sessions.binding(nextId)
++        if (binding === undefined) {
++          throw new Error(`ui-conversation: session "${nextId}" resolved no binding`)
++        }
++        // The same rule as intake: only an ordinary Session stages image uploads.
++        const ordinary = binding.session.getSnapshot().subagent === null
++        concreteConversation(ctx).rebindDraftFiles(nextId, attachmentIds, ordinary)
++        if (draft.text !== '') {
++          next.setDraft(draft)
++          from.setDraft('')
++        }
++        if (attachmentIds.length > 0) {
++          for (const id of attachmentIds) from.removeAttachment(id)
++        }
++      }
++    }
++  }
+   const registerConversationRoot = () => slots.register({
+     name: 'main.conversation',
+     children: {
+@@ -358,6 +413,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        'conversation.hero.workspace': { kind: 'single', scope: 'root' },
        'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
        'conversation.hero.options': { kind: 'list', scope: 'session' },
@@ -93,7 +127,7 @@ index fb8b1a5..2562f1f 100644
      },
      slots: {
        views: { scope: 'session' },
-@@ -366,6 +395,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -366,33 +422,11 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -101,12 +135,41 @@ index fb8b1a5..2562f1f 100644
 +        huiHome,
 +        huiReading: (ctx.uiSession.sessionStatus as { reading?: { state: ObservableSnapshot<HuiReadingSnapshot> } }).reading?.state ?? ABSENT_READING,
        },
-       moveDraft: (nextId) => {
-         if (sessionId !== undefined && nextId !== sessionId) {
-@@ -470,9 +502,35 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+-      moveDraft: (nextId) => {
+-        if (sessionId !== undefined && nextId !== sessionId) {
+-          const from = inputHub.shell(sessionId)
+-          // A draft with a submission in flight stays with the Session that is admitting it.
+-          if (from.snapshot.phase !== 'plain' && from.snapshot.phase !== 'claimed') return
+-          const draft = from.draftSnapshot
+-          const attachmentIds = from.snapshot.attachmentIds
+-          const next = inputHub.shell(nextId)
+-          if (attachmentIds.length === 0 || next.addAttachments(attachmentIds)) {
+-            const binding = sessions.binding(nextId)
+-            if (binding === undefined) {
+-              throw new Error(`ui-conversation: session "${nextId}" resolved no binding`)
+-            }
+-            // The same rule as intake: only an ordinary Session stages image uploads.
+-            const ordinary = binding.session.getSnapshot().subagent === null
+-            concreteConversation(ctx).rebindDraftFiles(nextId, attachmentIds, ordinary)
+-            if (draft.text !== '') {
+-              next.setDraft(draft)
+-              from.setDraft('')
+-            }
+-            if (attachmentIds.length > 0) {
+-              for (const id of attachmentIds) from.removeAttachment(id)
+-            }
+-          }
+-        }
+-      },
++      moveDraft: moveDraftOf(sessionId),
+     }),
+   }, ConversationContent)
+ 
+@@ -470,9 +504,36 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
++      huiMoveDraft: moveDraftOf(sessionId),
 +      resolveSessionMenus: () => {
 +        const menus = ctx.get('contextMenus') as ContextMenus | undefined
 +        const displayTitle = sessions.list.getSnapshot().byId[sessionId]?.displayTitle ?? ''
@@ -139,7 +202,7 @@ index fb8b1a5..2562f1f 100644
    const fileIntake = createComposerFileIntake()
    const registerComposerBar = () => slots.register({
      name: 'conversation.composer.bar',
-@@ -490,7 +548,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -490,7 +551,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
@@ -149,7 +212,7 @@ index fb8b1a5..2562f1f 100644
              stopShortcut,
              busyEnter: submissionPolicy.busyEnter,
              fileUploads: ABSENT_FILE_UPLOADS,
-@@ -557,7 +617,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -557,7 +620,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          },
          toggleCommandMenu: inputTriggers === undefined
            ? undefined
@@ -158,7 +221,7 @@ index fb8b1a5..2562f1f 100644
              shell.dismissPopup()
              const snapshot = shell.snapshot
              inputTriggers.toggleSource('command', {
-@@ -566,11 +626,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -566,11 +629,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
                quoted: false,
                position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',
                span: { ...selection, draftRev: snapshot.draftRev },
@@ -198,7 +261,7 @@ index 302ba21..cbdd90f 100644
  
  declare module '@deepseek-ai/cordis' {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..2980e3a 100644
+index ea9c713..fcc7140 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -266,7 +329,7 @@ index ea9c713..2980e3a 100644
        }
        inject: ConversationInjected
        locale: 'conversation'
-@@ -435,6 +447,10 @@ export interface HeroAgentPresetOwnerProps {
+@@ -435,6 +447,12 @@ export interface HeroAgentPresetOwnerProps {
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
@@ -274,10 +337,12 @@ index ea9c713..2980e3a 100644
 +  huiShowChat?: () => void
 +  /** hookah-harness (spec 0165 row 14), utilities only: goes to the page of that id. */
 +  huiShowView?: (view: string) => void
++  /** hookah-harness (spec 0165), utilities only: gives what is typed here to another Session. */
++  huiMoveDraft?: WorkspaceSessionAdopter
  }
  
  /** The header corner's occupant derives its state from standard Session props. */
-@@ -509,7 +525,31 @@ export interface ConversationInjected {
+@@ -509,7 +527,31 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -310,7 +375,7 @@ index ea9c713..2980e3a 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -563,7 +603,7 @@ export interface ConversationSessionHeaderInjected {
+@@ -563,7 +605,7 @@ export interface ConversationSessionHeaderInjected {
    /** Package-owned View roster source bound only for the Conversation header. */
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
@@ -319,16 +384,18 @@ index ea9c713..2980e3a 100644
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
-@@ -578,6 +618,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +620,10 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
++  /** hookah-harness (spec 0165): gives what is typed here to another Session. */
++  huiMoveDraft: WorkspaceSessionAdopter
 +  /** hookah-harness (spec 0029 row 4): the actions dsh's menus hold for this Session; the caller disposes them. */
 +  resolveSessionMenus: () => readonly MenuResolution[]
  }
  
  /** Owner share of the resident composer bar. */
-@@ -622,6 +664,20 @@ export interface ComposerFileIntakeTarget {
+@@ -622,6 +668,20 @@ export interface ComposerFileIntakeTarget {
   */
  export type ComposerFileIntake = (target: ComposerFileIntakeTarget) => () => void
  
@@ -349,7 +416,7 @@ index ea9c713..2980e3a 100644
  /** Package-private operations injected into the resident composer bar. */
  export interface ComposerBarInjected {
    /** Document paste routing across mounted composers. */
-@@ -639,14 +695,23 @@ export interface ComposerBarInjected {
+@@ -639,14 +699,23 @@ export interface ComposerBarInjected {
    resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
    /** Restart one failed file upload; absent without a session. */
    retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
@@ -374,7 +441,7 @@ index ea9c713..2980e3a 100644
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
-@@ -674,6 +739,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
+@@ -674,6 +743,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
    onActiveChange: (active: boolean) => void
  }
  
@@ -386,7 +453,7 @@ index ea9c713..2980e3a 100644
  /** Adding a key here changes the default render keys for plugins using ComposerBarProps. */
  const baseComposerChildren = {
    'conversation.input.attachments': { kind: 'single', scope: 'session-maybe' },
-@@ -691,6 +761,8 @@ const baseComposerChildren = {
+@@ -691,6 +765,8 @@ const baseComposerChildren = {
  export const inputBarChildren = {
    ...baseComposerChildren,
    'conversation.input.placeholder': { kind: 'chain', scope: 'session', inline: true },
@@ -395,7 +462,7 @@ index ea9c713..2980e3a 100644
  } as const satisfies ChildrenDecl
  
  /** Composer bar props for a registration's child keys. The default preserves the original child slots. */
-@@ -743,6 +815,8 @@ export interface ConversationContentInputProps {
+@@ -743,6 +819,8 @@ export interface ConversationContentInputProps {
    onWorkspaceSelected: WorkspaceSelectedHandler
    /** Text the blank-session Hero shows instead of its default headline and preview badge. */
    headline?: string | undefined
@@ -3500,7 +3567,7 @@ index 59b93ac..1173fbd 100644
 +  }
 +}
 diff --git a/src/client/skeleton/ConversationSession.tsx b/src/client/skeleton/ConversationSession.tsx
-index d294135..d200bcd 100644
+index d294135..6c5ebf5 100644
 --- a/src/client/skeleton/ConversationSession.tsx
 +++ b/src/client/skeleton/ConversationSession.tsx
 @@ -2,7 +2,7 @@
@@ -3555,7 +3622,7 @@ index d294135..d200bcd 100644
    sessionId, hideChrome, useSessions, useConversationViews, useStore,
 -  renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
 -}: ConversationSessionHeaderProps) {
-+  renderSlot, renderFactorySlot, open, useContextMenu, selectView, resolveSessionMenus, setPinned, t, useEntryPins, useEntryActions,
++  renderSlot, renderFactorySlot, open, useContextMenu, selectView, huiMoveDraft, resolveSessionMenus, setPinned, t, useEntryPins, useEntryActions,
 +  useMediaQuery,
 +}: ConversationSessionHeaderProps & { useMediaQuery: (query: string) => boolean }) {
 +  // hookah-harness: one header row (title, More actions, mode, views, utilities); on a phone
@@ -3570,7 +3637,7 @@ index d294135..d200bcd 100644
    const showTabs = !hideChrome && tabs.length > 1
 +  // hookah-harness (spec 0044 row 2): the panel's button works on every page; the panel stands on this one.
 +  // Projects' entry brings its own page up (spec 0165 row 14).
-+  const utilities = useMemo(() => ({ huiShowChat: () => { selectView(FIXED_VIEW_ID) }, huiShowView: selectView }), [selectView])
++  const utilities = useMemo(() => ({ huiShowChat: () => { selectView(FIXED_VIEW_ID) }, huiShowView: selectView, huiMoveDraft }), [selectView, huiMoveDraft])
    const tabRow = useRef<HTMLDivElement>(null)
 +  const headerActions = useRef<HTMLDivElement>(null)
    // Until the first delivery every preferred View stays outside, which is already final when they fit.

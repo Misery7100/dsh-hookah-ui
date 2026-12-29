@@ -1,0 +1,37 @@
+# telltale: the log of spec 0165 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 165
+phase: 0
+entries:
+- n: 1
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: |-
+    owner 2026-12-29: 'When rolling over coordinator dsh kicks back to start screen, but can we smoothly switch session?'; the host archived the old session milliseconds after the new one began, and dsh leaves an archived session for a blank one
+  evidence: plugins/projects/client/follow.js:22-46
+  action: decided
+  proposal: |-
+    ASSUMED: When a coordinator on screen rolls over, its successor's session takes its place as soon as dsh lists it with its first message: in the view Project if that was open, and with what was typed in the field. Nothing is opened for a reader who went to another session, page or mode meanwhile.
+  options:
+  - "a toast with a link to the new session: one more click each time"
+  lean: take its place
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: |-
+    owner 2026-12-29: 'Maybe we can stop pinning coordinator sessions as they anyway live in projects?'
+  evidence: plugins/projects/host/coordinator.js:330-345
+  action: decided
+  proposal: |-
+    ASSUMED: Hookah pins and unpins no session, a coordinator's among them: the mode Projects has them. A pin that is there stays until dsh drops it with the archive. This replaces 0113 rows 9-11 and 0127 row 20.
+  options:
+  - "pin them only without the look: two behaviours for one sidebar"
+  lean: none

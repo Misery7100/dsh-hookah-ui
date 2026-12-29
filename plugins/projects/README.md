@@ -130,6 +130,9 @@ A project's row has a menu, behind three dots or a right click: its settings, it
 over now, Pause, Archive resolved threads, Archive and Delete. What cannot act is not there, so a
 paused project has Resume and no rollover.
 
+If the coordinator is on your screen when it rolls over, the new one takes its place, with what you had
+typed. The old session is archived a few seconds later.
+
 In the mode Code the sidebar has no rows for coordinators and threads, nor for a workspace
 that has nothing else; Settings, Hookah Harness, "Show project sessions in Code" puts them
 back. Without the look, Projects is an entry in dsh's own list, which opens a list of all

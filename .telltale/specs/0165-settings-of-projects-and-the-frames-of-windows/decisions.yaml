@@ -184,3 +184,13 @@ decisions:
   text: |-
     A project's dialogs and archives are drawn in dsh's layer over everything (shell.overlay), whichever place opened them, so none goes with the sidebar, the page or a session. An archive brings the page of Projects only when it takes away what is on screen: the page itself, a session of that project, or the archived thread's own.
   from: p4#3
+- id: 20
+  grade: ASSUMED
+  text: |-
+    When a coordinator on screen rolls over, its successor's session takes its place as soon as dsh lists it with its first message: in the view Project if that was open, and with what was typed in the field. Nothing is opened for a reader who went to another session, page or mode meanwhile.
+  from: p0#1
+- id: 21
+  grade: ASSUMED
+  text: |-
+    Hookah pins and unpins no session, a coordinator's among them: the mode Projects has them. A pin that is there stays until dsh drops it with the archive. This replaces 0113 rows 9-11 and 0127 row 20.
+  from: p0#2

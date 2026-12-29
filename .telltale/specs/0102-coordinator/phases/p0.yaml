@@ -1409,3 +1409,13 @@ entries:
     Only where a coordinator's model, preset and budget are read from changed; no message path was added.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 151
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: |-
+    the switch of coordinators still moves held reports to the successor alone
+  evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
+  action: decided

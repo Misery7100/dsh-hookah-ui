@@ -160,7 +160,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   assert.deepEqual(await post('/hookah/projects/project/pause', { projectId: 'dot', paused: 'yes' }), { error: 'body must be { projectId, paused }' })
   assert.deepEqual(await post('/hookah/projects/project/pause', { projectId: 'dot', paused: true }), { ok: true, text: 'project dot paused; 0 turns stopped' })
   await gate(live.get(quiet), [owner])
-  services.workspaceRegistry = { archivedSessionIds: [], pinnedSessionIds: [], archiveSession: async () => {} }
+  services.workspaceRegistry = { archivedSessionIds: [], archiveSession: async () => {} }
   assert.match(await run('project archive dot'), /^project dot archived/)
   await wait(300)
   assert.deepEqual(['pausedAt', 'pauseReason', 'pauseStopped', 'held'].filter((key) => key in stored().projects.dot), [])
@@ -177,6 +177,10 @@ test('pause: stops the project\'s running turns, holds every message that would 
 
 test('rollover: the old coordinator writes a handoff while its messages are held, a fresh one starts from it and the state, the old one is archived; automatic, failed and restarted rollovers (0127 P2)', async () => {
   const at = (text) => Date.parse(`${text}Z`)
+  // The 4 seconds an old coordinator stays, ended by the test (0165 row 20).
+  const stays = [], real = globalThis.setTimeout
+  const timeouts = mock.method(globalThis, 'setTimeout', (fn, ms, ...rest) => (ms === 4000 ? (stays.push(fn), { unref() {} }) : real(fn, ms, ...rest)))
+  const leaves = async () => { for (const fn of stays.splice(0)) fn(); await new Promise((done) => real(done, 20)) }
   mock.timers.enable({ apis: ['Date', 'setInterval'], now: at('2026-12-21T10:00') })
   try {
     const root = tmp()
@@ -188,7 +192,6 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     const logs = {}
     let failCreate
     let refuse = 0
-    const unpinned = []
     const newAgent = (sessionId, header = {}) => {
       const agent = {
         id: sessionId, status: 'idle', children: 0, session: { id: sessionId, header }, followups: [], model: { current: () => undefined, select: () => {} },
@@ -226,9 +229,8 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm', reasoningEffort: '' }) },
       worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'c'.repeat(40), repositoryRoot: repo }) },
       workspaceRegistry: {
-        archivedSessionIds: archived, pinnedSessionIds: [],
-        create: async () => ({ attachSession: async () => {} }), pinSession: async () => {},
-        unpinSession: async (id) => { unpinned.push(id) },
+        archivedSessionIds: archived,
+        create: async () => ({ attachSession: async () => {} }),
         archiveSession: async (id) => {
           if (refuse > 0) { refuse--; throw Object.assign(new Error('active'), { activity: [{ kind: 'turn' }] }) }
           archived.push(id)
@@ -327,8 +329,11 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await wait(300)
     let dot = stored().projects.dot
     assert.deepEqual([dot.coordinatorSessionId, dot.previousCoordinators, dot.coordinatorContext, dot.rollover, dot.held, dot.stats.rollovers, dot.archiveOwed],
-      [next, [hub], undefined, undefined, undefined, 1, [hub]], 'DSH refused the archive as active: owed')
-    assert.deepEqual(unpinned, [hub], 'p0: refused, the old coordinator is unpinned all the same, so one coordinator stays pinned')
+      [next, [hub], undefined, undefined, undefined, 1, [hub]], 'owed from the switch on')
+    await minutes(1)
+    assert.deepEqual([archived, refuse], [[], 1], 'the minute check leaves it its 4 seconds, for a page to go to the new one')
+    await leaves()
+    assert.deepEqual([archived, refuse], [[], 0], 'DSH refused the archive as active: still owed')
     assert.equal((await state()).coordinator.sessionId, next)
     assert.deepEqual(mounted, ['usual', 'usual', 'plan'], 'the preset chosen before (0165 row 7)')
     assert.deepEqual(await owners(), { [hub]: next, [next]: next, [busy]: next }, '0144 row 1: the old coordinator\'s thread belongs to the new one, and so does it')
@@ -368,6 +373,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await event(next, 'turn/end', { turn: 2, reason: { kind: 'error' } })
     await wait(50)
     const third = [...live.keys()].at(-1)
+    await leaves()
     // 0133 row 3: its subagent still runs, so DSH refuses the archive; what the subagent sends goes on to the successor.
     assert.deepEqual(stored().projects.dot.archiveOwed, [next])
     assert.deepEqual(await gate(next, [message('Background subagent ci finished')], 3), { kind: 'reject' })
@@ -436,6 +442,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       + "- 2 of the previous coordinator's subagents still run; their answers come to you\n"
       + '- Queued: later job — starts 22:00 UTC, p/m at 0.5×\n- Queued: Unchecked start — start not checked yet\n- Today $0.00 of $5.00')
     await wait(300)
+    await leaves()
     dot = stored().projects.dot
     assert.deepEqual([dot.coordinatorSessionId, dot.previousCoordinators, dot.rollover, dot.stats.rollovers], [fifth, [hub, next, third, fourth], undefined, 4])
     assert.ok(archived.includes(fourth))
@@ -451,6 +458,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     const sixth = [...live.keys()].at(-1)
     assert.match(live.get(sixth).followups[0].content[0].text, /\(the previous coordinator wrote no handoff\)\n\nProject state now:\n\(no open threads\)\n- Watching https:\/\/x\/pull\/1 since 22:40 UTC[^\n]*\n- Watching https:\/\/x\/pull\/2 [^\n]*\n- 1 of the previous coordinator's subagents still runs; its answer comes to you\n- Queued: later job/)
     services.sessionController.resolveAgent = resolveAgent
+    await leaves()
 
     // Row 15: a record whose successor is already made gets none again: what was held goes to it, and without the
     // workspace registry the old session is left as it is (row 13).
@@ -470,6 +478,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       [sessions, leftover, sixth, undefined, undefined, undefined, false])
     ctx.dispose()
   } finally {
+    timeouts.mock.restore()
     mock.timers.reset()
   }
 })

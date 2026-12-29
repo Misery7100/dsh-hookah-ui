@@ -656,3 +656,12 @@ entries:
     0165 p3 moved the check to the page Checks and review; it still goes only through the owner-only edit route, and Run it now names the folder only
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 75
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "projects.js lost only the pin's record; who sets checks is unchanged"
+  evidence: "`node --test plugins/projects/test/threads.test.js` 0 failed"
+  action: decided

@@ -585,7 +585,7 @@ test('message tool: the coordinator steers its own threads; others, removed and 
       get: (id) => live.get(id),
     },
     sessionController: { resolveAgent: async (id) => { onResolve(id); return { agent: live.get(id) ?? newAgent(id) } } },
-    workspaceRegistry: { archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }) },
     worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'd'.repeat(40), repositoryRoot: repo }) },
   })
   apply(ctx, { root })
@@ -720,7 +720,7 @@ test('compaction between rounds: an idle thread past the limit is summarized bef
       get: (id) => live.get(id),
     },
     sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }) },
-    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }) },
     worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'd'.repeat(40), repositoryRoot: repo }) },
     tokenMeter: {
       contextPressure: (session) => {
@@ -957,7 +957,7 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
     subagents: { capacityOf: () => ({ running, limit: 8 }) },
     // 0141 row 1: a session's background jobs, as DSH's registry lists them.
     jobs: { list: (caller) => (caller === undefined ? [] : jobs.map((job) => ({ owner: caller, ...job }))) },
-    workspaceRegistry: { archivedSessionIds: hubArchive, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds: hubArchive, create: async () => ({ attachSession: async () => {} }) },
     sessionController: {
       resolveAgent: async (id) => resolveError !== undefined ? { error: resolveError } : ({ agent: live.get(id) ?? newAgent(id) }),
       // One record per page, read backward from the end, so paging and its stop are exercised.

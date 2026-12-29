@@ -78,7 +78,7 @@ test('owners route: every session of a project under its current coordinator, wh
     agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm' }) },
     modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm' }] }] }) },
     worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'b'.repeat(40), repositoryRoot: repo }) },
-    workspaceRegistry: { archivedSessionIds: ['c1', 'archived'], pinnedSessionIds: [] },
+    workspaceRegistry: { archivedSessionIds: ['c1', 'archived'] },
   })
   apply(ctx, { root, refreshMs: 2000 })
   const read = async () => { const r = await routes['/hookah/projects/owners'].resource(new Request('http://x/hookah/projects/owners')); return [r.status, await r.json()] }
@@ -530,7 +530,7 @@ test('a new coordinator is told which threads waited without one; archived in ds
       },
       get: (id) => live.get(id),
     },
-    workspaceRegistry: { archivedSessionIds, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds, create: async () => ({ attachSession: async () => {} }) },
     webServer: { register: (r) => { if (r.path === '/hookah/projects/state') route = r; return () => {} } },
   })
   apply(ctx, { root })

@@ -356,12 +356,7 @@ export function projects(app) {
       if (project.archivedAt === undefined) return `project ${id} is not archived`
       // The coordinator first: if DSH refuses, the project stays archived rather than open with a deaf coordinator.
       const withHub = hub !== undefined && archivedIds().has(hub)
-      if (withHub) {
-        await registry.unarchiveSession(hub)
-        // DSH's archive dropped its pin; restore it only if it had one, so the owner's unpin stands (0113 rows 10-11).
-        if (project.coordinatorPinned) await app.pinCoordinator(hub)
-      }
-      delete project.coordinatorPinned
+      if (withHub) await registry.unarchiveSession(hub)
       delete project.archivedAt
       project.updatedAt = Date.now()
       store.save()
@@ -376,8 +371,6 @@ export function projects(app) {
     if (sessions.length > 0 && registry === undefined) throw new Error('archiving a project with sessions needs the workspaceRegistry service')
     const reviewed = sessions.find((s) => app.reviewing.has(s))
     if (reviewed !== undefined && !stop) throw new Error(`project ${id} not archived: thread ${reviewed} is still working (review); add stop to stop it and archive`)
-    // Read before archiving, which drops the pin; unarchive restores it (0113 row 10).
-    const hubPinned = sessions.includes(hub) && registry.pinnedSessionIds?.includes(hub) === true
     let gone = 0
     for (const [i, sessionId] of sessions.entries()) {
       try {
@@ -398,7 +391,6 @@ export function projects(app) {
     app.dropQueued(id)
     // An archived session runs nothing; nothing is left to hold or resume (0126 row 8).
     clearPause(project)
-    if (hubPinned) project.coordinatorPinned = true
     project.updatedAt = Date.now()
     store.save()
     const count = sessions.length - gone

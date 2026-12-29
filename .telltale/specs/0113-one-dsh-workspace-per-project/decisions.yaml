@@ -163,8 +163,7 @@ decisions:
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
 - id: 9
   grade: ASSUMED
-  text: |-
-    createCoordinator pins the coordinator with ctx.get('workspaceRegistry').pinSession(sessionId) right after joinWorkspace, whether or not the join succeeded, and before its brief is sent, so it leads the project's group in DSH's sidebar; a failed join only warns, and the pin set is registry-wide, so it leads whichever group DSH shows it in. A refused pin is logged as 'sensencajo: coordinator <sessionId> not pinned: <reason>' and the coordinator still starts; with no workspaceRegistry nothing is pinned.
+  text: "Replaced by 0165: a coordinator is not pinned."
   paths:
   - plugins/projects/host/coordinator.js
   history:
@@ -180,10 +179,15 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      createCoordinator pins the coordinator with ctx.get('workspaceRegistry').pinSession(sessionId) right after joinWorkspace, whether or not the join succeeded, and before its brief is sent, so it leads the project's group in DSH's sidebar; a failed join only warns, and the pin set is registry-wide, so it leads whichever group DSH shows it in. A refused pin is logged as 'sensencajo: coordinator <sessionId> not pinned: <reason>' and the coordinator still starts; with no workspaceRegistry nothing is pinned.
+    why: "owner 2026-12-29: no more pinning (0165)"
 - id: 10
   grade: ASSUMED
   text: |-
-    Project archive records on the project whether its coordinator was pinned just before archiving it (coordinatorPinned: true, read from workspaceRegistry.pinnedSessionIds); project unarchive pins the coordinator it unarchives only when that record says so, with the warning of row 9 on refusal, and then deletes the record. The reply stays 'project <id> unarchived, and its coordinator with it'.
+    Replaced by 0165: project archive and unarchive neither record nor restore a pin. The reply stays 'project <id> unarchived, and its coordinator with it'.
   paths:
   - plugins/projects/host/coordinator.js
   - plugins/projects/host/projects.js
@@ -201,10 +205,14 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      Project archive records on the project whether its coordinator was pinned just before archiving it (coordinatorPinned: true, read from workspaceRegistry.pinnedSessionIds); project unarchive pins the coordinator it unarchives only when that record says so, with the warning of row 9 on refusal, and then deletes the record. The reply stays 'project <id> unarchived, and its coordinator with it'.
+    why: "owner 2026-12-29: no more pinning (0165)"
 - id: 11
   grade: ASSUMED
-  text: |-
-    sensencajo pins a coordinator only when it creates or unarchives one: never at plugin start, never a coordinator created before 0113 P2, and never again one the owner unpinned, so the owner's unpin stands.
+  text: "Replaced by 0165: Hookah never pins a coordinator."
   paths:
   - plugins/projects/host/projects.js
   history:
@@ -214,6 +222,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      sensencajo pins a coordinator only when it creates or unarchives one: never at plugin start, never a coordinator created before 0113 P2, and never again one the owner unpinned, so the owner's unpin stands.
+    why: "owner 2026-12-29: no more pinning (0165)"
 - id: 12
   grade: ASSUMED
   text: |-

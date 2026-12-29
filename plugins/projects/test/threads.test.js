@@ -683,18 +683,14 @@ test('workspaces: sessions Hookah creates join DSH\'s workspace at their project
   stored.threads['session-gone'] = { projectId: 'dot', dir: repo, branch: 'threads/dot-9', task: 'deleted', createdAt: 1 }
   writeFileSync(file, JSON.stringify(stored))
 
-  // A registry that records every call, refuses one folder and one pin, and knows no 'session-gone'.
+  // A registry that records every call, refuses one folder, and knows no 'session-gone'.
   calls.length = 0
   const workspaces = new Map()
   const failAttach = new Set()
-  const failPin = new Set()
   const workspaceRegistry = {
     archivedSessionIds: [],
     list: () => [...workspaces.values()],
-    pinSession: async (id) => {
-      calls.push(['pin', id])
-      if (failPin.has(id)) throw new Error(`session '${id}' is archived`)
-    },
+    pinSession: async (id) => { calls.push(['pin', id]) },
     create: async (path) => {
       calls.push(['create', path])
       if (path === refused) throw new Error('not a directory')
@@ -749,17 +745,9 @@ test('workspaces: sessions Hookah creates join DSH\'s workspace at their project
   const hub2 = created.at(-1).sessionId
   assert.deepEqual(calls, [
     ['create', home2], ['attach', home2, later], ['followup', later],
-    ['create', home2], ['attach', home2, hub2], ['pin', hub2], ['followup', hub2],
-  ], 'the coordinator is pinned once in its workspace, before its brief; a thread is never pinned (0113 row 9)')
+    ['create', home2], ['attach', home2, hub2], ['followup', hub2],
+  ], 'no session is pinned: the mode Projects has them (0165 row 21)')
   assert.ok(workspaces.get(home2).sessionIds.includes(later) && workspaces.get(home2).sessionIds.includes(hub2))
-
-  // A refused pin is logged and the coordinator still starts (0113 row 9).
-  ctx.agents.create = async (options) => { failPin.add(options.sessionId); return base().agents.create(options) }
-  assert.equal((await run(`project add Unled ${repo2}`)).kind, 'success')
-  const unpinned = await run('project coordinator unled')
-  assert.equal(unpinned.kind, 'success', unpinned.text)
-  assert.match(warnings.at(-1), /^hookah-projects: coordinator session-\S+ not pinned: session '\S+' is archived$/)
-  ctx.agents.create = base().agents.create
 
   // An attach failure is logged and the spawn still succeeds.
   const realCreate = base().agents.create
@@ -809,23 +797,18 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
   const archivedSessionIds = []
   const archiveCalls = []
   const unarchived = []
-  const pinned = []
   let busy
   let deleted
   const denied = []
   const workspaceRegistry = {
     get archivedSessionIds() { return archivedSessionIds },
     list: () => [],
-    pinSession: async (id) => { pinned.push(id) },
-    get pinnedSessionIds() { return pinned },
     create: async () => ({ attachSession: async () => {} }),
     archiveSession: async (id, options) => {
       archiveCalls.push([id, options])
       if (id === deleted) throw Object.assign(new Error(`unknown session ${id}`), { name: 'WorkspaceUnknownSessionError' })
       if (id === busy && !options.stopActivity) throw Object.assign(new Error('busy'), { activity: [{ kind: 'turn' }] })
       archivedSessionIds.push(id)
-      // DSH's archive drops the pin.
-      if (pinned.includes(id)) pinned.splice(pinned.indexOf(id), 1)
     },
     unarchiveSession: async (id) => { unarchived.push(id); archivedSessionIds.splice(archivedSessionIds.indexOf(id), 1) },
     archiveAllSessions: async () => { throw new Error('row 1: never called') },
@@ -888,18 +871,11 @@ test('project lifecycle: archive archives its sessions one by one, refuses new w
   assert.match((await state())[0].archivedAt, /^\d{4}-\d\d-\d\dT/)
 
   // Unarchive brings the coordinator back; the threads stay archived.
-  assert.deepEqual(pinned, [], 'archiving dropped the coordinator\'s pin')
   assert.equal(await ok('project unarchive dot'), 'project dot unarchived, and its coordinator with it')
   assert.deepEqual(unarchived, [hub])
-  assert.deepEqual(pinned, [hub], 'the coordinator, pinned when archived, is pinned again (0113 row 10)')
   assert.equal((await state())[0].archivedAt, undefined)
   assert.equal(await ok('project unarchive dot'), 'project dot is not archived')
   assert.match(await ok('thread dot after'), /threads\/dot-4 /, 'an unarchived project starts threads again')
-  // A coordinator the owner unpinned stays unpinned through archive and unarchive (0113 row 11).
-  pinned.length = 0
-  assert.match(await ok('project archive dot'), /^project dot archived;/)
-  assert.equal(await ok('project unarchive dot'), 'project dot unarchived, and its coordinator with it')
-  assert.deepEqual(pinned, [], 'the owner\'s unpin stands')
 
   // The routes: archive takes { projectId, archived, stop? }; delete takes { projectId }.
   const post = async (path, body) => {

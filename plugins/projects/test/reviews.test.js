@@ -404,7 +404,7 @@ async function reviewBench(more = {}) {
       },
       get: (id) => live.get(id), list: () => [...live.values()],
     },
-    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }), pinSession: async () => {}, archiveSession: async (id) => { services.workspaceRegistry.archivedSessionIds.push(id) } },
+    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }), archiveSession: async (id) => { services.workspaceRegistry.archivedSessionIds.push(id) } },
     ...more,
     sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }), events: async () => ({ records: [], hasMore: false }) },
     worktrees: { create: async (_a, { name }) => ({ path: repo, branch: name, baseCommit, repositoryRoot: repo }), cleanupOf: async () => null },

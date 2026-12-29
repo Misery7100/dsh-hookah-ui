@@ -23,3 +23,32 @@ entries:
   - |-
     leave it pinned until the archive succeeds: two pins for as long as its subagents run
   lean: unpin before each archive attempt
+- n: 2
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: |-
+    archived at once, the old session leaves the screen before its successor can take its place (0165)
+  evidence: plugins/projects/host/coordinator.js:10-15
+  action: departed
+  proposal: |-
+    ASSUMED: The old session is archived 4 seconds after the switch, so a page that shows it can go to its successor (0165). From the switch on it is in project.archiveOwed, so a restart meanwhile leaves it to the minute check, which otherwise lets it have its 4 seconds.
+  options:
+  - |-
+    archive it once a page reports it has moved: a new route, and none may be open
+  lean: "4 seconds"
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: no session is pinned any more (0165)
+  evidence: plugins/projects/host/coordinator.js:330-345
+  action: departed
+  proposal: "ASSUMED: the successor is created without a pin"
+  options:
+  - "keep the pin: no use in the mode Projects"
+  lean: none

@@ -244,6 +244,49 @@ test('an archive from the sidebar brings the page only when it takes the session
   })
 })
 
+test('a rollover puts the new coordinator where the old one was on screen, in its view and with what was typed (0165 row 20)', async () => {
+  // Each time a coordinator on screen, then what the reader does; its successor starts blank and is opened with its first message.
+  const roll = async ({ viewed = true, meanwhile = () => {} }) => {
+    const out = {}
+    const byId = { hub: { id: 'hub' }, w1: { id: 'w1' }, fresh: { id: 'fresh', blank: true } }, told = new Set(), moved = [], released = []
+    const change = async () => { for (const fn of [...told]) fn(); await settle() }
+    const sessions = { list: { getSnapshot: () => ({ byId }), subscribe: (fn) => { told.add(fn); return () => told.delete(fn) } }, retain: (id) => { if (!byId[id]) throw new Error('unknown'); return { release: () => released.push(id) } } }
+    await inSession({ project: ledOf(), owners: { hub: 'hub' }, sessions }, async ({ ctx, slots, mounted, opened, runtime, said }) => {
+      ctx.layout.set(null)
+      mounted.set('hub')
+      await settle()
+      const { component: Gear, options: head } = slots.get('conversation.session.header.utilities'), view = slots.get('conversation.view')
+      const { createElement } = runtime.React, shown = []
+      const draw = (id, withView) => runtime.render(() => [createElement(Gear, { ...head.inject(id), huiMoveDraft: (to) => moved.push([id, to]), huiShowView: (one) => shown.push(one) }),
+        withView && createElement(view.component, { ...view.options.inject(id), useSessionStatus: (select) => select(new Map()) })], {})
+      draw('hub', viewed)
+      await settle()
+      draw('hub', viewed)
+      said.owners = { hub: 'next', next: 'next' }
+      byId.next = { id: 'next', blank: true }
+      await change()
+      await new Promise((done) => setTimeout(done, 20))
+      assert.deepEqual(opened, [], 'not before its first message')
+      await meanwhile({ mounted, layout: ctx.layout })
+      byId.next = { id: 'next', blank: false }
+      await change()
+      await new Promise((done) => setTimeout(done, 350))
+      await settle()
+      runtime.unmount()
+      draw('next', false)
+      await settle()
+      Object.assign(out, { opened: [...opened], moved, released, shown })
+    })
+    return out
+  }
+  const went = { opened: ['next'], moved: [['hub', 'next']], released: ['next'], shown: ['hookah-project'] }, stayed = { opened: [], moved: [], released: [], shown: [] }
+  assert.deepEqual(await roll({}), went)
+  assert.deepEqual(await roll({ viewed: false }), { ...went, shown: [] }, 'from Chat to Chat')
+  assert.deepEqual(await roll({ meanwhile: ({ mounted }) => mounted.set('fresh') }), { ...went, moved: [] }, 'dsh left the archived one for a blank one first')
+  assert.deepEqual(await roll({ meanwhile: ({ mounted }) => mounted.set('w1') }), stayed, 'the reader opened another session')
+  assert.deepEqual(await roll({ meanwhile: ({ layout }) => layout.set('settings') }), stayed, 'or a page')
+})
+
 test('client module: React and dsh\'s controls come from the module table; the slots it registers', () => {
   const required = [], registered = {}
   const { id, api } = loadClient(hookRuntime().React, required)
@@ -1712,13 +1755,14 @@ const store = (value) => {
 }
 
 /** The browser half in a session: dsh's services, the state and owners it reads, and what it registered there. */
-async function inSession({ project, owners }, body) {
+async function inSession({ project, owners, sessions }, body) {
   const runtime = hookRuntime(), slots = new Map(), disposers = [], reads = [], opened = [], logged = mock.method(console, 'error', () => {})
   const mounted = store(undefined), status = store(new Map()), locale = store({ revision: 1 })
   const services = {
     sessionPanelActivities: { register: (activity) => { services.activity = activity; return () => { services.activity = undefined } } },
     'uiSession.sessionStatus': status, uiSession: { sessionStatus: status },
     sidebarRight: { mounted, openResource: (...args) => { if (services.noTab) throw new Error('no type'); opened.push(args) } },
+    ...sessions && { sessions, sessionOwners: { set: () => () => {} } },
   }
   let dictionary
   const t = (key) => dictionary.en[key] ?? key

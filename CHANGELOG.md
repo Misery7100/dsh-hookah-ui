@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When a coordinator on screen rolls over, the new coordinator's session takes its place, in the same view and with what you had typed. Before, dsh went back to a start screen.
+
+- Coordinators are no longer pinned, since Projects lists them. One that is pinned now stays so until it is archived.
+
 - On a phone the menus of a row, such as a session's or a project's, have words only, as on a computer.
 
 - Projects follow the values in Settings, Hookah Harness, Projects, also when you change them later, until a project has its own. Before, a new project copied them once. Existing projects keep what they had; the old store stays beside the new one as `store.before-0165.json`.

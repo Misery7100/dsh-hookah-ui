@@ -2294,3 +2294,31 @@ entries:
     0165 p4: the browser half stays one factory; the test names what it requires, which is React and dsh's controls
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 238
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "a rollover on screen and no pins: no new session event type"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 239
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: |-
+    follow.js is part of the one lazy factory; React and dsh's controls still come from the browser
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 240
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:02:08Z"
+  attempt: 1
+  claim: "the successor's model is chosen as before; no model is named in the code"
+  evidence: "`node --test plugins/projects/test/routes.test.js` 0 failed"
+  action: decided

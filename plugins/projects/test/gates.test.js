@@ -253,7 +253,7 @@ test('a re-send at start leaves alone a report a live wake is still sending', as
       },
       get: (id) => live.get(id),
     },
-    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds: [], create: async () => ({ attachSession: async () => {} }) },
     sessionController: {
       resolveAgent: async (id) => { if (slow) await gate; return { agent: live.get(id) } },
       events: async () => ({ records: [], hasMore: false, cursor: 0 }),
@@ -314,7 +314,7 @@ test('close tool: the coordinator resolves and archives its own threads as the o
       get: (id) => live.get(id),
     },
     workspaceRegistry: {
-      archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {},
+      archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }),
       archiveSession: async (id, options) => {
         archiveCalls.push([id, options])
         if (busy) throw Object.assign(new Error('busy'), { activity: [{ kind: 'turn' }, { kind: 'subagent' }] })
@@ -407,7 +407,7 @@ test('memory consolidation: one request at 75% of memoryMaxChars, a rewrite that
       get: (id) => live.get(id),
     },
     sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }) },
-    workspaceRegistry: { archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }), pinSession: async () => {} },
+    workspaceRegistry: { archivedSessionIds: archived, create: async () => ({ attachSession: async () => {} }) },
   })
   // A 100-character limit asks at 75.
   apply(ctx, { root, memoryMaxChars: 100 })

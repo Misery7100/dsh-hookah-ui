@@ -4,6 +4,7 @@ import { Button as DshButton, IconSettingsOutlineRegular, Tooltip } from '@deeps
 import { Failed } from '../../../kit/kit.jsx'
 import { kept, setArchive } from './api.js'
 import { FactoryContext } from './fields.jsx'
+import { useSeen } from './follow.js'
 import { useHome, useKept } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, useLeads, usePanelState } from './live.js'
 import { Inside, openDialog } from './Project.jsx'
@@ -92,6 +93,7 @@ export const VIEW = 'hookah-project'
 export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatus, t }) {
   const { data, error, loading, reload } = usePanelState(), asking = useSessionStatus(all => all)
   const project = projectOf(sessionId)
+  useSeen('viewed', sessionId)
   return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj hui-pj-view" data-conversation-composer-overlay=""><div className="hui-pj-page">
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}
@@ -106,11 +108,12 @@ export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatu
  */
 export const Gear = props => useLeads(props.sessionId) ? <Settings {...props} /> : null
 
-function Settings({ sessionId, huiShowView, t }) {
+function Settings({ sessionId, huiShowView, huiMoveDraft, t }) {
   usePanelState()
   const project = projectOf(sessionId), asked = kept.show === sessionId
   useKept()
   useHome(project && 'session', project?.id, sessionId)
+  useSeen('lead', sessionId, { move: huiMoveDraft })
   useEffect(() => {
     if (!asked) return
     kept.show = undefined

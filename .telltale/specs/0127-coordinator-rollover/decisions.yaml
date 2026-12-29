@@ -172,7 +172,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    P2: the successor is created as createCoordinator creates one (stored coordinatorDefaults, the project's home, workspace and pin); project.coordinatorSessionId becomes its id, the old id is appended to project.previousCoordinators, rootOwner maps every previous id to project.coordinatorUsage, and coordinatorContext is cleared until the successor's first call; the successor is a top-level session, whoever started the rollover.
+    P2: the successor is created as createCoordinator creates one (the coordinator's stored values, the project's home and workspace; no pin, 0165); project.coordinatorSessionId becomes its id, the old id is appended to project.previousCoordinators, rootOwner maps every previous id to project.coordinatorUsage, and coordinatorContext is cleared until the successor's first call; the successor is a top-level session, whoever started the rollover.
   paths:
   - plugins/projects/host/coordinator.js
   - plugins/projects/host/spend.js
@@ -189,6 +189,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      P2: the successor is created as createCoordinator creates one (stored coordinatorDefaults, the project's home, workspace and pin); project.coordinatorSessionId becomes its id, the old id is appended to project.previousCoordinators, rootOwner maps every previous id to project.coordinatorUsage, and coordinatorContext is cleared until the successor's first call; the successor is a top-level session, whoever started the rollover.
+    why: "0165: no session is pinned any more"
+    from: p0#3
 - id: 10
   grade: ASSUMED
   text: |-
@@ -245,7 +251,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    P2: after the switch the old session is archived with workspaceRegistry.archiveSession(<old id>) without stopActivity; one DSH refuses as active is kept in project.archiveOwed, a list of session ids, and tried again by each minute check until it is archived or DSH no longer knows it; any other archive error is logged and not retried; without the workspace registry it is left as it is. Only that one session is archived (0110 row 1).
+    P2: the old session is archived 4 seconds after the switch with workspaceRegistry.archiveSession(<old id>) without stopActivity, so a page that shows it can go to its successor first (0165). From the switch on it is in project.archiveOwed, a list of session ids, so a restart meanwhile leaves it to the minute check, which tries each until it is archived or DSH no longer knows it, and lets a fresh one have its 4 seconds; any archive error other than a refusal as active is logged and not retried. Without the workspace registry the old session is left as it is and nothing is owed. Only that one session is archived (0110 row 1).
   paths:
   - plugins/projects/host/coordinator.js
   history:
@@ -262,6 +268,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      P2: after the switch the old session is archived with workspaceRegistry.archiveSession(<old id>) without stopActivity; one DSH refuses as active is kept in project.archiveOwed, a list of session ids, and tried again by each minute check until it is archived or DSH no longer knows it; any other archive error is logged and not retried; without the workspace registry it is left as it is. Only that one session is archived (0110 row 1).
+    why: "0165: the successor takes the old one's place on screen"
+    from: p0#2
 - id: 14
   grade: ASSUMED
   text: |-
@@ -363,7 +375,7 @@ decisions:
 - id: 20
   grade: ASSUMED
   text: |-
-    archiveOld unpins the old coordinator with workspaceRegistry.unpinSession(<old id>) before each archive attempt, so a refused archive still leaves only the successor pinned; an unpin error is logged as 'sensencajo: old coordinator <id> not unpinned: <error>' and the archive is still tried.
+    Replaced by 0165: archiveOld unpins nothing; dsh drops a pin with the archive.
   paths:
   - "plugins/projects/host/*.js"
   from: p0#1
@@ -374,6 +386,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T10:02:31Z"
+    field: text
+    was: |-
+      archiveOld unpins the old coordinator with workspaceRegistry.unpinSession(<old id>) before each archive attempt, so a refused archive still leaves only the successor pinned; an unpin error is logged as 'sensencajo: old coordinator <id> not unpinned: <error>' and the archive is still tried.
+    why: "owner 2026-12-29: no more pinning (0165)"
 declined:
 - from: p2#4
   at: "2026-12-18T08:39:32Z"

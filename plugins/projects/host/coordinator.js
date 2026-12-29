@@ -6,18 +6,13 @@ import { coordinatorBrief } from './prompts.js'
 export function coordinator(app) {
   const { ctx, store } = app
 
-  /** Pin a coordinator so it leads its project's sidebar group (0113 rows 9-10); a refusal only warns. */
-  async function pinCoordinator(sessionId) {
-    try {
-      await ctx.get('workspaceRegistry')?.pinSession(sessionId)
-    } catch (error) {
-      ctx.logger?.warn?.(`hookah-projects: coordinator ${sessionId} not pinned: ${error?.message ?? error}`)
-    }
-  }
-
   // Rollover (0127 P2): the old coordinator writes a handoff, a fresh one starts from it and the project's state.
   const ROLLOVER_IDLE_MS = 10 * 60000
   const HANDOFF_WAIT_MS = 10 * 60000
+  /** How long an old coordinator stays before it is archived: a page that shows it goes to its successor meanwhile (0165 row 20). */
+  const HANDED_OVER_MS = 4000
+  /** The old coordinators in that time. */
+  const handedOver = new Set()
   const bootAt = Date.now()
   /** Per project rolling over since this start: { turn, text } of the turn that took the request (0127 rows 7-8). */
   const rollovers = new Map()
@@ -136,11 +131,16 @@ export function coordinator(app) {
         await app.followupTo(project.coordinatorSessionId, message)
           .catch((error) => ctx.logger?.warn?.(`hookah-projects: held message for ${from} not sent to ${project.coordinatorSessionId}: ${error?.message ?? error}`))
       }
-      await archiveOld(project, from)
+      // Owed from here on, so a restart meanwhile leaves it to the minute check. Without the registry it is left as it is.
+      if (ctx.get('workspaceRegistry') !== undefined) {
+        handedOver.add(from)
+        project.archiveOwed = [...new Set([...(project.archiveOwed ?? []), from])]
+      }
       delete project.rollover
       app.count(project, 'rollovers')
       store.save()
       store.flush()
+      setTimeout(() => { handedOver.delete(from); archiveOld(project, from).catch((error) => ctx.logger?.warn?.(`hookah-projects: old coordinator ${from} not archived: ${error?.message ?? error}`)) }, HANDED_OVER_MS).unref?.()
     } finally {
       switching.delete(project.id)
       rollovers.delete(project.id)
@@ -175,8 +175,6 @@ export function coordinator(app) {
       if (project.archiveOwed.length === 0) delete project.archiveOwed
       store.save()
     }
-    // DSH drops the pin only when the archive goes through; refused, the old one would stay pinned beside its successor.
-    await registry.unpinSession?.(sessionId)?.catch((error) => ctx.logger?.warn?.(`hookah-projects: old coordinator ${sessionId} not unpinned: ${error?.message ?? error}`))
     try {
       await registry.archiveSession(sessionId)
       owe(false)
@@ -193,7 +191,7 @@ export function coordinator(app) {
     if (ctx.get('sessionController') === undefined) return
     for (const project of Object.values(store.data.projects)) {
       const limit = app.valueOf(project, 'rolloverTokens')
-      for (const sessionId of project.archiveOwed ?? []) await archiveOld(project, sessionId)
+      for (const sessionId of project.archiveOwed ?? []) if (!handedOver.has(sessionId)) await archiveOld(project, sessionId)
       if (project.rollover !== undefined) {
         // Begun before this start, or 10 minutes without its handoff: on without one (0127 rows 7, 15, p2#3).
         if (!rollovers.has(project.id) || Date.now() - Date.parse(project.rollover.startedAt) >= HANDOFF_WAIT_MS) await switchCoordinator(project)
@@ -290,19 +288,18 @@ export function coordinator(app) {
     const brief = coordinatorBrief(project, waitingOf(project), true)
     if (project.coordinatorSessionId !== undefined) (project.previousCoordinators ??= []).push(project.coordinatorSessionId)
     project.coordinatorSessionId = payload.agent.id
-    for (const key of ['draftCoordinator', 'coordinatorContext', 'coordinatorResumedTurn', 'coordinatorPinned']) delete project[key]
+    for (const key of ['draftCoordinator', 'coordinatorContext', 'coordinatorResumedTurn']) delete project[key]
     project.updatedAt = Date.now()
     app.skipLogged.delete(project.id)
     store.save()
     store.flush()
-    void pinCoordinator(payload.agent.id)
     return { ...decision, messages: [userMessage(brief, 'projects-brief'), ...decision.messages] }
   }
 
   /**
    * Create a project's coordinator session, join it to the workspace, pin it and send it `brief` (0110 row 18, 0113
    * rows 4, 9-10); a rollover's successor is made the same way (0127 row 9). A failed create restores what was stored.
-   * Without a brief it is a draft: neither pinned nor sent anything.
+   * Without a brief it is a draft, sent nothing.
    */
   async function openCoordinator(project, caller, brief, { seat = 'coordinatorSessionId', named = {} } = {}) {
     // Recorded before the first await: a concurrent command sees it and creates nothing,
@@ -334,7 +331,6 @@ export function coordinator(app) {
     app.skipLogged.delete(project.id)
     store.save()
     await app.joinWorkspace(sessionId, home)
-    if (brief !== undefined) await pinCoordinator(sessionId)
     app.nameSession(handle.agent.session, `${project.name} coordinator`)
     if (brief === undefined) return { sessionId, home }
     // Its first turn takes it out of DSH's blank state, so the sidebar shows it (0110 row 18).
@@ -429,7 +425,7 @@ export function coordinator(app) {
   const notice = (project, text) => userMessage(`<projects-notice project="${project.name}">\n${text}\n</projects-notice>`, 'projects-notice')
 
   Object.assign(app, {
-    pinCoordinator, turnEnded, autoFailed, kTokens, startRollover, createCoordinator, draftCoordinator, dropDraft, adoptDraft, coordinatedProject, gateRollover,
+    turnEnded, autoFailed, kTokens, startRollover, createCoordinator, draftCoordinator, dropDraft, adoptDraft, coordinatedProject, gateRollover,
     liveCoordinator, tellCoordinator, notice, watchRollovers, watchTurns,
   })
 }
