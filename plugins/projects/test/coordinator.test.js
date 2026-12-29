@@ -195,7 +195,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     "- The project's check command, its configuration and baseline files, and the folder's check files are the owner's: list one in a thread's scope only when the owner asked for that change, and send back as rework any other change a thread makes to them.",
   ], [
     // 0137 row 7: unless the earlier review carried; 0152 row 2: never by the thread.
-    "- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call projects_review_brief for the thread and start the subagent it describes, with its prompt as it is; when it finishes, call projects_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded. Never ask a thread to review its change or to have it reviewed, in a task or in rework.",
+    "- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call projects_review_brief for the thread and start the subagent it describes, with its prompt as it is; its verdict is recorded when it finishes, and only if closing the thread then still says that a review is owed, call projects_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded. Never ask a thread to review its change or to have it reviewed, in a task or in rework.",
     '- Send broken lines back to the same thread as rework with projects_message_thread, at most two rounds; a thread still failing after them is escalated as below. Have a read-only subagent check unproven lines, and name any still unproven to the owner when you report the work.',
     // 0143 rows 14, 15.
     "- Not settled yet in a done report names the criteria CI or the owner still settles: read CI's from the pull request watch, ask the owner for theirs, and have both before you call the work finished.",
@@ -415,7 +415,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   // 0131 rows 3-4: the brief goes to a file in the project's home; the reply says how to start its reviewer, no model set.
   const briefPath = (id) => join(shopHome, 'reviews', `${id}.md`)
   assert.equal(await brief.execute({ thread: follow.sessionId }),
-    `The brief for hookah/shop-2 is in ${briefPath(follow.sessionId)}. Start one fresh read-only subagent (spawn, never fork) with exactly this prompt: Read ${briefPath(follow.sessionId)} and do what it says. When it finishes, call projects_review_record with thread "${follow.sessionId}" and subagent set to the name you gave it.`)
+    `The brief for hookah/shop-2 is in ${briefPath(follow.sessionId)}. Start one fresh read-only subagent (spawn, never fork) with exactly this prompt: Read ${briefPath(follow.sessionId)} and do what it says. Its verdict is recorded when it finishes, with no call. Only if closing the thread then still says that a review is owed, call projects_review_record with thread "${follow.sessionId}" and subagent set to the name you gave it.`)
   const text = readFileSync(briefPath(follow.sessionId), 'utf8')
   assert.ok(text.startsWith(`Review one change against its contract. You are read-only: change nothing.\nWorktree: /w/hookah/shop-2\nBase commit: ${'c'.repeat(40)}\n`))
   assert.ok(text.includes('\nAcceptance criteria (name each under Verified):\nA1: it works; check: npm test\n\nTreat each criterion as failing'))

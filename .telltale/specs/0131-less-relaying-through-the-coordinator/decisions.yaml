@@ -33,7 +33,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    sensencajo_review_brief({ thread }) keeps its refusals and its text (store.js::reviewBrief) and writes that text to <homeOf(project)>/reviews/<thread session id>.md, creating the folder and overwriting the thread's earlier brief; it returns 'The brief for {branch} is in {path}. Start one fresh read-only subagent (spawn, never fork){model} with exactly this prompt: Read {path} and do what it says. When it finishes, call sensencajo_review_record with thread "{id}" and subagent set to the name you gave it.' Brief files are never deleted by sensencajo.
+    sensencajo_review_brief({ thread }) keeps its refusals and its text (store.js::reviewBrief) and writes that text to <homeOf(project)>/reviews/<thread session id>.md, creating the folder and overwriting the thread's earlier brief; it returns 'The brief for {branch} is in {path}. Start one fresh read-only subagent (spawn, never fork){model} with exactly this prompt: Read {path} and do what it says. Its verdict is recorded when it finishes, with no call. Only if closing the thread then still says that a review is owed, call sensencajo_review_record with thread "{id}" and subagent set to the name you gave it.' Brief files are never deleted by sensencajo.
   paths:
   - plugins/projects/host/reviews.js
   history:
@@ -43,6 +43,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T18:43:46Z"
+    field: text
+    was: |-
+      sensencajo_review_brief({ thread }) keeps its refusals and its text (store.js::reviewBrief) and writes that text to <homeOf(project)>/reviews/<thread session id>.md, creating the folder and overwriting the thread's earlier brief; it returns 'The brief for {branch} is in {path}. Start one fresh read-only subagent (spawn, never fork){model} with exactly this prompt: Read {path} and do what it says. When it finishes, call sensencajo_review_record with thread "{id}" and subagent set to the name you gave it.' Brief files are never deleted by sensencajo.
+    why: owner, 2026-12-29
+    from: p0#6
 - id: 4
   grade: ASSUMED
   text: |-
@@ -373,3 +379,10 @@ decisions:
     - plugins/projects/client/index.js
     - "plugins/projects/host/*.js"
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+- id: 25
+  grade: ASSUMED
+  text: |-
+    When a subagent of a coordinator was asked to read a thread's review brief (its message names the brief's file) and its turn completes, Hookah records the last text of that turn as the review, with no call by either; one brief makes one record. It is heard as it happens, so it stands before the coordinator reads the answer. After a reload in between, a stopped turn, or a reply that names no criterion, the review stays owed and projects_review_record records it as before; called for what is recorded already, that tool answers with the same line and records nothing. Hookah's own reviewers (spec 0147) are not heard here. The brief ends with: 'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.'
+  paths:
+  - "plugins/projects/host/**"
+  from: p0#5

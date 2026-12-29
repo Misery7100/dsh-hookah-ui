@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The dot of a change request in the session panel is as small as a session's, and pulses while checks run.
 
+- A review by a subagent of the coordinator is recorded when that subagent finishes. Before, the coordinator had to record it with a call of its own, and reviewers looked for a tool they did not have.
+
 - On the dark theme the input field and the cards in its place have a brighter outline.
 
 - Providers lists plans first, then balances, on its page and in the card at the ring.

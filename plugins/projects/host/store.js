@@ -576,6 +576,8 @@ export function reviewBrief(thread, ran, last, rules = '') {
     // In a replay of twelve reviews this line raised the known defects found from 9% to 29% at the same cost (0151 row 3).
     "Also one line for each defect the change has or leaves in the code it edits, whether or not a criterion names it: 'defect: what goes wrong and when, path:line'.",
     'Finding nothing is a valid answer. Skip style.',
+    // Reviewers looked for a tool to record it with, which only the coordinator has (0131 row 18).
+    'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.',
   ].join('\n')
 }
 

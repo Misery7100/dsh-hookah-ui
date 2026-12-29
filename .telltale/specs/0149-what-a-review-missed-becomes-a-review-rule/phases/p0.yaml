@@ -199,3 +199,12 @@ entries:
   claim: proposed review rules are untouched
   evidence: "`node --test plugins/projects/test/reviews.test.js` 0 failed"
   action: decided
+- n: 20
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:45:01Z"
+  attempt: 1
+  claim: "the record writes no review rule; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

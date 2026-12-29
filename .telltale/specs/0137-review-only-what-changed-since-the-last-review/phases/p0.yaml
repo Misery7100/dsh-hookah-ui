@@ -541,3 +541,12 @@ entries:
   claim: "only the name field of New project moved under its label; the row holds"
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 56
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:45:01Z"
+  attempt: 1
+  claim: "the record sets no skip glob and no tool can; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

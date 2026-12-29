@@ -50,3 +50,26 @@ entries:
   - |-
     Warn only after saving: a model DSH stops allowing later would show nothing
   lean: a live line under the field that does not block saving
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T18:43:45Z"
+  attempt: 1
+  claim: |-
+    a coordinator's review subagent is made outside its scope and has no tool to record its verdict, so the coordinator spent a step on it
+  evidence: plugins/projects/host/reviews.js
+  action: decided
+  proposal: |-
+    ASSUMED: When a subagent of a coordinator was asked to read a thread's review brief (its message names the brief's file) and its turn completes, Hookah records the last text of that turn as the review, with no call by either; one brief makes one record. It is heard as it happens, so it stands before the coordinator reads the answer. After a reload in between, a stopped turn, or a reply that names no criterion, the review stays owed and projects_review_record records it as before; called for what is recorded already, that tool answers with the same line and records nothing. Hookah's own reviewers (spec 0147) are not heard here. The brief ends with: 'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.'
+- n: 6
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T18:43:46Z"
+  attempt: 1
+  claim: the verdict is recorded when the reviewer finishes
+  evidence: plugins/projects/host/reviews.js
+  action: departed
+  proposal: |-
+    ASSUMED: sensencajo_review_brief({ thread }) keeps its refusals and its text (store.js::reviewBrief) and writes that text to <homeOf(project)>/reviews/<thread session id>.md, creating the folder and overwriting the thread's earlier brief; it returns 'The brief for {branch} is in {path}. Start one fresh read-only subagent (spawn, never fork){model} with exactly this prompt: Read {path} and do what it says. Its verdict is recorded when it finishes, with no call. Only if closing the thread then still says that a review is owed, call sensencajo_review_record with thread "{id}" and subagent set to the name you gave it.' Brief files are never deleted by sensencajo.

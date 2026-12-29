@@ -352,6 +352,7 @@ test('review: the brief from the stored contract, the reply read per criterion (
     // 0151 row 3.
     "Also one line for each defect the change has or leaves in the code it edits, whether or not a criterion names it: 'defect: what goes wrong and when, path:line'.",
     'Finding nothing is a valid answer. Skip style.',
+    'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.',
   ].join('\n'))
   assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract: { ...contract, spec: undefined } }).includes('Spec:'), 'no spec, no Spec line')
   // 0136 row 5: Hookah's passing run, right after the line that says how to read the change.

@@ -2420,3 +2420,21 @@ entries:
   claim: "only the name field of New project moved under its label; the row holds"
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 250
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:45:01Z"
+  attempt: 1
+  claim: "a reviewer's end is heard from dsh's own events; no new event type"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 251
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:45:01Z"
+  attempt: 1
+  claim: "recording a review names no model; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

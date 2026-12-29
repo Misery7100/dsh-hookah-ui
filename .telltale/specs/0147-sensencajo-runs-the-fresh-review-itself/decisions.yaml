@@ -94,7 +94,7 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    coordinatorProtocol's done line under Reports reads: '- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call sensencajo_review_brief for the thread and start the subagent it describes, with its prompt as it is; when it finishes, call sensencajo_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded.' Supersedes 0131 row 7 and 0137 row 7.
+    coordinatorProtocol's done line under Reports reads: '- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call sensencajo_review_brief for the thread and start the subagent it describes, with its prompt as it is; its verdict is recorded when it finishes, and only if closing the thread then still says that a review is owed, call sensencajo_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded.' Supersedes 0131 row 7 and 0137 row 7.
   paths:
   - "plugins/projects/host/*.js"
   history:
@@ -104,6 +104,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T18:43:46Z"
+    field: text
+    was: |-
+      coordinatorProtocol's done line under Reports reads: '- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call sensencajo_review_brief for the thread and start the subagent it describes, with its prompt as it is; when it finishes, call sensencajo_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded.' Supersedes 0131 row 7 and 0137 row 7.
+    why: owner, 2026-12-29
+    from: p0#1
 - id: 8
   grade: ASSUMED
   text: |-

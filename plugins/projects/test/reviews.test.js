@@ -89,8 +89,28 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   assert.ok(!firstBrief.includes('The last review saw'))
   // Row 1: a clean worktree's HEAD is the commit the review saw, and the record keeps it.
   assert.equal((await stored()).threads[id].briefHead, first)
-  await record('A1: held — it works')
+  // 0131 row 18: the reviewer's last message is the record, with no call by it or by the coordinator.
+  const child = { id: 'rev', header: { origin: 'subagent', parentSession: hub.id } }, prompt = `Read ${briefPath} and do what it says.`
+  const hear = (session, type, data) => ctx.listeners['session/event'](session, { type, data }), text = (words) => [{ type: 'text', text: words }]
+  const answers = async (words, { session = child, asked = prompt, kind = 'completed' } = {}) => {
+    await hear(session, 'user/message', { content: text(asked) })
+    await hear(session, 'turn/start', { turn: 1 })
+    await hear(session, 'assistant/message', { message: { content: text(words) } })
+    await hear(session, 'assistant/message', { message: { content: [] } })
+    await hear(session, 'turn/end', { turn: 1, reason: { kind } })
+  }
+  await answers('A1: held', { session: { id: 'x', header: { origin: 'subagent', parentSession: 'nobody' } } })
+  await answers('A1: held', { session: { id: 'y', header: { origin: 'subagent', parentSession: hub.id } }, asked: 'Look around.' })
+  await answers('A1: held', { kind: 'aborted' })
+  await answers('Looks fine.')
+  assert.equal((await thread()).reviewOwed, true, "another's subagent, another task, a stopped turn, no verdict")
+  await answers('A1: held — it works')
   assert.deepEqual([(await thread()).reviewOwed, (await thread()).review.head], [false, first])
+  assert.equal(await record('A1: held — it works\n'), 'review of hookah/dot-1 recorded: 1 held')
+  assert.equal((await thread()).review.head, first, 'recorded once: the commit it saw stays')
+  await hear(child, 'assistant/message', { message: { content: text('A1: broken — asked again') } })
+  await hear(child, 'turn/end', { turn: 2, reason: { kind: 'completed' } })
+  assert.deepEqual((await thread()).review.broken, [], 'one brief, one record')
   assert.equal((await stored()).threads[id].briefHead, undefined, 'p1#7: one brief, one record')
 
   // Row 4-5: nothing changed since: no review owed, the old one carries to this turn, resolve is not refused.

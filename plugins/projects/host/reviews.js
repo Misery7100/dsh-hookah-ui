@@ -49,7 +49,7 @@ export function reviews(app) {
         const refused = model !== '' && allowed !== undefined && !(allowed ?? [`${lead?.provider}/${lead?.model}`]).includes(`${provider}/${model}`)
         const warning = refused ? ` DSH does not let subagents run on the reviewer model ${provider}/${model}, so name no provider or model: DSH's default subagent model reviews this time. Tell the owner to allow it in DSH under Plugins, Subagent.` : ''
         const on = model === '' || refused ? '' : `, with provider "${provider}" and model "${model}"${effort ? ` and reasoning_effort "${effort}"` : ''},`
-        return `The brief for ${thread.branch} is in ${path}. Start one fresh read-only subagent (spawn, never fork)${on} with exactly this prompt: Read ${path} and do what it says. When it finishes, call ${REVIEW_RECORD_TOOL} with thread "${args.thread}" and subagent set to the name you gave it.${warning}`
+        return `The brief for ${thread.branch} is in ${path}. Start one fresh read-only subagent (spawn, never fork)${on} with exactly this prompt: Read ${path} and do what it says. Its verdict is recorded when it finishes, with no call. Only if closing the thread then still says that a review is owed, call ${REVIEW_RECORD_TOOL} with thread "${args.thread}" and subagent set to the name you gave it.${warning}`
       },
     }
   }
@@ -112,6 +112,56 @@ export function reviews(app) {
     app.count(stored, 'unproven', review.unproven.length)
     app.count(stored, 'departures', review.departures)
     store.save()
+  }
+
+  /** What a record comes to, as its tool says it. */
+  const recordLine = (thread, review) => {
+    const parts = [
+      review.held.length && `${review.held.length} held`,
+      review.broken.length && `${review.broken.length} broken (${review.broken.join(', ')})`,
+      review.unproven.length && `${review.unproven.length} unproven`,
+      review.departures && `${review.departures} departures`,
+    ].filter(Boolean)
+    return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}`
+  }
+
+  /** Subagents of a coordinator that were given a brief to read: { id: the thread, text: what they last said in this turn }. */
+  const reviewers = new Map()
+  /** Per thread, the reply recorded without a call: { text, at, line }. */
+  const heard = new Map()
+  /**
+   * Record what a reviewer the coordinator started says, when its turn ends (0131 row 18): neither it nor the coordinator
+   * has to call a tool. Heard as it happens, so it is there before the coordinator reads the answer; after a reload in
+   * between, or when the reply names no criterion, the review stays owed and the coordinator's tool records it.
+   */
+  function hearReviewers() {
+    ctx.on('session/event', (session, event) => {
+      const { origin, parentSession } = session.header ?? {}
+      if (origin !== 'subagent' || !['user/message', 'turn/start', 'assistant/message', 'turn/end'].includes(event.type)) return
+      const textOf = (content) => (content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('')
+      if (event.type === 'user/message') {
+        const project = app.coordinatedProject(parentSession), prompt = project === undefined ? '' : textOf(event.data?.content)
+        // Hookah's own reviewer reads the same file; its answer goes to runReview.
+        const id = prompt === '' ? undefined : Object.keys(store.data.threads).find((id) => store.data.threads[id].projectId === project.id && !reviewing.has(id) && prompt.includes(reviewFile(project, id)))
+        if (id !== undefined) reviewers.set(session.id, { id, project })
+        return
+      }
+      const reviewer = reviewers.get(session.id)
+      if (reviewer === undefined) return
+      if (event.type === 'turn/start') delete reviewer.text
+      else if (event.type === 'assistant/message') {
+        const text = textOf(event.data?.message?.content)
+        if (text.trim() !== '') reviewer.text = text
+      } else if (event.data?.reason?.kind === 'completed') {
+        reviewers.delete(session.id)
+        const { id, project, text } = reviewer, thread = store.data.threads[id]
+        if (text === undefined || thread === undefined || thread.removedAt !== undefined || store.data.projects[project.id] === undefined) return
+        const review = parseReview(text, thread.contract?.criteria ?? [])
+        if (review === undefined) return
+        keepReview(project, thread, review)
+        heard.set(id, { text, at: thread.review.at, line: recordLine(thread, review) })
+      }
+    })
   }
 
   const REVIEW_MS = 45 * 60000
@@ -227,14 +277,11 @@ export function reviews(app) {
         if (thread.contract === undefined && (typeof reply !== 'string' || reply.trim() === '')) throw new Error(fromLog ? `subagent ${args.subagent}'s last turn gave no reply; start the review again` : "the reply is empty; pass the reviewer's reply as it is")
         const review = parseReview(typeof reply === 'string' ? reply : '', thread.contract?.criteria ?? [])
         if (review === undefined) throw new Error(fromLog ? `subagent ${args.subagent}'s reply names no criterion as held, broken or unproven; start the review again` : "no line names a criterion as held, broken or unproven; pass the reviewer's reply as it is")
+        // Recorded already when the reviewer finished: a second record would lose the commit it saw (0137 row 10).
+        const kept = heard.get(args.thread)
+        if (kept !== undefined && kept.at === thread.review?.at && !reviewOwed(thread) && kept.text.trim() === reply.trim()) return kept.line
         keepReview(project, thread, review)
-        const parts = [
-          review.held.length && `${review.held.length} held`,
-          review.broken.length && `${review.broken.length} broken (${review.broken.join(', ')})`,
-          review.unproven.length && `${review.unproven.length} unproven`,
-          review.departures && `${review.departures} departures`,
-        ].filter(Boolean)
-        return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}`
+        return recordLine(thread, review)
       },
     }
   }
@@ -271,6 +318,6 @@ export function reviews(app) {
 
   Object.assign(app, {
     reviewBriefTool, scanBack, reviewing, newestTurn, PUT_OFF, notRun, runReview, reviewRecordTool, carriedReview, reviewOwed,
-    endReviews,
+    endReviews, hearReviewers,
   })
 }

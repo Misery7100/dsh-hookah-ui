@@ -84,6 +84,7 @@ function start(ctx, cfg, lock) {
   app.readPresets()
   app.joinEarlier()
   app.endReviews()
+  app.hearReviewers()
   app.equipAll()
   app.watchQueue()
   app.watchRollovers()
