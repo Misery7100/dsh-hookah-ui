@@ -23,7 +23,7 @@ export function threads(app) {
    * until it settles (0135 rows 2-3). Returns the context it started from, or undefined when nothing was started.
    */
   function startCompaction(sessionId, agent, project) {
-    const limit = store.data.defaults.threadCompactTokens ?? 150000
+    const limit = app.valueOf(project, 'threadCompactTokens')
     if (limit <= 0 || ctx.agents.get(sessionId)?.status === 'running') return undefined
     let used
     try {
@@ -199,16 +199,17 @@ export function threads(app) {
     if (worktrees === undefined) throw new Error('ctx.worktrees is unavailable; mount @deepseek-ai/dsh-experimental-worktree')
     const source = failed?.dir ?? (dir === undefined ? project.dirs[0] : realpathSync(dir))
     if (!project.dirs.includes(source)) throw new Error(`${dir ?? source} is not a dir of project ${project.id}: ${project.dirs.join(', ')}`)
-    const ladder = store.data.defaults.ladder ?? []
+    const ladder = app.valueOf(project, 'ladder')
     // Read once, to name a default effort; without a catalog an empty effort stays empty.
     const catalog = await ctx.get('modelController')?.catalog().catch(() => undefined)
+    const ownModel = app.selectionOf(app.valueOf(project, 'threadModel'))
     const wanted = provider ? { provider, model, reasoningEffort: effort ?? '' }
-      : effort !== undefined ? { ...app.fixedModel(project.threadDefaults), reasoningEffort: effort }
+      : effort !== undefined ? { ...app.fixedModel(ownModel), reasoningEffort: effort }
       : failed !== undefined ? app.nextRung(catalog, ladder, failed)
-      : project.threadDefaults
+      : ownModel
     // compose runs before the thread is reserved, so a refused routing leaves nothing behind (0109 row 7).
     // Only a routed value is refused under the router's name; the project's own values keep their wording.
-    const { preset, ...composed } = await app.compose(project, wanted, routedPreset || project.preset, {
+    const { preset, ...composed } = await app.compose(project, wanted, routedPreset || app.valueOf(project, 'preset'), {
       ...(provider || effort || failed ? { modelBy: via } : {}), ...(routedPreset ? { presetBy: via } : {}),
     })
     // What the thread starts on, kept for the panel and for escalation (0120 row 3); its model's declared default for
@@ -571,7 +572,8 @@ export function threads(app) {
     if (thread.pr?.round !== undefined) delete thread.pr.round
     store.save()
     // Resolving is the hand-off: the pull request opens after resolve returns (0105 row 5).
-    const wanted = store.data.projects[thread.projectId]?.pullRequests === true && thread.pr?.state !== 'opening' && thread.pr?.state !== 'open'
+    const project = store.data.projects[thread.projectId]
+    const wanted = project !== undefined && app.valueOf(project, 'pullRequests') && thread.pr?.state !== 'opening' && thread.pr?.state !== 'open'
     const opens = wanted && ctx.get('forge') !== undefined
     if (opens) app.openPullRequest(sessionId).then((text) => ctx.logger?.info?.(`hookah-projects: thread ${sessionId}: ${text}`))
     const note = opens ? '; its pull request opens if its branch has new commits' : wanted ? "; no pull request: DSH's Change requests & worktrees plugin is off" : ''

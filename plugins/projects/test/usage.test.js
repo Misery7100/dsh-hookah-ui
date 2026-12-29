@@ -47,7 +47,7 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
     return [res.status, res.body]
   }
   const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
-  const budget = (changes) => post('/hookah/projects/project', { id: 'dot', changes: { budget: changes } })
+  const budget = (changes) => post('/hookah/projects/project', { id: 'dot', changes })
   assert.equal((await run(`project add Dot ${repo}`)).kind, 'success')
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = created.at(-1)
@@ -64,13 +64,12 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   // Budget edits (row 3): numbers above 0, null removes one; no budget, no spend in the state.
   assert.deepEqual([(await state()).budget, (await state()).spend], [{}, undefined])
   for (const [changes, error] of [
-    [{ daily: 0 }, 'budget.daily must be a number above 0, or null to remove it'],
-    [{ daily: -1 }, 'budget.daily must be a number above 0, or null to remove it'],
-    [{ weekly: '5' }, 'budget.weekly must be a number above 0, or null to remove it'],
-    [{ monthly: 1 }, 'unknown budget monthly; it is daily or weekly'],
-    [5, 'budget must be { daily?, weekly? }'],
+    [{ budgetDaily: 0 }, 'budgetDaily must be a number above 0, or null to remove it'],
+    [{ budgetDaily: -1 }, 'budgetDaily must be a number above 0, or null to remove it'],
+    [{ budgetWeekly: '5' }, 'budgetWeekly must be a number above 0, or null to remove it'],
+    [{ budgetMonthly: 1 }, 'unknown change budgetMonthly'],
   ]) assert.deepEqual(await budget(changes), [400, { error }], JSON.stringify(changes))
-  assert.equal((await budget({ daily: 5, weekly: 3 }))[0], 200)
+  assert.equal((await budget({ budgetDaily: 5, budgetWeekly: 3 }))[0], 200)
   assert.deepEqual([(await state()).budget, (await state()).spend], [{ daily: 5, weekly: 3 }, { today: { cost: 3, unpriced: [] }, week: { cost: 3, unpriced: [] } }])
 
   // The coordinator's spawn is refused at a reached budget, before any session (row 5).
@@ -78,7 +77,7 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   const before = created.length
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'one', task: 'one', criteria: CRITERIA }, {}),
     /^Error: project dot has spent \$3\.00 of its \$3\.00 weekly budget; new threads wait until Monday or until the owner raises it$/)
-  assert.equal((await budget({ daily: 2, weekly: null }))[0], 200)
+  assert.equal((await budget({ budgetDaily: 2, budgetWeekly: null }))[0], 200)
   assert.deepEqual((await state()).budget, { daily: 2 }, 'null removes a budget')
   await assert.rejects(spawn.execute({ dir: realpathSync(repo), title: 'one', task: 'one', criteria: CRITERIA }, {}),
     /^Error: project dot has spent \$3\.00 of its \$2\.00 daily budget; new threads wait until tomorrow or until the owner raises it$/)
@@ -87,7 +86,7 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   // The owner's spawns go ahead with a warning (row 6).
   const [status, reply] = await post('/hookah/projects/thread', { projectId: 'dot', task: 'two' })
   assert.deepEqual([status, reply.warning], [200, 'over budget: $3.00 of $2.00 today'])
-  assert.equal((await budget({ weekly: 1 }))[0], 200)
+  assert.equal((await budget({ budgetWeekly: 1 }))[0], 200)
   assert.match((await run('thread dot three')).text, /; over budget: \$3\.00 of \$2\.00 today; over budget: \$3\.00 of \$1\.00 this week$/)
   assert.equal(created.length, before + 2)
 
@@ -108,7 +107,7 @@ test('budgets: spend per local day, the coordinator refused at a budget, the own
   await ctx.listeners['session/event']({ id: hub }, { type: 'turn/end', data: { turn: 3 } })
   await wait(20)
   assert.deepEqual((await state()).spend.today, { cost: 5, unpriced: ['ds/pro'] })
-  assert.equal((await budget({ daily: 100, weekly: 100 }))[0], 200)
+  assert.equal((await budget({ budgetDaily: 100, budgetWeekly: 100 }))[0], 200)
   await spawn.execute({ dir: realpathSync(repo), title: 'four', task: 'four', criteria: CRITERIA }, {})
   assert.equal(created.length, before + 3, 'under its budgets again')
   ctx.dispose()
@@ -196,7 +195,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   hub = created.at(-1)
   await providers.give({ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0 })
   assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 2 } }), 200)
-  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { daily: 5 } } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budgetDaily: 5 } }), 200)
 
   // Daily: nothing under 80%; one message at 80%, none more until the cap, one at the cap (row 7).
   await spend(hub, 3000)
@@ -218,7 +217,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend(hub, 10)
   assert.deepEqual(told(), [], 'recorded levels are not sent again')
   // Weekly at 80% while the coordinator is archived: nothing, and nothing recorded, so it comes once it is back.
-  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { weekly: 6 } } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budgetWeekly: 6 } }), 200)
   archived.push(hub)
   await spend(hub, 10)
   assert.deepEqual(told(), [])
@@ -226,7 +225,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend(hub, 10)
   assert.deepEqual(told(), ['Budget: project Dot has spent $5.13 of its $6.00 weekly budget (85%). Finish what is running and start nothing new without asking the owner.'])
   // Lowered under the spend: the cap follows.
-  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budget: { weekly: 5 } } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { budgetWeekly: 5 } }), 200)
   await spend(hub, 10)
   assert.deepEqual(told(), ['Budget: project Dot has reached its $5.00 weekly budget ($5.14). New threads are refused until Monday; running threads go on. Tell the owner.'])
 
@@ -269,7 +268,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 0 } }), 200)
   await spend('kid', 3000)
   assert.deepEqual(told(), [])
-  assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 1 } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { runawayUsd: 1 } }), 200, 'its own beside 0 for all projects (0165 row 5)')
   archived.push(hub)
   await spend('kid', 3000)
   assert.deepEqual(told(), [])
@@ -490,7 +489,7 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   const edit = (changes) => post('/hookah/projects/project', { id: 'dot', changes })
   await run(`project add Dot ${repo}`)
   await providers.give({ provider: 'ds', model: 'pro', hit: 0, miss: 1000, output: 0 })
-  assert.equal((await edit({ budget: { daily: 2 } }))[0], 200)
+  assert.equal((await edit({ budgetDaily: 2 }))[0], 200)
   // The owner's thread, with no coordinator to report to: its $3 call folds into the project's day (0119 row 1).
   await post('/hookah/projects/thread', { projectId: 'dot', task: 'one' })
   const thread = created.at(-1)
@@ -517,7 +516,7 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   await run('project resume dot')
   await fold([call(1, 3000), call(2, 0), call(3, 0), call(4, 0)])
   assert.deepEqual([(await state()).pauseAtBudget, (await state()).pausedAt], [false, undefined], 'false turns it off')
-  assert.equal((await edit({ budget: { daily: null } }))[0], 200)
+  assert.equal((await edit({ budgetDaily: null }))[0], 200)
 
   // Row 11: a whole number >= 1, null removes it; the coordinator is refused at it, the owner warned past it.
   for (const value of [0, 1.5, '2']) {
@@ -543,7 +542,7 @@ test('caps: pause at budget pauses without a live coordinator, threads per day r
   await spawn.execute({ dir: realpathSync(repo), title: 'five', task: 'five', criteria: CRITERIA }, {})
   // With a coordinator, the budget message at the cap says the project is paused, not that running threads go on (p2#9).
   told.length = 0
-  assert.equal((await edit({ budget: { daily: 2 }, pauseAtBudget: true }))[0], 200)
+  assert.equal((await edit({ budgetDaily: 2, pauseAtBudget: true }))[0], 200)
   await fold([call(1, 3000), call(2, 0), call(3, 0), call(4, 0), call(5, 0)])
   assert.equal((await state()).pauseReason, 'daily budget')
   assert.deepEqual(told.filter((text) => text.startsWith('Budget')), ['Budget: project Dot has reached its $2.00 daily budget ($3.00). The project is paused until the owner resumes it. Tell the owner.'])

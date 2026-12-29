@@ -1,6 +1,7 @@
 /** Hookah store: store.json persistence and the pure helpers the host uses. */
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, sep } from 'node:path'
+import { shareValues } from './values.js'
 
 export const FORMAT = 1
 const SAVE_DELAY_MS = 250
@@ -48,6 +49,13 @@ export function openStore(root) {
     }
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error
+  }
+  // Brought to shared values once; the file as it was stays beside it (0165 row 6).
+  if (shareValues(data)) {
+    // An older Hookah may have run in between: the first copy stays, and this one is beside it.
+    const first = join(root, 'store.before-0165.json')
+    writeAtomic(existsSync(first) ? join(root, `store.before-0165-${Date.now()}.json`) : first, readFileSync(file, 'utf8'))
+    writeAtomic(file, JSON.stringify(data, null, 2) + '\n')
   }
   let timer
   let closed = false

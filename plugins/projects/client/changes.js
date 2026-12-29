@@ -39,16 +39,10 @@ export const savedAs = (project, key, value) => ({ ...project, [key]: STORED[key
 /** What of the form's `key` is not stored. */
 export const unsaved = (project, key, value) => changesOf(project, { ...formOf(project), [key]: value })
 
-/** Only what the form changed; a model goes with its effort (0120 row 15). */
+/** Only what the form changed, under the names of the values (0165 row 5); a model goes with its effort (0120 row 15). */
 export function changesOf(project, form) {
   const changes = {}
-  if (!sameModel(form.threadModel, project.threadModel)) Object.assign(changes, { provider: form.threadModel.provider, model: form.threadModel.model, effort: form.threadModel.effort ?? '' })
-  if (!sameModel(form.coordinatorModel, project.coordinatorModel)) {
-    Object.assign(changes, { coordinatorProvider: form.coordinatorModel.provider, coordinatorModel: form.coordinatorModel.model, coordinatorEffort: form.coordinatorModel.effort ?? '' })
-  }
-  if (!sameModel(form.reviewerModel, project.reviewerModel)) {
-    Object.assign(changes, { reviewerProvider: form.reviewerModel.provider, reviewerModel: form.reviewerModel.model, reviewerEffort: form.reviewerModel.effort ?? '' })
-  }
+  for (const key of ['threadModel', 'coordinatorModel', 'reviewerModel']) if (!sameModel(form[key], project[key])) changes[key] = { provider: form[key].provider, model: form[key].model, effort: form[key].effort ?? '' }
   if (form.preset !== project.preset) changes.preset = form.preset
   if (form.coordinatorPreset !== (project.coordinatorPreset ?? '')) changes.coordinatorPreset = form.coordinatorPreset
   if (form.memory.trim() !== project.memory) changes.memory = form.memory.trim()
@@ -71,10 +65,10 @@ export function changesOf(project, form) {
   if (Object.keys(reviewSkip).length > 0) changes.reviewSkip = reviewSkip
   // A changed budget goes as a number, a cleared one as null; text that is no number goes as typed, for the host to
   // refuse, so a typo never removes a budget (0119 row 3).
-  const budget = Object.fromEntries(Object.entries(form.budget ?? {}).map(([period, text]) => [period, text.trim()])
-    .filter(([period, text]) => text !== String(project.budget?.[period] ?? ''))
-    .map(([period, text]) => [period, text === '' ? null : Number.isFinite(Number(text)) ? Number(text) : text]))
-  if (Object.keys(budget).length > 0) changes.budget = budget
+  for (const [period, typed] of Object.entries(form.budget ?? {})) {
+    const text = typed.trim()
+    if (text !== String(project.budget?.[period] ?? '')) changes[period === 'daily' ? 'budgetDaily' : 'budgetWeekly'] = text === '' ? null : Number.isFinite(Number(text)) ? Number(text) : text
+  }
   // The same for the threads per day: blank removes the cap (0126 row 11).
   const cap = (form.maxThreadsPerDay ?? '').trim()
   if (cap !== String(project.maxThreadsPerDay ?? '')) changes.maxThreadsPerDay = cap === '' ? null : Number.isFinite(Number(cap)) ? Number(cap) : cap

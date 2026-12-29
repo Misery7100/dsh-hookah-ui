@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { COORDINATOR_HIDDEN_TOOLS } from '../host/common.js'
+import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
 import { apply } from '../host/index.js'
 import { localDay } from '../host/store.js'
 import { tmp, wait, fakeCtx } from './helpers.js'
@@ -153,7 +153,7 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   assert.match((await post({ id: 'dot', changes: { dirs: ['rel'] } }))[1].error, /dir must be absolute: rel/)
   assert.match((await post({ id: 'dot', changes: { dirs: [join(other, 'nope')] } }))[1].error, /not a directory/)
   assert.match((await post({ id: 'dot', changes: { dirs: [] } }))[1].error, /at least one dir/)
-  assert.match((await post({ id: 'dot', changes: { coordinatorProvider: 'p', coordinatorModel: 'nope', coordinatorEffort: '' } }))[1].error, /unknown model "nope"/)
+  assert.match((await post({ id: 'dot', changes: { coordinatorModel: { provider: 'p', model: 'nope', effort: '' } } }))[1].error, /unknown model "nope"/)
   // Standing rules (0111 row 5): a string, written only once every other check passed; empty removes them.
   const rulesFile = join(root, 'projects', 'dot', 'rules.md')
   assert.match((await post({ id: 'dot', changes: { rules: 7 } }))[1].error, /rules must be a string/)
@@ -176,8 +176,10 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   rmSync(rulesFile, { recursive: true })
   assert.equal((await read('/hookah/projects/state'))[1].projects[0].rules, '')
   assert.deepEqual(selected, [], 'a refused model selects nothing')
-  // A coordinator preset is set before the coordinator starts: DSH cannot change a running session's preset.
-  assert.deepEqual(await post({ id: 'dot', changes: { coordinatorPreset: 'implement' } }), [400, { error: 'project dot already has a coordinator; its preset is set when it starts' }])
+  // DSH cannot change a running session's preset, so the next rollover brings it (0165 row 7).
+  assert.match((await post({ id: 'dot', changes: { coordinatorPreset: 'implement' } }))[1].text, /takes its new preset at the next rollover/)
+  assert.deepEqual(selected, [], 'the running coordinator is left alone')
+  assert.equal((await post({ id: 'dot', changes: { coordinatorPreset: 'plan' } }))[0], 200)
   assert.match((await post({ id: 'bare', changes: { coordinatorPreset: 'gone' } }))[1].error, /Unknown agent preset: gone/)
   assert.match((await post({ id: 'bare', changes: { coordinatorPreset: 7 } }))[1].error, /coordinatorPreset must be a string/)
   assert.equal((await post({ id: 'bare', changes: { coordinatorPreset: 'implement' } }))[0], 200)
@@ -188,7 +190,7 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const link = join(tmp(), 'link')
   symlinkSync(other, link)
   const [status, body] = await post({ id: 'dot', changes: {
-    dirs: [repo, link, other], coordinatorProvider: 'p', coordinatorModel: 'flash', coordinatorEffort: '', provider: '', model: '', effort: '',
+    dirs: [repo, link, other], coordinatorModel: { provider: 'p', model: 'flash', effort: '' }, threadModel: { provider: '', model: '', effort: '' },
   } })
   assert.equal(status, 200, body.error)
   assert.match(body.text, /coordinator now runs p\/flash/)
@@ -196,25 +198,24 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   await wait(300)
   const stored = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot
   assert.deepEqual(stored.dirs, [repo, other], 'canonical, duplicates dropped')
-  assert.deepEqual(stored.coordinatorDefaults, { preset: 'plan', provider: 'p', model: 'flash', reasoningEffort: '' }, 'the preset stays')
-  assert.deepEqual(stored.threadDefaults, { provider: '', model: '', reasoningEffort: '' })
+  assert.deepEqual(stored.own, { threadModel: { provider: '', model: '', effort: '' }, coordinatorPreset: 'plan', coordinatorModel: { provider: 'p', model: 'flash', effort: '' } }, 'the preset stays')
   // Inherit on the coordinator selects the default model current at save time.
-  assert.equal((await post({ id: 'dot', changes: { coordinatorProvider: '', coordinatorModel: '', coordinatorEffort: '' } }))[0], 200)
+  assert.equal((await post({ id: 'dot', changes: { coordinatorModel: { provider: '', model: '', effort: '' } } }))[0], 200)
   assert.deepEqual(selected.at(-1), { provider: 'p', model: 'm1' })
   // A coordinator that cannot be reached keeps its model: saved, with a warning.
   services.agents.get = () => undefined
-  const [, warned] = await post({ id: 'dot', changes: { coordinatorProvider: 'p', coordinatorModel: 'm1', coordinatorEffort: '' } })
+  const [, warned] = await post({ id: 'dot', changes: { coordinatorModel: { provider: 'p', model: 'm1', effort: '' } } })
   assert.match(warned.warning, /the running coordinator keeps its model: the session controller is unavailable/)
   // Removing a dir keeps the threads recorded under it.
   assert.equal((await post({ id: 'dot', changes: { dirs: [other], preset: 'implement' } }))[0], 200)
   ctx.dispose()
   const after = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  assert.deepEqual([after.projects.dot.dirs, after.projects.dot.preset, after.threads.s1], [[other], 'implement', thread])
+  assert.deepEqual([after.projects.dot.dirs, after.projects.dot.own.preset, after.threads.s1], [[other], 'implement', thread])
   delete services.modelController
   assert.equal((await read('/hookah/projects/models'))[0], 503, 'no catalog: the modal falls back to text fields')
 })
 
-test('global defaults: checked like a project, copied into new projects only, never into existing ones', async () => {
+test('global defaults: checked like a project, followed by every project without a value of its own (0165 row 5)', async () => {
   const root = tmp()
   const repo = tmp()
   let command
@@ -240,7 +241,7 @@ test('global defaults: checked like a project, copied into new projects only, ne
   const state = async () => (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(routes['/hookah/projects/defaults'].auth, 'required')
   assert.deepEqual((({ coordinatorHiddenTools, ...rest }) => rest)((await state()).defaults),
-    { defaultThreadModel: { provider: '', model: '', effort: '' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: '', defaultCoordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [] })
+    { threadModel: { provider: '', model: '', effort: '' }, coordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, preset: '', coordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [], budgetDaily: null, budgetWeekly: null, pauseAtBudget: false, maxThreadsPerDay: null, pullRequests: false })
   // Each refusal names what is wrong, and leaves the store alone.
   for (const [changes, message] of [
     // Prices live in Providers (0158 row 7).
@@ -269,8 +270,10 @@ test('global defaults: checked like a project, copied into new projects only, ne
   ]) assert.match((await post({ coordinatorHiddenTools: value }))[1].error, message)
   assert.equal((await post({ coordinatorHiddenTools: [' b ', 'a', '', 'b'] }))[0], 200)
   assert.deepEqual(await hidden(), ['b', 'a'])
-  // Empty is the default list again, and nothing of it is stored (p1#3).
+  // None is a list too; null is the default list again, and nothing of it is stored (p1#3).
   assert.equal((await post({ coordinatorHiddenTools: [' '] }))[0], 200)
+  assert.deepEqual(await hidden(), [])
+  assert.equal((await post({ coordinatorHiddenTools: null }))[0], 200)
   assert.deepEqual(await hidden(), [...COORDINATOR_HIDDEN_TOOLS])
   // The escalation ladder (0120 row 4): a whole list, each rung checked against the catalog.
   const rung = (model, effort = '') => ({ provider: 'p', model, effort })
@@ -295,44 +298,42 @@ test('global defaults: checked like a project, copied into new projects only, ne
   assert.equal((await post({ ladder: [rung('flash', 'high'), rung('flash', 'max'), rung('m1')] }))[0], 200)
   await run(`project add Old ${repo}`)
 
-  assert.match((await post({ defaultThreadModel: { provider: 'p', model: 'nope' } }))[1].error, /default thread model model override rejected: unknown model "nope"/)
-  assert.match((await post({ defaultPreset: 'gone' }))[1].error, /Unknown agent preset: gone/)
-  assert.match((await post({ defaultCoordinatorPreset: 'gone' }))[1].error, /Unknown agent preset: gone/)
-  assert.match((await post({ defaultCoordinatorPreset: 7 }))[1].error, /defaultCoordinatorPreset must be a string/)
+  assert.match((await post({ threadModel: { provider: 'p', model: 'nope' } }))[1].error, /the thread model of all projects: model override rejected: unknown model "nope"/)
+  assert.match((await post({ preset: 'gone' }))[1].error, /Unknown agent preset: gone/)
+  assert.match((await post({ coordinatorPreset: 'gone' }))[1].error, /Unknown agent preset: gone/)
+  assert.match((await post({ coordinatorPreset: 7 }))[1].error, /coordinatorPreset must be a string/)
   assert.match((await post({ bogus: 1 }))[1].error, /unknown change bogus/)
-  assert.match((await post({ defaultCoordinatorModel: 'p/m1' }))[1].error, /^defaultCoordinatorModel must be \{ provider, model, effort\? \}$/)
+  assert.match((await post({ coordinatorModel: 'p/m1' }))[1].error, /^coordinatorModel must be \{ provider, model, effort\? \}$/)
   // 0131 row 12: the reviewer model is checked as the default models are.
   assert.match((await post({ reviewerModel: 'p/m1' }))[1].error, /^reviewerModel must be \{ provider, model, effort\? \}$/)
-  assert.match((await post({ reviewerModel: { provider: '', model: '', effort: 'high' } }))[1].error, /^reviewerModel: an effort needs a model$/)
-  assert.match((await post({ reviewerModel: { provider: 'p', model: 'nope' } }))[1].error, /^the reviewer model /)
+  assert.match((await post({ reviewerModel: { provider: '', model: '', effort: 'high' } }))[1].error, /^reviewerModel: a provider or an effort needs a model$/)
+  assert.match((await post({ reviewerModel: { provider: 'p', model: 'nope' } }))[1].error, /^the reviewer model of all projects: /)
   // Default efforts (0120 row 14): checked with their model; none on an inherited model.
-  assert.match((await post({ defaultThreadModel: { provider: '', model: '', effort: 'high' } }))[1].error, /^defaultThreadModel: an effort needs a model$/)
-  assert.match((await post({ defaultThreadModel: { provider: 'p', model: 'flash', effort: 'low' } }))[1].error, /^the default thread model model override rejected: unknown reasoning effort "low" for p\/flash; available: high, max$/)
-  const [status, body] = await post({ defaultThreadModel: { provider: 'p', model: 'flash' }, defaultCoordinatorModel: { provider: 'p', model: 'm1' }, defaultPreset: 'plan', defaultCoordinatorPreset: 'plan' })
+  assert.match((await post({ threadModel: { provider: '', model: '', effort: 'high' } }))[1].error, /^threadModel: a provider or an effort needs a model$/)
+  assert.match((await post({ threadModel: { provider: 'p', model: 'flash', effort: 'low' } }))[1].error, /^the thread model of all projects: model override rejected: unknown reasoning effort "low" for p\/flash; available: high, max$/)
+  const [status, body] = await post({ threadModel: { provider: 'p', model: 'flash' }, coordinatorModel: { provider: 'p', model: 'm1' }, preset: 'plan', coordinatorPreset: 'plan' })
   assert.equal(status, 200, body.error)
-  const [one, two] = await Promise.all([post({ defaultThreadModel: { provider: 'p', model: 'm1' } }), post({ defaultThreadModel: { provider: 'p', model: 'flash' } })])
+  const [one, two] = await Promise.all([post({ threadModel: { provider: 'p', model: 'm1' } }), post({ threadModel: { provider: 'p', model: 'flash' } })])
   assert.equal(one[0], 200)
   assert.match(two[1].error, /changed while this edit was checked/, 'of two overlapping saves the later is refused')
-  assert.equal((await post({ defaultThreadModel: { provider: 'p', model: 'flash', effort: 'high' } }))[0], 200)
-  assert.equal((await post({ defaultCoordinatorModel: { provider: 'p', model: 'flash', effort: 'max' } }))[0], 200)
+  assert.equal((await post({ threadModel: { provider: 'p', model: 'flash', effort: 'high' } }))[0], 200)
+  assert.equal((await post({ coordinatorModel: { provider: 'p', model: 'flash', effort: 'max' } }))[0], 200)
 
   await run(`project add New ${repo}`)
   await run(`project add Own ${repo} provider=p model=m1 preset=implement`)
-  assert.equal((await post({ defaultCoordinatorModel: { provider: '', model: '' } }))[0], 200)
+  assert.equal((await post({ coordinatorModel: { provider: '', model: '' } }))[0], 200)
   await run(`project add Bare ${repo}`)
   ctx.dispose()
   const stored = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  assert.deepEqual(stored.defaults, { peakHours: 'Sat 01:00-02:00', defaultThreadModel: { provider: 'p', model: 'flash', effort: 'high' }, defaultCoordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, defaultPreset: 'plan', defaultCoordinatorPreset: 'plan', runawayUsd: 0.5, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [{ provider: 'p', model: 'flash', effort: 'high' }, { provider: 'p', model: 'flash', effort: 'max' }, { provider: 'p', model: 'm1', effort: '' }] })
-  const { old, new: fresh, own, bare } = stored.projects
-  assert.deepEqual([old.threadDefaults.model, old.preset, old.coordinatorDefaults], ['', '', undefined], 'an existing project keeps its values')
-  assert.deepEqual([fresh.threadDefaults, fresh.preset, fresh.coordinatorDefaults],
-    [{ provider: 'p', model: 'flash', reasoningEffort: 'high' }, 'plan', { preset: 'plan', provider: 'p', model: 'flash', reasoningEffort: 'max' }], 'a new project copies them, each effort with its model (0120 row 14)')
-  assert.deepEqual(bare.coordinatorDefaults, { preset: 'plan', provider: '', model: '', reasoningEffort: '' }, 'a coordinator preset alone is copied too')
-  assert.deepEqual([own.threadDefaults.model, own.preset], ['m1', 'implement'], 'a value the command names wins')
+  assert.deepEqual(stored.defaults, { peakHours: 'Sat 01:00-02:00', threadModel: { provider: 'p', model: 'flash', effort: 'high' }, coordinatorModel: { provider: '', model: '', effort: '' }, preset: 'plan', coordinatorPreset: 'plan', runawayUsd: 0.5, threadCompactTokens: 150000, ladder: [{ provider: 'p', model: 'flash', effort: 'high' }, { provider: 'p', model: 'flash', effort: 'max' }, { provider: 'p', model: 'm1', effort: '' }] })
+  assert.deepEqual(Object.values(stored.projects).map((project) => project.own),
+    [undefined, undefined, { threadModel: { provider: 'p', model: 'm1', effort: '' }, preset: 'implement' }, undefined], 'only what a command names is a project\'s own')
+  const shown = Object.fromEntries((await state()).projects.map((project) => [project.id, [project.threadModel.model, project.preset]]))
+  assert.deepEqual(shown, { old: ['flash', 'plan'], new: ['flash', 'plan'], own: ['m1', 'implement'], bare: ['flash', 'plan'] }, 'a project added before follows too')
   // Defaults survive a reload of the store.
   const again = fakeCtx({ webServer: { register: (r) => { routes[r.path] = r; return () => {} } }, agents: { get: () => undefined } })
   apply(again, { root })
-  assert.equal((await state()).defaults.defaultPreset, 'plan')
+  assert.equal((await state()).defaults.preset, 'plan')
 })
 
 test('panel routes: New thread starts a top-level thread, a blank task is refused; Add project copies the defaults', async () => {
@@ -382,7 +383,7 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
   assert.equal(status, 200, reply.error)
   const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.deepEqual([state.projects[0].id, state.projects[0].dirs, state.projects[0].threadModel, state.projects[0].preset],
-    ['dot', [repo, other], { provider: 'p', model: 'm1', effort: '' }, 'plan'], 'the defaults are copied into a project added from the panel')
+    ['dot', [repo, other], { provider: 'p', model: 'm1', effort: '' }, 'plan'], 'a project added from the panel follows the values of all projects')
 
   assert.equal((await post('/hookah/projects/thread', { projectId: 'dot', task: 'x' }, false))[0], 403)
   assert.deepEqual(await post('/hookah/projects/thread', { projectId: 'dot', task: '  \n ' }), [400, { error: 'task must not be empty' }])

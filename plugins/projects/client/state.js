@@ -59,7 +59,7 @@ export const money = (n) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`)
 
 export const kilo = (n) => `${Math.round(n / 1000)}K`
 
-export const rolloverLimit = (defaults) => defaults?.rolloverTokens ?? 150000
+export const rolloverLimit = (project) => project.rolloverTokens ?? 150000
 
 export const contextOf = (coordinator) => coordinator?.context ?? coordinator?.tokens?.used
 

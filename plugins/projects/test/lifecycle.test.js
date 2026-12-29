@@ -151,7 +151,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   assert.equal(stored().threads[busy].lastStatus, 'working', '0128 p1#7: a held turn says it works on')
   assert.equal((await post('/hookah/projects/defaults', { changes: { maxStepsPerTurn: 0 } })).ok, true)
   assert.equal(await step(live.get(busy), 1000), 'next')
-  assert.equal((await post('/hookah/projects/defaults', { changes: { maxStepsPerTurn: 3 } })).ok, true)
+  assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { maxStepsPerTurn: 3 } })).ok, true, 'its own beside 0 for all projects (0165 row 5)')
   assert.deepEqual([await step(live.get(quiet), 3), await step(live.get(quiet), 4)], ['next', { kind: 'reject' }])
   await wait(300)
   assert.deepEqual([stored().projects.dot.stats.stepCaps, stored().projects.dot.stats.doneReports], [1, undefined])
@@ -198,7 +198,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       live.set(sessionId, agent)
       return agent
     }
-    const archived = []
+    const archived = [], mounted = []
     const titles = []
     const services = {
       // Each title with the messages its session had by then: 0145 row 7 names a coordinator before its brief.
@@ -209,6 +209,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
         create: async (options) => {
           if (failCreate !== undefined) throw new Error(failCreate)
           const agent = newAgent(options.sessionId)
+          await options.setup?.({}, agent)
           await ctx.listeners['agent/created']({ agent, source: 'startup' })
           return { agent, dispose: async () => {} }
         },
@@ -221,6 +222,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       },
       subagents: { capacityOf: (agent) => ({ running: agent.children }) },
       tools: {},
+      agentPresets: { resolve: async (id) => ({ id: id ?? 'usual' }), mount: async (_ctx, id) => { mounted.push(id) } },
       agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm', reasoningEffort: '' }) },
       worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'c'.repeat(40), repositoryRoot: repo }) },
       workspaceRegistry: {
@@ -256,7 +258,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await run(`project add Two ${realpathSync(tmp())}`)
     await run('project coordinator dot')
     const hub = [...live.keys()][0]
-    assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { budget: { daily: 5 } } })).ok, true)
+    assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { budgetDaily: 5 } })).ok, true)
     const spawn = tools.find(([id, t]) => id === hub && t.name === 'projects_spawn_thread')[1]
     const busy = (await spawn.execute({ dir: repo, title: 'Busy', task: 'busy', criteria: CRITERIA }, { agent: live.get(hub) })).split(' ')[1]
     await event(busy, 'assistant/message', said('Did it.\nStatus: done'))
@@ -265,6 +267,10 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await event(hub, 'turn/end', { turn: 1, reason: { kind: 'completed' } })
     await wait(50)
     assert.equal((await state()).coordinator.context, 139400)
+
+    // A preset chosen while the coordinator runs waits for the next one (0165 row 7).
+    assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { coordinatorPreset: 'plan' } })).ok, true)
+    assert.deepEqual(mounted, ['usual', 'usual'], 'the coordinator and its thread')
 
     // Row 4: the owner's refusals, in order.
     assert.equal(await run('project rollover nope'), 'hookah-projects: unknown project nope')
@@ -324,6 +330,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
       [next, [hub], undefined, undefined, undefined, 1, [hub]], 'DSH refused the archive as active: owed')
     assert.deepEqual(unpinned, [hub], 'p0: refused, the old coordinator is unpinned all the same, so one coordinator stays pinned')
     assert.equal((await state()).coordinator.sessionId, next)
+    assert.deepEqual(mounted, ['usual', 'usual', 'plan'], 'the preset chosen before (0165 row 7)')
     assert.deepEqual(await owners(), { [hub]: next, [next]: next, [busy]: next }, '0144 row 1: the old coordinator\'s thread belongs to the new one, and so does it')
     // p2#15: while DSH has not archived the old session, a message that reaches it goes on to the new coordinator.
     assert.deepEqual(await gate(hub, [message('late')], 4), { kind: 'reject' })
@@ -342,7 +349,8 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.deepEqual([(await state()).coordinator.usage.total, (await state()).coordinator.context], [139400 + 1 + 10 + 1, undefined])
 
     // Row 5, 0133 row 1: automatic once past Roll over at and idle 10 minutes, with no running turn (p2#5); subagents may run.
-    assert.equal((await post('/hookah/projects/defaults', { changes: { rolloverTokens: 1000 } })).ok, true)
+    assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { rolloverTokens: 1000 } })).ok, true, 'its own (0165 row 5)')
+    assert.equal((await state()).rolloverTokens, 1000, 'the page draws its own limit')
     logs[next] = [call(1, 5000)]
     await event(next, 'turn/end', { turn: 1, reason: { kind: 'completed' } })
     await minutes(9)

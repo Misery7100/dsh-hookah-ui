@@ -1,6 +1,7 @@
 /** What the browser half and the /projects command reach. */
 import { json, openThreadCap } from './common.js'
 import { parseCommand, usageCost, usageSummary } from './store.js'
+import { isValue } from './values.js'
 
 export function routes(app) {
   const { ctx, cfg, store } = app
@@ -57,7 +58,7 @@ export function routes(app) {
      */
     const coordinatorRow = (p, row) => {
       const tokens = row.tokens ?? (p.coordinatorContext === undefined ? undefined : { used: p.coordinatorContext })
-      const limit = store.data.defaults.rolloverTokens ?? 150000
+      const limit = app.valueOf(p, 'rolloverTokens')
       return {
         ...row, tokens,
         // Archived in dsh, it gets no reports (0102 row 1): its threads' are the owner's again (0162 row 1).
@@ -116,8 +117,10 @@ export function routes(app) {
       prWaits: Object.keys(p.prWaits ?? {}).length,
       // Each named thread as its task, never its session id (0140 row 11).
       ruleProposals: (p.ruleProposals ?? []).map(({ id, rule, why, at, threads, for: reader }) => ({ id, rule: named(rule), why: named(why), at, ...(reader === undefined ? {} : { for: reader }), tasks: threads.map((t) => named(nameOf(store.data.threads[t]))).filter((task) => task) })),
-      preset: p.preset,
-      model: label(p.threadDefaults),
+      // What it changed for itself; the rest is in `defaults` below (0165 row 5).
+      own: p.own ?? {},
+      ...Object.fromEntries(['threadModel', 'coordinatorModel', 'reviewerModel', 'preset', 'coordinatorPreset', 'pauseAtBudget', 'pullRequests', 'rolloverTokens'].map((key) => [key, app.valueOf(p, key)])),
+      model: label(app.selectionOf(app.valueOf(p, 'threadModel'))),
       memory: p.memory,
       rules: app.polledRules(p),
       reviewRules: p.reviewRules ?? '',
@@ -126,10 +129,6 @@ export function routes(app) {
       ...(p.pausedAt === undefined ? {} : { pausedAt: p.pausedAt, pauseReason: p.pauseReason }),
       ...(p.rollover === undefined ? {} : { rollover: p.rollover }),
       stats: p.stats ?? {},
-      threadModel: { provider: p.threadDefaults.provider, model: p.threadDefaults.model, effort: p.threadDefaults.reasoningEffort ?? '' },
-      coordinatorModel: { provider: p.coordinatorDefaults?.provider ?? '', model: p.coordinatorDefaults?.model ?? '', effort: p.coordinatorDefaults?.reasoningEffort ?? '' },
-      coordinatorPreset: p.coordinatorDefaults?.preset ?? '',
-      reviewerModel: { provider: p.reviewerDefaults?.provider ?? '', model: p.reviewerDefaults?.model ?? '', effort: p.reviewerDefaults?.reasoningEffort ?? '' },
       coordinator: p.coordinatorSessionId === undefined ? undefined
         : coordinatorRow(p, { sessionId: p.coordinatorSessionId, usage: usageOf(p.coordinatorUsage), ...liveFields(p.coordinatorSessionId) }),
       ...(p.draftCoordinator === undefined ? {} : { draft: p.draftCoordinator }),
@@ -142,18 +141,16 @@ export function routes(app) {
         .map(([id, e]) => ({ id, ...taskFields(e.args, named), startsAt: e.startsAt, model: e.model, factor: e.factor }))
         .sort((a, b) => (a.startsAt ?? '~').localeCompare(b.startsAt ?? '~')),
       maxOpenThreads: openThreadCap(cfg),
-      budget: p.budget ?? {},
-      ...(p.maxThreadsPerDay === undefined ? {} : { maxThreadsPerDay: p.maxThreadsPerDay }),
-      pauseAtBudget: p.pauseAtBudget === true,
-      pullRequests: p.pullRequests === true,
+      budget: app.budgetOf(p),
+      ...(app.valueOf(p, 'maxThreadsPerDay') === null ? {} : { maxThreadsPerDay: app.valueOf(p, 'maxThreadsPerDay') }),
       // Priced only when there is a budget to hold it against (0119 row 4).
-      ...(p.budget === undefined ? {} : { spend: app.projectSpend(p) }),
+      ...(Object.keys(app.budgetOf(p)).length === 0 ? {} : { spend: app.projectSpend(p) }),
       // For the charts, priced with or without a budget (0128 row 22).
       days: app.lastDays(p),
       todayCost: app.projectSpend(p).today.cost,
     }))
     // Left out of the JSON when undefined.
-    return { refreshMs: cfg.refreshMs, defaults: { ...app.globalDefaults(), coordinatorHiddenTools: app.hiddenTools() }, forge: ctx.get('forge') !== undefined, subagentModels: app.subagentModels(), projects }
+    return { refreshMs: cfg.refreshMs, defaults: app.sharedValues(), forge: ctx.get('forge') !== undefined, subagentModels: app.subagentModels(), projects }
   }
 
   /**
@@ -258,29 +255,25 @@ export function routes(app) {
   }
 
   const EDITABLE = {
-    memory: 'string', preset: 'string', dirs: 'array',
-    provider: 'string', model: 'string', effort: 'string',
-    coordinatorProvider: 'string', coordinatorModel: 'string', coordinatorEffort: 'string', coordinatorPreset: 'string',
-    reviewerProvider: 'string', reviewerModel: 'string', reviewerEffort: 'string',
-    checks: 'object', checkFiles: 'globs', reviewSkip: 'globs', budget: 'budget', rules: 'string', reviewRules: 'string',
-    // Checked by editProject, which names the values each takes.
-    maxThreadsPerDay: 'any', pauseAtBudget: 'any', pullRequests: 'any',
+    memory: 'string', dirs: 'array',
+    checks: 'object', checkFiles: 'globs', reviewSkip: 'globs', rules: 'string', reviewRules: 'string',
   }
 
-  /** `{ id, changes }` from the settings modal, as editProject options; throws on any other shape. */
+  /** `{ id, changes, follow? }` from the settings modal, as editProject options; throws on any other shape. A shared value is checked by editProject, which says what each takes. */
   function editRequest(body) {
     if (typeof body?.id !== 'string' || typeof body.changes !== 'object' || body.changes === null) throw new Error('body must be { id, changes }')
+    if (body.follow !== undefined && !(Array.isArray(body.follow) && body.follow.every(isValue))) throw new Error('follow must be a list of values')
     for (const [key, value] of Object.entries(body.changes)) {
+      if (isValue(key)) continue
       const type = EDITABLE[key]
       if (type === undefined) throw new Error(`unknown change ${key}`)
       const record = typeof value === 'object' && value !== null && !Array.isArray(value)
-      const ok = type === 'any' ? true : type === 'array' ? Array.isArray(value) && value.every((v) => typeof v === 'string')
+      const ok = type === 'array' ? Array.isArray(value) && value.every((v) => typeof v === 'string')
         : type === 'object' || type === 'globs' ? record && Object.values(value).every((v) => typeof v === 'string')
-          : type === 'budget' ? record
-            : typeof value === type
-      if (!ok) throw new Error(`${key} must be ${type === 'array' ? 'a list of paths' : type === 'object' ? 'an object of commands' : type === 'globs' ? 'an object of comma-separated globs' : type === 'budget' ? '{ daily?, weekly? }' : 'a string'}`)
+          : typeof value === type
+      if (!ok) throw new Error(`${key} must be ${type === 'array' ? 'a list of paths' : type === 'object' ? 'an object of commands' : type === 'globs' ? 'an object of comma-separated globs' : 'a string'}`)
     }
-    return { id: body.id, options: body.changes }
+    return { id: body.id, options: body.changes, follow: body.follow }
   }
 
   /** `{ projectId, dir?, task }` from the panel's New thread dialog; throws on any other shape or a blank task. */
@@ -409,7 +402,7 @@ export function routes(app) {
         }),
       }), 'hookah-projects: tried check route')
       ctx.effect(() => ctx.webServer.register({
-        kind: 'exact', path: '/hookah/projects/defaults', auth: 'required', handler: jsonPost(async (body) => ({ text: await app.setDefaults(body?.changes) })),
+        kind: 'exact', path: '/hookah/projects/defaults', auth: 'required', handler: jsonPost((body) => app.setDefaults(body?.changes)),
       }), 'hookah-projects: defaults route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread', auth: 'required', handler: jsonPost(async (body) => {

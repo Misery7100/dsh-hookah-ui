@@ -630,3 +630,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ workspaces: sessions Hookah creates join DSH's workspace at their project home, and earlier ones join at start
   action: decided
+- n: 77
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Adding and editing a project no longer copy values; the calls to dsh's workspaces stay.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

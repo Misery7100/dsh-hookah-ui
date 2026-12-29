@@ -48,7 +48,7 @@ export function agents(app) {
       toolDisposers.set(agent.id, agent.ctx.effect(() => {
         let hidden = () => {}
         try {
-          hidden = agent.ctx.tools.restrict({ deny: [...app.hiddenTools()] })
+          hidden = agent.ctx.tools.restrict({ deny: [...app.valueOf(project, 'coordinatorHiddenTools')] })
         } catch (error) {
           // DSH refuses some names outright; a coordinator that starts matters more than its tokens (0148 p1#2).
           ctx.logger?.warn?.(`hookah-projects: no tool hidden from coordinator ${agent.id}: ${error?.message ?? error}`)
@@ -216,17 +216,18 @@ export function agents(app) {
       if (drafted !== undefined) return app.adoptDraft(drafted, payload, next)
       // DSH numbers a turn's steps from 1 and asks again only when the turn goes on, so a turn that ends at the cap is
       // never stopped. A thread and each of its subagents count their own turns; the coordinator's side is not capped (0126 row 9).
-      const cap = store.data.defaults.maxStepsPerTurn ?? 100
-      if (!(cap > 0) || !(payload.step > cap)) {
-        // A thread's own step the cap let through, for the panel; kept in memory only (0128 row 21, p1#8).
-        if (store.data.threads[payload.agent?.id] !== undefined) liveSteps.set(payload.agent.id, payload.step)
-        return next()
-      }
       const { agent } = payload
+      if (agent === undefined) return next()
       const own = store.data.threads[agent.id]
       const root = own === undefined ? subagentRootOf(agent) : undefined
       const thread = own ?? (root?.kind === 'thread' ? store.data.threads[root.id] : undefined)
-      if (thread === undefined || thread.removedAt !== undefined) return next()
+      const cap = thread === undefined ? 0 : app.valueOf(store.data.projects[thread.projectId], 'maxStepsPerTurn')
+      if (!(cap > 0) || !(payload.step > cap)) {
+        // A thread's own step the cap let through, for the panel; kept in memory only (0128 row 21, p1#8).
+        if (own !== undefined) liveSteps.set(agent.id, payload.step)
+        return next()
+      }
+      if (thread.removedAt !== undefined) return next()
       if (own !== undefined) stepCapped.set(agent.id, { turn: payload.turn, cap })
       return { kind: 'reject' }
     })

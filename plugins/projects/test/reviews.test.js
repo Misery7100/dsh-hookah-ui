@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
-import { COORDINATOR_HIDDEN_TOOLS } from '../host/common.js'
+import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
 import { apply } from '../host/index.js'
 import { CRITERIA, isNews, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
 
@@ -683,9 +683,9 @@ test("a coordinator does without the owner's list of tools, at a start and at a 
     } } },
   })
   const project = { id: 'dot', name: 'Dot', dirs: [repo], coordinatorSessionId: 'hub' }
-  for (const [list, expected] of [[undefined, [...COORDINATOR_HIDDEN_TOOLS]], [['only'], ['only']], [['run_code', 'x'], undefined]]) {
+  for (const [list, expected, own] of [[undefined, [...COORDINATOR_HIDDEN_TOOLS]], [['only'], ['only']], [['run_code', 'x'], undefined], [['all'], ['mine'], { coordinatorHiddenTools: ['mine'] }]]) {
     denied.length = shown.length = warned.length = 0
-    writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, usageCursors: {}, threads: {}, projects: { dot: project }, defaults: list === undefined ? {} : { coordinatorHiddenTools: list } }))
+    writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, usageCursors: {}, threads: {}, projects: { dot: { ...project, own } }, defaults: list === undefined ? {} : { coordinatorHiddenTools: list } }))
     const hub = agent('hub')
     const ctx = fakeCtx({ commands: { register: () => () => {} }, tools: {}, agents: { get: (id) => (id === 'hub' ? hub : undefined), list: () => [hub] } })
     ctx.logger.warn = (line) => warned.push(line)

@@ -107,3 +107,23 @@ decisions:
     A project in the sidebar has a menu behind three dots and the right mouse button: Settings…, Show the project, Roll over now (with the context used), Pause or Resume, Archive resolved threads (with their number), Archive…, Delete…. An entry that cannot act is not shown.
   paths:
   - "plugins/projects/client/*.jsx"
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A changed shared coordinator model is selected at once on the running coordinator of every project that follows it, as a change of the project's own is; archived projects and archived coordinators are not woken. One that could not take it is named in the reply's warning, which the page Projects shows.
+  from: p2#2
+- id: 16
+  grade: ASSUMED
+  text: |-
+    On the route of all projects null puts a value back to its usual one; for budgets and threads a day that is none. An empty coordinatorHiddenTools is stored and hides nothing, on both routes; the page as it is sends null for an empty field.
+  from: p2#3
+- id: 17
+  grade: ASSUMED
+  text: |-
+    The first copy store.before-0165.json is never replaced; a later migration keeps its copy as store.before-0165-<ms>.json. Each is written whole or not at all.
+  from: p2#4
+- id: 18
+  grade: ASSUMED
+  text: |-
+    Phase 2 unlocks the preset and says From the next rollover on.; the button Roll over now comes with the page Coordinator in phase 3.
+  from: p2#5

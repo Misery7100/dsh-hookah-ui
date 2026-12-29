@@ -25,21 +25,6 @@ export const GITHUB_WRITE_TOOLS = Object.freeze([
   'pull_request_review_write', 'push_files', 'sub_issue_write', 'update_issue_comment', 'update_issue_status', 'update_pull_request',
   'update_pull_request_branch',
 ].map((name) => `mcp__github__${name}`))
-// What a coordinator does not get unless the owner says otherwise (0148 row 2): tools its rules forbid or its job never
-// needs. Each is described in every request it makes.
-export const COORDINATOR_HIDDEN_TOOLS = Object.freeze([
-  'Artifact', 'ArtifactComments', 'ArtifactData', 'plugin_manager',
-  ...['install', 'logs', 'reinstall', 'restart', 'start', 'status', 'stop', 'uninstall', 'update'].map((name) => `dsh_daemon_${name}`),
-  'cordis_inspect', 'enter_worktree', 'exit_worktree', 'subagent_fork', 'summon_experts', 'create_goal', 'get_goal', 'update_goal',
-  'todo_write', 'present', 'read_image', 'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource',
-  ...[
-    'actions_run_trigger', 'add_comment_to_pending_review', 'create_branch', 'create_or_update_file', 'create_repository', 'delete_file',
-    'fork_repository', 'get_label', 'get_latest_release', 'get_me', 'get_release_by_tag', 'get_tag', 'get_team_members', 'get_teams',
-    'list_branches', 'list_issue_fields', 'list_issue_types', 'list_releases', 'list_repository_collaborators', 'list_tags',
-    'merge_pull_request', 'push_files', 'search_repositories', 'search_users', 'sub_issue_write', 'ui_get', 'update_issue_status',
-    'update_pull_request_branch',
-  ].map((name) => `mcp__github__${name}`),
-])
 export const THREAD_DENIED_TOOLS = Object.freeze(['session_send_message', 'rtk_run', ...GITHUB_WRITE_TOOLS])
 // A coordinator's subagent reads and reports (0124 row 2): no file writes, no other sessions, no delegation, no host
 // changes, and no shell outside DSH's sandbox.

@@ -1896,3 +1896,43 @@ entries:
     0165 p1 changes lines, fills and the settings window's title; what a row shows is untouched
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 178
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Only the names under which settings are sent changed; which page the main slot holds stays.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 179
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Only the names under which settings are sent changed; rows and sections stay.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 180
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Only the names under which settings are sent changed; no New thread button came back.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 181
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Only the names under which settings are sent changed; no row shows a model.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

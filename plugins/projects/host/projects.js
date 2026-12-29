@@ -2,8 +2,9 @@
 import { existsSync, realpathSync, statSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join, sep } from 'node:path'
-import { COORDINATOR_HIDDEN_TOOLS, REVIEW_RULES_MAX } from './common.js'
+import { REVIEW_RULES_MAX } from './common.js'
 import { memoryPath, projectHome, slugify } from './store.js'
+import { isValue } from './values.js'
 
 export function projects(app) {
   const { ctx, cfg, store } = app
@@ -74,21 +75,20 @@ export function projects(app) {
     // Checked again after the await: a concurrent add of the same name may have stored it meanwhile.
     if (store.data.projects[id] !== undefined) throw new Error(`project ${id} already exists`)
     const now = Date.now()
-    // The global defaults are copied, never followed: changing them later leaves this project as it is.
-    const defaults = globalDefaults()
-    const thread = options.provider === undefined && options.model === undefined ? defaults.defaultThreadModel : options
-    const coordinator = defaults.defaultCoordinatorModel
+    // It follows the values of all projects; what the command names is its own, checked at the first spawn (0165 row 5).
+    const { preset, provider, model, effort } = options
+    const base = provider === undefined && model === undefined ? app.valueOf(undefined, 'threadModel') : app.NO_MODEL
+    const own = {
+      ...([provider, model, effort].every((part) => part === undefined) ? {} : { threadModel: { provider: provider ?? base.provider, model: model ?? base.model, effort: effort ?? base.effort } }),
+      ...(preset === undefined ? {} : { preset }),
+    }
     store.data.projects[id] = {
       id,
       name,
       dirs: canonical,
       repos: options.repos ? options.repos.split(',').filter(Boolean) : [],
       memory: options.memory ?? 'memory/MEMORY.md',
-      threadDefaults: { provider: thread.provider ?? '', model: thread.model ?? '', reasoningEffort: options.effort ?? (thread === options ? '' : thread.effort ?? '') },
-      preset: options.preset ?? defaults.defaultPreset,
-      ...(coordinator.model === '' && defaults.defaultCoordinatorPreset === ''
-        ? {}
-        : { coordinatorDefaults: { preset: defaults.defaultCoordinatorPreset, provider: coordinator.provider, model: coordinator.model, reasoningEffort: coordinator.effort ?? '' } }),
+      ...(Object.keys(own).length === 0 ? {} : { own }),
       createdAt: now,
       updatedAt: now,
     }
@@ -102,90 +102,58 @@ export function projects(app) {
     }
   }
 
-  /** The values `project add` copies into a new project; empty strings mean inherit. */
-  function globalDefaults() {
-    const stored = store.data.defaults
+  /** What a command's preset, provider, model and effort mean as `project`'s own values, checked; an empty model is dsh's default. */
+  async function ownOf(project, { preset, provider, model, effort }) {
+    const named = Object.fromEntries(Object.entries({ provider, model, reasoningEffort: effort }).filter(([, value]) => value !== undefined))
+    const next = await app.nextSelection(project, app.selectionOf(app.valueOf(project, 'threadModel')), named)
     return {
-      defaultThreadModel: stored.defaultThreadModel ?? app.NO_MODEL,
-      defaultCoordinatorModel: stored.defaultCoordinatorModel ?? app.NO_MODEL,
-      // The model a thread's fresh review runs on; read at each brief, never copied into projects (0131 rows 4, 12).
-      reviewerModel: stored.reviewerModel ?? app.NO_MODEL,
-      defaultPreset: stored.defaultPreset ?? '',
-      defaultCoordinatorPreset: stored.defaultCoordinatorPreset ?? '',
-      // Tell a thread's coordinator once past this much spend without a report; 0 is off (0119 row 8).
-      runawayUsd: stored.runawayUsd ?? 1,
-      // A thread's turn stops after this many model calls; 0 is off (0126 row 9).
-      maxStepsPerTurn: stored.maxStepsPerTurn ?? 100,
-      // A coordinator past this many tokens of context is due a rollover; 0 is never (0127 row 2).
-      rolloverTokens: stored.rolloverTokens ?? 150000,
-      // An idle thread past this many tokens of context is summarized before its next message; 0 is never (0135 row 1).
-      threadCompactTokens: stored.threadCompactTokens ?? 150000,
-      // The rungs an escalation climbs, in order (0120 row 4).
-      ladder: stored.ladder ?? [],
+      ...(next === undefined ? {} : { threadModel: { provider: next.provider, model: next.model, effort: next.reasoningEffort } }),
+      ...(preset === undefined ? {} : { preset: await app.checkValue('preset', preset, project) }),
     }
   }
 
-  /** The tools a coordinator does without: the owner's list, else the default, which stays out of the store (0148 row 1). */
-  const hiddenTools = () => store.data.defaults.coordinatorHiddenTools ?? COORDINATOR_HIDDEN_TOOLS
+  /** After a change of the coordinator's model or preset: a draft has the old ones, a running coordinator takes the model now. */
+  async function tellCoordinator(project, { model, preset }) {
+    if (model || preset) app.dropDraft(project)
+    if (!model || project.coordinatorSessionId === undefined) return undefined
+    return app.selectCoordinatorModel(project, app.selectionOf(app.valueOf(project, 'coordinatorModel')))
+  }
 
-  /** Change the named global defaults, each checked as a project's would be; no project changes. */
+  /**
+   * Change values of all projects, each checked as a project's own would be; null puts one back to what it is by default.
+   * Every project without a value of its own follows at once (0165 row 5).
+   * @returns {Promise<{ text: string, warning?: string }>}
+   */
   async function setDefaults(changes) {
     if (typeof changes !== 'object' || changes === null) throw new Error('body must be { changes }')
     const before = store.data.defaults
     // Keys this edit does not know are kept.
-    const next = { ...store.data.defaults, ...globalDefaults() }
+    const next = { ...before }
     for (const [key, value] of Object.entries(changes)) {
-      if (key === 'ladder') {
-        next.ladder = await app.checkLadder(value)
-        continue
-      }
-      if (key === 'runawayUsd') {
-        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error('runawayUsd must be a number >= 0, 0 for off')
-        next.runawayUsd = value
-        continue
-      }
-      if (key === 'maxStepsPerTurn' || key === 'rolloverTokens' || key === 'threadCompactTokens') {
-        if (!Number.isInteger(value) || value < 0) throw new Error(`${key} must be a whole number >= 0, 0 for off`)
-        next[key] = value
-        continue
-      }
-      if (key === 'coordinatorHiddenTools') {
-        if (!Array.isArray(value) || value.some((name) => typeof name !== 'string')) throw new Error('coordinatorHiddenTools must be a list of tool names')
-        next[key] = [...new Set(value.map((name) => name.trim()).filter((name) => name !== ''))]
-        const own = next[key].find((name) => name.startsWith('projects_'))
-        if (own !== undefined) throw new Error(`${own} is one the coordinator needs`)
-        // Empty is the default list again, as the other empty fields are (0148 p1#3).
-        if (next[key].length === 0) delete next[key]
-        continue
-      }
-      if (key === 'defaultPreset' || key === 'defaultCoordinatorPreset') {
-        if (typeof value !== 'string') throw new Error(`${key} must be a string`)
-        if (value !== '') await ctx.get('agentPresets')?.resolve(value)
-        next[key] = value
-        continue
-      }
-      if (key !== 'defaultThreadModel' && key !== 'defaultCoordinatorModel' && key !== 'reviewerModel') throw new Error(`unknown change ${key}`)
-      if (typeof value?.provider !== 'string' || typeof value.model !== 'string' || (value.effort !== undefined && typeof value.effort !== 'string')) {
-        throw new Error(`${key} must be { provider, model, effort? }`)
-      }
-      // DSH's default model carries its own effort (0120 row 14).
-      if (value.model === '' && value.effort) throw new Error(`${key}: an effort needs a model`)
-      const pair = value.model === '' ? app.NO_MODEL : { provider: value.provider, model: value.model, effort: value.effort ?? '' }
-      if (pair.model !== '') await app.modelOptions(undefined, { ...pair, reasoningEffort: pair.effort }, key === 'reviewerModel' ? 'the reviewer model' : `the default ${key === 'defaultThreadModel' ? 'thread' : 'coordinator'} model`)
-      next[key] = pair
+      if (!isValue(key)) throw new Error(`unknown change ${key}`)
+      if (value === null) delete next[key]
+      else next[key] = await app.checkValue(key, value)
     }
     if (store.data.defaults !== before) throw new Error('the defaults changed while this edit was checked; save again')
     store.data.defaults = next
     store.save()
-    return `defaults updated: ${Object.keys(changes).join(', ') || 'nothing'}; existing projects keep their values`
+    const failed = []
+    for (const project of Object.values(store.data.projects)) {
+      // An archived project, or an archived coordinator, is not woken for it.
+      if (project.archivedAt !== undefined || archivedIds().has(project.coordinatorSessionId)) continue
+      const follows = (key) => Object.hasOwn(changes, key) && !Object.hasOwn(project.own ?? {}, key)
+      const told = await tellCoordinator(project, { model: follows('coordinatorModel'), preset: follows('coordinatorPreset') })
+      if (told?.ok === false) failed.push(`${project.name}: ${told.text}`)
+    }
+    return { text: `values of all projects updated: ${Object.keys(changes).join(', ') || 'nothing'}`, ...(failed.length === 0 ? {} : { warning: failed.join('; ') }) }
   }
 
   function listProjects() {
     const projects = Object.values(store.data.projects)
     if (projects.length === 0) return 'no projects'
     return projects.map((p) => {
-      const model = p.threadDefaults.model === '' ? 'inherit' : `${p.threadDefaults.provider}/${p.threadDefaults.model}`
-      return `${p.id}  ${p.dirs.join(', ')}  preset=${p.preset || 'default'} model=${model}${p.archivedAt === undefined ? '' : '  archived'}`
+      const thread = app.valueOf(p, 'threadModel'), model = thread.model === '' ? 'inherit' : `${thread.provider}/${thread.model}`
+      return `${p.id}  ${p.dirs.join(', ')}  preset=${app.valueOf(p, 'preset') || 'default'} model=${model}${p.archivedAt === undefined ? '' : '  archived'}`
     }).join('\n')
   }
 
@@ -209,10 +177,11 @@ export function projects(app) {
   }
 
   /**
-   * Change the named fields of a project; every other field, and the id, stays.
+   * Change the named fields of a project; every other field, and the id, stays. A shared value among them becomes its
+   * own; one in `follow` is that of all projects again (0165 row 5).
    * @returns {Promise<{ text: string, warning?: string }>} warning: the store changed, but the running coordinator kept its model.
    */
-  async function editProject({ id, options }) {
+  async function editProject({ id, options, follow = [] }) {
     const project = store.data.projects[id]
     if (project === undefined) throw new Error(`unknown project ${id}`)
     if (options.name === '') throw new Error('name cannot be empty')
@@ -225,46 +194,23 @@ export function projects(app) {
     // Only the owner's route sets it; no tool a model can call takes a skip glob (0137 rows 2-3).
     const reviewSkip = options.reviewSkip === undefined && dirs === undefined ? undefined
       : nextChecks(project, dirs ?? project.dirs, options.reviewSkip, 'reviewSkip', globList)
-    const budget = options.budget === undefined ? undefined : nextBudget(project, options.budget)
-    const threadCap = options.maxThreadsPerDay
-    if (threadCap !== undefined && threadCap !== null && !(Number.isInteger(threadCap) && threadCap >= 1)) {
-      throw new Error('maxThreadsPerDay must be a whole number >= 1, or null to remove it')
-    }
-    if (options.pauseAtBudget !== undefined && typeof options.pauseAtBudget !== 'boolean') throw new Error('pauseAtBudget must be true or false')
-    if (options.pullRequests !== undefined && typeof options.pullRequests !== 'boolean') throw new Error('pullRequests must be true or false')
-    if (options.pullRequests === true && ctx.get('forge') === undefined) throw new Error("pull requests need DSH's Change requests & worktrees plugin")
-    // An unknown preset is refused here rather than at the next spawn; an empty one means the default.
-    if (options.preset) await ctx.get('agentPresets')?.resolve(options.preset)
-    if (options.coordinatorPreset) await ctx.get('agentPresets')?.resolve(options.coordinatorPreset)
-    const threadBefore = project.threadDefaults
-    const coordinatorBefore = project.coordinatorDefaults
-    // Validated before anything is written; a rejected override writes nothing.
-    const thread = await app.nextSelection(project, threadBefore, pick(options, { provider: 'provider', model: 'model', effort: 'reasoningEffort' }))
-    const coordinator = await app.nextSelection(project, coordinatorBefore,
-      pick(options, { coordinatorProvider: 'provider', coordinatorModel: 'model', coordinatorEffort: 'reasoningEffort' }))
-    // The project's own reviewer model; an empty one means the one in Settings (0131 row 17).
-    const reviewerBefore = project.reviewerDefaults
-    const reviewer = await app.nextSelection(project, reviewerBefore, pick(options, { reviewerProvider: 'provider', reviewerModel: 'model', reviewerEffort: 'reasoningEffort' }))
-    if (project.threadDefaults !== threadBefore || project.coordinatorDefaults !== coordinatorBefore || project.reviewerDefaults !== reviewerBefore) {
-      throw new Error(`project ${id} changed while this edit was checked; run it again`)
-    }
-    // After every await: a coordinator started meanwhile has its preset. DSH changes a session's preset only while it is blank (0112 row 3).
-    if (options.coordinatorPreset !== undefined && project.coordinatorSessionId !== undefined) {
-      throw new Error(`project ${id} already has a coordinator; its preset is set when it starts`)
-    }
+    if (!follow.every(isValue)) throw new Error(`unknown value ${follow.find((key) => !isValue(key))}`)
+    const both = follow.find((key) => Object.hasOwn(options, key))
+    if (both !== undefined) throw new Error(`${both} is changed and given back at once`)
+    // Validated before anything is written; a refused value writes nothing.
+    const before = project.own
+    const named = await ownOf(project, options)
+    for (const [key, value] of Object.entries(options)) if (isValue(key) && key !== 'preset') named[key] = await app.checkValue(key, value, project)
+    if (Object.keys(named).some((key) => project.own?.[key] !== before?.[key])) throw new Error(`project ${id} changed while this edit was checked; run it again`)
     const reviewRules = options.reviewRules?.trim()
     if (reviewRules?.length > REVIEW_RULES_MAX) throw new Error(`the review rules are at most ${REVIEW_RULES_MAX} characters`)
     // Last of the checks and first of the writes: a refused edit writes no rules.
     const rulesNote = options.rules === undefined ? undefined : app.setRules(project, options.rules)
-    if (thread !== undefined) project.threadDefaults = thread
-    if (coordinator !== undefined) project.coordinatorDefaults = { preset: coordinatorBefore?.preset ?? '', ...coordinator }
-    if (reviewer !== undefined) project.reviewerDefaults = reviewer
     if (reviewRules !== undefined) project.reviewRules = reviewRules || undefined
-    if (options.coordinatorPreset !== undefined) {
-      project.coordinatorDefaults = { provider: '', model: '', reasoningEffort: '', ...project.coordinatorDefaults, preset: options.coordinatorPreset }
-    }
-    // A draft has the old ones; the page asks for another.
-    if (coordinator !== undefined || options.coordinatorPreset !== undefined) app.dropDraft(project)
+    const touched = (key) => Object.hasOwn(named, key) || (follow.includes(key) && Object.hasOwn(before ?? {}, key))
+    const own = Object.fromEntries(Object.entries({ ...project.own, ...named }).filter(([key]) => !follow.includes(key)))
+    if (Object.keys(own).length === 0) delete project.own
+    else project.own = own
     if (dirs !== undefined) project.dirs = dirs
     if (checks !== undefined) {
       if (Object.keys(checks).length === 0) delete project.checks
@@ -278,46 +224,20 @@ export function projects(app) {
       if (Object.keys(reviewSkip).length === 0) delete project.reviewSkip
       else project.reviewSkip = reviewSkip
     }
-    if (budget !== undefined) {
-      if (Object.keys(budget).length === 0) delete project.budget
-      else project.budget = budget
-    }
-    // Absent means no cap and off (0126 rows 11-12).
-    if (threadCap === null) delete project.maxThreadsPerDay
-    else if (threadCap !== undefined) project.maxThreadsPerDay = threadCap
-    if (options.pauseAtBudget === false) delete project.pauseAtBudget
-    else if (options.pauseAtBudget) project.pauseAtBudget = true
-    // Absent means off (0105 row 3).
-    if (options.pullRequests === false) delete project.pullRequests
-    else if (options.pullRequests) project.pullRequests = true
     if (options.name !== undefined) project.name = options.name
-    if (options.preset !== undefined) project.preset = options.preset
     if (options.memory !== undefined) project.memory = options.memory
     project.updatedAt = Date.now()
     store.save()
-    const notes = [`project ${id} updated: ${Object.keys(options).join(', ')}`]
+    const notes = [`project ${id} updated: ${[...Object.keys(options), ...follow].join(', ')}`]
     if (options.memory !== undefined) notes.push(`memory is now read from ${memoryPath(cfg.root, project)}, and no file was moved`)
     if (rulesNote !== undefined) notes.push(rulesNote)
-    let warning
-    if (coordinator !== undefined && project.coordinatorSessionId !== undefined) {
-      const selected = await app.selectCoordinatorModel(project, coordinator)
-      notes.push(selected.text)
-      if (!selected.ok) warning = selected.text
-    }
+    const selected = await tellCoordinator(project, { model: touched('coordinatorModel'), preset: touched('coordinatorPreset') })
+    if (selected !== undefined) notes.push(selected.text)
+    const warning = selected?.ok === false ? selected.text : undefined
+    // dsh changes a session's preset only while it is blank (0112 row 3).
+    if (touched('coordinatorPreset') && project.coordinatorSessionId !== undefined) notes.push('the coordinator takes its new preset at the next rollover')
     // As stored: a folder's real path, which may not be the one typed.
     return { text: notes.join('; '), warning, dirs }
-  }
-
-  /** The project's budget after an edit: each USD amount above 0, null removing it (0119 row 3). */
-  function nextBudget(project, changes) {
-    const next = { ...project.budget }
-    for (const [period, amount] of Object.entries(changes)) {
-      if (period !== 'daily' && period !== 'weekly') throw new Error(`unknown budget ${period}; it is daily or weekly`)
-      if (amount === null) delete next[period]
-      else if (typeof amount === 'number' && Number.isFinite(amount) && amount > 0) next[period] = amount
-      else throw new Error(`budget.${period} must be a number above 0, or null to remove it`)
-    }
-    return next
   }
 
   /** Globs separated by commas or newlines, trimmed, blanks dropped (0139 row 6). */
@@ -507,7 +427,7 @@ export function projects(app) {
   const archivedIds = () => new Set(ctx.get('workspaceRegistry')?.archivedSessionIds ?? [])
 
   Object.assign(app, {
-    cwdOf, homeOf, ensureHome, joinWorkspace, addProject, globalDefaults, hiddenTools, setDefaults, listProjects, editProject, count,
+    cwdOf, homeOf, ensureHome, joinWorkspace, addProject, setDefaults, listProjects, editProject, count,
     projectOf, removeProject, pauseProject, resumeProject, archiveProject, archivedIds, joinEarlier,
   })
 }

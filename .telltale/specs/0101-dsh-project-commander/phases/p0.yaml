@@ -2224,3 +2224,33 @@ entries:
     0165 p1 changes styles, a title and an icon's size in the browser half; it is built as before and requires the same two modules
   evidence: "`node build/index.mjs --check` exit 0"
   action: decided
+- n: 231
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    Shared values (0165 p2) live in the plugin's own store; no session event type was added.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 232
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    client/changes.js and defaults.jsx send the values under new names; the browser half is built as before and requires nothing new.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 233
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    threadDefaults is now the value threadModel, of all projects or the project's own; an empty one still inherits dsh's current default and a named one is still checked against the live catalog at spawn.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

@@ -44,12 +44,11 @@ export const ModelField = ({ label, hint, value, models, providers, first, onCha
 export const ReviewerWarning = ({ value, allowed, t }) =>
   !value?.model || allowed === undefined || allowed?.includes(`${value.provider}/${value.model}`) ? null : <p className="hui-kit-hint" role="note">{t('reviewerRefused')}</p>
 
-/** A preset, the default first; `locked`, a hint, shows the value as a text (0112 row 4). */
-export function PresetField({ label, value, presets, onChange, onLeave, locked, t }) {
+/** A preset, dsh's default first. */
+export function PresetField({ label, value, presets, onChange, onLeave, hint, t }) {
   const listed = Array.isArray(presets) ? presets : []
-  if (locked !== undefined) return <Row title={label} hint={locked}><span>{value === '' ? t('inheritPreset') : listed.find(p => p.id === value)?.name ?? value}</span></Row>
   if (presets?.error !== undefined) return <Row title={label} hint={fill(t('presetsUnavailable'), { reason: presets.error })}><Field label={label} value={value} onChange={text => onChange(text.trim(), true)} onBlur={onLeave} /></Row>
-  return <Row title={label}><Select label={label} value={value} onChange={id => onChange(id, false)} options={[{ id: '', label: t('inheritPreset') },
+  return <Row title={label} hint={hint}><Select label={label} value={value} onChange={id => onChange(id, false)} options={[{ id: '', label: t('inheritPreset') },
     ...value !== '' && !listed.some(p => p.id === value) ? [{ id: value, label: fill(t('notInList'), { value }) }] : [], ...listed.map(p => ({ id: p.id, label: p.name }))]} /></Row>
 }
 

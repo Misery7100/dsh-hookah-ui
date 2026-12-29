@@ -91,9 +91,9 @@ export function coordinator(app) {
     const running = project.rollover === undefined ? 0 : Math.max(0, app.runningChildren(project.rollover.from) - own)
     const children = running === 0 ? [] : [running === 1 ? "- 1 of the previous coordinator's subagents still runs; its answer comes to you"
       : `- ${running} of the previous coordinator's subagents still run; their answers come to you`]
-    const spend = project.budget === undefined ? undefined : app.projectSpend(project)
-    const budget = [['daily', 'Today', 'today'], ['weekly', 'week', 'week']].filter(([period]) => project.budget?.[period] !== undefined)
-      .map(([period, label, key]) => `${label} ${app.usd(spend[key].cost)} of ${app.usd(project.budget[period])}`)
+    const limits = app.budgetOf(project), spend = Object.keys(limits).length === 0 ? undefined : app.projectSpend(project)
+    const budget = [['daily', 'Today', 'today'], ['weekly', 'week', 'week']].filter(([period]) => limits[period] !== undefined)
+      .map(([period, label, key]) => `${label} ${app.usd(spend[key].cost)} of ${app.usd(limits[period])}`)
     return [...(threads.length === 0 ? ['(no open threads)'] : threads), ...waits, ...children, ...queued, ...(budget.length === 0 ? [] : [`- ${budget.join(' · ')}`])].join('\n')
   }
 
@@ -116,7 +116,7 @@ export function coordinator(app) {
         const previous = (project.previousCoordinators ??= [])
         previous.push(from)
         try {
-          await openCoordinator(project, undefined, project.coordinatorDefaults ?? { preset: '', provider: '', model: '', reasoningEffort: '' }, brief)
+          await openCoordinator(project, undefined, brief)
         } catch (error) {
           previous.splice(previous.lastIndexOf(from), 1)
           if (previous.length === 0) delete project.previousCoordinators
@@ -191,8 +191,8 @@ export function coordinator(app) {
   /** The minute check's rollover part: archives owed, handoffs overdue or lost to a restart, and the automatic start. */
   async function runRollovers() {
     if (ctx.get('sessionController') === undefined) return
-    const limit = store.data.defaults.rolloverTokens ?? 150000
     for (const project of Object.values(store.data.projects)) {
+      const limit = app.valueOf(project, 'rolloverTokens')
       for (const sessionId of project.archiveOwed ?? []) await archiveOld(project, sessionId)
       if (project.rollover !== undefined) {
         // Begun before this start, or 10 minutes without its handoff: on without one (0127 rows 7, 15, p2#3).
@@ -218,15 +218,14 @@ export function coordinator(app) {
       return `project ${id} already has coordinator ${project.coordinatorSessionId}${ignored}`
     }
     dropDraft(project)
-    // Options overlay the defaults the settings modal may have stored.
-    const stored = project.coordinatorDefaults
-    const defaults = {
-      preset: options.preset ?? stored?.preset ?? '',
-      provider: options.provider ?? stored?.provider ?? '',
-      model: options.model ?? stored?.model ?? '',
-      reasoningEffort: options.effort ?? stored?.reasoningEffort ?? '',
+    // What the command names becomes the project's own once the session stands (0165 row 5).
+    const stored = app.valueOf(project, 'coordinatorModel')
+    const named = {
+      ...(options.preset === undefined ? {} : { coordinatorPreset: options.preset }),
+      ...([options.provider, options.model, options.effort].every((part) => part === undefined) ? {}
+        : { coordinatorModel: { provider: options.provider ?? stored.provider, model: options.model ?? stored.model, effort: options.effort ?? stored.effort ?? '' } }),
     }
-    const { sessionId, home } = await openCoordinator(project, caller, defaults, coordinatorBrief(project, waitingOf(project)))
+    const { sessionId, home } = await openCoordinator(project, caller, coordinatorBrief(project, waitingOf(project)), { named })
     return `coordinator ${sessionId} created for project ${id} in ${home}; its threads now report to it`
   }
 
@@ -255,7 +254,7 @@ export function coordinator(app) {
       drafting.set(id, (async () => {
         const kept = project.draftCoordinator
         if (kept !== undefined && !app.archivedIds().has(kept) && (ctx.agents.get(kept) !== undefined || (await ctx.get('sessionPersistence')?.stat(kept))?.header !== undefined)) return kept
-        const { sessionId } = await openCoordinator(project, undefined, project.coordinatorDefaults ?? { preset: '', provider: '', model: '', reasoningEffort: '' }, undefined, 'draftCoordinator')
+        const { sessionId } = await openCoordinator(project, undefined, undefined, { seat: 'draftCoordinator' })
         return sessionId
       })().finally(() => drafting.delete(id)))
     }
@@ -305,17 +304,17 @@ export function coordinator(app) {
    * rows 4, 9-10); a rollover's successor is made the same way (0127 row 9). A failed create restores what was stored.
    * Without a brief it is a draft: neither pinned nor sent anything.
    */
-  async function openCoordinator(project, caller, defaults, brief, seat = 'coordinatorSessionId') {
+  async function openCoordinator(project, caller, brief, { seat = 'coordinatorSessionId', named = {} } = {}) {
     // Recorded before the first await: a concurrent command sees it and creates nothing,
     // and the agent/created listener already knows the session as this project's coordinator.
     const sessionId = `session-${randomUUID()}`
-    const before = { id: project[seat], defaults: project.coordinatorDefaults }
+    const before = project[seat]
     project[seat] = sessionId
-    project.coordinatorDefaults = defaults
     let handle
     let home
     try {
-      const { preset, ...composed } = await app.compose(project, defaults, defaults.preset)
+      const valueOf = (key) => named[key] ?? app.valueOf(project, key)
+      const { preset, ...composed } = await app.compose(project, app.selectionOf(valueOf('coordinatorModel')), valueOf('coordinatorPreset'))
       home = await app.ensureHome(project)
       // Born in the project's home and staying there: its writes go through threads (0113 row 4).
       handle = await ctx.agents.create({
@@ -325,13 +324,12 @@ export function coordinator(app) {
       })
     } catch (error) {
       if (project[seat] === sessionId) {
-        for (const [key, value] of [[seat, before.id], ['coordinatorDefaults', before.defaults]]) {
-          if (value === undefined) delete project[key]
-          else project[key] = value
-        }
+        if (before === undefined) delete project[seat]
+        else project[seat] = before
       }
       throw error
     }
+    if (Object.keys(named).length > 0) project.own = { ...project.own, ...named }
     project.updatedAt = Date.now()
     app.skipLogged.delete(project.id)
     store.save()

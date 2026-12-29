@@ -665,3 +665,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 80
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    Whether a pull request opens is read through valueOf; nothing here removes a worktree or a branch.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

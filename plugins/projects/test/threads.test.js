@@ -253,8 +253,8 @@ test('project edit changes only named fields and refuses an unknown model; memor
   const project = stored()
   assert.equal(project.id, 'dot')
   assert.equal(project.name, 'DotPrime')
-  assert.deepEqual(project.threadDefaults, { provider: 'p', model: 'flash', reasoningEffort: '' })
-  assert.deepEqual([project.preset, project.repos, project.dirs], ['implement', ['o/r'], [repo]])
+  assert.deepEqual(project.own.threadModel, { provider: 'p', model: 'flash', effort: '' })
+  assert.deepEqual([project.own.preset, project.repos, project.dirs], ['implement', ['o/r'], [repo]])
   await run('thread dot go fast')
   assert.equal(created.at(-1).agentOptions.model, 'flash')
   assert.match((await run('project edit dot effort=bogus')).text, /unknown reasoning effort "bogus"/)
@@ -269,7 +269,7 @@ test('project edit changes only named fields and refuses an unknown model; memor
   assert.match((await run('project edit dot model= effort=high')).text, /apply only with a model/)
   assert.equal((await run('project edit dot model=')).kind, 'success', 'an empty model returns to the default')
   ctx.dispose()
-  assert.deepEqual(stored().threadDefaults, { provider: '', model: '', reasoningEffort: '' })
+  assert.deepEqual(stored().own.threadModel, { provider: '', model: '', effort: '' })
   await run('project edit dot name=DotPrime')
   await run('thread dot go default')
   assert.equal(created.at(-1).agentOptions.model, 'm1')
@@ -1136,7 +1136,7 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
   assert.deepEqual(twice.map((r) => r.status).sort(), ['fulfilled', 'rejected'])
   assert.match(String(twice.find((r) => r.status === 'rejected').reason), /^Error: thread threads\/dot-5 is already being escalated$/)
   // An empty ladder is refused, naming what to do.
-  assert.equal(await post('/hookah/projects/defaults', { changes: { ladder: [] } }), 200)
+  assert.equal(await post('/hookah/projects/project', { id: 'dot', changes: { ladder: [] } }), 200, 'its own, beside one of all projects (0165 row 5)')
   await assert.rejects(spawn({ escalates: 'threads/dot-6' }), /^Error: the escalation ladder is empty; name provider and model, or ask the owner to set it in Settings › Hookah Harness › Projects$/)
 
   // The panel links both ends by branch (row 10).

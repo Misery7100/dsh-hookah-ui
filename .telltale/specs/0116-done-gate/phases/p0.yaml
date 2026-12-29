@@ -636,3 +636,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ done gate: the owner's check runs in the worktree when a thread reports done, a failure goes back into the same turn, and the report carries the verdict
   action: decided
+- n: 73
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    A check command is still set only through the owner-only project route; it is no shared value and no tool sets it.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

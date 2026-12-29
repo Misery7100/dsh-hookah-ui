@@ -143,7 +143,7 @@ export function spend(app) {
     alertBudgets(project)
     // Whether or not the coordinator is live; it stays paused until the owner resumes it (0126 row 12).
     // A rollover cannot be paused; the first fold after it ends pauses the project (0127 p2#9).
-    const [reached] = project.pauseAtBudget && project.archivedAt === undefined && project.pausedAt === undefined && project.rollover === undefined ? budgetsReached(project) : []
+    const [reached] = app.valueOf(project, 'pauseAtBudget') && project.archivedAt === undefined && project.pausedAt === undefined && project.rollover === undefined ? budgetsReached(project) : []
     if (reached !== undefined) app.pauseProject(project.id, `${reached.period} budget`)
   }
 
@@ -154,7 +154,7 @@ export function spend(app) {
   function alertBudgets(project) {
     const { today, week, oldest } = periodDays(Date.now())
     for (const key of Object.keys(project.budgetAlerts ?? {})) if (key.slice(key.indexOf(':') + 1) < oldest) delete project.budgetAlerts[key]
-    const budget = project.budget ?? {}
+    const budget = app.budgetOf(project)
     if ((budget.daily === undefined && budget.weekly === undefined) || app.liveCoordinator(project) === undefined) return
     const spend = projectSpend(project)
     const sent = (project.budgetAlerts ??= {})
@@ -165,7 +165,7 @@ export function spend(app) {
       // On disk before it is sent, so a crash never sends it twice.
       store.save()
       store.flush()
-      app.tellCoordinator(project, level === 'cap' && project.pauseAtBudget
+      app.tellCoordinator(project, level === 'cap' && app.valueOf(project, 'pauseAtBudget')
         ? `Budget: project ${project.name} has reached its ${usd(limit)} ${period} budget (${usd(spent)}). The project is paused until the owner resumes it. Tell the owner.`
         : level === 'cap'
         ? `Budget: project ${project.name} has reached its ${usd(limit)} ${period} budget (${usd(spent)}). New threads are refused until ${period === 'daily' ? 'tomorrow' : 'Monday'}; running threads go on. Tell the owner.`
@@ -175,8 +175,8 @@ export function spend(app) {
 
   /** Tell the coordinator once when a thread spends past runawayUsd without reporting; its next report rearms it (0119 row 8). */
   function alertRunaway(sessionId, thread) {
-    const limit = store.data.defaults.runawayUsd ?? 1
     const project = store.data.projects[thread.projectId]
+    const limit = app.valueOf(project, 'runawayUsd')
     if (!(limit > 0) || thread.runawayAlerted || app.liveCoordinator(project) === undefined) return
     const { cost } = pricedCost(store.data.prices, thread.unreported)
     if (cost <= limit) return
@@ -305,7 +305,7 @@ export function spend(app) {
 
   /** The project's budgets its spend has reached, daily first: [{ period, spent, budget }] (0119 rows 5, 6). */
   function budgetsReached(project) {
-    const budget = project.budget ?? {}
+    const budget = app.budgetOf(project)
     if (budget.daily === undefined && budget.weekly === undefined) return []
     const spend = projectSpend(project)
     return [['daily', spend.today.cost, budget.daily], ['weekly', spend.week.cost, budget.weekly]]
@@ -331,9 +331,9 @@ export function spend(app) {
 
   /** The coordinator starts no thread past the project's threads per day (0126 row 11). */
   function checkThreadCap(project) {
-    const cap = project.maxThreadsPerDay
-    const n = cap === undefined ? 0 : threadsToday(project)
-    if (cap !== undefined && n >= cap) {
+    const cap = app.valueOf(project, 'maxThreadsPerDay')
+    const n = cap === null ? 0 : threadsToday(project)
+    if (cap !== null && n >= cap) {
       throw new Error(`project ${project.id} has started ${n} threads today, its cap of ${cap}; new threads wait until tomorrow or until the owner raises it`)
     }
   }
@@ -345,8 +345,8 @@ export function spend(app) {
   function budgetWarning(projectId) {
     const project = store.data.projects[projectId]
     const notes = project === undefined ? [] : budgetsReached(project).map((r) => `over budget: ${usd(r.spent)} of ${usd(r.budget)} ${r.period === 'daily' ? 'today' : 'this week'}`)
-    const n = project?.maxThreadsPerDay === undefined ? 0 : threadsToday(project)
-    if (n > project?.maxThreadsPerDay) notes.push(`over the daily thread cap: ${n} of ${project.maxThreadsPerDay}`)
+    const cap = project === undefined ? null : app.valueOf(project, 'maxThreadsPerDay'), n = cap === null ? 0 : threadsToday(project)
+    if (cap !== null && n > cap) notes.push(`over the daily thread cap: ${n} of ${cap}`)
     return notes.length === 0 ? undefined : notes.join('; ')
   }
 

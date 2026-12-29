@@ -474,3 +474,13 @@ entries:
     0165 p1 changes only how the settings window looks; skip globs are still set through the owner-only route alone
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 49
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    Skip globs are still set only through the owner-only project route; they are no shared value.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

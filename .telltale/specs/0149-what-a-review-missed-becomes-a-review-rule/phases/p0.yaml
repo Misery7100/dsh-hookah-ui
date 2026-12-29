@@ -170,3 +170,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ what a review missed becomes a review rule: proposed from one thread, added by the owner alone, carried by every brief (0149 P1)
   action: decided
+- n: 17
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    The routes that write review rules are untouched; the shared values hold none.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

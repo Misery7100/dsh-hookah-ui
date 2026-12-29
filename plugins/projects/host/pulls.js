@@ -31,7 +31,7 @@ export function pulls(app) {
 
   const PR_URL = /https?:\/\/[^\s'"]+\/pull\/(\d+)/
   /** Whether a project's resolves open pull requests now: its setting on and DSH's forge there (0105 p1#8). */
-  function pullsOn(project) { return project?.pullRequests === true && ctx.get('forge') !== undefined }
+  function pullsOn(project) { return project !== undefined && app.valueOf(project, 'pullRequests') && ctx.get('forge') !== undefined }
   /** Watched pull requests by thread: the forge's ref and the watch's disposer. */
   const prWatches = new Map()
   // The coordinator's pull request waits (0138).
@@ -106,7 +106,7 @@ export function pulls(app) {
   async function retryPullRequest(sessionId) {
     const thread = app.threadOf(sessionId)
     const project = store.data.projects[thread.projectId]
-    if (project?.pullRequests !== true) throw new Error(`project ${thread.projectId} has pull requests off`)
+    if (project === undefined || !app.valueOf(project, 'pullRequests')) throw new Error(`project ${thread.projectId} has pull requests off`)
     if (ctx.get('forge') === undefined) throw new Error("pull requests need DSH's Change requests & worktrees plugin")
     if (thread.state !== 'resolved') throw new Error(`thread ${sessionId} is not resolved; resolve it to open its pull request`)
     if (thread.pr?.state === 'opening') throw new Error(`thread ${sessionId}'s pull request is being opened`)

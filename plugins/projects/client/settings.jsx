@@ -16,7 +16,7 @@ function General({ form, set, keep, leave, typed, setTyped, project, presets, on
     <Folders dirs={form.dirs} min={1} onChange={dirs => keep({ dirs })} typed={typed} setTyped={setTyped} t={t} />
     <Group title={t('sessionsTitle')}>
       <PresetField label={t('presetLabel')} value={form.preset} presets={presets} {...either(saves, 'preset')} t={t} />
-      <PresetField label={t('coordinatorPresetLabel')} value={form.coordinatorPreset} presets={presets} {...either(saves, 'coordinatorPreset')} locked={project.coordinator ? t('coordinatorPresetLocked') : undefined} t={t} />
+      <PresetField label={t('coordinatorPresetLabel')} value={form.coordinatorPreset} presets={presets} {...either(saves, 'coordinatorPreset')} hint={project.coordinator && t('fromNextRollover')} t={t} />
       <Row title={t('memoryPath')} hint={t('memoryHint')}><Field label={t('memoryPath')} value={form.memory} onChange={memory => set({ memory })} onBlur={leave('memory')} /></Row>
       {project.home !== undefined && <Row title={t('projectFolder')} hint={`${project.home} · ${t('projectFolderHint')}`} />}
     </Group>
@@ -107,7 +107,9 @@ function useForm(polled, onSaved) {
     let error, reply
     if (Object.keys(changes).length > 0) {
       setState({ saving: true })
-      try { reply = await post('/hookah/projects/project', { id: polled.id, changes }) } catch (e) { error = String(e?.message ?? e) }
+      // An empty reviewer model is the one of all projects (0131 row 17).
+      const { reviewerModel, ...others } = changes, body = reviewerModel?.model === '' ? { changes: others, follow: ['reviewerModel'] } : { changes }
+      try { reply = await post('/hookah/projects/project', { id: polled.id, ...body }) } catch (e) { error = String(e?.message ?? e) }
     }
     if (reply !== undefined) {
       const stored = key === 'dirs' ? reply.dirs ?? value : value

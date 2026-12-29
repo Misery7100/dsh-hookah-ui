@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Projects follow the values in Settings, Hookah Harness, Projects, also when you change them later, until a project has its own. Before, a new project copied them once. Existing projects keep what they had; the old store stays beside the new one as `store.before-0165.json`.
+
+- A coordinator's preset can be changed while it runs. It takes effect at the next rollover.
+
 - Settings, dialogs, menus and cards have fainter edges, and settings have a line between the menu and the page. Text fields and secondary buttons are filled and have no outline.
 
 - The page Hookah Harness in Settings lists its plugins as the rows of General, with smaller titles and plain icons. A project's window is titled "Project settings".

@@ -302,3 +302,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ proposed rules: the coordinator proposes from two threads, only the owner adds or dismisses, the panel gets tasks not ids (0140 P1)
   action: decided
+- n: 32
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    The routes that write standing rules are untouched; the shared values hold none.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

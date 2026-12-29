@@ -1399,3 +1399,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ a draft counts as no coordinator until its first message, which makes it one, its brief before the message
   action: decided
+- n: 150
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    Only where a coordinator's model, preset and budget are read from changed; no message path was added.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

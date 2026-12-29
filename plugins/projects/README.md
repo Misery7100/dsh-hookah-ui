@@ -86,12 +86,20 @@ telltale only while telltale's DSH plugin is loaded:
 ~/.dsh/profiles/web/node_modules/@morzecrew/telltale/plugin/bin/telltale check --base "$HOOKAH_BASE_COMMIT"
 ```
 
+## Settings of all projects, and of one
+
+Models, presets, limits, budgets and the escalation ladder have one value for all
+projects, in Settings › Hookah Harness › Projects. A project uses it, also when you change it
+later, until you set its own. A new coordinator preset takes effect at the next rollover.
+Projects made before this keep what they had: a value that differed became their own, and
+the store as it was is kept as `store.before-0165.json` beside it.
+
 ## Reviews
 
 When a thread with acceptance criteria reports done, Hookah has a fresh reviewer read
 the change before the coordinator hears of it, unless the project's check failed. The
 reviewer is a read-only subagent of the coordinator. It runs on the project's Reviewer
-model, else on the one in Settings, else on DSH's default subagent model.
+model, else on the one of all projects, else on DSH's default subagent model.
 
 - The coordinator gets one report with the verdict in it: the counts, every broken or
   unproven criterion and every departure in the reviewer's words, and the path of the full

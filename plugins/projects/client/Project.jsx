@@ -17,7 +17,7 @@ const rollsOver = project => project.coordinator.contextHigh && project.coordina
 
 /** On a project's own page: its context against the size a new one takes over at; its name opens its session, and the whole figure is the target. */
 function Coordinator({ project, data, now, openSession, reload, t }) {
-  const coordinator = project.coordinator, limit = rolloverLimit(data.defaults), used = contextOf(coordinator), archived = coordinator?.state === 'archived'
+  const coordinator = project.coordinator, limit = rolloverLimit(project), used = contextOf(coordinator), archived = coordinator?.state === 'archived'
   if (coordinator === undefined) return <Cell name={t('coordinator')} value={<>{t('nobody')}<span className="hui-pj-sr">. {t('noCoordinator')}</span></>} about={t('noCoordinator')}>{project.archivedAt === undefined && <StartCoordinator project={project} reload={reload} t={t} />}</Cell>
   const about = archived ? t('noCoordinator') : aboutCoordinator(project, limit, now, t)
   return <Cell about={about} level={archived ? undefined : levelOf(used, limit)}
@@ -55,7 +55,7 @@ const Unarchive = ({ project, reload, t }) => <Post url="/hookah/projects/projec
 
 /** In its coordinator's session: one line of figures, which ends in what can be done to the whole project (0164 row 5). */
 function Line({ project, data, now, reload, t }) {
-  const { today, daily, week, led } = spentBy(project), limit = rolloverLimit(data.defaults), used = contextOf(project.coordinator), turns = project.rollover !== undefined
+  const { today, daily, week, led } = spentBy(project), limit = rolloverLimit(project), used = contextOf(project.coordinator), turns = project.rollover !== undefined
   const { firstTryPasses = 0, doneReports = 0 } = project.stats ?? {}, paused = project.pausedAt !== undefined
   return <div className="hui-pj-line" role="group" aria-label={t('figures')}>
     <One name={t('today')} value={money(today)} level={levelOf(today, daily)} words={daily !== undefined && fill(t('ofBudget'), { budget: money(daily) })} />

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
-import { COORDINATOR_HIDDEN_TOOLS, GITHUB_WRITE_TOOLS } from '../host/common.js'
+import { GITHUB_WRITE_TOOLS } from '../host/common.js'
+import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
 import { apply } from '../host/index.js'
 import { CRITERIA, tmp, wait, fakeCtx } from './helpers.js'
 // Threads lose session_send_message and rtk_run (0123 row 1) and GitHub's MCP write tools (0105 row 2).
@@ -473,11 +474,11 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   assert.equal(await onModel(), ', with provider "p" and model "m1",')
   // 0131 row 17: the project's own reviewer model wins; it is checked as the coordinator's; clearing it falls back to Settings.
   const editShop = async (changes) => post(projectRoute, { id: 'shop', changes })
-  assert.match((await editShop({ reviewerEffort: 'high' })).body.error, /apply only with a model/)
-  assert.equal((await editShop({ reviewerProvider: 'p', reviewerModel: 'm2', reviewerEffort: 'high' })).status, 200)
+  assert.match((await editShop({ reviewerModel: { provider: '', model: '', effort: 'high' } })).body.error, /needs a model/)
+  assert.equal((await editShop({ reviewerModel: { provider: 'p', model: 'm2', effort: 'high' } })).status, 200)
   assert.deepEqual((await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].reviewerModel, { provider: 'p', model: 'm2', effort: 'high' })
   assert.equal(await onModel(), ', with provider "p" and model "m2" and reasoning_effort "high",')
-  assert.equal((await editShop({ reviewerProvider: '', reviewerModel: '', reviewerEffort: '' })).status, 200)
+  assert.equal((await post(projectRoute, { id: 'shop', changes: {}, follow: ['reviewerModel'] })).status, 200)
   assert.equal(await onModel(), ', with provider "p" and model "m1",')
   // 0131 p0#3: a reviewer model DSH refuses for subagents is not named, and the reply says so; DSH's answer is read at each brief.
   const stateBody = async () => (await route.resource(new Request('http://x/hookah/projects/state'))).json()
@@ -536,7 +537,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   assert.match(await close.execute({ thread: follow.sessionId, action: 'resolve' }), /resolved/)
   ctx.dispose()
   const saved = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  assert.deepEqual(saved.projects.shop.coordinatorDefaults, { preset: 'plan', provider: '', model: '', reasoningEffort: '' })
+  assert.deepEqual(saved.projects.shop.own, { preset: 'implement', coordinatorPreset: 'plan' }, 'what the commands named is its own (0165 row 5)')
   assert.equal(saved.threads[follow.sessionId].lastReportedTurn, 7)
   assert.equal(saved.threads[follow.sessionId].reviewOwed, 5, 'the turn of the last done report owed a review')
   // 0122 row 16: every started spawn by any route; two done reports naming their one criterion, one blocked, one question;
@@ -764,9 +765,10 @@ test('compaction between rounds: an idle thread past the limit is summarized bef
     await routes[path].handler(req, res, { principal: { kind: 'owner' } })
     return res.status
   }
-  assert.equal(await post({ threadCompactTokens: 0 }), 200)
+  // The project's own, beside 150000 for all projects (0165 row 5).
+  assert.equal(await post({ threadCompactTokens: 0 }, '/hookah/projects/project', { id: 'dot', changes: { threadCompactTokens: 0 } }), 200)
   assert.equal(await send('c'), `message sent to thread ${mine}`)
-  assert.equal(await post({ threadCompactTokens: 150000 }), 200)
+  assert.equal(await post({}, '/hookah/projects/project', { id: 'dot', changes: {}, follow: ['threadCompactTokens'] }), 200)
   // A meter with no figure, or one that throws, compacts nothing.
   pressure.set(mine, undefined)
   assert.equal(await send('d'), `message sent to thread ${mine}`)

@@ -653,3 +653,23 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` ✔ what a subagent cost: its own calls, read through its parent, in the hours of each; no number without a price (0045 row 3)
   action: decided
+- n: 70
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:44Z"
+  attempt: 1
+  claim: |-
+    Only where the setting is read from changed in pulls.js; what is pushed, merged and refused stays.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided
+- n: 71
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:07:45Z"
+  attempt: 1
+  claim: |-
+    The list of hidden tools moved out of common.js; how git and gh are run, and what a tool may take, stays.
+  evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
+  action: decided

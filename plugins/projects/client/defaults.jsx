@@ -70,16 +70,16 @@ export function Defaults({ t }) {
     const saved = form, body = { ...changes }
     // A number goes as one; a text that is none goes as typed, for the host to refuse.
     for (const key of Object.keys(NUMBERS)) if (changes[key] !== undefined) { const text = changes[key].trim(); body[key] = text !== '' && Number.isFinite(Number(text)) ? Number(text) : text }
-    if (body.coordinatorHiddenTools !== undefined) body.coordinatorHiddenTools = names(body.coordinatorHiddenTools)
+    if (body.coordinatorHiddenTools !== undefined) { const listed = names(body.coordinatorHiddenTools); body.coordinatorHiddenTools = listed.length === 0 ? null : listed }
     if (await save({ changes: body }) !== undefined) setLoaded(previous => ({ ...previous, defaults: saved }))
   }
   const number = (key, label, hint, inputMode = 'numeric') => <Row title={t(label)} hint={t(hint)}><Field label={t(label)} className="hui-pj-short" inputMode={inputMode} value={form[key]} onChange={text => set({ [key]: text })} /></Row>
   return <div>
     <Group title={t('defaults')} hint={t('defaultsHint')}>
-      <ModelField label={t('threadModel')} value={form.defaultThreadModel} models={models} providers={providers} onChange={defaultThreadModel => set({ defaultThreadModel })} t={t} />
-      <ModelField label={t('coordinatorModel')} value={form.defaultCoordinatorModel} models={models} providers={providers} onChange={defaultCoordinatorModel => set({ defaultCoordinatorModel })} t={t} />
-      <PresetField label={t('presetLabel')} value={form.defaultPreset} presets={presets} onChange={defaultPreset => set({ defaultPreset })} t={t} />
-      <PresetField label={t('coordinatorPresetLabel')} value={form.defaultCoordinatorPreset ?? ''} presets={presets} onChange={defaultCoordinatorPreset => set({ defaultCoordinatorPreset })} t={t} />
+      <ModelField label={t('threadModel')} value={form.threadModel} models={models} providers={providers} onChange={threadModel => set({ threadModel })} t={t} />
+      <ModelField label={t('coordinatorModel')} value={form.coordinatorModel} models={models} providers={providers} onChange={coordinatorModel => set({ coordinatorModel })} t={t} />
+      <PresetField label={t('presetLabel')} value={form.preset} presets={presets} onChange={preset => set({ preset })} t={t} />
+      <PresetField label={t('coordinatorPresetLabel')} value={form.coordinatorPreset ?? ''} presets={presets} onChange={coordinatorPreset => set({ coordinatorPreset })} t={t} />
       <Row tall title={t('hiddenToolsLabel')} hint={t('hiddenToolsHint')}><Area code rows={6} label={t('hiddenToolsLabel')} value={form.coordinatorHiddenTools} onChange={coordinatorHiddenTools => set({ coordinatorHiddenTools })} /></Row>
     </Group>
     {/* Read at each review brief, never copied into projects (0131 row 12). */}
@@ -98,6 +98,7 @@ export function Defaults({ t }) {
     <Row>
       <Button kind="main" disabled={!dirty || state.saving} onClick={onSave}>{state.saving ? t('saving') : t('save')}</Button>
       {state.error !== undefined && <Failed>{fill(t('saveFailed'), { reason: state.error })}</Failed>}
+      {state.warning !== undefined && <Failed>{fill(t('savedWithWarning'), { warning: state.warning })}</Failed>}
       {state.done && !dirty && <p className="hui-kit-hint" role="status">{t('saved')}</p>}
     </Row>
     <Ladder initial={loaded.ladder} models={models} providers={providers} t={t} />

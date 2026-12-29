@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    A global setting coordinatorHiddenTools in store.data.defaults: an array of tool names a coordinator does not get. Absent, it is the default list COORDINATOR_HIDDEN_TOOLS; an empty list is not stored and brings the default back, as the Settings hint's last words 'Empty: the default list.' say. Whoever wants nothing hidden leaves one name that no tool has. equip() denies them with agent.ctx.tools.restrict({ deny }) for each coordinator that starts and for a live one when sensencajo loads. Threads and subagents keep their own lists.
+    A global setting coordinatorHiddenTools in store.data.defaults: an array of tool names a coordinator does not get. Absent, it is the default list COORDINATOR_HIDDEN_TOOLS; an empty list is stored and hides nothing, and null brings the default back (0165 row 16). It can be a project's own (0165 row 5). equip() denies them with agent.ctx.tools.restrict({ deny }) for each coordinator that starts and for a live one when sensencajo loads. Threads and subagents keep their own lists.
   paths:
   - plugins/projects/host/projects.js
   history:
@@ -24,6 +24,11 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T09:13:05Z"
+    field: text
+    was: |-
+      A global setting coordinatorHiddenTools in store.data.defaults: an array of tool names a coordinator does not get. Absent, it is the default list COORDINATOR_HIDDEN_TOOLS; an empty list is not stored and brings the default back, as the Settings hint's last words 'Empty: the default list.' say. Whoever wants nothing hidden leaves one name that no tool has. equip() denies them with agent.ctx.tools.restrict({ deny }) for each coordinator that starts and for a live one when sensencajo loads. Threads and subagents keep their own lists.
+    why: "0165 makes tools switches, so none hidden must be possible"
 - id: 2
   grade: ASSUMED
   text: |-

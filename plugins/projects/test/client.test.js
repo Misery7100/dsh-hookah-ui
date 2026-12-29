@@ -362,7 +362,7 @@ test('project settings: six pages, saved as you go: a choice at once, a text whe
     menuItems(page.tree).at(-1).props.onClick()
     await page.refresh()
     assert.equal(page.pill('coordinator').props['aria-label'], 'coordinator: flash · q · max')
-    assert.deepEqual(sent(), [{ coordinatorProvider: 'q', coordinatorModel: 'flash', coordinatorEffort: '' }, { coordinatorProvider: 'q', coordinatorModel: 'flash', coordinatorEffort: 'max' }])
+    assert.deepEqual(sent(), [{ coordinatorModel: { provider: 'q', model: 'flash', effort: '' } }, { coordinatorModel: { provider: 'q', model: 'flash', effort: 'max' } }])
     // A model dsh keeps from agents says so (0147 p1#10); a warning of the host is told and the choice stays.
     answer = { warning: 'the running coordinator keeps its model' }
     await choose('reviewer', 'flash')
@@ -408,7 +408,7 @@ test('project settings: six pages, saved as you go: a choice at once, a text whe
     await page.press(page.switched('pauseAtBudget'))
     await go('pullsLabel')
     await page.press(page.switched('pullRequests'))
-    assert.deepEqual(sent(), [{ budget: { daily: 'seven' } }, { budget: { daily: 7.5, weekly: null } }, { pauseAtBudget: true }, { pullRequests: true }])
+    assert.deepEqual(sent(), [{ budgetDaily: 'seven' }, { budgetDaily: 7.5, budgetWeekly: null }, { pauseAtBudget: true }, { pullRequests: true }])
 
     // A folder removed takes its check with it; one not added yet outlives the look at other pages.
     await go('generalGroup')
@@ -487,7 +487,7 @@ test('settings save one field at a time: a refusal holds up no other field, stan
     page.type('checkCommandLabel: /s', 'make')
 
     // A refused text stands at the head whatever else is saved, until it is put back.
-    refuse.budget = 'daily must be a number'
+    refuse.budgetDaily = 'daily must be a number'
     await go('limitsGroup')
     page.type('budgetDaily', 'seven')
     await leave('budgetDaily')
@@ -500,14 +500,14 @@ test('settings save one field at a time: a refusal holds up no other field, stan
 
     // Two choices in a row, the first refused: the second stays.
     await go('models')
-    refuse.provider = 'unknown model'
-    const answer = hold('provider')
+    refuse.threadModel = 'unknown model'
+    const answer = hold('threadModel')
     page.pick('threadList', 'm1')
     page.pick('threadList', 'm2')
     await settle()
     assert.equal(page.posted.length, 1)
     answer()
-    delete refuse.provider
+    delete refuse.threadModel
     await page.refresh()
     await page.refresh()
     assert.equal(page.pill('threadList').props['aria-label'], 'threadList: m2 · p')
@@ -532,11 +532,11 @@ test('settings save one field at a time: a refusal holds up no other field, stan
     assert.equal(page.dialog(), undefined)
 
     // A warning that comes while the window closes is read first.
-    delete refuse.budget
+    delete refuse.budgetDaily
     await page.click('settingsOf')
     await go('models')
-    replies.coordinatorProvider = { warning: 'the running coordinator keeps its model' }
-    const reply = hold('coordinatorProvider')
+    replies.coordinatorModel = { warning: 'the running coordinator keeps its model' }
+    const reply = hold('coordinatorModel')
     page.pick('coordinator', 'm1')
     const closing = page.button('close', page.dialog()).props.onClick()
     reply()
@@ -561,7 +561,7 @@ test('the menu of models has the providers\' own names and what is left, where P
 })
 
 test('Settings › Hookah Harness › Projects saves only the defaults that changed; the ladder saves by itself', async () => {
-  const defaults = { defaultThreadModel: none, defaultCoordinatorModel: { provider: 'p', model: 'm1' }, defaultPreset: '', threadCompactTokens: 120000, coordinatorHiddenTools: ['Artifact', 'workflow'] }
+  const defaults = { threadModel: none, coordinatorModel: { provider: 'p', model: 'm1' }, preset: '', threadCompactTokens: 120000, coordinatorHiddenTools: ['Artifact', 'workflow'] }
   const state = { defaults, subagentModels: null, projects: [] }
   const page = await mount(state, {
     slot: 'hookah.settings.module', models: [{ provider: 'p', model: 'm1', efforts: [] }, { provider: 'p', model: 'flash', efforts: ['high', 'max'] }], presets: [{ id: 'plan', name: 'Plan' }],
@@ -584,7 +584,7 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
     page.pick('threadModel', 'max')
     page.pick('coordinatorPresetLabel', 'Plan')
     await page.press(save())
-    assert.deepEqual(sent(), [{ defaultThreadModel: { provider: 'p', model: 'flash', effort: 'max' }, defaultCoordinatorPreset: 'plan' }])
+    assert.deepEqual(sent(), [{ threadModel: { provider: 'p', model: 'flash', effort: 'max' }, coordinatorPreset: 'plan' }])
     assert.equal(save().props.disabled, true, 'a saved page has nothing left to save')
     assert.equal(flat(page.find((n) => n.props.role === 'status')), 'saved')
 
@@ -640,7 +640,7 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
     // Without a catalog the model is a text field, and its stored effort goes along unchanged (0120 row 15).
     page.runtime.unmount()
     page.models = { error: 'no model catalog' }
-    defaults.defaultCoordinatorModel = { provider: 'p', model: 'm1', effort: 'max' }
+    defaults.coordinatorModel = { provider: 'p', model: 'm1', effort: 'max' }
     page.render()
     await page.refresh()
     // Letter by letter the text stays as typed, also while it is no model yet.
@@ -649,7 +649,7 @@ test('Settings › Hookah Harness › Projects saves only the defaults that chan
       assert.equal(page.field('coordinatorModel').props.value, text)
     }
     await page.press(save())
-    assert.deepEqual(sent(), [{ defaultCoordinatorModel: { provider: 'p', model: 'flash', effort: 'max' } }])
+    assert.deepEqual(sent(), [{ coordinatorModel: { provider: 'p', model: 'flash', effort: 'max' } }])
 
     // A dsh that does not say which models it allows gets no warning; a stored model it refuses shows one on load (0131 p0#4).
     defaults.reviewerModel = { provider: 'p', model: 'flash', effort: '' }
@@ -1118,10 +1118,10 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     await page.inside('c1')
     assert.equal(page.button('Roll over the coordinator of Dot'), undefined)
     assert.ok(textOf(page.tree).includes(page.dictionary.en.takingOver))
-    // With a coordinator, its preset is a text (0112 row 4).
+    // With a coordinator, a new preset waits for the next rollover (0165 row 7).
     await page.click('Settings for Dot')
-    assert.ok(textOf(page.dialog()).includes(page.dictionary.en.coordinatorPresetLocked))
-    assert.equal(page.pill(page.dictionary.en.coordinatorPresetLabel), undefined)
+    assert.ok(textOf(page.dialog()).includes(page.dictionary.en.fromNextRollover))
+    assert.ok(page.pill(page.dictionary.en.coordinatorPresetLabel))
   } finally {
     page.unmount()
   }

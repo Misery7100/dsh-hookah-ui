@@ -1,0 +1,75 @@
+# telltale: the log of phase 2 of spec 0165: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 165
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-29T09:00:40Z"
+  plan: |-
+    Files: host/values.js, new: the keys with their usual values and one check per key, for all projects and for one (row 5); host/store.js: the migration and its copy of the file (row 6); host/projects.js: globalDefaults, setDefaults and editProject go through it, addProject copies nothing (row 5), the preset's lock goes (row 7); host/models.js, coordinator.js, spend.js, agents.js, threads.js, pulls.js, routes.js read app.valueOf (row 5); client/changes.js, settings.jsx, defaults.jsx only as far as the new names of the values need, since phase 3 makes the pages anew. Not settled by the spec: what a command's or a coordinator's named model does (it becomes the project's own); whether a value set to what all projects have is own (yes: it was chosen, and only the arrow goes back).
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:12:22Z"
+  attempt: 1
+  claim: |-
+    Row 5 does not say what a changed shared coordinator model does to coordinators that already run
+  evidence: plugins/projects/host/projects.js:118-153
+  action: departed
+  proposal: |-
+    ASSUMED: A changed shared coordinator model is selected at once on the running coordinator of every project that follows it, as a change of the project's own is; archived projects and archived coordinators are not woken. One that could not take it is named in the reply's warning, which the page Projects shows.
+  options:
+  - |-
+    wait for the next rollover: a project's own change acts at once, so the two would differ
+  lean: at once
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T09:12:22Z"
+  attempt: 1
+  claim: |-
+    The spec does not say how a value of all projects goes back to its usual one, nor what an empty list of hidden tools means once tools are switches (0148 row 1 brings the default list back)
+  evidence: plugins/projects/host/projects.js:118-140
+  action: decided
+  proposal: |-
+    ASSUMED: On the route of all projects null puts a value back to its usual one; for budgets and threads a day that is none. An empty coordinatorHiddenTools is stored and hides nothing, on both routes; the page as it is sends null for an empty field.
+  options:
+  - |-
+    empty brings the default list back, as 0148 row 1: with switches the owner could not leave every tool on
+  lean: "null"
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:12:22Z"
+  attempt: 1
+  claim: |-
+    Row 6 names one copy, but an older Hookah run in between leaves old fields again
+  evidence: plugins/projects/host/store.js:50-62
+  action: departed
+  proposal: |-
+    ASSUMED: The first copy store.before-0165.json is never replaced; a later migration keeps its copy as store.before-0165-<ms>.json. Each is written whole or not at all.
+  options:
+  - "replace the copy: the oldest state would be lost"
+  lean: keep each
+- n: 5
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:12:22Z"
+  attempt: 1
+  claim: |-
+    Row 7's button Roll over now belongs to the row's new form, which phase 3 makes
+  evidence: plugins/projects/client/settings.jsx:19
+  action: departed
+  proposal: |-
+    ASSUMED: Phase 2 unlocks the preset and says From the next rollover on.; the button Roll over now comes with the page Coordinator in phase 3.
+  options:
+  - "a button in the present window: made again one phase later"
+  lean: phase 3
+- n: 6
+  at: "2026-12-29T09:12:43Z"
+  review: "15 findings: 11 fixed, 4 logged (p2#1-4 and 0148 p0)"

@@ -10,8 +10,6 @@ try {
 export function models(app) {
   const { ctx } = app
 
-  const NO_MODEL = { provider: '', model: '', effort: '' }
-
   /** The ladder as stored, each rung checked against the catalog; refusals name the rung from 1 (0120 row 4). */
   async function checkLadder(value) {
     const isRung = (r) => typeof r === 'object' && r !== null && typeof r.provider === 'string' && r.provider !== ''
@@ -160,14 +158,11 @@ export function models(app) {
     }
   }
 
-  /** The project's reviewer model, else the one in Settings; an empty model leaves DSH its default (0131 rows 4, 17). */
-  function reviewerModel(project) {
-    const own = app.projectOf(project.id).reviewerDefaults
-    return own?.model ? { provider: own.provider, model: own.model, effort: own.reasoningEffort } : app.globalDefaults().reviewerModel
-  }
+  /** The model reviews of the project run on; an empty one leaves DSH its default (0131 rows 4, 17). */
+  const reviewerModel = (project) => app.valueOf(app.projectOf(project.id), 'reviewerModel')
 
   Object.assign(app, {
-    NO_MODEL, checkLadder, nextSelection, selectCoordinatorModel, modelOptions, compose, effortOf, onRung, ranOn, nextRung, fixedModel,
+    checkLadder, nextSelection, selectCoordinatorModel, modelOptions, compose, effortOf, onRung, ranOn, nextRung, fixedModel,
     subagentModels, reviewerModel,
   })
 }
