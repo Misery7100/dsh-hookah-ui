@@ -123,6 +123,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Up to three toasts of the sidebar stand at once, so archiving several sessions in a row keeps each Undo within reach. Before, the next one took the place of the last.
 
+- The light theme is brighter and crisper: a white input field with a clear outline and a faint shadow, a lighter sidebar and lighter messages, thinner lines, and darker text. The loading screen follows it.
+
 - Toasts and cards have a softer shadow, most of all in the light theme. Menus have a deeper one than those, so that their edge shows over the input field.
 
 - With the look on, a project has no page of its own beside its coordinator's session: a click opens the session, and the way back from a thread leads there too. Without the look the list and the page stay in the panel.

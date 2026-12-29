@@ -2988,3 +2988,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
   action: decided
+- n: 286
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:19:17Z"
+  attempt: 1
+  claim: |-
+    light palette: token values, two new roles for the field, used in dsh's copies and the loading screen; nothing hashed added
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
+  action: decided

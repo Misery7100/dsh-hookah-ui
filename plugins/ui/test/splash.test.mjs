@@ -50,7 +50,7 @@ test('the server half puts it first into dsh\'s page, in the interface\'s colour
   assert.deepEqual(table.map(row => row.kind), ['style', 'html', 'script', 'script'], 'before dsh\'s scripts, which hold the page back')
   const [style, html, script] = table, styles = readCss('plugins/ui/client/styles.css')
   assert.ok(!style.text.includes('</style') && !script.text.includes('</script'))
-  for (const name of ['--dsw-alias-bg-base', '--dsw-specific-sidebar-fill', '--dsw-specific-input-major', '--hui-ring']) {
+  for (const name of ['--dsw-alias-bg-base', '--dsw-specific-sidebar-fill', '--dsw-specific-input-major', '--hui-field-ring', '--hui-field-shade']) {
     const { light, dark } = tokenOf(styles, name)
     assert.ok(style.text.includes(`light-dark(${light},${dark})`), name)
   }

@@ -134,7 +134,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    The open session and the open page are #404040 in dark with their second line in #adadad, and #e4e4e4 in light.
+    The open session and the open page are #404040 in dark with their second line in #adadad, and #e2e2e2 in light.
   history:
   - at: "2026-12-22T15:09:07Z"
     field: text
@@ -171,6 +171,12 @@ decisions:
     field: text
     was: Fill of the open session and the open page in dark.
     why: "Owner 2026-12-22, on canvas page '0024 · P1 Quiet lines': all A"
+  - at: "2026-12-29T11:19:17Z"
+    field: text
+    was: |-
+      The open session and the open page are #404040 in dark with their second line in #adadad, and #e4e4e4 in light.
+    why: |-
+      Owner 2026-12-29: 'Polish light theme to be closer to reference', values measured in the owner's screenshot of it
 - id: 6
   grade: ASSUMED
   text: |-
@@ -190,12 +196,19 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    Question and plan cards have the composer's outline, #3d3d3d dark and #dedede light; an answered question is a card in the conversation and has the card outline.
+    The composer and the question, approval and plan cards in its place have one outline, --hui-field-ring (#383838 dark, #dadada light), and in light a shade, 0 2px 16px black at 5% (--hui-field-shade, none in dark), because they are white on a white page; the loading screen's field has both too. An answered question is a card in the conversation and has the card outline.
   from: p2#4
+  history:
+  - at: "2026-12-29T11:19:17Z"
+    field: text
+    was: |-
+      Question and plan cards have the composer's outline, #3d3d3d dark and #dedede light; an answered question is a card in the conversation and has the card outline.
+    why: |-
+      Owner 2026-12-29: 'Polish light theme to be closer to reference', values measured in the owner's screenshot of it
 - id: 9
   grade: ASSUMED
   text: |-
-    Light fills are page #ffffff, sidebar and code with a fill (spec 0001 row 30) #f7f7f7, messages #f0f0f0, under the pointer as in spec 0042 row 21, composer #f5f5f5; the open row's second line is #555555. Menus, toasts and dialogs have a 1px outline of 14% white (light: 12% black). dsh's ramp steps 800, 850, 875 and 950 are #363636 (a control on the composer or in a form), #2a2a2a, #252525 and #191919. Quote bars have the rail strength. The avatar and the turn outline's dashes share the open row's fill. Tables and rules in replies keep dsh's half-pixel lines.
+    Light fills are page #ffffff, sidebar and the settings' own nav #fafafa, code with a fill (spec 0001 row 30) #f7f7f7, messages and the fills of quiet controls #f4f4f4, under the pointer as in spec 0042 row 21, composer #ffffff; the switch's tray #e2e2e2; the open row's second line is #555555. Light text is #141414, #5f5f5f, #737373. The light lines under the header and above the account are black at 7%, the edges of sidebar and panel #ebebeb. Menus, toasts and dialogs have a 1px outline of 14% white (light: 12% black). dsh's ramp steps 800, 850, 875 and 950 are #363636 (a control on the composer or in a form), #2a2a2a, #252525 and #191919. Quote bars have the rail strength. The avatar and the turn outline's dashes share the open row's fill. Tables and rules in replies keep dsh's half-pixel lines.
   from: p2#5
   history:
   - at: "2026-12-24T05:49:12Z"
@@ -209,6 +222,12 @@ decisions:
     was: |-
       Light fills are page #ffffff, sidebar and code with a fill (spec 0001 row 30) #f7f7f7, messages #f0f0f0, hover #ededed, composer #f5f5f5; the open row's second line is #555555. Menus, toasts and dialogs have a 1px outline of 14% white (light: 12% black). dsh's ramp steps 800, 850, 875 and 950 are #363636 (a control on the composer or in a form), #2a2a2a, #252525 and #191919. Quote bars have the rail strength. The avatar and the turn outline's dashes share the open row's fill. Tables and rules in replies keep dsh's half-pixel lines.
     why: "Spec 0042 rows 21 and 22 (owner 2026-12-24: 14A, 15A)"
+  - at: "2026-12-29T11:19:17Z"
+    field: text
+    was: |-
+      Light fills are page #ffffff, sidebar and code with a fill (spec 0001 row 30) #f7f7f7, messages #f0f0f0, under the pointer as in spec 0042 row 21, composer #f5f5f5; the open row's second line is #555555. Menus, toasts and dialogs have a 1px outline of 14% white (light: 12% black). dsh's ramp steps 800, 850, 875 and 950 are #363636 (a control on the composer or in a form), #2a2a2a, #252525 and #191919. Quote bars have the rail strength. The avatar and the turn outline's dashes share the open row's fill. Tables and rules in replies keep dsh's half-pixel lines.
+    why: |-
+      Owner 2026-12-29: 'Polish light theme to be closer to reference', values measured in the owner's screenshot of it
 - id: 10
   grade: ASSUMED
   text: |-

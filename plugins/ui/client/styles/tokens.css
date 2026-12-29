@@ -37,12 +37,12 @@ html[data-hookah-ui] {
    Untinted ramp: dsh's greys carry a blue cast (p1#2). */
 html[data-hookah-ui] body {
   --dsw-static-neutral-bluish-00: #ffffff;
-  --dsw-static-neutral-bluish-50: #f7f7f7;
-  --dsw-static-neutral-bluish-55: #f7f7f7;
-  --dsw-static-neutral-bluish-60: #f7f7f7;
-  --dsw-static-neutral-bluish-75: #f0f0f0;
-  --dsw-static-neutral-bluish-90: #f0f0f0;
-  --dsw-static-neutral-bluish-100: #f0f0f0;
+  --dsw-static-neutral-bluish-50: #fafafa;
+  --dsw-static-neutral-bluish-55: #fafafa;
+  --dsw-static-neutral-bluish-60: #fafafa;
+  --dsw-static-neutral-bluish-75: #f4f4f4;
+  --dsw-static-neutral-bluish-90: #f4f4f4;
+  --dsw-static-neutral-bluish-100: #f4f4f4;
   --dsw-static-neutral-bluish-150: #e6e6e6;
   --dsw-static-neutral-bluish-200: #e6e6e6;
   --dsw-static-neutral-bluish-300: #d2d2d2;
@@ -61,10 +61,10 @@ html[data-hookah-ui] body {
 
   /* Light roles (P1 canvas, proposed set). */
   --dsw-alias-bg-base: #ffffff;
-  --dsw-specific-sidebar-fill: #f7f7f7;
-  --dsw-alias-bg-layer-2: #f0f0f0;
-  --dsw-specific-bubble: #f0f0f0;
-  --dsw-specific-input-major: #f5f5f5;
+  --dsw-specific-sidebar-fill: #fafafa;
+  --dsw-alias-bg-layer-2: #f4f4f4;
+  --dsw-specific-bubble: #f4f4f4;
+  --dsw-specific-input-major: #ffffff;
   --dsw-specific-sidebar-nav-item-active: var(--hui-selected);
   --dsw-specific-sidebar-nav-item-active-accent: var(--hui-selected);
   /* Lines. dsh's border-l1 is the divider; its l2 to l4 (buttons, inputs,
@@ -73,19 +73,22 @@ html[data-hookah-ui] body {
   --hui-line-card: rgb(0 0 0 / 7%);
   /* Grey shapes while something loads, dsh's own too (spec 0036 row 15). */
   --dsw-alias-bg-skeleton: rgb(0 0 0 / 7%);
-  --hui-line-bar: rgb(0 0 0 / 9%);
-  --hui-edge: #e6e6e6;
+  --hui-line-bar: rgb(0 0 0 / 7%);
+  --hui-edge: #ebebeb;
   --hui-ring: #e2e2e2;
+  /* The input field and the cards in its place: white on white, so an outline and a shade hold them. */
+  --hui-field-ring: #dadada;
+  --hui-field-shade: rgb(0 0 0 / 5%);
   /* Windows and dialogs: their edge, and the lines inside them (spec 0165 row 1). */
   --hui-win-edge: #e2e2e2;
   --hui-win-line: #e8e8e8;
-  --hui-win-nav: #f7f7f7;
+  --hui-win-nav: #fafafa;
   --hui-win-lift: 0 12px 32px rgb(0 0 0 / 14%);
   --hui-fill: #f1f1f1;
   --hui-lift: 0 4px 12px rgb(0 0 0 / 8%);
   /* A menu often stands on the input field, which has its colour: it needs more than a toast does. */
   --hui-menu-lift: 0 6px 20px rgb(0 0 0 / 14%);
-  --dsw-alias-label-primary: #1f1f1f;
+  --dsw-alias-label-primary: #141414;
   --dsw-alias-label-secondary: #5f5f5f;
   --dsw-alias-label-tertiary: #737373;
   --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
@@ -118,9 +121,9 @@ html[data-hookah-ui] body {
   --dsw-alias-card-fill-hover: color-mix(in srgb, var(--hui-step), var(--dsw-alias-card-fill));
   /* dsh names this one without defining it, for the pointer and what is open. */
   --dsw-alias-bg-layer-4: var(--hui-hover);
-  --hui-selected: #e4e4e4;
+  --hui-selected: #e2e2e2;
   /* The switch between the modes (spec 0163 row 8): its tray and the one that is on. */
-  --hui-tray: #ebebeb;
+  --hui-tray: #e2e2e2;
   --hui-tray-on: #ffffff;
   --hui-selected-meta: #555555;
   --hui-amber: #a16207;
@@ -166,7 +169,7 @@ html[data-hookah-ui] body {
   --dsw-alias-markdown-code-block: #f7f7f7;
   --dsw-alias-markdown-code-block-banner: var(--dsw-alias-markdown-code-block);
   /* Lines of a code fence in the input field (spec 0001 row 73). */
-  --hui-fence: #e6e6e6;
+  --hui-fence: #f4f4f4;
   /* Translucent: the same code background on the page, in messages and in the composer. */
   --hui-icode: rgb(0 0 0 / 6%);
   --dsw-alias-markdown-inline-code: var(--hui-icode);
@@ -188,6 +191,8 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --hui-line-bar: rgb(255 255 255 / 12%);
   --hui-edge: #303030;
   --hui-ring: #383838;
+  --hui-field-ring: #383838;
+  --hui-field-shade: transparent;
   --hui-win-edge: #2a2a2a;
   --hui-win-line: #303030;
   --hui-win-nav: #191919;

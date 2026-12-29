@@ -3,13 +3,13 @@
    document, nearly black in the dark. */
 html:root:root {
   /* Grey, not dsh's white: white artboards lie on it. */
-  --open-artifacts-canvas: #f0f0f0;
+  --open-artifacts-canvas: #f4f4f4;
   --open-artifacts-surface: #ffffff;
-  --open-artifacts-surface-2: #f7f7f7;
+  --open-artifacts-surface-2: #fafafa;
   --open-artifacts-hover: rgb(0 0 0 / 6%);
-  --open-artifacts-line: rgb(0 0 0 / 9%);
+  --open-artifacts-line: rgb(0 0 0 / 7%);
   --open-artifacts-line-strong: #e2e2e2;
-  --open-artifacts-fg: #1f1f1f;
+  --open-artifacts-fg: #141414;
   --open-artifacts-fg-muted: #5f5f5f;
   --open-artifacts-fg-subtle: #737373;
   --open-artifacts-accent: #2563eb;

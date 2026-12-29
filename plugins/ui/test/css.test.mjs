@@ -66,16 +66,17 @@ test('every kind of surface, line and text has the value measured from the refer
   const block = selector => { const start = css.indexOf(`${selector} {`); return Object.fromEntries([...css.slice(start, css.indexOf('\n}', start)).matchAll(/^ {2}(--[\w-]+): ([^;]+);/gm)].map(([, name, value]) => [name, value])) }
   const light = block('html[data-hookah-ui] body'), dark = { ...light, ...block('html[data-hookah-ui] body[data-ds-dark-theme]') }
   const roles = {
-    '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#f7f7f7', '#1f1f1f'], '--dsw-specific-bubble': ['#f0f0f0', '#252525'],
-    '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
+    '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#fafafa', '#1f1f1f'], '--dsw-specific-bubble': ['#f4f4f4', '#252525'],
+    '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#ffffff', '#303030'], '--hui-selected': ['#e2e2e2', '#404040'],
     '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
-    '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#e2e2e2', '#383838'],
+    '--hui-line-bar': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#ebebeb', '#303030'], '--hui-ring': ['#e2e2e2', '#383838'],
+    '--hui-field-ring': ['#dadada', '#383838'], '--hui-field-shade': ['rgb(0 0 0 / 5%)', 'transparent'],
     // Spec 0165 rows 1 to 3.
-    '--hui-win-edge': ['#e2e2e2', '#2a2a2a'], '--hui-win-line': ['#e8e8e8', '#303030'], '--hui-win-nav': ['#f7f7f7', '#191919'], '--hui-fill': ['#f1f1f1', '#2d2d2d'], '--hui-win-lift': ['0 12px 32px rgb(0 0 0 / 14%)', '0 16px 48px rgb(0 0 0 / 32%)'],
+    '--hui-win-edge': ['#e2e2e2', '#2a2a2a'], '--hui-win-line': ['#e8e8e8', '#303030'], '--hui-win-nav': ['#fafafa', '#191919'], '--hui-fill': ['#f1f1f1', '#2d2d2d'], '--hui-win-lift': ['0 12px 32px rgb(0 0 0 / 14%)', '0 16px 48px rgb(0 0 0 / 32%)'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],
     '--dsw-alias-markdown-code-block': ['#f7f7f7', '#1f1f1f'], '--dsw-menu-surface-fill': ['#ffffff', '#303030'], '--dsw-alias-toast-bg': ['#ffffff', '#303030'],
-    '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'], '--hui-tray': ['#ebebeb', '#2b2b2b'], '--hui-tray-on': ['#ffffff', '#454545'],
-    '--dsw-alias-label-primary': ['#1f1f1f', '#efefef'], '--dsw-alias-label-secondary': ['#5f5f5f', '#9c9c9c'], '--dsw-alias-label-tertiary': ['#737373', '#8e8e8e'],
+    '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'], '--hui-tray': ['#e2e2e2', '#2b2b2b'], '--hui-tray-on': ['#ffffff', '#454545'],
+    '--dsw-alias-label-primary': ['#141414', '#efefef'], '--dsw-alias-label-secondary': ['#5f5f5f', '#9c9c9c'], '--dsw-alias-label-tertiary': ['#737373', '#8e8e8e'],
   }
   for (const [name, values] of Object.entries(roles)) assert.deepEqual([light[name], dark[name]], values, name)
   const grey = value => /^#(..)\1\1$/.test(value)
@@ -86,7 +87,7 @@ test('every kind of surface, line and text has the value measured from the refer
   }
   // dsh's ramp feeds the roles it keeps: its fill steps are the same surfaces, and #363636 is a control on the composer.
   const step = n => light[`--dsw-static-neutral-bluish-${n}`]
-  assert.deepEqual([50, 100, 150, 200, 800, 850, 875, 900, 950].map(step), ['#f7f7f7', '#f0f0f0', '#e6e6e6', '#e6e6e6', '#363636', '#2a2a2a', '#252525', '#1f1f1f', '#191919'])
+  assert.deepEqual([50, 100, 150, 200, 800, 850, 875, 900, 950].map(step), ['#fafafa', '#f4f4f4', '#e6e6e6', '#e6e6e6', '#363636', '#2a2a2a', '#252525', '#1f1f1f', '#191919'])
   // Inline code shows on the page, in messages and in the composer: a solid grey for it once equalled the composer's (spec 0024 §3).
   for (const [theme, tokens] of [light, dark].entries()) {
     const [, ink, strength] = tokens['--hui-icode'].match(/^rgb\((\d+) .+ \/ ([\d.]+)%\)$/).map(Number)
