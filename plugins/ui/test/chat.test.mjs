@@ -9,8 +9,7 @@ import { build } from 'esbuild'
 import { chat, chatFolders, folderRoute, makeFolder } from '../host/chat.js'
 import { createModes, opens } from '../client/modes.js'
 
-const out = await build({ entryPoints: [new URL('../client/chat.jsx', import.meta.url).pathname], bundle: true, write: false, format: 'esm', external: ['react'],
-  plugins: [{ name: 'icons', setup(b) { b.onResolve({ filter: /primitives/ }, () => ({ path: 'icons', namespace: 'i' })); b.onLoad({ filter: /.*/, namespace: 'i' }, () => ({ contents: 'export const IconNewChatOutlineRegular = null' })) } }] })
+const out = await build({ entryPoints: [new URL('../client/chat.jsx', import.meta.url).pathname], bundle: true, write: false, format: 'esm', external: ['react'] })
 const { chatMode, chatTexts, watchPlain } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 
 const store = value => { const heard = new Set(); return { getSnapshot: () => value, set(next) { value = next; for (const tell of [...heard]) tell() }, subscribe(tell) { heard.add(tell); return () => { heard.delete(tell) } } } }

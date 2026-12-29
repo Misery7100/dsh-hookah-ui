@@ -77,9 +77,16 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The sidebar's top row has the switch: three icon buttons, Chat, Code, Projects, in one tray between the wordmark and the collapse button. The badge HARNESS goes from the sidebar's wordmark. The folded sidebar has the three buttons in a column.
+    On the web the sidebar's top row has the mark, the wordmark and the switch, nothing else. The mark folds and unfolds the sidebar and shows the panel icon while pointed at; the wordmark does what the mode's first row does (New session, New chat, New project). The switch is three icon buttons, Chat, Code, Projects, in one tray at the right edge; the folded sidebar has them in a column. dsh's desktop windows on macOS and Windows keep their own fold button, as it stands in their title bar. The badge HARNESS is gone.
   paths:
   - "plugins/ui/client/**"
+  history:
+  - at: "2026-12-29T01:31:56Z"
+    field: text
+    was: |-
+      The sidebar's top row has the switch: three icon buttons, Chat, Code, Projects, in one tray between the wordmark and the collapse button. The badge HARNESS goes from the sidebar's wordmark. The folded sidebar has the three buttons in a column.
+    why: The owner picked 1C on the canvas of the top row, 2026-12-29.
+    from: p0#8
 - id: 9
   grade: ASSUMED
   text: |-
@@ -412,6 +419,11 @@ decisions:
   text: |-
     The page of a project without a coordinator writes to a session the host makes for it and keeps as project.draftCoordinator (owner-only POST /hookah/projects/project/draft). It counts as no coordinator, is not pinned and is sent nothing. Its first step with a message makes it the coordinator, with the brief put before the message. It is dropped when another coordinator starts or the coordinator's model or preset changes.
   from: p3#2
+- id: 41
+  grade: ASSUMED
+  text: |-
+    The icon of Chat in the switch is Lucide's messages-square, two bubbles; New chat keeps the pen.
+  from: p0#9
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"

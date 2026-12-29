@@ -1,8 +1,37 @@
 diff --git a/src/client/SidebarRoot.module.css b/src/client/SidebarRoot.module.css
-index 77c69c5..05e2a95 100644
+index 77c69c5..af03372 100644
 --- a/src/client/SidebarRoot.module.css
 +++ b/src/client/SidebarRoot.module.css
-@@ -599,7 +599,7 @@
+@@ -397,16 +397,25 @@
+ /* Rail logo swap: collapsed, the toggle rests as the whale mark (brand ink,
+    no hover circle) and hovering reveals the panel icon — the expand
+    affordance (figma sidebar-hover flow). Expanded it is a plain panel icon. */
+-.collapsed .toggle .panelIcon {
++.collapsed .toggle .panelIcon,
++.huiMark .panelIcon {
+   display: none;
+ }
+ 
++/* hookah-harness (spec 0163 row 8): the mark stands where it stood beside the name, 24px in a control of 28. */
++.root:not(.collapsed) .huiMark {
++  margin: 0 -5px 0 -2px;
++  color: var(--dsw-alias-label-primary);
++}
++
+ @media (hover: hover) {
+-  .collapsed .toggle:hover .panelIcon {
++  .collapsed .toggle:hover .panelIcon,
++  .huiMark:hover .panelIcon {
+     display: inline;
+   }
+ 
+-  .collapsed .toggle:hover .railMark {
++  .collapsed .toggle:hover .railMark,
++  .huiMark:hover .railMark {
+     display: none;
+   }
+ }
+@@ -599,7 +608,7 @@
    min-height: 0;
    display: grid;
    grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
@@ -11,7 +40,7 @@ index 77c69c5..05e2a95 100644
    align-content: start;
    margin-left: -4px;
    margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
-@@ -627,7 +627,20 @@
+@@ -627,7 +636,20 @@
    pointer-events: none;
  }
  
@@ -33,7 +62,7 @@ index 77c69c5..05e2a95 100644
  .scrollArea::after { grid-row: 3; }
  
  .scrollFade {
-@@ -754,7 +767,15 @@
+@@ -754,7 +776,15 @@
      min-width: 31px;
    }
    .panelEntry:has(.panelUnpin):hover .panelTrailing,
@@ -51,7 +80,7 @@ index 77c69c5..05e2a95 100644
  
  .panelList {
 diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
-index d1a99e1..46ef31c 100644
+index d1a99e1..c8cc5e8 100644
 --- a/src/client/SidebarRoot.tsx
 +++ b/src/client/SidebarRoot.tsx
 @@ -18,6 +18,7 @@
@@ -79,7 +108,31 @@ index d1a99e1..46ef31c 100644
    const activePanelId = usePanelInfo(info => info.activePanelId)
    const hasEntryActions = useEntryActions(registered => registered)
    const shortcut = useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
-@@ -283,6 +287,41 @@ export function SidebarRoot({
+@@ -260,18 +264,20 @@ export function SidebarRoot({
+   // Rail resting state is the whale mark; hovering swaps in the panel icon
+   // (the expand affordance, figma sidebar-hover flow). Expanded it is a plain
+   // panel icon.
++  // hookah-harness (spec 0163 row 8): on the web the mark is this button open too, and the name beside it starts something new.
++  const huiMark = !darwinDesktop && !windowsTitlebar
+   const toggle = (
+-    <Tooltip label={toggleLabel} shortcutKeys={shortcut?.keys} delayMs={500} side={captionTooltipSide} portal={drawer}>
++    <Tooltip label={toggleLabel} shortcutKeys={shortcut?.keys} delayMs={500} side={wide && huiMark ? 'bottom' : captionTooltipSide} portal={drawer}>
+       <button
+         data-sidebar-toggle
+         data-modal-autofocus={drawer || undefined}
+         type="button"
+-        className={clsx(css.iconButton, css.toggle)}
++        className={clsx(css.iconButton, css.toggle, huiMark && css.huiMark)}
+         aria-label={toggleLabel}
+         aria-keyshortcuts={shortcut?.aria}
+         onClick={() => { toggleSidebar() }}
+       >
+-        {!wide && !windowsTitlebar && (
++        {(huiMark || (!wide && !windowsTitlebar)) && (
+           <span className={css.railMark} aria-hidden="true">
+             {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
+           </span>
+@@ -283,6 +289,41 @@ export function SidebarRoot({
      </Tooltip>
    )
  
@@ -121,27 +174,47 @@ index d1a99e1..46ef31c 100644
    return (
      <div
        ref={column}
-@@ -342,48 +381,22 @@ export function SidebarRoot({
+@@ -312,16 +353,17 @@ export function SidebarRoot({
+             (the drag-row controls rule would subtract a button);
+             the collapsed rail's logo is the expand toggle below instead.
+             Mouse clicks on the local-build fallbacks copy the version instead. */}
++        {huiMark && toggle}
+         {wide && (() => {
+           const identity = (
+             <span className={css.brandIdentity} aria-hidden="true">
+-              <span className={css.brandMark}>
++              {!huiMark && <span className={css.brandMark}>
+                 {renderSlot('sidebar.brand.mark', { size: 24 }, {
+                   fallback: buildVersion === undefined
+                     ? <FishLogo size={24} />
+                     : <span className={css.copyVersion} data-copy-version onClick={copyVersion(buildVersion)}><FishLogo size={24} /></span>,
+                 })}
+-              </span>
++              </span>}
+               <span className={css.brandName}>
+                 {renderSlot('sidebar.brand.name', {}, {
+                   fallback: buildVersion === undefined
+@@ -342,48 +384,21 @@ export function SidebarRoot({
                <button
                  type="button"
                  className={clsx(css.brand, css.wide)}
 -                aria-label={t('session.new.label')}
 -                aria-keyshortcuts={newShortcut?.aria}
-+                aria-label={huiMode === undefined ? t('session.new.label') : huiMode.label()}
++                aria-label={huiMode === undefined ? t('session.new.label') : huiFirst.label()}
 +                aria-keyshortcuts={huiMode === undefined ? newShortcut?.aria : undefined}
                  onClick={(event) => {
                    if ((event.target as Element).closest('[data-copy-version]') !== null) return
 -                  openNewSession()
-+                  if (huiMode !== undefined) pickMode(huiMode.id)
-+                  else openNewSession()
++                  huiFirst.run()
                  }}
                >
                  {identity}
                </button>
              )
          })()}
+-        {!darwinDesktop && toggle}
 +        {wide && huiSwitch}
-         {!darwinDesktop && toggle}
++        {!darwinDesktop && !huiMark && toggle}
        </div>
 -
 -      {/* The label fades before the hover/focus shortcut, including on translucent backgrounds. */}
@@ -176,7 +249,7 @@ index d1a99e1..46ef31c 100644
  
        <div className={css.scrollRegion}>
          <div
-@@ -391,6 +404,7 @@ export function SidebarRoot({
+@@ -391,6 +406,7 @@ export function SidebarRoot({
            className={css.scrollArea}
            data-sidebar-scrollport={wide ? '' : undefined}
          >

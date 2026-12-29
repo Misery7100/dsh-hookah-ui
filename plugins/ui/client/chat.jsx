@@ -1,7 +1,11 @@
 // Spec 0163 row 12: the mode Chat, conversations in a folder of their own.
-import { IconNewChatOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-
 export const CHAT = 'chat'
+
+// Lucide's messages-square: dsh has no bubble, and its pen is that of "New chat" (row 41).
+const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+</svg>
 
 export const chatTexts = {
   en: { chat: 'Chat', newChat: 'New chat', chatHeadline: 'What is on your mind?', chatPlaceholder: 'Ask anything', chatReply: 'Reply', pinned: 'Pinned', recents: 'Recents', noChats: 'No chats yet' },
@@ -28,7 +32,7 @@ export function chatMode({ folders, workspaces, status, known, show, begin, t })
   const start = () => workspaces.getSnapshot().items.find(({ path }) => path === folders[0])?.workspaceId
   const run = () => { const to = start(); if (to !== undefined) begin(to) }
   return {
-    id: CHAT, order: 0, label: () => t('chat'), Icon: IconNewChatOutlineRegular, first: { label: () => t('newChat'), run },
+    id: CHAT, order: 0, label: () => t('chat'), Icon, first: { label: () => t('newChat'), run },
     lists: { pinned: () => t('pinned'), recents: () => t('recents'), none: () => t('noChats') },
     keeps, start, home: { headline: () => t('chatHeadline'), placeholder: () => t('chatPlaceholder'), reply: () => t('chatReply') },
     open: last => { if (last !== undefined && known(last)) show(last); else run() },

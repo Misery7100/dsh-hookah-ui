@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A project you add starts its coordinator by itself.
 
+- The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it still starts something new: a session, a chat or a project.
+
 - In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.
 
 - "+" in the input field opens a small card: add a file, goal, plan mode as a switch, commands and skills, access, and the controls of your plugins. Access and plugins are no longer in the session card.
