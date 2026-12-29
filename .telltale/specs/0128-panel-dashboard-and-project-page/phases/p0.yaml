@@ -1974,3 +1974,40 @@ entries:
     0165 p3 put no model, id, branch or path on a thread's or coordinator's row; the memory path it shows is in the settings
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 186
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:44:23Z"
+  attempt: 1
+  claim: |-
+    0165 p4 changed no slot's page; the menu's 'Show the project' leads to the coordinator's session or, without one, to the page
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 187
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:44:23Z"
+  attempt: 1
+  claim: "0165 p4 touched no thread row and no section of the project's view"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 188
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:44:23Z"
+  attempt: 1
+  claim: "0165 p4 added no New thread button; the sidebar's menu has none"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 189
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:44:23Z"
+  attempt: 1
+  claim: "0165 p4 put no model, id, branch or path on a row; the menu copies none"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

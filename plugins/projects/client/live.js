@@ -57,7 +57,7 @@ export const leads = sessionId => sessionId !== undefined && owners.getSnapshot(
 export const projectOf = sessionId => panel.getSnapshot().data?.projects.find(project => project.coordinator?.sessionId === sessionId)
 
 /** What was changed may have changed who coordinates, so both are read again. */
-const reload = () => { panel.reload(); owners.reload() }
+export const reload = () => { panel.reload(); owners.reload() }
 /** The projects as a component reads them. */
 export const usePanelState = () => ({ ...useSyncExternalStore(panel.subscribe, panel.getSnapshot), reload })
 /** Whether a session coordinates a project now, as a component reads it. */

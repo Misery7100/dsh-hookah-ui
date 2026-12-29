@@ -5,13 +5,14 @@ import kitCss from '../../../kit/kit.css'
 import { Failed, wear } from '../../../kit/kit.jsx'
 import css from './page.css'
 import { getJson, kept, setArchive } from './api.js'
-import { Gear, View, threadsActivity } from './coordinator.jsx'
+import { Gear, VIEW, View, threadsActivity } from './coordinator.jsx'
 import { Alone, FIELD, FieldBody, Start, chooseProject, chosenProject } from './Home.jsx'
 import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
-import { Jobs, useJobs } from './jobs.jsx'
-import { askOnNew, leads, owners, panel, useLeads, usePanelState } from './live.js'
+import { Dialogs, useHome, useKept } from './jobs.jsx'
+import { ICONS, TARGET, entriesOf } from './menu.js'
+import { askOnNew, leads, owners, panel, reload, useLeads, usePanelState } from './live.js'
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { ProjectIcon as Icon } from './rows.jsx'
@@ -41,7 +42,8 @@ function Page({ t, look, retain, openSession, renderSlot, SessionProvider, rende
   // dsh gives every slot its session status: which session waits for a person (0162 row 2).
   const asking = useSessionStatus(all => all)
   const { data, error, loading, reload } = usePanelState()
-  useJobs('page', reload)
+  useKept()
+  useHome('page')
   // The sidebar's New project opens the dialog from outside, also before the page is there.
   const { view, adding } = kept, setView = next => { kept.view = next; kept.notify() }, setAdding = next => { kept.adding = next; kept.notify() }
   // Left open it would be there again on the next visit.
@@ -57,7 +59,6 @@ function Page({ t, look, retain, openSession, renderSlot, SessionProvider, rende
       {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
       {alone ? <Alone key={project.id} project={project} {...field} /> : <Start chosen={project?.id ?? chosenProject()} onChoose={id => { kept.view = { view: 'dashboard' }; chooseProject(id) }} onAdd={onAdd} {...field} />}
       {adding && <AddProject onClose={() => setAdding(false)} onSaved={reload} t={t} />}
-      <Jobs data={data} t={t} />
     </div></FactoryContext.Provider>
   }
   const open = projectId => { const { coordinator, ...one } = data.projects.find(p => p.id === projectId); if (one.archivedAt === undefined && hasCoordinator({ coordinator })) openSession(coordinator.sessionId); else setView({ view: 'project', projectId }) }
@@ -67,7 +68,6 @@ function Page({ t, look, retain, openSession, renderSlot, SessionProvider, rende
     {data && (archived || alone ? <Project key={project.id} project={project} onBack={() => setView({ view: 'dashboard' })} {...all} />
       : <Overview onOpen={open} onAdd={onAdd} {...all} />)}
     {adding && <AddProject onClose={() => setAdding(false)} onSaved={reload} t={t} />}
-    <Jobs data={data} t={t} />
   </div></div></FactoryContext.Provider>
 }
 
@@ -101,7 +101,9 @@ export function Counts({ sessionId, useSessionStatus, t }) {
 function SessionBack({ sessionId, back, t }) {
   const owner = useOwner(sessionId), leading = useLeads(sessionId)
   // Its first message may have made it the coordinator since the owners were read.
-  if (!owner || leading || owner.coordinator === sessionId) return null
+  const none = !owner || leading || owner.coordinator === sessionId
+  useHome(none ? undefined : 'session', owner?.projectId, sessionId)
+  if (none) return null
   const label = fill(t('backTo'), { name: owner.name })
   return <DshButton size="sm" className="hui-pj-session" icon={<IconChevronLeftOutlineRegular size={14} />} aria-label={label} title={label} onClick={() => back({ ...owner, sessionId })}><span>{owner.name}</span></DshButton>
 }
@@ -109,6 +111,7 @@ function SessionBack({ sessionId, back, t }) {
 export const inject = ['slots', 'locale', 'uiWorkspace', 'layout']
 
 export function apply(ctx) {
+  kept.reload = reload
   ctx.effect(() => wear(NS, kitCss + css), 'hookah-projects: styles')
   ctx.effect(() => ctx.locale.register(NS, { en: EN }), 'hookah-projects: dictionary')
   // dsh falls back to the conversation when it clears an archived session it last showed; an archive the page started
@@ -117,17 +120,15 @@ export function apply(ctx) {
     if (ctx.layout.panelInfo.getSnapshot().activePanelId !== null || Date.now() >= kept.holdUntil) return
     // The reader went to another mode meanwhile (0163 row 8).
     if ((ctx.get('hookahModes')?.getSnapshot().mode ?? MODE) !== MODE) return
-    if (kept.home === 'view') {
-      // An archived project takes its coordinator's session along, the view and the dialog with it: the page has the outcome.
-      if (kept.projectArchive === undefined) return
-      kept.view = { view: 'project', projectId: kept.projectArchive.projectId }
-    }
+    if (kept.held === undefined) return
+    // An archived session on screen: its project's page has the outcome.
+    if (kept.held.place === 'session') kept.view = { view: 'project', projectId: kept.held.projectId }
     setTimeout(() => ctx.layout.selectPanel(NS))
   }), 'hookah-projects: keep the panel through an archive')
   const t = ctx.locale.bind(NS), own = (name, options, component) => ctx.slots.inject(name, () => ctx.slots.register({ name, locale: NS, ...options }, component))
   // A row opens its session in the main view; dsh hides blank sessions, so for a new coordinator this is the only way in.
   // Opening a session ends any archive hold, so the page does not pull the owner back (0128 row 29).
-  const enter = sessionId => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) }
+  const enter = sessionId => { kept.holdUntil = 0; kept.show = undefined; ctx.uiWorkspace.openSession(sessionId) }
   own('main', { key: NS, children: { [FIELD]: { kind: 'single', scope: 'session' } }, inject: () => ({ t, openSession: enter, look: () => ctx.get('hookahModes') !== undefined,
     retain: (sessionId, got) => hold(ctx.get('sessions'), sessionId, got) }) }, Page)
   own(FIELD, {}, FieldBody)
@@ -135,7 +136,7 @@ export function apply(ctx) {
   const back = ({ projectId, coordinator }) => {
     if (coordinator !== undefined) { enter(coordinator); return }
     kept.view = { view: 'project', projectId }
-    kept.notify?.()
+    kept.notify()
     ctx.layout.selectPanel(NS)
   }
   own('conversation.session.header.actions', { id: NS, order: -20, inject: sessionId => ({ sessionId, t, back }) }, SessionBack)
@@ -143,6 +144,7 @@ export function apply(ctx) {
   own('conversation.session.header.utilities', { id: NS, order: -20, inject: sessionId => ({ sessionId, t }) }, Gear)
   own('hookah.composer.place', { id: NS, inject: sessionId => ({ sessionId }) }, Place)
   own('hookah.composer.facts', { id: NS, inject: sessionId => ({ sessionId, t }) }, Counts)
+  own('shell.overlay', { id: NS }, Dialogs)
   // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).
   own('hookah.settings.module', { id: NS, inject: () => ({ t }) }, Defaults)
   // dsh gives only its own commands a name and an icon in the menu, and has no way in for a plugin's.
@@ -164,10 +166,32 @@ export function apply(ctx) {
   }, 'hookah-projects: session owners'))
   ctx.inject(['sessionOwners', 'sessions'], scope => scope.effect(() => askOnNew(scope.sessions.list), 'hookah-projects: owners of new sessions'))
   // Its place in the sidebar: a mode of its own where the look has the switch (0163 rows 8-11), else an entry of the list.
-  const showPage = view => { kept.view = view; kept.notify?.(); ctx.layout.selectPanel(NS) }
+  const showPage = view => { kept.view = view; kept.notify(); ctx.layout.selectPanel(NS) }
+  const openPage = projectId => { showPage({ view: 'project', projectId }) }
   const entry = () => own('sidebar.panellist', { id: NS, order: 20, label: () => t('title') }, Icon)
   let listed = entry()
-  own('hookah.mode', { id: MODE, inject: () => ({ page: NS, openSession: enter, openPage: projectId => { showPage({ view: 'project', projectId }) }, t }) }, Side)
+  own('hookah.mode', { id: MODE, inject: () => ({ hooks: { menuOpener: ctx.get('contextMenus').opener }, page: NS, openSession: enter, openPage, t }) }, Side)
+  ctx.inject(['contextMenus'], scope => {
+    const menus = scope.contextMenus
+    // A session without a message has no header to choose the view in, and its project nothing to show.
+    const sessions = ctx.get('sessions')?.list, bare = project => project.archivedAt === undefined && hasCoordinator(project) && sessions?.getSnapshot().byId[project.coordinator.sessionId]?.blank === true
+    // The coordinator's session with its project as the view, which its header chooses; without one, the project's page.
+    const show = project => {
+      if (project.archivedAt !== undefined || !hasCoordinator(project)) { openPage(project.id); return }
+      const { sessionId } = project.coordinator
+      enter(sessionId)
+      kept.show = sessionId
+      kept.notify()
+    }
+    for (const [key, Glyph] of Object.entries(ICONS)) own('contextMenu.icon', { key }, Glyph)
+    scope.effect(() => menus.register({
+      id: NS, target: TARGET, order: 100, observe: () => [panel, ctx.locale, ...sessions ? [sessions] : []],
+      resolve: ({ projectId }) => {
+        const project = panel.getSnapshot().data?.projects.find(({ id }) => id === projectId)
+        return project ? entriesOf(project, { show: bare(project) ? undefined : show, reload, say: text => menus.notify(text), t }) : []
+      },
+    }), 'hookah-projects: menu of a project')
+  })
   ctx.inject(['hookahModes', 'uiSession', 'uiSession.sessionStatus'], scope => scope.effect(() => {
     const status = scope.uiSession.sessionStatus
     listed?.()
@@ -206,7 +230,7 @@ export function apply(ctx) {
     const put = () => {
       due = false
       if (over) return
-      if (leads(mounted.getSnapshot())) off ??= own('conversation.view', { id: 'hookah-project', order: 30, label: () => t('viewProject'), inject: sessionId => ({ sessionId, openBeside, t }) }, View)
+      if (leads(mounted.getSnapshot())) off ??= own('conversation.view', { id: VIEW, order: 30, label: () => t('viewProject'), inject: sessionId => ({ sessionId, openBeside, t }) }, View)
       else { off?.(); off = undefined }
     }
     const stops = [owners.subscribe(turn), mounted.subscribe(turn)]

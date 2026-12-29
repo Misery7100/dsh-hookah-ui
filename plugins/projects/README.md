@@ -125,6 +125,11 @@ model, else on the one of all projects, else on DSH's default subagent model.
 With the look on, the switch beside the name has a mode Projects. It lists the projects, each
 with who waits for you and what works, and a click opens its coordinator. "New project" adds
 one. An amber dot in the switch says that something waits for you, in whichever mode you are.
+
+A project's row has a menu, behind three dots or a right click: its settings, its overview, Roll
+over now, Pause, Archive resolved threads, Archive and Delete. What cannot act is not there, so a
+paused project has Resume and no rollover.
+
 In the mode Code the sidebar has no rows for coordinators and threads, nor for a workspace
 that has nothing else; Settings, Hookah Harness, "Show project sessions in Code" puts them
 back. Without the look, Projects is an entry in dsh's own list, which opens a list of all

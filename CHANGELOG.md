@@ -23,11 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A gear at the top of a coordinator's session opens its project's settings, from any view.
 
+- A project in the sidebar has a menu, behind three dots or a right click: its settings, its overview, Roll over now, Pause, Archive resolved threads, Archive and Delete. An entry that cannot act is not there. While a coordinator rolls over, its row says so.
+
 - A project's settings show what it remembers: the memory file with its size, and each topic, to read. A project can be renamed there.
 
 - The coordinator's tools are switched on and off in named groups, such as Read GitHub or Artifacts. Before, their names were typed into a text field.
 
 ### Changed
+
+- On a phone the menus of a row, such as a session's or a project's, have words only, as on a computer.
 
 - Projects follow the values in Settings, Hookah Harness, Projects, also when you change them later, until a project has its own. Before, a new project copied them once. Existing projects keep what they had; the old store stays beside the new one as `store.before-0165.json`.
 

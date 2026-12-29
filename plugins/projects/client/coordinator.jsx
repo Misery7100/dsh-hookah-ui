@@ -1,12 +1,12 @@
 // A coordinator's session: its threads in the session panel, and its project as a view beside Chat and Trajectory (0163 rows 1-7).
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { Button as DshButton, IconSettingsOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Failed } from '../../../kit/kit.jsx'
-import { setArchive } from './api.js'
+import { kept, setArchive } from './api.js'
 import { FactoryContext } from './fields.jsx'
-import { Jobs, useJobs } from './jobs.jsx'
+import { useHome, useKept } from './jobs.jsx'
 import { leads, owners, panel, projectOf, rowsOf, useLeads, usePanelState } from './live.js'
-import { Inside, ProjectDialogs } from './Project.jsx'
+import { Inside, openDialog } from './Project.jsx'
 import { toneOf } from './rows.jsx'
 import { ago, briefly, clock, HISTORY, isWorking, money, NEEDS, saidDone, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
@@ -86,6 +86,8 @@ export function threadsActivity({ id, status, locale, open, t }) {
   }
 }
 
+export const VIEW = 'hookah-project'
+
 /** The project of the coordinator on screen, under its session's own input field. */
 export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatus, t }) {
   const { data, error, loading, reload } = usePanelState(), asking = useSessionStatus(all => all)
@@ -100,17 +102,20 @@ export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatu
 
 /**
  * In the header of a coordinator's session: its project's settings, from every view (0164 row 6). The header is there
- * over Chat as well, so this draws what the settings lead to, and the archives the view starts.
+ * over Chat as well, so it chooses the view that 'Show the project' asks for, where the look's copy of dsh lets it (0165 row 14).
  */
 export const Gear = props => useLeads(props.sessionId) ? <Settings {...props} /> : null
 
-function Settings({ sessionId, renderFactorySlot, t }) {
-  const { data, reload } = usePanelState(), [dialog, setDialog] = useState(undefined), project = projectOf(sessionId)
-  useJobs('view', reload)
+function Settings({ sessionId, huiShowView, t }) {
+  usePanelState()
+  const project = projectOf(sessionId), asked = kept.show === sessionId
+  useKept()
+  useHome(project && 'session', project?.id, sessionId)
+  useEffect(() => {
+    if (!asked) return
+    kept.show = undefined
+    huiShowView?.(VIEW)
+  }, [asked])
   const label = project ? fill(t('settingsOf'), { name: project.name }) : t('settings')
-  return <FactoryContext.Provider value={renderFactorySlot}>
-    <Tooltip label={label} side="bottom" delayMs={500}><DshButton size="sm" className="hui-pj-gear" icon={<IconSettingsOutlineRegular size={16} />} aria-label={label} aria-haspopup="dialog" onClick={() => { if (project) setDialog('settings') }} /></Tooltip>
-    {project && <ProjectDialogs {...{ project, data, dialog, setDialog, reload, t }} />}
-    <Jobs data={data} t={t} />
-  </FactoryContext.Provider>
+  return <Tooltip label={label} side="bottom" delayMs={500}><DshButton size="sm" className="hui-pj-gear" icon={<IconSettingsOutlineRegular size={16} />} aria-label={label} aria-haspopup="dialog" onClick={() => { if (project) openDialog(project, 'settings') }} /></Tooltip>
 }

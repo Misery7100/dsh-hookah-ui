@@ -16,17 +16,20 @@ const buttonsIn = (tree) => nodes(tree).filter((n) => n.type === 'button')
 const named = (key) => { assert.ok(Object.hasOwn(EN, key), `no word for ${key}`); return key }
 
 async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, models = [], providers, presets = [] } = {}) {
-  const runtime = hookRuntime(), registered = {}, opened = [], layout = layoutStub(), posted = [], copied = []
-  let dictionary, mode, toView, offView
+  const runtime = hookRuntime(), registered = {}, opened = [], layout = layoutStub(), posted = [], copied = [], said = []
+  let dictionary, menu, mode, toView, offView
   loadClient(runtime.React).api.apply({
     effect: (fn) => fn(),
-    locale: { register: (_ns, d) => { dictionary = d; return () => {} }, bind: () => (key) => key },
+    locale: { register: (_ns, d) => { dictionary = d; return () => {} }, bind: () => (key) => (t === 'en' ? dictionary.en[key] ?? key : key) },
     // What the page has only in a session: its view, made once a test goes there.
-    inject: (names, fn) => { if (names.join() === 'sidebarRight') toView = fn },
+    inject: (names, fn) => {
+      if (names.join() === 'sidebarRight') toView = fn
+      if (names.join() === 'contextMenus') fn({ effect: (run) => run(), contextMenus: { register: (one) => { menu = one; return () => {} }, notify: (text) => { said.push(text) } } })
+    },
     slots: { inject: (_owner, fn) => fn(), register: (options, component) => { registered[options.name] = { options, component } } },
     layout,
     // The look's switch, when a test sets a mode.
-    get: (name) => (name === 'hookahModes' && mode !== undefined ? { getSnapshot: () => ({ mode }) } : undefined),
+    get: (name) => (name === 'contextMenus' ? { opener: 'the opener' } : name === 'sessions' ? { list: { getSnapshot: () => ({ byId: Object.fromEntries((page.blank ?? []).map((id) => [id, { blank: true }])) }) } } : name === 'hookahModes' && mode !== undefined ? { getSnapshot: () => ({ mode }) } : undefined),
     uiWorkspace: { openSession: (id) => opened.push(id) },
   })
   const saved = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, 'navigator')]
@@ -54,12 +57,20 @@ async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, 
   }
   const Page = registered[slot].component
   // t: 'en' reads the module's own English dictionary.
+  // What dsh gives the sidebar's list more than the page.
+  const side = slot !== 'hookah.mode' ? {} : {
+    usePanelInfo: (select) => select({ activePanelId: null }), useSessions: (select) => select({ byId: {} }), useMenuOpener: (select) => select(null),
+    useContextMenu: () => ({ getTriggerProps: (target) => ({ 'data-target': JSON.stringify(target) }) }), renderFactorySlot: (name, { target, label }) => (target ? `${name} ${target.value.projectId} ${label}` : null),
+  }
+  function Whole(props) { return [runtime.React.createElement(page.Page, props), runtime.React.createElement(registered['shell.overlay'].component, { t: page.props.t, renderFactorySlot: props.renderFactorySlot })] }
   const page = {
+    said, menuOf: (projectId) => menu.resolve({ projectId }),
     Page, runtime, posted, copied, opened, layout, registered, dictionary, models, tree: undefined,
     asking: new Map(), inMode: (id) => { mode = id },
     // As dsh gives it to every slot.
-    props: { useSessionStatus: (select) => select(page.asking), ...registered[slot].options.inject(), t: t === 'en' ? (key) => dictionary.en[key] ?? key : t },
-    render() { page.tree = runtime.render(page.Page, page.props); return page.tree },
+    props: { useSessionStatus: (select) => select(page.asking), ...side, ...registered[slot].options.inject(), t: t === 'en' ? (key) => dictionary.en[key] ?? key : t },
+    // dsh's layer over everything is there with whatever stands under it.
+    render() { page.tree = runtime.render(Whole, page.props); return page.tree },
     async refresh() { await settle(); page.render(); await settle(); return page.render() },
     /** The project as the view of its coordinator's session, in place of the page. */
     async inside(sessionId) {
@@ -69,7 +80,7 @@ async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, 
       await settle()
       // The header has the gear, which draws what the settings lead to and the archives (0164 row 6).
       const { options, component: View } = registered['conversation.view'], { options: head, component: Gear } = registered['conversation.session.header.utilities']
-      page.Page = (props) => [runtime.React.createElement(Gear, { ...head.inject(sessionId), ...props }), runtime.React.createElement(View, props)]
+      page.Page = (props) => [runtime.React.createElement(Gear, { ...head.inject(sessionId), huiShowView: page.showView, ...props }), runtime.React.createElement(View, props)]
       page.props = { useSessionStatus: page.props.useSessionStatus, ...options.inject(sessionId), t: page.props.t }
       page.render()
       return page.refresh()
@@ -140,6 +151,98 @@ const weekOf = (now, costs, shares = []) => costs.map((cost, i) => {
 })
 const projectOf = (id, name, extra = {}) => ({ id, name, dirs: [`/w/${id}`], preset: '', checks: {}, memory: 'MEMORY.md', threadModel: none, coordinatorModel: none, threads: [], own: {}, ...extra })
 const threadOf = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `threads/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: Date.now(), ...extra })
+
+test('a project in the sidebar has a menu: only what can act, and each entry does what its page does (0165 row 14)', async () => {
+  const led = (sessionId, more) => ({ sessionId, state: 'idle', live: true, ...more })
+  const projects = [
+    projectOf('dot', 'Dot', { coordinator: led('hub', { context: 86200 }), threads: [threadOf('t1', 'a', 'resolved'), threadOf('t2', 'b', 'working'), threadOf('t3', 'c', 'resolved')] }),
+    projectOf('new', 'New', { coordinator: led('n1') }), projectOf('own', 'Own', { pausedAt: 1, pauseReason: 'owner', coordinator: led('o1', { context: 9000 }) }),
+    projectOf('bare', 'Bare'), projectOf('move', 'Move', { coordinator: led('m1'), rollover: { from: 'm1' } }), projectOf('raw', 'Raw', { coordinator: led('r1') }), projectOf('old', 'Old', { archivedAt: '2026-01-01T00:00:00Z', coordinator: led('x1', { state: 'archived' }), threads: [threadOf('t9', 'z', 'resolved')] }),
+  ]
+  let refuse
+  await over({ projects }, { slot: 'hookah.mode', t: 'en', onPost: () => refuse }, async (page) => {
+    page.blank = ['r1']
+    assert.deepEqual(page.menuOf('raw').map((one) => one.id), ['settings', 'rollover', 'pause', 'archive', 'delete'], 'nothing to show before its first message')
+    const entries = (id) => page.menuOf(id).map(({ id: one, separatorBefore }) => (separatorBefore ? `| ${one}` : one)), choose = async (id, one) => { await page.menuOf(id).find((entry) => entry.id === one).run(); await page.refresh() }
+    assert.deepEqual(entries('dot'), ['settings', 'show', '| rollover', 'pause', 'resolved', '| archive', 'delete'])
+    assert.deepEqual([entries('new'), entries('own'), entries('bare'), entries('move'), entries('old'), entries('gone')], [
+      ['settings', 'show', '| rollover', 'pause', '| archive', 'delete'], ['settings', 'show', '| resume', '| archive', 'delete'], ['settings', 'show', '| pause', '| archive', 'delete'],
+      ['settings', 'show'], ['settings', 'show', '| unarchive', 'delete'], [],
+    ])
+    assert.deepEqual(['rollover', 'resolved'].map((id) => page.menuOf('dot').find((one) => one.id === id).label), ['Roll over now · 86K used', 'Archive 2 resolved threads…'])
+    assert.equal(page.menuOf('new').find((one) => one.id === 'rollover').label, 'Roll over now', 'no figure yet')
+    assert.equal(page.menuOf('dot').find((one) => one.id === 'delete').danger, true)
+    for (const { icon } of page.menuOf('dot')) assert.match(icon.key, /^hookah\.[a-z]+$/)
+    // On the row: the gestures and dsh's own button, for the same project.
+    const [row] = inClass(page.tree, 'hui-pj-side-row')
+    assert.deepEqual([flat(row), row.props['data-target']], ['Bare No coordinator', '{"kind":"hookahProject","value":{"projectId":"bare"}}'])
+    assert.equal(flat(inClass(page.tree, 'hui-pj-side-more')[0]), 'contextMenu.button bare More for Bare')
+    assert.ok(flat(page.tree).includes('Move Rolling over'))
+    // The dialogs stand here, with no page of Projects on screen.
+    await choose('dot', 'settings')
+    assert.equal(page.dialog().props['aria-label'], 'Project settings')
+    await page.click('Close')
+    assert.equal(page.dialog(), undefined)
+    await choose('dot', 'delete')
+    assert.equal(page.dialog().props['aria-label'], 'Delete Dot?')
+    await page.confirm('Cancel')
+    await choose('dot', 'archive')
+    assert.equal(page.dialog().props['aria-label'], 'Archive Dot?')
+    await page.confirm('Cancel')
+    await choose('dot', 'resolved')
+    await page.confirm('Archive')
+    await page.refresh()
+    assert.deepEqual(page.posted.splice(0).map(([url, body]) => [url, body.sessionId]), ['t1', 't3'].map((id) => ['/hookah/projects/thread/archive', id]))
+    await page.confirm('Close')
+    for (const [id, one] of [['dot', 'rollover'], ['dot', 'pause'], ['own', 'resume'], ['old', 'unarchive']]) await choose(id, one)
+    assert.deepEqual(page.posted.splice(0), [['rollover', { projectId: 'dot' }], ['pause', { projectId: 'dot', paused: true }], ['pause', { projectId: 'own', paused: false }], ['archive', { projectId: 'old', archived: false }]].map(([url, body]) => [`/hookah/projects/project/${url}`, body]))
+    assert.deepEqual(page.said, [])
+    refuse = 'no turn free'
+    await choose('dot', 'rollover')
+    assert.deepEqual(page.said, ['Not rolled over: no turn free'])
+    // The project: its page, or the coordinator's session with the view chosen in its header, once.
+    await choose('bare', 'show')
+    assert.deepEqual([page.opened, page.layout.panelInfo.getSnapshot().activePanelId], [[], 'hookah-projects'])
+    await choose('dot', 'show')
+    assert.deepEqual(page.opened, ['hub'])
+    const views = []
+    page.showView = (view) => { views.push(view) }
+    await page.inside('hub')
+    assert.deepEqual(views, ['hookah-project'])
+    await page.inside('hub')
+    assert.equal(views.length, 1, 'once: the view the reader picks after that stays')
+  })
+})
+
+test('an archive from the sidebar brings the page only when it takes the session on screen along (0165 row 14)', async () => {
+  const projects = ['dot', 'two'].map((id) => projectOf(id, id, { coordinator: { sessionId: `hub-${id}`, state: 'idle', live: true }, threads: [threadOf(`t-${id}`, 'a', 'resolved')] }))
+  const archive = async (page, id, one) => {
+    await page.menuOf(id).find((entry) => entry.id === one).run()
+    await page.refresh()
+    await page.confirm('archive')
+    page.layout.set(null)
+    await new Promise((done) => setTimeout(done, 5))
+    const { selected } = page.layout
+    page.layout.selected = []
+    await page.refresh()
+    // What became of the threads stays to be read.
+    if (one === 'resolved') await page.confirm('done')
+    return selected
+  }
+  const own = (id) => ({ projectId: id, name: id, coordinator: `hub-${id}` })
+  await over({ projects, sessions: { 't-dot': own('dot') } }, { slot: 'hookah.mode' }, async (page) => {
+    const { options, component: Back } = page.registered['conversation.session.header.actions'], Side = page.Page, { createElement } = page.runtime.React
+    const shows = async (id) => { page.runtime.unmount(); page.Page = (props) => [createElement(Side, props), createElement(Back, { ...options.inject(id), t: props.t })]; page.render(); await page.refresh(); await page.refresh() }
+    // Nothing of a project on screen: a chat, or a page of dsh's.
+    await shows('other')
+    assert.deepEqual([await archive(page, 'dot', 'archive'), await archive(page, 'dot', 'resolved')], [[], []])
+    // A thread's session: its own project's archive, or its own, and no other's.
+    await shows('t-dot')
+    assert.deepEqual([await archive(page, 'two', 'archive'), await archive(page, 'two', 'resolved')], [[], []])
+    assert.deepEqual(await archive(page, 'dot', 'resolved'), ['hookah-projects'])
+    assert.deepEqual(await archive(page, 'dot', 'archive'), ['hookah-projects'])
+  })
+})
 
 test('client module: React and dsh\'s controls come from the module table; the slots it registers', () => {
   const required = [], registered = {}
@@ -561,16 +664,16 @@ test('the coordinator\'s tools: groups with a switch each, opening to their tool
 
 test('memory: its files with their sizes and one opened, read only; the path as text (0165 row 13)', async () => {
   const memory = { path: '/h/dot/MEMORY.md', most: 8000, files: [{ name: 'MEMORY.md', text: 'x'.repeat(3100) }, { name: 'release.md', text: 'Tag first.' }] }
-  await over({ memory, projects: [projectOf('dot', 'Dot')] }, {}, async (page) => {
+  await over({ memory, projects: [projectOf('dot', 'Dot', { home: '/h/dot' })] }, {}, async (page) => {
     const { go, start } = settingsOf(page)
     await start()
     await go('memory')
     await page.refresh()
     assert.deepEqual(nodes(inClass(page.dialog(), 'hui-pj-files')[0]).filter((n) => n.type === 'li').map(flat), ['MEMORY.md memoryMain sizeOf', 'release.md memoryTopic 10'])
-    assert.ok(textOf(page.dialog()).includes('/h/dot/MEMORY.md'))
+    assert.deepEqual(nodes(inClass(page.dialog(), 'hui-pj-path')[0]).filter((n) => n.type === 'code').map((n) => [flat(n), n.props.title]), [['MEMORY.md', '/h/dot/MEMORY.md']], 'from the project\'s folder')
     assert.equal(nodes(page.dialog()).some((n) => ['input', 'textarea'].includes(n.type)), false)
     await page.click('copyMemoryPath')
-    assert.deepEqual(page.copied, ['/h/dot/MEMORY.md'])
+    assert.deepEqual(page.copied, ['/h/dot/MEMORY.md'], 'a copy has it in full')
     await page.press(buttonsIn(page.dialog()).find((n) => flat(n).startsWith('release.md')))
     assert.ok(textOf(page.dialog()).includes('Tag first.'))
     await page.press(buttonsIn(page.dialog()).find((n) => n.props.className === 'hui-pj-return'))
@@ -1751,8 +1854,10 @@ test('the view Project: there only while a coordinator is on screen; no title, n
     assert.deepEqual(buttonsIn(runtime.render(Gear, gearOf('w1'))), [])
     runtime.unmount()
     const pressIn = (Part, given) => async (label) => { buttonsIn(runtime.render(Part, given)).find((n) => labelOf(n) === label || flat(n) === label).props.onClick({}); await settle(); return runtime.render(Part, given) }
-    const press = pressIn(Gear, gearOf('hub'))
-    runtime.render(Gear, gearOf('hub'))
+    // dsh's layer over everything has what the gear opens.
+    const { component: Over } = slots.get('shell.overlay'), Both = (given) => [runtime.React.createElement(Gear, given), runtime.React.createElement(Over, given)]
+    const press = pressIn(Both, gearOf('hub'))
+    runtime.render(Both, gearOf('hub'))
     await settle()
     await press('Settings for Dot')
     await press('Archive…')

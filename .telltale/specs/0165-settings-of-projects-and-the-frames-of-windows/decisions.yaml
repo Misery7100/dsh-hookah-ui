@@ -127,7 +127,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    Memory shows its path as a text with a button that copies it, which the settings route no longer takes, and lists its files; a click shows a file as Markdown, read only. The file every session starts with is measured against memoryMaxChars, a topic shows its size alone. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, whose row stores no choice and so follows dsh, and Effort always, once there is a model.
+    Memory shows its path from the project's own folder, memory/MEMORY.md, and in full where it lies outside; hovering shows it in full and the button copies it in full. The settings route no longer takes the path. Its files are listed; a click shows a file as Markdown, read only. The file every session starts with is measured against memoryMaxChars, a topic shows its size alone. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, whose row stores no choice and so follows dsh, and Effort always, once there is a model.
   paths:
   - "plugins/projects/client/*.jsx"
   - plugins/projects/host/routes.js
@@ -139,12 +139,26 @@ decisions:
     why: |-
       the row did not say what the default model's row stores nor how a file is drawn
     from: p3#4
+  - at: "2026-12-29T09:53:30Z"
+    field: text
+    was: |-
+      Memory shows its path as a text with a button that copies it, which the settings route no longer takes, and lists its files; a click shows a file as Markdown, read only. The file every session starts with is measured against memoryMaxChars, a topic shows its size alone. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, whose row stores no choice and so follows dsh, and Effort always, once there is a model.
+    why: "owner 2026-12-29: 'Path should be rel to project's workspace path?'"
+    from: p4#4
 - id: 14
   grade: ASSUMED
   text: |-
-    A project in the sidebar has a menu behind three dots and the right mouse button: Settings…, Show the project, Roll over now (with the context used), Pause or Resume, Archive resolved threads (with their number), Archive…, Delete…. An entry that cannot act is not shown.
+    A project in the sidebar has dsh's own menu of a row, behind three dots, a right click and the keyboard: Settings…, Show the project; Roll over now · 86K used, Pause or Resume, Archive 4 resolved threads…; Archive…, Delete…. The figures stand in the entry's words; without one it is 'Roll over now'. An entry that cannot act is not shown: no rollover without a coordinator or while paused; while one runs only Settings, Show the project and the resolved threads; no Show the project before the coordinator's first message. An archived project has Settings…, Show the project, Unarchive and Delete…. Show the project opens the coordinator's session on its view Project, or the project's page without one. A refusal is a toast of dsh's. While a rollover runs the project's row says 'Rolling over'.
   paths:
   - "plugins/projects/client/*.jsx"
+  history:
+  - at: "2026-12-29T09:53:30Z"
+    field: text
+    was: |-
+      A project in the sidebar has a menu behind three dots and the right mouse button: Settings…, Show the project, Roll over now (with the context used), Pause or Resume, Archive resolved threads (with their number), Archive…, Delete…. An entry that cannot act is not shown.
+    why: |-
+      dsh's own menu takes plain words; the review: no entries the host refuses, nothing to show before a first message
+    from: p4#2
 - id: 15
   grade: ASSUMED
   text: |-
@@ -165,3 +179,8 @@ decisions:
   text: |-
     Phase 2 unlocks the preset and says From the next rollover on.; the button Roll over now comes with the page Coordinator in phase 3.
   from: p2#5
+- id: 19
+  grade: ASSUMED
+  text: |-
+    A project's dialogs and archives are drawn in dsh's layer over everything (shell.overlay), whichever place opened them, so none goes with the sidebar, the page or a session. An archive brings the page of Projects only when it takes away what is on screen: the page itself, a session of that project, or the archived thread's own.
+  from: p4#3

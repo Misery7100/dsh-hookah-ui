@@ -1,19 +1,44 @@
-// The archives that run while their page may go: their dialogs, wherever the pages stand (0128 row 29).
-import { useState } from 'react'
-import { kept } from './api.js'
+// The dialogs a project's menu, gear and pages open, and the archives that run on: in dsh's layer over everything, which stays when the place they were opened from goes (0128 row 29, 0165 row 14).
+import { useEffect, useState } from 'react'
+import { kept, told } from './api.js'
 import { ArchiveProject, ArchiveResolved, ArchiveThread } from './dialogs.jsx'
+import { FactoryContext } from './fields.jsx'
+import { usePanelState } from './live.js'
+import { ProjectDialogs } from './Project.jsx'
 
-/** The view and the archive jobs live in `kept`, so dsh unmounting the page loses none of them (0128 rows 1, 29). */
-export function useJobs(home, reload) {
+/** Draws again when something in `kept` changes. */
+export function useKept() {
   const [, setTick] = useState(0)
-  Object.assign(kept, { home, reload, notify: () => setTick(n => n + 1) })
+  useEffect(() => {
+    const tell = () => setTick(n => n + 1)
+    told.add(tell)
+    return () => { told.delete(tell) }
+  }, [])
 }
 
-export function Jobs({ data, t }) {
-  const { archive, projectArchive, bulkArchive } = kept, project = projectArchive && data?.projects.find(p => p.id === projectArchive.projectId)
-  return <>
+/** What of a project the main view shows, while it does: the page, or one of its sessions. An archive that takes it away comes back to the page. */
+export function useHome(place, projectId, sessionId) {
+  useEffect(() => {
+    if (place === undefined) return undefined
+    const home = { place, projectId, sessionId }
+    kept.home = home
+    return () => { if (kept.home === home) kept.home = undefined }
+  }, [place, projectId, sessionId])
+}
+
+export function Dialogs(props) {
+  useKept()
+  // The projects are read only while there is something to show.
+  return (kept.archive ?? kept.bulkArchive ?? kept.projectArchive ?? kept.dialog) !== undefined && <Opened {...props} />
+}
+
+function Opened({ renderFactorySlot, t }) {
+  const { data, reload } = usePanelState(), { archive, projectArchive, bulkArchive, dialog } = kept, named = job => job && data?.projects.find(p => p.id === job.projectId)
+  const archived = named(projectArchive), project = named(dialog)
+  return <FactoryContext.Provider value={renderFactorySlot}>
     {archive && <ArchiveThread job={archive} t={t} />}
     {bulkArchive && <ArchiveResolved job={bulkArchive} t={t} />}
-    {project && <ArchiveProject project={project} job={projectArchive} t={t} />}
-  </>
+    {archived && <ArchiveProject project={archived} job={projectArchive} t={t} />}
+    {project && <ProjectDialogs key={project.id} project={project} data={data} dialog={dialog.dialog} reload={reload} t={t} />}
+  </FactoryContext.Provider>
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconPlusOutlineRegular, IconRightUpOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
-import { getJson, setBulkArchive, setProjectArchive, useSave } from './api.js'
+import { getJson, setBulkArchive, setDialog, setProjectArchive, useSave } from './api.js'
 import { DeleteProject, NewThread } from './dialogs.jsx'
 import { Cell, Ring, Strip, Week, levelOf } from './numbers.jsx'
 import { Item, Mark, OpenPr, PauseButton, Post, RolloverButton, StartCoordinator, restsSince } from './rows.jsx'
@@ -163,14 +163,17 @@ export function Threads({ project, data, asking, reload, t, ...rest }) {
   </div>
 }
 
+/** `Dialogs` draws them, whichever place they are opened from. */
+export const openDialog = (project, dialog) => setDialog({ projectId: project.id, dialog })
+
 /** The dialogs a project's pages open by name: its settings, what those lead to, and a new thread. */
-export function ProjectDialogs({ project, data, dialog, setDialog, reload, t }) {
+export function ProjectDialogs({ project, data, dialog, reload, t }) {
   const close = () => setDialog(undefined), all = { project, onClose: close, onSaved: reload, t }
   if (dialog === 'delete') return <DeleteProject {...all} />
   if (dialog === 'thread') return <NewThread {...all} />
   // Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29).
   return dialog === 'settings' && <ProjectSettings shared={data.defaults} forge={data.forge === true} subagentModels={data.subagentModels} {...all}
-    onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : setDialog(name)} />
+    onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : openDialog(project, name)} />
 }
 
 /** Rules the coordinator proposes, if any. */
@@ -186,20 +189,18 @@ export const Inside = props => <><h1 className="hui-pj-sr">{props.project.name}<
 
 /** On a page of its own, where no session shows it. */
 export function Project({ project, data, onBack, reload, t, ...rest }) {
-  const [dialog, setDialog] = useState(undefined)
   const archived = project.archivedAt !== undefined, all = { project, data, reload, t, ...rest }
   return <>
     <button type="button" className="hui-pj-back" onClick={onBack}><IconChevronLeftOutlineRegular size={14} aria-hidden="true" />{t('title')}</button>
     <header className="hui-pj-top"><h1>{project.name}</h1>
       {archived ? <Unarchive {...{ project, reload, t }} />
         : <PauseButton project={project} reload={reload} t={t} kind={project.pausedAt === undefined ? 'quiet' : 'line'} bare={project.pausedAt === undefined} />}
-      <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => setDialog('settings')}>{t('settings')}</Button>
+      <Button kind="quiet" bare icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" aria-label={fill(t('settingsOf'), { name: project.name })} onClick={() => openDialog(project, 'settings')}>{t('settings')}</Button>
       {/* A paused project starts nothing until Resume (0126 row 7). */}
-      {!archived && project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('newThread')}</Button>}</header>
+      {!archived && project.pausedAt === undefined && <Button kind="main" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => openDialog(project, 'thread')}>{t('newThread')}</Button>}</header>
     <Paused {...all} />
     <Figures {...all} />
     <Rules {...all} />
     <Threads {...all} />
-    <ProjectDialogs {...{ project, data, dialog, setDialog, reload, t }} />
   </>
 }

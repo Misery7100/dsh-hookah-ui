@@ -17,6 +17,7 @@ export function Memory({ project, t }) {
   useEffect(() => { getJson(`/hookah/projects/memory?project=${encodeURIComponent(project.id)}`).then(setMemory, error => setMemory({ error: String(error?.message ?? error) })) }, [])
   if (memory === undefined) return <p className="hui-kit-hint">{t('loading')}</p>
   if (memory.error !== undefined) return <Failed>{fill(t('readFailed'), { reason: memory.error })}</Failed>
+  // From the project's own folder, which the page General names; a copy has it in full.
   // The first is the one every session starts with, and only it has a size to keep to.
   const { path, files, most } = memory, main = file => path.endsWith(`/${file.name}`), open = files.find(file => file.name === name), size = file => thousands(file.text.length), limit = thousands(most)
   if (open) return <>
@@ -28,7 +29,7 @@ export function Memory({ project, t }) {
   return <Group title={t('memoryTitle')} hint={t(files.length === 0 ? 'memoryNone' : 'memoryHint')}>
     <ul className="hui-pj-files">{files.map(file => <li key={file.name}><button type="button" onClick={() => setName(file.name)}>
       <span>{file.name}<small>{t(main(file) ? 'memoryMain' : 'memoryTopic')}</small></span><small>{main(file) ? fill(t('sizeOf'), { n: size(file), limit }) : size(file)}</small><IconChevronRightOutlineRegular size={14} aria-hidden="true" /></button></li>)}</ul>
-    <p className="hui-pj-path"><code>{path}</code>
+    <p className="hui-pj-path"><code title={path}>{path.startsWith(`${project.home}/`) ? path.slice(project.home.length + 1) : path}</code>
       <IconButton icon={copied ? IconCheckOutlineRegular : IconCopyOutlineRegular} label={t(copied ? 'copied' : 'copyMemoryPath')} onClick={async () => setCopied(await writeClipboard(path))} /></p>
   </Group>
 }

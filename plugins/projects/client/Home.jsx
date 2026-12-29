@@ -5,7 +5,7 @@ import { IconFolderOpenOutlineRegular, IconPlusOutlineRegular, IconSettingsOutli
 import { Button, Failed, Select } from '../../../kit/kit.jsx'
 import { kept, post } from './api.js'
 import { Figures } from './Overview.jsx'
-import { ProjectDialogs, Threads } from './Project.jsx'
+import { Threads, openDialog } from './Project.jsx'
 import { List, PauseButton, ProjectIcon } from './rows.jsx'
 import { hasCoordinator, pausedText, shortNames, threadRows, waitsOf } from './state.js'
 import { fill } from './words.js'
@@ -96,20 +96,19 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
 
 /** A project nobody coordinates: its first message starts who does. */
 export function Alone({ project, data, t, ...rest }) {
-  const [dialog, setDialog] = useState(undefined), paused = project.pausedAt !== undefined, { reload } = rest, lists = project.threads.length + (project.queued?.length ?? 0) > 0
+  const paused = project.pausedAt !== undefined, { reload } = rest, lists = project.threads.length + (project.queued?.length ?? 0) > 0
   const home = {
     lists, headline: () => project.name, placeholder: hint(t, 'alonePlaceholder'),
     note: <p className="hui-pj-note hui-pj-alone">{paused ? pausedText(project, t) : t(project.coordinator === undefined ? 'aloneNote' : 'aloneArchived')}</p>,
     row: <span className="hui-pj-place" title={project.dirs.join('\n')}><IconFolderOpenOutlineRegular size={14} aria-hidden="true" />{shortNames(project.dirs).join(', ')}</span>,
     after: under(<>
       <div className="hui-pj-buttons hui-pj-ways">
-        <Button kind="quiet" icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('settings')}>{t('settings')}</Button>
+        <Button kind="quiet" icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => openDialog(project, 'settings')}>{t('settings')}</Button>
         {/* A paused project starts nothing until Resume (0126 row 7). */}
         {paused ? <PauseButton kind="quiet" project={project} reload={reload} t={t} />
-          : <Button kind="quiet" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => setDialog('thread')}>{t('threadAlone')}</Button>}
+          : <Button kind="quiet" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => openDialog(project, 'thread')}>{t('threadAlone')}</Button>}
       </div>
       {lists && <Threads project={project} data={data} t={t} {...rest} />}
-      <ProjectDialogs {...{ project, data, dialog, setDialog, reload, t }} />
     </>),
   }
   return <Field project={project} home={home} t={t} {...rest} />
@@ -120,5 +119,5 @@ export const chosenProject = () => { try { return kept.chosen ?? localStorage.ge
 export function chooseProject(id) {
   kept.chosen = id
   try { localStorage.setItem('hookah-projects:chosen', id) } catch { /* A browser that keeps nothing. */ }
-  kept.notify?.()
+  kept.notify()
 }

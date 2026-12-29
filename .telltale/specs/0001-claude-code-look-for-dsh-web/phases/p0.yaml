@@ -2901,3 +2901,28 @@ entries:
     0165 p1 changes colours, lines and fills in the look's styles; every rule is still scoped under html[data-hookah-ui]
   evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
   action: decided
+- n: 278
+  decision: 58
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T09:53:01Z"
+  attempt: 1
+  claim: |-
+    owner 2026-12-29 of a phone's menu of a row: 'Do we really need icons on phone for corresponding menus?'
+  evidence: plugins/ui/client/styles/overlays.css:104-108
+  action: departed
+  proposal: |-
+    ASSUMED: A menu on a right click has no icons at any width, a phone's sheet among them; its submenus keep theirs.
+  options:
+  - "keep them on phones: the same menu in two looks"
+  lean: none
+- n: 279
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:53:01Z"
+  attempt: 1
+  claim: |-
+    overlays.css: one rule moved out of its media query; the look stays CSS over dsh's own classes, scoped to html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
+  action: decided

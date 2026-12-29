@@ -44,15 +44,24 @@ export function poll(url, onData, onError) {
   }
 }
 
+/** Who draws from `kept`, told of each change. */
+export const told = new Set()
+
 /**
  * What outlives the page: DSH unmounts it when it clears an archived session it last showed, and the panel then
- * selects itself again (0128 rows 1, 29). The view, the thread Archive dialog's job, how long
- * to hold the panel, and which of the page and a coordinator's view was drawn last (0163 row 5).
+ * selects itself again (0128 rows 1, 29). The view, the archives' jobs, `home`, what of a project is on screen,
+ * and how long and for what to hold it (0163 row 5). A project's `dialog` is one opened by name, `show` the
+ * coordinator's session that is to come up with the view of its project (0165 row 14).
  */
-export const kept = { view: { view: 'dashboard' }, archive: undefined, projectArchive: undefined, adding: false, holdUntil: 0, home: undefined, notify: undefined, reload: undefined }
+export const kept = {
+  view: { view: 'dashboard' }, archive: undefined, bulkArchive: undefined, projectArchive: undefined, dialog: undefined, show: undefined, adding: false,
+  home: undefined, held: undefined, holdUntil: 0, notify: () => { for (const tell of [...told]) tell() }, reload: () => {},
+}
 
-/** Run an archive with the panel held while it is in flight and for 3 s after. */
-export const holding = async (run) => {
+/** Run an archive with what is on screen held while it is in flight and for 3 s after: the page, or a session that `takes` says goes with it. */
+const holding = async (run, takes) => {
+  const { home } = kept
+  kept.held = home && (home.place === 'page' || takes(home)) ? home : Date.now() < kept.holdUntil ? kept.held : undefined
   kept.holdUntil = Infinity
   try { return await run() } finally { kept.holdUntil = Date.now() + 3000 }
 }
@@ -90,15 +99,15 @@ export function useChoices() {
 }
 
 /** Confirm an archive: what DSH's cleanup will do, then the host's report of what it did. */
-export const setArchive = (job) => { kept.archive = job; kept.notify?.() }
+export const setArchive = (job) => { kept.archive = job; kept.notify() }
 
 /** The thread archive, run outside the dialog so a remount mid-request keeps its outcome (0128 row 29). */
 export async function runArchive(stop) {
   const { thread } = kept.archive
   setArchive({ thread, saving: true })
   try {
-    const reply = await holding(() => post('/hookah/projects/thread/archive', { sessionId: thread.sessionId, stop }))
-    kept.reload?.()
+    const reply = await holding(() => post('/hookah/projects/thread/archive', { sessionId: thread.sessionId, stop }), home => home.sessionId === thread.sessionId)
+    kept.reload()
     // Kept open so the reason a worktree was kept is read, unless the owner closed it or opened another meanwhile.
     if (kept.archive?.thread === thread) setArchive({ thread, report: reply.text })
   } catch (e) {
@@ -106,7 +115,7 @@ export async function runArchive(stop) {
   }
 }
 
-export const setBulkArchive = (job) => { kept.bulkArchive = job; kept.notify?.() }
+export const setBulkArchive = (job) => { kept.bulkArchive = job; kept.notify() }
 
 /** Archive every resolved thread a Threads card lists, one at a time, outside the dialog like the thread archive (0130 row 8). */
 export async function runBulkArchive() {
@@ -114,26 +123,27 @@ export async function runBulkArchive() {
   const running = { threads, saving: true }
   setBulkArchive(running)
   const refused = []
-  for (const thread of threads) {
-    try {
-      await holding(() => post('/hookah/projects/thread/archive', { sessionId: thread.sessionId, stop: false }))
-    } catch (e) {
-      refused.push({ task: thread.task, reason: String(e?.message ?? e) })
+  await holding(async () => {
+    for (const { sessionId, task } of threads) {
+      try { await post('/hookah/projects/thread/archive', { sessionId, stop: false }) } catch (e) { refused.push({ task, reason: String(e?.message ?? e) }) }
     }
-  }
-  kept.reload?.()
+  }, home => threads.some(thread => thread.sessionId === home.sessionId))
+  kept.reload()
   if (kept.bulkArchive === running) setBulkArchive({ threads, archived: threads.length - refused.length, refused })
 }
 
-export const setProjectArchive = (job) => { kept.projectArchive = job; kept.notify?.() }
+/** Open one of a project's dialogs: { projectId, dialog }, none to close it. */
+export const setDialog = (job) => { kept.dialog = job; kept.notify() }
+
+export const setProjectArchive = (job) => { kept.projectArchive = job; kept.notify() }
 
 /** The project archive, run outside its dialog like the thread one, so a remount mid-request keeps a refusal (0128 row 29). */
 export async function runProjectArchive(stop) {
   const running = { projectId: kept.projectArchive.projectId, saving: true }
   setProjectArchive(running)
   try {
-    await holding(() => post('/hookah/projects/project/archive', { projectId: running.projectId, archived: true, stop }))
-    kept.reload?.()
+    await holding(() => post('/hookah/projects/project/archive', { projectId: running.projectId, archived: true, stop }), home => home.projectId === running.projectId)
+    kept.reload()
     if (kept.projectArchive === running) setProjectArchive(undefined)
   } catch (e) {
     if (kept.projectArchive === running) setProjectArchive({ projectId: running.projectId, error: String(e?.message ?? e) })

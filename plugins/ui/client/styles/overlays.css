@@ -101,8 +101,12 @@ html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hu
   --dsw-alias-hovercard-state-error: #f2827d;
   --hui-red: #f2827d;
 }
-/* Closer rows where a pointer can hover (owner 2A, 2026-12-28): 28px, and on a right click 26px and words only, as the
-   reference's. A submenu keeps its icons, which tell its rows apart; a phone's sheet keeps its own form.
+/* A right click's menu has words only, on a phone too (owner, 2026-12-29); a submenu keeps its icons, which tell its rows apart. */
+html[data-hookah-ui] [data-context-menu] [role='menuitem']:not([data-contextual] *) > [class*="_itemIcon"] {
+  display: none;
+}
+/* Closer rows where a pointer can hover (owner 2A, 2026-12-28): 28px, and on a right click 26px, as the reference's. A
+   phone's sheet keeps its own form.
    A right click's menu loses its role as soon as it leaves: its own mark stays until it is gone. */
 @keyframes hookah-ui-menu-out { to { box-shadow: 0 0 0 1px transparent, 0 4px 12px transparent } }
 @media (hover: hover) and (width >= 480px) {
@@ -119,9 +123,6 @@ html[data-hookah-ui] body[data-ds-dark-theme] :is([data-menu-material], [data-hu
   html[data-hookah-ui] [data-menu-material][data-context-menu] [role='menuitem'][class*="_item"]:not([data-contextual] *) {
     min-height: 26px;
     padding: 3px 10px;
-  }
-  html[data-hookah-ui] [data-context-menu] [role='menuitem']:not([data-contextual] *) > [class*="_itemIcon"] {
-    display: none;
   }
   html[data-hookah-ui] [data-context-menu] [role='separator'] {
     height: 1px;

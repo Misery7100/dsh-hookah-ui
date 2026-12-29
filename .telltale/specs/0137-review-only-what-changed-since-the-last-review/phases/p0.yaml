@@ -494,3 +494,12 @@ entries:
     0165 p3 renamed the field to Files that need no second review; it still goes only through the owner-only edit route
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 51
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T09:44:23Z"
+  attempt: 1
+  claim: "0165 p4 changed no way to set which files need no second review"
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
