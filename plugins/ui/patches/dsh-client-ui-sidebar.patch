@@ -80,7 +80,7 @@ index 77c69c5..af03372 100644
  
  .panelList {
 diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
-index d1a99e1..c8cc5e8 100644
+index d1a99e1..a4d0a55 100644
 --- a/src/client/SidebarRoot.tsx
 +++ b/src/client/SidebarRoot.tsx
 @@ -18,6 +18,7 @@
@@ -132,13 +132,15 @@ index d1a99e1..c8cc5e8 100644
            <span className={css.railMark} aria-hidden="true">
              {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
            </span>
-@@ -283,6 +289,41 @@ export function SidebarRoot({
+@@ -283,6 +289,43 @@ export function SidebarRoot({
      </Tooltip>
    )
  
 +  // The label fades before the hover/focus shortcut, including on translucent backgrounds.
 +  // hookah-harness (spec 0042 row 36): the first row of what scrolls; dsh has it above, where it stays.
 +  const huiFirst = huiMode !== undefined ? huiMode.first : { label: () => t('session.new'), run: openNewSession }
++  // The name opens the mode's start screen, which its first row may cover with a dialog (spec 0163 row 8).
++  const huiStart = huiMode?.top ?? huiFirst
 +  const newSession = (canStartSession || huiMode !== undefined) && (
 +    <div className={css.newSessionRow}>
 +      {renderSlot('sidebar.session.action', { wide }, {
@@ -174,7 +176,7 @@ index d1a99e1..c8cc5e8 100644
    return (
      <div
        ref={column}
-@@ -312,16 +353,17 @@ export function SidebarRoot({
+@@ -312,16 +355,17 @@ export function SidebarRoot({
              (the drag-row controls rule would subtract a button);
              the collapsed rail's logo is the expand toggle below instead.
              Mouse clicks on the local-build fallbacks copy the version instead. */}
@@ -194,18 +196,18 @@ index d1a99e1..c8cc5e8 100644
                <span className={css.brandName}>
                  {renderSlot('sidebar.brand.name', {}, {
                    fallback: buildVersion === undefined
-@@ -342,48 +384,21 @@ export function SidebarRoot({
+@@ -342,48 +386,21 @@ export function SidebarRoot({
                <button
                  type="button"
                  className={clsx(css.brand, css.wide)}
 -                aria-label={t('session.new.label')}
 -                aria-keyshortcuts={newShortcut?.aria}
-+                aria-label={huiMode === undefined ? t('session.new.label') : huiFirst.label()}
++                aria-label={huiMode === undefined ? t('session.new.label') : huiStart.label()}
 +                aria-keyshortcuts={huiMode === undefined ? newShortcut?.aria : undefined}
                  onClick={(event) => {
                    if ((event.target as Element).closest('[data-copy-version]') !== null) return
 -                  openNewSession()
-+                  huiFirst.run()
++                  huiStart.run()
                  }}
                >
                  {identity}
@@ -249,7 +251,7 @@ index d1a99e1..c8cc5e8 100644
  
        <div className={css.scrollRegion}>
          <div
-@@ -391,6 +406,7 @@ export function SidebarRoot({
+@@ -391,6 +408,7 @@ export function SidebarRoot({
            className={css.scrollArea}
            data-sidebar-scrollport={wide ? '' : undefined}
          >
@@ -258,7 +260,7 @@ index d1a99e1..c8cc5e8 100644
              <nav className={css.panelList} aria-label={t('panels.label')}>
                {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 30be94c..eeba322 100644
+index 30be94c..cde907b 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -7,6 +7,7 @@
@@ -274,7 +276,7 @@ index 30be94c..eeba322 100644
  }
  
 +/** hookah-harness (spec 0163): a mode of the sidebar that another plugin brings. */
-+export interface HuiMode { id: string, label: () => string, Icon: ComponentType<{ size?: number }>, first: { label: () => string, run: () => void }, waits: boolean }
++export interface HuiMode { id: string, label: () => string, Icon: ComponentType<{ size?: number }>, first: { label: () => string, run: () => void }, top?: { label: () => string, run: () => void }, waits: boolean }
 +
  /**
   * Registrant-private injected share (arrives via the register inject

@@ -2801,3 +2801,12 @@ entries:
     The one rule changed in the look's CSS keeps its html[data-hookah-ui] scope; a mode's return is in memory only (0163 rows 36, 43, 44)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 268
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:54:47Z"
+  attempt: 1
+  claim: "Only a mode's shape changed, no CSS (0163 row 8)"
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided

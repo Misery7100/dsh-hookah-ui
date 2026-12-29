@@ -190,3 +190,18 @@ entries:
   options:
   - "lines with four equal widths: the week's bars cut the sum of Today"
   lean: no lines
+- n: 16
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T01:54:43Z"
+  attempt: 1
+  claim: |-
+    In Projects the wordmark opened the New project dialog; the owner wants the start screen from it in every mode
+  evidence: plugins/projects/client/index.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: On the web the sidebar's top row has the mark, the wordmark and the switch, nothing else. The mark folds and unfolds the sidebar and shows the panel icon while pointed at; the wordmark opens the mode's start screen: a new session in Code, a new chat in Chat, the overview in Projects, where only the row New project opens the dialog. The switch is three icon buttons, Chat, Code, Projects, in one tray at the right edge; the folded sidebar has them in a column. dsh's desktop windows on macOS and Windows keep their own fold button, as it stands in their title bar. The badge HARNESS is gone.
+  options:
+  - "the mode's first row, as it was: a dialog nobody asked for in Projects"
+  lean: the start screen

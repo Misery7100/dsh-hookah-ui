@@ -1619,3 +1619,43 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
   action: decided
+- n: 152
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:54:47Z"
+  attempt: 1
+  claim: "Only what the wordmark opens changed: the start screen (0163 row 8)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 153
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:54:47Z"
+  attempt: 1
+  claim: "Only what the wordmark opens changed: the start screen (0163 row 8)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 154
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:54:47Z"
+  attempt: 1
+  claim: "Only what the wordmark opens changed: the start screen (0163 row 8)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 155
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:54:47Z"
+  attempt: 1
+  claim: "Only what the wordmark opens changed: the start screen (0163 row 8)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided

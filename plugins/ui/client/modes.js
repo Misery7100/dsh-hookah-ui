@@ -123,13 +123,13 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     subscribe: (listener) => { listeners.add(listener); return () => { listeners.delete(listener) } },
     /**
      * Bring a mode. `label` and `first.label` are functions, for the language may change; `Icon` takes `size`; `first` is its
-     * row in place of New session; `panel` the main panel that belongs to it; `open` shows its page, or the session it had
+     * row in place of New session; `top` opens its start screen from the name above, where `first` does something else; `panel` the main panel that belongs to it; `open` shows its page, or the session it had
      * last, which it is given, with whether that or its page is on screen already; `holds` says whether a session is its own, undefined while that is not known, and `heard`
      * calls back when its answers may have changed; `waits` is a store of whether something waits for the reader. A mode
      * with workspaces of its own also has `keeps`, which knows them, `start`, the workspace a new session goes to, and
      * `home`, the greeting and the field's words of a new session, and the field's in a started one. With `lists` the sidebar
      * draws its sessions itself, under these headings, and the mode puts no list into `hookah.mode`.
-     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, panel?: string, open: (last?: string, shown?: boolean) => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void }, keeps?: (workspace: { path: string }) => boolean, start?: () => string | undefined, home?: { headline: () => string, placeholder: () => string, reply: () => string }, lists?: { pinned: () => string, recents: () => string, none: () => string } }} entry
+     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, top?: { label: () => string, run: () => void }, panel?: string, open: (last?: string, shown?: boolean) => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void }, keeps?: (workspace: { path: string }) => boolean, start?: () => string | undefined, home?: { headline: () => string, placeholder: () => string, reply: () => string }, lists?: { pinned: () => string, recents: () => string, none: () => string } }} entry
      * @returns what takes it away again.
      */
     register(entry) {

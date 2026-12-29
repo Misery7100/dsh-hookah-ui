@@ -77,7 +77,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    On the web the sidebar's top row has the mark, the wordmark and the switch, nothing else. The mark folds and unfolds the sidebar and shows the panel icon while pointed at; the wordmark does what the mode's first row does (New session, New chat, New project). The switch is three icon buttons, Chat, Code, Projects, in one tray at the right edge; the folded sidebar has them in a column. dsh's desktop windows on macOS and Windows keep their own fold button, as it stands in their title bar. The badge HARNESS is gone.
+    On the web the sidebar's top row has the mark, the wordmark and the switch, nothing else. The mark folds and unfolds the sidebar and shows the panel icon while pointed at; the wordmark opens the mode's start screen: a new session in Code, a new chat in Chat, the overview in Projects, where only the row New project opens the dialog. The switch is three icon buttons, Chat, Code, Projects, in one tray at the right edge; the folded sidebar has them in a column. dsh's desktop windows on macOS and Windows keep their own fold button, as it stands in their title bar. The badge HARNESS is gone.
   paths:
   - "plugins/ui/client/**"
   history:
@@ -87,6 +87,12 @@ decisions:
       The sidebar's top row has the switch: three icon buttons, Chat, Code, Projects, in one tray between the wordmark and the collapse button. The badge HARNESS goes from the sidebar's wordmark. The folded sidebar has the three buttons in a column.
     why: The owner picked 1C on the canvas of the top row, 2026-12-29.
     from: p0#8
+  - at: "2026-12-29T01:54:43Z"
+    field: text
+    was: |-
+      On the web the sidebar's top row has the mark, the wordmark and the switch, nothing else. The mark folds and unfolds the sidebar and shows the panel icon while pointed at; the wordmark does what the mode's first row does (New session, New chat, New project). The switch is three icon buttons, Chat, Code, Projects, in one tray at the right edge; the folded sidebar has them in a column. dsh's desktop windows on macOS and Windows keep their own fold button, as it stands in their title bar. The badge HARNESS is gone.
+    why: "The owner: a click on the name brings the start screen, in all modes"
+    from: p0#16
 - id: 9
   grade: ASSUMED
   text: |-

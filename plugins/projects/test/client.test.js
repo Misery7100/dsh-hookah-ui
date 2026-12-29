@@ -166,6 +166,8 @@ test('in the look\'s sidebar Projects is a mode, and an entry of the list only w
     mode.open()
     mode.first.run()
     assert.deepEqual([panels, opened], [['hookah-projects', 'hookah-projects'], []])
+    mode.top.run()
+    assert.deepEqual([mode.top.label(), panels.pop()], ['title', 'hookah-projects'], 'the name above: the start screen, no dialog (row 8)')
     // Back to the session it had, unless that is on screen or archived (row 36).
     for (const [last, shown] of [['t1', false], ['c1', false], ['t1', true], ['t9', false]]) mode.open(last, shown)
     assert.deepEqual([panels.length, opened], [4, ['t1', 'c1']])
