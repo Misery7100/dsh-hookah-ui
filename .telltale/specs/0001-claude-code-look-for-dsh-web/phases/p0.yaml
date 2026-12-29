@@ -2956,3 +2956,14 @@ entries:
     tokens.css: the field's light grey is back; every rule stays scoped under html[data-hookah-ui]
   evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
   action: decided
+- n: 283
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:54:12Z"
+  attempt: 1
+  claim: |-
+    The Dock group's styles in the settings are scoped under html[data-hookah-ui]
+  evidence: |-
+    `node --test plugins/ui/test/css.test.mjs plugins/ui/test/client.test.mjs` 0 failed
+  action: decided

@@ -99,7 +99,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. It counts for every field in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
+    The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Each mode (Chat, Code, Projects) has one choice for its start screen and one for its sessions, six in all; the mode is the one the session belongs to, or the sidebar's while that is not known. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. The choices are kept in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
   from: p0#3
   history:
   - at: "2026-12-29T10:48:01Z"
@@ -108,3 +108,14 @@ decisions:
       The "+" card of a session has a row 'Tray' with a switch under the access choice. Off, the field stands alone, 16px from the window's edge on a computer, in every session of this browser, also after a reload; nothing brings the tray back by itself. A start screen has no such row and keeps its tray, since the folder and the model are chosen there, and so does a field that waits for a model. '/' still has the model, the access and compact.
     why: "the owner: back to the first layout, hidden by hand"
     from: p0#6
+  - at: "2026-12-29T10:54:12Z"
+    field: text
+    was: |-
+      The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. It counts for every field in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
+    why: "the owner: a state for each mode and placement"
+    from: p0#8
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each mode that is on and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.
+  from: p0#9

@@ -72,3 +72,37 @@ entries:
   options:
   - "one switch for sessions and one for start screens: two for one thing"
   lean: one
+- n: 7
+  at: "2026-12-29T10:54:12Z"
+  note: |-
+    The owner, 2026-12-29: 'Can switch have independent states? Kinda separate state for each mode and each placement (start screen, session). And maybe we can add settings group into Look'.
+- n: 8
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:54:12Z"
+  attempt: 1
+  claim: One switch for every field is too coarse for the owner.
+  evidence: plugins/ui/client/dock.js
+  action: departed
+  proposal: |-
+    ASSUMED: The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Each mode (Chat, Code, Projects) has one choice for its start screen and one for its sessions, six in all; the mode is the one the session belongs to, or the sidebar's while that is not known. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. The choices are kept in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
+  options:
+  - |-
+    one for each mode: a start screen needs its dock more than a session does
+  lean: six, asked by the owner
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T10:54:12Z"
+  attempt: 1
+  claim: Six choices cannot be seen together from the plus card.
+  evidence: plugins/ui/client/Settings.jsx
+  action: decided
+  proposal: |-
+    ASSUMED: The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each mode that is on and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.
+  options:
+  - |-
+    kept on the host for all devices: a phone and a computer want it differently
+  lean: "per browser, as the card's switch"

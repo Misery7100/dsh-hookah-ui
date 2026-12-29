@@ -13,6 +13,7 @@ import { watchCopied } from './copied.js'
 import { rememberFrame } from './frame.js'
 import { Reply } from './replies/Reply.jsx'
 import { Settings } from './Settings.jsx'
+import { dockStore } from './dock.js'
 import { words } from './restyle.js'
 import { requestSection } from './requests.js'
 import { factSource } from './facts.js'
@@ -93,9 +94,9 @@ export function apply(ctx) {
   // The host half's own entry (cordis.patch.yml) holds the setting; the row shows while the host serves it, on the
   // package's settings page (spec 0051 row 3).
   ctx.inject(['configForms'], c => {
-    const form = c.configForms.get('hookah-ui'), name = 'hookah.settings.module'
+    const form = c.configForms.get('hookah-ui'), name = 'hookah.settings.module', dock = dockStore()
     c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
-      { name, id: 'hookah-ui', inject: () => ({ hooks: { settings: form }, set: (field, value) => form.set(field, value) }) }, Settings))), 'hookah-ui settings')
+      { name, id: 'hookah-ui', inject: () => ({ hooks: { settings: form, dock }, set: (field, value) => form.set(field, value), setDock: dock.set, modes: () => ctx.get('hookahModes')?.getSnapshot().modes ?? [] }) }, Settings))), 'hookah-ui settings')
     c.effect(() => {
       const wear = () => {
         const { status, value } = form.getSnapshot(), root = document.documentElement, now = words(value?.stockLook)

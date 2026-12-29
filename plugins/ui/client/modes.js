@@ -153,6 +153,7 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
       }
     },
     pick,
+    modeOf,
     /** Follow the main view from now on; returns the stop. */
     start: () => { const stop = screen.subscribe(follow); follow(); return stop },
   }

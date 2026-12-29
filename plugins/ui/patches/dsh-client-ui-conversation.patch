@@ -1,19 +1,20 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..693a459 100644
+index fb8b1a5..69dc5a5 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
-@@ -6,7 +6,9 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+@@ -6,7 +6,10 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
  import type { ConversationConfig } from '../types.ts'
  import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
  import { IconPaperclipOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 -import { createSnapshotStore, type BoundActions } from '@deepseek-ai/dsh-client-store'
 +import { createSnapshotStore, type BoundActions, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 +import type { HuiReadingSnapshot } from './skeleton/huiNew.ts'
++import { setDockModes } from './skeleton/huiDock.ts'
 +import type { ContextMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
  import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
  // Type-only service and declaration merges used by this assembly.
-@@ -22,7 +24,7 @@ import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
+@@ -22,7 +25,7 @@ import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
  import { collapseWhitespaceRule, trimWhitespaceRule } from './user-text/whitespace-rules.ts'
  import type { ConversationFocus, ConversationFocusKind, ViewTab } from './contract/views.ts'
  import { inputBarChildren } from './contract/slots.ts'
@@ -22,7 +23,7 @@ index fb8b1a5..693a459 100644
    ComposerBarInjected, ConversationInjected, ConversationSessionHeaderInjected, ConversationShellInjected,
    ConversationSessionInjected, DraftFileUploads, UserTextInjected,
  } from './contract/slots.ts'
-@@ -47,6 +49,7 @@ import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
+@@ -47,6 +50,7 @@ import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
  import { ConversationHeader } from './skeleton/ConversationHeader.tsx'
  import { ConversationSession, ConversationSessionHeader } from './skeleton/ConversationSession.tsx'
  import { InputBar } from './skeleton/InputBar.tsx'
@@ -30,7 +31,7 @@ index fb8b1a5..693a459 100644
  import { todoDockEntry } from './skeleton/TodoPanel.tsx'
  import { installStopShortcut } from './stop-shortcut.ts'
  import { TRAJECTORY_VIEW_ID, resolveActiveView } from './view-selection.ts'
-@@ -82,6 +85,12 @@ const ABSENT_BLOCK = {
+@@ -82,6 +86,12 @@ const ABSENT_BLOCK = {
    getSnapshot: (): ComposerBlock | undefined => undefined,
    subscribe: () => () => {},
  }
@@ -43,7 +44,7 @@ index fb8b1a5..693a459 100644
  const EMPTY_LEXICON: ReadonlyMap<'/' | '@', readonly string[]> = new Map()
  const ABSENT_LEXICON = {
    getSnapshot: () => EMPTY_LEXICON,
-@@ -163,6 +172,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -163,6 +173,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
@@ -58,7 +59,7 @@ index fb8b1a5..693a459 100644
    slots.registerFactory({
      name: 'conversation.user.text',
      scope: 'session',
-@@ -179,6 +196,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -179,6 +197,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        },
        createUserTextEvaluator: () => uiConversation.userText.createEvaluator(),
        reportTransformFailure: (error) => { console.error('[ui-conversation] user-text transformation failed:', error) },
@@ -66,7 +67,7 @@ index fb8b1a5..693a459 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -226,8 +244,18 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -226,8 +245,19 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    const restoreView = (sessionId: SessionId): void => {
      activateView(sessionId, readConversationViewPreference(sessionId))
    }
@@ -75,8 +76,9 @@ index fb8b1a5..693a459 100644
 +  ctx.inject(['hookahModes'] as never, (c: any) => c.effect(() => {
 +    const take = (): void => { huiHome.set(c.hookahModes.getSnapshot().home) }
 +    const stop = c.hookahModes.subscribe(take)
++    setDockModes(c.hookahModes)
 +    take()
-+    return () => { stop(); huiHome.set(undefined) }
++    return () => { stop(); setDockModes(undefined); huiHome.set(undefined) }
 +  }, 'ui-conversation: the start screen of a mode'))
    const conversationViews = createSnapshotStore<readonly ViewTab[]>(viewTabs())
    const viewPins = createViewPins()
@@ -85,7 +87,7 @@ index fb8b1a5..693a459 100644
    const viewActions = {
      getSnapshot: () => slots.entriesOfSlot('conversation.session.header.views.actions').length > 0,
      subscribe: (listener: () => void) => slots.subscribe('conversation.session.header.views.actions', listener),
-@@ -337,6 +365,33 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -337,6 +367,33 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
    }
  
@@ -119,7 +121,7 @@ index fb8b1a5..693a459 100644
    const registerConversationRoot = () => slots.register({
      name: 'main.conversation',
      children: {
-@@ -358,6 +413,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -358,6 +415,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        'conversation.hero.workspace': { kind: 'single', scope: 'root' },
        'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
        'conversation.hero.options': { kind: 'list', scope: 'session' },
@@ -127,7 +129,7 @@ index fb8b1a5..693a459 100644
      },
      slots: {
        views: { scope: 'session' },
-@@ -366,33 +422,11 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -366,33 +424,11 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
@@ -165,7 +167,7 @@ index fb8b1a5..693a459 100644
      }),
    }, ConversationContent)
  
-@@ -470,9 +504,36 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -470,9 +506,36 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
@@ -202,7 +204,7 @@ index fb8b1a5..693a459 100644
    const fileIntake = createComposerFileIntake()
    const registerComposerBar = () => slots.register({
      name: 'conversation.composer.bar',
-@@ -490,7 +551,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -490,7 +553,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
            toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
@@ -212,7 +214,7 @@ index fb8b1a5..693a459 100644
              stopShortcut,
              busyEnter: submissionPolicy.busyEnter,
              fileUploads: ABSENT_FILE_UPLOADS,
-@@ -557,7 +620,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -557,7 +622,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          },
          toggleCommandMenu: inputTriggers === undefined
            ? undefined
@@ -221,7 +223,7 @@ index fb8b1a5..693a459 100644
              shell.dismissPopup()
              const snapshot = shell.snapshot
              inputTriggers.toggleSource('command', {
-@@ -566,11 +629,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -566,11 +631,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
                quoted: false,
                position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',
                span: { ...selection, draftRev: snapshot.draftRev },
@@ -4724,7 +4726,7 @@ index fc64245..7b30274 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..df2279b 100644
+index 9ccf870..bb1d7da 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4762,7 +4764,7 @@ index 9ccf870..df2279b 100644
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
-+import { setDockAway, useDockAway } from './huiDock.ts'
++import { useDock } from './huiDock.ts'
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
@@ -4836,17 +4838,18 @@ index 9ccf870..df2279b 100644
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
    const locked = disabled
-@@ -171,6 +198,9 @@ export const InputBar = memo(function InputBar({
+@@ -171,6 +198,10 @@ export const InputBar = memo(function InputBar({
    // exists; the trigger itself is read-only rather than disabled so pointer
    // and keyboard users can reach the recovery action.
    const workspaceTrigger = inert && !removed && onRequestWorkspace !== undefined
 +  // Spec 0166 row 9: a field that waits for a model or a workspace needs its dock.
 +  const dockMoves = restyled && sessionId !== undefined && blocked === undefined && !workspaceTrigger
-+  const dockAway = useDockAway() && dockMoves
++  const [dockPut, putDock] = useDock(sessionId, variant === 'hero')
++  const dockAway = dockPut && dockMoves
    const editorDisabled = removed || (locked && !workspaceTrigger)
    const editable = live && !locked && !machineBusy
    const steeringAvailable = subagent === null || subagent.address.mode === 'continuable'
-@@ -204,6 +234,50 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +235,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4897,7 +4900,7 @@ index 9ccf870..df2279b 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +424,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +425,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4920,7 +4923,7 @@ index 9ccf870..df2279b 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +520,156 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +521,156 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5049,7 +5052,7 @@ index 9ccf870..df2279b 100644
 +      { key: 'access', group: 'access', node: <EntryRow name={t('hui.access')} icon={<IconShieldOutlineRegular size={14} />} node={permission} /> },
 +      ...!dockMoves ? [] : [{
 +        key: 'dock', group: 'access' as const,
-+        node: <EntryRow name={t('hui.dock')} icon={<DockIcon />} node={<DockSwitch name={t('hui.dock')} on={!dockAway} set={(on) => { setDockAway(!on) }} />} />,
++        node: <EntryRow name={t('hui.dock')} icon={<DockIcon />} node={<DockSwitch name={t('hui.dock')} on={!dockAway} set={(on) => { putDock(!on) }} />} />,
 +      }],
 +      ...input === undefined ? [] : plugins.filter(entry => !entry.own).map((entry): HuiMenuFace['rows'][number] => ({
 +        key: `${entry.slot}:${entry.id}`, group: 'plugin',
@@ -5077,7 +5080,7 @@ index 9ccf870..df2279b 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +694,17 @@ export const InputBar = memo(function InputBar({
+@@ -461,14 +695,17 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5097,7 +5100,7 @@ index 9ccf870..df2279b 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +725,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +726,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5105,7 +5108,7 @@ index 9ccf870..df2279b 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +733,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +734,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5114,7 +5117,7 @@ index 9ccf870..df2279b 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +741,64 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +742,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -6018,31 +6021,34 @@ index 46b5826..0a84149 100644
 +}
 diff --git a/src/client/skeleton/huiDock.ts b/src/client/skeleton/huiDock.ts
 new file mode 100644
-index 0000000..c5c5b1b
+index 0000000..b6b7ca3
 --- /dev/null
 +++ b/src/client/skeleton/huiDock.ts
-@@ -0,0 +1,22 @@
-+/** hookah-harness (spec 0166 row 9): whether the reader has put the dock under the field away, for this browser. */
-+import { useSyncExternalStore } from 'react'
+@@ -0,0 +1,25 @@
++/** hookah-harness (spec 0166 row 9): whether the reader has put this field's dock away: one choice for each mode's start screen and its sessions. */
++import { useCallback, useSyncExternalStore } from 'react'
++import { dockStore, placeOf } from '../../../../../client/dock.js'
 +
-+const KEY = 'hookah-harness:dock'
-+const listeners = new Set<() => void>()
-+let away = false
-+try { away = localStorage.getItem(KEY) === 'away' } catch { /* Storage blocked: the choice lasts this page. */ }
++interface Modes { getSnapshot(): { readonly mode: string }; subscribe(told: () => void): () => void; modeOf(session: string): string | undefined }
++const dock = dockStore()
++let modes: Modes | undefined
 +
-+const subscribe = (listener: () => void): (() => void) => {
-+  listeners.add(listener)
-+  return () => { listeners.delete(listener) }
-+}
++/** The copy of ui-workspace has the modes; without it every session is one of Code. */
++export function setDockModes(next: Modes | undefined): void { modes = next }
 +
-+/** @returns whether the dock is put away. */
-+export const useDockAway = (): boolean => useSyncExternalStore(subscribe, () => away)
-+
-+/** @param next - whether the dock is put away, in every session. */
-+export function setDockAway(next: boolean): void {
-+  away = next
-+  try { if (next) localStorage.setItem(KEY, 'away'); else localStorage.removeItem(KEY) } catch { /* As above. */ }
-+  for (const listener of listeners) listener()
++/**
++ * @param session - the field's session, a new one too.
++ * @param start - whether the field stands on a start screen.
++ * @returns whether the dock is put away there, and what changes that.
++ */
++export function useDock(session: string | undefined, start: boolean): [away: boolean, set: (away: boolean) => void] {
++  // Until a mode can say whose the session is, the one in the sidebar counts.
++  const place = (): string => placeOf((session === undefined ? undefined : modes?.modeOf(session)) ?? modes?.getSnapshot().mode ?? 'code', start)
++  const subscribe = useCallback((told: () => void) => {
++    const stops = [dock.subscribe(told), modes?.subscribe(told)]
++    return () => { for (const stop of stops) stop?.() }
++  }, [])
++  return [useSyncExternalStore(subscribe, () => dock.away(place())), (away) => { dock.set(place(), away) }]
 +}
 diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts
 new file mode 100644

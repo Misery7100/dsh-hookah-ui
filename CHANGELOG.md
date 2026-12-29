@@ -91,7 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New chat, New session and New project have the same plus icon, and a workspace's own button for a new session has it too. In English Code says "New session", no longer "New Session".
 
-- "+" has a switch, Dock, that hides the row under the input field, for all sessions and start screens in that browser. "/" still leads to the model, access and compact.
+- "+" has a switch, Dock, that hides the row under the input field. Chat, Code and Projects each keep it apart for the start screen and for sessions, and Settings, Look shows all six; they count for that browser. "/" still leads to the model, access and compact.
 
 - The row under the field also shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has nothing more. On a phone it no longer comes and goes with the keyboard.
 
