@@ -614,7 +614,8 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   const all = () => [...bench.live.values()].flatMap((a) => a.followups).filter((m) => m.source.kind === 'projects-report' && m.content[0].text.includes(`session="${boxed}"`))
   assert.equal(all().length, 0)
   assert.deepEqual([(await store()).threads[boxed].pendingReport, (await store()).threads[boxed].review.turn], [undefined, 1])
-  services.workspaceRegistry.archivedSessionIds.pop()
+  // By name: 4 seconds after the switch the old coordinator joins the list, on a slow machine before this line.
+  services.workspaceRegistry.archivedSessionIds.splice(services.workspaceRegistry.archivedSessionIds.indexOf(nextId), 1)
 
   // The project is removed meanwhile: its reviewer ends and no one is told.
   await end(lost, 1)
