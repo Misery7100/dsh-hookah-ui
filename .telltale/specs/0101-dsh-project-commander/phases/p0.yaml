@@ -2214,3 +2214,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` ✔ client module: React and dsh's controls come from the module table; the slots it registers
   action: decided
+- n: 230
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:37Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes styles, a title and an icon's size in the browser half; it is built as before and requires the same two modules
+  evidence: "`node build/index.mjs --check` exit 0"
+  action: decided

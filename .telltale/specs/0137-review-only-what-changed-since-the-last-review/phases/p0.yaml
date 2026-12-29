@@ -464,3 +464,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` ✔ project settings: six pages, saved as you go
   action: decided
+- n: 48
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:38Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes only how the settings window looks; skip globs are still set through the owner-only route alone
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

@@ -8,7 +8,7 @@ html:root:root {
   --open-artifacts-surface-2: #f7f7f7;
   --open-artifacts-hover: rgb(0 0 0 / 6%);
   --open-artifacts-line: rgb(0 0 0 / 9%);
-  --open-artifacts-line-strong: #dedede;
+  --open-artifacts-line-strong: #e2e2e2;
   --open-artifacts-fg: #1f1f1f;
   --open-artifacts-fg-muted: #5f5f5f;
   --open-artifacts-fg-subtle: #737373;
@@ -25,7 +25,7 @@ html:root[data-theme=dark], html:root[data-mode=dark] {
   --open-artifacts-surface-2: #252525;
   --open-artifacts-hover: rgb(255 255 255 / 8%);
   --open-artifacts-line: rgb(255 255 255 / 12%);
-  --open-artifacts-line-strong: #3d3d3d;
+  --open-artifacts-line-strong: #383838;
   --open-artifacts-fg: #efefef;
   --open-artifacts-fg-muted: #9c9c9c;
   --open-artifacts-fg-subtle: #8e8e8e;
@@ -44,7 +44,7 @@ html:root[data-theme=dark], html:root[data-mode=dark] {
     --open-artifacts-surface-2: #252525;
     --open-artifacts-hover: rgb(255 255 255 / 8%);
     --open-artifacts-line: rgb(255 255 255 / 12%);
-    --open-artifacts-line-strong: #3d3d3d;
+    --open-artifacts-line-strong: #383838;
     --open-artifacts-fg: #efefef;
     --open-artifacts-fg-muted: #9c9c9c;
     --open-artifacts-fg-subtle: #8e8e8e;

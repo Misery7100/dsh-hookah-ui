@@ -22,18 +22,18 @@
 .hui-pv-prices :is(th, td) { padding: 7px 0 7px 10px; font-weight: 400; vertical-align: top; text-align: end; white-space: nowrap }
 .hui-pv-prices th:first-child { width: 100%; padding-left: 0; text-align: start; white-space: normal; overflow-wrap: anywhere }
 .hui-pv-prices thead :is(th, td) { padding-block: 2px 4px; color: var(--dsw-alias-label-tertiary) }
-.hui-pv-prices tbody :is(th, td) { border-top: .5px solid var(--dsw-alias-border-l2) }
+.hui-pv-prices tbody :is(th, td) { border-top: 1px solid var(--dsw-alias-border-l1) }
 .hui-pv-prices th > span { display: block; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-tertiary) }
 .hui-pv-edit { margin: -7px 0; padding: 7px 0; border: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; cursor: pointer }
 .hui-pv-edit:hover { color: var(--dsw-alias-label-primary); text-decoration: underline; text-underline-offset: 3px }
 .hui-pv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .hui-pv-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .hui-pv-radio { display: flex; gap: 12px; padding: 12px 0; cursor: pointer }
-.hui-pv-radio + .hui-pv-radio { border-top: .5px solid var(--dsw-alias-border-l2) }
+.hui-pv-radio + .hui-pv-radio { border-top: 1px solid var(--dsw-alias-border-l1) }
 .hui-pv-radio > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--dsw-alias-state-business-primary) }
 .hui-pv-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 0 12px 28px; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 :is(.hui-pv-three, .hui-pv-hours) .hui-kit-input.hui-kit-input { width: 100%; margin-top: 4px }
-.hui-pv-hours { padding: 12px 0 0; border-top: .5px solid var(--dsw-alias-border-l2); font-size: 13px; color: var(--dsw-alias-label-secondary) }
+.hui-pv-hours { padding: 12px 0 0; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pv-hours > .hui-kit-hint { margin: 4px 0 8px }
 .hui-pv-short.hui-pv-short { width: 90px }
 .hui-pv-steps { padding-inline-start: 20px; list-style: decimal; margin-bottom: 12px }

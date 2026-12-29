@@ -1,0 +1,109 @@
+# telltale: the graded decision rows of spec 0165. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 165
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Windows and dialogs of the look have a 1px edge of --hui-win-edge, #2a2a2a dark and #e2e2e2 light. Windows with a title bar (dsh's settings, a project's settings, the preset guide, a preset's configuration, the shortcuts) have a 1px line of --hui-win-line, #303030 dark and #e8e8e8 light, under the title, and the two settings windows one between the menu and the page; under 768px the one line stands under the row of pages. A small dialog has no line under its title. Lines between rows are 1px of dsh's border-l1, #2a2a2a in dark. (Owner 5A, 2026-12-29.)
+  paths:
+  - "plugins/ui/client/styles/*.css"
+  history:
+  - at: "2026-12-29T08:59:50Z"
+    field: text
+    was: |-
+      Windows and dialogs of the look (dsh's settings, a project's settings, every dialog) have a 1px edge of --hui-win-edge, #2a2a2a dark and #e2e2e2 light, and 1px inner lines of --hui-win-line, #303030 dark and #e8e8e8 light: under the title and, in the two settings windows, between the menu and the page. Lines between rows stay as they are, #282828 in dark. (Owner 5A, 2026-12-29: inner lines as strong as the reference's; supersedes the ring of 0024 row 9 for dialogs and the lines of 0024 row 6 and 0026 row 1.)
+    why: |-
+      the reference's small dialogs have no line; the row lines' value was misread
+    from: p1#3
+- id: 2
+  grade: ASSUMED
+  text: |-
+    What floats (menus, cards, toasts) has the edge #383838 in dark and #e2e2e2 in light: the value of --hui-ring. In light a dialog's shadow is 0 12px 32px black at 14%; in dark it stays 0 16px 48px black at 32%.
+  paths:
+  - plugins/ui/client/styles/tokens.css
+- id: 3
+  grade: ASSUMED
+  text: |-
+    In windows and dialogs, dsh's as well as ours, a text field and a secondary button are filled and have no outline: --hui-fill, #2d2d2d in dark, #f1f1f1 in light, and on a card with a fill 8% of the text's colour. Under the pointer a button takes --hui-step over it. A field with the keyboard has a blue edge. A select stays a text with an arrow. The close icon of a window with a title bar is 19px in a 28px button (40px on a phone in a project's settings); a small dialog keeps dsh's. Our plain buttons are filled on our pages too.
+  paths:
+  - kit/kit.css
+  - plugins/ui/client/styles/settings.css
+  history:
+  - at: "2026-12-29T08:59:50Z"
+    field: text
+    was: |-
+      In windows and dialogs a text field, a select and a secondary button are filled and have no outline: #2d2d2d in dark, #f1f1f1 in light; under the keyboard's focus the outline is the look's blue. A window's close icon is 19px in a 28px button.
+    why: "the sketch draws selects as texts; dsh's small dialogs keep their icon"
+    from: p1#4
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The page Hookah Harness lists its plugins as the rows of General: a title of 14px and 500, the line about it at 13px, a plain 18px icon without a box, 11px above and below. A project's window is titled 'Project settings', without the project's name. (Owner 6A, 2026-12-29.)
+  paths:
+  - plugins/core/client/settings.css
+  - plugins/projects/client/settings.jsx
+- id: 5
+  grade: ASSUMED
+  text: |-
+    All projects follow one set of values, and project.own holds only the keys a project changed: threadModel, coordinatorModel, reviewerModel, preset, coordinatorPreset, runawayUsd, maxStepsPerTurn, rolloverTokens, threadCompactTokens, ladder, coordinatorHiddenTools, budgetDaily, budgetWeekly, pauseAtBudget, maxThreadsPerDay, pullRequests. app.valueOf(project, key) is the only reader. null in own means none. (Owner 2A, 2026-12-29; supersedes the copying of defaults into a new project.)
+  paths:
+  - "plugins/projects/host/*.js"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The store is migrated once, when it is read: an old per-project field becomes an entry of own only where it differs from the value of all projects, so no project behaves differently after it. The store is copied to store.before-0165.json beside it first.
+  paths:
+  - plugins/projects/host/store.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A coordinator's preset can be changed at any time; with a coordinator running it takes effect at the next rollover, and the row says 'From the next rollover on.' with a button 'Roll over now'. (Supersedes 0112 row 4's lock.)
+  paths:
+  - plugins/projects/host/projects.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A project's settings have the pages General (name, folders, budgets, archive and delete), Coordinator (model, preset, roll over at, tools), Threads (model, preset, if a thread fails, threads a day, steps per turn, compact at, alert), Checks and review, Rules, Memory. The page Projects in dsh's settings has the same groups for all projects, saves as you go, and names under a value which projects have their own. (Owner 1A, 2026-12-29.)
+  paths:
+  - plugins/projects/client/settings.jsx
+  - plugins/projects/client/defaults.jsx
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A value a project follows is grey; its own is white with an arrow back, whose label is 'Use the value of all projects'. The menu of pages counts a page's own values. (Owner 2A.)
+  paths:
+  - plugins/projects/client/settings.jsx
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Rules are one row each, for sessions and for reviews, with add, edit and remove; they are stored as before, joined by a blank line, in the same files and fields and under the same limits of 8000 and 4000 characters. (Owner 3A.)
+  paths:
+  - plugins/projects/client/settings.jsx
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Opening pull requests is one row under Checks and review: 'Open a pull request when a thread is accepted', off by default, for all projects or one. (Owner 4A.)
+  paths:
+  - plugins/projects/client/settings.jsx
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The coordinator's tools are groups with a switch each (dsh itself, artifacts, worktrees, agents, goals and to-dos, pictures, MCP resources, GitHub), a group opening to its tools; the names stored stay those of coordinatorHiddenTools. The tools a coordinator needs are not listed.
+  paths:
+  - "plugins/projects/client/*.jsx"
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Memory shows its path as a text, which the settings route no longer takes, and lists its files; a click shows a file's text, read only, with its size against memoryMaxChars. The menu of models shows dsh's names, a tag 'Default' on dsh's default model, and Effort always.
+  paths:
+  - "plugins/projects/client/*.jsx"
+  - plugins/projects/host/routes.js
+- id: 14
+  grade: ASSUMED
+  text: |-
+    A project in the sidebar has a menu behind three dots and the right mouse button: Settings…, Show the project, Roll over now (with the context used), Pause or Resume, Archive resolved threads (with their number), Archive…, Delete…. An entry that cannot act is not shown.
+  paths:
+  - "plugins/projects/client/*.jsx"

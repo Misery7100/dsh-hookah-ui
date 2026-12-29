@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings, dialogs, menus and cards have fainter edges, and settings have a line between the menu and the page. Text fields and secondary buttons are filled and have no outline.
+
+- The page Hookah Harness in Settings lists its plugins as the rows of General, with smaller titles and plain icons. A project's window is titled "Project settings".
+
 - In Code the sidebar has no rows for coordinators and threads, nor for a workspace with nothing else in it, and no session stands under another one. "Show project sessions in Code" in Settings, Hookah Harness brings them back as plain rows. The search finds them either way.
 
 - With the look on, Projects is in the switch and not in the sidebar's list. The badge HARNESS beside the name is gone.

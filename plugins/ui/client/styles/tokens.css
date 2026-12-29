@@ -75,7 +75,13 @@ html[data-hookah-ui] body {
   --dsw-alias-bg-skeleton: rgb(0 0 0 / 7%);
   --hui-line-bar: rgb(0 0 0 / 9%);
   --hui-edge: #e6e6e6;
-  --hui-ring: #dedede;
+  --hui-ring: #e2e2e2;
+  /* Windows and dialogs: their edge, and the lines inside them (spec 0165 row 1). */
+  --hui-win-edge: #e2e2e2;
+  --hui-win-line: #e8e8e8;
+  --hui-win-nav: #f7f7f7;
+  --hui-win-lift: 0 12px 32px rgb(0 0 0 / 14%);
+  --hui-fill: #f1f1f1;
   --hui-lift: 0 4px 12px rgb(0 0 0 / 8%);
   --dsw-alias-label-primary: #1f1f1f;
   --dsw-alias-label-secondary: #5f5f5f;
@@ -179,7 +185,12 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --dsw-alias-bg-skeleton: rgb(255 255 255 / 5.6%);
   --hui-line-bar: rgb(255 255 255 / 12%);
   --hui-edge: #303030;
-  --hui-ring: #3d3d3d;
+  --hui-ring: #383838;
+  --hui-win-edge: #2a2a2a;
+  --hui-win-line: #303030;
+  --hui-win-nav: #191919;
+  --hui-win-lift: 0 16px 48px rgb(0 0 0 / 32%);
+  --hui-fill: #2d2d2d;
   --hui-lift: 0 4px 12px rgb(0 0 0 / 20%);
   --hui-rail: rgb(255 255 255 / 9%);
   --hui-menu-line: rgb(255 255 255 / 14%);

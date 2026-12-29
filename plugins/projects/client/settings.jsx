@@ -159,10 +159,10 @@ export function ProjectSettings({ project, onClose, onSaved, onDialog, t, ...res
   }
   const close = () => go(onClose), leaveFor = name => go(() => onDialog(name))
   const Page = PAGES.find(([id]) => id === page)[2], message = state.error !== undefined ? fill(t('saveFailed'), { reason: state.error }) : state.warning !== undefined ? fill(t('savedWithWarning'), { warning: state.warning }) : undefined
-  return <Modal open headless title={fill(t('settingsOf'), { name: project.name })} onClose={close} className="hui-kit-dialog hui-pj-window">
-    <header className="hui-pj-winhead"><h2>{fill(t('settingsOf'), { name: project.name })}</h2>
+  return <Modal open headless title={t('projectSettings')} onClose={close} className="hui-kit-dialog hui-pj-window">
+    <header className="hui-pj-winhead"><h2>{t('projectSettings')}</h2>
       {message ? <Failed>{message}</Failed> : <span className="hui-kit-hint" role="status">{state.saving ? t('saving') : state.done ? t('saved') : ''}</span>}
-      <button type="button" aria-label={t('close')} onClick={close}><IconCloseOutlineRegular size={16} aria-hidden="true" /></button></header>
+      <button type="button" aria-label={t('close')} onClick={close}><IconCloseOutlineRegular size={19} aria-hidden="true" /></button></header>
     <div className="hui-pj-settings">
       <nav aria-label={t('settings')}>{PAGES.map(([id, Icon]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} data-modal-autofocus={id === 'generalGroup' ? '' : undefined}
         onClick={() => setPage(id)}><Icon size={16} aria-hidden="true" />{t(id)}</button>)}</nav>

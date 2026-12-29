@@ -1856,3 +1856,43 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` ✔ a thread's own branch, path and id in its task and criteria are worded, as in its report
   action: decided
+- n: 174
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:38Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes lines, fills and the settings window's title; what the main slot holds is untouched
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 175
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:38Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes lines, fills and the settings window's title; the sections and what opens in place are untouched
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 176
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:38Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes lines, fills and the settings window's title; no New thread button came or went
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 177
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:52:38Z"
+  attempt: 1
+  claim: |-
+    0165 p1 changes lines, fills and the settings window's title; what a row shows is untouched
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

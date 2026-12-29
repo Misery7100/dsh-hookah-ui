@@ -314,5 +314,25 @@ html[data-hookah-ui] body > [role='alert'] > span:last-child > button {
 html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] {
   border-radius: 16px;
   background: var(--hui-dialog);
-  box-shadow: 0 0 0 1px var(--hui-ring), 0 16px 48px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 0 0 1px var(--hui-win-edge), var(--hui-win-lift);
+}
+/* Its fields and plain buttons are filled, without an outline (spec 0165 row 3). */
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] button[class*="_outline"] {
+  background: var(--hui-fill);
+  box-shadow: none;
+}
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] span[class*="_wrap"],
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] [class*="_renameInput"],
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] [class*="_createInput"] {
+  border: 1px solid transparent;
+  background: var(--hui-fill);
+}
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] span[class*="_wrap"]:focus-within,
+html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] :is([class*="_renameInput"], [class*="_createInput"]):focus {
+  border-color: var(--hui-blue);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [role='presentation'] > [role='dialog'][aria-modal='true'] button[class*="_outline"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover), var(--hui-hover)), var(--hui-fill);
+  }
 }

@@ -15,7 +15,7 @@
   html[data-hookah-ui] [data-shortcut-modal='settings'] > div:first-child {
     box-sizing: border-box;
     padding: 12px 20px;
-    border-bottom: 0.5px solid var(--hui-line-bar);
+    border-bottom: 1px solid var(--hui-win-line);
     font-size: 14px;
     line-height: 20px;
   }
@@ -23,15 +23,13 @@
     align-items: center;
     height: 44px;
     padding: 8px 10px 8px 0;
-    border-bottom: 0.5px solid var(--hui-line-bar);
+    border-bottom: 1px solid var(--hui-win-line);
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav {
     /* 52px at the foot: the configuration file's row. */
     padding: 12px 10px 52px;
-    background: var(--dsw-specific-sidebar-fill);
-  }
-  html[data-hookah-ui] body[data-ds-dark-theme] [data-shortcut-modal='settings'] > nav {
-    background: var(--dsw-alias-bg-base);
+    border-right: 1px solid var(--hui-win-line);
+    background: var(--hui-win-nav);
   }
   html[data-hookah-ui] [data-shortcut-modal='settings'] > nav > div {
     gap: 1px;
@@ -50,7 +48,7 @@
     bottom: 12px;
     left: 10px;
     justify-content: space-between;
-    width: 200px;
+    width: 199px;
     height: 32px;
     padding: 0 10px;
     border: 0;
@@ -93,7 +91,7 @@
   }
   html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > nav > div {
     padding: 4px 10px 10px;
-    border-bottom: 0.5px solid var(--hui-line-bar);
+    border-bottom: 1px solid var(--hui-win-line);
   }
   html[data-hookah-ui]:not([data-windows-titlebar], [data-platform='darwin']) [data-shortcut-modal='settings'] > nav button {
     gap: 8px;
@@ -114,6 +112,11 @@
     color: var(--dsw-alias-label-secondary);
     font-size: 13px;
   }
+}
+/* The close icon of a window with a title bar (spec 0165 row 3). */
+html[data-hookah-ui] :is([data-shortcut-modal='settings'] > nav + div, [data-shortcut-modal='shortcuts'] header, [class*="_guideTitleRow"]) > button > svg {
+  width: 19px;
+  height: 19px;
 }
 /* Row 2: headings, rows and descriptions, the same on every page. */
 html[data-hookah-ui] [data-slot='settings.section'] :is(h2, h3) {
@@ -327,15 +330,13 @@ html[data-hookah-ui] [data-slot='settings.general.group'] [class*="_arrows"] {
   right: calc(100% + 6px);
 }
 html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']),
-html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_secondaryButton"], [class*="_linkButton"], [class*="_outline"]) {
+html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_secondaryButton"], [class*="_linkButton"]:not([class*="_primary"]), [class*="_outline"]) {
   height: 30px;
   padding: 0 12px;
-  border: 1px solid var(--hui-menu-line);
+  border: 0;
   border-radius: 8px;
+  background: var(--hui-fill);
   font-size: 13px;
-}
-html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']) {
-  background: transparent;
 }
 html[data-hookah-ui] [data-slot='settings.section'] [class*="_outline"] {
   box-shadow: none;
@@ -418,6 +419,8 @@ html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id] [cl
 
 /* Row 5: the provider editor and the add form. */
 html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_rowCardOpen"], [class*="_addCard"], [class*="_setupCard"]) {
+  /* The card has a fill of its own: what is filled on it goes one step further. */
+  --hui-fill: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
   gap: 14px;
   margin-block: 12px;
   border: 0;
@@ -429,7 +432,18 @@ html[data-hookah-ui] [data-slot='settings.section'] [class*="_editorFooterSticky
 html[data-hookah-ui] [data-slot='settings.section'] [class*="_input"] {
   border-width: 1px;
   border-radius: 8px;
-  background-color: transparent;
+  background-color: var(--hui-fill);
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_input"]:not(:focus, :focus-within, [aria-invalid='true'], [data-invalid]) {
+  border-color: transparent;
+}
+html[data-hookah-ui] [data-slot='settings.section'] [class*="_input"]:is(:focus, :focus-within):not([aria-invalid='true'], [data-invalid]) {
+  border-color: var(--hui-blue);
+}
+/* dsh's Input: a wrapper with the frame, and the field in it (also in dialogs, overlays.css). */
+html[data-hookah-ui] [data-slot='settings.section'] span[class*="_wrap"] > [class*="_input"] {
+  border: 0;
+  background: none;
 }
 html[data-hookah-ui] [data-slot='settings.section'] [class*="_field"] > [class*="_notice"] {
   color: var(--dsw-alias-label-secondary);
@@ -488,7 +502,7 @@ html[data-hookah-ui] [data-shortcut-modal='shortcuts'] header {
   justify-content: space-between;
   height: 44px;
   padding: 0 10px 0 20px;
-  border-bottom: 0.5px solid var(--hui-line-bar);
+  border-bottom: 1px solid var(--hui-win-line);
 }
 html[data-hookah-ui] [class*="_guideDialog"] [class*="_guideTitleRow"] > h2,
 html[data-hookah-ui] [role='dialog'][aria-modal='true']:has(> div > div > pre) > div > div:first-child > h2,
@@ -526,7 +540,7 @@ html[data-hookah-ui] [data-shortcut-modal='shortcuts'] header > button {
 }
 html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_searchRow"] {
   padding: 10px 12px;
-  border-bottom: 0.5px solid var(--hui-line-bar);
+  border-bottom: 1px solid var(--hui-win-line);
 }
 html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_searchField"] {
   height: 28px;
@@ -546,10 +560,13 @@ html[data-hookah-ui] [data-shortcut-modal='shortcuts'] [class*="_unbound"] {
   background: transparent;
 }
 @media (hover: hover) {
-  html[data-hookah-ui] [data-slot='settings.section'] button[aria-haspopup='menu']:is(:hover, [aria-expanded='true']):not(:disabled),
-  html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']):hover:not(:disabled),
-  html[data-hookah-ui] [data-slot='settings.section'] [class*="_secondaryButton"]:hover:not(:disabled) {
+  html[data-hookah-ui] [data-slot='settings.section'] button[aria-haspopup='menu']:is(:hover, [aria-expanded='true']):not(:disabled) {
     background: var(--dsw-alias-interactive-bg-hover);
+  }
+  /* On a filled button dsh's hover colour would replace the fill, and in light look the same. */
+  html[data-hookah-ui] [data-slot='settings.general.group'] [data-slot-item] > div > button:not([role='switch']):hover:not(:disabled),
+  html[data-hookah-ui] [data-slot='settings.section'] :is([class*="_secondaryButton"], [class*="_linkButton"]:not([class*="_primary"]), [class*="_outline"]):hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover), var(--hui-hover)), var(--hui-fill);
   }
   /* A preset is chosen by its text: the fill reaches past it on both sides. */
   html[data-hookah-ui] [data-slot='settings.section'] li[data-agent-preset-id]:hover:not([class*="_cardActive"])::before {

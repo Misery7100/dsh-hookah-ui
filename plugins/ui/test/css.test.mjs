@@ -69,7 +69,9 @@ test('every kind of surface, line and text has the value measured from the refer
     '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#f7f7f7', '#1f1f1f'], '--dsw-specific-bubble': ['#f0f0f0', '#252525'],
     '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
     '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
-    '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#dedede', '#3d3d3d'],
+    '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#e2e2e2', '#383838'],
+    // Spec 0165 rows 1 to 3.
+    '--hui-win-edge': ['#e2e2e2', '#2a2a2a'], '--hui-win-line': ['#e8e8e8', '#303030'], '--hui-win-nav': ['#f7f7f7', '#191919'], '--hui-fill': ['#f1f1f1', '#2d2d2d'], '--hui-win-lift': ['0 12px 32px rgb(0 0 0 / 14%)', '0 16px 48px rgb(0 0 0 / 32%)'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],
     '--dsw-alias-markdown-code-block': ['#f7f7f7', '#1f1f1f'], '--dsw-menu-surface-fill': ['#ffffff', '#303030'], '--dsw-alias-toast-bg': ['#ffffff', '#303030'],
     '--hui-icode': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 7.5%)'], '--hui-selected-meta': ['#555555', '#adadad'], '--hui-tray': ['#ebebeb', '#2b2b2b'], '--hui-tray-on': ['#ffffff', '#454545'],

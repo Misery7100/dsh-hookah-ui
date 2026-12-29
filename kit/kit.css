@@ -1,10 +1,15 @@
 /* Styles of kit.jsx, in dsh's own colours, so it stands in either look. Doubled classes outweigh dsh's CSS modules. */
 /* What waits for the owner: the look's amber is legible as a text on white; dsh's own stands in without it. */
 /* Rings, bars and meters are the look's blue, in either look. */
-.hui-kit, .hui-kit-dialog { --hui-kit-ask: var(--hui-amber, var(--dsw-alias-state-warn-primary)); --hui-kit-blue: #2a7bdc }
+.hui-kit, .hui-kit-dialog { --hui-kit-ask: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+/* What a field and a plain button are filled with: also on pages that stand outside the two above. */
+body { --hui-kit-blue: #2a7bdc; --hui-kit-fill: var(--hui-fill, color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)) }
 .hui-kit-button.hui-kit-button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; line-height: 20px }
 /* Busy, but still holding the keyboard. */
 .hui-kit-button.hui-kit-button[aria-disabled=true] { opacity: .5; cursor: default }
+/* A button that is neither the main one nor quiet: filled, without an outline (spec 0165 row 3). */
+.hui-kit-line.hui-kit-line { background: var(--hui-kit-fill); box-shadow: none }
+.hui-kit-line.hui-kit-line:hover:not(:disabled) { background: color-mix(in srgb, var(--hui-step, var(--dsw-alias-label-primary) 7%), var(--hui-kit-fill)) }
 .hui-kit-quiet.hui-kit-quiet { color: var(--dsw-alias-label-secondary) }
 .hui-kit-danger.hui-kit-danger { color: var(--dsw-alias-state-error-primary) }
 .hui-kit-danger-main.hui-kit-danger-main { background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-bg-base) }
@@ -17,10 +22,11 @@
 .hui-kit-select:disabled { color: var(--dsw-alias-label-tertiary); cursor: default }
 .hui-kit-select:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
 .hui-kit-menu.hui-kit-menu { max-width: min(360px, calc(100vw - 24px)) }
-.hui-kit-input.hui-kit-input { box-sizing: border-box; width: 200px; min-width: 0; height: 34px; padding: 0 12px; border-radius: 10px; background: none }
-.hui-kit-field { box-sizing: border-box; border: 1px solid var(--dsw-alias-border-l3); border-radius: 10px; background: none; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 20px }
+.hui-kit-input.hui-kit-input { box-sizing: border-box; width: 200px; min-width: 0; height: 34px; padding: 0 12px; border-color: transparent; border-radius: 10px; background: var(--hui-kit-fill) }
+.hui-kit-input.hui-kit-input:focus-within { border-color: var(--hui-kit-blue) }
+.hui-kit-field { box-sizing: border-box; border: 1px solid transparent; border-radius: 10px; background: var(--hui-kit-fill); color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; line-height: 20px }
 .hui-kit-field::placeholder { color: var(--dsw-alias-label-tertiary) }
-.hui-kit-field:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary) }
+.hui-kit-field:focus-visible { outline: none; border-color: var(--hui-kit-blue) }
 textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize: vertical; field-sizing: content; min-height: calc(var(--rows, 2) * 1lh + 18px); max-height: 260px }
 .hui-kit-field[data-code] { font-family: var(--dsw-font-mono, monospace); font-size: 13px }
 .hui-kit-group { min-width: 0; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
@@ -33,7 +39,7 @@ textarea.hui-kit-field { display: block; width: 100%; padding: 8px 12px; resize:
 .hui-kit-about:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
 .hui-kit-about > svg { width: 14px; height: 14px }
 .hui-kit-row { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 10px 0 }
-.hui-kit-row + .hui-kit-row { border-top: .5px solid var(--dsw-alias-border-l2) }
+.hui-kit-row + .hui-kit-row { border-top: 1px solid var(--dsw-alias-border-l1) }
 .hui-kit-row[data-tall] { flex-direction: column; align-items: stretch; gap: 8px }
 .hui-kit-text { flex: 1; min-width: 40%; display: flex; flex-direction: column; gap: 2px }
 .hui-kit-title { overflow-wrap: anywhere }

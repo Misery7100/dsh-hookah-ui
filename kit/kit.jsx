@@ -9,7 +9,7 @@ export const classes = (...names) => names.filter(name => typeof name === 'strin
 /** dsh's button. `kind`: main (filled), line (default) or quiet; `danger` turns it red; `bare` hides its label on a phone. */
 export function Button({ kind = 'line', danger = false, bare = false, icon, children, className, ...rest }) {
   return <DshButton variant={kind === 'main' ? 'primary' : kind === 'quiet' ? 'ghost' : 'outline'} size="sm" icon={icon}
-    className={classes('hui-kit-button', kind === 'quiet' && !danger && 'hui-kit-quiet', danger && (kind === 'main' ? 'hui-kit-danger-main' : 'hui-kit-danger'), bare && 'hui-kit-bare', className)} {...rest}>
+    className={classes('hui-kit-button', kind === 'line' && 'hui-kit-line', kind === 'quiet' && !danger && 'hui-kit-quiet', danger && (kind === 'main' ? 'hui-kit-danger-main' : 'hui-kit-danger'), bare && 'hui-kit-bare', className)} {...rest}>
     {bare ? <span className="hui-kit-label">{children}</span> : children}
   </DshButton>
 }

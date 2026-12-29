@@ -1,0 +1,51 @@
+# telltale: the log of phase 1 of spec 0165: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 165
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-29T08:48:50Z"
+  plan: |-
+    Files: plugins/ui/client/styles/tokens.css (row 1, 2: --hui-win-edge, --hui-win-line, --hui-fill, --hui-lift-dialog; --hui-ring), settings.css (rows 1, 3: title and menu lines, close icon, filled buttons), overlays.css (row 1, 2: dialogs), kit/kit.css (row 3: fields and buttons filled, with a fallback outside the look), plugins/core/client/settings.css (row 4), plugins/projects/client/page.css, settings.jsx and words.js (rows 1, 4: lines of the window and its title), plugins/ui/test/css.test.mjs (the tokens' values). Not settled by the spec: none; the gear's label in the header keeps the project's name, since it names what it opens.
+- n: 2
+  at: "2026-12-29T08:51:26Z"
+  note: |-
+    Lines between rows were half a pixel of dsh's border-l2 in our own pages (#3a3a3a at one device pixel); they take border-l1 now, 1px, which is the #282828 of dsh's pages (row 1). The artifact page's palette follows --hui-ring.
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T08:58:21Z"
+  attempt: 1
+  claim: |-
+    row 1 reads as if every dialog had a line under its title; the reference's small dialogs have none, and lines between rows are dsh's border-l1, which is #2a2a2a on the dialog's fill, not #282828
+  evidence: plugins/ui/client/styles/overlays.css:314-318
+  action: departed
+  proposal: |-
+    ASSUMED: Windows and dialogs of the look have a 1px edge of --hui-win-edge, #2a2a2a dark and #e2e2e2 light. Windows with a title bar (dsh's settings, a project's settings, the preset guide, a preset's configuration, the shortcuts) have a 1px line of --hui-win-line, #303030 dark and #e8e8e8 light, under the title, and the two settings windows one between the menu and the page; under 768px the one line stands under the row of pages. A small dialog has no line under its title. Lines between rows are 1px of dsh's border-l1, #2a2a2a in dark. (Owner 5A, 2026-12-29.)
+  options:
+  - "a line in every dialog: heavier than the reference"
+  lean: only windows with a title bar
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T08:58:21Z"
+  attempt: 1
+  claim: |-
+    row 3 fills selects, which the sketch the owner picked draws as a text with an arrow; and dsh's own dialogs have small close icons
+  evidence: plugins/ui/client/styles/settings.css:281-288
+  action: departed
+  proposal: |-
+    ASSUMED: In windows and dialogs, dsh's as well as ours, a text field and a secondary button are filled and have no outline: --hui-fill, #2d2d2d in dark, #f1f1f1 in light, and on a card with a fill 8% of the text's colour. Under the pointer a button takes --hui-step over it. A field with the keyboard has a blue edge. A select stays a text with an arrow. The close icon of a window with a title bar is 19px in a 28px button (40px on a phone in a project's settings); a small dialog keeps dsh's. Our plain buttons are filled on our pages too.
+  options:
+  - "filled selects: a box around every value"
+  lean: text with an arrow
+- n: 5
+  at: "2026-12-29T08:58:21Z"
+  note: |-
+    What the review found beside the rows: replies' focus rings used --hui-ring and would have become fainter, so they are blue now; a project's window has the menu's fill and chosen page of dsh's settings (--hui-win-nav, sidebar-nav-item-active).
+- n: 6
+  at: "2026-12-29T08:59:37Z"
+  review: "19 findings: 14 fixed, 5 logged (p1#3-5)"

@@ -1,0 +1,11 @@
+# telltale: the log of spec 0162 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 162
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-29T08:35:34Z"
+  note: |-
+    The Models page of a project's settings showed the raw name threadList: 64ba52f took the word out with the tabs' words. It is back, and the client tests' translator now refuses a name without a word.

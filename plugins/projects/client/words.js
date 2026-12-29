@@ -91,6 +91,7 @@ export const EN = {
   chooseModel: 'Choose a model',
   settings: 'Settings',
   settingsOf: 'Settings for {name}',
+  projectSettings: 'Project settings',
   close: 'Close',
   models: 'Models',
   generalGroup: 'General',
