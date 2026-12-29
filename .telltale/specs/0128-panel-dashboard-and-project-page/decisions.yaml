@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: LOCKED
   text: |-
-    Until 0163's last phase the panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. Beside it a coordinator's session has the project's page as its view Project and its threads in the session panel (0163 rows 1 to 7). No URL routing.
+    With the look, DSH's main slot holds the start screen of Projects (0163 row 14), the page of a project nobody coordinates (0163 row 15) and the project page of an archived one. A project with a coordinator has no page there: its row opens the coordinator's session, which has the project as its view Project and its threads in the session panel (0163 rows 1 to 7). Without the look the slot holds the list of all projects and the project page. What is shown is kept in the panel module, outside React state, so it outlives DSH unmounting the page; a project gone from the poll returns to the start screen, or to the list. No URL routing.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -35,10 +35,15 @@ decisions:
       The panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. No sidebar, no second panel, no URL routing.
     why: |-
       Owner, 2026-12-29, on the canvas Chat, Code and Projects modes (0163): the project's page becomes a view of its coordinator's session, the overview the start screen of the Projects mode.
+  - at: "2026-12-29T01:20:25Z"
+    field: text
+    was: |-
+      Until 0163's last phase the panel has two views inside DSH's one main slot: the overview of all projects and a project page. Page keeps { view: 'dashboard' } or { view: 'project', projectId } in the panel module, outside React state, so the view outlives DSH unmounting the page; a click anywhere on a project's row outside its buttons sets the project view, the page's 'Projects' back link sets the overview, and a project gone from the poll returns to the overview. Beside it a coordinator's session has the project's page as its view Project and its threads in the session panel (0163 rows 1 to 7). No URL routing.
+    why: "0163 phase 3 replaced the old page; the owner agreed on 2026-12-29"
 - id: 2
   grade: LOCKED
   text: |-
-    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>, and Archived <n> at the heading Projects switches the list to archived projects.
+    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds on a page: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>. Archived projects are at the foot of the sidebar's list with the look, and behind Archived <n> at the heading Projects without it.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -54,10 +59,15 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       Owner, 2026-12-27, on the sketch Projects redesign: 1A, 2A, 3A, 4 agreed (0051 p0#3).
+  - at: "2026-12-29T01:20:25Z"
+    field: text
+    was: |-
+      The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>, and Archived <n> at the heading Projects switches the list to archived projects.
+    why: "0163 phase 3 replaced the old page; the owner agreed on 2026-12-29"
 - id: 3
   grade: LOCKED
   text: |-
-    The overview has no New thread button and no project picker; a thread is started from its project page's New thread. The overview's header holds only the title and Add project.
+    Neither the start screen nor the list of all projects has a New thread button. The start screen has a project chooser under its input field, which writes to that project's coordinator; New project is in the sidebar, and without the look Add project is in the list's header. A thread is started by the coordinator, or from the page of a project nobody coordinates.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -73,6 +83,11 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       Owner, 2026-12-27, on the sketch Projects redesign: 1A agreed (0051 p0#3); the summary caption became the line of figures.
+  - at: "2026-12-29T01:20:25Z"
+    field: text
+    was: |-
+      The overview has no New thread button and no project picker; a thread is started from its project page's New thread. The overview's header holds only the title and Add project.
+    why: "0163 phase 3 replaced the old page; the owner agreed on 2026-12-29"
 - id: 4
   grade: ASSUMED
   text: |-
