@@ -6,7 +6,7 @@ const TELLS = new Set(['tool/result', 'tool/ptc-dispatch', 'turn/end', 'plugin:f
 const SOON_MS = 1000
 
 /** One address for the same request, as dsh compares them. */
-const keyOf = (url) => url.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase()
+export const keyOf = (url) => url.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase()
 
 export function requests(app) {
   const { ctx, cfg, store } = app

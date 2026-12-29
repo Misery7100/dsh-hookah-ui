@@ -229,7 +229,7 @@ export function threads(app) {
     if (failed !== undefined && (escalating.has(failedId) || failed.escalatedTo !== undefined)) throw new Error(`thread ${failed.branch} is already being escalated`)
     checkOpenThreads(project, failedId)
     if (failedId !== undefined) escalating.add(failedId)
-    const name = `threads/${nextThreadName(store.data.threads, project.id)}`
+    const name = `hookah/${nextThreadName(store.data.threads, project.id)}`
     const createdAt = Date.now()
     const title = givenTitle ?? failed?.title
     const titled = title === undefined ? {} : { title }

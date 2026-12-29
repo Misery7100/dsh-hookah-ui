@@ -101,8 +101,8 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   const selected = []
   const coordinator = { id: 'c1', status: 'idle', model: { select: (s) => selected.push(s), current: () => selected.at(-1) } }
   const now = Date.now()
-  const thread = { projectId: 'dot', dir: repo, worktree: join(repo, '.agents/worktrees/threads/dot-1'), branch: 'threads/dot-1', task: 't', createdAt: 1 }
-  const closed = { ...thread, branch: 'threads/dot-2', state: 'archived' }
+  const thread = { projectId: 'dot', dir: repo, worktree: join(repo, '.agents/worktrees/hookah/dot-1'), branch: 'hookah/dot-1', task: 't', createdAt: 1 }
+  const closed = { ...thread, branch: 'hookah/dot-2', state: 'archived' }
   writeFileSync(join(root, 'store.json'), JSON.stringify({ format: 1, threads: { s1: thread, s2: closed }, projects: { dot: {
     id: 'dot', name: 'Dot', dirs: [repo], repos: [], memory: 'MEMORY.md', preset: '',
     threadDefaults: { provider: 'p', model: 'flash', reasoningEffort: 'high' },

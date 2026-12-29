@@ -136,7 +136,7 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     const pr = async (id) => (await state()).projects[0].threads.find((t) => t.sessionId === id).pr
     const until = async (check) => { for (let i = 0; i < 200 && !(await check()); i++) await wait(10) }
     const commit = (id, file) => {
-      const wt = join(pool, `threads-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
+      const wt = join(pool, `hookah-dot-${created.findIndex((o) => o.sessionId === id) + 1}`)
       writeFileSync(join(wt, file), 'x')
       sh(wt, 'add', file)
       sh(wt, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', file)
@@ -160,7 +160,7 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
       /\n- Commit your work on your branch\. Never merge or release, and never touch secrets\. Push only when a LOCKED decision in your task grants it, exactly as it says and never with force; otherwise, when the coordinator accepts your work, Hookah pushes your branch and opens its pull request; the owner merges\. Failed checks/)
     // Row 2 as amended: threads are denied GitHub's MCP write tools.
     for (const tool of ['mcp__github__create_pull_request', 'mcp__github__merge_pull_request', 'mcp__github__push_files']) assert.ok(denied.find(([id]) => id === a)[1].includes(tool), tool)
-    const branch = (id) => `threads/dot-${created.findIndex((o) => o.sessionId === id) + 1}`
+    const branch = (id) => `hookah/dot-${created.findIndex((o) => o.sessionId === id) + 1}`
     // p1#8: with the forge gone, resolve says no pull request opens.
     delete services.forge
     assert.deepEqual(await run(`thread resolve ${a}`), { kind: 'success', text: `thread ${a} resolved; it reopens when it starts a new turn; no pull request: DSH's Change requests & worktrees plugin is off` })
@@ -176,7 +176,7 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     assert.equal((await run(`thread resolve ${a}`)).text.endsWith('its pull request opens if its branch has new commits'), true)
     await until(async () => (await pr(a))?.state === 'open')
     assert.equal(sh(origin, 'rev-parse', branch(a)), sh(repo, 'rev-parse', branch(a)), 'origin holds the thread branch')
-    assert.deepEqual(gh.pushes(), [`-C ${join(pool, 'threads-dot-1')} push origin ${branch(a)}:${branch(a)}`], 'exactly this push, never forced')
+    assert.deepEqual(gh.pushes(), [`-C ${join(pool, 'hookah-dot-1')} push origin ${branch(a)}:${branch(a)}`], 'exactly this push, never forced')
     const create = gh.calls().find((call) => call.args[0] === 'pr')
     assert.deepEqual(create.args, ['pr', 'create', '--repo=github.com/o/r', `--head=${branch(a)}`, '--title=Task 1', '--body-file', '-'])
     // p1#10: origin's repository, named for gh, not gh's own pick.
@@ -394,7 +394,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json())
     const thread = async (id) => (await state()).projects[0].threads.find((t) => t.sessionId === id)
     const until = async (check) => { for (let i = 0; i < 200 && !(await check()); i++) await wait(10) }
-    const wt = join(pool, 'threads-dot-1')
+    const wt = join(pool, 'hookah-dot-1')
     const commit = (file) => {
       writeFileSync(join(wt, file), 'x')
       sh(wt, 'add', file)
@@ -423,7 +423,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     assert.equal((await run('project edit dot pullRequests=on')).kind, 'success')
     assert.equal((await run('thread dot Task 1')).kind, 'success')
     const a = created[0].sessionId
-    const branch = 'threads/dot-1'
+    const branch = 'hookah/dot-1'
     commit('a.txt')
     await run(`thread resolve ${a}`)
     await until(async () => (await thread(a)).pr?.state === 'open')
@@ -456,7 +456,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
         ] },
         { id: 'PRRT_answered', path: 'src/b.js', current: null, original: { startLine: 3 }, resolved: false, comments: [
           { author: { login: 'greptile' }, body: 'Why?', pending: false },
-          { author: { login: 'owner' }, body: 'Hookah (thread threads/dot-1): because', pending: false },
+          { author: { login: 'owner' }, body: 'Hookah (thread hookah/dot-1): because', pending: false },
         ] },
         { id: 'PRRT_done', path: 'src/c.js', current: null, original: null, resolved: true, comments: [{ author: null, body: 'ok', pending: false }] },
       ],
@@ -515,7 +515,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     await until(async () => replies.length === 1)
     assert.equal(gh.pushes().length, pushed + 1)
     assert.equal(sh(origin, 'rev-parse', branch), sh(repo, 'rev-parse', branch))
-    assert.deepEqual(replies, [{ headSha: sh(repo, 'rev-parse', branch), kind: 'reply', thread: 'PRRT_long1', body: 'Hookah (thread threads/dot-1): renamed it', pending: false }])
+    assert.deepEqual(replies, [{ headSha: sh(repo, 'rev-parse', branch), kind: 'reply', thread: 'PRRT_long1', body: 'Hookah (thread hookah/dot-1): renamed it', pending: false }])
     const after = await thread(a)
     assert.equal(after.pr.round, undefined)
     assert.equal(after.lastStatus, 'done')

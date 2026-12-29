@@ -150,7 +150,7 @@ const weekOf = (now, costs, shares = []) => costs.map((cost, i) => {
   return { day: localDay(now - (6 - i) * 86400000), cost, cacheShare: shares[i] ?? null, hit: shares[i] == null ? 0 : shares[i] * 10, input }
 })
 const projectOf = (id, name, extra = {}) => ({ id, name, dirs: [`/w/${id}`], preset: '', checks: {}, memory: 'MEMORY.md', threadModel: none, coordinatorModel: none, threads: [], own: {}, ...extra })
-const threadOf = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `threads/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: Date.now(), ...extra })
+const threadOf = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `hookah/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: Date.now(), ...extra })
 
 test('a project in the sidebar has a menu: only what can act, and each entry does what its page does (0165 row 14)', async () => {
   const led = (sessionId, more) => ({ sessionId, state: 'idle', live: true, ...more })
@@ -1092,7 +1092,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
       threadOf('s1', 'busy', 'working', { step: 3 }),
       threadOf('s2', 'quiet', 'idle', {
         turn: 4, lastStatus: 'done', lastReportAt: now - 60000, usage: { total: 117000, cachedShare: 67, cost: 0.01 }, tokens: { used: 40000, window: 128000 },
-        lastReport: '<thread-report session="s2" turn="4">\nTask: quiet\n- **Status:** done\nDid the thing in /w/s2/src on threads/s2.\nTask: a line of its own\nVerified: A1\n\n \n\nMore.\n\nNot named under Verified: A2\n\nNo result under Verified: A2\n\nReview: none owed, nothing changed since the review of abcdef0.\nUsage since the last report: 1 uncached, 2 cached, 3 out\n</thread-report>',
+        lastReport: '<thread-report session="s2" turn="4">\nTask: quiet\n- **Status:** done\nDid the thing in /w/s2/src on hookah/s2.\nTask: a line of its own\nVerified: A1\n\n \n\nMore.\n\nNot named under Verified: A2\n\nNo result under Verified: A2\n\nReview: none owed, nothing changed since the review of abcdef0.\nUsage since the last report: 1 uncached, 2 cached, 3 out\n</thread-report>',
         criteria: [{ id: 'A1', text: 'it works', named: true }, { id: 'A2', text: 'it is fast', named: false }, { id: 'A3', text: 'is covered', named: false, by: 'ci' }, { id: 'A4', text: 'reads well', named: false, by: 'owner' }],
       }),
       threadOf('s3', 'done', 'resolved', { lastReportAt: now - 120000 }),
@@ -1148,7 +1148,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     assert.deepEqual((await page.dots()).map(flat), ['Copy branch', 'Copy worktree path', 'Copy session ID', 'Archive…'])
     await page.dots()
     for (const label of ['Copy branch', 'Copy worktree path', 'Copy session ID']) await page.fromDots(label)
-    assert.deepEqual(page.copied, ['threads/s2', '/w/s2', 's2'])
+    assert.deepEqual(page.copied, ['hookah/s2', '/w/s2', 's2'])
     assert.equal(flat(nodes(page.more()).find((n) => n.props.role === 'status')), 'Copied')
     await page.press(page.button('Open session', page.more()))
     assert.deepEqual(page.opened, ['s2'])
@@ -1166,7 +1166,7 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
     await page.toggle('busy')
     assert.deepEqual([expanded('quiet'), expanded('busy'), await ends()], [false, true, ['Archive…']])
     await page.fromDots('Archive…')
-    assert.ok(textOf(page.dialog()).includes('busy') && textOf(page.dialog()).includes('threads/s1'))
+    assert.ok(textOf(page.dialog()).includes('busy') && textOf(page.dialog()).includes('hookah/s1'))
     const buttons = () => buttonsIn(page.footer()).map(flat)
     assert.deepEqual(buttons(), ['Cancel', 'Stop and archive', 'Archive'])
     await page.confirm('Stop and archive')
@@ -1250,9 +1250,9 @@ test('a project\'s threads: an opened row\'s report, criteria and copies; Resolv
 test("a thread's own branch, path and id in its task and criteria are worded, as in its report (0128 row 55)", async () => {
   const project = projectOf('dot', 'Dot', {
     threads: [
-      threadOf('s-own', 'push threads/s-own', 'idle', { criteria: [{ id: 'A1', text: 'built in /w/s-own by thread s-own', named: false }] }),
+      threadOf('s-own', 'push hookah/s-own', 'idle', { criteria: [{ id: 'A1', text: 'built in /w/s-own by thread s-own', named: false }] }),
       // 0145 row 3: a titled row reads its title, with the whole task as its tooltip.
-      threadOf('s-two', 'Push s-two', 'idle', { fullTask: 'push threads/s-two, then stop', createdAt: Date.now() + 1000 }),
+      threadOf('s-two', 'Push s-two', 'idle', { fullTask: 'push hookah/s-two, then stop', createdAt: Date.now() + 1000 }),
     ],
     queued: [{ id: 'queued-1', task: 'Sweep', fullTask: 'sweep the deps' }],
   })
@@ -1525,7 +1525,7 @@ test('pull requests: a thread\'s states, number, signals and actions; the sectio
       thread('r1', 'ready', 'resolved', { url: url(1), number: 1, state: 'open', rounds: 0, checks: 'success', mergeReady: true, mergeability: 'mergeable' }),
       thread('r2', 'stuck', 'resolved', { url: url(2), number: 2, state: 'open', rounds: 3, stuck: 'checks', checks: 'failure' }),
       thread('r3', 'conflicted', 'resolved', { url: url(3), number: 3, state: 'open', rounds: 3, stuck: 'conflict' }),
-      thread('r4', 'failed', 'resolved', { state: 'failed', error: 'Command failed: git -C /w/r4 push origin threads/r4:threads/r4' }),
+      thread('r4', 'failed', 'resolved', { state: 'failed', error: 'Command failed: git -C /w/r4 push origin hookah/r4:hookah/r4' }),
       thread('r5', 'fixing', 'working', { url: url(5), number: 5, state: 'open', rounds: 1, round: { k: 1 }, checks: 'failure' }),
       thread('r6', 'due', 'resolved', { url: url(6), number: 6, state: 'open', rounds: 1, checks: 'failure' }),
       thread('r7', 'running', 'resolved', { url: url(7), number: 7, state: 'open', rounds: 0, checks: 'pending' }),
@@ -1832,7 +1832,7 @@ test('Threads in a coordinator\'s panel: a line each for what is open, in dsh\'s
     const card = (key) => lines.find(({ id }) => id === key).details.statusText
     assert.equal(card('d1'), 'Resolved', 'dsh adds the time of a finished one')
     assert.match(card('i1'), /^Done · \d+d ago$/)
-    assert.doesNotMatch(JSON.stringify(lines), /threads\/|\/w\//, 'no branch and no path (0128 row 13)')
+    assert.doesNotMatch(JSON.stringify(lines), /hookah\/|\/w\//, 'no branch and no path (0128 row 13)')
 
     // Row 3: beside the coordinator; a start in the queue opens nothing.
     lines[0].action.onClick()
@@ -1948,14 +1948,18 @@ const inLook = async (state, options, body) => over(state, { t: 'en', ...options
 test('the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)', async () => {
   const lead = (sessionId) => ({ sessionId, state: 'idle', live: true })
   const projects = [
-    projectOf('a', 'Alpha', { coordinator: lead('ca'), threads: [threadOf('a1', 'busy', 'working')] }),
+    projectOf('a', 'Alpha', { coordinator: lead('ca'), threads: [threadOf('a1', 'busy', 'working'), threadOf('a2', 'its review', 'idle', { reviewOwed: true, lastStatus: 'done' }), threadOf('a3', 'rests', 'idle'),
+      threadOf('a4', 'watched', 'idle', { lastStatus: 'done', pr: { state: 'open', watched: true, url: 'w1', number: 1 } }), threadOf('a5', 'watched, closed', 'resolved', { lastStatus: 'done', pr: { state: 'open', watched: true, url: 'w2', number: 2 } })] }),
     projectOf('b', 'Bravo', { coordinator: lead('cb'), threads: [threadOf('b1', 'merge me', 'resolved', { pr: { number: 7, url: 'u', state: 'open', checks: 'success', mergeReady: true } })] }),
     projectOf('c', 'Charlie'), projectOf('old', 'Old', { archivedAt: '2026-12-01T00:00:00.000Z' }),
   ]
   await inLook({ projects }, {}, async (page, { held, given }) => {
     // The one with something to answer, until another is chosen.
     assert.deepEqual([held, given.name, given.home.headline(), given.home.lists], [['cb'], 'hookah.projects.field', 'What are we building?', true])
-    assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Working now'])
+    assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Working now', 'In review'])
+    // In review: one Hookah reviews, and those whose pull request the coordinator had opened, resolved ones too; what merely rests is not listed.
+    assert.deepEqual(['its review', 'watched', 'watched, closed', 'rests'].map((name) => page.row(name) !== undefined), [true, true, true, false])
+    assert.deepEqual(buttonsIn(page.row('watched, closed')).map(flat).filter((text) => text.includes('PR')).length > 0 || nodes(page.row('watched, closed')).some((n) => n.props?.href === 'w2'), true, 'it opens')
     assert.deepEqual(page.cells().map((text) => text.split(' ')[0]), ['Today', 'Last', 'Cache', 'First-try'])
     // It stays the one, whoever waits next.
     projects[0].threads.push(threadOf('a2', 'merge me too', 'resolved', { pr: { number: 8, url: 'u', state: 'open', checks: 'success', mergeReady: true } }), threadOf('a3', 'and me', 'resolved', { pr: { number: 9, url: 'u', state: 'open', checks: 'success', mergeReady: true } }))

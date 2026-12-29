@@ -182,7 +182,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    threads live where ctx.worktrees puts them, <dir>/<worktree pool>/sensencajo/<projectId>-<n> (pool default .agents/worktrees), on branch sensencajo/<projectId>-<n>; store.json records the returned path.
+    threads live where ctx.worktrees puts them, <dir>/<worktree pool>/hookah/<projectId>-<n> (pool default .agents/worktrees), on branch hookah/<projectId>-<n>; threads made before keep their names (sensencajo/, threads/). A new remote branch that a coordinator grants a push to is the thread's own, or hookah/ and a short topic; store.json records the returned path.
   paths:
   - "plugins/projects/host/*.js"
   from: p1#5
@@ -193,6 +193,12 @@ decisions:
     - plugins/projects/host/index.js
     why: |-
       0051 P4 cut host/index.js into parts; the row now names the parts that hold its code.
+  - at: "2026-12-29T15:05:07Z"
+    field: text
+    was: |-
+      threads live where ctx.worktrees puts them, <dir>/<worktree pool>/sensencajo/<projectId>-<n> (pool default .agents/worktrees), on branch sensencajo/<projectId>-<n>; store.json records the returned path.
+    why: "owner, 2026-12-29: branches with the prefix hookah"
+    from: p0#245
 - id: 14
   grade: ASSUMED
   text: |-

@@ -356,10 +356,20 @@ html[data-hookah-ui~="requests"] [data-hui-verdict] {
 }
 html[data-hookah-ui~="requests"] [data-hui-verdict] > i {
   flex: none;
-  width: 7px;
-  height: 7px;
+  /* The size of a session's dot in the sidebar; one of checks that run pulses as a running session's does. */
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--dsw-alias-label-tertiary);
+}
+html[data-hookah-ui~="requests"] [data-hui-verdict="running"] > i {
+  background: var(--dsw-alias-label-secondary);
+  animation: hookah-ui-pulse 1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hookah-ui~="requests"] [data-hui-verdict="running"] > i {
+    animation: none;
+  }
 }
 html[data-hookah-ui~="requests"] [data-hui-verdict="good"] > i {
   background: var(--dsw-alias-state-success-primary);

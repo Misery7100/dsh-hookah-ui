@@ -250,9 +250,9 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.deepEqual(Object.keys(stored().prWaits).sort(), [url(10), url(11), url(20), url(9)].sort())
   // 0142 row 5: threads whose branch a merged or closed pull request can name.
   const file = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  const branchOf = (n, extra = {}) => ({ projectId: 'dot', dir: repo, task: 't', branch: `threads/dot-${n}`, worktree: join(repo, `w${n}`), createdAt: n, state: 'resolved', resolvedAt: Date.now(), ...extra })
+  const branchOf = (n, extra = {}) => ({ projectId: 'dot', dir: repo, task: 't', branch: `hookah/dot-${n}`, worktree: join(repo, `w${n}`), createdAt: n, state: 'resolved', resolvedAt: Date.now(), ...extra })
   file.threads = { mine: branchOf(1), gone: branchOf(2, { removedAt: 1 }), shelved: branchOf(3), foreign: branchOf(4, { projectId: 'other' }), opened: branchOf(5, { pr: { state: 'open', url: url(40) } }),
-    first: branchOf(6, { removedAt: 1, escalatedTo: 'shelved2' }), shelved2: branchOf(3, { branch: 'threads/dot-7', escalatedTo: 'taker' }), taker: branchOf(8), left: branchOf(9, { escalatedTo: 'dropped' }), dropped: branchOf(10, { removedAt: 1 }) }
+    first: branchOf(6, { removedAt: 1, escalatedTo: 'shelved2' }), shelved2: branchOf(3, { branch: 'hookah/dot-7', escalatedTo: 'taker' }), taker: branchOf(8), left: branchOf(9, { escalatedTo: 'dropped' }), dropped: branchOf(10, { removedAt: 1 }) }
   writeFileSync(join(root, 'store.json'), JSON.stringify(file))
   services.workspaceRegistry.archivedSessionIds.push('shelved', 'shelved2')
   watched.clear()
@@ -274,11 +274,11 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.equal(started.length, startedOnce, 'one watch each')
   // 0142: a state told before the reload is not told again; the merge is, names its thread, and ends the watch.
   assert.deepEqual(await told(20, { ...now, headSha: 'c'.repeat(40) }), [])
-  assert.deepEqual(await told(20, { state: 'merged', headBranch: 'threads/dot-1' }), ['was merged success'])
-  assert.ok(said().at(-1)[1].endsWith(', head abcdef1. Its thread is threads/dot-1 (mine). Archive it once nothing more is asked of it.'), said().at(-1)[1])
+  assert.deepEqual(await told(20, { state: 'merged', headBranch: 'hookah/dot-1' }), ['was merged success'])
+  assert.ok(said().at(-1)[1].endsWith(', head abcdef1. Its thread is hookah/dot-1 (mine). Archive it once nothing more is asked of it.'), said().at(-1)[1])
   assert.equal(watched.has(20), false)
   const again2 = tools.filter(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request').at(-1)[1]
-  for (const [n, headBranch, tail] of [[21, 'threads/dot-1', ' Its thread is threads/dot-1 (mine).'], [22, 'threads/dot-2', ''], [23, 'threads/dot-3', ''], [24, 'threads/dot-4', ''], [25, undefined, '']]) {
+  for (const [n, headBranch, tail] of [[21, 'hookah/dot-1', ' Its thread is hookah/dot-1 (mine).'], [22, 'hookah/dot-2', ''], [23, 'hookah/dot-3', ''], [24, 'hookah/dot-4', ''], [25, undefined, '']]) {
     await again2.execute({ url: url(n) })
     assert.deepEqual(await told(n, { state: 'closed', headBranch }), ['was closed success'])
     assert.ok(said().at(-1)[1].endsWith(`, head abcdef1.${tail}`), said().at(-1)[1])
@@ -300,17 +300,17 @@ test('pull request waits: the coordinator hears once when a pull request settles
   assert.equal((await told(27, { headSha: 'f'.repeat(40), mergeability: 'unknown' })).length, 1)
   assert.equal((await told(27, { headSha: 'f'.repeat(40), mergeability: 'conflicting' })).length, 1)
   // 0154 row 1: something to fix names the thread that has the branch; a green pull request, and one whose thread is gone or archived, does not.
-  const pass = ' Its thread is threads/dot-1 (mine): pass this on to it now, unsorted, unless you have a reason to hold it.'
+  const pass = ' Its thread is hookah/dot-1 (mine): pass this on to it now, unsorted, unless you have a reason to hold it.'
   await again2.execute({ url: url(90) })
   let commit = 0
   for (const [over, tail] of [
     [{ unresolvedThreads: 1 }, pass], [{ checksRollup: 'failure' }, pass], [{ mergeability: 'conflicting' }, pass], [{}, ''],
-    [{ reviewDecision: 'changes_requested' }, ''], [{ unresolvedThreads: 1, headBranch: 'threads/dot-2' }, ''],
-    [{ unresolvedThreads: 1, headBranch: 'threads/dot-3' }, ''], [{ unresolvedThreads: 1, headBranch: 'threads/dot-4' }, ''],
+    [{ reviewDecision: 'changes_requested' }, ''], [{ unresolvedThreads: 1, headBranch: 'hookah/dot-2' }, ''],
+    [{ unresolvedThreads: 1, headBranch: 'hookah/dot-3' }, ''], [{ unresolvedThreads: 1, headBranch: 'hookah/dot-4' }, ''],
     // 0156 row 3: after escalations, the last thread of the chain that is still there, under its own branch.
-    [{ unresolvedThreads: 1, headBranch: 'threads/dot-6' }, pass.replace('dot-1 (mine)', 'dot-8 (taker)')], [{ unresolvedThreads: 1, headBranch: 'threads/dot-9' }, pass.replace('dot-1 (mine)', 'dot-9 (left)')],
+    [{ unresolvedThreads: 1, headBranch: 'hookah/dot-6' }, pass.replace('dot-1 (mine)', 'dot-8 (taker)')], [{ unresolvedThreads: 1, headBranch: 'hookah/dot-9' }, pass.replace('dot-1 (mine)', 'dot-9 (left)')],
   ]) {
-    assert.deepEqual((await told(90, { unresolvedThreads: 0, headBranch: 'threads/dot-1', headSha: String(++commit).repeat(40), ...over })).length, 1)
+    assert.deepEqual((await told(90, { unresolvedThreads: 0, headBranch: 'hookah/dot-1', headSha: String(++commit).repeat(40), ...over })).length, 1)
     assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', tail, JSON.stringify(over))
   }
   // p1#7: a forge that comes back during a look ends the old wait; the new one tells it, once.
@@ -352,7 +352,7 @@ test('pull request waits: the coordinator hears once when a pull request settles
   slow = undefined
   assert.deepEqual([said().length, readFileSync(join(root, 'store.json'), 'utf8') === kept, stored().prWaits[url(28)].told], [from28, true, undefined])
   // 0154 p1#2: with pull requests on, Hookah sends the rounds of a pull request it opened itself, so its thread is not named.
-  for (const [pullRequests, tail] of [[false, ' Its thread is threads/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.'], [true, '']]) {
+  for (const [pullRequests, tail] of [[false, ' Its thread is hookah/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.'], [true, '']]) {
     const edited = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
     edited.projects.dot.pullRequests = pullRequests
     writeFileSync(join(root, 'store.json'), JSON.stringify(edited))
@@ -362,8 +362,8 @@ test('pull request waits: the coordinator hears once when a pull request settles
     // Its thread's pull request, and one of the same branch that Hookah did not open.
     await tools.filter(([id, t]) => id === hub.id && t.name === 'projects_watch_pull_request').at(-1)[1].execute({ url: url(40) })
     for (const n of [40, 41]) {
-      assert.equal((await told(n, { headBranch: 'threads/dot-5', headSha: String(Number(pullRequests) + 1).repeat(40) })).length, 1)
-      assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', n === 41 ? ' Its thread is threads/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.' : tail)
+      assert.equal((await told(n, { headBranch: 'hookah/dot-5', headSha: String(Number(pullRequests) + 1).repeat(40) })).length, 1)
+      assert.equal(/ Its thread is .*$/.exec(said().at(-1)[1])?.[0] ?? '', n === 41 ? ' Its thread is hookah/dot-5 (opened): pass this on to it now, unsorted, unless you have a reason to hold it.' : tail)
     }
     await wait(300)
     pulls.dispose()

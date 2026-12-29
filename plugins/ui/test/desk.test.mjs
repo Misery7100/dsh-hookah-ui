@@ -22,13 +22,13 @@ const NOW = Date.parse('2026-12-25T12:00:00Z'), HOUR = 3_600_000
 const question = (options, rest = {}) => ({ kind: 'question', key: 'q', questions: [{ id: 'one', question: 'Which store?', options: options.map(label => ({ label })), ...rest }] })
 const asks = question(['Redis', 'Postgres'])
 /** `rows`: id to [summary, status]; every session is in the workspace 'parser'. */
-const desk = (rows, { archived = [], requests = {}, tasks = [], ownerOf } = {}) => {
+const desk = (rows, { archived = [], requests = {}, tasks = [], ownerOf, elsewhere } = {}) => {
   const byId = Object.fromEntries(Object.entries(rows).map(([id, [one]]) => [id, { id, displayTitle: id, updatedAt: NOW - HOUR, blank: false, ...one }]))
   return deskOf({
     sessions: { byId, ids: Object.keys(byId).filter(id => byId[id].origin !== 'subagent') },
     status: new Map(Object.entries(rows).map(([id, [, its]]) => [id, { running: false, completionUnread: false, completionFailed: false, pendingInteraction: undefined, ...its }])),
     spaces: { archivedSessionIds: archived, items: [{ title: 'parser', sessionIds: Object.keys(byId) }] },
-    requests: new Map(Object.entries(requests)), tasks, now: NOW, words: text => text.en, ownerOf,
+    requests: new Map(Object.entries(requests)), tasks, now: NOW, words: text => text.en, ownerOf, elsewhere,
   })
 }
 const names = rows => rows.map(row => row.name)
@@ -51,6 +51,15 @@ test('what ended unread stays listed while its subagents end one by one and wake
   assert.deepEqual(at(false, false, false), [['boss', false]])
   const asked = desk({ boss: [{}, { completionUnread: true }], kid: [{ origin: 'subagent', parentId: 'boss' }, { running: true, pendingInteraction: asks }] })
   assert.deepEqual([names(asked.waits), names(asked.since)], [['boss'], ['boss']], 'nor does its subagent\'s question take it away')
+})
+
+test('what another mode has is not listed, its change request neither, and nothing is sure while no one can say', () => {
+  const rows = { mine: [{}, { completionUnread: true }], thread: [{ projectionValues: { forgeChangeRequests: [{ url: 'u' }] } }, { completionUnread: true }], asks: [{}, { pendingInteraction: asks }], kid: [{ origin: 'subagent', parentId: 'asks' }, { pendingInteraction: asks }] }
+  const requests = { u: { state: 'open', title: 'Fix', checksRollup: 'failure', number: 1 } }
+  const said = elsewhere => { const { waits, since, next, unsure } = desk(rows, { requests, elsewhere }); return [names(waits), names(since), names(next), unsure] }
+  assert.deepEqual(said(id => id !== 'mine'), [[], ['mine'], [], false])
+  assert.deepEqual(said(id => id === 'mine' ? false : null), [[], ['mine'], [], true])
+  assert.deepEqual(said(() => undefined)[1], ['mine', 'thread'], 'without modes all are Code\'s')
 })
 
 test('a change request waits until all work of its session is over', () => {

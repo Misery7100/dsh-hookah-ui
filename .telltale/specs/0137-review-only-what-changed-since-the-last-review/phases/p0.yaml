@@ -523,3 +523,12 @@ entries:
     only the margin of the figures' panel on the start screen changed; the row holds
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 54
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:08Z"
+  attempt: 1
+  claim: review skips are untouched
+  evidence: "`node --test plugins/projects/test/reviews.test.js` 0 failed"
+  action: decided

@@ -236,7 +236,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await spend('kid', 1500)
   assert.deepEqual(told(), [])
   await spend('kid', 1000)
-  assert.deepEqual(told(), [`Thread threads/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
+  assert.deepEqual(told(), [`Thread hookah/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
   await spend('kid', 1000)
   assert.deepEqual(told(), [])
   const report = async (turn) => {
@@ -262,7 +262,7 @@ test('budget alerts: the coordinator told once at 80% and at the cap, and once o
   await event('turn/end', { turn: 4, reason: { kind: 'completed' } })
   await wait(20)
   jobs = []
-  assert.deepEqual(told(), [`Thread threads/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
+  assert.deepEqual(told(), [`Thread hookah/dot-1 (${loop}) has spent $2.50 since its last report without reporting. Check on it with projects_message_thread; if it does not answer, ask the owner to stop it.`])
   // Off at 0, and never sent to an archived coordinator.
   await report(5)
   assert.equal(await post('/hookah/projects/defaults', { changes: { runawayUsd: 0 } }), 200)

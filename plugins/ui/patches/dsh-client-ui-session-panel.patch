@@ -2971,10 +2971,10 @@ index 76df149..817d6ea 100644
      && left.onStop === right.onStop
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..a158237
+index 0000000..9449005
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,176 @@
 +/**
 + * hookah-harness (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
@@ -2997,9 +2997,10 @@ index 0000000..a158237
 +/** Id of the activity Projects reports a coordinator's threads under. */
 +export const THREADS = 'hookah-threads'
 +
-+const PHRASES: Readonly<Record<string, readonly [one: string, many: string]>> = {
-+  subagents: ['subagent working', 'subagents working'],
-+  [JOBS]: ['background job running', 'background jobs running'],
++const PHRASES: Readonly<Record<string, readonly [one: string, many: string, does: string]>> = {
++  [THREADS]: ['thread', 'threads', 'working'],
++  subagents: ['subagent', 'subagents', 'working'],
++  [JOBS]: ['background job', 'background jobs', 'running'],
 +}
 +
 +/** A shell call the agent is waiting on: its command, and when it was dispatched on the host's clock. */
@@ -3134,10 +3135,13 @@ index 0000000..a158237
 +  english: boolean,
 +  t: (key: 'island.part' | 'island.separator', params?: Record<string, string | number>) => string,
 +): { words: string; only: SessionPanelActivityItem | undefined } {
-+  const words = work.map(({ id, title, count }) => {
++  const words = work.map(({ id, title, count }, at) => {
 +    if (count === undefined) return title
 +    const phrase = english ? PHRASES[id] : undefined
-+    return phrase === undefined ? t('island.part', { title, count }) : `${count} ${phrase[count === 1 ? 0 : 1]}`
++    if (phrase === undefined) return t('island.part', { title, count })
++    // What the next part does as well is said once, after it: '1 thread, 1 subagent working'.
++    const next = work[at + 1], shared = next?.count !== undefined && PHRASES[next.id]?.[2] === phrase[2]
++    return `${count} ${phrase[count === 1 ? 0 : 1]}${shared ? '' : ` ${phrase[2]}`}`
 +  }).join(t('island.separator'))
 +  return { words, only: work.length === 1 && work[0]?.items.length === 1 ? work[0].items[0] : undefined }
 +}

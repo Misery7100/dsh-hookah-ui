@@ -675,3 +675,13 @@ entries:
     Whether a pull request opens is read through valueOf; nothing here removes a worktree or a branch.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 81
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    nothing here removes a worktree or a branch; branches with old prefixes stay
+  evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
+  action: decided

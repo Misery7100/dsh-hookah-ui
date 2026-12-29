@@ -57,6 +57,19 @@ test('a mode comes back to the session it had last; pressed there, or left from 
   assert.deepEqual(p.opened.at(-1), 't1', 'from behind another panel back to the session')
 })
 
+test('what Code has no row for is told, and that the answer may have changed', () => {
+  const p = page({ owned: undefined }), of = () => ['t1', 'chat'].map(p.modes.elsewhere)
+  let told = 0
+  p.ids.set(undefined)
+  p.modes.learnt(() => { told++ })
+  assert.deepEqual(of(), [null, null], 'before the first answer')
+  p.ids.set(['t1'])
+  assert.deepEqual([of(), told], [[true, false], 1])
+  p.drop()
+  assert.deepEqual([of(), told], [[false, false], 2])
+  assert.deepEqual(['t1'].map(page({ everywhere: true }).modes.elsewhere), [false], 'the setting brings them here')
+})
+
 test('without a session of Code to go back to, Code opens a new one', () => {
   const p = page()
   p.on('hub')

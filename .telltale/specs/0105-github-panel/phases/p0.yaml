@@ -673,3 +673,22 @@ entries:
     The list of hidden tools moved out of common.js; how git and gh are run, and what a tool may take, stays.
   evidence: "`node --test plugins/projects/test/` tests 131 fail 0"
   action: decided
+- n: 72
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    Hookah still pushes the thread's own branch only; the followed pull requests are read, not changed
+  evidence: "`node --test plugins/projects/test/pulls.test.js` 0 failed"
+  action: decided
+- n: 73
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: no command or tool was added for pull requests
+  evidence: "`node --test plugins/projects/test/pulls.test.js` 0 failed"
+  action: decided

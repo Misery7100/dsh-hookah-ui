@@ -13,7 +13,7 @@ test('the end of a request\'s line says what matters most', () => {
   for (const [more, said] of [
     [{}, undefined],
     [{ checksRollup: 'success', checks: checks('success', 'success') }, { tone: 'good', count: '2/2' }],
-    [{ checksRollup: 'pending', checks: checks('success', 'pending', 'skipped') }, { tone: 'quiet', count: '1/2' }],
+    [{ checksRollup: 'pending', checks: checks('success', 'pending', 'skipped') }, { tone: 'running', count: '1/2' }],
     [{ checksRollup: 'success', checks: checks('skipped') }, { tone: 'good', count: undefined }],
     [{ checksRollup: 'success', checks: checks('success'), checksTruncated: true }, { tone: 'good', count: undefined }],
     [bad, { tone: 'bad', count: '1/2' }],

@@ -221,10 +221,17 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out. A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
+    Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out, and those of another mode, unless the setting shows them in Code (0163 row 11). A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
   paths:
   - plugins/ui/client/desk.js
   from: p2#3
+  history:
+  - at: "2026-12-29T15:05:07Z"
+    field: text
+    was: |-
+      Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out. A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
+    why: "owner, 2026-12-29: Code leaks Project's sessions"
+    from: p0#63
 - id: 8
   grade: ASSUMED
   text: |-

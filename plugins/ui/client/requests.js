@@ -18,7 +18,7 @@ export function requestSection(slots, sessionId) {
 /**
  * What stands at the end of the line: the one thing that matters most.
  * @param {object | null | undefined} snapshot - the request's status as dsh reads it from the code host.
- * @returns {{ tone: 'bad' | 'warn' | 'good' | 'quiet', count?: string, flag?: 'conflicting' | 'changesRequested' | 'draft' } | undefined}
+ * @returns {{ tone: 'bad' | 'warn' | 'good' | 'quiet' | 'running', count?: string, flag?: 'conflicting' | 'changesRequested' | 'draft' } | undefined}
  *   `count` is checks passed of all that ran, `flag` the end of dsh's own word for it.
  */
 export function verdict(snapshot) {
@@ -32,7 +32,7 @@ export function verdict(snapshot) {
   if (snapshot.mergeability === 'conflicting') return { tone: 'warn', flag: 'conflicting' }
   if (snapshot.reviewDecision === 'changes-requested') return { tone: 'warn', flag: 'changesRequested' }
   if (snapshot.draft) return { tone: 'quiet', flag: 'draft' }
-  return snapshot.checksRollup === 'none' ? undefined : { tone: snapshot.checksRollup === 'success' ? 'good' : 'quiet', count }
+  return snapshot.checksRollup === 'none' ? undefined : { tone: snapshot.checksRollup === 'success' ? 'good' : 'running', count }
 }
 
 /** Approved, and nothing in the way: the icon says so. */

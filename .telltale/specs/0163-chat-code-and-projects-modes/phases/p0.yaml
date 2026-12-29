@@ -373,3 +373,41 @@ entries:
   at: "2026-12-29T11:45:22Z"
   note: |-
     Owner, 2026-12-29: the figures of the Projects start screen as wide as the field. They stood 12px in, where the rows' text begins; now 640px both, 374px both on a phone.
+- n: 30
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:05:06Z"
+  attempt: 1
+  claim: |-
+    the start screen listed only what works, so a thread whose pull request was open, or that was being reviewed, was on no list
+  evidence: plugins/projects/client/Home.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+- n: 31
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:05:06Z"
+  attempt: 1
+  claim: a coordinator between turns was Idle while its subagents worked
+  evidence: plugins/projects/client/state.js
+  action: departed
+  proposal: |-
+    ASSUMED: In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 threads working', 'Idle · 3h ago', 'No coordinator'), and the mark. Between a coordinator's own turns ('Working') the row says what it waits on, the first of: '2 threads working', '1 subagent working', '1 background job running'; only without any it is 'Idle'. A job alone has no pulsing dot. A thread whose subagents work counts as working. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
+- n: 32
+  decision: 46
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:05:06Z"
+  attempt: 1
+  claim: "the words under the coordinator's field did not say what works"
+  evidence: plugins/projects/client/state.js
+  action: departed
+  proposal: |-
+    ASSUMED: The input field and where the model and the context ring stand are spec 0166's. The context is a 16px ring in a 28px button, grey, amber from 60%, red from 85%; it opens the session card. No start screen has the ring (owner, 2026-12-29), also not that of Projects, whose field writes to a coordinator that may have a context already. What a mode tells in the tray under the field: Chat nothing; Code has the workspace, the branch and '2 files +34 −12', which opens dsh's changes, both from dsh's change-request plugin and left out without it; a coordinator's session has the project and '1 needs you · 2 threads working', without a branch. In a started session the field's hint is 'Reply'. On a start screen the model's menu opens below the field, and above it in a window too low for that. Under 480px the folder, preset and worktree are in rows under the tray, and the hints are 'What to build' and 'What to do'.
+- n: 33
+  at: "2026-12-29T15:05:07Z"
+  note: |-
+    Session panel, owner 2026-12-29: the running line says '1 thread, 1 subagent working' (what the next part does as well is said once), and a change request's dot is 6px like a session's and pulses while its checks run.

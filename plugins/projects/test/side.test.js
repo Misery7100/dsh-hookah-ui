@@ -13,16 +13,28 @@ test('a row says who waits and what works, else since when it rests', () => {
   assert.deepEqual(row({}), ['Idle', undefined, 'c'])
   assert.deepEqual(row({ coordinator: { sessionId: 'c', state: 'idle', lastTurnAt: now - 5 * hour }, threads: [thread('t', 'idle', { lastReportAt: now - 3 * hour })] }), ['Idle · 3h ago', undefined, 'c'])
   const threads = [thread('a', 'working'), thread('b', 'idle')]
-  assert.deepEqual(row({ threads }), ['1 working', 'work', 'c'])
-  assert.deepEqual(row({ threads }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 working', 'ask', 'c'])
+  assert.deepEqual(row({ threads }), ['1 thread working', 'work', 'c'])
+  assert.deepEqual(row({ threads }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 thread working', 'ask', 'c'])
   assert.deepEqual(row({}, new Map([['c', { running: true }]])), ['Working', 'work', 'c'], 'the coordinator itself')
   assert.deepEqual(row({ pausedAt: '2026-01-01', pauseReason: 'owner', ruleProposals: [{}, {}] }), ['Paused · 2 need you', 'ask', 'c'])
+})
+
+test('between its turns a row says what the coordinator waits on, in the session panel\'s words', () => {
+  const said = (coordinator, threads = [], more) => row({ coordinator: { sessionId: 'c', state: 'idle', ...coordinator }, threads, ...more }).slice(0, 2)
+  const a = thread('a', 'working'), b = thread('b', 'working')
+  assert.deepEqual(said({ state: 'working', subagents: 2, jobs: 1 }, [a]), ['Working', 'work'], 'its own turn first')
+  assert.deepEqual([said({ subagents: 2, jobs: 1 }, [a]), said({ subagents: 2 }, [a, b])], [['1 thread working', 'work'], ['2 threads working', 'work']])
+  assert.deepEqual([said({ subagents: 1, jobs: 1 }), said({ subagents: 2 })], [['1 subagent working', 'work'], ['2 subagents working', 'work']])
+  // A server left running is no work: the words, and no dot that pulses for days.
+  assert.deepEqual([said({ jobs: 1 }), said({ jobs: 2 })], [['1 background job running', undefined], ['2 background jobs running', undefined]])
+  assert.deepEqual(said({ subagents: 1 }, [], { ruleProposals: [{}] }), ['1 needs you · 1 subagent working', 'ask'])
+  assert.deepEqual(said({ state: 'working' }, [a], { rollover: { from: 'c' } }), ['Rolling over · 1 thread working', 'work'])
 })
 
 test('under the coordinator\'s field stand the threads alone (0163 row 46)', () => {
   const counts = (extra, asking = new Map()) => { const { counts, need } = sideRow(project(extra), asking, now, key => EN[key]); return [counts, need] }
   assert.deepEqual(counts({}, new Map([['c', { running: true }]])), ['', 0], 'its own work is seen')
-  assert.deepEqual(counts({ threads: [thread('a', 'working'), thread('b', 'idle')], pausedAt: '2026-01-01' }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 working', 1])
+  assert.deepEqual(counts({ threads: [thread('a', 'working'), thread('b', 'idle')], pausedAt: '2026-01-01' }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 thread working', 1])
 })
 
 test('without a coordinator, or with one archived in dsh, the row opens no session', () => {

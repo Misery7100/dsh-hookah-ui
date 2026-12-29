@@ -111,7 +111,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   sent.length = 0
   assert.equal(await run('project resume dot'), 'project dot resumed; 3 held messages delivered')
   const at = new Date(paused.pausedAt).toISOString().slice(11, 16)
-  assert.match(sent[0][1].content[0].text, new RegExp(`^The owner resumed project Dot, paused ${at} to \\d\\d:\\d\\d UTC \\(owner\\)\\. Turns the pause stopped: threads/dot-1, yours\\. Held messages follow; a stopped thread continues only when you message it\\.$`))
+  assert.match(sent[0][1].content[0].text, new RegExp(`^The owner resumed project Dot, paused ${at} to \\d\\d:\\d\\d UTC \\(owner\\)\\. Turns the pause stopped: hookah/dot-1, yours\\. Held messages follow; a stopped thread continues only when you message it\\.$`))
   assert.equal(sent[0][1].source.kind, 'projects-pause')
   assert.deepEqual(sent.slice(1), [['sub-1', child], [hubId, report], [hubId, owner]])
   assert.equal(await gate(live.get(busy), []), 'next')
@@ -322,7 +322,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.deepEqual(live.get(next).followups.map((m) => m.content[0].text), [
       `You take over as coordinator of the project Dot (id dot) from session ${hub}, which grew to 139K tokens and was archived; the owner can still read it.\n\n`
       + 'Its handoff:\nOwner wants X.\n\n'
-      + `Project state now:\n- threads/dot-1 (${busy}) "Busy": idle, last report done on turn 1, review owed\n- Today $0.00 of $5.00\n\n`
+      + `Project state now:\n- hookah/dot-1 (${busy}) "Busy": idle, last report done on turn 1, review owed\n- Today $0.00 of $5.00\n\n`
       + 'Propose with projects_propose_rule each rule the handoff lists as worth proposing; then reply in one line that you are ready, and wait for the owner or a report.',
       'a report', 'from the owner', 'mid-turn',
     ])
@@ -381,7 +381,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     assert.equal(live.get(third).followups.at(-1).content[0].text, 'Background subagent ci finished')
     live.get(next).children = 0
     archived.push(busy)
-    assert.match(live.get(third).followups[0].content[0].text, /\n\nIts handoff:\n\(the previous coordinator wrote no handoff\)\n\nProject state now:\n- threads\/dot-1/)
+    assert.match(live.get(third).followups[0].content[0].text, /\n\nIts handoff:\n\(the previous coordinator wrote no handoff\)\n\nProject state now:\n- hookah\/dot-1/)
 
     // Rows 7, 15: no handoff within 10 minutes and no successor made: the coordinator stays, is told, gets its messages back.
     logs[third] = [call(1, 7000)]
@@ -437,7 +437,7 @@ test('rollover: the old coordinator writes a handoff while its messages are held
     await minutes(1)
     const fifth = [...live.keys()].at(-1)
     assert.equal(live.get(fifth).followups[0].content[0].text.split('\n\n').slice(1, 3).join('\n\n'),
-      `Its handoff:\n(the previous coordinator wrote no handoff)\n\nProject state now:\n- threads/dot-1 (${busy}): resolved, last report done on turn 1, check failed\n`
+      `Its handoff:\n(the previous coordinator wrote no handoff)\n\nProject state now:\n- hookah/dot-1 (${busy}): resolved, last report done on turn 1, check failed\n`
       + '- Watching https://x/pull/1 since 22:40 UTC; Hookah tells you of each change once it settles, and when it merges or closes\n- Watching https://x/pull/2 since 23:05 UTC; Hookah tells you of each change once it settles, and when it merges or closes\n'
       + "- 2 of the previous coordinator's subagents still run; their answers come to you\n"
       + '- Queued: later job — starts 22:00 UTC, p/m at 0.5×\n- Queued: Unchecked start — start not checked yet\n- Today $0.00 of $5.00')
@@ -592,7 +592,7 @@ test('after a reload of Hookah, cut-off turns are resumed and orphaned subagents
   mock.timers.enable({ apis: ['setInterval'] })
   const root = tmp()
   const repo = tmp()
-  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'threads/dot', task: 't', ...extra })
+  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'hookah/dot', task: 't', ...extra })
   writeFileSync(join(root, 'store.json'), JSON.stringify({
     format: 1, defaults: {}, usageCursors: {},
     projects: {

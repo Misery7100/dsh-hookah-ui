@@ -69,7 +69,7 @@ async function project(dirs, { root = tmp(), ...more } = {}) {
     worktrees: {
       create: async (_agent, options) => {
         made.push(options)
-        const baseCommit = existsSync(join(source, '.git')) && !options.from?.startsWith('threads/') ? sh(source, 'rev-parse', options.from ?? 'HEAD') : 'e'.repeat(40)
+        const baseCommit = existsSync(join(source, '.git')) && !options.from?.startsWith('hookah/') ? sh(source, 'rev-parse', options.from ?? 'HEAD') : 'e'.repeat(40)
         return { path: `/w/${options.name}`, branch: options.name, baseCommit, repositoryRoot: source }
       },
     },
@@ -178,8 +178,8 @@ test('checkout: before each new thread its folder is fetched and fast-forwarded,
 
   // An escalation starts at the failed branch, and leaves the folder alone.
   sh(mine, 'reset', '-q', '--hard', seventh)
-  await start({ escalates: 'threads/dot-1', provider: 'p', model: 'm' })
-  assert.deepEqual([made.at(-1).from, head(mine)], ['threads/dot-1', seventh])
+  await start({ escalates: 'hookah/dot-1', provider: 'p', model: 'm' })
+  assert.deepEqual([made.at(-1).from, head(mine)], ['hookah/dot-1', seventh])
 
   // The owner switches to a branch of their own while it fetches: that branch stays where it is. The fetch waits here for
   // its upload-pack, which switches the checkout.
@@ -270,13 +270,13 @@ test('checkout: a merge brings every folder up to date before the coordinator he
   sh(api.mine, 'checkout', '-q', '--', 'a.txt')
   const webNext = web.merge('c.txt')
   const file = JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
-  file.threads = { t1: { projectId: 'dot', dir: web.mine, task: 't', branch: 'threads/dot-1', worktree: join(web.mine, 'w1'), createdAt: 1, state: 'resolved', resolvedAt: Date.now(), pr: { state: 'open', url: url(4), number: 4 } } }
+  file.threads = { t1: { projectId: 'dot', dir: web.mine, task: 't', branch: 'hookah/dot-1', worktree: join(web.mine, 'w1'), createdAt: 1, state: 'resolved', resolvedAt: Date.now(), pr: { state: 'open', url: url(4), number: 4 } } }
   const left = repositories()
   const leftAt = head(left.mine)
   left.merge('b.txt')
-  file.threads.t2 = { ...file.threads.t1, dir: left.mine, branch: 'threads/dot-2', worktree: join(left.mine, 'w2'), pr: { state: 'open', url: url(5), number: 5 } }
+  file.threads.t2 = { ...file.threads.t1, dir: left.mine, branch: 'hookah/dot-2', worktree: join(left.mine, 'w2'), pr: { state: 'open', url: url(5), number: 5 } }
   file.projects.old = { ...file.projects.dot, id: 'old', name: 'Old', dirs: [left.mine], archivedAt: 1 }
-  file.threads.t3 = { ...file.threads.t2, projectId: 'old', branch: 'threads/old-1', pr: { state: 'open', url: url(6), number: 6 } }
+  file.threads.t3 = { ...file.threads.t2, projectId: 'old', branch: 'hookah/old-1', pr: { state: 'open', url: url(6), number: 6 } }
   writeFileSync(join(root, 'store.json'), JSON.stringify(file))
   watched.clear()
   const again = fakeCtx({ commands: { register: () => () => {} }, tools: {}, agents: { get: () => undefined }, forge })

@@ -2087,3 +2087,40 @@ entries:
     only the margin of the figures' panel on the start screen changed; the row holds
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 198
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: the start screen got one more list, the pages are the same
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 199
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: rows of In review open in place like the others, one at a time
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 200
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: the start screen still has no New thread button
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 201
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    a row of In review has the task, state, number and project, no branch, path or model
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

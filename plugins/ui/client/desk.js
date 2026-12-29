@@ -64,14 +64,16 @@ const due = task => Math.max(Date.parse(task.scheduledAt), Date.parse(task.deliv
 
 /**
  * @param {object} from - `sessions`, `status` and `spaces` as dsh's hooks give them, `requests` (change request states by
- * address), `tasks` (automation), `now`, `words` for a localized reason, and `ownerOf`, the session another plugin has one belong under.
+ * address), `tasks` (automation), `now`, `words` for a localized reason, `ownerOf`, the session another plugin has one belong under,
+ * and `elsewhere`, whether another mode has the session, null while that is not known: Code lists none of those, as its sidebar does.
  */
-export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words, ownerOf = () => undefined }) {
+export function deskOf({ sessions: { ids, byId }, status, spaces, requests, tasks, now, words, ownerOf = () => undefined, elsewhere = () => false }) {
   const archived = new Set(spaces.archivedSessionIds)
   const space = new Map(spaces.items.flatMap(one => one.sessionIds.map(id => [id, one.title])))
   const newest = (a, b) => b.at - a.at
   const waits = [], since = [], blockedOnes = new Map(), asking = new Set(), working = new Set()
-  let bound = false
+  let bound = false, unknown = false
+  const away = id => { const is = elsewhere(id); unknown ||= is === null; return is === null || is === true }
   const linked = id => byId[id]?.projectionValues?.forgeChangeRequests ?? []
   // Spec 0159 row 5: a coordinator has its threads' requests too, and they are the threads'.
   const given = new Set(ids.filter(id => ![undefined, id].includes(ownerOf(id)) && !archived.has(id)).flatMap(id => linked(id).filter(one => !one.dismissed).map(one => `${ownerOf(id)} ${bare(one.url)}`)))
@@ -79,13 +81,13 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
     const one = (pending || running) && home(byId, id)
     if (!one || archived.has(one.id)) continue
     if (running) working.add(one.id)
-    if (!pending) continue
+    if (!pending || away(one.id)) continue
     asking.add(one.id)
     waits.push({ id, key: pending.key, name: one.displayTitle, space: space.get(one.id), at: one.updatedAt, pending, text: asks(pending, words), quick: quick(pending) })
   }
   for (const id of ids) {
     const one = byId[id], its = status.get(id)
-    if (!one || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side') continue
+    if (!one || archived.has(id) || one.blank || one.origin === 'subagent' || one.origin === 'side' || away(id)) continue
     // Unread stays unread while it goes on: dsh wakes a session for a short turn each time a subagent of it ends.
     if (its?.completionUnread && its.pendingInteraction === undefined) since.push({ id, key: id, name: one.displayTitle, space: space.get(id), at: one.updatedAt, failed: its.completionFailed, busy: working.has(id) })
     for (const { url, dismissed } of linked(id)) {
@@ -98,8 +100,8 @@ export function deskOf({ sessions: { ids, byId }, status, spaces, requests, task
   const soon = tasks.filter(task => task.status === 'active' && due(task) <= now + DAY)
     .map(task => ({ key: task.id, name: task.title, task: true, at: due(task) })).sort((a, b) => a.at - b.at)
   // dsh keeps the time of a session's last message, not when it began to wait or ended: the sidebar's time, too. `unsure`:
-  // there are change requests whose states are not here yet.
-  return { waits: waits.sort((a, b) => a.at - b.at), since: since.sort(newest), next: [...[...blockedOnes.values()].sort(newest), ...soon], unsure: bound && !requests.size }
+  // there are change requests whose states are not here yet, or sessions of which no one can say whose they are.
+  return { waits: waits.sort((a, b) => a.at - b.at), since: since.sort(newest), next: [...[...blockedOnes.values()].sort(newest), ...soon], unsure: unknown || (bound && !requests.size) }
 }
 
 /** By session, when this page saw it stop. dsh's list has only the time of the last message, which can be long before. */

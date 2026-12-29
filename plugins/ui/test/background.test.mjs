@@ -191,6 +191,14 @@ test('a card names a job\'s exit code and the reason somebody gave, and leaves a
   assert.ok(!lines('from').some(namesSubagent), 'where it comes from stays')
 })
 
+test('threads at work are counted, and what the next part does as well is said once (0163 row 1)', () => {
+  const threads = (...list) => ['hookah-threads', 'Threads', list]
+  assert.equal(say([threads(item('Fix it'))]), '1 thread working · Fix it')
+  assert.equal(say([threads(item('a')), subagents(item('b')), jobs()]), '1 thread, 1 subagent working')
+  assert.equal(say([threads(item('a'), item('b')), subagents(), jobs(item('c'))]), '2 threads working, 1 background job running')
+  assert.equal(say([threads(item('a')), subagents(item('b'), item('c')), jobs(item('d'))]), '1 thread, 2 subagents working, 1 background job running')
+})
+
 test('of a coordinator\'s threads the line tells those at work, not those that wait for the owner (0163 row 1)', () => {
   const items = new Map([['hookah-threads', [item('merge me', 'attention'), item('a'), item('b', 'waiting')]], ['subagents', [item('s', 'attention')]]])
   const left = atWork(items)

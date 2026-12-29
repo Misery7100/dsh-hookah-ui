@@ -31,7 +31,7 @@ export function opens(page = globalThis) {
  * @param {() => number} [page.now]
  */
 export function createModes({ storage, screen, all, show, astray = () => false, opens, now = () => performance.now() }) {
-  const entries = new Map(), listeners = new Set(), last = new Map()
+  const entries = new Map(), listeners = new Set(), learners = new Set(), last = new Map()
   const born = now()
   let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed, paged = false
   if (opens === undefined) try { wanted = storage.getItem(KEY) ?? CODE; paged = storage.getItem(PAGE) === '1' } catch {}
@@ -49,6 +49,7 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     // One listener that fails must not cost the others their call.
     for (const listener of [...listeners]) try { listener() } catch (error) { console.error('hookahModes: a listener failed:', error) }
   }
+  const learn = () => { for (const listener of [...learners]) try { listener() } catch (error) { console.error('hookahModes: a listener failed:', error) } }
   const go = (id) => {
     if (id === wanted) return
     wanted = id
@@ -152,19 +153,25 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     register(entry) {
       entries.set(entry.id, entry)
       let waited = entry.waits.getSnapshot()
-      const stops = [entry.heard(follow), entry.waits.subscribe(() => { if (waited !== (waited = entry.waits.getSnapshot())) tell() })]
+      const stops = [entry.heard(() => { follow(); learn() }), entry.waits.subscribe(() => { if (waited !== (waited = entry.waits.getSnapshot())) tell() })]
       tell()
       follow()
+      learn()
       return () => {
         if (entries.get(entry.id) !== entry) return
         for (const stop of stops) stop()
         entries.delete(entry.id)
         seen = undefined
         tell()
+        learn()
       }
     },
     pick,
     modeOf,
+    /** Whether another mode has a session and Code no row for it; null while a mode cannot say yet. */
+    elsewhere: (session) => { if (all()) return false; const at = modeOf(session); return at === undefined ? null : at !== CODE },
+    /** Calls back when what `elsewhere` says may have changed. */
+    learnt: (listener) => { learners.add(listener); return () => { learners.delete(listener) } },
     /** Follow the main view from now on; returns the stop. */
     start: () => { const stop = screen.subscribe(follow); follow(); return stop },
   }

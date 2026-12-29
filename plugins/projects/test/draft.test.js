@@ -57,7 +57,7 @@ function host({ project = {}, threads = {}, archivedIds = [] } = {}) {
 const said = (text) => ({ id: text, role: 'user', content: [{ type: 'text', text }], source: { kind: 'user' } })
 
 test('a draft counts as no coordinator until its first message, which makes it one, its brief before the message', async () => {
-  const h = host({ threads: { t1: { projectId: 'dot', branch: 'threads/one', state: 'idle', createdAt: 1, lastStatus: 'question' } } })
+  const h = host({ threads: { t1: { projectId: 'dot', branch: 'hookah/one', state: 'idle', createdAt: 1, lastStatus: 'question' } } })
   assert.equal(h.routes['/hookah/projects/project/draft'].auth, 'required')
   assert.equal((await h.draft(undefined, 'guest'))[0], 403)
   assert.deepEqual(await h.draft({ projectId: 'nope' }), [400, { error: 'unknown project nope' }])
@@ -76,7 +76,7 @@ test('a draft counts as no coordinator until its first message, which makes it o
   assert.deepEqual(decision.messages.map((m) => m.source.kind), ['projects-brief', 'user'])
   const brief = decision.messages[0].content[0].text
   assert.match(brief, /^You are the coordinator of the project Dot \(id dot\)/)
-  assert.match(brief, /threads\/one \(t1\): has a question/)
+  assert.match(brief, /hookah\/one \(t1\): has a question/)
   assert.match(brief, /The owner's first message follows\.$/)
   const after = await h.state()
   assert.deepEqual([after.coordinator.sessionId, after.draft], [sessionId, undefined])

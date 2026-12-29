@@ -1,6 +1,7 @@
 /** Pull requests: opening a thread's own, watching it to its merge, and the waits of a coordinator. */
 import { existsSync } from 'node:fs'
 import { STRING_OUTPUT, WATCH_TOOL, userMessage } from './common.js'
+import { keyOf } from './requests.js'
 import { REPLY_PREFIX, prBody, prReplies, prTitle, roundText, unanswered } from './store.js'
 
 export function pulls(app) {
@@ -303,6 +304,24 @@ export function pulls(app) {
       mergeReady: snapshot.mergeReady, unresolved: snapshot.unresolvedThreads,
     }
   }
+  /**
+   * By thread, the open pull request its project watches for the coordinator, as a `pr` of the page. One that was opened by
+   * the coordinator's word is not on the thread's record, and a branch may be pushed under another name, so dsh's list of
+   * the thread's requests says whose it is. Of several threads that worked on it the newest has it.
+   */
+  function watchedPulls(project) {
+    const forge = ctx.get('forge'), of = {}
+    for (const [url, { branch }] of Object.entries(project.prWaits ?? {})) {
+      const ref = forge && refOf(forge, url)
+      if (ref === undefined) continue
+      const from = Object.values(project.requests?.urls ?? {}).find((one) => keyOf(one.url) === keyOf(url))?.from ?? []
+      const [last] = Object.entries(store.data.threads)
+        .filter(([id, t]) => t.projectId === project.id && t.removedAt === undefined && (from.includes(id) || (branch !== undefined && t.branch === branch)))
+        .sort(([, a], [, b]) => b.createdAt - a.createdAt)
+      if (last !== undefined) of[last[0]] = { state: 'open', watched: true, url, number: ref.number, review: forge.latest(ref)?.snapshot?.reviewDecision }
+    }
+    return of
+  }
   /** Start every watch that is not running: open pull requests (0105 row 8) and the coordinators' waits (0138 row 5). */
   function watchStored() {
     for (const [sessionId, thread] of Object.entries(store.data.threads)) if (thread.pr?.state === 'open') watchPullRequest(sessionId)
@@ -541,6 +560,6 @@ export function pulls(app) {
   }
 
   Object.assign(app, {
-    watchTool, pullsOn, openPullRequest, retryPullRequest, finishRound, fixAgain, prState, cleanupReport, watchPulls,
+    watchTool, pullsOn, openPullRequest, retryPullRequest, finishRound, fixAgain, prState, watchedPulls, cleanupReport, watchPulls,
   })
 }

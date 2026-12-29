@@ -77,7 +77,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   const hub = live.get([...live.keys()][0])
   const thread = (await run('thread dot build it')).text.split(' ')[1]
   const agent = live.get(thread)
-  const worktree = `/w/threads/dot-1`
+  const worktree = `/w/hookah/dot-1`
   const say = (text) => ctx.listeners['session/event']({ id: thread }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text }] } } })
   const stopping = (turn, signal = new AbortController().signal) => ctx.listeners['agent/turn-stopping']({ agent, turn, signal })
   const end = async (turn) => { await ctx.listeners['session/event']({ id: thread }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } }); await wait(0) }
@@ -979,7 +979,7 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
 
     // Row 2: start is now or cheap; an escalation starts now. Row 3: what does not depend on time is checked at once.
     await assert.rejects(give({ start: 'later' }), /^Error: start must be now or cheap$/)
-    await assert.rejects(give({ start: 'cheap', escalates: 'threads/dot-9' }), /^Error: an escalation starts now$/)
+    await assert.rejects(give({ start: 'cheap', escalates: 'hookah/dot-9' }), /^Error: an escalation starts now$/)
     const other = realpathSync(tmp())
     await assert.rejects(give({ start: 'cheap', dir: other }), new RegExp(`^Error: ${other} is not a dir of project dot`))
 
@@ -1041,12 +1041,12 @@ test('queued starts: a cheap spawn waits for its model\'s lowest price, starts o
     assert.equal(live.size, sessions + 1)
     await wait(300)
     const record = Object.values(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads).find((t) => t.task === 'sweep deps')
-    assert.deepEqual([record.branch, record.title], ['threads/dot-1', 'Sweep'], 'a queued start keeps its title (0145 row 1)')
+    assert.deepEqual([record.branch, record.title], ['hookah/dot-1', 'Sweep'], 'a queued start keeps its title (0145 row 1)')
     assert.deepEqual(queued(), {})
 
     // Inside the cheap period a cheap spawn starts at once; so does the owner's command.
-    assert.match(await give({ start: 'cheap', task: 'at once' }), /started on threads\/dot-2/)
-    assert.match((await run('thread dot start=cheap by hand')).text, /started on threads\/dot-3/)
+    assert.match(await give({ start: 'cheap', task: 'at once' }), /started on hookah\/dot-2/)
+    assert.match((await run('thread dot start=cheap by hand')).text, /started on hookah\/dot-3/)
 
     // A contract error is refused at queue time, as at once.
     await assert.rejects(spawn.execute({ dir: repo, task: 'no criteria', start: 'cheap' }, { agent: live.get(hubId) }), /^Error: criteria must list 1 to 30 items$/)
@@ -1149,7 +1149,7 @@ test('a folder\'s check is tried for the owner in a new worktree beside the thre
   mkdirSync(dirname(hook), { recursive: true })
   // What a run left when dsh stopped during it goes at the next one; one on a branch, as a thread's is, never does (0104 row 1).
   git('worktree', 'add', '-q', '--detach', left)
-  git('worktree', 'add', '-q', '-b', 'threads/x', other)
+  git('worktree', 'add', '-q', '-b', 'hookah/x', other)
   writeFileSync(hook, `#!/bin/sh\ntouch ${join(root, 'escaped')}\nexit 1\n`, { mode: 0o755 })
   result = { exitCode: null, signal: 'SIGKILL', stdout: { text: '' }, stderr: { text: '' } }
   const third = post({ id: 'dot', dir: repo })

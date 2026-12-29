@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A project in the sidebar is no longer "Idle" while its coordinator waits for something: it says "2 threads working", "1 subagent working" or "1 background job running". "Working" is the coordinator's own turn.
+
+- New threads work on branches named `hookah/<project>-<n>`, and coordinators use that prefix for new remote branches too. Branches you have keep their names.
+
+- The dot of a change request in the session panel is as small as a session's, and pulses while checks run.
+
 ### Fixed
+
+- The start screen of Projects lists threads "In review": those Hookah reviews, and those with an open pull request, also one the coordinator had opened. Before, such a thread was on no list.
+
+- The start screen of Code no longer lists sessions of projects and chats, unless Settings shows project sessions in Code.
+
+- The session panel's line about running work counts threads in words: "1 thread, 1 subagent working", not "Threads 1, 1 subagent working".
 
 - Hookah Harness can be updated and uninstalled on dsh's Plugins page while dsh's Forge plugins are on. Before, dsh said that other configuration still uses its components, and left Hookah Harness switched off. From 0.7.0 or 0.8.0 it takes the terminal once: `dsh plugin remove`, then `add`.
 

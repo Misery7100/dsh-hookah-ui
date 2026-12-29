@@ -445,3 +445,15 @@ entries:
   - |-
     no title for a single list: blue dots without a word for them, and the page changes when 'Next' comes
   lean: both in line, title kept
+- n: 63
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    Code's lists had the sessions of projects and chats, which its sidebar hides
+  evidence: plugins/ui/client/desk.js
+  action: departed
+  proposal: |-
+    ASSUMED: Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out, and those of another mode, unless the setting shows them in Code (0163 row 11). A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.

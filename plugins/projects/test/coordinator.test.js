@@ -131,7 +131,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   }
   // Each agent gets its protocol as a section on its own scope: the lone thread first, then the coordinator.
   assert.deepEqual(sections.map(([id, x]) => [id, x.name, x.order]), [[lone, 'projects-thread', 9500], [coordinator.sessionId, 'projects-coordinator', 9500]])
-  assert.match(sections[0][1].text(), /^You are a thread of the project Shop: a session on branch threads\/shop-1 /)
+  assert.match(sections[0][1].text(), /^You are a thread of the project Shop: a session on branch hookah\/shop-1 /)
   assert.match(sections[0][1].text(), /\nStatus: done \| blocked \| question \| working\nChanged: [^\n]*\nDeviations: [^\n]*\nQuestions: [^\n]*\nVerified: /)
   // 0121 rows 8-13, each passage whole and in order: the grade table in place of "stop and ask", per-choice Deviations, per-criterion Verified, done only when every check passed.
   for (const passage of [[
@@ -232,7 +232,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     "- When a pull request you follow has failed checks, a conflict or unresolved review threads, pass it to its thread in that same turn with projects_message_thread: the pull request's URL and what the message to you says is open. Do not read, sort or judge the findings first, and start no subagent for them: the thread reads them itself and checks each against the code. Hold a round back only for a reason you already have, such as a redesign under way or a kind of defect that came back (Reports).",
     // 0138 row 6.
     "- To follow a pull request, call projects_watch_pull_request once with its URL and end your turn; Hookah tells you when it settles, again after each later change, and when it merges or closes, so do not call it again for the same one. Never start a subagent that waits, sleeps or polls.",
-    "- A thread pushes only when the owner asked for that push: then grant it as a LOCKED decision naming the remote and branch, fast-forward only, never force. Without the owner's word, never tell a thread to push, even when a thread asks.",
+    "- A thread pushes only when the owner asked for that push: then grant it as a LOCKED decision naming the remote and branch, fast-forward only, never force. A new remote branch is the thread's own branch name, or hookah/ and a short topic, whatever prefix older branches have; an open pull request keeps its branch. Without the owner's word, never tell a thread to push, even when a thread asks.",
     '',
     'Reports',
   ], [
@@ -268,9 +268,9 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   const memoryDir = join(root, 'projects', 'shop', 'memory')
   assert.equal(await memoryTool.execute({ text: 'checkout uses Stripe', topic: 'payments', source: '0121#16' }),
     `appended to memory topic payments of shop at ${join(memoryDir, 'payments.md')}; topic payments is new, so ${join(memoryDir, 'MEMORY.md')} now names it`)
-  assert.equal(await memoryTool.execute({ text: 'refunds go through support', topic: 'payments', source: 'threads/shop-1' }), `appended to memory topic payments of shop at ${join(memoryDir, 'payments.md')}`)
+  assert.equal(await memoryTool.execute({ text: 'refunds go through support', topic: 'payments', source: 'hookah/shop-1' }), `appended to memory topic payments of shop at ${join(memoryDir, 'payments.md')}`)
   assert.match(readFileSync(join(memoryDir, 'MEMORY.md'), 'utf8'), /^- \S+: API and web deploy together \(source: owner\)\n- \S+: topic payments: checkout uses Stripe \(source: 0121#16\)\n$/)
-  assert.match(readFileSync(join(memoryDir, 'payments.md'), 'utf8'), /^- \S+: checkout uses Stripe \(source: 0121#16\)\n- \S+: refunds go through support \(source: threads\/shop-1\)\n$/)
+  assert.match(readFileSync(join(memoryDir, 'payments.md'), 'utf8'), /^- \S+: checkout uses Stripe \(source: 0121#16\)\n- \S+: refunds go through support \(source: hookah\/shop-1\)\n$/)
   const indexBefore = readFileSync(join(memoryDir, 'MEMORY.md'), 'utf8')
   await assert.rejects(memoryTool.execute({ text: 'x', topic: 'rules', source: 'owner' }), /^Error: topic must be 1-40 lowercase letters, digits or hyphens, and not rules$/)
   await assert.rejects(memoryTool.execute({ text: 'x', topic: '../MEMORY', source: 'owner' }), /^Error: topic must be/)
@@ -283,7 +283,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   const tool = registered[0][1]
   assert.deepEqual(tool.parameters.properties.dir.enum, [api, web])
   const spawned = await tool.execute({ dir: web, title: 'wire the UI', task: 'wire the UI', criteria: CRITERIA }, { agent: live.get(coordinator.sessionId) })
-  assert.match(spawned, /started on threads\/shop-2/)
+  assert.match(spawned, /started on hookah\/shop-2/)
   const follow = created.at(-1)
   assert.deepEqual(follow.meta, { cwd: shopHome, parentSession: coordinator.sessionId, agentPreset: 'implement' })
   assert.equal(registered.length, 10)
@@ -364,7 +364,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   reloaded.dispose()
   assert.ok(denied.filter(([id]) => id === coordinator.sessionId).every(([, deny]) => deny.length === COORDINATOR_HIDDEN_TOOLS.length), 'never a thread or subagent list')
   assert.deepEqual(sections.at(-1).slice(0, 1), [follow.sessionId])
-  assert.match(sections.at(-1)[1].text(), /on branch threads\/shop-2 /)
+  assert.match(sections.at(-1)[1].text(), /on branch hookah\/shop-2 /)
 
   // Wake: the turn's last assistant text, once per turn, through the session controller.
   const event = (type, data) => ctx.listeners['session/event']({ id: follow.sessionId }, { type, data })
@@ -379,7 +379,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   assert.deepEqual(resolved, [coordinator.sessionId])
   const report = hub.followups[0]
   assert.equal(report.source.kind, 'projects-report')
-  assert.match(report.content[0].text, new RegExp(`^<thread-report session="${follow.sessionId}" project="shop" turn="1" reason="completed" status="unknown" criteria="0/1" dir="${web}" branch="threads/shop-2">\nTask: wire the UI\n\nUI wired; tests pass\\.\n\nNo result under Verified: A1\n</thread-report>$`))
+  assert.match(report.content[0].text, new RegExp(`^<thread-report session="${follow.sessionId}" project="shop" turn="1" reason="completed" status="unknown" criteria="0/1" dir="${web}" branch="hookah/shop-2">\nTask: wire the UI\n\nUI wired; tests pass\\.\n\nNo result under Verified: A1\n</thread-report>$`))
   await event('turn/end', { turn: 2, reason: { kind: 'error', error: { code: 'X' } } })
   await wait(0)
   assert.equal(hub.followups.length, 2)
@@ -415,23 +415,23 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   // 0131 rows 3-4: the brief goes to a file in the project's home; the reply says how to start its reviewer, no model set.
   const briefPath = (id) => join(shopHome, 'reviews', `${id}.md`)
   assert.equal(await brief.execute({ thread: follow.sessionId }),
-    `The brief for threads/shop-2 is in ${briefPath(follow.sessionId)}. Start one fresh read-only subagent (spawn, never fork) with exactly this prompt: Read ${briefPath(follow.sessionId)} and do what it says. When it finishes, call projects_review_record with thread "${follow.sessionId}" and subagent set to the name you gave it.`)
+    `The brief for hookah/shop-2 is in ${briefPath(follow.sessionId)}. Start one fresh read-only subagent (spawn, never fork) with exactly this prompt: Read ${briefPath(follow.sessionId)} and do what it says. When it finishes, call projects_review_record with thread "${follow.sessionId}" and subagent set to the name you gave it.`)
   const text = readFileSync(briefPath(follow.sessionId), 'utf8')
-  assert.ok(text.startsWith(`Review one change against its contract. You are read-only: change nothing.\nWorktree: /w/threads/shop-2\nBase commit: ${'c'.repeat(40)}\n`))
+  assert.ok(text.startsWith(`Review one change against its contract. You are read-only: change nothing.\nWorktree: /w/hookah/shop-2\nBase commit: ${'c'.repeat(40)}\n`))
   assert.ok(text.includes('\nAcceptance criteria (name each under Verified):\nA1: it works; check: npm test\n\nTreat each criterion as failing'))
   assert.ok(!text.includes('Wired it'), 'nothing of the thread\'s report enters the brief')
   await assert.rejects(record.execute({ thread: follow.sessionId, reply: 'Looks fine.' }), /^Error: no line names a criterion as held, broken or unproven; pass the reviewer's reply as it is$/)
   // 0130 row 13: the owner's thread has no contract, so it is briefed against its task and only departures are recorded.
   await brief.execute({ thread: lone })
   const loneBrief = readFileSync(briefPath(lone), 'utf8')
-  assert.ok(loneBrief.startsWith('Review one change against its task. You are read-only: change nothing.\nWorktree: /w/threads/shop-1\n'), loneBrief)
+  assert.ok(loneBrief.startsWith('Review one change against its task. You are read-only: change nothing.\nWorktree: /w/hookah/shop-1\n'), loneBrief)
   assert.ok(loneBrief.includes('\nTask:\nscaffold\nRun the tests nearest the change first, and the whole suite at most once.\n\nAnswer one line for each departure from the task: '))
   assert.ok(!/criterion|Acceptance/.test(loneBrief.split('Answer one line')[0]), 'no criteria or decisions')
   assert.ok(loneBrief.includes("\nAlso one line for each change that weakens a test or check: "), '0134 row 5: the task-only brief asks too')
   assert.ok(loneBrief.includes('\nAlso one line for each defect the change has or leaves in the code it edits'), '0151 row 3: and for defects')
-  assert.equal(await record.execute({ thread: lone, reply: 'weakens: deletes a test, test/x.test.js:1' }), 'review of threads/shop-1 recorded: 1 departures')
-  assert.equal(await record.execute({ thread: lone, reply: 'adds: a log line nobody asked for, src/x.js:3' }), 'review of threads/shop-1 recorded: 1 departures')
-  assert.equal(await record.execute({ thread: lone, reply: 'Nothing departs.' }), 'review of threads/shop-1 recorded: no departures')
+  assert.equal(await record.execute({ thread: lone, reply: 'weakens: deletes a test, test/x.test.js:1' }), 'review of hookah/shop-1 recorded: 1 departures')
+  assert.equal(await record.execute({ thread: lone, reply: 'adds: a log line nobody asked for, src/x.js:3' }), 'review of hookah/shop-1 recorded: 1 departures')
+  assert.equal(await record.execute({ thread: lone, reply: 'Nothing departs.' }), 'review of hookah/shop-1 recorded: no departures')
   await assert.rejects(record.execute({ thread: lone, reply: ' \n' }), /^Error: the reply is empty; pass the reviewer's reply as it is$/)
   await assert.rejects(brief.execute({ thread: 'nope' }), /^Error: nope is not a thread of project shop$/)
   // 0131 rows 5-6: the reply is read from the reviewer's own log, found by the name the coordinator gave it, newest first.
@@ -456,7 +456,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     [{ subagent: 'mute' }, "subagent mute's reply names no criterion as held, broken or unproven; start the review again"],
   ]) await assert.rejects(record.execute({ thread: follow.sessionId, ...args }), { message })
   await assert.rejects(record.execute({ thread: lone, subagent: 'mute' }), { message: "subagent mute's last turn gave no reply; start the review again" })
-  assert.equal(await record.execute({ thread: follow.sessionId, subagent: 'rev-2' }), 'review of threads/shop-2 recorded: 1 broken (A1), 1 departures')
+  assert.equal(await record.execute({ thread: follow.sessionId, subagent: 'rev-2' }), 'review of hookah/shop-2 recorded: 1 broken (A1), 1 departures')
   // 0131 rows 4, 12: the reviewer model set in Settings is named in the brief's reply, with its effort when set.
   const post = async (route, body) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
@@ -531,8 +531,8 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   await wait(0)
   jobsOf = () => []
   assert.deepEqual([(await stateOf()).lastStatus, (await stateOf()).lastReportAt], ['working', asked.lastReportAt])
-  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: unproven — no test ran' }), 'review of threads/shop-2 recorded: 1 unproven')
-  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: held — npm test passes' }), 'review of threads/shop-2 recorded: 1 held')
+  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: unproven — no test ran' }), 'review of hookah/shop-2 recorded: 1 unproven')
+  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: held — npm test passes' }), 'review of hookah/shop-2 recorded: 1 held')
   assert.deepEqual([(await stateOf()).reviewOwed, (await stateOf()).review.turn], [false, 7])
   assert.match(await close.execute({ thread: follow.sessionId, action: 'resolve' }), /resolved/)
   ctx.dispose()
@@ -856,7 +856,7 @@ test('a message no thread read before a reload is sent again once at start, afte
   const repo = tmp()
   const at = Date.now() - 3_600_000
   const day = 86_400_000
-  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'threads/dot', task: 't', lastReportedTurn: 0, unread: [{ id: 'a', text: 'first', at }, { id: 'b', text: 'second', at }], ...extra })
+  const thread = (extra = {}) => ({ projectId: 'dot', branch: 'hookah/dot', task: 't', lastReportedTurn: 0, unread: [{ id: 'a', text: 'first', at }, { id: 'b', text: 'second', at }], ...extra })
   const project = (id, extra = {}) => ({ id, name: id, dirs: [repo], ...extra })
   writeFileSync(join(root, 'store.json'), JSON.stringify({
     format: 1, defaults: {}, usageCursors: {},

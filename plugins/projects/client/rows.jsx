@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { useSave } from './api.js'
-import { HISTORY, OPENS_SESSION, ago, briefly, clock, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stateLabel } from './state.js'
+import { HISTORY, OPENS_SESSION, ago, briefly, clock, goingOn, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
 // Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
@@ -185,5 +185,5 @@ export function List({ title, rows, opened, setOpened, ...rest }) {
 }
 
 /** When a coordinator last did something. */
-export const restsSince = (coordinator, now, t) => coordinator.state === 'working' ? t('stateWorking')
+export const restsSince = (coordinator, now, t) => coordinator.state === 'working' ? t('stateWorking') : goingOn(coordinator, t) !== undefined ? goingOn(coordinator, t)
   : coordinator.lastTurnAt === undefined ? t('stateIdle') : fill(t('idleSince'), { ago: ago(coordinator.lastTurnAt, now, t) })

@@ -86,8 +86,9 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
         face={<><ProjectIcon size={14} />{project.name}</>} /></span>,
     after: under(<>
       <div className="hui-pj-table"><List title={t('needsYou')} rows={needs} {...list} />
-        {/* What rests or is queued stands in its coordinator's session. */}
-        <List title={t('workingNow')} rows={progress.filter(row => ['working', 'fixing', 'prOpening', 'checksRunning'].includes(row.state))} {...list} /></div>
+        {/* What else rests or is queued stands in its coordinator's session. */}
+        <List title={t('workingNow')} rows={progress.filter(row => ['working', 'fixing', 'prOpening', 'checksRunning'].includes(row.state))} {...list} />
+        <List title={t('inReview')} rows={progress.filter(row => ['awaitingReview', 'reviewOwed'].includes(row.state))} {...list} /></div>
       <Figures projects={data.projects} t={t} />
     </>),
   }

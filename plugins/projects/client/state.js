@@ -44,7 +44,9 @@ export const threadState = (thread, project) => (pullShown(thread, project) ? pu
   // A failed check counts until a newer report (a question, say) supersedes it.
   : thread.check?.passed === false && thread.check.at >= (thread.lastReportAt ?? 0) ? 'checkFailed'
   : thread.lastStatus === 'question' ? 'asks'
-  : thread.lastStatus === 'blocked' ? 'blocked' : 'idle')
+  : thread.lastStatus === 'blocked' ? 'blocked'
+  // At rest, with a pull request the coordinator had it open.
+  : thread.pr?.watched === true ? 'awaitingReview' : 'idle')
 
 export const ago = (at, now, t) => {
   const minutes = Math.floor((now - at) / 60000)
@@ -128,6 +130,9 @@ export function projectOnScreen(projects, byId, owners) {
   return owner === undefined ? undefined : projects.find(project => project.id === owner || project.coordinator?.sessionId === owner)?.id
 }
 
+/** What a coordinator between turns still has going, as the session panel says it; undefined when nothing. */
+export const goingOn = ({ subagents, jobs } = {}, t) => subagents > 0 ? plural(t, 'subagentsWorking', subagents) : jobs > 0 ? plural(t, 'jobsRunning', jobs) : undefined
+
 /** A project's row in the sidebar (0163 row 10): its words, the tone of its dot, and the coordinator it opens, if there is one to open. */
 export function sideRow(project, asking, now, t) {
   const led = hasCoordinator(project), sessionId = led ? project.coordinator.sessionId : undefined
@@ -135,14 +140,15 @@ export function sideRow(project, asking, now, t) {
   const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking })
   const need = needs.length + (project.ruleProposals?.length ?? 0), working = progress.filter(isWorking).length
   const leading = led && (project.coordinator.state === 'working' || asking?.get(sessionId)?.running === true)
-  const asks = need > 0 && plural(t, 'needYou', need), works = working > 0 && fill(t('workingCount'), { n: working })
+  const asks = need > 0 && plural(t, 'needYou', need), works = working > 0 && plural(t, 'threadsWorking', working)
   const rolling = project.rollover !== undefined
   const said = [project.pausedAt !== undefined && t('statePaused'), rolling && t('sideRolling'), asks,
-    works || leading && !rolling && t(need > 0 ? 'working' : 'stateWorking'), !led && t('sideNoCoordinator')].filter(Boolean)
+    // Its own turn first, then what it waits on: threads, subagents, jobs.
+    leading && !rolling ? t(need > 0 ? 'working' : 'stateWorking') : works || goingOn(project.coordinator, t), !led && t('sideNoCoordinator')].filter(Boolean)
   const last = Math.max(0, project.coordinator?.lastTurnAt ?? 0, ...project.threads.map((thread) => thread.lastReportAt ?? 0))
   return {
     words: said.join(' · ') || [t('sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
-    tone: need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading || rolling ? 'work' : undefined, sessionId,
+    tone: need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading || rolling || project.coordinator?.subagents > 0 ? 'work' : undefined, sessionId,
     // Under the coordinator's field, where the project's name and its own work are seen already (0163 row 46).
     counts: [asks, works].filter(Boolean).join(' · '), need,
   }

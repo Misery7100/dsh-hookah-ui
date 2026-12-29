@@ -30,8 +30,8 @@ test('pull request title, body and the setting command (0105 rows 3, 6)', () => 
   assert.equal(reportBody(report), 'Fixed it.\n\nAll good.')
   // 0143 row 10: stored reports keep the line's old words, which stay out too; row 7's line shows.
   assert.equal(reportBody('Fixed it.\n\nNot named under Verified: A2\n\nNot settled yet: A3 (CI)'), 'Fixed it.\n\nNot settled yet: A3 (CI)')
-  const thread = { branch: 'threads/dot-1', lastReport: report, lastNamed: ['A1'], contract: { criteria: [{ id: 'A1', text: 'logs in' }, { id: 'A2', text: 'logs out' }] } }
-  assert.equal(prBody('Dot', thread), 'Fixed it.\n\nAll good.\n\nCriteria\n- [x] logs in\n- [ ] logs out\n\nOpened by Hookah Harness for thread threads/dot-1 of project Dot.')
+  const thread = { branch: 'hookah/dot-1', lastReport: report, lastNamed: ['A1'], contract: { criteria: [{ id: 'A1', text: 'logs in' }, { id: 'A2', text: 'logs out' }] } }
+  assert.equal(prBody('Dot', thread), 'Fixed it.\n\nAll good.\n\nCriteria\n- [x] logs in\n- [ ] logs out\n\nOpened by Hookah Harness for thread hookah/dot-1 of project Dot.')
   // 0143 row 8: a criterion CI or the owner settles says so, unticked.
   assert.ok(prBody('Dot', { ...thread, contract: { criteria: [...thread.contract.criteria, { id: 'A3', text: 'is covered', by: 'ci' }, { id: 'A4', text: 'reads well', by: 'owner' }] } })
     .includes('\n- [ ] logs out\n- [ ] is covered (settled by CI)\n- [ ] reads well (settled by the owner)\n'))
@@ -61,7 +61,7 @@ test('parseCommand covers every action and rejects junk', () => {
     thread({ dir: '/a', preset: 'review-loop', provider: 'p', model: 'strong', task: 'review x=1' }), 'leading options in any order; the rest is the task')
   assert.deepEqual(parseCommand('thread dot effort=max fix'), thread({ effort: 'max', task: 'fix' }), 'effort alone (0120 row 2)')
   assert.deepEqual(parseCommand('thread dot effort= fix').effort, undefined, 'an empty effort is unset')
-  assert.deepEqual(parseCommand('thread dot escalates=threads/dot-1 retry'), thread({ escalates: 'threads/dot-1', task: 'retry' }), 'escalates (0120 row 6)')
+  assert.deepEqual(parseCommand('thread dot escalates=hookah/dot-1 retry'), thread({ escalates: 'hookah/dot-1', task: 'retry' }), 'escalates (0120 row 6)')
   assert.equal(parseCommand('thread dot provider=p fix').error, 'thread takes provider= and model= together; model= is missing')
   assert.equal(parseCommand('thread dot model=m fix').error, 'thread takes provider= and model= together; provider= is missing')
   assert.equal(parseCommand('thread dot preset=plan').error, 'thread needs a task')
@@ -97,9 +97,9 @@ test('parseCommand covers every action and rejects junk', () => {
 })
 
 test('reportText: structured attributes, task, and a summary cut at the bound', () => {
-  const report = { sessionId: 's1', projectId: 'dot', turn: 3, reason: 'completed', dir: '/r', branch: 'threads/dot-1', task: 'fix "it"' }
+  const report = { sessionId: 's1', projectId: 'dot', turn: 3, reason: 'completed', dir: '/r', branch: 'hookah/dot-1', task: 'fix "it"' }
   const text = reportText(report, 'x'.repeat(30), 10)
-  assert.match(text, /^<thread-report session="s1" project="dot" turn="3" reason="completed" status="unknown" dir="\/r" branch="threads\/dot-1">\nTask: fix "it"\n\nx{10}\n\[summary cut at 10 characters\]\n<\/thread-report>$/)
+  assert.match(text, /^<thread-report session="s1" project="dot" turn="3" reason="completed" status="unknown" dir="\/r" branch="hookah\/dot-1">\nTask: fix "it"\n\nx{10}\n\[summary cut at 10 characters\]\n<\/thread-report>$/)
   assert.match(reportText(report, '  ', 10), /\(the turn produced no assistant text\)/)
   // 0156 row 1: the task by its title only, whatever the bound.
   assert.match(reportText({ ...report, task: `\n${'t'.repeat(80)}\nmore` }, 'ok', 10), /\nTask: t{71}…\n\nok\n<\/thread-report>$/)
@@ -147,9 +147,9 @@ test('projectForCwd matches the dir itself and its descendants, longest dir firs
 
 test('nextThreadName counts past the highest recorded thread of the project', () => {
   const threads = {
-    s1: { projectId: 'dot', branch: 'threads/dot-1' },
-    s2: { projectId: 'dot', branch: 'threads/dot-7' },
-    s3: { projectId: 'other', branch: 'threads/other-9' },
+    s1: { projectId: 'dot', branch: 'hookah/dot-1' },
+    s2: { projectId: 'dot', branch: 'hookah/dot-7' },
+    s3: { projectId: 'other', branch: 'hookah/other-9' },
   }
   assert.equal(nextThreadName(threads, 'dot'), 'dot-8')
   assert.equal(nextThreadName({}, 'dot'), 'dot-1')
@@ -488,7 +488,7 @@ test('a round report\'s replies, and which review threads are unanswered (0105 r
   assert.deepEqual([...prReplies('[R1] no heading')], [])
   const t = (resolved, ...bodies) => ({ resolved, comments: bodies.map((body) => ({ body, pending: body === 'draft' })) })
   assert.equal(unanswered(t(false, 'Rename this.')), true)
-  assert.equal(unanswered(t(false, 'Rename this.', 'Hookah (thread threads/dot-1): done')), false)
+  assert.equal(unanswered(t(false, 'Rename this.', 'Hookah (thread hookah/dot-1): done')), false)
   assert.equal(unanswered(t(false, 'Hookah (thread x): done', 'Still wrong.')), true)
   assert.equal(unanswered(t(false, 'Hookah (thread x): done', 'draft')), false, 'a pending comment is not yet posted')
   assert.equal(unanswered(t(true, 'Rename this.')), false)

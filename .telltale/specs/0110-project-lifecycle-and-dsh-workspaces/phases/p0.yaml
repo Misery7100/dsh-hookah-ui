@@ -659,3 +659,12 @@ entries:
   claim: "archive and unarchive only lost the pin; no workspace is touched"
   evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
   action: decided
+- n: 80
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: workspaces are not touched
+  evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
+  action: decided

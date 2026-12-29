@@ -59,8 +59,11 @@ export function routes(app) {
     const coordinatorRow = (p, row) => {
       const tokens = row.tokens ?? (p.coordinatorContext === undefined ? undefined : { used: p.coordinatorContext })
       const limit = app.valueOf(p, 'rolloverTokens')
+      const subagents = app.runningChildren(row.sessionId), jobs = app.inFlight(row.sessionId) - subagents
       return {
         ...row, tokens,
+        // What goes on between its turns.
+        ...(subagents > 0 ? { subagents } : {}), ...(jobs > 0 ? { jobs } : {}),
         // Archived in dsh, it gets no reports (0102 row 1): its threads' are the owner's again (0162 row 1).
         ...(archived.has(row.sessionId) ? { state: 'archived' } : {}),
         ...(p.coordinatorContext === undefined ? {} : { context: p.coordinatorContext }),
@@ -76,7 +79,7 @@ export function routes(app) {
       return summary && { ...summary, ...usageCost(store.data.prices, ...ledgers) }
     }
     const archived = app.archivedIds()
-    const named = threadNames()
+    const named = threadNames(), watched = Object.assign({}, ...Object.values(store.data.projects).map((project) => app.watchedPulls(project)))
     const threads = Object.entries(store.data.threads).filter(([, thread]) => thread.removedAt === undefined).map(([sessionId, thread]) => ({
       sessionId,
       projectId: thread.projectId,
@@ -98,12 +101,14 @@ export function routes(app) {
       // Nothing is owed by a thread already closed.
       reviewOwed: !archived.has(sessionId) && thread.state !== 'resolved' && app.reviewOwed(thread),
       ...(thread.review === undefined ? {} : { review: thread.review }),
-      ...(thread.pr === undefined ? {} : { pr: app.prState(sessionId, thread.pr) }),
+      ...(thread.pr !== undefined ? { pr: app.prState(sessionId, thread.pr) } : watched[sessionId] === undefined ? {} : { pr: watched[sessionId] }),
       ...(thread.usage === undefined ? {} : { usage: usageOf(thread.usage) }),
       // Linked by branch, as the owner reads them (0120 row 10).
       ...(thread.escalatedFrom === undefined ? {} : { escalatedFrom: store.data.threads[thread.escalatedFrom]?.branch }),
       ...(thread.escalatedTo === undefined ? {} : { escalatedTo: store.data.threads[thread.escalatedTo]?.branch }),
       ...liveFields(sessionId, thread.selection),
+      // Between turns while its subagents work, it is not idle.
+      ...(app.runningChildren(sessionId) > 0 ? { state: 'working' } : {}),
       // Archived is DSH's archive set (0104 row 3); resolved is stored.
       ...(archived.has(sessionId) ? { state: 'archived' }
         : thread.state === 'resolved' ? { state: 'resolved' } : {}),

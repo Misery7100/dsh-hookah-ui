@@ -2370,3 +2370,44 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 166 tests, 0 fail
   action: decided
+- n: 245
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    the prefix still had the old name of the product, and the row the one before it
+  evidence: plugins/projects/host/threads.js
+  action: departed
+  proposal: |-
+    ASSUMED: threads live where ctx.worktrees puts them, <dir>/<worktree pool>/hookah/<projectId>-<n> (pool default .agents/worktrees), on branch hookah/<projectId>-<n>; threads made before keep their names (sensencajo/, threads/). A new remote branch that a coordinator grants a push to is the thread's own, or hookah/ and a short topic; store.json records the returned path.
+- n: 246
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    no session event type was added; the page reads the store and dsh's services
+  evidence: "`node --test plugins/projects/test/requests.test.js` 0 failed"
+  action: decided
+- n: 247
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    the browser half is still one factory from build/index.mjs with nothing new required
+  evidence: "`node build/index.mjs --check` exit 0"
+  action: decided
+- n: 248
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: no model or provider name was added
+  evidence: "`node --test plugins/projects/test/threads.test.js` 0 failed"
+  action: decided

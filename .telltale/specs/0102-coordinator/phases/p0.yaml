@@ -1419,3 +1419,13 @@ entries:
     the switch of coordinators still moves held reports to the successor alone
   evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
   action: decided
+- n: 152
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: |-
+    threads still report to their coordinator alone; only the branch prefix changed
+  evidence: "`node --test plugins/projects/test/coordinator.test.js` 0 failed"
+  action: decided

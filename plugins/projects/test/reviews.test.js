@@ -167,7 +167,7 @@ test('carried reviews: a done report owes no new review when nothing changed sin
   assert.doesNotMatch(firstReport, /Review: none owed/)
   assert.equal((await state()).threads.find((t) => t.sessionId === ci).reviewOwed, true, 'a criterion CI settles skips no review')
   await toolOf('projects_review_brief').execute({ thread: ci })
-  assert.equal(await toolOf('projects_review_record').execute({ thread: ci, reply: 'A1: held — ok\nA2: unproven — CI only' }), 'review of threads/dot-2 recorded: 1 held')
+  assert.equal(await toolOf('projects_review_record').execute({ thread: ci, reply: 'A1: held — ok\nA2: unproven — CI only' }), 'review of hookah/dot-2 recorded: 1 held')
   assert.match(await say(2), /\n\nReview: none owed, nothing changed since the review of/)
   const after = (await stored()).projects.dot.stats
   assert.deepEqual([after.criteriaNamed - before.criteriaNamed, after.criteriaTotal - before.criteriaTotal, after.unproven ?? 0], [2, 2, before.unproven ?? 0])
@@ -312,20 +312,20 @@ test('proposed rules: the coordinator proposes from two threads, only the owner 
 
 test('an opened report names other threads by their tasks, the longest id first (0128 p0#51, 0140 row 18)', async () => {
   const root = tmp()
-  const thread = (n, task, extra = {}) => ({ projectId: 'dot', dir: '/w', task, branch: `threads/dot-${n}`, worktree: `/w/.wt/threads/dot-${n}`, createdAt: n, ...extra })
+  const thread = (n, task, extra = {}) => ({ projectId: 'dot', dir: '/w', task, branch: `hookah/dot-${n}`, worktree: `/w/.wt/hookah/dot-${n}`, createdAt: n, ...extra })
   writeFileSync(join(root, 'store.json'), JSON.stringify({
     format: 1, defaults: {},
     threads: {
-      s1: thread(1, 'fix the parser', { lastReport: 'Mine is threads/dot-1 in /w/.wt/threads/dot-1 (s1). Rebased on threads/dot-12 from s12 at /w/.wt/threads/dot-12.', lastReportedTurn: 2 }),
+      s1: thread(1, 'fix the parser', { lastReport: 'Mine is hookah/dot-1 in /w/.wt/hookah/dot-1 (s1). Rebased on hookah/dot-12 from s12 at /w/.wt/hookah/dot-12.', lastReportedTurn: 2 }),
       // 0145 row 3: a titled thread goes by its title, its ids worded the same way.
-      s4: thread(4, 'Rename it after threads/dot-1', { title: 'Rename for threads/dot-1' }),
+      s4: thread(4, 'Rename it after hookah/dot-1', { title: 'Rename for hookah/dot-1' }),
       s12: thread(12, `tidy ${'the module '.repeat(6)}`),
       // 0128 row 55: a task and a criterion that name another thread, and the thread's own branch.
-      s3: thread(3, 'Rebase threads/dot-3 on threads/dot-1 (s12).', { contract: { criteria: [{ id: 'A1', text: 'merges with threads/dot-12 and /w/.wt/threads/dot-1', check: 'x' }] } }),
+      s3: thread(3, 'Rebase hookah/dot-3 on hookah/dot-1 (s12).', { contract: { criteria: [{ id: 'A1', text: 'merges with hookah/dot-12 and /w/.wt/hookah/dot-1', check: 'x' }] } }),
     },
-    queued: { 'queued-1': { projectId: 'dot', args: { task: 'after threads/dot-1 and s3' }, by: 'command' }, 'queued-2': { projectId: 'dot', args: { title: 'After s1', task: 'wait for threads/dot-4, then s1' }, by: 'tool' } },
+    queued: { 'queued-1': { projectId: 'dot', args: { task: 'after hookah/dot-1 and s3' }, by: 'command' }, 'queued-2': { projectId: 'dot', args: { title: 'After s1', task: 'wait for hookah/dot-4, then s1' }, by: 'tool' } },
     projects: {
-      dot: { id: 'dot', name: 'Dot', dirs: ['/w'], threadDefaults: { provider: '', model: '' }, coordinatorDefaults: { provider: '', model: '' }, prWaits: { 'https://x/pull/1': { at: 1 }, 'https://x/pull/2': { at: 2 } }, ruleProposals: [{ id: 1, rule: 'Rebase first.', why: 'threads/dot-1 and threads/dot-12 both hit it.', threads: ['s1', 's3', 's4'], at: 1, by: 'hub' }] },
+      dot: { id: 'dot', name: 'Dot', dirs: ['/w'], threadDefaults: { provider: '', model: '' }, coordinatorDefaults: { provider: '', model: '' }, prWaits: { 'https://x/pull/1': { at: 1 }, 'https://x/pull/2': { at: 2 } }, ruleProposals: [{ id: 1, rule: 'Rebase first.', why: 'hookah/dot-1 and hookah/dot-12 both hit it.', threads: ['s1', 's3', 's4'], at: 1, by: 'hub' }] },
     },
   }))
   const routes = {}
@@ -335,11 +335,11 @@ test('an opened report names other threads by their tasks, the longest id first 
   const long = `"tidy ${'the module '.repeat(6)}`.slice(0, 40) + '…"'
   // The thread's own ids stay for the panel's scrub; another thread's read as its task, never cut inside a longer one.
   assert.equal(project.threads.find((t) => t.sessionId === 's1').lastReport,
-    `Mine is threads/dot-1 in /w/.wt/threads/dot-1 (s1). Rebased on ${long} from ${long} at ${long}.`)
+    `Mine is hookah/dot-1 in /w/.wt/hookah/dot-1 (s1). Rebased on ${long} from ${long} at ${long}.`)
   assert.equal(project.ruleProposals[0].why, `"fix the parser" and ${long} both hit it.`)
   // 0128 row 55: tasks and criteria read the same way, in rows and queued starts; the store keeps the text as written.
   const s3 = project.threads.find((t) => t.sessionId === 's3')
-  assert.equal(s3.task, `Rebase threads/dot-3 on "fix the parser" (${long}).`)
+  assert.equal(s3.task, `Rebase hookah/dot-3 on "fix the parser" (${long}).`)
   assert.deepEqual(s3.criteria.map((c) => c.text), [`merges with ${long} and "fix the parser"`])
   // A quoted task that names threads itself brings no id back.
   assert.deepEqual(project.queued.map((q) => [q.task, q.fullTask]), [['after "fix the parser" and "Rebase a thread on a thread (a thread)."', undefined],
@@ -348,7 +348,7 @@ test('an opened report names other threads by their tasks, the longest id first 
   assert.deepEqual([s4.task, s4.fullTask], ['Rename for "fix the parser"', 'Rename it after "fix the parser"'])
   assert.ok(!('fullTask' in s3), 'only beside a title')
   assert.deepEqual(project.ruleProposals[0].tasks, ['fix the parser', `Rebase "Rebase a thread on a thread (a thread)." on "fix the parser" (${long}).`, 'Rename for "fix the parser"'])
-  assert.equal(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads.s3.task, 'Rebase threads/dot-3 on threads/dot-1 (s12).')
+  assert.equal(JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads.s3.task, 'Rebase hookah/dot-3 on hookah/dot-1 (s12).')
   // 0141 row 6: the panel gets how many pull requests Hookah watches.
   assert.equal(project.prWaits, 2)
   ctx.dispose()
@@ -580,7 +580,7 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   // While it runs the thread counts as at work (p1#9).
   await end(busy, 1)
   for (const tool of ['projects_review_brief', 'projects_review_record']) {
-    await assert.rejects(toolOf(tool).execute({ thread: busy, reply: 'A1: held' }), /^Error: Hookah is reviewing threads\/dot-2; its report brings the verdict$/)
+    await assert.rejects(toolOf(tool).execute({ thread: busy, reply: 'A1: held' }), /^Error: Hookah is reviewing hookah\/dot-2; its report brings the verdict$/)
   }
   await assert.rejects(close(busy, 'resolve'), new RegExp(`^Error: thread ${busy} is under review; its report brings the verdict$`))
   await assert.rejects(close(busy, 'archive'), /is still working \(review\); wait for its report/)
@@ -604,7 +604,7 @@ test('a review that is overtaken, or whose thread, project or coordinator goes, 
   const nextId = (await store()).projects.dot.coordinatorSessionId
   assert.notEqual(nextId, hub.id)
   const brief = bench.live.get(nextId).followups[0].content[0].text
-  assert.match(brief, /- threads\/dot-3 [^\n]*, under review, its report comes to you\n/)
+  assert.match(brief, /- hookah\/dot-3 [^\n]*, under review, its report comes to you\n/)
   assert.doesNotMatch(brief, /subagents? still runs?/)
 
   // The coordinator is archived meanwhile: the verdict is kept and the report skipped, as any is then (p1#15).
@@ -725,11 +725,11 @@ test('a start names the open work whose scope shares files, and a pull request t
   assert.equal(share(one), undefined)
   assert.equal(share(await start()), undefined)
   assert.equal(share(await start(['docs/**'])), undefined)
-  assert.equal(share(await start(['src/deep/**'])), 'Its scope shares 1 file with threads/dot-1, such as src/deep/c.js: expect a conflict, or let one wait for the other.')
-  assert.equal(share(await start(['**'])), ['Its scope shares 4 files with threads/dot-1, such as CHANGELOG.md', 'Its scope shares 1 file with threads/dot-3, such as docs/x.md', 'Its scope shares 1 file with threads/dot-4, such as src/deep/c.js']
+  assert.equal(share(await start(['src/deep/**'])), 'Its scope shares 1 file with hookah/dot-1, such as src/deep/c.js: expect a conflict, or let one wait for the other.')
+  assert.equal(share(await start(['**'])), ['Its scope shares 4 files with hookah/dot-1, such as CHANGELOG.md', 'Its scope shares 1 file with hookah/dot-3, such as docs/x.md', 'Its scope shares 1 file with hookah/dot-4, such as src/deep/c.js']
     .map((text) => `${text}: expect a conflict, or let one wait for the other.`).join(' '))
   // Largest first, and three at most.
-  const named = (text) => [...share(text).matchAll(/shares (\d) files? with threads\/dot-(\d)/g)].map(([, n, dot]) => `${dot}:${n}`)
+  const named = (text) => [...share(text).matchAll(/shares (\d) files? with hookah\/dot-(\d)/g)].map(([, n, dot]) => `${dot}:${n}`)
   assert.deepEqual(named(await start(['src/**'])), ['1:3', '5:3', '4:1'])
   assert.deepEqual(named(await start(['src/**', 'docs/**'])), ['5:4', '1:3', '6:3'])
   // A file whose change needs no review is shared by nature.
@@ -741,14 +741,14 @@ test('a start names the open work whose scope shares files, and a pull request t
   assert.equal(share(await start(['src/a.js'])), undefined)
   await toolOf('projects_watch_pull_request').execute({ url: 'https://github.com/o/r/pull/1' })
   const poll = async (over) => {
-    watched.get(1)({ snapshot: { state: 'open', checksRollup: 'success', checks: [], updatedAt: new Date(Date.now() - 6 * 60_000).toISOString(), unresolvedThreads: 0, reviewDecision: 'approved', mergeability: 'mergeable', headBranch: 'threads/dot-1', ...over } })
+    watched.get(1)({ snapshot: { state: 'open', checksRollup: 'success', checks: [], updatedAt: new Date(Date.now() - 6 * 60_000).toISOString(), unresolvedThreads: 0, reviewDecision: 'approved', mergeability: 'mergeable', headBranch: 'hookah/dot-1', ...over } })
     await wait(30)
   }
   const told = () => hub.followups.filter((m) => m.source.kind === 'projects-pr-wait').map((m) => m.content[0].text)
   const IDLE = 'No thread is running. When an item is ready that shares no files with this pull request, start it now; otherwise tell the owner what waits for the merge.'
   await poll({ headSha: 'a1' })
   assert.ok(told().at(-1).endsWith(` ${IDLE}`))
-  assert.match(share(await start(['src/a.js'])), /^Its scope shares 1 file with threads\/dot-1, such as src\/a\.js/)
+  assert.match(share(await start(['src/a.js'])), /^Its scope shares 1 file with hookah\/dot-1, such as src\/a\.js/)
 
   // Row 3: only when nothing but the merge is left, and nothing runs, is under review or is queued.
   let n = 0
@@ -820,7 +820,7 @@ test('a start names the open work whose scope shares files, and a pull request t
     services.worktrees.create = async (_a, { name }) => ({ path: worktree, branch: name, baseCommit: 'e'.repeat(40), repositoryRoot: repo })
     return bench.tools.findLast(([key, t]) => key === hub.id && t.name === 'projects_spawn_thread')[1].execute({ dir: repo, title: 't', task: 't', criteria, scope }, { agent: hub })
   }
-  assert.equal(share(await later(['src/**'], repo)), 'Its scope shares 3 files with threads/dot-1, such as src/a.js: expect a conflict, or let one wait for the other.')
+  assert.equal(share(await later(['src/**'], repo)), 'Its scope shares 3 files with hookah/dot-1, such as src/a.js: expect a conflict, or let one wait for the other.')
   // A folder git cannot list never fails the start.
   assert.match(await later(['src/**'], tmp()), /^thread [^ ]+ started on /)
   assert.equal(warned.filter((text) => /^hookah-projects: scope of .* not compared: /.test(text)).length, 1)

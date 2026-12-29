@@ -134,6 +134,9 @@ export function apply(ctx) {
   })
   const owners = ownerSource()
   ctx.inject(['sessionOwners'], c => { c.effect(() => owners.from(c.sessionOwners), 'hookah-ui owners of sessions') })
+  // The start screen of Code lists no session that another mode has.
+  const elsewhere = ownerSource()
+  ctx.inject(['hookahModes'], c => { c.effect(() => elsewhere.from({ ownerOf: c.hookahModes.elsewhere, subscribe: c.hookahModes.learnt }), 'hookah-ui sessions of other modes') })
   // Spec 0163 row 46.
   ctx.inject(['locale'], c => {
     const name = 'hookah.composer.facts', say = c.locale.bind('forgePanel'), sources = new Map()
@@ -144,7 +147,7 @@ export function apply(ctx) {
     const marks = c.uiSession.sessionStatus
     c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
     const face = {
-      hooks: { tasks: tasks.face, requests: states, owners: owners.face, ready: marks.readingReady },
+      hooks: { tasks: tasks.face, requests: states, owners: owners.face, elsewhere: elsewhere.face, ready: marks.readingReady },
       time: times(c.locale.bind('workspace')), words: text => c.locale.resolveText(text),
       open: id => { c.uiWorkspace.openSession(id) },
       openTasks: () => { c.layout.selectPanel('schedules') },

@@ -3082,3 +3082,12 @@ entries:
   evidence: |-
     `node --test plugins/ test/` in two halves: 581 tests, 0 fail; the packed 0.8.0 ran in a throwaway dsh 0.3.0-rc.2, its page opened in Chat, Code and Projects without an error
   action: decided
+- n: 296
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T15:05:07Z"
+  attempt: 1
+  claim: the look still changes dsh through its own copies and slots only
+  evidence: "`node --test plugins/ui/test/` 0 failed"
+  action: decided
