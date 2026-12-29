@@ -1,0 +1,179 @@
+# telltale: the log of phase 3 of spec 0163: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 163
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-29T00:09:21Z"
+  plan: |-
+    Build order and rows. (1) Chat, rows 12, 13, 14: host half plugins/ui/host/chat.js makes the folder and dsh's workspace, tells the page its folders, and has the owner-only route that changes the folder; plugins/ui/client/chat.js registers the mode; modes.js gains what a blank session of a mode shows (home), the last session of each mode, and arriving in a new window; the workspace copy leaves a mode's own workspaces out of Code and out of new sessions, and lists chats as Pinned and Recents with dsh's own rows; the conversation copy draws greeting, placeholder and no folder row; CSS under html[data-hui-plain] hides the header's buttons, the views and the session panel in a chat. (2) Projects, rows 7, 14, 15, 16, 26, 27: the panel in dsh's main slot becomes the start screen and draws dsh's own conversation.content for the chosen coordinator, so no input field of ours; Needs you, Working now and figures under it; a project without a coordinator has its page there too, on a session made without a first turn, whose brief goes out with the first message; an archived project keeps its page; the way back from a thread leads to its coordinator. (3) Settings, row 13. (4) Tests, docs, changelog. Not settled by the spec and decided here: a coordinator made for that page counts as none until its first message, so no report starts it; Chat off leaves its workspace to Code; chats go by time, without dragging; without the look the panel also lists the projects. Rejected: an input field of our own (one more copy of dsh's), and drawing the start screen in the main view over a session that has messages. LOCKED 0128 rows 1 to 3 describe the old page: the owner approved the start screen with its project chooser on the canvas (0163 row 14), so they get an owner amendment at the end.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T00:27:55Z"
+  attempt: 1
+  claim: |-
+    Row 15 does not say what the field writes to before there is a coordinator.
+  evidence: plugins/projects/host/coordinator.js
+  action: decided
+  proposal: |-
+    ASSUMED: The page of a project without a coordinator writes to a session the host makes for it and keeps as project.draftCoordinator (owner-only POST /hookah/projects/project/draft). It counts as no coordinator, is not pinned and is sent nothing. Its first step with a message makes it the coordinator, with the brief put before the message. It is dropped when another coordinator starts or the coordinator's model or preset changes.
+  options:
+  - "An input field of our own: no files, commands or model menu"
+  - "Start the coordinator when the page opens: a paid turn nobody asked for"
+  lean: a draft session
+- n: 3
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T00:27:55Z"
+  attempt: 1
+  claim: |-
+    The page in the main slot cannot go: the start screen needs a place where no session is shown, and an archived project has no session to stand in.
+  evidence: plugins/projects/client/index.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: With the look, dsh's main slot holds the start screen of Projects, the page of a project without a coordinator, and the project page of an archived one. Without the look, where neither the switch nor the field's words exist, it holds the list of projects and that page as before; a led project's row opens its coordinator's session.
+  options:
+  - |-
+    Draw the start screen in the main view over a session: it would belong to one with messages
+  - "Drop the list without the look: Projects could not be reached there"
+  lean: keep the slot
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:27:55Z"
+  attempt: 1
+  claim: |-
+    A thread's way back has no page to go to once its project has a coordinator.
+  evidence: plugins/projects/client/index.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The way back in a thread's or a former coordinator's session leads to the current coordinator's session, and to the project's page when nobody coordinates it.
+  options:
+  - |-
+    No way back: the coordinator is one click away in the sidebar, but not on a phone
+  lean: to the coordinator
+- n: 5
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:27:55Z"
+  attempt: 1
+  claim: |-
+    Row 14 does not name the figures, nor what happens after the first message.
+  evidence: plugins/projects/client/Home.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+  options:
+  - "Stay on the start screen after sending: the reply would be out of sight"
+  lean: open the session
+- n: 6
+  at: "2026-12-29T00:27:55Z"
+  note: |-
+    Left out on purpose: the header bar with the name on the page of a project without a coordinator, for its greeting is the name. Known edge: with Show project sessions in Code on, New session in a project's own folder can reuse the blank draft, whose first message then makes it the coordinator. A blank Chat session is reused in the same way, which is wanted.
+- n: 7
+  decision: 39
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: |-
+    The shortcut for a new session starts one where the mode is: in Chat it makes a chat.
+  evidence: plugins/ui/patches/dsh-client-ui-workspace.patch
+  action: departed
+  proposal: |-
+    ASSUMED: dsh's shortcut for a new session starts one of the mode shown: in Chat a chat, in Code and Projects as dsh does.
+  options:
+  - "Leave the shortcut to Code: in Chat it would jump out of the mode"
+  lean: of the mode shown
+- n: 8
+  decision: 38
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: |-
+    In Chat a new session without a named workspace goes to the folder for chats, also when dsh starts one by itself.
+  evidence: plugins/ui/patches/dsh-client-ui-workspace.patch
+  action: departed
+  proposal: |-
+    ASSUMED: A new session without a named workspace goes to the folder for chats in the mode Chat, else to the workspace on screen, else to Code's latest. A window that opens on a blank session where Code has no row goes to a new one.
+  options:
+  - |-
+    A blank session in a project's folder stays: nothing in the sidebar shows where it is
+  lean: as built
+- n: 9
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: |-
+    Row 12 does not say what else a chat leaves out, whose the older folders are, or how chats are ordered.
+  evidence: plugins/ui/client/styles/chat.css
+  action: departed
+  proposal: |-
+    ASSUMED: A chat's page has its messages and the field: no header buttons, no switch to Trajectory, no folder and no preset. Chats go by their last activity and are not dragged; an archived one is reached with Undo, not listed. Every folder chats were ever kept in stays Chat's. A workspace that has sessions already is refused as the folder. If the folder cannot be made, Chat is not in the switch and Settings says why. Only the owner has the mode.
+  options:
+  - |-
+    Keep dsh's header: change requests and schedules have no use without a repository
+  - |-
+    Let any workspace become the folder: its sessions would leave Code for good
+  lean: as built
+- n: 10
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: |-
+    Row 13 does not say when Open at counts, nor what happens when that mode is off.
+  evidence: plugins/ui/client/modes.js
+  action: departed
+  proposal: |-
+    ASSUMED: Open at counts once for each browser tab, before the session dsh brings back. A mode that is off is not offered and reads as Last used; a window waits 10 seconds for a mode that does not come and then is in Code.
+  options:
+  - "Count at every reload: a reload would lose the reader's place"
+  lean: once per tab
+- n: 11
+  decision: 15
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: |-
+    Row 15 names a page with a name and a field; a project may already have threads, or be paused.
+  evidence: plugins/projects/client/Home.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: Under the field the page of a project without a coordinator has Settings and Start a thread without one, or Resume while it is paused, and the project's threads if it has any.
+  options:
+  - "The field alone: settings and old threads would be out of reach"
+  lean: as built
+- n: 12
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T00:38:01Z"
+  attempt: 1
+  claim: Row 36 says what Projects and Code open, not Chat.
+  evidence: plugins/ui/client/chat.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: Pressing Chat opens the chat seen last in this window, else a new one.
+  options:
+  - "Always a new one: going back and forth would lose the chat"
+  lean: the last one
+- n: 13
+  at: "2026-12-29T00:38:01Z"
+  note: |-
+    Departs from 0129 rows 5 and 6: the way back no longer opens the thread's row, since it leads to the coordinator's session, whose panel lists the threads. The figures count archived projects too, as the old overview did. What is typed moves along when another project is chosen, through dsh's own moveDraft.
+- n: 14
+  at: "2026-12-29T00:38:01Z"
+  review: |-
+    33 findings: 15 fixed (bugs: the field's project, moved text, a held first message, drafts dropped while made or with their project, stuck modes, repositories as the chat folder, silent failures, late sessions; omitted tests and docs), 11 logged (p3#7-12 and the note), 7 already logged or as before

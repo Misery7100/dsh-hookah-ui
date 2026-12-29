@@ -79,7 +79,7 @@ test('what could not be done is said, and a change that waits for a restart keep
 })
 
 /** The built browser half on a page: what it registers, and the settings page drawn as a tree of plain objects. */
-function page(access = true, asked, modes = { status: 'loading' }) {
+function page(access = true, asked, modes = { status: 'loading' }, told) {
   const cells = [], slots = {}, focused = []
   let at = 0, entry, effects = []
   const cell = make => { const i = at++; if (!(i in cells)) cells[i] = make(); return [cells[i], value => { cells[i] = value }] }
@@ -90,7 +90,7 @@ function page(access = true, asked, modes = { status: 'loading' }) {
     '@deepseek-ai/dsh-client-ui-primitives/client': { Switch: 'Switch', IconChevronLeftOutlineRegular: 'svg', IconChevronRightOutlineRegular: 'svg', IconWarningOutlineRegular: 'svg' },
   }
   const styles = [], document = { createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild: style => styles.push(style.textContent) } }
-  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} }, ...asked && { [Symbol.for('hookah-harness.settings.page')]: asked } })
+  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} }, __HOOKAH_UI_MODES__: told, ...asked && { [Symbol.for('hookah-harness.settings.page')]: asked } })
   const rows = { 'hookah-ui': true, 'hookah-projects': false }
   const ctx = {
     effect: run => run(), on: () => () => {}, inject: (_, run) => run(ctx),
@@ -111,7 +111,7 @@ function page(access = true, asked, modes = { status: 'loading' }) {
       if (node === undefined || node === null || node === false) return ''
       if (Array.isArray(node)) return node.map(walk).join('')
       if (typeof node !== 'object') return String(node)
-      if (typeof node.type === 'function') return walk(node.type(node.props))
+      if (typeof node.type === 'function') { all.push({ ...node, text: '' }); return walk(node.type(node.props)) }
       const found = { ...node, text: '' }
       all.push(found)
       if (typeof node.props.ref === 'function') node.props.ref({ focus: () => focused.push(node.props.className) })
@@ -151,7 +151,7 @@ test('the page lists each plugin with its switch, and opens what the plugin put 
   assert.equal(now.find('slot').props.only, 'hookah-projects')
 })
 
-test('the group Modes is there with the look and Projects on, and says when a change was not saved (0163 row 13)', async () => {
+test('the row of project sessions is there with the look and Projects on, and says when a change was not saved (0163 row 13)', async () => {
   const modes = { status: 'ready', writable: true, value: {}, refuses: true }, p = page(true, undefined, modes), LABEL = 'Show project sessions in Code'
   await p.settle()
   assert.equal(p.draw().find('Switch', LABEL), undefined, 'Projects is off')
@@ -164,6 +164,24 @@ test('the group Modes is there with the look and Projects on, and says when a ch
   p.draw().find('Switch', LABEL).props.onChange(true); await p.settle()
   now = p.draw()
   assert.deepEqual([now.find('Switch', LABEL).props.checked, now.all.some(e => e.props.role === 'alert')], [true, false])
+})
+
+test('Modes: Chat with its folder, and Open at offers only what is on (0163 row 13)', async () => {
+  const modes = { status: 'ready', writable: true, value: { openAt: 'projects' } }
+  const p = page(true, undefined, modes, { chat: true, folders: ['/home/chats'], broken: 'no space left' })
+  await p.settle()
+  const openAt = () => { const { value, options } = p.draw().all.find(e => e.props.label === 'Open at' && e.props.options).props; return [value, ...options.map(({ id }) => id)] }
+  const why = () => p.draw().all.filter(e => e.props.role === 'alert').map(e => e.text), folder = () => p.draw().find('form')?.text
+  assert.deepEqual(openAt(), ['last', 'last', 'chat', 'code'], 'Projects is off')
+  assert.match(folder(), /\/home\/chats/)
+  assert.deepEqual(why(), ['Chat is not in the switch: no space left'])
+  modes.value = { openAt: 'chat', chatFolders: ['/other', '/home/chats'] }
+  assert.deepEqual([openAt()[0], why()], ['chat', []], 'another folder has not failed')
+  assert.match(folder(), /\/other/)
+  p.draw().find('Switch', 'Chat').props.onChange(false); await p.settle()
+  assert.deepEqual(modes.sent, ['chat', false])
+  modes.value = { chat: false, openAt: 'chat' }
+  assert.deepEqual([openAt(), folder()], [['last', 'last', 'code'], undefined])
 })
 
 test('who may not manage plugins has no such page, and its styles reach no other plugin', () => {

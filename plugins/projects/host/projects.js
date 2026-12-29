@@ -263,6 +263,8 @@ export function projects(app) {
     if (options.coordinatorPreset !== undefined) {
       project.coordinatorDefaults = { provider: '', model: '', reasoningEffort: '', ...project.coordinatorDefaults, preset: options.coordinatorPreset }
     }
+    // A draft has the old ones; the page asks for another.
+    if (coordinator !== undefined || options.coordinatorPreset !== undefined) app.dropDraft(project)
     if (dirs !== undefined) project.dirs = dirs
     if (checks !== undefined) {
       if (Object.keys(checks).length === 0) delete project.checks
@@ -357,6 +359,7 @@ export function projects(app) {
   function removeProject(id) {
     if (store.data.projects[id] === undefined) throw new Error(`unknown project ${id}`)
     if (store.data.projects[id].rollover !== undefined) throw new Error(`project ${id} is rolling over; remove it when that is done`)
+    app.dropDraft(store.data.projects[id])
     delete store.data.projects[id]
     app.dropQueued(id)
     const removedAt = new Date().toISOString()
@@ -410,8 +413,9 @@ export function projects(app) {
     await app.tellCoordinator(project, `The owner resumed project ${project.name}, paused ${hhmm(pausedAt)} to ${hhmm(Date.now())} UTC (${pauseReason}). Turns the pause stopped: ${stopped.join(', ') || 'none'}. Held messages follow; a stopped thread continues only when you message it.`, 'pause')
     let delivered = 0
     for (const { sessionId, message } of held) {
-      if (await app.followupTo(sessionId, message).then(() => true, (error) => {
-        ctx.logger?.warn?.(`hookah-projects: held message to ${sessionId} not sent: ${error?.message ?? error}`)
+      // One without a session was held for a draft that is gone.
+      if (await Promise.resolve(sessionId ?? app.draftCoordinator(id).then((made) => made.sessionId)).then((to) => app.followupTo(to, message)).then(() => true, (error) => {
+        ctx.logger?.warn?.(`hookah-projects: held message to ${sessionId ?? 'the coordinator'} not sent: ${error?.message ?? error}`)
       })) delivered++
     }
     return `project ${id} resumed; ${delivered} held messages delivered`
@@ -467,6 +471,7 @@ export function projects(app) {
       }
     }
     project.archivedAt = new Date().toISOString()
+    app.dropDraft(project)
     // DSH stopped the reviewers with the coordinator; no one is left to read their reports (0147 p1#15).
     for (const sessionId of sessions) app.reviewing.get(sessionId)?.stop(undefined)
     app.dropQueued(id)

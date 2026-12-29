@@ -217,6 +217,7 @@ export function coordinator(app) {
       const ignored = Object.keys(options).length === 0 ? '' : `; ${Object.keys(options).join(', ')} not applied`
       return `project ${id} already has coordinator ${project.coordinatorSessionId}${ignored}`
     }
+    dropDraft(project)
     // Options overlay the defaults the settings modal may have stored.
     const stored = project.coordinatorDefaults
     const defaults = {
@@ -225,26 +226,91 @@ export function coordinator(app) {
       model: options.model ?? stored?.model ?? '',
       reasoningEffort: options.effort ?? stored?.reasoningEffort ?? '',
     }
-    // Reports made without a coordinator were skipped: only how each ended is stored (0162 row 1).
+    const { sessionId, home } = await openCoordinator(project, caller, defaults, coordinatorBrief(project, waitingOf(project)))
+    return `coordinator ${sessionId} created for project ${id} in ${home}; its threads now report to it`
+  }
+
+  /** Reports made without a coordinator were skipped: only how each ended is stored (0162 row 1). */
+  function waitingOf(project) {
     const archived = app.archivedIds()
-    const waiting = Object.entries(store.data.threads)
+    return Object.entries(store.data.threads)
       .filter(([id, t]) => t.projectId === project.id && t.removedAt === undefined && t.state !== 'resolved' && !archived.has(id)
         && (t.lastStatus === 'blocked' || t.lastStatus === 'question' || t.check?.passed === false || app.reviewOwed(t)))
       .map(([id, t]) => `- ${t.branch} (${id}): ${t.check?.passed === false ? 'its check failed' : t.lastStatus === 'question' ? 'has a question' : t.lastStatus === 'blocked' ? 'blocked' : 'done, review owed'}`)
-    const { sessionId, home } = await openCoordinator(project, caller, defaults, coordinatorBrief(project, waiting))
-    return `coordinator ${sessionId} created for project ${id} in ${home}; its threads now report to it`
+  }
+
+  /** Per project, the draft being made. */
+  const drafting = new Map()
+  /**
+   * The session the page's field writes to while the project has no coordinator, or an archived one (0163 row 15). It is
+   * kept as draftCoordinator and becomes the coordinator with its first message, so until then every report, review and
+   * recovery finds none. A draft dsh no longer has is made again.
+   * @returns {Promise<{ sessionId: string }>} the draft, or the coordinator that is there.
+   */
+  async function draftCoordinator(id) {
+    const project = app.projectOf(id)
+    if (project.archivedAt !== undefined) throw new Error(`project ${id} is archived; unarchive it first`)
+    if (project.coordinatorSessionId !== undefined && !app.archivedIds().has(project.coordinatorSessionId)) return { sessionId: project.coordinatorSessionId }
+    if (!drafting.has(id)) {
+      drafting.set(id, (async () => {
+        const kept = project.draftCoordinator
+        if (kept !== undefined && !app.archivedIds().has(kept) && (ctx.agents.get(kept) !== undefined || (await ctx.get('sessionPersistence')?.stat(kept))?.header !== undefined)) return kept
+        const { sessionId } = await openCoordinator(project, undefined, project.coordinatorDefaults ?? { preset: '', provider: '', model: '', reasoningEffort: '' }, undefined, 'draftCoordinator')
+        return sessionId
+      })().finally(() => drafting.delete(id)))
+    }
+    const sessionId = await drafting.get(id)
+    if (store.data.projects[id]?.draftCoordinator === sessionId) return { sessionId }
+    // Dropped while it was being made, when dsh had no session to archive yet.
+    archiveDraft(sessionId)
+    return draftCoordinator(id)
+  }
+
+  const archiveDraft = (sessionId) => {
+    Promise.resolve(ctx.get('workspaceRegistry')?.archiveSession(sessionId))
+      .catch((error) => ctx.logger?.warn?.(`hookah-projects: draft ${sessionId} not archived: ${error?.message ?? error}`))
+  }
+
+  /**
+   * Forget a draft: another coordinator was started, its preset or model changed, or the project goes. dsh never lists
+   * it, for it is blank. A message a pause held for it waits for whoever coordinates at Resume.
+   */
+  function dropDraft(project) {
+    if (project.draftCoordinator === undefined) return
+    const sessionId = project.draftCoordinator
+    delete project.draftCoordinator
+    for (const held of project.held ?? []) if (held.sessionId === sessionId) delete held.sessionId
+    store.save()
+    archiveDraft(sessionId)
+  }
+
+  /** A draft's first step makes it the project's coordinator, and its brief goes before the owner's message (0163 row 15). */
+  async function adoptDraft(project, payload, next) {
+    const decision = await next()
+    if (decision.kind === 'reject' || decision.messages.length === 0 || project.draftCoordinator !== payload.agent.id) return decision
+    const brief = coordinatorBrief(project, waitingOf(project), true)
+    if (project.coordinatorSessionId !== undefined) (project.previousCoordinators ??= []).push(project.coordinatorSessionId)
+    project.coordinatorSessionId = payload.agent.id
+    for (const key of ['draftCoordinator', 'coordinatorContext', 'coordinatorResumedTurn', 'coordinatorPinned']) delete project[key]
+    project.updatedAt = Date.now()
+    app.skipLogged.delete(project.id)
+    store.save()
+    store.flush()
+    void pinCoordinator(payload.agent.id)
+    return { ...decision, messages: [userMessage(brief, 'projects-brief'), ...decision.messages] }
   }
 
   /**
    * Create a project's coordinator session, join it to the workspace, pin it and send it `brief` (0110 row 18, 0113
    * rows 4, 9-10); a rollover's successor is made the same way (0127 row 9). A failed create restores what was stored.
+   * Without a brief it is a draft: neither pinned nor sent anything.
    */
-  async function openCoordinator(project, caller, defaults, brief) {
+  async function openCoordinator(project, caller, defaults, brief, seat = 'coordinatorSessionId') {
     // Recorded before the first await: a concurrent command sees it and creates nothing,
     // and the agent/created listener already knows the session as this project's coordinator.
     const sessionId = `session-${randomUUID()}`
-    const before = { id: project.coordinatorSessionId, defaults: project.coordinatorDefaults }
-    project.coordinatorSessionId = sessionId
+    const before = { id: project[seat], defaults: project.coordinatorDefaults }
+    project[seat] = sessionId
     project.coordinatorDefaults = defaults
     let handle
     let home
@@ -258,8 +324,8 @@ export function coordinator(app) {
         ...composed,
       })
     } catch (error) {
-      if (project.coordinatorSessionId === sessionId) {
-        for (const [key, value] of [['coordinatorSessionId', before.id], ['coordinatorDefaults', before.defaults]]) {
+      if (project[seat] === sessionId) {
+        for (const [key, value] of [[seat, before.id], ['coordinatorDefaults', before.defaults]]) {
           if (value === undefined) delete project[key]
           else project[key] = value
         }
@@ -270,8 +336,9 @@ export function coordinator(app) {
     app.skipLogged.delete(project.id)
     store.save()
     await app.joinWorkspace(sessionId, home)
-    await pinCoordinator(sessionId)
+    if (brief !== undefined) await pinCoordinator(sessionId)
     app.nameSession(handle.agent.session, `${project.name} coordinator`)
+    if (brief === undefined) return { sessionId, home }
     // Its first turn takes it out of DSH's blank state, so the sidebar shows it (0110 row 18).
     try {
       handle.agent.followup(userMessage(brief, 'user'))
@@ -281,8 +348,8 @@ export function coordinator(app) {
     return { sessionId, home }
   }
 
-  /** The project `sessionId` coordinates, if any. */
-  const coordinatedProject = (sessionId) => Object.values(store.data.projects).find((p) => p.coordinatorSessionId === sessionId)
+  /** The project `sessionId` coordinates, or will with its first message, if any. */
+  const coordinatedProject = (sessionId) => Object.values(store.data.projects).find((p) => p.coordinatorSessionId === sessionId || p.draftCoordinator === sessionId)
   // Rollovers: the same minute, their own pass (0127 rows 5, 7, 13, 15).
   let rolloverPass
   const checkRollovers = () => {
@@ -364,7 +431,7 @@ export function coordinator(app) {
   const notice = (project, text) => userMessage(`<projects-notice project="${project.name}">\n${text}\n</projects-notice>`, 'projects-notice')
 
   Object.assign(app, {
-    pinCoordinator, turnEnded, autoFailed, kTokens, startRollover, createCoordinator, coordinatedProject, gateRollover,
+    pinCoordinator, turnEnded, autoFailed, kTokens, startRollover, createCoordinator, draftCoordinator, dropDraft, adoptDraft, coordinatedProject, gateRollover,
     liveCoordinator, tellCoordinator, notice, watchRollovers, watchTurns,
   })
 }

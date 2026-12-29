@@ -19,6 +19,7 @@ import { Approved, RequestFacts } from './Request.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
 import { ownerSource, requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
+import { chatMode, chatTexts, watchPlain } from './chat.jsx'
 import { updateSource, watchUpdates } from './updates.js'
 
 export const inject = ['slots']
@@ -113,7 +114,7 @@ export function apply(ctx) {
   })
   // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
   ctx.inject(['locale', 'connection'], c => {
-    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang] }]))), 'hookah-ui words')
+    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang], ...chatTexts[lang] }]))), 'hookah-ui words')
     const say = c.locale.bind('settings'), account = c.locale.bind('settings.account'), signedIn = () => account('signedIn')
     const own = (name, component) => c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-here', order: -1, locale: NS }, component))
     own('sidebar.footer.action', props => <Here {...props} signedIn={signedIn} />)
@@ -140,6 +141,40 @@ export function apply(ctx) {
       markRead: id => { marks.mark(id, false).catch(() => {}) },
     }
     c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
+  })
+  // Spec 0163 row 12: Chat, once the host half has told of its folders. What is saved later in this window counts from then on.
+  ctx.inject(['locale', 'hookahModes', 'sessions', 'workspaces', 'uiWorkspace', 'configForms', 'uiSession', 'uiSession.sessionStatus'], c => {
+    const told = globalThis.__HOOKAH_UI_MODES__
+    if (!Array.isArray(told?.folders)) return
+    const form = c.configForms.get('hookah-ui'), { list: workspaces } = c.workspaces
+    const t = c.locale.bind(NS), known = id => c.sessions.list.getSnapshot().byId[id] !== undefined && !workspaces.getSnapshot().archivedSessionIds.includes(id)
+    c.effect(() => {
+      let now, off, offPlain
+      const bring = () => {
+        const { status, value } = form.getSnapshot(), saved = status === 'ready' ? value : undefined
+        const folders = saved?.chatFolders?.length > 0 ? saved.chatFolders : told.folders
+        // Without its folder no chat can start; Settings says why.
+        const on = (saved === undefined ? told.chat : saved.chat !== false) && (told.broken === undefined || folders[0] !== told.folders[0])
+        const next = on ? folders.join('\n') : undefined
+        if (next === now) return
+        now = next
+        off?.(); offPlain?.(); off = offPlain = undefined
+        if (!on) return
+        const mode = chatMode({
+          folders, workspaces, status: c.uiSession.sessionStatus, known, t,
+          show: id => { c.uiWorkspace.openSession(id) }, begin: id => { c.uiWorkspace.startSession(id) },
+        })
+        off = c.hookahModes.register(mode)
+        const main = () => Object.values(c.sessions.list.getSnapshot().byId).find(({ retainedBy }) => (retainedBy?.mainView ?? 0) > 0)?.id
+        offPlain = watchPlain(document.documentElement, {
+          getSnapshot: () => { const id = main(); return id !== undefined && mode.holds(id) === true },
+          subscribe: heard => { const stops = [c.sessions.list.subscribe(heard), workspaces.subscribe(heard)]; return () => { for (const stop of stops) stop() } },
+        })
+      }
+      const stop = form.subscribe(bring)
+      bring()
+      return () => { stop(); off?.(); offPlain?.() }
+    }, 'hookah-ui: the mode Chat')
   })
   // Spec 0046: who may not manage plugins is told of no update.
   ctx.inject(['locale', 'layout', 'remote', 'remote.pluginManager', 'remoteAccess'], c => {

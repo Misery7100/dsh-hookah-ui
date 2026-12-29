@@ -43,6 +43,8 @@ export function askOnNew(list) {
       const key = `${id} ${blank === true}`
       if (seen.has(key)) continue
       seen.add(key)
+      // A draft's first message makes it the coordinator, a moment after dsh's list has the message.
+      if (blank !== true && seen.has(`${id} true`) && Object.hasOwn(owners.getSnapshot().data ?? {}, id)) setTimeout(reload, 300)
       fresh ||= origin !== 'subagent' && origin !== 'side' && !Object.hasOwn(owners.getSnapshot().data ?? {}, id)
     }
     return fresh

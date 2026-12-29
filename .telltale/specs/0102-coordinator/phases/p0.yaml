@@ -1388,3 +1388,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 132, fail 0
   action: decided
+- n: 149
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    Threads still report to the project's coordinator only; a draft gets none, for it is not the coordinator until its first message (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a draft counts as no coordinator until its first message, which makes it one, its brief before the message
+  action: decided

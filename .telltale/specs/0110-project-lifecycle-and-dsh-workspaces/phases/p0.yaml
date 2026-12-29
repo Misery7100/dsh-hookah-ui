@@ -619,3 +619,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 76
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    Drafts join dsh's workspace as every session Hookah creates does; the chat folder's workspace is created or reused with workspaceRegistry.create; nothing is deleted, renamed or moved (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ workspaces: sessions Hookah creates join DSH's workspace at their project home, and earlier ones join at start
+  action: decided

@@ -63,9 +63,17 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    In a coordinator's session the header has no way back to the project's page, since the view replaces it; a thread's session keeps its way back until the old page goes.
+    The way back in a thread's or a former coordinator's session leads to the current coordinator's session, and to the project's page when nobody coordinates it.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T00:38:16Z"
+    field: text
+    was: |-
+      In a coordinator's session the header has no way back to the project's page, since the view replaces it; a thread's session keeps its way back until the old page goes.
+    why: |-
+      A thread's way back has no page to go to once its project has a coordinator.
+    from: p3#4
 - id: 8
   grade: ASSUMED
   text: |-
@@ -120,14 +128,22 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    Chat has one workspace of its own that Hookah creates through dsh's registry (0110 row 1), by default <dsh home>/hookah-harness/chat. The sidebar shows its sessions as Pinned and Recents, one line each, without the workspace's name. A chat has no session panel and no folder picker.
+    Chat has one workspace of its own that Hookah creates through dsh's registry (0110 row 1), by default <dsh home>/hookah-harness/chat. The sidebar shows its sessions as Pinned and Recents, one line each, without the workspace's name. A chat has no session panel and no folder picker. A chat's page has its messages and the field: no header buttons, no switch to Trajectory, no folder and no preset. Chats go by their last activity and are not dragged; an archived one is reached with Undo, not listed. Every folder chats were ever kept in stays Chat's. A workspace that has sessions already is refused as the folder. If the folder cannot be made, Chat is not in the switch and Settings says why. Only the owner has the mode.
   paths:
   - "plugins/ui/client/**"
   - "plugins/ui/.forks/dsh-client-ui-workspace/**"
+  history:
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      Chat has one workspace of its own that Hookah creates through dsh's registry (0110 row 1), by default <dsh home>/hookah-harness/chat. The sidebar shows its sessions as Pinned and Recents, one line each, without the workspace's name. A chat has no session panel and no folder picker.
+    why: |-
+      Row 12 does not say what else a chat leaves out, whose the older folders are, or how chats are ordered.
+    from: p3#9
 - id: 13
   grade: ASSUMED
   text: |-
-    Settings, Hookah Harness has a group Modes: Chat on or off, Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page.
+    Settings, Hookah Harness has a group Modes: Chat on or off, Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page. Open at counts once for each browser tab, before the session dsh brings back. A mode that is off is not offered and reads as Last used; a window waits 10 seconds for a mode that does not come and then is in Code.
   paths:
   - "plugins/core/**"
   history:
@@ -137,23 +153,46 @@ decisions:
       Settings, Hookah Harness has a group Modes: Chat on or off, Projects on or off, Show project sessions in Code (off), Folder for chats, Open at (last used).
     why: "Phase 2: the plugin's own switch stands right above"
     from: p2#10
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      Settings, Hookah Harness has a group Modes: Chat on or off, Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page.
+    why: |-
+      Row 13 does not say when Open at counts, nor what happens when that mode is off.
+    from: p3#10
 - id: 14
   grade: ASSUMED
   text: |-
-    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is.
+    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is.
+    why: |-
+      Row 14 does not name the figures, nor what happens after the first message.
+    from: p3#5
 - id: 15
   grade: ASSUMED
   text: |-
-    A project without a coordinator opens a page with its name and an input field: the first message starts its coordinator.
+    A project without a coordinator opens a page with its name and an input field: the first message starts its coordinator. Under the field the page of a project without a coordinator has Settings and Start a thread without one, or Resume while it is paused, and the project's threads if it has any.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      A project without a coordinator opens a page with its name and an input field: the first message starts its coordinator.
+    why: |-
+      Row 15 names a page with a name and a field; a project may already have threads, or be paused.
+    from: p3#11
 - id: 16
   grade: ASSUMED
   text: |-
-    The page Projects in dsh's main slot goes once the start screen and the view Project hold all it did. Its entry in the sidebar's list is there only without the look, whose switch has its place.
+    With the look, dsh's main slot holds the start screen of Projects, the page of a project without a coordinator, and the project page of an archived one. Without the look, where neither the switch nor the field's words exist, it holds the list of projects and that page as before; a led project's row opens its coordinator's session.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -163,6 +202,13 @@ decisions:
       The page Projects in dsh's main slot and its entry in the sidebar's list go once the start screen and the view Project hold all it did.
     why: "Phase 2: the switch took the entry's place"
     from: p2#11
+  - at: "2026-12-29T00:38:16Z"
+    field: text
+    was: |-
+      The page Projects in dsh's main slot goes once the start screen and the view Project hold all it did. Its entry in the sidebar's list is there only without the look, whose switch has its place.
+    why: |-
+      The page in the main slot cannot go: the start screen needs a place where no session is shown, and an archived project has no session to stand in.
+    from: p3#3
 - id: 17
   grade: ASSUMED
   text: |-
@@ -242,10 +288,17 @@ decisions:
 - id: 26
   grade: ASSUMED
   text: |-
-    The current coordinator's session has no way back to the project's page; a former one's and a thread's have it until the old page goes.
+    The current coordinator's session has no way back; a former one's and a thread's lead to it, and to the project's page when nobody coordinates it.
   paths:
   - "plugins/projects/client/**"
   from: p1#12
+  history:
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      The current coordinator's session has no way back to the project's page; a former one's and a thread's have it until the old page goes.
+    why: |-
+      The old page went with phase 3; the way back leads to the coordinator (row 7).
 - id: 27
   grade: ASSUMED
   text: |-
@@ -314,8 +367,15 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens
+    Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens Pressing Chat opens the chat seen last in this window, else a new one.
   from: p2#6
+  history:
+  - at: "2026-12-29T00:38:17Z"
+    field: text
+    was: |-
+      Projects opens its overview; Code opens the last session of Code seen in this tab, else a new one; in the phone's drawer the first press changes the list only and a second one opens
+    why: Row 36 says what Projects and Code open, not Chat.
+    from: p3#12
 - id: 37
   grade: ASSUMED
   text: |-
@@ -324,13 +384,34 @@ decisions:
 - id: 38
   grade: ASSUMED
   text: |-
-    a new session nobody named a workspace for starts in the workspace on screen if Code has a row for it, else in the latest one Code has; with none, dsh asks for a workspace. While the owners are not known yet, as in a tab's first second, dsh's own choice stands
+    A new session without a named workspace goes to the folder for chats in the mode Chat, else to the workspace on screen, else to Code's latest. A window that opens on a blank session where Code has no row goes to a new one.
   from: p2#9
+  history:
+  - at: "2026-12-29T00:38:16Z"
+    field: text
+    was: |-
+      a new session nobody named a workspace for starts in the workspace on screen if Code has a row for it, else in the latest one Code has; with none, dsh asks for a workspace. While the owners are not known yet, as in a tab's first second, dsh's own choice stands
+    why: |-
+      In Chat a new session without a named workspace goes to the folder for chats, also when dsh starts one by itself.
+    from: p3#8
 - id: 39
   grade: ASSUMED
   text: |-
-    without another mode there is no switch; in Projects the wordmark opens its overview; adding a workspace by the shortcut goes to Code; the shortcut for a new session stays dsh's in every mode
+    dsh's shortcut for a new session starts one of the mode shown: in Chat a chat, in Code and Projects as dsh does.
   from: p2#15
+  history:
+  - at: "2026-12-29T00:38:16Z"
+    field: text
+    was: |-
+      without another mode there is no switch; in Projects the wordmark opens its overview; adding a workspace by the shortcut goes to Code; the shortcut for a new session stays dsh's in every mode
+    why: |-
+      The shortcut for a new session starts one where the mode is: in Chat it makes a chat.
+    from: p3#7
+- id: 40
+  grade: ASSUMED
+  text: |-
+    The page of a project without a coordinator writes to a session the host makes for it and keeps as project.draftCoordinator (owner-only POST /hookah/projects/project/draft). It counts as no coordinator, is not pinned and is sent nothing. Its first step with a message makes it the coordinator, with the brief put before the message. It is dropped when another coordinator starts or the coordinator's model or preset changes.
+  from: p3#2
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"

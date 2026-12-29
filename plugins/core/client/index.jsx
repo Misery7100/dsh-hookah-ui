@@ -1,3 +1,4 @@
+import kitCss from '../../../kit/kit.css'
 import css from './settings.css'
 import icon from '../../../icon.svg'
 import { pluginSource } from './plugins.js'
@@ -10,7 +11,7 @@ export function apply(ctx) {
   ctx.effect(() => {
     const style = document.createElement('style')
     style.dataset.plugin = 'hookah-harness'
-    style.textContent = css
+    style.textContent = kitCss + css
     document.head.appendChild(style)
     return () => style.remove()
   }, 'hookah-harness styles')

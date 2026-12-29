@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A switch beside the name in the sidebar has Code and Projects. Projects lists your projects, each with who waits for you and what works; a click opens its coordinator. The switch follows the session you open and has an amber dot while something waits for you.
+- A switch beside the name in the sidebar has Chat, Code and Projects. Projects lists your projects, each with who waits for you and what works; a click opens its coordinator. The switch follows the session you open and has an amber dot while something waits for you.
+
+- Chat is for talk without a workspace: its chats stand in one list, and the page has the messages and the input field alone. Their files go to one folder, which Settings, Hookah Harness, Modes shows and lets you change. Chat can be switched off there.
+
+- The start screen of Projects has an input field that writes to the coordinator of the project you choose under it. Below stand what needs you, what works now and four figures.
+
+- A project without a coordinator opens with its own input field, and your first message starts the coordinator. A thread can be started there without one.
 
 - A coordinator's session lists its project's threads in the session panel, one line each with its state and the icons of subagents, the resolved ones folded. A click opens the thread beside the coordinator.
 
@@ -23,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A project you add starts its coordinator by itself.
 
-- On the Projects pages a thread that rests has a dash before its name, and one that is done a check and the word Done.
+- In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.
 
 - "+" in the input field opens a small card: add a file, goal, plan mode as a switch, commands and skills, access, and the controls of your plugins. Access and plugins are no longer in the session card.
 
@@ -45,7 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Toasts, menus and cards have a softer shadow, most of all in the light theme.
 
-- A project's page is one column: coordinator, spend and first-try passes in a strip on top, then its threads. The Setup part is gone, as Settings holds the same.
+- With the look on, a project has no page of its own beside its coordinator's session: a click opens the session, and the way back from a thread leads there too. Without the look the list and the page stay in the panel.
+
+- The list of a project's threads is one column under a strip of coordinator, spend and first-try passes. The Setup part is gone, as Settings holds the same.
 
 - "Needs you" in Projects lists only what waits for you. What a thread reports is the coordinator's to answer while the project has one, and the row says so. A coordinator that asks you something has a row there.
 

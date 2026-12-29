@@ -179,7 +179,7 @@ export function agents(app) {
       toolDisposers.delete(agent.id)
       readDisposers.delete(agent.id)
     })
-    for (const sessionId of [...Object.values(store.data.projects).map((p) => p.coordinatorSessionId), ...Object.keys(store.data.threads)]) {
+    for (const sessionId of [...Object.values(store.data.projects).flatMap((p) => [p.coordinatorSessionId, p.draftCoordinator]), ...Object.keys(store.data.threads)]) {
       const live = sessionId === undefined ? undefined : ctx.agents.get?.(sessionId)
       if (live !== undefined) equip(live)
     }
@@ -212,6 +212,8 @@ export function agents(app) {
           return { kind: 'reject' }
         }
       }
+      const drafted = Object.values(store.data.projects).find((p) => p.draftCoordinator === payload.agent.id)
+      if (drafted !== undefined) return app.adoptDraft(drafted, payload, next)
       // DSH numbers a turn's steps from 1 and asks again only when the turn goes on, so a turn that ends at the cap is
       // never stopped. A thread and each of its subagents count their own turns; the coordinator's side is not capped (0126 row 9).
       const cap = store.data.defaults.maxStepsPerTurn ?? 100

@@ -132,6 +132,7 @@ export function routes(app) {
       reviewerModel: { provider: p.reviewerDefaults?.provider ?? '', model: p.reviewerDefaults?.model ?? '', effort: p.reviewerDefaults?.reasoningEffort ?? '' },
       coordinator: p.coordinatorSessionId === undefined ? undefined
         : coordinatorRow(p, { sessionId: p.coordinatorSessionId, usage: usageOf(p.coordinatorUsage), ...liveFields(p.coordinatorSessionId) }),
+      ...(p.draftCoordinator === undefined ? {} : { draft: p.draftCoordinator }),
       // The coordinator and every thread not removed, archived ones included even where the card hides them (0118),
       // so archiving never lowers a project's spend (0106 row 6).
       usage: usageOf(p.coordinatorUsage, ...Object.values(store.data.threads)
@@ -165,7 +166,7 @@ export function routes(app) {
     // coordinators too, for the mode Code hides what is named (0163 row 11).
     const ownerOf = (project) => project.coordinatorSessionId ?? project.id
     for (const project of Object.values(store.data.projects)) {
-      for (const id of [project.coordinatorSessionId, ...project.previousCoordinators ?? []]) if (id !== undefined) owners[id] = ownerOf(project)
+      for (const id of [project.coordinatorSessionId, project.draftCoordinator, ...project.previousCoordinators ?? []]) if (id !== undefined) owners[id] = ownerOf(project)
     }
     for (const [sessionId, thread] of Object.entries(store.data.threads)) {
       const project = store.data.projects[thread.projectId]
@@ -190,7 +191,8 @@ export function routes(app) {
     const [owner, key] = app.rootOwner(id) ?? []
     const project = key === 'usage' ? store.data.projects[owner.projectId] : owner
     if (project === undefined) return json({ error: 'not a session of a project' }, 404)
-    return json({ projectId: project.id, name: project.name, kind: key === 'usage' ? 'thread' : 'coordinator' })
+    const lead = app.liveCoordinator(project)
+    return json({ projectId: project.id, name: project.name, kind: key === 'usage' ? 'thread' : 'coordinator', ...lead !== undefined && { coordinator: lead } })
   }
 
   /** The open pull requests of a project's repositories that the signed-in user authored or is asked to review (0105 row 16). */
@@ -375,8 +377,8 @@ export function routes(app) {
       chunks.push(chunk)
     }
     try {
-      const { text, warning, run, dirs } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-      send(200, { ok: true, text, ...(warning === undefined ? {} : { warning }), ...(run === undefined ? {} : { run }), ...(dirs === undefined ? {} : { dirs }) })
+      const { text, warning, run, dirs, sessionId } = await act(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      send(200, { ok: true, text, sessionId, ...(warning === undefined ? {} : { warning }), ...(run === undefined ? {} : { run }), ...(dirs === undefined ? {} : { dirs }) })
     } catch (error) {
       send(400, { error: error?.message ?? String(error) })
     }
@@ -468,6 +470,10 @@ export function routes(app) {
         kind: 'exact', path: '/hookah/projects/project/coordinator', auth: 'required',
         handler: jsonPost(async (body) => ({ text: await app.createCoordinator(undefined, { id: projectIdRequest(body), options: {} }) })),
       }), 'hookah-projects: project coordinator route')
+      ctx.effect(() => ctx.webServer.register({
+        kind: 'exact', path: '/hookah/projects/project/draft', auth: 'required',
+        handler: jsonPost((body) => app.draftCoordinator(projectIdRequest(body))),
+      }), 'hookah-projects: draft coordinator route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread/archive', auth: 'required',
         handler: jsonPost(async (body) => { const { sessionId, stop } = archiveRequest(body); return { text: await app.archiveThread(sessionId, stop === true) } }),

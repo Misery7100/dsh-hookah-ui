@@ -1,0 +1,21 @@
+/* Spec 0163 row 12: a chat has no session panel, no other views and nothing about a folder. The panel's probe says
+   whether it has room, so without the probe it neither docks nor keeps its place free. */
+html[data-hookah-ui][data-hui-plain] [data-hui-utilities],
+html[data-hookah-ui][data-hui-plain] [data-hui-actions],
+html[data-hookah-ui][data-hui-plain] [data-hui-views],
+html[data-hookah-ui][data-hui-plain] [data-conversation-tabs],
+html[data-hookah-ui][data-hui-plain] [data-conversation-header-corner],
+html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-session-panel-probe],
+html[data-hookah-ui][data-hui-plain] [data-session-panel],
+html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-hui-place] {
+  display: none;
+}
+
+html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-composer-dock] {
+  justify-content: flex-end;
+}
+
+/* A chat's row is its name; when it was stands in the card over it. */
+html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-chats] [data-hui-row="session"] > [data-hui-part="meta"] {
+  display: none;
+}

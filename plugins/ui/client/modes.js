@@ -1,23 +1,46 @@
 // Spec 0163 rows 8, 9 and 11: what the sidebar shows, 'code' or a mode another plugin brings, as the service `hookahModes`.
 // Used by the copy of ui-workspace, which provides it. No drawing here, so test/modes.test.mjs runs it without a browser.
 export const CODE = 'code'
+/** Where Code stands among the modes' `order`. */
+export const CODE_ORDER = 10
 const KEY = 'hookah-harness:mode'
+/** How long a window waits for the mode it is to start in: the one kept may belong to a plugin that is off now. */
+const PATIENCE = 10000
+
+/** The mode a window is to start in, by the look's setting: once for each window, so a reload stays where it was (row 13). */
+export function opens(page = globalThis) {
+  try {
+    const { openAt, chat } = page.__HOOKAH_UI_MODES__ ?? {}
+    if (page.sessionStorage.getItem(KEY) !== null) return undefined
+    page.sessionStorage.setItem(KEY, '')
+    return ['code', chat !== false && 'chat', 'projects'].includes(openAt) ? openAt : undefined
+  } catch { return undefined }
+}
 
 /**
  * @param {object} page
  * @param {Pick<Storage, 'getItem' | 'setItem'>} page.storage - the browser's own; it may refuse.
- * @param {{ getSnapshot(): { session?: string, panel: string | null }, subscribe(listener: () => void): () => void }} page.screen -
- *   what the main view has: the started session, undefined for a new one, and the panel over it.
+ * @param {{ getSnapshot(): { session?: string, blank?: string, panel: string | null }, subscribe(listener: () => void): () => void }} page.screen -
+ *   what the main view has: the started session, or as `blank` the new one, and the panel over it.
  * @param {() => boolean} page.all - whether Code shows the sessions of the other modes too.
  * @param {(session: string | undefined) => void} page.show - brings a session of Code to the main view, or a new one.
+ * @param {(session: string) => boolean} [page.astray] - whether a new session stands where Code has no row.
+ * @param {string} [page.opens] - the mode this window is to start in, whatever it was the last time.
+ * @param {() => number} [page.now]
  */
-export function createModes({ storage, screen, all, show }) {
-  const entries = new Map(), listeners = new Set()
-  let wanted = CODE, last, seen, snapshot
-  try { wanted = storage.getItem(KEY) ?? CODE } catch {}
+export function createModes({ storage, screen, all, show, astray = () => false, opens, now = () => performance.now() }) {
+  const entries = new Map(), listeners = new Set(), last = new Map()
+  const born = now()
+  let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed
+  if (opens === undefined) try { wanted = storage.getItem(KEY) ?? CODE } catch {}
+  /** What the session in the main view says of itself, a new one its greeting too, where it is one of a mode with own words. */
+  const homeNow = () => {
+    const { session, blank = session } = screen.getSnapshot(), of = blank && [...entries.values()].find(entry => entry.home && entry.holds(blank) === true)?.home
+    return homed = of && (homed?.of === of && homed.session === blank ? homed : { ...of, of, session: blank })
+  }
   const make = () => {
     const modes = [...entries.values()].sort((a, b) => a.order - b.order)
-    snapshot = { mode: entries.has(wanted) ? wanted : CODE, modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })) }
+    snapshot = { mode: entries.has(wanted) ? wanted : CODE, modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })), home: homeNow() }
   }
   const tell = () => {
     make()
@@ -35,20 +58,61 @@ export function createModes({ storage, screen, all, show }) {
     const said = [...entries.values()].map(entry => [entry.id, entry.holds(session)])
     return said.find(([, held]) => held === true)?.[0] ?? (said.some(([, held]) => held === undefined) ? undefined : CODE)
   }
+  /**
+   * What a window that has just opened shows: dsh brings back the last session, or a new one of Code. A mode with
+   * nothing of its own there opens its first page, and a new session does not stand in a project's folder.
+   * @returns {boolean} whether something else comes to the main view now.
+   */
+  const arrive = ({ session, blank, panel }) => {
+    if (session === undefined && blank === undefined && panel === null) return false
+    if (panel !== null) { arrived = true; return false }
+    if (opens !== undefined || (blank !== undefined && wanted !== CODE)) {
+      const at = modeOf(session ?? blank)
+      if (at === undefined) return false
+      arrived = true
+      const away = at !== wanted || (session === undefined && at === CODE && astray(blank))
+      if (away) pick(wanted)
+      return away
+    }
+    first ??= blank
+    if (blank === undefined || blank !== first) { arrived = true; return false }
+    const at = modeOf(blank)
+    if (at === undefined || (at === CODE && !astray(blank))) return false
+    arrived = true
+    show(undefined)
+    return true
+  }
   /** The mode goes with what comes to the main view, once for each thing: what the reader picks after that stays. */
   const follow = () => {
     // The mode kept from last time may still have to come.
-    if (wanted !== CODE && !entries.has(wanted)) return
+    if (wanted !== CODE && !entries.has(wanted)) {
+      if (now() - born < PATIENCE) return
+      arrived = true
+      go(CODE)
+    }
+    const leaves = !arrived && arrive(screen.getSnapshot())
     const { session, panel } = screen.getSnapshot()
+    if (snapshot.home !== homeNow()) tell()
     const to = panel === null ? session && modeOf(session) : [...entries.values()].find(entry => entry.panel === panel)?.id
-    if (panel === null && to === CODE) last = session
+    // Still there until the other one comes, it says nothing of the mode.
+    if (leaves && panel === null) { seen = `${session} ${to}`; return }
+    if (panel === null && to !== undefined) last.set(to, session)
     if (to === undefined) { if (panel !== null || session === undefined) seen = undefined; return }
-    const now = `${panel ?? session} ${to}`
-    if (now === seen) return
-    seen = now
+    const shown = `${panel ?? session} ${to}`
+    if (shown === seen) return
+    seen = shown
     // Where Code has the sessions of the others as well, opening one there is no reason to leave it.
     if (panel === null && to !== CODE && snapshot.mode === CODE && all()) return
     go(to)
+  }
+  /** The reader picked a mode; `quiet` changes the list only, unless it is that mode's already. */
+  const pick = (id, quiet = false) => {
+    const already = snapshot.mode === id
+    go(id)
+    if (quiet && !already) return
+    if (id !== CODE) return entries.get(id)?.open(last.get(id))
+    // Asked again: a session kept before its mode was here may turn out to be that mode's.
+    show([screen.getSnapshot().session, last.get(CODE)].find(session => session !== undefined && [CODE, undefined].includes(modeOf(session))))
   }
   make()
   return {
@@ -56,10 +120,13 @@ export function createModes({ storage, screen, all, show }) {
     subscribe: (listener) => { listeners.add(listener); return () => { listeners.delete(listener) } },
     /**
      * Bring a mode. `label` and `first.label` are functions, for the language may change; `Icon` takes `size`; `first` is its
-     * row in place of New session; `panel` the main panel that belongs to it; `open` shows its page; `holds` says whether a
-     * session is its own, undefined while that is not known, and `heard` calls back when its answers may have changed;
-     * `waits` is a store of whether something waits for the reader.
-     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, panel?: string, open: () => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void } }} entry
+     * row in place of New session; `panel` the main panel that belongs to it; `open` shows its page, or the session it had
+     * last, which it is given; `holds` says whether a session is its own, undefined while that is not known, and `heard`
+     * calls back when its answers may have changed; `waits` is a store of whether something waits for the reader. A mode
+     * with workspaces of its own also has `keeps`, which knows them, `start`, the workspace a new session goes to, and
+     * `home`, the greeting and the field's words of a new session, and the field's in a started one. With `lists` the sidebar
+     * draws its sessions itself, under these headings, and the mode puts no list into `hookah.mode`.
+     * @param {{ id: string, order: number, label: () => string, Icon: Function, first: { label: () => string, run: () => void }, panel?: string, open: (last?: string) => void, holds: (session: string) => boolean | undefined, heard: (listener: () => void) => () => void, waits: { getSnapshot(): boolean, subscribe(listener: () => void): () => void }, keeps?: (workspace: { path: string }) => boolean, start?: () => string | undefined, home?: { headline: () => string, placeholder: () => string, reply: () => string }, lists?: { pinned: () => string, recents: () => string, none: () => string } }} entry
      * @returns what takes it away again.
      */
     register(entry) {
@@ -76,15 +143,7 @@ export function createModes({ storage, screen, all, show }) {
         tell()
       }
     },
-    /** The reader picked a mode; `quiet` changes the list only, unless it is that mode's already. */
-    pick(id, quiet = false) {
-      const already = snapshot.mode === id
-      go(id)
-      if (quiet && !already) return
-      if (id !== CODE) return entries.get(id)?.open()
-      // Asked again: a session kept before its mode was here may turn out to be that mode's.
-      show([screen.getSnapshot().session, last].find(session => session !== undefined && [CODE, undefined].includes(modeOf(session))))
-    },
+    pick,
     /** Follow the main view from now on; returns the stop. */
     start: () => { const stop = screen.subscribe(follow); follow(); return stop },
   }

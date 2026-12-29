@@ -12,5 +12,6 @@
 @import './styles/panels.css';       /* dashboards and the session panel */
 @import './styles/coal.css';         /* the logo, Mr. Coal and his places */
 @import './styles/start.css';        /* what the start screen lists */
+@import './styles/chat.css';         /* the mode Chat */
 @import './styles/phone.css';        /* a phone's sheets and lists */
 @import './styles/texts.css';        /* file icons, links and code in texts */

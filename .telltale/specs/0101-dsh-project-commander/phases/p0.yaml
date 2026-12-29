@@ -2073,3 +2073,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test plugins/providers/test` 143 pass, 0 fail; `node --test plugins/ui/test plugins/core/test test` 390 pass, 0 fail
   action: decided
+- n: 217
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    The draft coordinator is a field of the project in Hookah's own store; its brief is a message of the existing kind projects-brief; no event type is new (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a draft counts as no coordinator until its first message, which makes it one, its brief before the message
+  action: decided
+- n: 218
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    Home.jsx is part of the one lazy factory; dsh's conversation is reached through its slot, not required (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
+  action: decided
+- n: 219
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    A draft takes its model the way a started coordinator does; an unknown provider is refused with its name (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a model override is validated against the live catalog at spawn
+  action: decided

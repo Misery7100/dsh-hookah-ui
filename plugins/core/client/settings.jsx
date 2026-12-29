@@ -2,6 +2,7 @@
 // which the plugin itself fills through the slot hookah.settings.module.
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconWarningOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Field, Select } from '../../../kit/kit.jsx'
 import { askedPage } from '../../../kit/page.js'
 
 const MODULE = 'hookah.settings.module'
@@ -25,21 +26,57 @@ function Plugin({ as: Tag, className, plugin, state, set, children }) {
   </Tag>
 }
 
-/** The settings of the sidebar's modes (0163 row 13), while the look, which has the switch, and Projects are on. */
-function Modes({ form, set }) {
+/** The folder of new chats: a path, which the host makes before it is saved. */
+function ChatFolder({ folder, broken, set, off }) {
+  const [text, setText] = useState(undefined), [state, setState] = useState({})
+  const save = async (event) => {
+    event.preventDefault()
+    setState({ saving: true })
+    try {
+      const answer = await fetch(new URL('hookah/ui/chat-folder', document.baseURI), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ folder: text }) })
+      const said = await answer.json().catch(() => ({}))
+      if (!answer.ok || !Array.isArray(said.folders)) throw new Error(said.error ?? 'The folder could not be made.')
+      if (await set('chatFolders', said.folders) === false) throw new Error('This could not be saved. Try again.')
+      setText(undefined)
+      setState({})
+    } catch (error) { setState({ error: error.message }) }
+  }
+  return <form className="hui-core-item hui-core-line" onSubmit={save}>
+    <div className="hui-core-text"><span>Folder for chats</span><span className="hui-core-about">New chats start here. Older ones stay where they are.</span>
+      {text === undefined ? <span className="hui-core-about hui-core-path">{folder}</span>
+        : <Field label="Folder for chats" value={text} onChange={setText} autoFocus spellCheck={false} disabled={state.saving}
+          onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setText(undefined); setState({}) } }} />}
+      {(state.error ?? broken) && <span className="hui-core-about" role="alert">{state.error ?? `Chat is not in the switch: ${broken}`}</span>}</div>
+    {text === undefined ? <Button disabled={off} onClick={() => { setText(folder) }}>Change…</Button>
+      : <Button type="submit" disabled={state.saving || text.trim() === ''}>Save</Button>}
+  </form>
+}
+
+/** The settings of the sidebar's modes (0163 row 13), while the look is on, which has the switch. */
+function Modes({ form, set, projects }) {
   const id = useId(), [state, setState] = useState({})
   if (form?.status !== 'ready') return null
-  const change = async (on) => {
+  const told = globalThis.__HOOKAH_UI_MODES__, value = form.value ?? {}, chat = value.chat !== false, folder = value.chatFolders?.[0] ?? told?.folders?.[0]
+  // A mode that is off is none to open at.
+  const opens = [{ id: 'last', label: 'Last used' }, chat && { id: 'chat', label: 'Chat' }, { id: 'code', label: 'Code' }, projects && { id: 'projects', label: 'Projects' }].filter(Boolean)
+  const save = field => async (next) => {
     setState({ saving: true })
-    setState({ failed: !await Promise.resolve(set('projectSessions', on)).then(done => done !== false, () => false) })
+    setState(await Promise.resolve(set(field, next)).then(done => done !== false, () => false) ? {} : { failed: field })
   }
-  return <section className="hui-core-group" aria-labelledby={id}>
+  const off = state.saving || !form.writable, lost = field => state.failed === field && <span className="hui-core-about" role="alert">This could not be saved. Try again.</span>
+  const row = (field, title, about, checked) => <div className="hui-core-item hui-core-line">
+    <div className="hui-core-text"><span>{title}</span><span className="hui-core-about">{about}</span>{lost(field)}</div>
+    <Switch checked={checked} label={title} disabled={off} onChange={save(field)} />
+  </div>
+  return <section className="hui-kit hui-core-group" aria-labelledby={id}>
     <h3 className="hui-core-title" id={id}>Modes</h3>
     <p className="hui-core-about">What the switch above the sidebar shows.</p>
+    {row('chat', 'Chat', 'Conversations without a repository, in a folder of their own.', chat)}
+    {projects && row('projectSessions', 'Show project sessions in Code', 'Coordinators and threads also stand in their workspaces, as plain rows.', value.projectSessions === true)}
+    {chat && told?.folders && <ChatFolder folder={folder} broken={folder === told.folders[0] ? told.broken : undefined} set={set} off={off} />}
     <div className="hui-core-item hui-core-line">
-      <div className="hui-core-text"><span>Show project sessions in Code</span><span className="hui-core-about">Coordinators and threads also stand in their workspaces, as plain rows.</span>
-        {state.failed && <span className="hui-core-about" role="alert">This could not be saved. Try again.</span>}</div>
-      <Switch checked={form.value?.projectSessions === true} label="Show project sessions in Code" disabled={state.saving || !form.writable} onChange={change} />
+      <div className="hui-core-text"><span>Open at</span><span className="hui-core-about">The mode a new window starts in.</span>{lost('openAt')}</div>
+      <Select label="Open at" value={opens.some(({ id }) => id === value.openAt) ? value.openAt : 'last'} disabled={off} onChange={save('openAt')} options={opens} />
     </div>
   </section>
 }
@@ -64,7 +101,7 @@ export function Settings({ plugins, usePlugins, useModes, set, setMode, renderSl
           <IconChevronRightOutlineRegular aria-hidden="true" />
         </button>
       </Plugin>)}</ul>
-      {['hookah-ui', 'hookah-projects'].every(id => states[id]?.on) && <Modes form={modes} set={setMode} />}
+      {states['hookah-ui']?.on && <Modes form={modes} set={setMode} projects={states['hookah-projects']?.on === true} />}
     </div>
   }
   const state = states[plugin.id]

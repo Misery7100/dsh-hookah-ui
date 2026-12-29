@@ -93,7 +93,9 @@ export function apply(ctx) {
 - A plugin with sessions of its own can be a mode in the look's sidebar: register it with the
   service `hookahModes` (its fields are in `plugins/ui/client/modes.js`), put its list into the
   slot `hookah.mode` under the same id, and name its sessions with `sessionOwners`, so that Code
-  leaves them out. Projects does all three.
+  leaves them out. Projects does all three. A mode whose sessions are those of a workspace of
+  its own needs neither slot nor owners: it says so with `keeps`, `start`, `home` and `lists`,
+  as Chat does in `plugins/ui/client/chat.jsx`.
 - What only this plugin needs from the build goes into `plugins/hello/build.mjs`.
 
 ## 4. Put it into the package

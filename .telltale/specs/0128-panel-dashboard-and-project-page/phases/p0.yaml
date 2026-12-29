@@ -1450,3 +1450,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test plugins/providers/test` 143 pass, 0 fail; `node --test plugins/ui/test plugins/core/test test` 390 pass, 0 fail
   action: decided
+- n: 136
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:15Z"
+  attempt: 1
+  claim: |-
+    No row gained a model, an id, a branch or a path; the model on the start screens is that of dsh's input field (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a project's threads: an opened row's report, criteria and copies; Resolve; Archive and its dialog, which outlives the page; Cancel; History
+  action: decided
+- n: 137
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:15Z"
+  attempt: 1
+  claim: |-
+    This is the last phase of 0163, up to which the row holds. With the look the panel has the start screen, and a page for a project that is archived or has no coordinator; a led project is its coordinator's session. The owner approved this on the canvas (0163 rows 14 to 16); the row's amendment follows the phase (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 138
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:15Z"
+  attempt: 1
+  claim: |-
+    Threads still open in place, one at a time. In the look the archived projects are at the foot of the sidebar's list, without it at the heading. Amended after the phase with row 1 (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a project's threads: an opened row's report, criteria and copies; Resolve; Archive and its dialog, which outlives the page; Cancel; History
+  action: decided
+- n: 139
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:15Z"
+  attempt: 1
+  claim: |-
+    The start screen has no New thread. It has a project chooser under its field, approved by the owner on the canvas (0163 row 14), and New project is in the sidebar. Amended after the phase with row 1 (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided

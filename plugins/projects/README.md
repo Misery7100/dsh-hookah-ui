@@ -102,19 +102,33 @@ model, else on the one in Settings, else on DSH's default subagent model.
 - No review runs while the project is paused, or for the rounds in which a thread answers
   its own pull request.
 - When a bot, CI or you find a defect a review missed, the coordinator proposes a review
-  rule: a question every later review of the project asks. It counts once you add it on the
-  project page; the project's Settings hold the list.
+  rule: a question every later review of the project asks. It counts once you add it in the
+  view Project of the coordinator's session; the project's Settings hold the list.
 - A report owes no new review when the last one held every criterion and nothing changed
   since, or only files your Skip review list names.
 
 ## In the sidebar
 
 With the look on, the switch beside the name has a mode Projects. It lists the projects, each
-with who waits for you and what works, and a click opens its coordinator. Pressing Projects
-opens the page of all projects; "New project" adds one. An amber dot in the switch says that
-something waits for you, in whichever mode you are. In the mode Code the sidebar has no rows
-for coordinators and threads, nor for a workspace that has nothing else; Settings, Hookah Harness, "Show project sessions in Code" puts
-them back. Without the look, Projects is an entry in dsh's own list.
+with who waits for you and what works, and a click opens its coordinator. "New project" adds
+one. An amber dot in the switch says that something waits for you, in whichever mode you are.
+In the mode Code the sidebar has no rows for coordinators and threads, nor for a workspace
+that has nothing else; Settings, Hookah Harness, "Show project sessions in Code" puts them
+back. Without the look, Projects is an entry in dsh's own list, which opens a list of all
+projects.
+
+## The start screen
+
+Pressing Projects opens it. Its input field writes to the coordinator of the project chosen
+under it, and opens that session once the message is sent. What is typed moves along when you
+choose another project. Below stand what needs you, what works now, and four figures over all
+projects, archived ones included: today, the last seven days, how much was read from the
+cache, and how many threads passed their check at the first try.
+
+A project without a coordinator, or whose coordinator was archived in dsh, opens a page of its
+own instead: your first message there starts the coordinator, and "Start a thread without one"
+starts a single thread that reports to nobody but you. While a project is paused, a first
+message waits for Resume.
 
 ## In the coordinator's session
 

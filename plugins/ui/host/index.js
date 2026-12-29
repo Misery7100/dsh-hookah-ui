@@ -9,6 +9,7 @@ import { hostname } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { artifactNames, gateway, gatewayKey, nameKey } from './gateway.js'
+import { chat } from './chat.js'
 import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./copies.cjs')
@@ -156,6 +157,11 @@ export const Config = z?.object({
   stockLook: z.array(z.string()).volatile(),
   /** Whether the sidebar's mode Code shows the sessions of projects too (spec 0163 row 13). */
   projectSessions: z.boolean().volatile(),
+  /** The mode Chat (spec 0163 rows 12, 13; host/chat.js): there unless it is off, its folders, that of new chats first. */
+  chat: z.boolean().volatile(),
+  chatFolders: z.array(z.string()).volatile(),
+  /** The mode a new window starts in, 'last' when not set. */
+  openAt: z.union(['last', 'code', 'chat', 'projects']).loose().volatile(),
   /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; client/pins.js). */
   unpinnedPanels: z.array(z.string()).volatile(),
   unpinnedViews: z.array(z.string()).volatile(),
@@ -179,6 +185,7 @@ export function apply(ctx, config) {
   ctx.on('webserver/index-inject', (table, peer) => {
     table.unshift(...splash, ...peer?.principal?.kind === 'owner' ? [{ kind: 'global', name: '__HOOKAH_UI_HERE__', value: { host: hostname().split('.')[0], profile: profile?.name } }] : [])
   })
+  if (profile !== undefined) chat(ctx, config, profile.home)
   // Routes come after what listens to every request, so an artifact's page keeps its own files of these names.
   for (const route of homeScreen(new URL('../home/', import.meta.url))) ctx.inject(['webServer'], c => c.effect(() => c.webServer.register(route)))
   // The pages of Open Artifacts through dsh's own port (spec 0041), where that plugin is installed.

@@ -625,3 +625,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 72
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: |-
+    No path to a check command changed; editProject only gained dropping a draft (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ done gate: the owner's check runs in the worktree when a thread reports done, a failure goes back into the same turn, and the report carries the verdict
+  action: decided

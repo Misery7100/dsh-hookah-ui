@@ -1,24 +1,24 @@
-// The Projects page: a strip of figures, what waits for the owner, the projects, and what works now (0162 row 7).
+// The Projects page without the look, whose sidebar and start screen have all of this: figures, what waits, the projects, what works (0162 row 7).
 import { useState } from 'react'
 import { IconChevronRightOutlineRegular, IconFolderOpenOutlineRegular, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button } from '../../../kit/kit.jsx'
 import { Cell, Strip, Week } from './numbers.jsx'
 import { List } from './rows.jsx'
-import { isWorking, localDayOf, money, pausedText, shortNames, threadRows, waitsOf } from './state.js'
+import { isWorking, money, pausedText, shortNames, threadRows, waitsOf } from './state.js'
 import { fill, plural } from './words.js'
 
 const sum = (list, of) => list.reduce((total, item) => total + (of(item) ?? 0), 0)
 
-/** Today, the week, the share read from the cache and the threads done today, over all projects. */
-function Figures({ projects, t }) {
+/** Today, the week, the share read from the cache and what passed at the first try, over all projects. */
+export function Figures({ projects, t }) {
   const days = (projects[0]?.days ?? []).map(({ day }, i) => ({ day, cost: sum(projects, p => p.days?.[i]?.cost), hit: sum(projects, p => p.days?.[i]?.hit), input: sum(projects, p => p.days?.[i]?.input) }))
   const today = days.at(-1)
-  const done = projects.flatMap(p => p.threads).filter(thread => thread.lastStatus === 'done' && thread.lastReportAt !== undefined && localDayOf(thread.lastReportAt) === today?.day).length
+  const reports = sum(projects, p => p.stats?.doneReports)
   return <Strip label={t('figures')}>
     <Cell name={t('today')} value={money(today?.cost ?? 0)}>{days.length > 0 && <Week days={days} label={t('spend7')} />}</Cell>
     <Cell name={t('week')} value={money(sum(days, day => day.cost))} />
     <Cell name={t('cached')} value={today?.input > 0 ? `${Math.floor(100 * today.hit / today.input)}%` : <small>{t('nothingRead')}</small>} words={today?.input > 0 && t('thatDay')} />
-    <Cell name={t('threadsDone')} value={done} words={t('thatDay')} />
+    <Cell name={t('firstTry')} value={reports > 0 ? sum(projects, p => p.stats?.firstTryPasses) : <small>{t('noReports')}</small>} words={reports > 0 && fill(t('ofN'), { n: reports })} />
   </Strip>
 }
 

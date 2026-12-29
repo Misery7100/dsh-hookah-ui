@@ -22,9 +22,11 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
   panel beside the conversation.
 - **Replies you can use**: charts, tables and forms inside the chat, and
   [Open Artifacts](https://www.npmjs.com/package/dsh-open-artifacts) beside it.
+- **Chat, Code and Projects**: a switch in the sidebar. Chat is for talk without a workspace,
+  Code has your workspaces as before, Projects those that a coordinator leads.
 - **Projects**: register one, and a session of its own hands work to threads in git
-  worktrees, reads their reports and keeps the project's memory. The page does nothing
-  until you add a project.
+  worktrees, reads their reports and keeps the project's memory. It does nothing until you
+  add a project.
 - **Providers**: what is left at DeepSeek and in a Qwen token plan, also in the model
   menu, and what each model costs, peak hours and night discounts included. Off until
   you switch it on.

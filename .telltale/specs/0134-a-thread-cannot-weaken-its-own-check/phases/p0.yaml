@@ -261,3 +261,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 388 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 137 pass, 0 fail
   action: decided
+- n: 29
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:14Z"
+  attempt: 1
+  claim: "Check files are still set by the owner's edit route only (0163 phase 3)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ check files: the owner names them per folder; a done thread that changed one is sent back before its check runs, unless its scope names it (0134 P1)
+  action: decided

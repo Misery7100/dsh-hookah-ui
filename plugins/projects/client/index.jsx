@@ -1,4 +1,4 @@
-// The browser half of Projects: the page, the way back from a session, and its part of the settings page.
+// The browser half of Projects: its start screens, the way back from a session, and its part of the settings page.
 import { useEffect, useState } from 'react'
 import { Button as DshButton, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import kitCss from '../../../kit/kit.css'
@@ -6,6 +6,7 @@ import { Failed, wear } from '../../../kit/kit.jsx'
 import css from './page.css'
 import { getJson, kept, setArchive } from './api.js'
 import { View, threadsActivity } from './coordinator.jsx'
+import { Alone, FIELD, FieldBody, Start, chooseProject, chosenProject } from './Home.jsx'
 import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
@@ -14,7 +15,7 @@ import { askOnNew, leads, owners, panel, useLeads, usePanelState } from './live.
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { Side } from './Side.jsx'
-import { waitsOf } from './state.js'
+import { hasCoordinator, waitsOf } from './state.js'
 import { EN, fill } from './words.js'
 import { faced } from './command.js'
 
@@ -23,8 +24,22 @@ const NS = 'hookah-projects', THREADS = 'hookah-threads', MODE = 'projects'
 const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
   /* global ICON -- written by build.mjs */ dangerouslySetInnerHTML={{ __html: ICON }} />
 
-/** Two views in dsh's one main slot: all projects, and one of them (0128 row 1). */
-function Page({ t, openSession, renderFactorySlot, useSessionStatus }) {
+/** Hold a session once dsh's list has it: one the host has just made can come after the answer that names it. Returns what stops the wait. */
+function hold(sessions, sessionId, got) {
+  let stop
+  const take = () => {
+    let held
+    try { held = sessions.retain(sessionId, { source: 'hookahProjects', facets: { conversation: true } }) } catch { return false }
+    stop?.()
+    got(held)
+    return true
+  }
+  if (!take()) stop = sessions.list.subscribe(take)
+  return () => stop?.()
+}
+
+/** Two views in dsh's one main slot: all projects, and one that no session shows, for it is archived or has no coordinator (0128 row 1). */
+function Page({ t, look, retain, openSession, renderSlot, SessionProvider, renderFactorySlot, useSessionStatus }) {
   // dsh gives every slot its session status: which session waits for a person (0162 row 2).
   const asking = useSessionStatus(all => all)
   const { data, error, loading, reload } = usePanelState()
@@ -35,18 +50,30 @@ function Page({ t, openSession, renderFactorySlot, useSessionStatus }) {
   useEffect(() => () => { kept.adding = false }, [])
   // A project that is gone from the answer shows the overview.
   const project = view.view === 'project' ? data?.projects.find(p => p.id === view.projectId) : undefined
-  const all = { data, asking, now: Date.now(), openSession, reload, onArchive: thread => setArchive({ thread }), t }
+  const all = { data, asking, now: Date.now(), openSession, reload, onArchive: thread => setArchive({ thread }), t }, onAdd = () => setAdding(true)
+  const archived = project?.archivedAt !== undefined, alone = project !== undefined && !archived && !hasCoordinator(project)
+  // The start screens are dsh's own with the look's words in it, so they stand only in the look.
+  if (data && look() && !archived) {
+    const field = { retain, renderSlot, SessionProvider, ...all }
+    return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj hui-pj-home">
+      {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
+      {alone ? <Alone key={project.id} project={project} {...field} /> : <Start chosen={project?.id ?? chosenProject()} onChoose={id => { kept.view = { view: 'dashboard' }; chooseProject(id) }} onAdd={onAdd} {...field} />}
+      {adding && <AddProject onClose={() => setAdding(false)} onSaved={reload} t={t} />}
+      <Jobs data={data} t={t} />
+    </div></FactoryContext.Provider>
+  }
+  const open = projectId => { const { coordinator, ...one } = data.projects.find(p => p.id === projectId); if (one.archivedAt === undefined && hasCoordinator({ coordinator })) openSession(coordinator.sessionId); else setView({ view: 'project', projectId }) }
   return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj"><div className="hui-pj-page">
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}
-    {data && (project !== undefined ? <Project key={project.id} project={project} onBack={() => setView({ view: 'dashboard' })} {...all} />
-      : <Overview onOpen={projectId => setView({ view: 'project', projectId })} onAdd={() => setAdding(true)} {...all} />)}
+    {data && (archived || alone ? <Project key={project.id} project={project} onBack={() => setView({ view: 'dashboard' })} {...all} />
+      : <Overview onOpen={open} onAdd={onAdd} {...all} />)}
     {adding && <AddProject onClose={() => setAdding(false)} onSaved={reload} t={t} />}
     <Jobs data={data} t={t} />
   </div></div></FactoryContext.Provider>
 }
 
-/** In a session of a project: the way back to the project's page (0129 rows 2-4). The current coordinator's has the project as its view (0163 row 7). */
+/** In a thread's session, or a former coordinator's: the way to its project (0129 rows 2-4, 0163 row 7). */
 function SessionBack({ sessionId, back, t }) {
   const [owner, setOwner] = useState(undefined), leading = useLeads(sessionId)
   useEffect(() => {
@@ -55,7 +82,8 @@ function SessionBack({ sessionId, back, t }) {
     getJson(`/hookah/projects/session?id=${encodeURIComponent(sessionId)}`).then(body => { if (live) setOwner(body) }, () => {})
     return () => { live = false }
   }, [sessionId])
-  if (owner === undefined || leading) return null
+  // Its first message may have made it the coordinator since the owners were read.
+  if (owner === undefined || leading || owner.coordinator === sessionId) return null
   const label = fill(t('backTo'), { name: owner.name })
   return <DshButton size="sm" className="hui-pj-session" icon={<IconChevronLeftOutlineRegular size={14} />} aria-label={label} title={label} onClick={() => back({ ...owner, sessionId })}><span>{owner.name}</span></DshButton>
 }
@@ -69,8 +97,8 @@ export function apply(ctx) {
   // selects the page again, after dsh's own update has run (0128 row 29).
   ctx.effect(() => ctx.layout.panelInfo.subscribe(() => {
     if (ctx.layout.panelInfo.getSnapshot().activePanelId !== null || Date.now() >= kept.holdUntil) return
-    // The reader went to Code meanwhile (0163 row 8).
-    if (ctx.get('hookahModes')?.getSnapshot().mode === 'code') return
+    // The reader went to another mode meanwhile (0163 row 8).
+    if ((ctx.get('hookahModes')?.getSnapshot().mode ?? MODE) !== MODE) return
     if (kept.home === 'view') {
       // An archived project takes its coordinator's session along, the view and the dialog with it: the page has the outcome.
       if (kept.projectArchive === undefined) return
@@ -82,11 +110,13 @@ export function apply(ctx) {
   // A row opens its session in the main view; dsh hides blank sessions, so for a new coordinator this is the only way in.
   // Opening a session ends any archive hold, so the page does not pull the owner back (0128 row 29).
   const enter = sessionId => { kept.holdUntil = 0; ctx.uiWorkspace.openSession(sessionId) }
-  own('main', { key: NS, inject: () => ({ t, openSession: enter }) }, Page)
-  // The way back leads to the project's page, a thread's row opened there (0129 rows 1, 5).
-  const back = ({ projectId, kind, sessionId }) => {
+  own('main', { key: NS, children: { [FIELD]: { kind: 'single', scope: 'session' } }, inject: () => ({ t, openSession: enter, look: () => ctx.get('hookahModes') !== undefined,
+    retain: (sessionId, got) => hold(ctx.get('sessions'), sessionId, got) }) }, Page)
+  own(FIELD, {}, FieldBody)
+  // The way back leads to the coordinator, whose session has the project; without one to the project's page (0163 row 7).
+  const back = ({ projectId, coordinator }) => {
+    if (coordinator !== undefined) { enter(coordinator); return }
     kept.view = { view: 'project', projectId }
-    kept.focus = kind === 'thread' ? sessionId : undefined
     kept.notify?.()
     ctx.layout.selectPanel(NS)
   }

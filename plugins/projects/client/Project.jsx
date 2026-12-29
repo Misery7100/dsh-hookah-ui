@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { IconCheckOutlineRegular, IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconRightUpOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
-import { getJson, kept, setBulkArchive, setProjectArchive, useSave } from './api.js'
+import { getJson, setBulkArchive, setProjectArchive, useSave } from './api.js'
 import { DeleteProject, NewThread } from './dialogs.jsx'
 import { Cell, Ring, Strip, Week, levelOf } from './numbers.jsx'
 import { List, Mark, OpenPr, PauseButton, Post, RolloverButton, StartCoordinator, restsSince } from './rows.jsx'
@@ -100,22 +100,12 @@ function Pulls({ pulls, t }) {
 }
 
 /** Open | Pull requests | History; in a coordinator's session the first is called Threads. One row at a time is open over all of them (0128 row 2). */
-function Threads({ project, data, asking, inside, reload, t, ...rest }) {
+export function Threads({ project, data, asking, inside, reload, t, ...rest }) {
   const [tab, setTab] = useState('open'), [opened, setOpened] = useState(undefined), pulls = usePulls(project, data.forge === true)
   const { needs: all, progress } = threadRows([project], { history: false, projectRows: false, asking }), { history } = threadRows([project], { history: true })
   // In its own session the coordinator's question stands in the input field below.
   const needs = inside ? all.filter(row => row.kind !== 'coordinator') : all
   const resolved = history.filter(row => row.state === 'resolved').map(row => row.thread)
-  // The way back from a thread's session opens its row once, on History when it is there (0129 row 6).
-  useEffect(() => {
-    const focus = kept.focus, old = history.some(row => row.key === focus)
-    if (focus === undefined) return
-    kept.focus = undefined
-    if (!old && ![...needs, ...progress].some(row => row.key === focus)) return
-    setTab(old ? 'history' : 'open')
-    setOpened(focus)
-    setTimeout(() => globalThis.document?.querySelector?.('.hui-pj-name[aria-expanded="true"]')?.scrollIntoView?.({ block: 'center' }))
-  })
   const list = { opened, setOpened, reload, t, ...rest }
   const tabs = [['open', fill(t(inside ? 'filterThreads' : 'filterOpen'), { n: needs.length + progress.length })],
     ...data.forge === true ? [['pulls', pulls?.items === undefined ? t('pullList') : fill(t('filterPulls'), { n: pulls.items.length })]] : [],
@@ -143,9 +133,19 @@ function Summary({ project, asking, t }) {
   return <p className="hui-pj-sub hui-pj-sum">{waits > 0 && <span className="hui-pj-state" data-tone="ask">{plural(t, 'needYou', waits)}</span>}{waits > 0 && works > 0 && ' · '}{works > 0 ? fill(t('workingCount'), { n: works }) : waits === 0 && t('nothingWorks')}</p>
 }
 
+/** The dialogs a project's pages open by name: its settings, what those lead to, and a new thread. */
+export function ProjectDialogs({ project, data, dialog, setDialog, reload, t }) {
+  const close = () => setDialog(undefined), all = { project, onClose: close, onSaved: reload, t }
+  if (dialog === 'delete') return <DeleteProject {...all} />
+  if (dialog === 'thread') return <NewThread {...all} />
+  // Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29).
+  return dialog === 'settings' && <ProjectSettings forge={data.forge === true} subagentModels={data.subagentModels} {...all}
+    onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : setDialog(name)} />
+}
+
 /** `inside`: as the view of its coordinator's session, whose header has the name and the way out (0163 row 5). */
 export function Project({ project, data, onBack, inside, reload, t, ...rest }) {
-  const [dialog, setDialog] = useState(undefined), close = () => setDialog(undefined)
+  const [dialog, setDialog] = useState(undefined)
   const archived = project.archivedAt !== undefined, rules = project.ruleProposals ?? [], all = { project, data, inside, reload, t, ...rest }
   return <>
     {!inside && <button type="button" className="hui-pj-back" onClick={onBack}><IconChevronLeftOutlineRegular size={14} aria-hidden="true" />{t('title')}</button>}
@@ -160,10 +160,6 @@ export function Project({ project, data, onBack, inside, reload, t, ...rest }) {
     {rules.length > 0 && <section aria-label={t('rulesTitle')}><h3 className="hui-pj-head">{t('rulesTitle')} <span>{rules.length}</span></h3>
       <p className="hui-pj-note">{t('rulesCaption')}</p>{rules.map(proposal => <Rule key={proposal.id} project={project} proposal={proposal} reload={reload} t={t} />)}</section>}
     <Threads {...all} />
-    {/* Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29). */}
-    {dialog === 'settings' && <ProjectSettings project={project} forge={data.forge === true} subagentModels={data.subagentModels} onClose={close} onSaved={reload} t={t}
-      onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : setDialog(name)} />}
-    {dialog === 'delete' && <DeleteProject project={project} onClose={close} onSaved={reload} t={t} />}
-    {dialog === 'thread' && <NewThread project={project} onClose={close} onSaved={reload} t={t} />}
+    <ProjectDialogs {...{ project, data, dialog, setDialog, reload, t }} />
   </>
 }

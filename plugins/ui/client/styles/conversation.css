@@ -26,6 +26,14 @@ html[data-hookah-ui] [data-conversation-content][data-conversation-variant="main
   --dsh-composer-card-max-width: min(640px, calc(var(--dsh-chat-content-width) + 32px));
 }
 
+/* Projects' start screens stand in its page; their lists have a cost and a button in each row (spec 0163 rows 14, 15). */
+html[data-hookah-ui] [data-conversation-content][data-conversation-variant="embedded"]:where([data-content-phase="hero"]) {
+  --dsh-composer-card-max-width: min(640px, calc(100% - 16px));
+}
+html[data-hookah-ui] [data-conversation-content][data-conversation-variant="embedded"][data-hui-after] {
+  --dsh-composer-card-max-width: min(752px, calc(100% - 16px));
+}
+
 /* Header: built as one row in the package copy (forks/dsh-client-ui-conversation,
    patches/dsh-client-ui-conversation.patch). */
 

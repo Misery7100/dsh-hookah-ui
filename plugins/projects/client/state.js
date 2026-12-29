@@ -218,6 +218,3 @@ export const weekday = (day, style) => dateText(day, { weekday: style })
 
 /** 'Mon 14 Dec' for 2026-12-14. */
 export const dayLabel = (day) => `${weekday(day, 'short')} ${Number(day.slice(8, 10))} ${dateText(day, { month: 'short' })}`
-
-/** YYYY-MM-DD of an instant in local time, as the host's days are. */
-export const localDayOf = (at) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }

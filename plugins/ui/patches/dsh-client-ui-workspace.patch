@@ -1,3 +1,27 @@
+diff --git a/src/client/WorkspacePicker.tsx b/src/client/WorkspacePicker.tsx
+index 8545997..ef1fc7b 100644
+--- a/src/client/WorkspacePicker.tsx
++++ b/src/client/WorkspacePicker.tsx
+@@ -57,6 +57,9 @@ export interface WorkspacePickFlowProps {
+   selectedId?: WorkspaceId | undefined
+ }
+ 
++/** hookah-harness: which workspaces are a mode's own; index.ts sets it. */
++export const huiOwn: { keeps: (workspace: { readonly path: string }) => boolean } = { keeps: () => false }
++
+ /**
+  * Render the pick menu plus the adoption error dialog.
+  * @param props - owner-controlled flow props.
+@@ -80,7 +83,8 @@ export function WorkspacePickFlow({
+   // Without an owner-provided anchor, the menu remains hidden.
+   const absentAnchor = useRef<HTMLElement>(null)
+   const workspaceSnapshot = useWorkspaces(state => state)
+-  const workspaces = workspaceSnapshot.items
++  // hookah-harness (spec 0163 row 12): the folder of chats is no place for a session of Code.
++  const workspaces = useMemo(() => workspaceSnapshot.items.filter(item => !huiOwn.keeps(item)), [workspaceSnapshot.items, open])
+   const showSearch = !addOnly && workspaces.length > 1
+   const [query, setQuery] = useState('')
+   if ((!open || !showSearch) && query !== '') setQuery('')
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
 index 7cba1a7..246eac8 100644
 --- a/src/client/contract/slots.ts
@@ -75,15 +99,24 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..2e84d18 100644
+index dabb0b8..402a1a4 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
+@@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
+ import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
+ import type { ISessions, SessionForkError } from '@deepseek-ai/dsh-api-session-controller/client'
+ import type {
+-  IWorkspaces, SessionActivity, WorkspaceArchiveError, WorkspaceId, WorkspaceSnapshot,
++  IWorkspaces, SessionActivity, WorkspaceArchiveError, WorkspaceId, WorkspaceSnapshot, WorkspaceView,
+ } from '@deepseek-ai/dsh-api-workspace-controller/client'
+ import type { RemoteEndpoint } from '@deepseek-ai/dsh-api-remote-access/client'
+ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 @@ -52,6 +52,9 @@ import {
  } from './contract/slots.ts'
  import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
  import { UiWorkspaceService } from './navigation.ts'
 +import { createSessionOwners } from './session-owners.ts'
-+import { createModes } from '../../../../client/modes.js'
++import { createModes, opens as huiOpens } from '../../../../client/modes.js'
 +import { currentRowSessionId, huiOffered } from './tree.ts'
  import { createWorkspaceViewStore } from './stores.ts'
  import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
@@ -92,8 +125,9 @@ index dabb0b8..2e84d18 100644
  import { SessionRenameDialog } from './session-actions/RenameSession.tsx'
  import { RowActionToast } from './session-actions/RowActionToast.tsx'
  import { registerToasts } from './toast/register.ts'
+-import { WorkspacePicker, WorkspacePickerFactory } from './WorkspacePicker.tsx'
 +import { stackToast, toastsWait } from './toast/stack.ts'
- import { WorkspacePicker, WorkspacePickerFactory } from './WorkspacePicker.tsx'
++import { huiOwn, WorkspacePicker, WorkspacePickerFactory } from './WorkspacePicker.tsx'
  import { en, ja, es, fr, de, ru, pt, zh, type WorkspaceKey } from './locales.ts'
  
  export type { StartSessionOptions, UiWorkspace } from './navigation.ts'
@@ -101,7 +135,7 @@ index dabb0b8..2e84d18 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +174,43 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +174,55 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -120,9 +154,12 @@ index dabb0b8..2e84d18 100644
    let toastSeq = 0
 -  const notify = (toast: RowToast): void => { rowToast.set({ ...toast, seq: ++toastSeq }) }
 +  const notify = (toast: RowToast): void => { rowToast.set(stackToast(rowToast.getSnapshot(), { ...toast, seq: ++toastSeq }, toastsWait())) }
++  const offered = (items: readonly WorkspaceView[]): readonly WorkspaceView[] =>
++    huiOffered(items.filter(item => !huiOwn.keeps(item)), sessions.list.getSnapshot(), ownersNow(), workspaces.list.getSnapshot().archivedSessionIds)
++  let startOf = (): WorkspaceId | undefined => undefined
    const uiWorkspace = new UiWorkspaceService(
      ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
-+    items => huiOffered(items, sessions.list.getSnapshot(), ownersNow(), workspaces.list.getSnapshot().archivedSessionIds),
++    offered, () => startOf(),
    )
 +  // hookah-harness (spec 0163 rows 8 to 11): the sidebar's modes, for the copy of ui-sidebar and for the plugins that bring one.
 +  const modes = createModes({
@@ -131,23 +168,32 @@ index dabb0b8..2e84d18 100644
 +      getSnapshot: () => {
 +        const list = sessions.list.getSnapshot(), id = currentRowSessionId(list)
 +        // A new session is nobody's until its first message.
-+        return { session: id !== undefined && list.byId[id]?.blank !== true ? id : undefined, panel: ctx.layout.panelInfo.getSnapshot().activePanelId }
++        const blank = id !== undefined && list.byId[id]?.blank === true
++        return { session: blank ? undefined : id, blank: blank ? id : undefined, panel: ctx.layout.panelInfo.getSnapshot().activePanelId }
 +      },
 +      subscribe: (listener) => { const stops = [sessions.list.subscribe(listener), ctx.layout.panelInfo.subscribe(listener)]; return () => { for (const stop of stops) stop() } },
 +    },
 +    all: () => everywhere.getSnapshot(),
++    // Not from under what is being written.
++    astray: (id) => {
++      const at = workspaces.list.getSnapshot().items.find(({ sessionIds }) => sessionIds.includes(id as SessionId))
++      return at !== undefined && offered([at]).length === 0 && !document.querySelector('[data-composer-card] [contenteditable="true"]')?.textContent?.trim()
++    },
++    opens: huiOpens(),
 +    show: (id) => {
 +      const known = id !== undefined && sessions.list.getSnapshot().byId[id as SessionId] !== undefined && !workspaces.list.getSnapshot().archivedSessionIds.includes(id as SessionId)
 +      if (known) uiWorkspace.openSession(id as SessionId)
 +      else uiWorkspace.startSession()
 +    },
 +  })
++  startOf = () => { const { mode, modes: all } = modes.getSnapshot(); return all.find(({ id }) => id === mode)?.start?.() as WorkspaceId | undefined }
++  huiOwn.keeps = workspace => modes.getSnapshot().modes.some(({ keeps }) => keeps?.(workspace) === true)
 +  ctx.provide('hookahModes' as never, modes as never)
 +  ctx.effect(() => modes.start(), 'ui-workspace: the mode follows the main view')
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +363,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -327,7 +375,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -156,7 +202,7 @@ index dabb0b8..2e84d18 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +428,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +440,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -164,7 +210,7 @@ index dabb0b8..2e84d18 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +445,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -408,7 +457,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
@@ -175,7 +221,7 @@ index dabb0b8..2e84d18 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +464,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -425,6 +476,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
@@ -501,18 +547,20 @@ index f47ef97..999b053 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..fde7123 100644
+index 4a7051e..4e0a170 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
-@@ -204,6 +204,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -204,6 +204,9 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
      private readonly notify: (toast: RowToast) => void,
      recentViewLimit: ObservableSnapshot<number | undefined>,
 +    private readonly huiOffered: (items: readonly WorkspaceView[]) => readonly WorkspaceView[] = items => items,
++    /** hookah-harness (spec 0163 row 12): where a new session of the mode goes that has a workspace of its own. */
++    private readonly huiStart: () => WorkspaceId | undefined = () => undefined,
    ) {
      super(ctx, 'uiWorkspace')
      this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
-@@ -378,11 +379,13 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -378,13 +381,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      const workspace = this.workspaces.list.getSnapshot()
      const sessions = this.sessions.list.getSnapshot()
      const current = this.mainReference?.sessionId
@@ -526,9 +574,12 @@ index 4a7051e..fde7123 100644
 -      ? recentWorkspace(workspace.items, sessions.byId)
 +      ? recentWorkspace(items, sessions.byId)
        : undefined
-     const target = workspaceId ?? currentWorkspaceId ?? recent
+-    const target = workspaceId ?? currentWorkspaceId ?? recent
++    const target = workspaceId ?? this.huiStart() ?? currentWorkspaceId ?? recent
      if (target === undefined) {
-@@ -417,7 +420,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+       if (initializeDraft) {
+         this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
+@@ -417,7 +422,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
      await this.workspaces.archiveSession(sessionId, options)
@@ -537,7 +588,7 @@ index 4a7051e..fde7123 100644
    }
  
    async unarchiveSession(sessionId: SessionId): Promise<void> {
-@@ -427,7 +430,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -427,7 +432,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
      const archived = await this.workspaces.archiveAllSessions(workspaceId)
      const current = this.mainReference?.sessionId
@@ -546,7 +597,7 @@ index 4a7051e..fde7123 100644
      return archived
    }
  
-@@ -486,7 +489,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -486,7 +491,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        }
        initial = 'connecting'
        void this.restoreSelection(workspace, sessions).then(
@@ -556,16 +607,16 @@ index 4a7051e..fde7123 100644
          (reason: unknown) => {
            if (this.lifetime.signal.aborted) return
            initial = 'waiting'
-@@ -525,7 +529,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -525,7 +531,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        && !workspaces.archivedSessionIds.includes(summary.id)) {
        sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
      }
 -    let target = workspace?.workspaceId ?? recentWorkspace(workspaces.items, sessions.byId)
-+    let target = workspace?.workspaceId ?? recentWorkspace(this.huiOffered(workspaces.items), sessions.byId)
++    let target = workspace?.workspaceId ?? this.huiStart() ?? recentWorkspace(this.huiOffered(workspaces.items), sessions.byId)
      if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
        const prepared = await this.initializeDefaultWorkspace(navigation)
        if (navigation.aborted) return
-@@ -546,12 +550,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -546,12 +552,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      }
    }
  
@@ -932,13 +983,54 @@ index a040d1b..7afefa3 100644
          renderSlot={renderSlot}
          t={t}
 diff --git a/src/client/rows/WorkspaceBrowser.module.css b/src/client/rows/WorkspaceBrowser.module.css
-index c72f0b5..8f9c5c2 100644
+index c72f0b5..90a8ea9 100644
 --- a/src/client/rows/WorkspaceBrowser.module.css
 +++ b/src/client/rows/WorkspaceBrowser.module.css
-@@ -295,6 +295,12 @@
+@@ -295,6 +295,53 @@
    justify-content: flex-start;
  }
  
++/* hookah-harness (spec 0163 row 12): the lists of chats; the first one's title stands in the header. */
++.huiFold {
++  display: flex;
++  align-items: center;
++  gap: 4px;
++  padding: 6px 0 6px var(--dsh-sidebar-paint-inset, 0px);
++  border: 0;
++  background: none;
++  color: inherit;
++  font: inherit;
++  line-height: 20px;
++  cursor: pointer;
++}
++
++.sectionLabel > .huiFold {
++  padding: 0;
++}
++
++.treeBody .huiFold {
++  margin-inline-start: 8px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 12px;
++}
++
++.huiFold[aria-expanded='true'] > svg {
++  transform: rotate(90deg);
++}
++
++.huiChats {
++  flex: none;
++  padding-bottom: 8px;
++}
++
++.huiNone {
++  margin: 0;
++  padding: 4px 12px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
++}
++
 +/* hookah-harness (spec 0163 row 10): a mode has no button here, so its rail keeps no room for one. */
 +.rail .sectionHeader.huiBare {
 +  height: 0;
@@ -949,9 +1041,25 @@ index c72f0b5..8f9c5c2 100644
    max-width: none;
  }
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..a5dd10a 100644
+index c719749..5eee753 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
+@@ -15,13 +15,13 @@
+  * action callbacks and hosts no action surface.
+  */
+ import {
+-  type ComponentProps, type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
++  type ComponentProps, type CSSProperties, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
+ } from 'react'
+ import clsx from 'clsx'
+ import { WorkspaceDialogs } from './WorkspaceDialogs.tsx'
+ import {
+   AnimatedRows, HoverCardGroup, IconArchiveCheckOutlineRegular, IconArchiveOffOutlineRegular, IconArchiveOutlineRegular,
+-  IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular,
++  IconChevronRightOutlineRegular, IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular,
+   IconFlatListOutlineRegular, IconFolderCloseRegular, IconProjectAddOutlineRegular,
+   IconQueueOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular,
+   IconWorkspaceTreeOutlineRegular, Menu, Tooltip,
 @@ -36,7 +36,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { DirectoryFlowOwnerProps, WorkspaceBrowserProps } from '../contract/slots.ts'
  import type { ArchivedFilter, GroupNode, SessionNode, SessionOrderBy, SessionRowState } from '../tree.ts'
@@ -1075,7 +1183,39 @@ index c719749..a5dd10a 100644
                onReveal={node.id === revealSessionId ? revealSession : undefined}
                useSessionAccess={useSessionAccess}
                drag={{
-@@ -936,6 +946,8 @@ export function WorkspaceBrowser({
+@@ -810,6 +820,31 @@ function FlatList({
+   )
+ }
+ 
++/** hookah-harness (spec 0163 row 12): one list of chats, by time; dsh's own rows, so all their menus are there. */
++function HuiChats({ kind, list, sessionIds, archivedSessionIds, pinnedSessionIds, label, none, ready, useSessionStatus, usePanelInfo, useSessionAccess,
++  open, onSessionRenameRequest, renderSlot, renderFactorySlot, useContextMenu, useContextMenuOpener, home, t }: Pick<SessionTreeProps,
++  'useSessionStatus' | 'usePanelInfo' | 'useSessionAccess' | 'open' | 'onSessionRenameRequest' | 'renderSlot' | 'renderFactorySlot' | 'useContextMenu' | 'useContextMenuOpener' | 'home' | 't'> & {
++  kind: 'pinned' | 'recents'; list: SessionListState; sessionIds: readonly SessionId[]; label: string; none: string | undefined; ready: boolean
++  archivedSessionIds: readonly SessionId[]; pinnedSessionIds: readonly SessionId[]
++}) {
++  const statuses = useSessionStatus(s => s), panelActive = usePanelInfo(info => info.activePanelId !== null)
++  const rows = useMemo(
++    () => deriveFlat(list, sessionIds, { archivedSessionIds, pinnedSessionIds, archivedFilter: 'default' }, statuses).filter(row => row.pinned === (kind === 'pinned')),
++    [archivedSessionIds, kind, list, pinnedSessionIds, sessionIds, statuses],
++  )
++  const now = Date.now()
++  if (rows.length === 0) return none === undefined || !ready ? null : <p className={css.huiNone}>{none}</p>
++  return (
++    <AnimatedRows className={clsx(css.flatList, css.huiChats)} role="tree" label={label} rowKeys={rows.map(row => `session:${row.id}`)} ready={list.phase === 'ready' && ready} resetKey={kind}>
++      {rows.map(node => (
++        <SessionNodeItem key={node.id} node={node} currentId={panelActive ? undefined : currentRowSessionId(list)} now={now} onOpen={open} onRenameRequest={onSessionRenameRequest}
++          renderSlot={renderSlot} renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu} useContextMenuOpener={useContextMenuOpener}
++          useSessionAccess={useSessionAccess} home={home} t={t} />
++      ))}
++    </AnimatedRows>
++  )
++}
++
+ interface RemoteSearchState {
+   query: string
+   status: 'idle' | 'loading' | 'ready' | 'error'
+@@ -936,6 +971,8 @@ export function WorkspaceBrowser({
    useSectionScroller,
    useSessions,
    useSessionStatus,
@@ -1084,34 +1224,46 @@ index c719749..a5dd10a 100644
    useSessionAccess,
    useWorkspaceAccess,
    useWorkspaces,
-@@ -970,6 +982,9 @@ export function WorkspaceBrowser({
+@@ -970,6 +1007,9 @@ export function WorkspaceBrowser({
    const shortcutState = useWorkspaceShortcuts(state => state)
    // Ordering remains live while the rail or search replaces the list body.
    const list = useSessions(state => state)
 +  // hookah-harness (spec 0163 row 11): the rows of Code; what is another mode's has no row unless the setting shows it.
 +  const huiOwners = useSessionOwners(owners => owners), huiEverywhere = useEverywhere(on => on)
-+  const huiMode = useModes(({ mode, modes }) => modes.find(({ id }) => id === mode))
++  const huiMode = useModes(({ mode, modes }) => modes.find(({ id }) => id === mode)), huiModes = useModes(({ modes }) => modes)
    const storedWorkspaces = useWorkspaces(state => state.items)
    // The resolved name, not `t`, is the memo dependency: the bound seat keeps
    // its identity across a language switch.
-@@ -1034,6 +1049,16 @@ export function WorkspaceBrowser({
+@@ -1034,6 +1074,28 @@ export function WorkspaceBrowser({
        ),
      }
    }), [currentBlank, list.byId, orderBy, orderState, sessionOrderByAccount, workspaces])
-+  const huiWorkspaces = useMemo(
-+    () => huiEverywhere ? orderedWorkspaces : huiOffered(orderedWorkspaces, list, huiOwners, archivedSessionIds, archivedFilter),
-+    [archivedFilter, archivedSessionIds, huiEverywhere, huiOwners, list, orderedWorkspaces],
++  // Spec 0163 row 12: the workspaces that are a mode's own, the folders of chats, never have a row in Code.
++  const huiWorkspaces = useMemo(() => {
++    const rest = orderedWorkspaces.filter(workspace => !huiModes.some(({ keeps }) => keeps?.(workspace)))
++    return huiEverywhere ? rest : huiOffered(rest, list, huiOwners, archivedSessionIds, archivedFilter)
++  }, [archivedFilter, archivedSessionIds, huiEverywhere, huiModes, huiOwners, list, orderedWorkspaces])
++  const huiChats = useMemo(
++    () => huiMode?.keeps === undefined ? [] : orderByRecency(workspaces.filter(huiMode.keeps).flatMap(({ sessionIds }) => sessionIds), list.byId),
++    [huiMode, list.byId, workspaces],
++  )
++  const huiPinned = huiChats.some(id => pinnedSessionIds.includes(id) && !archivedSessionIds.includes(id))
++  const [huiFolded, setHuiFolded] = useState<Readonly<Record<string, boolean>>>({})
++  const huiFold = (list: 'pinned' | 'recents'): ReactNode => (
++    <button type="button" className={css.huiFold} aria-expanded={!huiFolded[list]} onClick={() => { setHuiFolded(was => ({ ...was, [list]: !was[list] })) }}>
++      {huiMode?.lists?.[list]()}<IconChevronRightOutlineRegular size={12} aria-hidden="true" />
++    </button>
 +  )
 +  // The unused new session of a workspace without a row goes with it, or it would stand under Ungrouped.
 +  const huiListed = useMemo(() => {
-+    if (huiEverywhere) return list
++    if (huiEverywhere && huiWorkspaces.length === orderedWorkspaces.length) return list
 +    const gone = new Set(orderedWorkspaces.filter(workspace => !huiWorkspaces.includes(workspace)).flatMap(({ sessionIds }) => sessionIds))
-+    return huiWithout(list, { has: id => huiOwners.has(id) || gone.has(id) })
++    return huiWithout(list, { has: id => (!huiEverywhere && huiOwners.has(id)) || gone.has(id) })
 +  }, [huiEverywhere, huiOwners, huiWorkspaces, list, orderedWorkspaces])
    const orderedUngroupedSessionIds = useMemo(() => {
      const baseOrder = orderBy === 'updated'
        ? orderByRecency(ungroupedMemberIds, list.byId)
-@@ -1108,6 +1133,7 @@ export function WorkspaceBrowser({
+@@ -1108,6 +1170,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
@@ -1119,7 +1271,7 @@ index c719749..a5dd10a 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1146,6 +1172,8 @@ export function WorkspaceBrowser({
+@@ -1146,6 +1209,8 @@ export function WorkspaceBrowser({
    // states; the menu anchors on this button).
    const wsPickerOpen = shortcutState.addRequested
    const wsPlusRef = useRef<HTMLButtonElement>(null)
@@ -1128,7 +1280,7 @@ index c719749..a5dd10a 100644
    const workspaceActionRequest = useWorkspaceActionRequest(value => value)
  
    const openSearchResult = useCallback((sessionId: SessionId): void => {
-@@ -1264,11 +1292,12 @@ export function WorkspaceBrowser({
+@@ -1264,11 +1329,12 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -1140,11 +1292,11 @@ index c719749..a5dd10a 100644
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
 -            {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
-+            {huiMode !== undefined ? huiMode.label() : groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
++            {huiMode?.lists !== undefined ? huiFold(huiPinned ? 'pinned' : 'recents') : huiMode !== undefined ? huiMode.label() : groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
            </span>
          )}
          {wide && (
-@@ -1329,8 +1358,10 @@ export function WorkspaceBrowser({
+@@ -1329,8 +1395,10 @@ export function WorkspaceBrowser({
            </div>
          )}
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
@@ -1156,7 +1308,7 @@ index c719749..a5dd10a 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
-@@ -1343,7 +1374,7 @@ export function WorkspaceBrowser({
+@@ -1343,7 +1411,7 @@ export function WorkspaceBrowser({
            {/* Adding is the button's one action, so a composition with no
                picking affordance has nothing to offer here: the region hides the
                button rather than leaving a dead one in the header. */}
@@ -1165,10 +1317,24 @@ index c719749..a5dd10a 100644
              <Tooltip label={t('workspace.add')} shortcutKeys={addShortcut?.keys} side="bottom" delayMs={500} portal>
                <button
                  ref={wsPlusRef}
-@@ -1415,12 +1446,15 @@ export function WorkspaceBrowser({
+@@ -1415,12 +1483,29 @@ export function WorkspaceBrowser({
                t={t}
              />
            )
++          : huiMode?.lists !== undefined
++            ? (
++              <HoverCardGroup className={clsx(css.treeBody, css.wide)}><div data-hui-chats="">
++                {(huiPinned ? ['pinned', 'recents'] as const : ['recents'] as const).map((kind, at) => (
++                  <Fragment key={kind}>
++                    {at > 0 && huiFold(kind)}
++                    {!huiFolded[kind] && <HuiChats kind={kind} list={list} sessionIds={huiChats} archivedSessionIds={archivedSessionIds} pinnedSessionIds={pinnedSessionIds}
++                      label={huiMode.lists[kind]()} none={huiPinned ? undefined : huiMode.lists.none()} ready={workspaceReady}
++                      {...{ useSessionStatus, usePanelInfo, useSessionAccess, useContextMenu, useContextMenuOpener, renderSlot, renderFactorySlot, home, t }}
++                      open={guardedOpen} onSessionRenameRequest={requestSessionRename} />}
++                  </Fragment>
++                ))}
++              </div></HoverCardGroup>
++            )
 +          : huiMode !== undefined
 +            ? renderSlot('hookah.mode', {}, { only: huiMode.id })
            : groupBy === 'flat'
@@ -1182,7 +1348,7 @@ index c719749..a5dd10a 100644
                  sessionIds={orderedFlatSessionIds}
                  rowState={rowState}
                  onLeaveArchivedOnly={leaveArchivedOnly}
-@@ -1444,14 +1478,15 @@ export function WorkspaceBrowser({
+@@ -1444,14 +1529,15 @@ export function WorkspaceBrowser({
                  useSessionAccess={useSessionAccess}
                  useWorkspaceAccess={useWorkspaceAccess}
                  usePanelInfo={usePanelInfo}

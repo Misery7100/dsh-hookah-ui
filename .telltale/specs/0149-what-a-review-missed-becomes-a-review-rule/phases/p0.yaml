@@ -159,3 +159,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
   action: decided
+- n: 16
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:28:15Z"
+  attempt: 1
+  claim: |-
+    Review rules still reach the project through the owner-only routes (0163 phase 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ what a review missed becomes a review rule: proposed from one thread, added by the owner alone, carried by every brief (0149 P1)
+  action: decided
