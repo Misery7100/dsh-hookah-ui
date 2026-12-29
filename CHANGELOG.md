@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Hookah Harness can be updated and uninstalled on dsh's Plugins page while dsh's Forge plugins are on. Before, dsh said that other configuration still uses its components, and left Hookah Harness switched off. From 0.7.0 or 0.8.0 it takes the terminal once: `dsh plugin remove`, then `add`.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

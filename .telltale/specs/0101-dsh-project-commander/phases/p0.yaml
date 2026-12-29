@@ -2332,3 +2332,41 @@ entries:
     only the margin of the figures' panel on the start screen changed; the row holds
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 242
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T14:19:56Z"
+  attempt: 1
+  claim: |-
+    dsh's forge bundle inserts a row with the same id and the same module name; after deselecting this package dsh finds that row running and refuses to remove or update it (bundle-in-use), leaving it switched off
+  evidence: |-
+    `Uninstall on the Plugins page of a trial dsh 0.3.0-rc.2 with the forge bundle` packed 0.8.0: still installed, switched off; with ./host/worktree.js: removed, with forge before or after it
+  action: departed
+  proposal: |-
+    ASSUMED: the bundle patch inserts dsh's worktree plugin as row worktree under the name ./host/worktree.js, which loads @deepseek-ai/dsh-experimental-worktree from the running dsh's tree, so ctx.worktrees exists; no row of this package has the name of a dsh package; thread spawn fails with a clear error when the service is absent.
+  options:
+  - "a row id of our own: two worktree services beside forge"
+  - "no row, forge required: Projects breaks without that bundle"
+  lean: a name of our own
+- n: 243
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T14:20:57Z"
+  attempt: 1
+  claim: |-
+    host/worktree.js only hands on dsh's own worktree plugin; no session event type is added
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 166 tests, 0 fail
+  action: decided
+- n: 244
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T14:20:57Z"
+  attempt: 1
+  claim: host/worktree.js names no model or provider
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 166 tests, 0 fail
+  action: decided

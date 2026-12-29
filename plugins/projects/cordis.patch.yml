@@ -3,6 +3,7 @@
       name: ./host/index.js
       config:
         root: !!js dshHomePath('hookah-harness', 'projects')
-    # Thread spawn needs ctx.worktrees; no bundle in a default web profile mounts it.
+    # Thread spawn needs ctx.worktrees; no bundle in a default web profile mounts it. dsh's forge bundle has a row of the
+    # same id: one of them runs. The name has to differ from forge's, or dsh cannot remove this package (host/worktree.js).
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: ./host/worktree.js

@@ -144,10 +144,18 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    the sensencajo bundle patch inserts the shipped @deepseek-ai/dsh-experimental-worktree row (id worktree) so ctx.worktrees exists; thread spawn fails with a clear error when the service is absent.
+    the bundle patch inserts dsh's worktree plugin as row worktree under the name ./host/worktree.js, which loads @deepseek-ai/dsh-experimental-worktree from the running dsh's tree, so ctx.worktrees exists; no row of this package has the name of a dsh package; thread spawn fails with a clear error when the service is absent.
   paths:
   - plugins/projects/cordis.patch.yml
   from: p1#2
+  history:
+  - at: "2026-12-29T14:19:56Z"
+    field: text
+    was: |-
+      the sensencajo bundle patch inserts the shipped @deepseek-ai/dsh-experimental-worktree row (id worktree) so ctx.worktrees exists; thread spawn fails with a clear error when the service is absent.
+    why: |-
+      dsh refused to remove the package beside its forge bundle, which has the same row
+    from: p0#242
 - id: 11
   grade: ASSUMED
   text: |-

@@ -17,7 +17,7 @@ test('one package brings every plugin, each with what it runs and nothing else o
   const paths = files.map(f => f.path)
   assert.deepEqual(paths.filter(f => f.startsWith('plugins/projects/')).sort(), [
     'cordis.patch.yml', 'icon.svg', 'lib/client.js', 'locale/en.json', 'package.json',
-    ...'agents checkout checks common coordinator index lock memory models projects prompts pulls recovery reports requests reviews routes spend store threads values'.split(' ').map(part => `host/${part}.js`),
+    ...'agents checkout checks common coordinator index lock memory models projects prompts pulls recovery reports requests reviews routes spend store threads values worktree'.split(' ').map(part => `host/${part}.js`),
   ].map(f => `plugins/projects/${f}`).sort())
   assert.deepEqual([...new Set(paths.filter(f => f.startsWith('plugins/ui/')).map(f => f.split('/')[2]))].sort(),
     ['cordis.patch.yml', 'forks', 'home', 'host', 'lib', 'package.json'])
@@ -36,6 +36,13 @@ test('core has the package\'s own row, always on; every other plugin has one of 
   const { plugins } = await import('../plugins/core/build.mjs')
   assert.equal(plugins().length, switched.length, 'the settings page knows each of them')
   for (const { id, title, about, off, icon } of plugins()) assert.ok(title && about && off && icon.startsWith('<'), id)
+})
+
+test('no row of ours has the name of a dsh package: beside another bundle with that row dsh could not remove or update this one', () => {
+  for (const name of readdirSync('plugins')) {
+    const text = readFileSync(`plugins/${name}/cordis.patch.yml`, 'utf8')
+    assert.deepEqual([...text.matchAll(/^ {6}name: .*@deepseek-ai.*$/gm)].map(m => m[0]), [], name)
+  }
 })
 
 test("the manifest of projects names its browser half and is not a package of its own", () => {
