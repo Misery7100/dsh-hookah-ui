@@ -1,0 +1,102 @@
+# telltale: the log of phase 1 of spec 0164: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 164
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-29T07:39:50Z"
+  plan: |-
+    Files: plugins/projects/client/Project.jsx (Threads as sections, line of figures; rows 1, 4, 5), rows.jsx (one-line Item, facts beside the opened row's buttons; rows 2, 3), coordinator.jsx (Gear with the settings and Jobs, View without them; row 6), index.jsx (Gear in conversation.session.header.utilities, order -20; row 6), page.css (rows 2, 4, 5, 7), words.js, tests, CHANGELOG. Not settled by the spec: a pull request row has no age or cost, so its state takes their columns; the tabs' words and styles go. LOCKED rows touched by path (0101, 0102, 0104, 0110, 0116, 0128, 0134, 0137, 0140, 0149): close-outs, no change of meaning.
+- n: 2
+  at: "2026-12-29T07:45:01Z"
+  note: |-
+    Followed 1A and 2A. Seen on the trial dsh over made-up projects: dark, light, phone, a row open, all sections open, the gear over Project; hover and keyboard focus in Done. On a phone the pull request's number is left out, since it floated beside a wrapped title.
+- n: 3
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T07:45:01Z"
+  attempt: 1
+  claim: |-
+    On a phone a wrapped title leaves the pull request's number floating between title and button; and the row's sentence on costs was unclear
+  evidence: plugins/projects/client/page.css
+  action: departed
+  proposal: |-
+    ASSUMED: A row of these sections is one line of at least 40px: mark, title with a grey '#12' for its pull request (left out below 620px), its one action, state, age, cost. All sections share the columns of state, age and cost; the cost is the last one, at the right edge. A row without an action gives that room to its title. The age is short ('12m ago', 'at 02:00' for a queued start); a queued start has no cost.
+  options:
+  - "the number on the second line: a fourth fact on a narrow line"
+  lean: leave it out
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T07:45:01Z"
+  attempt: 1
+  claim: |-
+    Done must stay open by the reader's press on one of its rows, not by any opened row: a thread archived while open would otherwise unfold Done
+  evidence: plugins/projects/test/client.test.js
+  action: departed
+  proposal: |-
+    ASSUMED: A project's own threads stand in sections, without tabs: Needs you, In progress, Pull requests, Done (resolved and archived). Each has a heading button with its count and a chevron that folds it; a section without rows is not drawn. Needs you and In progress start open, Pull requests and Done folded. Done starts open when no thread is open, and stays open once the reader opened one of its rows. Pull requests is drawn once it is read, and starts open when a repository could not be read. With nothing at all the page says 'No open threads.'
+  options:
+  - "open while a row of it is opened: archiving an opened thread unfolds it"
+  lean: pin on press
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T07:52:08Z"
+  attempt: 1
+  claim: |-
+    The line's gaps: an archived coordinator, an unknown context, what stands between the line and the sections
+  evidence: plugins/projects/client/Project.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The coordinator's view starts with one line of figures: 'Today $1.25', with 'of $5.00' under a budget; '7 days $6.80', the coordinator's part in its tooltip; 'Context 86K of 150K', left out while no context is known, 'Coordinator Archived' for an archived one; 'First try 88%', only with a check command and at least one report, their number in its tooltip. Amber from 80% of a limit, red at it. Pause ends the line, or Unarchive for an archived project; Roll over stands before it while one is due, and while it runs the context reads 'a new one takes over' in place of its limit. Below the line stand why the project is paused and the proposed rules, if any, then the sections. No bars, ring or squares, and no line that says how many need you or work.
+  options:
+  - |-
+    keep the state Working or Idle in place of an unknown context: the panel's threads and the input field tell it
+  lean: leave it out
+- n: 6
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T07:52:08Z"
+  attempt: 1
+  claim: |-
+    Pull request rows and queued starts do not open, so what stood only in their tooltips was out of reach without a pointer
+  evidence: plugins/projects/client/rows.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: What a thread row's second line said beside its state (the exit code, whose turn it is, the round, the step) is the state's tooltip and, after the pull request's number, the first fact of the opened row. A row that does not open says it on its line: a queued start reads 'Queued · 0.5×' or 'Queued · not checked'; a pull request reads 'Review required · Draft · by bob' across the columns of state, age and cost, cut to fit with the whole in its tooltip.
+  options:
+  - "let those rows open too: a press for one short line"
+  lean: on the line
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T07:52:08Z"
+  attempt: 1
+  claim: |-
+    Below 620px the state keeps its amber or red, as on the canvas; a refusal wraps above its button in at most 160px
+  evidence: plugins/projects/client/page.css
+  action: departed
+  proposal: |-
+    ASSUMED: Below 620px of width a row has two lines: the title with its action at the right, and under it state, age and cost in one line, grey but for a state that waits for the owner or failed. A refusal wraps above its button. The figures' line wraps.
+  options:
+  - "all grey, as the row was worded: the canvas had the tint"
+  lean: keep the tint
+- n: 8
+  at: "2026-12-29T07:52:08Z"
+  note: |-
+    Settled where the spec is silent: sections that start open or folded follow what is there until the reader presses their heading, so Done folds when a thread starts; a queued start counts as open; the age counts from the last report, else from the thread's start; the opened row's facts stand beside its buttons on the overview too; 'No open threads.' waits for the first answer on pull requests. Known: turning a phone across 480px closes the settings, since dsh's header is drawn anew.
+- n: 9
+  at: "2026-12-29T07:52:08Z"
+  note: |-
+    The owner, looking at dev during the phase: no gap between a heading's button and the table (now 6px), and the gear's hover was a thin pill (it was 16px wide, now 28px as its neighbour).
+- n: 10
+  at: "2026-12-29T07:52:21Z"
+  review: |-
+    27 findings (22 departures, 5 bugs): 10 fixed, 14 logged (p1#5-8), 3 already logged (p1#3-4)

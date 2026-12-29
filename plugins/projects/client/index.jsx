@@ -5,7 +5,7 @@ import kitCss from '../../../kit/kit.css'
 import { Failed, wear } from '../../../kit/kit.jsx'
 import css from './page.css'
 import { getJson, kept, setArchive } from './api.js'
-import { View, threadsActivity } from './coordinator.jsx'
+import { Gear, View, threadsActivity } from './coordinator.jsx'
 import { Alone, FIELD, FieldBody, Start, chooseProject, chosenProject } from './Home.jsx'
 import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
@@ -139,6 +139,8 @@ export function apply(ctx) {
     ctx.layout.selectPanel(NS)
   }
   own('conversation.session.header.actions', { id: NS, order: -20, inject: sessionId => ({ sessionId, t, back }) }, SessionBack)
+  // Left of the session panel's button (-10).
+  own('conversation.session.header.utilities', { id: NS, order: -20, inject: sessionId => ({ sessionId, t }) }, Gear)
   own('hookah.composer.place', { id: NS, inject: sessionId => ({ sessionId }) }, Place)
   own('hookah.composer.facts', { id: NS, inject: sessionId => ({ sessionId, t }) }, Counts)
   // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).

@@ -19,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A coordinator's session lists its project's threads in the session panel, one line each with its state and the icons of subagents, the resolved ones folded. A click opens the thread beside the coordinator.
 
-- A coordinator's session has a view Project beside Chat and Trajectory: spend, threads, pull requests, history, settings and pause, with the input field still below.
+- A coordinator's session has a view Project beside Chat and Trajectory: a line with spend and context, then what needs you, what is in progress, pull requests and what is done, in sections that fold. The input field stays below.
+
+- A gear at the top of a coordinator's session opens its project's settings, from any view.
 
 ### Changed
 
@@ -91,13 +93,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - With the look on, a project has no page of its own beside its coordinator's session: a click opens the session, and the way back from a thread leads there too. Without the look the list and the page stay in the panel.
 
-- The list of a project's threads is one column under a strip of coordinator, spend and first-try passes. The Setup part is gone, as Settings holds the same.
+- A project's threads stand in one column without tabs: needs you, in progress, pull requests and done, each with a heading that folds it. The Setup part is gone, as Settings holds the same.
 
 - "Needs you" in Projects lists only what waits for you. What a thread reports is the coordinator's to answer while the project has one, and the row says so. A coordinator that asks you something has a row there.
 
 - A new coordinator is told which threads waited while the project had none, and asks them again. One archived in dsh counts as none.
 
-- Threads in Projects stand in one table: titles are cut to fit, costs and buttons line up, and nothing moves when a row opens. Copy and Archive are in its "…" menu, and no spend reads $0.00.
+- Threads in Projects stand in one table: titles are cut to fit, and states, ages and costs line up. In a project a thread is one line, and the rest shows when you open it. Copy and Archive are in its "…" menu, and no spend reads $0.00.
 
 - Marks in Projects look as those of the sidebar: a dot, a green check, a red cross. Rings and bars are blue, amber near a limit and red at it.
 

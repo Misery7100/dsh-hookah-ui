@@ -48,9 +48,15 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    A project's page is one column: back link, title with Pause, Settings and New thread, a strip of four figures, proposed rules, the tabs, the rows (owner: 1A). The strip: Coordinator, a button that opens its session, with its context, 'of <limit> tokens' and a ring; Today with seven bars, and 'of <budget>' when there is one; Last 7 days with the coordinator's part; Passed at the first try with the last eight squares. Without a coordinator the first cell says so and starts one; while a rollover is due it offers Roll over. The side column and Setup are gone: what Setup listed is in the settings (amends 0128 rows 15 to 18). The tabs keep the name Open <n> of 0128 row 2.
+    A project's page is one column: back link, title with Pause, Settings and New thread, a strip of four figures, proposed rules, the sections of 0164 row 1 (owner: 1A). The strip: Coordinator, a button that opens its session, with its context, 'of <limit> tokens' and a ring; Today with seven bars, and 'of <budget>' when there is one; Last 7 days with the coordinator's part; Passed at the first try with the last eight squares. Without a coordinator the first cell says so and starts one; while a rollover is due it offers Roll over. The side column and Setup are gone: what Setup listed is in the settings (amends 0128 rows 15 to 18). In its coordinator's session a line of figures stands in place of the strip (0164 row 5).
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T07:52:37Z"
+    field: text
+    was: |-
+      A project's page is one column: back link, title with Pause, Settings and New thread, a strip of four figures, proposed rules, the tabs, the rows (owner: 1A). The strip: Coordinator, a button that opens its session, with its context, 'of <limit> tokens' and a ring; Today with seven bars, and 'of <budget>' when there is one; Last 7 days with the coordinator's part; Passed at the first try with the last eight squares. Without a coordinator the first cell says so and starts one; while a rollover is due it offers Roll over. The side column and Setup are gone: what Setup listed is in the settings (amends 0128 rows 15 to 18). The tabs keep the name Open <n> of 0128 row 2.
+    why: The layout the owner picked on 2026-12-29 (spec 0164).
 - id: 7
   grade: ASSUMED
   text: |-

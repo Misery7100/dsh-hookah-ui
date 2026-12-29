@@ -43,7 +43,7 @@ decisions:
 - id: 2
   grade: LOCKED
   text: |-
-    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds on a page: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>. Archived projects are at the foot of the sidebar's list with the look, and behind Archived <n> at the heading Projects without it.
+    The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. A project's threads stand in the sections Needs you, In progress, Pull requests and Done, whose headings fold them, without tabs (owner, 2026-12-29: 1A; 0164 row 1). There are no other folds on a page: no collapsed project cards. Archived projects are at the foot of the sidebar's list with the look, and behind Archived <n> at the heading Projects without it.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -64,6 +64,12 @@ decisions:
     was: |-
       The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>, and Archived <n> at the heading Projects switches the list to archived projects.
     why: "0163 phase 3 replaced the old page; the owner agreed on 2026-12-29"
+  - at: "2026-12-29T07:38:07Z"
+    field: text
+    was: |-
+      The only thing that opens in place is a thread row, one at a time: opening one closes the one that was open. There are no other folds on a page: no collapsed project cards; a project's threads stand under the tabs Open <n>, Pull requests <n> and History <n>. Archived projects are at the foot of the sidebar's list with the look, and behind Archived <n> at the heading Projects without it.
+    why: |-
+      The owner picked 1A on the canvas 'Project view of a coordinator', which has no tabs and folds its sections.
 - id: 3
   grade: LOCKED
   text: |-
@@ -199,7 +205,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    A thread's row is a grid: a dot, the title over a line of state, project (where rows of several stand together) and signal, the cost right-aligned in tabular figures, and one action at least 112px wide and at most 240px, inside which a refusal wraps. Below 620px of page width the cost is hidden and the title takes two lines.
+    A thread's row is a grid: a dot, the title over a line of state, project (where rows of several stand together) and signal, the cost right-aligned in tabular figures, and one action at least 112px wide and at most 240px, inside which a refusal wraps. Below 620px of page width the cost is hidden and the title takes two lines. So it is where rows of several projects stand together; in one project a thread is one line (0164 rows 2, 7).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -242,6 +248,11 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-29T07:52:37Z"
+    field: text
+    was: |-
+      A thread's row is a grid: a dot, the title over a line of state, project (where rows of several stand together) and signal, the cost right-aligned in tabular figures, and one action at least 112px wide and at most 240px, inside which a refusal wraps. Below 620px of page width the cost is hidden and the title takes two lines.
+    why: The layout the owner picked on 2026-12-29 (spec 0164).
 - id: 10
   grade: ASSUMED
   text: "A row's mark and the colour of its state: 0162 rows 3, 9, 15 and 17."

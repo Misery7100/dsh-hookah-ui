@@ -44,7 +44,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause and Settings. It has no New thread: the coordinator starts threads. It is the project page of 0162 without its title and back link, and the input field stays under it.
+    A coordinator's session has a view Project beside Chat and Trajectory: a line of figures with Pause, the proposed rules, and the project's threads, pull requests and what is done in sections that fold (0164 rows 1 to 5). Its settings are behind the gear in the session's header (0164 row 6). It has no New thread: the coordinator starts threads. The input field stays under it.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -54,6 +54,11 @@ decisions:
       A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause, Settings and New thread. It is the project page of 0162 without its title and back link, and the input field stays under it.
     why: |-
       The owner works through the coordinator alone; the page of 0162 keeps its button until it goes (row 16)
+  - at: "2026-12-29T07:52:37Z"
+    field: text
+    was: |-
+      A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause and Settings. It has no New thread: the coordinator starts threads. It is the project page of 0162 without its title and back link, and the input field stays under it.
+    why: The layout the owner picked on 2026-12-29 (spec 0164).
 - id: 6
   grade: ASSUMED
   text: |-
@@ -322,10 +327,16 @@ decisions:
 - id: 28
   grade: ASSUMED
   text: |-
-    In the view every button that opens a thread's session opens it beside the coordinator, on History too, and the head has '3 need you · 2 working' where the page has the name.
+    In the view every button that opens a thread's session opens it beside the coordinator, in Done too. How many need you or work stands in the sections' headings and under the input field, not in a line of its own (0164 row 5).
   paths:
   - "plugins/projects/client/**"
   from: p1#14
+  history:
+  - at: "2026-12-29T07:52:37Z"
+    field: text
+    was: |-
+      In the view every button that opens a thread's session opens it beside the coordinator, on History too, and the head has '3 need you · 2 working' where the page has the name.
+    why: The layout the owner picked on 2026-12-29 (spec 0164).
 - id: 29
   grade: ASSUMED
   text: |-

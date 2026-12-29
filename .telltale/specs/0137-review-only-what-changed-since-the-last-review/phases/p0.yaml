@@ -433,3 +433,23 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)
   action: decided
+- n: 45
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T07:52:08Z"
+  attempt: 1
+  claim: "The rows changed their layout only; what a review carries is the host's"
+  evidence: "`node --test plugins/projects/test/` ✔ carried reviews: a done report"
+  action: decided
+- n: 46
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T07:52:21Z"
+  attempt: 1
+  claim: |-
+    The gear opens the same owner-only settings window; no tool and no new route sets a skip glob
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ project settings: six pages, saved as you go
+  action: decided

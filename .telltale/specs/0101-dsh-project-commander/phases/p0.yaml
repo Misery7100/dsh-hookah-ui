@@ -2192,3 +2192,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
   action: decided
+- n: 228
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T07:52:08Z"
+  attempt: 1
+  claim: |-
+    The project view's layout (spec 0164) changed only how the client draws; React and dsh's controls still come from the module table
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ client module: React and dsh's controls come from the module table; the slots it registers
+  action: decided
