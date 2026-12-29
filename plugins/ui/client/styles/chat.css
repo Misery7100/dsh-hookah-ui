@@ -6,13 +6,8 @@ html[data-hookah-ui][data-hui-plain] [data-hui-views],
 html[data-hookah-ui][data-hui-plain] [data-conversation-tabs],
 html[data-hookah-ui][data-hui-plain] [data-conversation-header-corner],
 html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-session-panel-probe],
-html[data-hookah-ui][data-hui-plain] [data-session-panel],
-html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-hui-place] {
+html[data-hookah-ui][data-hui-plain] [data-session-panel] {
   display: none;
-}
-
-html[data-hookah-ui][data-hui-plain] [data-conversation-variant="main"] [data-composer-dock] {
-  justify-content: flex-end;
 }
 
 /* A chat's row is its name; when it was stands in the card over it. */
@@ -20,10 +15,10 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-chats] [data
   display: none;
 }
 
-/* Spec 0163 row 45: the model is in the field of Chat's start screen, with free room under it. Its menu goes there and
+/* Spec 0163 row 46: on a start screen the model's menu opens below the field, where there is room, and
    leaves the greeting and Mr. Coal alone; in a window too low for that it goes up, as dsh has it. */
 @media (width >= 480px) {
-  html[data-hookah-ui][data-hui-plain]:not([data-hui-docked]) [data-model-menu] {
+  html[data-hookah-ui]:not([data-hui-docked]) [data-model-menu] {
     top: calc(anchor(bottom) + 8px);
     bottom: 12px;
     align-self: start;

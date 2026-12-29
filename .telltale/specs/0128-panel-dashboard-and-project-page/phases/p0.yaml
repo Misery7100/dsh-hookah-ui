@@ -1659,3 +1659,46 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
   action: decided
+- n: 156
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: |-
+    Only the hint of the start screen's field changed, on a phone (0163 row 46)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 157
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: "No fold was added; the counts stand under dsh's own field (0163 row 46)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 158
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: |-
+    The start screen keeps its chooser under the field and has no New thread (0163 row 46)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 159
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: |-
+    No row of a thread or coordinator changed; a coordinator's field shows no branch (0163 row 46)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided

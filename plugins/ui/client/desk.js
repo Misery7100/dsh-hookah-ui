@@ -219,7 +219,7 @@ export function crewOf({ id, byId, status }) {
 }
 
 /** A value to subscribe to, for a slot's hooks. `first` runs with the first listener; what it returns, after the last. */
-function holder(value, first) {
+export function holder(value, first) {
   const listeners = new Set()
   let stop
   return {

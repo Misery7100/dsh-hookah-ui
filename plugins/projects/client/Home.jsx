@@ -13,6 +13,9 @@ import { fill } from './words.js'
 export const FIELD = 'hookah.projects.field'
 const Nothing = () => null, ADD = 'add'
 
+/** The words in an empty field; a phone has room for a few beside the model (0163 row 46). */
+const hint = (t, key) => () => t(globalThis.innerWidth < 480 ? 'shortPlaceholder' : key)
+
 /** Inside the field's session: dsh's start screen with `home` in it. A message that is on its way leads to the session. */
 export function FieldBody({ sessionId, home, onSent, useSession, renderFactorySlot }) {
   const sent = useSession(session => session.pendingSubmissions), old = useRef(sent)
@@ -74,7 +77,7 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
   kept.chosen = project.id
   const { needs, progress } = threadRows(projects, { history: false, projectRows: true, asking }), list = { named: true, opened, setOpened, t, ...rest }
   const home = {
-    lists: true, headline: () => t('homeHeadline'), placeholder: () => t('homePlaceholder'),
+    lists: true, headline: () => t('homeHeadline'), placeholder: hint(t, 'homePlaceholder'),
     row: <span className="hui-kit hui-pj-place">{/* As dsh's menu of workspaces. */}
       <Select label={t('projectLabel')} value={project.id} onChange={id => { if (id === ADD) onAdd(); else onChoose(id) }}
         options={projects.map(({ id, name, dirs }) => ({ id, label: name, title: dirs.join('\n'), icon: <ProjectIcon /> }))}
@@ -95,7 +98,7 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
 export function Alone({ project, data, t, ...rest }) {
   const [dialog, setDialog] = useState(undefined), paused = project.pausedAt !== undefined, { reload } = rest, lists = project.threads.length + (project.queued?.length ?? 0) > 0
   const home = {
-    lists, headline: () => project.name, placeholder: () => t('alonePlaceholder'),
+    lists, headline: () => project.name, placeholder: hint(t, 'alonePlaceholder'),
     note: <p className="hui-pj-note hui-pj-alone">{paused ? pausedText(project, t) : t(project.coordinator === undefined ? 'aloneNote' : 'aloneArchived')}</p>,
     row: <span className="hui-pj-place" title={project.dirs.join('\n')}><IconFolderOpenOutlineRegular size={14} aria-hidden="true" />{shortNames(project.dirs).join(', ')}</span>,
     after: under(<>

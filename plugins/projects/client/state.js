@@ -135,12 +135,15 @@ export function sideRow(project, asking, now, t) {
   const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking })
   const need = needs.length + (project.ruleProposals?.length ?? 0), working = progress.filter(isWorking).length
   const leading = led && (project.coordinator.state === 'working' || asking?.get(sessionId)?.running === true)
-  const said = [project.pausedAt !== undefined && t('statePaused'), need > 0 && plural(t, 'needYou', need),
-    working > 0 ? fill(t('workingCount'), { n: working }) : leading && t(need > 0 ? 'working' : 'stateWorking'), !led && t('sideNoCoordinator')].filter(Boolean)
+  const asks = need > 0 && plural(t, 'needYou', need), works = working > 0 && fill(t('workingCount'), { n: working })
+  const said = [project.pausedAt !== undefined && t('statePaused'), asks,
+    works || leading && t(need > 0 ? 'working' : 'stateWorking'), !led && t('sideNoCoordinator')].filter(Boolean)
   const last = Math.max(0, project.coordinator?.lastTurnAt ?? 0, ...project.threads.map((thread) => thread.lastReportAt ?? 0))
   return {
     words: said.join(' · ') || [t('sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
     tone: need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading ? 'work' : undefined, sessionId,
+    // Under the coordinator's field, where the project's name and its own work are seen already (0163 row 46).
+    counts: [asks, works].filter(Boolean).join(' · '), need,
   }
 }
 

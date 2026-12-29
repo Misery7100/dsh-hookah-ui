@@ -16,7 +16,7 @@ import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { ProjectIcon as Icon } from './rows.jsx'
 import { Side } from './Side.jsx'
-import { hasCoordinator, stands, waitsOf } from './state.js'
+import { hasCoordinator, sideRow, stands, waitsOf } from './state.js'
 import { EN, fill } from './words.js'
 import { faced } from './command.js'
 
@@ -90,6 +90,13 @@ export function Place({ sessionId, draw, children }) {
   return owner && draw(<Icon size={14} />, owner.name)
 }
 
+/** After it, in a coordinator's session: how many threads wait and how many work (0163 row 46). */
+export function Counts({ sessionId, useSessionStatus, t }) {
+  const project = usePanelState().data?.projects.find(({ coordinator }) => coordinator?.sessionId === sessionId), asking = useSessionStatus(all => all)
+  const { counts, need } = project ? sideRow(project, asking, Date.now(), t) : {}
+  return counts ? <span data-hui-facts="end" className="hui-pj-counts">{need > 0 && <i aria-hidden="true" />}{counts}</span> : null
+}
+
 /** In a thread's session, or a former coordinator's: the way to its project (0129 rows 2-4, 0163 row 7). */
 function SessionBack({ sessionId, back, t }) {
   const owner = useOwner(sessionId), leading = useLeads(sessionId)
@@ -133,6 +140,7 @@ export function apply(ctx) {
   }
   own('conversation.session.header.actions', { id: NS, order: -20, inject: sessionId => ({ sessionId, t, back }) }, SessionBack)
   own('hookah.composer.place', { id: NS, inject: sessionId => ({ sessionId }) }, Place)
+  own('hookah.composer.facts', { id: NS, inject: sessionId => ({ sessionId, t }) }, Counts)
   // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).
   own('hookah.settings.module', { id: NS, inject: () => ({ t }) }, Defaults)
   // dsh gives only its own commands a name and an icon in the menu, and has no way in for a plugin's.

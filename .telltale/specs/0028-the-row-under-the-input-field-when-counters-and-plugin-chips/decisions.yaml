@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    On screens 768px and wider the row under the docked input field holds what spec 0035 row 1 says; the context is a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42.
+    The context has no number: it is the ring of spec 0163 row 46, inside the input field (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where its button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also its accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row under the field; they are in the session card. Supersedes spec 0001 rows 16 and 42.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
@@ -22,6 +22,12 @@ decisions:
     was: |-
       On screens 768px and wider the row under the docked input field shows, at rest, only the workspace, the permission and plan controls, other plugins' input controls, the model and the context as a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42. (Owner 2026-12-23: 1A, then a tooltip and no percentage)
     why: "Superseded by spec 0035 rows 1 and 2 (owner 2026-12-23: 1A)."
+  - at: "2026-12-29T02:30:38Z"
+    field: text
+    was: |-
+      On screens 768px and wider the row under the docked input field holds what spec 0035 row 1 says; the context is a 28 x 6px bar without a number (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where the bar's button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also the bar's accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row; they are in the session card. Supersedes spec 0001 rows 16 and 42.
+    why: "The owner picked A of the canvas: one field for the three modes"
+    from: p0#2
 - id: 2
   grade: ASSUMED
   text: |-
@@ -68,7 +74,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    When the docked row is short of width the workspace's name fades first, down to four letters, then the model's effort and name end in dots; the permission control and the bar keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name); at 400px or less the model is its icon. Nothing overlaps. The start screen keeps its own limits. Supersedes spec 0001 row 43 for the docked row. (Canvas, tight places)
+    When the row under the docked field is short of width the workspace's name fades first, down to four letters, then the branch's name, which has 36 letters at most; the permission control and the changes keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name). Inside the field the model's name ends in dots where the text would have less than 96px, 56px on a phone. Nothing overlaps. Supersedes spec 0001 row 43 for the docked row.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   history:
@@ -78,6 +84,12 @@ decisions:
       When the row is short of width the workspace's name fades first; under 520px the permission control is its icon and chevron; the model's name gives way to its icon only under 400px. (Canvas, tight places)
     why: "Review: long names overlapped."
     from: p2#9
+  - at: "2026-12-29T02:30:38Z"
+    field: text
+    was: |-
+      When the docked row is short of width the workspace's name fades first, down to four letters, then the model's effort and name end in dots; the permission control and the bar keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name); at 400px or less the model is its icon. Nothing overlaps. The start screen keeps its own limits. Supersedes spec 0001 row 43 for the docked row. (Canvas, tight places)
+    why: "The owner picked A of the canvas: one field for the three modes"
+    from: p0#3
 - id: 5
   grade: ASSUMED
   text: |-

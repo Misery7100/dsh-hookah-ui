@@ -15,6 +15,8 @@ import { Reply } from './replies/Reply.jsx'
 import { Settings } from './Settings.jsx'
 import { words } from './restyle.js'
 import { requestSection } from './requests.js'
+import { factSource } from './facts.js'
+import { Facts, factTexts } from './Facts.jsx'
 import { Approved, RequestFacts } from './Request.jsx'
 import { Here, NS, Offline, texts } from './here.jsx'
 import { ownerSource, requestSource, taskSource, watchEnds } from './desk.js'
@@ -114,7 +116,7 @@ export function apply(ctx) {
   })
   // Spec 0042 rows 37 to 39. The words for the connection's states are dsh's own.
   ctx.inject(['locale', 'connection'], c => {
-    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang], ...chatTexts[lang] }]))), 'hookah-ui words')
+    c.effect(() => c.locale.register(NS, Object.fromEntries(Object.entries(texts).map(([lang, own]) => [lang, { ...own, ...deskTexts[lang], ...chatTexts[lang], ...factTexts[lang] }]))), 'hookah-ui words')
     const say = c.locale.bind('settings'), account = c.locale.bind('settings.account'), signedIn = () => account('signedIn')
     const own = (name, component) => c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-here', order: -1, locale: NS }, component))
     own('sidebar.footer.action', props => <Here {...props} signedIn={signedIn} />)
@@ -130,6 +132,12 @@ export function apply(ctx) {
   })
   const owners = ownerSource()
   ctx.inject(['sessionOwners'], c => { c.effect(() => owners.from(c.sessionOwners), 'hookah-ui owners of sessions') })
+  // Spec 0163 row 46.
+  ctx.inject(['locale'], c => {
+    const name = 'hookah.composer.facts', say = c.locale.bind('forgePanel'), sources = new Map()
+    const source = id => { if (!sources.has(id)) sources.set(id, factSource(c.slots, id)); return sources.get(id) }
+    c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-facts', locale: NS, inject: id => { const { hooks, ...rest } = source(id); return { ...rest, say, hooks: { ...hooks, owners: owners.face } } } }, Facts))
+  })
   ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
     const marks = c.uiSession.sessionStatus
     c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')

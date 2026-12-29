@@ -41,7 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A click on the name hookah opens the start screen in Projects too, not the New project dialog.
 
-- In Chat everything is in the input field's one line: the model stands before send, on the start screen and in a chat, and nothing is under the field.
+- The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar.
+
+- The row under the field shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has no row.
 
 - Plugins has an electric plug for its icon.
 

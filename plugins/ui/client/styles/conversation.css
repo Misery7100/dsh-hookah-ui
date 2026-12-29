@@ -331,3 +331,50 @@ html[data-hookah-ui] [data-tool] [data-disclosure-row] [data-shimmer-decoration]
   font-family: var(--ds-font-family-code);
   color: var(--dsw-alias-label-primary);
 }
+
+/* Spec 0163 row 46: a session's branch and changes, in the row under the field. */
+html[data-hookah-ui] [data-hui-branch] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 36ch;
+}
+html[data-hookah-ui] [data-hui-branch] > svg {
+  flex: none;
+}
+html[data-hookah-ui] [data-hui-branch] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-hookah-ui] [data-hui-changes] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  /* Its words end where the field does, its fill 8px further. */
+  margin: 0 -8px 0 auto;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+html[data-hookah-ui] [data-hui-changes] > :is(ins, del) {
+  text-decoration: none;
+}
+html[data-hookah-ui] [data-hui-changes] > ins {
+  color: var(--dsw-alias-state-success-primary);
+}
+html[data-hookah-ui] [data-hui-changes] > del {
+  color: var(--dsw-alias-state-error-primary);
+}
+@media (hover: hover) {
+  html[data-hookah-ui] [data-hui-changes]:hover {
+    background: var(--hui-hover, var(--dsw-alias-interactive-bg-hover));
+  }
+}

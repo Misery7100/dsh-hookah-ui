@@ -96,12 +96,12 @@ test('every kind of surface, line and text has the value measured from the refer
 })
 
 test('one layout for every width: only named parts wait for a wider window', () => {
-  // Spec 0029 row 1. 768px: the settings window, and the start screen's row in wide windows. 480px: the editor's live
+  // Spec 0029 row 1. 768px: the settings window. 480px: the editor's live
   // Markdown (three places) and the question card's place in the transcript. A phone's own rules use (width < 480px).
   const own = readCss('plugins/ui/client/styles.css')
   const added = readdirSync('plugins/ui/patches').flatMap(name => readFileSync(`plugins/ui/patches/${name}`, 'utf8').split('\n').filter(line => line.startsWith('+'))).join('\n')
   const count = (text, width) => text.match(new RegExp(`\\(min-width: ${width}px\\)`, 'g'))?.length ?? 0
-  assert.deepEqual([count(own, 768), count(added, 768)], [1, 1])
+  assert.deepEqual([count(own, 768), count(added, 768)], [1, 0])
   assert.deepEqual([count(own, 480), count(added, 480)], [1, 4])
 })
 
@@ -147,7 +147,7 @@ test('a phone keeps its account row, its hint and its presses', () => {
   assert.match(touch, /:is\(button, a\):active:not\(:disabled\) \{\s*opacity: 0\.6/)
   assert.match(css, /> div > div:last-child \{\s*padding-block: 8px var\(--hui-foot, 8px\)/)
   const field = readFileSync('plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css', 'utf8')
-  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 6px 0 auto 0;/, 'Safari draws the ellipsis in a block only')
+  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 4px 4px auto 6px;\s*white-space: nowrap;/, 'Safari draws the ellipsis in a block only')
 })
 
 test('a script writes no name that is a token: Mr. Coal got a shadow for a height by it (0163)', () => {

@@ -19,6 +19,12 @@ test('a row says who waits and what works, else since when it rests', () => {
   assert.deepEqual(row({ pausedAt: '2026-01-01', pauseReason: 'owner', ruleProposals: [{}, {}] }), ['Paused · 2 need you', 'ask', 'c'])
 })
 
+test('under the coordinator\'s field stand the threads alone (0163 row 46)', () => {
+  const counts = (extra, asking = new Map()) => { const { counts, need } = sideRow(project(extra), asking, now, key => EN[key]); return [counts, need] }
+  assert.deepEqual(counts({}, new Map([['c', { running: true }]])), ['', 0], 'its own work is seen')
+  assert.deepEqual(counts({ threads: [thread('a', 'working'), thread('b', 'idle')], pausedAt: '2026-01-01' }, new Map([['b', { pendingInteraction: 'question' }]])), ['1 needs you · 1 working', 1])
+})
+
 test('without a coordinator, or with one archived in dsh, the row opens no session', () => {
   assert.deepEqual(row({ coordinator: undefined }), ['No coordinator', undefined, undefined])
   assert.deepEqual(row({ coordinator: { sessionId: 'c', state: 'archived' }, threads: [thread('b', 'idle', { lastStatus: 'blocked' })] }), ['1 needs you · No coordinator', 'ask', undefined])

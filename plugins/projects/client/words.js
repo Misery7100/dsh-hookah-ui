@@ -19,6 +19,7 @@ export const EN = {
   title: 'Projects',
   homeHeadline: 'What are we building?',
   homePlaceholder: 'Tell a coordinator what to do',
+  shortPlaceholder: 'What to do',
   homeEmpty: 'A project is a name and one or more folders. Its coordinator hands the work to threads.',
   projectLabel: 'Project',
   projectSearch: 'Search projects',

@@ -198,7 +198,7 @@ index 302ba21..cbdd90f 100644
  
  declare module '@deepseek-ai/cordis' {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..0ec7980 100644
+index ea9c713..fc2e72f 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -247,16 +247,18 @@ index ea9c713..0ec7980 100644
      /**
       * Ambient entries below the composer card; fixed overlays must portal to the document body
       * because the docked composer contains them.
-@@ -322,6 +329,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -322,6 +329,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       * document body because the docked composer contains them.
       */
      'conversation.input.left': { kind: 'list'; scope: 'session' }
 +    /** hookah-harness (spec 0163 row 42): where the session belongs, under the docked field; forwarded content is its workspace. */
 +    'hookah.composer.place': { kind: 'hoc'; scope: 'session'; owner: HuiPlaceOwnerProps }
++    /** hookah-harness (spec 0163 row 46): what a mode tells of the session, after its place; an entry marks its root data-hui-facts. */
++    'hookah.composer.facts': { kind: 'list'; scope: 'session' }
      /**
       * Compact controls before the composer submit action; fixed overlays must portal to the
       * document body because the docked composer contains them.
-@@ -391,6 +400,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -391,6 +402,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
          'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
          'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
          'conversation.hero.options': { kind: 'list'; scope: 'session' }
@@ -264,7 +266,7 @@ index ea9c713..0ec7980 100644
        }
        inject: ConversationInjected
        locale: 'conversation'
-@@ -435,6 +445,8 @@ export interface HeroAgentPresetOwnerProps {
+@@ -435,6 +447,8 @@ export interface HeroAgentPresetOwnerProps {
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
@@ -273,7 +275,7 @@ index ea9c713..0ec7980 100644
  }
  
  /** The header corner's occupant derives its state from standard Session props. */
-@@ -509,7 +521,31 @@ export interface ConversationInjected {
+@@ -509,7 +523,31 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -306,7 +308,7 @@ index ea9c713..0ec7980 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -563,7 +599,7 @@ export interface ConversationSessionHeaderInjected {
+@@ -563,7 +601,7 @@ export interface ConversationSessionHeaderInjected {
    /** Package-owned View roster source bound only for the Conversation header. */
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
@@ -315,7 +317,7 @@ index ea9c713..0ec7980 100644
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
-@@ -578,6 +614,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +616,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -324,7 +326,7 @@ index ea9c713..0ec7980 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -622,6 +660,20 @@ export interface ComposerFileIntakeTarget {
+@@ -622,6 +662,20 @@ export interface ComposerFileIntakeTarget {
   */
  export type ComposerFileIntake = (target: ComposerFileIntakeTarget) => () => void
  
@@ -345,7 +347,7 @@ index ea9c713..0ec7980 100644
  /** Package-private operations injected into the resident composer bar. */
  export interface ComposerBarInjected {
    /** Document paste routing across mounted composers. */
-@@ -639,14 +691,23 @@ export interface ComposerBarInjected {
+@@ -639,14 +693,23 @@ export interface ComposerBarInjected {
    resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
    /** Restart one failed file upload; absent without a session. */
    retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
@@ -370,7 +372,7 @@ index ea9c713..0ec7980 100644
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
-@@ -674,6 +735,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
+@@ -674,6 +737,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
    onActiveChange: (active: boolean) => void
  }
  
@@ -382,15 +384,16 @@ index ea9c713..0ec7980 100644
  /** Adding a key here changes the default render keys for plugins using ComposerBarProps. */
  const baseComposerChildren = {
    'conversation.input.attachments': { kind: 'single', scope: 'session-maybe' },
-@@ -691,6 +757,7 @@ const baseComposerChildren = {
+@@ -691,6 +759,8 @@ const baseComposerChildren = {
  export const inputBarChildren = {
    ...baseComposerChildren,
    'conversation.input.placeholder': { kind: 'chain', scope: 'session', inline: true },
 +  'hookah.composer.place': { kind: 'hoc', scope: 'session' },
++  'hookah.composer.facts': { kind: 'list', scope: 'session' },
  } as const satisfies ChildrenDecl
  
  /** Composer bar props for a registration's child keys. The default preserves the original child slots. */
-@@ -743,6 +810,8 @@ export interface ConversationContentInputProps {
+@@ -743,6 +813,8 @@ export interface ConversationContentInputProps {
    onWorkspaceSelected: WorkspaceSelectedHandler
    /** Text the blank-session Hero shows instead of its default headline and preview badge. */
    headline?: string | undefined
@@ -1327,10 +1330,10 @@ index 6d1af8d..ee25fbd 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..e609c2c 100644
+index 7781523..5c675da 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -73,14 +73,21 @@ export const zh = {
+@@ -73,14 +73,23 @@ export const zh = {
    'context.system': '系统提示词',
    'context.tools': '工具定义',
    'context.messages': '对话消息',
@@ -1340,6 +1343,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': '立即压缩',
 +  'hui.command.none': '此会话无法使用 {command}',
 +  'hui.access': '权限',
++  'hui.reply': '回复',
++  'hui.build': '想构建什么',
    'settings.enter.title': '繁忙时的发送行为',
    'settings.enter.description': '智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为',
    'settings.enter.queue': '排队发送',
@@ -1353,7 +1358,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': '会话层级',
    'session.moreViews': '更多会话视图',
    'todo.title': '任务',
-@@ -324,7 +331,7 @@ export const zh = {
+@@ -324,7 +333,7 @@ export const zh = {
    'row.preparing': '正在准备调用',
    'row.failed': '失败',
    'row.stopped': '已停止',
@@ -1362,7 +1367,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': '命令参数',
    'row.input': '输入',
    'row.output': '输出',
-@@ -379,27 +386,29 @@ export const zh = {
+@@ -379,27 +388,29 @@ export const zh = {
    'tool.autoReviewRejected': 'Auto review 已拒绝',
    'tool.autoReviewNotExecuted': '工具未执行。原因：{reason}',
    'tool.autoReviewReasonFallback': 'Auto review 未授权此次操作',
@@ -1401,7 +1406,7 @@ index 7781523..e609c2c 100644
    'queue.sending': '发送中…',
    'queue.image': '排队消息图片',
    'queue.file': '排队文件 {name}',
-@@ -422,9 +431,10 @@ export const zh = {
+@@ -422,9 +433,10 @@ export const zh = {
    'terminal.failed': '失败',
    'terminal.done': '已完成',
    'terminal.noOutput': '无输出',
@@ -1415,7 +1420,7 @@ index 7781523..e609c2c 100644
    'terminal.sendInput': '（发送输入）',
    'terminal.session': '终端 {sessionId}',
  } satisfies Record<string, string>
-@@ -498,14 +508,21 @@ export const en = {
+@@ -498,14 +510,23 @@ export const en = {
    'context.system': 'System prompt',
    'context.tools': 'Tool definitions',
    'context.messages': 'Messages',
@@ -1425,6 +1430,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Compact now',
 +  'hui.command.none': '{command} is not available in this session',
 +  'hui.access': 'Access',
++  'hui.reply': 'Reply',
++  'hui.build': 'What to build',
    'settings.enter.title': 'Send behavior while busy',
    'settings.enter.description': 'What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior',
    'settings.enter.queue': 'Queue',
@@ -1438,7 +1445,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Session hierarchy',
    'session.moreViews': 'More conversation views',
    'todo.title': 'To-dos',
-@@ -515,17 +532,18 @@ export const en = {
+@@ -515,17 +536,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1467,7 +1474,7 @@ index 7781523..e609c2c 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +597,41 @@ export const en = {
+@@ -579,41 +601,41 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
@@ -1544,7 +1551,7 @@ index 7781523..e609c2c 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +721,8 @@ export const en = {
+@@ -703,8 +725,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1555,7 +1562,7 @@ index 7781523..e609c2c 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +746,7 @@ export const en = {
+@@ -728,7 +750,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1564,7 +1571,7 @@ index 7781523..e609c2c 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -749,7 +767,7 @@ export const en = {
+@@ -749,7 +771,7 @@ export const en = {
    'row.preparing': 'Preparing tool call',
    'row.failed': 'Failed',
    'row.stopped': 'Stopped',
@@ -1573,7 +1580,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Command arguments',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -762,17 +780,17 @@ export const en = {
+@@ -762,17 +784,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1601,7 +1608,7 @@ index 7781523..e609c2c 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
-@@ -804,27 +822,29 @@ export const en = {
+@@ -804,27 +826,29 @@ export const en = {
    'tool.autoReviewRejected': 'Rejected by Auto review',
    'tool.autoReviewNotExecuted': 'Tool was not executed. Reason: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review did not authorize this action',
@@ -1640,7 +1647,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Sending…',
    'queue.image': 'Queued message image',
    'queue.file': 'Queued file {name}',
-@@ -847,9 +867,10 @@ export const en = {
+@@ -847,9 +871,10 @@ export const en = {
    'terminal.failed': 'Failed',
    'terminal.done': 'Done',
    'terminal.noOutput': 'No output',
@@ -1654,7 +1661,7 @@ index 7781523..e609c2c 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(send input)',
-@@ -922,14 +943,21 @@ export const ja = {
+@@ -922,14 +947,23 @@ export const ja = {
    'context.system': 'システムプロンプト',
    'context.tools': 'ツール定義',
    'context.messages': 'メッセージ',
@@ -1664,6 +1671,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': '今すぐ圧縮',
 +  'hui.command.none': 'このセッションでは {command} を使用できません',
 +  'hui.access': 'アクセス',
++  'hui.reply': '返信',
++  'hui.build': '何を作る？',
    'settings.enter.title': '実行中の送信動作',
    'settings.enter.description': 'エージェントの実行中にEnterキーと送信ボタンが行う動作。Cmd/Ctrl+Enterではもう一方の動作になります',
    'settings.enter.queue': 'キュー',
@@ -1677,7 +1686,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'セッション階層',
    'session.moreViews': 'その他の会話ビュー',
    'todo.title': 'ToDo',
-@@ -1173,7 +1201,7 @@ export const ja = {
+@@ -1173,7 +1207,7 @@ export const ja = {
    'row.preparing': 'ツール呼び出しを準備中',
    'row.failed': '失敗',
    'row.stopped': '停止',
@@ -1686,7 +1695,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'コマンド引数',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1228,27 +1256,29 @@ export const ja = {
+@@ -1228,27 +1262,29 @@ export const ja = {
    'tool.autoReviewRejected': '自動認可レビューにより拒否されました',
    'tool.autoReviewNotExecuted': 'ツールは実行されませんでした。理由: {reason}',
    'tool.autoReviewReasonFallback': '自動認可レビューがこの操作を承認しませんでした',
@@ -1725,7 +1734,7 @@ index 7781523..e609c2c 100644
    'queue.sending': '送信中…',
    'queue.image': 'キュー済みメッセージの画像',
    'queue.file': 'キュー済みファイル {name}',
-@@ -1271,9 +1301,10 @@ export const ja = {
+@@ -1271,9 +1307,10 @@ export const ja = {
    'terminal.failed': '失敗',
    'terminal.done': '完了',
    'terminal.noOutput': '出力なし',
@@ -1739,7 +1748,7 @@ index 7781523..e609c2c 100644
    'terminal.sendInput': '(入力を送信)',
    'terminal.session': 'ターミナル {sessionId}',
  } satisfies Record<keyof typeof en, string>
-@@ -1344,14 +1375,21 @@ export const es = {
+@@ -1344,14 +1381,23 @@ export const es = {
    'context.system': 'Aviso del sistema',
    'context.tools': 'Definiciones de herramientas',
    'context.messages': 'Mensajes',
@@ -1749,6 +1758,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Compactar ahora',
 +  'hui.command.none': '{command} no está disponible en esta sesión',
 +  'hui.access': 'Acceso',
++  'hui.reply': 'Responder',
++  'hui.build': 'Qué construir',
    'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
    'settings.enter.description': 'Qué hacen los botones Intro y Enviar mientras el agente se está ejecutando; Cmd/Ctrl+Enter usa el otro comportamiento',
    'settings.enter.queue': 'cola',
@@ -1762,7 +1773,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Jerarquía de sesiones',
    'session.moreViews': 'Más vistas de conversación',
    'todo.title': 'Tareas pendientes',
-@@ -1590,7 +1628,7 @@ export const es = {
+@@ -1590,7 +1636,7 @@ export const es = {
    'row.preparing': 'Preparando la llamada a la herramienta',
    'row.failed': 'Fallido',
    'row.stopped': 'Detenido',
@@ -1771,7 +1782,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1645,27 +1683,29 @@ export const es = {
+@@ -1645,27 +1691,29 @@ export const es = {
    'tool.autoReviewRejected': 'Rechazado por Auto review',
    'tool.autoReviewNotExecuted': 'La herramienta no fue ejecutada. Razón: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review no autorizó esta acción',
@@ -1810,7 +1821,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagen de mensaje en cola',
    'queue.file': 'Archivo en cola {name}',
-@@ -1688,9 +1728,10 @@ export const es = {
+@@ -1688,9 +1736,10 @@ export const es = {
    'terminal.failed': 'Fallido',
    'terminal.done': 'hecho',
    'terminal.noOutput': 'Sin salida',
@@ -1824,7 +1835,7 @@ index 7781523..e609c2c 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
-@@ -1768,14 +1809,21 @@ export const fr = {
+@@ -1768,14 +1817,23 @@ export const fr = {
    'context.system': 'Invite système',
    'context.tools': "Définitions d'outils",
    'context.messages': 'Messages',
@@ -1834,6 +1845,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Compacter maintenant',
 +  'hui.command.none': '{command} n’est pas disponible dans cette session',
 +  'hui.access': 'Accès',
++  'hui.reply': 'Répondre',
++  'hui.build': 'Quoi créer',
    'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
    'settings.enter.description': "Ce que font Entrée et le bouton Envoyer pendant l'exécution de l'agent ; Cmd/Ctrl+Entrée utilise l'autre comportement",
    'settings.enter.queue': "File d'attente",
@@ -1847,7 +1860,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Hiérarchie des sessions',
    'session.moreViews': 'Plus de vues de conversations',
    'todo.title': 'À faire',
-@@ -2014,7 +2062,7 @@ export const fr = {
+@@ -2014,7 +2072,7 @@ export const fr = {
    'row.preparing': "Préparation de l'appel à l'outil",
    'row.failed': 'Échec',
    'row.stopped': 'Arrêté',
@@ -1856,7 +1869,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Arguments de commande',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2069,27 +2117,29 @@ export const fr = {
+@@ -2069,27 +2127,29 @@ export const fr = {
    'tool.autoReviewRejected': 'Rejeté par Auto review',
    'tool.autoReviewNotExecuted': "L'outil n'a pas été exécuté. Raison : {reason}",
    'tool.autoReviewReasonFallback': "Auto review n'a pas autorisé cette action",
@@ -1895,7 +1908,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Envoi…',
    'queue.image': "Image du message en file d'attente",
    'queue.file': "Fichier en file d'attente {name}",
-@@ -2112,9 +2162,10 @@ export const fr = {
+@@ -2112,9 +2172,10 @@ export const fr = {
    'terminal.failed': 'Échec',
    'terminal.done': 'Terminé',
    'terminal.noOutput': 'Aucune sortie',
@@ -1909,7 +1922,7 @@ index 7781523..e609c2c 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(envoyer une entrée)',
-@@ -2192,14 +2243,21 @@ export const de = {
+@@ -2192,14 +2253,23 @@ export const de = {
    'context.system': 'Systemaufforderung',
    'context.tools': 'Werkzeugdefinitionen',
    'context.messages': 'Nachrichten',
@@ -1919,6 +1932,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Jetzt verdichten',
 +  'hui.command.none': '{command} ist in dieser Sitzung nicht verfügbar',
 +  'hui.access': 'Zugriff',
++  'hui.reply': 'Antworten',
++  'hui.build': 'Was bauen?',
    'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
    'settings.enter.description': 'Was die Eingabetaste und die Schaltfläche „Senden“ bewirken, während der Agent ausgeführt wird; Cmd/Strg+Enter verwendet das andere Verhalten',
    'settings.enter.queue': 'Warteschlange',
@@ -1932,7 +1947,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Sitzungshierarchie',
    'session.moreViews': 'Weitere Konversationsansichten',
    'todo.title': 'Aufgaben',
-@@ -2438,7 +2496,7 @@ export const de = {
+@@ -2438,7 +2508,7 @@ export const de = {
    'row.preparing': 'Werkzeugaufruf wird vorbereitet',
    'row.failed': 'Fehlgeschlagen',
    'row.stopped': 'Angehalten',
@@ -1941,7 +1956,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Befehlsargumente',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2493,27 +2551,29 @@ export const de = {
+@@ -2493,27 +2563,29 @@ export const de = {
    'tool.autoReviewRejected': 'Abgelehnt von Auto review',
    'tool.autoReviewNotExecuted': 'Werkzeug wurde nicht ausgeführt. Grund: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review hat diese Aktion nicht autorisiert',
@@ -1980,7 +1995,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Senden…',
    'queue.image': 'Nachrichtenbild in der Warteschlange',
    'queue.file': 'Datei in der Warteschlange {name}',
-@@ -2536,9 +2596,10 @@ export const de = {
+@@ -2536,9 +2608,10 @@ export const de = {
    'terminal.failed': 'Fehlgeschlagen',
    'terminal.done': 'Fertig',
    'terminal.noOutput': 'Keine Ausgabe',
@@ -1994,7 +2009,7 @@ index 7781523..e609c2c 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(Eingabe senden)',
-@@ -2616,14 +2677,21 @@ export const ru = {
+@@ -2616,14 +2689,23 @@ export const ru = {
    'context.system': 'Системная подсказка',
    'context.tools': 'Определения инструментов',
    'context.messages': 'Сообщения',
@@ -2004,6 +2019,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Сжать сейчас',
 +  'hui.command.none': 'Команда {command} недоступна в этой сессии',
 +  'hui.access': 'Доступ',
++  'hui.reply': 'Ответить',
++  'hui.build': 'Что построить',
    'settings.enter.title': 'Отправлять поведение во время занятости',
    'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
    'settings.enter.queue': 'Очередь',
@@ -2017,7 +2034,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Иерархия сеансов',
    'session.moreViews': 'Больше просмотров беседы',
    'todo.title': 'Дела',
-@@ -2862,7 +2930,7 @@ export const ru = {
+@@ -2862,7 +2944,7 @@ export const ru = {
    'row.preparing': 'Подготовка вызова инструмента',
    'row.failed': 'Не удалось',
    'row.stopped': 'Остановлено',
@@ -2026,7 +2043,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Аргументы команды',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2917,27 +2985,29 @@ export const ru = {
+@@ -2917,27 +2999,29 @@ export const ru = {
    'tool.autoReviewRejected': 'Отклонено Auto review',
    'tool.autoReviewNotExecuted': 'Инструмент не был выполнен. Причина: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review не санкционировал это действие',
@@ -2065,7 +2082,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Отправка…',
    'queue.image': 'Изображение сообщения в очереди',
    'queue.file': 'Файл в очереди {name}',
-@@ -2960,9 +3030,10 @@ export const ru = {
+@@ -2960,9 +3044,10 @@ export const ru = {
    'terminal.failed': 'Не удалось',
    'terminal.done': 'Готово',
    'terminal.noOutput': 'Нет вывода',
@@ -2079,7 +2096,7 @@ index 7781523..e609c2c 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(отправить ввод)',
-@@ -3040,14 +3111,21 @@ export const pt = {
+@@ -3040,14 +3125,23 @@ export const pt = {
    'context.system': 'Alerta do sistema',
    'context.tools': 'Definições de ferramentas',
    'context.messages': 'Mensagens',
@@ -2089,6 +2106,8 @@ index 7781523..e609c2c 100644
 +  'hui.compact.now': 'Compactar agora',
 +  'hui.command.none': '{command} não está disponível nesta sessão',
 +  'hui.access': 'Acesso',
++  'hui.reply': 'Responder',
++  'hui.build': 'O que criar',
    'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
    'settings.enter.description': 'O que o botão Enter e o botão Enviar fazem enquanto o agente está em execução; Cmd/Ctrl+Enter usa o outro comportamento',
    'settings.enter.queue': 'Fila',
@@ -2102,7 +2121,7 @@ index 7781523..e609c2c 100644
    'session.hierarchy': 'Hierarquia de sessão',
    'session.moreViews': 'Mais visualizações de conversas',
    'todo.title': 'Tarefas',
-@@ -3286,7 +3364,7 @@ export const pt = {
+@@ -3286,7 +3380,7 @@ export const pt = {
    'row.preparing': 'Preparando chamada de ferramenta',
    'row.failed': 'Falha',
    'row.stopped': 'Parado',
@@ -2111,7 +2130,7 @@ index 7781523..e609c2c 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -3341,27 +3419,29 @@ export const pt = {
+@@ -3341,27 +3435,29 @@ export const pt = {
    'tool.autoReviewRejected': 'Rejeitado por Auto review',
    'tool.autoReviewNotExecuted': 'A ferramenta não foi executada. Motivo: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review não autorizou esta ação',
@@ -2150,7 +2169,7 @@ index 7781523..e609c2c 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagem de mensagem na fila',
    'queue.file': 'Arquivo na fila {name}',
-@@ -3384,9 +3464,10 @@ export const pt = {
+@@ -3384,9 +3480,10 @@ export const pt = {
    'terminal.failed': 'Falha',
    'terminal.done': 'Concluído',
    'terminal.noOutput': 'Sem saída',
@@ -3807,7 +3826,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..0e02569 100644
+index fc64245..7747135 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3852,7 +3871,7 @@ index fc64245..0e02569 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,851 @@
+@@ -461,3 +441,745 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3916,12 +3935,14 @@ index fc64245..0e02569 100644
 +
 +.huiCard {
 +  --hui-meta-height: 36px;
++  --hui-ends: 88px; /* plus, send and three gaps */
++  --hui-room: 96px; /* the text's least width */
 +  isolation: isolate;
 +  flex-direction: row;
 +  flex-wrap: wrap;
-+  align-items: flex-end;
++  align-items: center;
 +  gap: 0 8px;
-+  padding: 8px 10px 0 8px; /* one line is 44px (spec 0024 row 3) */
++  padding: 8px 8px 0; /* one line is 48px (spec 0163 row 46) */
 +  background: transparent;
 +}
 +
@@ -3958,9 +3979,42 @@ index fc64245..0e02569 100644
 +  margin-right: 0;
 +}
 +
++/* Spec 0163 row 46: the model and the ring, before send in every mode. */
++.huiCard > .huiEnd {
++  display: flex;
++  flex: 0 1 auto;
++  order: 1;
++  align-items: center;
++  gap: 8px;
++  /* A row that wraps does not shrink its parts, so the name's room is said here. */
++  max-width: calc(100% - var(--hui-ends) - var(--hui-room));
++  --dsh-composer-model-text-display: block;
++  --dsh-composer-model-icon-display: none;
++}
++
++.huiCard > .huiEnd[hidden] {
++  display: none;
++}
++
++.huiEnd :global([data-slot='conversation.input.model'] > *) {
++  display: flex;
++  flex: 0 1 auto;
++  min-width: 0;
++}
++
++.huiEnd :global([data-slot='conversation.input.model'] button) {
++  min-width: 0;
++  padding-inline: 8px;
++}
++
++.huiEnd :global([data-slot='conversation.input.model'] [class*='_chevron']) {
++  display: none;
++}
++
 +.huiCard > .huiActions {
 +  display: flex;
 +  flex: none;
++  order: 2;
 +  align-items: center;
 +  gap: 8px;
 +}
@@ -3970,12 +4024,15 @@ index fc64245..0e02569 100644
 +}
 +
 +.huiCard .input {
-+  min-height: 28px;
-+  padding: 2px 4px 2px 6px;
++  min-height: 32px;
++  padding: 4px 4px 4px 6px;
 +}
 +
++/* It ends in an ellipsis before the model, which Safari draws only in a block, not in dsh's box of two lines. */
 +.huiCard .placeholder {
-+  inset: 2px 4px auto 6px;
++  display: block;
++  inset: 4px 4px auto 6px;
++  white-space: nowrap;
 +}
 +
 +.huiCard .accessory {
@@ -3984,8 +4041,8 @@ index fc64245..0e02569 100644
 +
 +.huiCard .add,
 +.huiCard .primary {
-+  width: 28px;
-+  height: 28px;
++  width: 32px;
++  height: 32px;
 +}
 +
 +.huiCard .primary svg {
@@ -4006,17 +4063,23 @@ index fc64245..0e02569 100644
 +}
 +
 +.huiCard[data-hui-multiline] > .huiAdd,
++.huiCard[data-hui-multiline] > .huiEnd,
 +.huiCard[data-hui-multiline] > .huiActions {
 +  order: 1;
 +  margin-top: 6px;
 +}
 +
-+.huiCard[data-hui-multiline] > .huiActions {
++.huiCard[data-hui-multiline] > .huiEnd,
++.huiCard[data-hui-multiline] > .huiEnd[hidden] + .huiActions {
 +  margin-left: auto;
 +}
 +
-+.huiCard[data-hui-multiline] > .huiMeta {
-+  order: 2;
++.huiCard[data-hui-multiline] .input {
++  padding: 6px 8px 2px;
++}
++
++.huiCard[data-hui-multiline] .placeholder {
++  inset: 6px 8px auto;
 +}
 +
 +/* P10: live Markdown. markdown.ts styles runs with these properties and
@@ -4149,17 +4212,15 @@ index fc64245..0e02569 100644
 +  box-sizing: border-box;
 +  display: flex;
 +  align-items: center;
-+  justify-content: space-between;
 +  gap: 12px;
++  order: 3;
 +  height: var(--hui-meta-height);
-+  margin: 8px -10px 0 -8px;
++  margin: 8px -8px 0;
 +  padding: 8px 8px 0;
 +  container-type: inline-size;
 +}
 +
-+.huiMetaStart,
-+.huiMetaEnd,
-+.huiSeats {
++.huiMetaStart {
 +  display: flex;
 +  align-items: center;
 +  min-width: 0;
@@ -4170,19 +4231,8 @@ index fc64245..0e02569 100644
 +  gap: 10px;
 +}
 +
-+.huiMetaEnd {
-+  flex: none;
-+  gap: 12px;
-+}
-+
-+.huiSeats {
-+  flex: none;
-+  gap: 12px;
-+}
-+
-+/* Spec 0028 row 4: counters and chips are in the session card. Docked, the
-+   start's parts share the row with the end, so the workspace name can give
-+   way before the model's, and the controls between them never do. */
++/* Docked, the workspace's name gives way before the branch's, and the
++   controls between them never do. */
 +.huiMeta:not(.huiMetaHome) {
 +  gap: 10px;
 +}
@@ -4197,25 +4247,25 @@ index fc64245..0e02569 100644
 +  min-width: calc(20px + 4ch);
 +}
 +
-+.huiMeta:not(.huiMetaHome) > .huiMetaEnd,
-+.huiMeta:not(.huiMetaHome) .huiSeats:not([hidden]),
-+.huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > *) {
-+  display: flex;
-+  flex: 0 1 auto;
-+  min-width: 0;
-+}
-+
-+.huiMeta:not(.huiMetaHome) .huiSeats :global([data-slot='conversation.input.model'] > * > button) {
-+  min-width: 0;
-+}
-+
-+.huiMeta:not(.huiMetaHome) > .huiMetaEnd {
-+  margin-left: auto;
-+}
-+
-+.huiMetaStart[hidden],
-+.huiSeats[hidden] {
++.huiMetaStart[hidden] {
 +  display: none;
++}
++
++/* What a mode tells of the session: the first part after the place, the last at the row's end. */
++.huiMeta :global([data-hui-facts]) {
++  display: flex;
++  flex: 1 1 auto;
++  align-items: center;
++  gap: 10px;
++  min-width: 0;
++  color: var(--dsw-alias-label-secondary);
++  font-size: 13px;
++  line-height: 18px;
++  white-space: nowrap;
++}
++
++.huiMeta :global([data-hui-facts='end']) {
++  justify-content: flex-end;
 +}
 +
 +.huiMeta .modes {
@@ -4251,7 +4301,7 @@ index fc64245..0e02569 100644
 +/* Other plugins' chips keep their components; only weight follows the
 +   canvas. The model stays grey like the permission chip (owner
 +   2026-12-20): stock ink, hover fills only the background. */
-+.huiMeta [data-slot^='conversation.input.'] button {
++:is(.huiMeta, .huiEnd) [data-slot^='conversation.input.'] button {
 +  font-weight: 400;
 +}
 +
@@ -4265,35 +4315,11 @@ index fc64245..0e02569 100644
 +  }
 +}
 +
-+@container (max-width: 400px) {
-+  .huiSeats {
-+    --dsh-composer-model-text-display: none;
-+    --dsh-composer-model-icon-display: block;
-+  }
-+}
-+
-+/* The start screen's row also holds the folder and the preset. */
-+@media (min-width: 768px) {
-+  @container (max-width: 560px) {
-+    .huiMetaHome .huiSeats {
-+      --dsh-composer-model-text-display: none;
-+      --dsh-composer-model-icon-display: block;
-+    }
-+  }
-+}
-+
 +/* Spec 0029 row 1: a small window has no room for all four names, so the
 +   permission shows its icon there from the start. */
 +@media (max-width: 767px) {
 +  .huiMetaHome .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
 +    display: none;
-+  }
-+
-+  @container (max-width: 500px) {
-+    .huiMetaHome .huiSeats {
-+      --dsh-composer-model-text-display: none;
-+      --dsh-composer-model-icon-display: block;
-+    }
 +  }
 +}
 +
@@ -4328,14 +4354,8 @@ index fc64245..0e02569 100644
 +  padding: 0;
 +}
 +
-+/* On home the end holds only the model chip: it keeps its width and the
-+   start gives way. */
 +.huiMetaHome .huiMetaStart {
 +  flex: 1 1 0;
-+}
-+
-+.huiMetaHome .huiMetaEnd {
-+  flex: 0 0 auto;
 +}
 +
 +/* Wrappers and buttons may shrink; inside a button only text-only spans
@@ -4386,76 +4406,46 @@ index fc64245..0e02569 100644
 +  }
 +
 +  .huiCard {
++    --hui-ends: 84px;
++    --hui-room: 56px;
++    gap: 0 4px;
 +    padding: 6px 8px 0;
 +  }
 +
-+  .huiCard:not([data-hui-tools]) {
++  /* Spec 0163 row 46: a mode that has something to tell keeps the row there. */
++  .huiCard:not([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) {
 +    --hui-meta-height: 0px;
 +  }
 +
-+  .huiCard:not([data-hui-tools]) > .huiMeta {
++  .huiCard:not([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) > .huiMeta {
++    display: none;
++  }
++
++  .huiEnd :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
 +    display: none;
 +  }
 +
 +  /* The row has room of its own under its words. */
-+  .huiCard[data-hui-tools] {
++  .huiCard:is([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) {
 +    margin-bottom: -8px;
 +  }
 +
-+  /* Spec 0042 row 32: no folder here, so the model stands at the left, its name
-+     under the plus. */
-+  .huiCard > .huiMeta {
-+    gap: 0;
-+  }
-+
-+  .huiCard > .huiMeta > .huiMetaStart {
-+    flex: none;
-+  }
-+
-+  .huiCard > .huiMeta > .huiMetaEnd {
-+    flex: 1 1 auto;
-+    justify-content: space-between;
-+    margin-left: 0;
-+  }
-+
-+  .huiCard > .huiMeta > .huiMetaStart:has(button) + .huiMetaEnd {
-+    margin-left: 10px;
-+  }
-+
-+  /* A long name gives way before what stands at the right, on the start screen
-+     too. */
-+  .huiCard > .huiMeta .huiSeats:not([hidden]),
-+  .huiCard > .huiMeta .huiSeats :global([data-slot='conversation.input.model'] > *) {
-+    display: flex;
-+    flex: 0 1 auto;
-+    min-width: 0;
-+  }
-+
-+  .huiCard > .huiMeta .huiSeats :global([data-slot='conversation.input.model'] > * > button) {
-+    min-width: 0;
-+  }
-+
-+  /* The text starts 16px after the plus, which leaves the start screen's words
-+     their room from 390px on. Narrower, they end in an ellipsis, which Safari
-+     draws only in a block, not in dsh's box of two lines. */
 +  .huiCard .input {
 +    min-height: 36px;
 +    padding: 6px 4px 6px 0;
 +  }
 +
 +  .huiCard .placeholder {
-+    display: block;
 +    inset: 6px 0 auto 0;
-+    white-space: nowrap;
 +  }
 +
 +  /* On lines of its own it is in line with the plus below. */
 +  .huiCard[data-hui-multiline] .input {
-+    padding-left: 8px;
++    padding: 6px 4px 6px 8px;
 +  }
 +
 +  .huiCard[data-hui-multiline] .placeholder {
-+    left: 8px;
++    inset: 6px 0 auto 8px;
 +  }
 +
 +  .huiCard .add,
@@ -4477,12 +4467,14 @@ index fc64245..0e02569 100644
 +  }
 +
 +  .huiCard[data-hui-multiline] > .huiAdd,
++  .huiCard[data-hui-multiline] > .huiEnd,
 +  .huiCard[data-hui-multiline] > .huiActions {
 +    margin-top: 0;
 +    padding-bottom: 6px;
 +  }
 +
 +  .huiCard:not([data-hui-multiline]) > .huiAdd,
++  .huiCard:not([data-hui-multiline]) > .huiEnd,
 +  .huiCard:not([data-hui-multiline]) > .huiActions,
 +  .huiCard:not([data-hui-multiline]) > .scroll {
 +    margin-bottom: 6px;
@@ -4498,23 +4490,23 @@ index fc64245..0e02569 100644
 +  /* 44px to the finger, over what the eye sees. */
 +  .huiCard .add,
 +  .huiCard .primary,
-+  .huiMeta button {
++  :is(.huiMeta, .huiEnd) button {
 +    position: relative;
 +  }
 +
 +  .huiCard .add::after,
 +  .huiCard .primary::after,
-+  .huiMeta button::after {
++  :is(.huiMeta, .huiEnd) button::after {
 +    content: '';
 +    position: absolute;
 +    inset: -4px;
 +  }
 +
-+  .huiMeta button::after {
++  :is(.huiMeta, .huiEnd) button::after {
 +    inset-inline: 0;
 +  }
 +
-+  .huiMeta button {
++  :is(.huiMeta, .huiEnd) button {
 +    min-height: 36px;
 +  }
 +
@@ -4524,11 +4516,6 @@ index fc64245..0e02569 100644
 +
 +  .huiMeta .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
 +    display: none;
-+  }
-+
-+  .huiMeta .huiSeats {
-+    --dsh-composer-model-text-display: block;
-+    --dsh-composer-model-icon-display: none;
 +  }
 +
 +  /* Spec 0048 row 6: over the lists that scroll behind it. Not over a keyboard: a long draft may be taller than the room
@@ -4544,16 +4531,34 @@ index fc64245..0e02569 100644
 +    box-shadow: 0 var(--hui-under) 0 0 var(--dsw-alias-bg-base);
 +  }
 +
-+  .huiHeroAbove {
++  .huiHeroBelow {
 +    display: flex;
-+    gap: 16px;
++    flex-wrap: wrap;
++    gap: 0 16px;
 +    box-sizing: border-box;
 +    width: 100%;
-+    padding: 0 12px;
++    padding: 4px 12px 0;
 +  }
 +
-+  .huiHeroAbove button {
-+    min-height: 44px;
++  .huiHeroBelow > .huiHeroMeta > * {
++    flex-wrap: wrap;
++    gap: 0 16px;
++  }
++
++  /* The worktree's two parts are one row of it, under the folder. */
++  .huiHeroBelow :global([class*='_heroOptions']) {
++    flex: 0 1 auto;
++    margin-left: 0;
++  }
++
++  .huiHeroBelow :global([class*='_heroOptions'] [class*='_root']) {
++    flex-flow: row wrap;
++    align-items: center;
++    gap: 0 8px;
++  }
++
++  .huiHeroBelow button {
++    min-height: 40px;
 +  }
 +}
 +
@@ -4564,11 +4569,15 @@ index fc64245..0e02569 100644
 +  }
 +
 +  .huiCard > .huiMeta {
-+    margin-top: 4px;
 +    padding-top: 0;
 +  }
 +
-+  .huiMeta button {
++  /* In the field's 48px: its padding gives way to a finger's 40px. */
++  .huiCard > .huiEnd {
++    margin-block: -4px;
++  }
++
++  :is(.huiMeta, .huiEnd) button {
 +    min-height: 40px;
 +  }
 +
@@ -4585,64 +4594,13 @@ index fc64245..0e02569 100644
 +  }
 +}
 +
-+/* Spec 0163 row 45: in Chat everything is in the field's one line, the model and the meter before send, and nothing
-+   stands under it. On more than one line the text has the card's width and the rest a row below it. */
++/* Spec 0163 row 45: a chat has nothing to say under the field. */
 +:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
 +  --hui-meta-height: 0px;
-+  --hui-inline: 1; /* InputBar.tsx measures by it */
-+  --hui-ends: 88px; /* plus, send and three gaps */
-+  --hui-room: 72px; /* the text's least width */
-+  align-items: center;
-+  padding: 8px;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .hero .huiCard {
-+  --hui-room: 96px;
++  padding-bottom: 8px;
 +}
 +
 +:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiMeta {
-+  display: flex;
-+  flex: 0 1 auto;
-+  order: 1;
-+  /* A row that wraps does not shrink its parts, so the name's room is said here. */
-+  max-width: calc(100% - var(--hui-ends) - var(--hui-room));
-+  height: auto;
-+  margin: 0;
-+  padding: 0;
-+  container-type: normal;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiMeta > .huiMetaEnd {
-+  gap: 8px;
-+  margin-left: 0;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiActions {
-+  order: 2;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > :is(.huiAdd, .huiMeta, .huiActions) {
-+  margin-top: 6px;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > .huiMeta {
-+  margin-left: auto;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > .huiActions {
-+  margin-left: 0;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiMeta .huiSeats {
-+  --dsh-composer-model-text-display: block;
-+  --dsh-composer-model-icon-display: none;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] button) {
-+  padding-inline: 8px;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_chevron']) {
 +  display: none;
 +}
 +
@@ -4651,61 +4609,16 @@ index fc64245..0e02569 100644
 +  :global(html[data-hui-plain] [data-conversation-variant='main']) .root:not(.hero) .huiCard {
 +    margin-bottom: 12px;
 +  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard :is(.add, .primary) {
-+    width: 32px;
-+    height: 32px;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard .input {
-+    min-height: 32px;
-+    padding: 4px 4px 4px 6px;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard .placeholder {
-+    inset: 4px 4px auto 6px;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] .input {
-+    padding: 6px 8px 2px;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] .placeholder {
-+    inset: 6px 8px auto;
-+  }
-+}
-+
-+/* A finger's 40px for the model, in the same 48px. */
-+@media (width >= 480px) and (hover: none) {
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard:not([data-hui-multiline]) {
-+    padding-block: 4px;
-+  }
 +}
 +
 +@media (width < 480px) {
 +  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
-+    --hui-ends: 84px;
-+    --hui-room: 56px;
-+    gap: 0 4px;
 +    margin-bottom: 0;
-+    padding: 6px 8px;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard:not([data-hui-multiline]) > :is(.huiAdd, .huiActions, .scroll) {
-+    margin-bottom: 0;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard[data-hui-multiline] > :is(.huiAdd, .huiMeta, .huiActions) {
-+    margin-top: 0;
 +    padding-bottom: 0;
-+  }
-+
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
-+    display: none;
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..07f7057 100644
+index 9ccf870..af03292 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4860,7 +4773,7 @@ index 9ccf870..07f7057 100644
  
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +276,51 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +276,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4891,9 +4804,8 @@ index 9ccf870..07f7057 100644
 +        if (!oneLine) return true
 +        if (!was) return false
 +        // Two rows now and the draft is one line: go back only when it also fits beside + and send.
-+        // In Chat the model stands in that line too (spec 0163 row 45).
-+        const inline = getComputedStyle(card).getPropertyValue('--hui-inline') !== ''
-+        const side = [css.huiAdd, css.huiActions, ...inline ? [css.huiMeta] : []].map(name => card.querySelector(`.${name}`))
++        // The model and the ring stand in that line too (spec 0163 row 46).
++        const side = [css.huiAdd, css.huiEnd, css.huiActions].map(name => card.querySelector(`.${name}`))
 +          .reduce<number>((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + 8 : 0), 0)
 +        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
 +        return width > input.clientWidth - pad - side - 8
@@ -4912,7 +4824,7 @@ index 9ccf870..07f7057 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +467,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +466,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4935,7 +4847,7 @@ index 9ccf870..07f7057 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +563,150 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +562,152 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5077,20 +4989,18 @@ index 9ccf870..07f7057 100644
 +  }
 +  const meter = activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />
 +
-+  // Spec 0029 row 5: a phone has the start screen's folder and preset above the field.
-+  const heroAbove = phone && heroMeta && setHeroMetaTarget !== undefined
-+  // A phone has room for the first clause; the button's name keeps the rest.
-+  const shortPlaceholder = phone && !disabled && !canSteerQueue && !planActive
-+    ? placeholderText.split(/[,，、]/)[0] ?? placeholderText : placeholderText
++  // A phone has the start screen's folder, preset and worktree under the field, on two rows where one is too narrow.
++  const heroBelow = phone && heroMeta && setHeroMetaTarget !== undefined
++  // Beside the model there is room for a few words (spec 0163 row 46); the field's name keeps dsh's.
++  const shortPlaceholder = !restyled || disabled || canSteerQueue || planActive ? placeholderText
++    : placeholder === undefined ? t('hui.reply')
++      : phone && placeholder === t('placeholder.hero') ? t('hui.build')
++        : placeholderText.split(/[,，、]/)[0] ?? placeholderText
 +
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,17 +728,22 @@ export const InputBar = memo(function InputBar({
-           their pointer events), so the WHOLE capsule is the pick target.
-           pointerdown stops here so the Menu's outside-close cannot race the
-           click's reopen (close-then-open flickers the chip's open echo). */}
-+      {heroAbove && <div className={css.huiHeroAbove}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
+@@ -461,14 +732,18 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5128,7 +5038,7 @@ index 9ccf870..07f7057 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +780,63 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +780,65 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5163,42 +5073,7 @@ index 9ccf870..07f7057 100644
 -            <div className={css.modes}>
 -              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
-+        <div ref={rowRef} className={restyled ? css.huiActions : css.row}>
-+          {restyled ? (
-+            <>
-+              {activitySeat}
-+              {stopControl}
-+              {primaryControl}
-+            </>
-+          ) : (
-+            <>
-+              <div className={css.tools} hidden={activity}>
-+                {addControl}
-+                {fileInput}
-+                {modeSeats}
-+                {leftSeat}
-+              </div>
-+              <div className={clsx(css.trailing, activity && css.trailingActive)}>
-+                <div className={css.standardControls} hidden={activity}>
-+                  {rightSeat}
-+                  {modelSeat}
-+                </div>
-+                {activitySeat}
-+                {stopControl}
-+                {primaryControl}
-+              </div>
-+            </>
-+          )}
-+        </div>
-+        {restyled ? (
-+          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
-+            <div className={css.huiMetaStart} hidden={activity} data-hui-place="">
-+              {heroMeta && setHeroMetaTarget !== undefined
-+                ? heroAbove ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
-+                : sessionId === undefined ? huiWorkspace : renderSlot('hookah.composer.place', { draw: huiPlace }, { children: huiWorkspace })}
-+              {modeSeats}
-+              {leftSeat}
-             </div>
+-            </div>
 -            {input === undefined || sessionId === undefined
 -              ? null
 -              : renderSlot('conversation.input.left', {})}
@@ -5209,16 +5084,7 @@ index 9ccf870..07f7057 100644
 -                ? null
 -                : renderSlot('conversation.input.right', {})}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
-+            <div className={css.huiMetaEnd}>
-+              <div className={css.huiSeats} hidden={activity}>
-+                {rightSeat}
-+                {modelSeat}
-+              </div>
-+              {sessionId === undefined || workspaceTrigger || activity ? null : (
-+                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
-+                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
-+              )}
-             </div>
+-            </div>
 -            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 -              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
 -            </div>}
@@ -5268,17 +5134,63 @@ index 9ccf870..07f7057 100644
 -                  )}
 -                </button>
 -              </Tooltip>
--            )}
++        {restyled ? (
++          <div className={css.huiEnd} hidden={activity} data-hui-end="">
++            {rightSeat}
++            {modelSeat}
++            {sessionId === undefined || workspaceTrigger || activity ? null : (
++              <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
++                compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
+             )}
            </div>
--        </div>
--      </div>
++        ) : null}
++        <div ref={rowRef} className={restyled ? css.huiActions : css.row}>
++          {restyled ? (
++            <>
++              {activitySeat}
++              {stopControl}
++              {primaryControl}
++            </>
++          ) : (
++            <>
++              <div className={css.tools} hidden={activity}>
++                {addControl}
++                {fileInput}
++                {modeSeats}
++                {leftSeat}
++              </div>
++              <div className={clsx(css.trailing, activity && css.trailingActive)}>
++                <div className={css.standardControls} hidden={activity}>
++                  {rightSeat}
++                  {modelSeat}
++                </div>
++                {activitySeat}
++                {stopControl}
++                {primaryControl}
++              </div>
++            </>
++          )}
+         </div>
++        {restyled ? (
++          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
++            <div className={css.huiMetaStart} hidden={activity} data-hui-place="">
++              {heroMeta && setHeroMetaTarget !== undefined
++                ? heroBelow ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
++                : sessionId === undefined ? huiWorkspace : renderSlot('hookah.composer.place', { draw: huiPlace }, { children: huiWorkspace })}
++              {modeSeats}
++              {leftSeat}
++              {sessionId === undefined || heroMeta ? null : renderSlot('hookah.composer.facts', {})}
++            </div>
++          </div>
++        ) : null}
+       </div>
 -      <div className={css.dock} data-composer-dock>
 -        {variant === 'composer' && input !== undefined && sessionId !== undefined
 -          ? renderSlot('conversation.composer.dock', {})
 -          : null}
 -        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
-+        ) : null}
-       </div>
+-      </div>
++      {heroBelow && <div className={css.huiHeroBelow}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
 +      {restyled ? null : (
 +        <div className={css.dock} data-composer-dock>
 +          {dockSeat}
@@ -5563,10 +5475,10 @@ index 0000000..72f2088
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..937429a
+index 0000000..1e37b32
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,233 @@
 +/* hookah-harness (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -5574,8 +5486,9 @@ index 0000000..937429a
 +  align-items: center;
 +  justify-content: center;
 +  flex: none;
-+  height: 22px;
-+  padding: 0 8px;
++  width: 28px;
++  height: 28px;
++  padding: 0;
 +  border: 0;
 +  border-radius: var(--dsw-radius-sm);
 +  background: transparent;
@@ -5597,25 +5510,27 @@ index 0000000..937429a
 +  }
 +}
 +
-+.bar {
-+  display: inline-flex;
-+  width: 28px;
-+  height: 6px;
-+  border-radius: 3px;
-+  overflow: hidden;
-+  background: var(--dsw-alias-border-l3);
++/* Spec 0163 row 46: a ring, as the quota at the sidebar's foot is one. */
++.ring {
++  transform: rotate(-90deg);
++  fill: none;
++  stroke-width: 2;
 +}
 +
-+.fill {
-+  background: var(--dsw-alias-label-tertiary);
++.ring > circle {
++  stroke: var(--dsw-alias-border-l3);
 +}
 +
-+.trigger[data-level='warn'] .fill {
-+  background: var(--hui-amber, var(--dsw-alias-label-tertiary));
++.ring > circle + circle {
++  stroke: var(--dsw-alias-label-secondary);
 +}
 +
-+.trigger[data-level='high'] .fill {
-+  background: var(--dsw-alias-state-error-primary);
++.trigger[data-level='warn'] .ring > circle + circle {
++  stroke: var(--hui-amber, var(--dsw-alias-label-secondary));
++}
++
++.trigger[data-level='high'] .ring > circle + circle {
++  stroke: var(--dsw-alias-state-error-primary);
 +}
 +
 +/* Its right edge on the bar's. A chip's own popover may leave the card, so the
@@ -5799,10 +5714,10 @@ index 0000000..937429a
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..8c6aedc
+index 0000000..2db247f
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,154 @@
 +/**
 + * hookah-harness (specs 0028, 0035, 0161): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context and dsh's counters.
@@ -5900,9 +5815,10 @@ index 0000000..8c6aedc
 +          onClick={toggle}
 +        >
 +          {context === null ? <IconSlidersTwoOutlineRegular size={14} /> : (
-+            <span className={css.bar} aria-hidden>
-+              <span className={css.fill} style={{ width: `${Math.min(100, context.percent)}%` }} />
-+            </span>
++            <svg className={css.ring} viewBox="0 0 16 16" width={16} height={16} aria-hidden>
++              <circle cx="8" cy="8" r="6" />
++              {context.percent > 0 && <circle cx="8" cy="8" r="6" pathLength="100" strokeDasharray={`${Math.min(100, context.percent)} 100`} />}
++            </svg>
 +          )}
 +        </button>
 +      </Tooltip>

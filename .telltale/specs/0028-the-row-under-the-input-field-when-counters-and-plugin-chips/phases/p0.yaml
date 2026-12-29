@@ -9,3 +9,33 @@ entries:
   at: "2026-12-22T22:31:54Z"
   note: |-
     Opened after the phase: the start screen (its row as before, no bar) and a window 597px high (the card fits whole, with three chips). Still not opened: dsh's Compact mode and a session without counters.
+- n: 2
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:30:37Z"
+  attempt: 1
+  claim: The context is a ring inside the field
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: The context has no number: it is the ring of spec 0163 row 46, inside the input field (amber from 60%, red from 85%). Its tooltip, after 200ms and ending where its button ends, says how full, of how much and how fast: '7% of context used · 70.5K / 1M · 318 tok/s'; it is also its accessible name, and a part not known is left out. Entries of the slot conversation.composer.dock, dsh's two counters and any plugin's chips, are not in the row under the field; they are in the session card. Supersedes spec 0001 rows 16 and 42.
+  options:
+  - keep it for Code alone
+  lean: one field in every mode
+- n: 3
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: The model left the row under the field
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: When the row under the docked field is short of width the workspace's name fades first, down to four letters, then the branch's name, which has 36 letters at most; the permission control and the changes keep their width. In a row of 520px or less the permission is its icon and chevron (a preset without an icon keeps its name). Inside the field the model's name ends in dots where the text would have less than 96px, 56px on a phone. Nothing overlaps. Supersedes spec 0001 row 43 for the docked row.
+  options:
+  - keep it for Code alone
+  lean: one field in every mode

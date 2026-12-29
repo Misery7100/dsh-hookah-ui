@@ -475,7 +475,7 @@ decisions:
 - id: 45
   grade: ASSUMED
   text: |-
-    In Chat's main view the input field is one line of 48px with nothing under it: plus, the text, the model with its effort in the grey they have in Code and no chevron, the context meter once the chat has one, send. A longer text takes the first rows and the controls stand in a row below it. Under 480px the effort is left out and stands in the model's menu. On the start screen the model's menu opens below the field, and above it in a window too low for that. Code and Projects keep the row under the field for the workspace, mode or project.
+    In Chat's main view nothing stands under the input field, and in a chat it is 16px from the window's edge. The field itself is row 46's.
   from: p0#17
   history:
   - at: "2026-12-29T02:09:35Z"
@@ -484,6 +484,17 @@ decisions:
       In Chat's main view the input field is one line of 48px with nothing under it: plus, the text, the model with its effort in the secondary colour and no chevron, the context meter once the chat has one, send. A longer text takes the first rows and the controls stand in a row below it. Under 480px the effort is left out and stands in the model's menu. On the start screen the model's menu opens below the field, and above it in a window too low for that. Code and Projects keep the row under the field for the workspace, mode or project.
     why: "The owner: the model's name dimmed"
     from: p0#19
+  - at: "2026-12-29T02:30:37Z"
+    field: text
+    was: |-
+      In Chat's main view the input field is one line of 48px with nothing under it: plus, the text, the model with its effort in the grey they have in Code and no chevron, the context meter once the chat has one, send. A longer text takes the first rows and the controls stand in a row below it. Under 480px the effort is left out and stands in the model's menu. On the start screen the model's menu opens below the field, and above it in a window too low for that. Code and Projects keep the row under the field for the workspace, mode or project.
+    why: "The owner picked A of the canvas: one field for the three modes"
+    from: p0#21
+- id: 46
+  grade: ASSUMED
+  text: |-
+    In every mode the input field at rest is one 48px line: plus, the text, the model with its effort in grey and no chevron, the context ring, send; a longer text takes the first rows and the controls stand in a row below it. The context is a 16px ring in a 28px button, grey, amber from 60%, red from 85%; it opens the session card. The row under the field is the mode's: Chat has none; Code has the workspace, the branch and '2 files +34 −12', which opens dsh's changes, both from dsh's change-request plugin and left out without it; a coordinator's session has the project and '1 needs you · 2 working', without a branch. In a started session the field's hint is 'Reply'. On a start screen the model's menu opens below the field, and above it in a window too low for that. Under 480px the effort is left out, the row stands also without focus while there is a branch or a count, the folder, preset and worktree are under the field, and the hints are 'What to build' and 'What to do'.
+  from: p0#20
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"
