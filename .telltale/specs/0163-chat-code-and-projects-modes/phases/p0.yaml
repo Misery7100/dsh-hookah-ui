@@ -337,3 +337,31 @@ entries:
     no loader on the button: the menu stays open until the choice is saved and shows it there
   lean: |-
     no loader on the button: the menu stays open until the choice is saved and shows it there
+- n: 25
+  at: "2026-12-29T11:04:43Z"
+  note: |-
+    The owner, 2026-12-29: 'When start screen loads first time - the input bar has original size than squeezes to our current'; 'When go to start screen then reload - brings into last opened session instead of start screen'; 'Workspace selector still has workspaces related to projects - need to check this and all other places and hide it'.
+- n: 26
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T11:04:43Z"
+  attempt: 1
+  claim: |-
+    The menu of workspaces, under the start screen's field and in dsh's other places, left out Chat's folder only, not the workspaces only a project works in.
+  evidence: plugins/ui/patches/dsh-client-ui-workspace.patch
+  action: departed
+  proposal: |-
+    ASSUMED: In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. The menu that picks a workspace lists the same ones as the sidebar, on the start screen, in the review's chat and in the import of chats, and the one the field stands in besides. A new automation still offers every workspace: its list has no other way to a repository that a project works in. In no mode does a session stand under another one. The search finds them in every mode. The owners are read every refreshMs and at once when dsh has a new session or one with its first message; until the host's very first answer Code can show one.
+- n: 27
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T11:04:43Z"
+  attempt: 1
+  claim: |-
+    The mode was kept over a reload, but not that its page was open over a session.
+  evidence: plugins/ui/client/modes.js
+  action: departed
+  proposal: |-
+    ASSUMED: Each mode comes back to where it was left in this tab: to its last session, or to its start screen when it was left from there or has no session yet. The start screen is a new session in Code and Chat, the overview in Projects; a coordinator's session that has not begun counts as a session. Projects pressed while its session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens. A reload keeps it too: a mode left on its page comes back to the page, not to the session behind it.

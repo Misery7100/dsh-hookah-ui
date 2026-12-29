@@ -1,0 +1,23 @@
+# telltale: the log of spec 0036 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 36
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-29T11:04:43Z"
+  note: |-
+    The owner, 2026-12-29: 'When start screen loads first time - the input bar has original size than squeezes to our current'; 'When go to start screen then reload - brings into last opened session instead of start screen'; 'Workspace selector still has workspaces related to projects - need to check this and all other places and hide it'.
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T11:04:43Z"
+  attempt: 1
+  claim: |-
+    Without a record, or in a window of another size, the frame drew the start screen's field 792px wide; since spec 0048 it is 640px.
+  evidence: plugins/ui/splash/place.js
+  action: departed
+  proposal: |-
+    ASSUMED: The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule, on a start screen 640px wide at most. A first visit gets the start screen's field, on a phone 180px above the window's end. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.

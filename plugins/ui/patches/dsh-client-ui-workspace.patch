@@ -1,24 +1,31 @@
 diff --git a/src/client/WorkspacePicker.tsx b/src/client/WorkspacePicker.tsx
-index 8545997..ef1fc7b 100644
+index 8545997..4fc9856 100644
 --- a/src/client/WorkspacePicker.tsx
 +++ b/src/client/WorkspacePicker.tsx
-@@ -57,6 +57,9 @@ export interface WorkspacePickFlowProps {
+@@ -57,6 +57,12 @@ export interface WorkspacePickFlowProps {
    selectedId?: WorkspaceId | undefined
  }
  
-+/** hookah-harness: which workspaces are a mode's own; index.ts sets it. */
-+export const huiOwn: { keeps: (workspace: { readonly path: string }) => boolean } = { keeps: () => false }
++/** hookah-harness: which workspaces are a mode's own, and which of all Code has a place for; index.ts sets both. */
++export const huiOwn: {
++  keeps: (workspace: { readonly path: string }) => boolean
++  offers: (workspaces: readonly WorkspaceView[]) => readonly WorkspaceView[]
++} = { keeps: () => false, offers: workspaces => workspaces }
 +
  /**
   * Render the pick menu plus the adoption error dialog.
   * @param props - owner-controlled flow props.
-@@ -80,7 +83,8 @@ export function WorkspacePickFlow({
+@@ -80,7 +86,12 @@ export function WorkspacePickFlow({
    // Without an owner-provided anchor, the menu remains hidden.
    const absentAnchor = useRef<HTMLElement>(null)
    const workspaceSnapshot = useWorkspaces(state => state)
 -  const workspaces = workspaceSnapshot.items
-+  // hookah-harness (spec 0163 row 12): the folder of chats is no place for a session of Code.
-+  const workspaces = useMemo(() => workspaceSnapshot.items.filter(item => !huiOwn.keeps(item)), [workspaceSnapshot.items, open])
++  // hookah-harness (spec 0163 rows 11 and 12): the same as in the sidebar, without the folder of chats and those only a
++  // project works in. The one the field stands in is there in any case.
++  const workspaces = useMemo(() => {
++    const offers = new Set(huiOwn.offers(workspaceSnapshot.items))
++    return workspaceSnapshot.items.filter(item => offers.has(item) || item.workspaceId === selectedId)
++  }, [workspaceSnapshot.items, open, selectedId])
    const showSearch = !addOnly && workspaces.length > 1
    const [query, setQuery] = useState('')
    if ((!open || !showSearch) && query !== '') setQuery('')
@@ -99,7 +106,7 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..402a1a4 100644
+index dabb0b8..b0e67ee 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
@@ -135,7 +142,7 @@ index dabb0b8..402a1a4 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +174,55 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +174,56 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -188,12 +195,13 @@ index dabb0b8..402a1a4 100644
 +  })
 +  startOf = () => { const { mode, modes: all } = modes.getSnapshot(); return all.find(({ id }) => id === mode)?.start?.() as WorkspaceId | undefined }
 +  huiOwn.keeps = workspace => modes.getSnapshot().modes.some(({ keeps }) => keeps?.(workspace) === true)
++  huiOwn.offers = items => everywhere.getSnapshot() ? items.filter(item => !huiOwn.keeps(item)) : offered(items)
 +  ctx.provide('hookahModes' as never, modes as never)
 +  ctx.effect(() => modes.start(), 'ui-workspace: the mode follows the main view')
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +375,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -327,7 +376,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -202,7 +210,7 @@ index dabb0b8..402a1a4 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +440,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +441,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -210,7 +218,7 @@ index dabb0b8..402a1a4 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +457,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -408,7 +458,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
@@ -221,7 +229,7 @@ index dabb0b8..402a1a4 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +476,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -425,6 +477,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },

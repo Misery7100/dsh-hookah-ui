@@ -120,7 +120,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.
+    The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule, on a start screen 640px wide at most. A first visit gets the start screen's field, on a phone 180px above the window's end. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.
   paths:
   - "plugins/ui/splash/**"
   history:
@@ -131,6 +131,12 @@ decisions:
     why: |-
       Built: the saved place is only sure in a window of the same size and sidebar.
     from: p2#5
+  - at: "2026-12-29T11:04:43Z"
+    field: text
+    was: |-
+      The page's first frame is the window's own (owner 1A, 2026-12-23): sidebar, mark with name and input field, in the tokens' colours. The sidebar follows dsh's own record (dsh.layout.widths; a rail below 1024px, none below 768px), the field stands where it was when the page was last hidden (localStorage dsh-hookah-ui.frame) or, in a window of another size, by the column's rule. index.js puts it first into webserver/index-inject. It lifts in 160 ms: once the field stands there, at most 700 ms after the interface came, or after 250 ms when its place is not sure; at once when dsh reports a failure or the interface fails to draw; after 20 s when nothing comes. 'Loading plugins…' shows after 5 s. Not in dsh's desktop app.
+    why: the owner saw the field shrink on the first load
+    from: p0#2
 - id: 12
   grade: ASSUMED
   text: |-

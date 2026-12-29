@@ -128,7 +128,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode. The owners are read every refreshMs and at once when dsh has a new session or one with its first message; until the host's very first answer Code can show one.
+    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. The menu that picks a workspace lists the same ones as the sidebar, on the start screen, in the review's chat and in the import of chats, and the one the field stands in besides. A new automation still offers every workspace: its list has no other way to a repository that a project works in. In no mode does a session stand under another one. The search finds them in every mode. The owners are read every refreshMs and at once when dsh has a new session or one with its first message; until the host's very first answer Code can show one.
   paths:
   - "plugins/ui/.forks/dsh-client-ui-workspace/**"
   history:
@@ -143,6 +143,12 @@ decisions:
     was: |-
       In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode; until the host's first answer, and for up to one poll after a thread is made, Code can show one.
     why: "Owner 2026-12-29: a new thread must not show for up to one poll"
+  - at: "2026-12-29T11:04:43Z"
+    field: text
+    was: |-
+      In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode. The owners are read every refreshMs and at once when dsh has a new session or one with its first message; until the host's very first answer Code can show one.
+    why: "the owner: project workspaces were still in the menu"
+    from: p0#26
 - id: 12
   grade: ASSUMED
   text: |-
@@ -391,7 +397,7 @@ decisions:
 - id: 36
   grade: ASSUMED
   text: |-
-    Each mode comes back to where it was left in this tab: to its last session, or to its start screen when it was left from there or has no session yet. The start screen is a new session in Code and Chat, the overview in Projects; a coordinator's session that has not begun counts as a session. Projects pressed while its session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
+    Each mode comes back to where it was left in this tab: to its last session, or to its start screen when it was left from there or has no session yet. The start screen is a new session in Code and Chat, the overview in Projects; a coordinator's session that has not begun counts as a session. Projects pressed while its session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens. A reload keeps it too: a mode left on its page comes back to the page, not to the session behind it.
   from: p2#6
   history:
   - at: "2026-12-29T00:38:17Z"
@@ -413,6 +419,13 @@ decisions:
       Each mode comes back to where it was left in this tab: Code and Chat to the last session, else a new one; Projects to the last coordinator or thread still in use, or to its page when it was left from there or has none yet. Projects pressed while such a session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
     why: "The owner: a mode left from its start screen opens that again"
     from: p0#18
+  - at: "2026-12-29T11:04:43Z"
+    field: text
+    was: |-
+      Each mode comes back to where it was left in this tab: to its last session, or to its start screen when it was left from there or has no session yet. The start screen is a new session in Code and Chat, the overview in Projects; a coordinator's session that has not begun counts as a session. Projects pressed while its session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
+    why: |-
+      the owner: a reload on the start screen of Projects opened the last session
+    from: p0#27
 - id: 37
   grade: ASSUMED
   text: |-

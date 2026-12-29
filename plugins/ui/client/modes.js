@@ -4,6 +4,8 @@ export const CODE = 'code'
 /** Where Code stands among the modes' `order`. */
 export const CODE_ORDER = 10
 const KEY = 'hookah-harness:mode'
+/** Whether that mode's page was in the main view, over the session dsh brings back. */
+const PAGE = 'hookah-harness:mode-page'
 /** How long a window waits for the mode it is to start in: the one kept may belong to a plugin that is off now. */
 const PATIENCE = 10000
 
@@ -31,8 +33,8 @@ export function opens(page = globalThis) {
 export function createModes({ storage, screen, all, show, astray = () => false, opens, now = () => performance.now() }) {
   const entries = new Map(), listeners = new Set(), last = new Map()
   const born = now()
-  let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed
-  if (opens === undefined) try { wanted = storage.getItem(KEY) ?? CODE } catch {}
+  let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed, paged = false
+  if (opens === undefined) try { wanted = storage.getItem(KEY) ?? CODE; paged = storage.getItem(PAGE) === '1' } catch {}
   /** What the session in the main view says of itself, a new one its greeting too, where it is one of a mode with own words. */
   const homeNow = () => {
     const { session, blank = session } = screen.getSnapshot(), of = blank && [...entries.values()].find(entry => entry.home && entry.holds(blank) === true)?.home
@@ -64,6 +66,11 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
    * @returns {boolean} whether something else comes to the main view now.
    */
   const arrive = ({ session, blank, panel }) => {
+    if (opens === undefined && paged && panel === null && entries.get(wanted)?.panel !== undefined) {
+      arrived = true
+      entries.get(wanted).open(undefined, false)
+      return true
+    }
     if (session === undefined && blank === undefined && panel === null) return false
     if (panel !== null) { arrived = true; return false }
     if (opens !== undefined || (blank !== undefined && wanted !== CODE)) {
@@ -106,6 +113,10 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
       else last.set(of, blank)
     }
     if (to === undefined) { if (panel !== null || session === undefined) seen = undefined; return }
+    if (paged !== (panel !== null)) {
+      paged = panel !== null
+      try { storage.setItem(PAGE, paged ? '1' : '') } catch {}
+    }
     const shown = `${panel ?? session} ${to}`
     if (shown === seen) return
     seen = shown

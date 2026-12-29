@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The page Hookah Harness in Settings lists its plugins as the rows of General, with smaller titles and plain icons. A project's window is titled "Project settings".
 
-- In Code the sidebar has no rows for coordinators and threads, nor for a workspace with nothing else in it, and no session stands under another one. "Show project sessions in Code" in Settings, Hookah Harness brings them back as plain rows. The search finds them either way.
+- In Code the sidebar has no rows for coordinators and threads, nor for a workspace with nothing else in it; the menu that picks a workspace leaves those out too. "Show project sessions in Code" in Settings, Hookah Harness brings them back as plain rows. The search finds them either way.
 
 - With the look on, Projects is in the switch and not in the sidebar's list. The badge HARNESS beside the name is gone.
 
@@ -67,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Under the input field a project's session names the project, not its folder.
 
-- Chat, Code and Projects each come back to where you left them: the session, or the start screen. Press Projects again for the overview.
+- Chat, Code and Projects each come back to where you left them: the session, or the start screen, also after a reload. Press Projects again for the overview.
 
 - The input field on the start screen of Projects is as wide as in Chat and Code.
 
@@ -144,6 +144,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts slide in and out, and only fade where reduced motion is asked for.
 
 ### Fixed
+
+- On a first visit, or after the window changed its size, the page no longer starts with a wider input field that then shrinks.
 
 - On the start screen, a list's title and "Mark all read" are in line with its rows.
 

@@ -6,8 +6,8 @@ import { createModes } from '../client/modes.js'
 const store = value => { const heard = new Set(); return { getSnapshot: () => value, set(next) { value = next; for (const tell of [...heard]) tell() }, subscribe(tell) { heard.add(tell); return () => { heard.delete(tell) } }, heard } }
 
 /** The page: `on` puts something in the main view, `owned` are the sessions of projects, undefined before the first answer. */
-function page({ kept, owned = ['hub', 't1'], everywhere = false, register = true } = {}) {
-  const saved = new Map(kept ? [['hookah-harness:mode', kept]] : []), shown = [], opened = []
+function page({ kept, before, owned = ['hub', 't1'], everywhere = false, register = true } = {}) {
+  const saved = before ?? new Map(kept ? [['hookah-harness:mode', kept]] : []), shown = [], opened = []
   const screen = store({ session: undefined, panel: null }), ids = store(owned), waits = store(false)
   const modes = createModes({ storage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value) } }, screen, all: () => everywhere, show: id => { shown.push(id) } })
   const bring = () => modes.register({ id: 'projects', order: 20, label: () => 'Projects', Icon: null, first: {}, panel: 'board', open: (last, shown) => { opened.push(shown || last === undefined ? 'board' : last); if (shown || last === undefined) screen.set({ ...screen.getSnapshot(), panel: 'board' }); else screen.set({ session: last, panel: null }) }, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits })
@@ -114,4 +114,18 @@ test('a listener is told of a mode, of what waits and of nothing else; a storage
   const modes = createModes({ storage: { getItem: no, setItem: no }, screen: store({ session: undefined, panel: null }), all: () => false, show() {} })
   modes.pick('projects')
   assert.equal(modes.getSnapshot().mode, 'code')
+})
+
+test('a reload on a mode\'s page comes back to the page, not to the session behind it', () => {
+  const p = page()
+  p.on('t1'); p.on('t1', 'board')
+  const again = page({ before: p.saved, register: false })
+  assert.deepEqual(again.opened, [], 'its plugin is not there yet')
+  again.bring()
+  assert.deepEqual([again.opened, again.mode()], [['board'], 'projects'])
+  again.on('t1', 'board'); assert.deepEqual(again.opened, ['board'], 'once')
+  again.on('t1')
+  const third = page({ before: p.saved })
+  third.on('t1')
+  assert.deepEqual([third.opened, third.mode()], [[], 'projects'], 'left on the session it stays there')
 })
