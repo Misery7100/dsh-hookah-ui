@@ -35,3 +35,20 @@ entries:
   options:
   - "keep dsh's order"
   lean: as amended
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Environment says again what the line under the field says, and without it a quiet session has an empty panel
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The session panel has no section Environment unless the setting environment is on (off by default; it shows too where the look's host half is off). A docked panel in which no section shows takes no room and comes with the first thing it has; meanwhile its button is dimmed, does nothing and says 'Nothing here yet'. Opened over the chat, such a panel has those words.
+  options:
+  - "an empty column: a border and 300px for nothing"
+  - |-
+    Environment only while nothing else shows: the panel would never be quiet
+  lean: as proposed

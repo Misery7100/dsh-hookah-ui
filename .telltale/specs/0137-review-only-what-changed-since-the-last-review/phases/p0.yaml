@@ -422,3 +422,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)
   action: decided
+- n: 44
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)
+  action: decided

@@ -97,3 +97,8 @@ decisions:
       Change requests have no number beside their title, and merged and closed ones are held back from the first one on (owner 2A, 2026-12-25), behind 'Show 2 merged, 1 closed' and 'Show less', the panel's fold line, whose state lasts as the other lists' does. Every other request stands in the list: dsh's own fold after three is opened and its line not drawn. A request that was open while the reader had the panel open stays in its place when it ends, until the panel or the line is closed. The states are read from dsh's rows (data-forge-glyph), since the plugin that has them is not copied; one whose state is unknown is not held back.
     why: The owner asked for it, 2026-12-29
     from: p0#2
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The session panel has no section Environment unless the setting environment is on (off by default; it shows too where the look's host half is off). A docked panel in which no section shows takes no room and comes with the first thing it has; meanwhile its button is dimmed, does nothing and says 'Nothing here yet'. Opened over the chat, such a panel has those words.
+  from: p0#3

@@ -1702,3 +1702,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
   action: decided
+- n: 160
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 161
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 162
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided
+- n: 163
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ in the look's sidebar Projects is a mode, and an entry of the list only without it (0163 rows 9, 11, 16)
+  action: decided

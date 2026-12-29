@@ -155,6 +155,8 @@ export const Config = z?.object({
   replies: z.union(['useful', 'asked', 'off']).loose().volatile(),
   /** The other plugins that keep their own look, 'requests', 'insights' or 'artifacts' (spec 0051 row 17; client/restyle.js). */
   stockLook: z.array(z.string()).volatile(),
+  /** Whether the session panel has dsh's section Environment, which the line under the field makes needless (spec 0045). */
+  environment: z.boolean().volatile(),
   /** Whether the sidebar's mode Code shows the sessions of projects too (spec 0163 row 13). */
   projectSessions: z.boolean().volatile(),
   /** The mode Chat (spec 0163 rows 12, 13; host/chat.js): there unless it is off, its folders, that of new chats first. */

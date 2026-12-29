@@ -1771,7 +1771,7 @@ index 0e99b68..0d4ed9a 100644
 +  content: none;
 +}
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..a013e0a 100644
+index 8f2f736..2e8c770 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
@@ -1891,7 +1891,7 @@ index 8f2f736..a013e0a 100644
    line-height: 17px;
    text-overflow: ellipsis;
    white-space: nowrap;
-@@ -667,27 +658,203 @@
+@@ -667,27 +658,211 @@
  
  /* A list's fold control (data-session-panel-row='fold'): the last row of a
     list or of one of its groups, which shows the rows held back or folds them
@@ -2106,9 +2106,17 @@ index 8f2f736..a013e0a 100644
 +
 +.section li[data-hui-ended] {
 +  order: 1;
++}
++
++/* hookah-harness (spec 0045): opened over the chat with nothing to show. */
++.blank {
++  margin: 0;
++  padding: 14px 6px;
++  color: var(--dsw-alias-label-secondary);
++  font-size: var(--hui-size-note, 13px);
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..0b2978d 100644
+index 530f999..21b2309 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
 @@ -1,18 +1,24 @@
@@ -2276,7 +2284,7 @@ index 530f999..0b2978d 100644
  export function SessionPanel({
    sessionId, useVisibility, useSections, useProbes, useActivityItems, watchActivityItems,
 -  createProbeRef, closeOverlay, moveSection, renderSlot, useContextMenu, useMediaQuery, t,
-+  createProbeRef, closeOverlay, moveSection, useJobPage, jobs, renderSlot, useContextMenu, useMediaQuery, useChat, useSession, t,
++  createProbeRef, closeOverlay, setBlank, moveSection, useJobPage, jobs, renderSlot, useContextMenu, useMediaQuery, useChat, useSession, t,
  }: SessionPanelProps): ReactNode {
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
@@ -2306,13 +2314,36 @@ index 530f999..0b2978d 100644
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
    const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
-@@ -276,16 +389,26 @@ export function SessionPanel({
+@@ -276,27 +389,64 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
 +  // hookah-harness (spec 0022 row 4): the body reads the reserve from its own mark. dsh finds the probe with
 +  // :has(), and the browser then restyles the whole conversation whenever anything in it opens or closes.
-+  const reserve = docks && fits
++  // hookah-harness (spec 0045): without Environment a quiet Session has nothing here. CSS decides that for each section,
++  // so it is read from the page; docked, the panel then takes no room until something comes.
++  const [blank, setBlankHere] = useState(false)
++  const drawn = rendered !== 'hidden'
++  useLayoutEffect(() => {
++    const aside = panel.current
++    if (!drawn || aside === null) return
++    let frame: number | undefined
++    const look = (): void => {
++      frame = undefined
++      const none = ![...aside.querySelectorAll('[data-session-panel-section]')].some(section => getComputedStyle(section).display !== 'none')
++      setBlankHere(none)
++      setBlank(sessionId, none)
++    }
++    look()
++    const observer = new MutationObserver(() => { frame ??= requestAnimationFrame(look) })
++    observer.observe(aside, { childList: true, subtree: true })
++    return () => {
++      observer.disconnect()
++      if (frame !== undefined) cancelAnimationFrame(frame)
++      setBlank(sessionId, false)
++    }
++  }, [drawn, sessionId, setBlank])
++  const reserve = docks && fits && !blank
 +  useLayoutEffect(() => {
 +    const body = dockRef.current?.closest('[data-conversation-content]')
 +    if (!reserve || body == null) return
@@ -2335,7 +2366,10 @@ index 530f999..0b2978d 100644
          <aside
            id={panelElementId(sessionId)}
            className={css.panel}
-@@ -295,8 +418,10 @@ export function SessionPanel({
++          hidden={blank && owner.presentation === 'docked'}
+           aria-label={t('panel.name')}
+           ref={panel}
+           onFocus={focus.onFocus}
            onBlur={focus.onBlur}
            onAnimationEnd={endMotion}
            data-session-panel={owner.presentation}
@@ -2343,10 +2377,11 @@ index 530f999..0b2978d 100644
            data-session-panel-motion={motion.phase}
          >
 +          <PanelResizeHandle width={panelWidth} />
++          {blank && owner.presentation === 'overlay' && <p className={css.blank}>{t('panel.blank')}</p>}
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -325,14 +450,7 @@ export function SessionPanel({
+@@ -325,14 +475,7 @@ export function SessionPanel({
                        <span className={css.title}>{section.label}</span>
                      </button>
                    </h2>
@@ -2362,7 +2397,7 @@ index 530f999..0b2978d 100644
                    <span className={css.headFoldIcon} aria-hidden="true" data-section-fold-icon="">
                      {sectionCollapsed
                        ? <IconChevronRightOutlineRegular size={14} />
-@@ -364,13 +482,24 @@ export function SessionPanel({
+@@ -364,13 +507,24 @@ export function SessionPanel({
                          t={t}
                        />
                      )
@@ -2658,7 +2693,7 @@ index c4b6f32..9faee6c 100644
 -  }
  }
 diff --git a/src/client/SessionPanelToggle.tsx b/src/client/SessionPanelToggle.tsx
-index fe6f11f..fed35bb 100644
+index fe6f11f..6ee5ba9 100644
 --- a/src/client/SessionPanelToggle.tsx
 +++ b/src/client/SessionPanelToggle.tsx
 @@ -1,11 +1,11 @@
@@ -2677,7 +2712,7 @@ index fe6f11f..fed35bb 100644
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanelToggle.module.css'
  
-@@ -13,116 +13,61 @@ import css from './SessionPanelToggle.module.css'
+@@ -13,116 +13,65 @@ import css from './SessionPanelToggle.module.css'
  const NO_ISLAND: readonly SessionIslandPart[] = []
  
  /**
@@ -2718,7 +2753,7 @@ index fe6f11f..fed35bb 100644
   */
  export function SessionPanelToggle({
 -  sessionId, renderSlot, useDockable, useVisibility, useIsland, watchIsland, toggle, useMediaQuery, t,
-+  sessionId, huiShowChat, useDockable, useVisibility, useIsland, useActivityItems, watchIsland, toggle, reveal, useChat, useSession, t,
++  sessionId, huiShowChat, useDockable, useVisibility, useIsland, useActivityItems, useBlank, watchIsland, toggle, reveal, useChat, useSession, t,
  }: SessionPanelToggleProps): ReactNode {
    const dockable = useDockable(entries => entries.get(sessionId))
    const shown = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) !== 'hidden')
@@ -2767,13 +2802,16 @@ index fe6f11f..fed35bb 100644
 +  const workId = useId()
 +  const here = dockable !== undefined
 +  const usable = here || huiShowChat !== undefined
-+  const open = here && shown
++  // Open, with nothing in it yet: it comes by itself with the first thing it has (spec 0045).
++  const blank = useBlank(sessions => sessions.has(sessionId)) && here && shown
++  const open = here && shown && !(blank && dockable)
 +  const work = open || !usable ? [] : backgroundWork(parts, items, [])
 +  const waits = work.some(part => part.items.some(({ status }) => status === 'attention'))
 +  const said = backgroundWords(work, t('panel.name') === en['panel.name'], t).words
 +  const words = waits ? `${said}\n${t('activity.status.attention')}` : said
 +  const sign = words === '' ? undefined : waits ? 'attention' : 'running'
-+  const label = t(open ? 'toggle.hide' : usable ? 'toggle.show' : 'toggle.unavailable')
++  const idle = blank && dockable
++  const label = idle ? t('panel.blank') : t(open ? 'toggle.hide' : usable ? 'toggle.show' : 'toggle.unavailable')
    return (
 -    <Tooltip label={label} side="bottom" delayMs={500}>
 +    <Tooltip label={words === '' ? label : `${label}\n${words}`} side="bottom" delayMs={500}>
@@ -2785,13 +2823,14 @@ index fe6f11f..fed35bb 100644
          aria-controls={open ? panelElementId(sessionId) : undefined}
 -        aria-disabled={available ? undefined : true}
 -        aria-labelledby={labelledBy}
-+        aria-disabled={usable ? undefined : true}
++        aria-disabled={usable && !idle ? undefined : true}
 +        aria-labelledby={words === '' ? nameId : `${nameId} ${workId}`}
          data-session-panel-toggle=""
 -        data-running={hasRunning ? '' : undefined}
 -        onClick={onToggle}
 +        data-hui-work={sign}
 +        onClick={() => {
++          if (idle) return
 +          if (here) { toggle(sessionId); return }
 +          if (huiShowChat === undefined) return
 +          huiShowChat()
@@ -3185,7 +3224,7 @@ index 0000000..9cd0f86
 +  return said.length > 1 ? said.filter(({ key }) => key !== 'activity.fold.finished') : said
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..9ef5ced 100644
+index 64cce3c..caf3e5f 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -8,24 +8,30 @@
@@ -3221,7 +3260,31 @@ index 64cce3c..9ef5ced 100644
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
-@@ -85,6 +91,40 @@ export function apply(ctx: ClientContext): void {
+@@ -73,7 +79,22 @@ export function apply(ctx: ClientContext): void {
+   const state = new SessionPanelState()
+   ctx.effect(() => () => { state.dispose() }, 'ui-session-panel: overlay follower and dock probes')
+   const activities = new SessionPanelActivityHub()
+-  const sections = sectionSource(ctx, activities.registeredActivities)
++  // hookah-harness (spec 0045): the line under the field says it, so the section is there for who asks for it in Settings,
++  // and where the look's host half, which has the setting, is off.
++  const environment = createSnapshotStore(true)
++  ctx.inject(['configForms'] as never, (c: any) => {
++    c.effect(() => {
++      const form = c.configForms.get('hookah-ui')
++      const read = (): void => {
++        const { status, value } = form.getSnapshot()
++        environment.set(status === 'unavailable' || value?.environment === true)
++      }
++      const stop = form.subscribe(read)
++      read()
++      return stop
++    }, 'ui-session-panel: Environment setting')
++  })
++  const sections = sectionSource(ctx, activities.registeredActivities, environment)
+   const island = islandSource(activities, sections)
+   const disposeActivities = ctx.reflect.provide('sessionPanelActivities', activities)
+   ctx.effect(() => () => {
+@@ -85,6 +106,40 @@ export function apply(ctx: ClientContext): void {
      subscribe: listener => ctx.on('connection/reset', listener),
    }
  
@@ -3262,12 +3325,12 @@ index 64cce3c..9ef5ced 100644
    ctx.slots.registerFactory({ name: 'conversation.session.panel.fold', scope: 'root' }, PanelFold)
    ctx.slots.registerFactory({ name: 'conversation.session.panel.details', scope: 'root' }, PanelDetails)
  
-@@ -98,12 +138,24 @@ export function apply(ctx: ClientContext): void {
+@@ -98,12 +153,24 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
      },
      inject: (): SessionPanelToggleInjected => ({
 -      hooks: { visibility: state.visibility, dockable: state.dockable, island },
-+      hooks: { visibility: state.visibility, dockable: state.dockable, island, activityItems: activities.items },
++      hooks: { visibility: state.visibility, dockable: state.dockable, island, activityItems: activities.items, blank: state.blank },
        toggle: (sessionId) => { state.toggle(sessionId) },
 +      reveal: (sessionId) => { state.reveal(sessionId) },
        watchIsland: sessionId => activities.hold(sessionId),
@@ -3288,7 +3351,7 @@ index 64cce3c..9ef5ced 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -112,12 +164,14 @@ export function apply(ctx: ClientContext): void {
+@@ -112,14 +179,17 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.section.actions': { kind: 'keyed', scope: 'session' },
        'conversation.session.panel.activity.item.status': { kind: 'keyed', scope: 'session', inline: true },
        'conversation.session.panel.activity.item.details': { kind: 'keyed', scope: 'session' },
@@ -3303,8 +3366,11 @@ index 64cce3c..9ef5ced 100644
 +      jobs,
        createProbeRef: (sessionId, probe) => state.createProbeRef(sessionId, probe),
        closeOverlay: (sessionId) => { state.closeOverlay(sessionId) },
++      setBlank: (sessionId, blank) => { state.setBlank(sessionId, blank) },
        moveSection: (id, target, placement) => { sections.move(id, target, placement) },
-@@ -134,6 +188,65 @@ export function apply(ctx: ClientContext): void {
+     }),
+   }, SessionPanel))
+@@ -134,6 +204,65 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -3437,10 +3503,15 @@ index 0000000..76f1aa6
 +  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
 +}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..3a3fca4 100644
+index eb68782..055b8bb 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -10,11 +10,31 @@ export const zh = {
+@@ -6,15 +6,36 @@ export const NS = 'sessionPanel'
+ /** Simplified Chinese dictionary (the key-set source of truth). */
+ export const zh = {
+   'panel.name': '会话面板',
++  'panel.blank': '这里还没有内容',
+   'toggle.show': '显示会话面板',
    'toggle.hide': '隐藏会话面板',
    'toggle.unavailable': '切换到「对话」视图后可显示会话面板',
    'section.environment': '环境',
@@ -3473,7 +3544,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': '运行中',
    'activity.status.attention': '需要处理',
    'activity.status.waiting': '等待中',
-@@ -24,6 +44,23 @@ export const zh = {
+@@ -24,6 +45,23 @@ export const zh = {
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
@@ -3497,7 +3568,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '停止 {label}',
-@@ -55,20 +92,57 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -51,24 +89,62 @@ export type SessionPanelKey = keyof typeof zh
+ /** English dictionary, key-identical to the Chinese source of truth. */
+ export const en: Record<SessionPanelKey, string> = {
+   'panel.name': 'Session panel',
++  'panel.blank': 'Nothing here yet',
+   'toggle.show': 'Show session panel',
    'toggle.hide': 'Hide session panel',
    'toggle.unavailable': 'Switch to the Chat view to show the session panel',
    'section.environment': 'Environment',
@@ -3557,7 +3633,7 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stop',
    'activity.stop.aria': 'Stop {label}',
-@@ -87,7 +161,7 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -87,21 +163,42 @@ export const en: Record<SessionPanelKey, string> = {
    'activity.relative.years': '{n}y ago',
    'activity.tokens.thousand': '{value}K',
    'activity.tokens.million': '{value}M',
@@ -3566,7 +3642,10 @@ index eb68782..3a3fca4 100644
  }
  
  /** Japanese dictionary. */
-@@ -97,11 +171,31 @@ export const ja = {
+ export const ja = {
+   'panel.name': 'セッションパネル',
++  'panel.blank': 'まだ何もありません',
+   'toggle.show': 'セッションパネルを表示',
    'toggle.hide': 'セッションパネルを非表示',
    'toggle.unavailable': '「チャット」ビューに切り替えるとセッションパネルを表示できます',
    'section.environment': '環境',
@@ -3599,7 +3678,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': '実行中',
    'activity.status.attention': '要対応',
    'activity.status.waiting': '待機中',
-@@ -111,6 +205,23 @@ export const ja = {
+@@ -111,6 +208,23 @@ export const ja = {
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
@@ -3623,7 +3702,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '{label}を停止',
-@@ -139,11 +250,31 @@ export const es = {
+@@ -135,15 +249,36 @@ export const ja = {
+ /** Spanish dictionary. */
+ export const es = {
+   'panel.name': 'Panel de la sesión',
++  'panel.blank': 'Aún no hay nada aquí',
+   'toggle.show': 'Mostrar el panel de la sesión',
    'toggle.hide': 'Ocultar el panel de la sesión',
    'toggle.unavailable': 'Cambia a la vista Chat para mostrar el panel de la sesión',
    'section.environment': 'Entorno',
@@ -3656,7 +3740,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': 'En curso',
    'activity.status.attention': 'Acción requerida',
    'activity.status.waiting': 'En espera',
-@@ -153,6 +284,23 @@ export const es = {
+@@ -153,6 +288,23 @@ export const es = {
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
@@ -3680,7 +3764,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Detener',
    'activity.stop.aria': 'Detener {label}',
-@@ -181,11 +329,31 @@ export const fr = {
+@@ -177,15 +329,36 @@ export const es = {
+ /** French dictionary. */
+ export const fr = {
+   'panel.name': 'Panneau de session',
++  'panel.blank': 'Rien ici pour le moment',
+   'toggle.show': 'Afficher le panneau de session',
    'toggle.hide': 'Masquer le panneau de session',
    'toggle.unavailable': 'Passez à la vue Discussion pour afficher le panneau de session',
    'section.environment': 'Environnement',
@@ -3713,7 +3802,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': 'En cours',
    'activity.status.attention': 'Action requise',
    'activity.status.waiting': 'En attente',
-@@ -195,6 +363,23 @@ export const fr = {
+@@ -195,6 +368,23 @@ export const fr = {
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
@@ -3737,7 +3826,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Arrêter',
    'activity.stop.aria': 'Arrêter {label}',
-@@ -223,11 +408,31 @@ export const de = {
+@@ -219,15 +409,36 @@ export const fr = {
+ /** German dictionary. */
+ export const de = {
+   'panel.name': 'Sitzungsbereich',
++  'panel.blank': 'Hier ist noch nichts',
+   'toggle.show': 'Sitzungsbereich anzeigen',
    'toggle.hide': 'Sitzungsbereich ausblenden',
    'toggle.unavailable': 'Wechseln Sie zur Ansicht „Chat“, um den Sitzungsbereich anzuzeigen',
    'section.environment': 'Umgebung',
@@ -3770,7 +3864,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': 'Aktiv',
    'activity.status.attention': 'Aktion erforderlich',
    'activity.status.waiting': 'Wartend',
-@@ -237,6 +442,23 @@ export const de = {
+@@ -237,6 +448,23 @@ export const de = {
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
@@ -3794,7 +3888,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stoppen',
    'activity.stop.aria': '{label} stoppen',
-@@ -265,11 +487,31 @@ export const ru = {
+@@ -261,15 +489,36 @@ export const de = {
+ /** Russian dictionary. */
+ export const ru = {
+   'panel.name': 'Панель сеанса',
++  'panel.blank': 'Здесь пока ничего нет',
+   'toggle.show': 'Показать панель сеанса',
    'toggle.hide': 'Скрыть панель сеанса',
    'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
    'section.environment': 'Среда',
@@ -3827,7 +3926,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': 'В работе',
    'activity.status.attention': 'Требуется действие',
    'activity.status.waiting': 'Ожидание',
-@@ -279,6 +521,23 @@ export const ru = {
+@@ -279,6 +528,23 @@ export const ru = {
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
@@ -3851,7 +3950,12 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Остановить',
    'activity.stop.aria': 'Остановить {label}',
-@@ -307,11 +566,31 @@ export const pt = {
+@@ -303,15 +569,36 @@ export const ru = {
+ /** Brazilian Portuguese dictionary. */
+ export const pt = {
+   'panel.name': 'Painel da sessão',
++  'panel.blank': 'Ainda não há nada aqui',
+   'toggle.show': 'Mostrar painel da sessão',
    'toggle.hide': 'Ocultar painel da sessão',
    'toggle.unavailable': 'Mude para a visualização Chat para mostrar o painel da sessão',
    'section.environment': 'Ambiente',
@@ -3884,7 +3988,7 @@ index eb68782..3a3fca4 100644
    'activity.status.running': 'Em andamento',
    'activity.status.attention': 'Ação necessária',
    'activity.status.waiting': 'Aguardando',
-@@ -321,6 +600,23 @@ export const pt = {
+@@ -321,6 +608,23 @@ export const pt = {
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
@@ -3908,8 +4012,61 @@ index eb68782..3a3fca4 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Parar',
    'activity.stop.aria': 'Parar {label}',
+diff --git a/src/client/sections.ts b/src/client/sections.ts
+index bc16a5e..5702044 100644
+--- a/src/client/sections.ts
++++ b/src/client/sections.ts
+@@ -107,33 +107,38 @@ const NO_ACTIVITIES: readonly SessionPanelActivity[] = []
+  * value that is not a list of strings counts as no choice.
+  * @param ctx - client context whose slot registry and locale the roster follows.
+  * @param registeredActivities - optional observable list of registered activities.
++ * @param environment - hookah-harness (spec 0045): whether the Environment section shows; it does without this.
+  * @returns the section source.
+  */
+ export function sectionSource(
+   ctx: ClientContext,
+   registeredActivities?: ObservableSnapshot<readonly SessionPanelActivity[]>,
++  environment?: ObservableSnapshot<boolean>,
+ ): SectionSource {
+   const stored = createSnapshotStore<unknown>([], { persist: { name: SECTION_ORDER_STORAGE_KEY } })
+   let version = -1
+   let revision = -1
+   let choice: unknown
+   let activities: readonly SessionPanelActivity[] | undefined
++  let around: boolean | undefined
+   let sections: readonly SessionPanelSection[] = []
+   const getSnapshot = (): readonly SessionPanelSection[] => {
+     const nextVersion = ctx.slots.getVersion(SECTION_SLOT)
+     const nextRevision = ctx.locale.getSnapshot().revision
+     const nextChoice = stored.getSnapshot()
+     const nextActivities = registeredActivities?.getSnapshot() ?? NO_ACTIVITIES
+-    if (nextVersion !== version || nextRevision !== revision || nextChoice !== choice || nextActivities !== activities) {
++    const nextAround = environment?.getSnapshot() ?? true
++    if (nextVersion !== version || nextRevision !== revision || nextChoice !== choice || nextActivities !== activities || nextAround !== around) {
+       const reportOnce = version !== nextVersion || activities !== nextActivities
+       version = nextVersion
+       revision = nextRevision
+       choice = nextChoice
+       activities = nextActivities
++      around = nextAround
+       const preferred = Array.isArray(nextChoice) ? nextChoice.filter((id): id is string => typeof id === 'string') : []
+       sections = orderSections(projectSections(ctx.slots.entriesOfSlot(SECTION_SLOT), (message) => {
+         if (reportOnce) console.error(message)
+-      }, nextActivities), preferred)
++      }, nextActivities), preferred).filter(({ id }) => around || id !== ENVIRONMENT_SECTION_ID)
+     }
+     return sections
+   }
+@@ -145,6 +150,7 @@ export function sectionSource(
+         ctx.locale.subscribe(listener),
+         stored.subscribe(listener),
+         ...registeredActivities === undefined ? [] : [registeredActivities.subscribe(listener)],
++        ...environment === undefined ? [] : [environment.subscribe(listener)],
+       ]
+       return () => {
+         for (const off of offs) off()
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..72538b9 100644
+index a822c59..4e31641 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
 @@ -1,4 +1,5 @@
@@ -3951,16 +4108,18 @@ index a822c59..72538b9 100644
    /** Accessible name for the current state; it starts with `label` and names what the list holds. */
    readonly name: string
    /** Show every row, or fold the list again. */
-@@ -267,6 +278,8 @@ export interface SessionPanelToggleInjected {
+@@ -267,6 +278,10 @@ export interface SessionPanelToggleInjected {
      readonly visibility: ObservableSnapshot<SessionPanelVisibility>
      readonly dockable: ObservableSnapshot<SessionPanelDockable>
      readonly island: ObservableSnapshot<SessionIsland>
 +    /** hookah-harness (spec 0020 row 9): the items behind the island's counts; bound as `useActivityItems`. */
 +    readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
++    /** hookah-harness (spec 0045): the Sessions whose open panel has nothing to show; bound as `useBlank`. */
++    readonly blank: ObservableSnapshot<ReadonlySet<SessionId>>
    }
    /**
     * Hold the Session's activities live while its toggle is mounted. Holds are
-@@ -283,6 +296,16 @@ export interface SessionPanelToggleInjected {
+@@ -283,6 +298,16 @@ export interface SessionPanelToggleInjected {
     * @param sessionId - Session whose header holds the toggle.
     */
    readonly toggle: (sessionId: SessionId) => void
@@ -3977,7 +4136,7 @@ index a822c59..72538b9 100644
  }
  
  /** Business face of the panel. */
-@@ -297,6 +320,8 @@ export interface SessionPanelInjected {
+@@ -297,6 +322,8 @@ export interface SessionPanelInjected {
      readonly sections: ObservableSnapshot<readonly SessionPanelSection[]>
      readonly probes: ObservableSnapshot<SessionPanelProbes>
      readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
@@ -3986,7 +4145,7 @@ index a822c59..72538b9 100644
    }
    /**
     * Hold the Session's activity items live while the panel is mounted.
-@@ -304,6 +329,8 @@ export interface SessionPanelInjected {
+@@ -304,6 +331,8 @@ export interface SessionPanelInjected {
     * @returns the release for this hold.
     */
    readonly watchActivityItems: (sessionId: SessionId) => () => void
@@ -3995,7 +4154,16 @@ index a822c59..72538b9 100644
    /**
     * Create the ref of one mounted panel's dock probe, the element whose
     * stylesheet width says whether the Chat View has room for the docked
-@@ -336,13 +363,61 @@ export interface ProjectRowInjected {
+@@ -328,6 +357,8 @@ export interface SessionPanelInjected {
+    * @param placement - the side of the target it lands on.
+    */
+   readonly moveSection: (id: string, target: string, placement: 'before' | 'after') => void
++  /** hookah-harness (spec 0045): says whether the open panel has nothing to show. */
++  readonly setBlank: (sessionId: SessionId, blank: boolean) => void
+ }
+ 
+ /** Business face of the project row. */
+@@ -336,13 +367,61 @@ export interface ProjectRowInjected {
    readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
  }
  
@@ -4044,7 +4212,7 @@ index a822c59..72538b9 100644
 +/** hookah-harness (spec 0020): business face of the background work line. */
 +export interface BackgroundLineInjected {
 +  /** The toggle's snapshots and the live activity items; bound as `useVisibility`, `useDockable`, `useIsland`, and `useActivityItems`. */
-+  readonly hooks: SessionPanelToggleInjected['hooks']
++  readonly hooks: Omit<SessionPanelToggleInjected['hooks'], 'blank'>
 +  readonly watchIsland: SessionPanelToggleInjected['watchIsland']
 +  readonly toggle: SessionPanelToggleInjected['toggle']
 +}
@@ -4058,7 +4226,7 @@ index a822c59..72538b9 100644
  /** Full props of the panel. */
  export type SessionPanelProps =
    PropsRuntime<'conversation.chat.aside'>
-@@ -351,6 +426,7 @@ export type SessionPanelProps =
+@@ -351,6 +430,7 @@ export type SessionPanelProps =
      | 'conversation.session.panel.section.actions'
      | 'conversation.session.panel.activity.item.status'
      | 'conversation.session.panel.activity.item.details'
@@ -4206,10 +4374,18 @@ index 0000000..fd9b565
 +  })), [items, jobs, known, page, sessionId])
 +}
 diff --git a/src/client/visibility.ts b/src/client/visibility.ts
-index 2e4b036..bdc4509 100644
+index 2e4b036..a22c530 100644
 --- a/src/client/visibility.ts
 +++ b/src/client/visibility.ts
-@@ -23,6 +23,9 @@ export function presentationOf(
+@@ -8,6 +8,7 @@ export const PINNED_STORAGE_KEY = 'dsh.sessionPanel.pinned'
+ 
+ const NO_SESSIONS: SessionPanelDockable = new Map()
+ const NO_PROBES: SessionPanelProbes = new Map()
++const NO_BLANKS: ReadonlySet<SessionId> = new Set()
+ 
+ /**
+  * Decide how the panel shows for one Session.
+@@ -23,6 +24,9 @@ export function presentationOf(
    return visibility.overlay === sessionId ? 'overlay' : 'hidden'
  }
  
@@ -4219,7 +4395,15 @@ index 2e4b036..bdc4509 100644
  /**
   * Visibility shared by every Session's toggle and panel, and whether each
   * mounted panel and each Session has room to dock. The panel's stylesheet
-@@ -47,6 +50,8 @@ export class SessionPanelState {
+@@ -40,6 +44,7 @@ export class SessionPanelState {
+   private readonly overlay = createSnapshotStore<SessionId | null>(null)
+   private readonly room = createSnapshotStore<SessionPanelDockable>(NO_SESSIONS)
+   private readonly fits = createSnapshotStore<SessionPanelProbes>(NO_PROBES)
++  private readonly bare = createSnapshotStore<ReadonlySet<SessionId>>(NO_BLANKS)
+   /** The Session of every attached probe. */
+   private readonly owners = new Map<string, SessionId>()
+   /** Stops observing each attached probe. */
+@@ -47,6 +52,8 @@ export class SessionPanelState {
    private current: SessionPanelVisibility = { pinned: this.pinned.getSnapshot() !== false, overlay: null }
    /** Stops following the open overlay's gutter. */
    private unfollow: () => void = () => {}
@@ -4228,7 +4412,27 @@ index 2e4b036..bdc4509 100644
  
    /** Combined visibility; the snapshot keeps its identity until a member changes. */
    readonly visibility: ObservableSnapshot<SessionPanelVisibility> = {
-@@ -104,6 +109,7 @@ export class SessionPanelState {
+@@ -79,6 +86,19 @@ export class SessionPanelState {
+    */
+   readonly probes: ObservableSnapshot<SessionPanelProbes> = this.fits
+ 
++  /** hookah-harness (spec 0045): the Sessions whose panel is open with nothing in it. */
++  readonly blank: ObservableSnapshot<ReadonlySet<SessionId>> = this.bare
++
++  /** hookah-harness: an open panel says whether it has nothing to show, and that it has gone with `false`. */
++  setBlank(sessionId: SessionId, blank: boolean): void {
++    const now = this.bare.getSnapshot()
++    if (now.has(sessionId) === blank) return
++    const next = new Set(now)
++    if (blank) next.add(sessionId)
++    else next.delete(sessionId)
++    this.bare.set(next)
++  }
++
+   /**
+    * Create the element-ref lifecycle of one mounted panel's dock probe.
+    * Attaching the element enters the probe without room and observes its
+@@ -104,6 +124,7 @@ export class SessionPanelState {
     * @param sessionId - Session whose header holds the toggle.
     */
    toggle(sessionId: SessionId): void {
@@ -4236,7 +4440,7 @@ index 2e4b036..bdc4509 100644
      const dockable = this.room.getSnapshot().get(sessionId)
      if (dockable === undefined) return
      if (dockable) {
-@@ -114,6 +120,36 @@ export class SessionPanelState {
+@@ -114,6 +135,36 @@ export class SessionPanelState {
      this.setOverlay(this.overlay.getSnapshot() === sessionId ? null : sessionId)
    }
  
@@ -4273,7 +4477,7 @@ index 2e4b036..bdc4509 100644
    /**
     * Close a Session's overlay.
     * @param sessionId - Session whose overlay closes; another Session's overlay stays open.
-@@ -125,6 +161,7 @@ export class SessionPanelState {
+@@ -125,6 +176,7 @@ export class SessionPanelState {
    /** Stop following the open overlay's Session and stop observing every attached probe. */
    dispose(): void {
      this.stopFollowing()
@@ -4281,7 +4485,7 @@ index 2e4b036..bdc4509 100644
      for (const detach of [...this.detachers]) detach()
    }
  
-@@ -146,7 +183,9 @@ export class SessionPanelState {
+@@ -146,7 +198,9 @@ export class SessionPanelState {
    private attach(sessionId: SessionId, probe: string, element: HTMLElement): () => void {
      this.report(sessionId, probe, false)
      const measure: ResizeObserverCallback = (entries) => {

@@ -25,3 +25,17 @@ entries:
   at: "2026-12-28T06:46:12Z"
   note: |-
     Owner 2026-12-28: the row of /projects in the command menu has a capital, an icon and a short description, as dsh's own rows. dsh offers plugins no way in for the first two; client/command.js adds them to what the menu's source answers, and leaves the plain row when dsh keeps its sources elsewhere.
+- n: 6
+  decision: 17
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: The page Look has one more group, Session panel
+  evidence: plugins/ui/client/Settings.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: Settings, Hookah Harness, Look has a group 'Session panel' with the switch Environment (spec 0045) and a group 'Restyle other plugins' with a switch each for Change requests, Context Insights and Open Artifacts, all on. The setting is stockLook, a list of those that keep their own look, empty by default; names in it that are not known here stay. The page's root names the restyled ones, html[data-hookah-ui~="requests"] and ~="insights", and their rules stand under these; a switch works at once. Open Artifacts' colours are added by the gateway, so its switch counts from the next page that opens. The three switches wait for each other's save, as they share the list. With every switch off, what is where stays the look's: the sidebar's order and folding, and ended requests held back in the session panel (spec 0045 row 4).
+  options:
+  - a setting without a switch
+  lean: as amended

@@ -196,8 +196,15 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    Sidebar text starts at 20px (label, workspaces, sessions); session panel dividers are inset 6px, as wide as the text; code in steps is 12px/18px plus dsh's code size setting; Context Insights figures weigh 500.
+    Sidebar icons and names start at 18px (menu rows, label, workspaces, sessions, projects); session panel dividers are inset 6px, as wide as the text; code in steps is 12px/18px plus dsh's code size setting; Context Insights figures weigh 500.
   from: p2#5
+  history:
+  - at: "2026-12-29T03:11:04Z"
+    field: text
+    was: |-
+      Sidebar text starts at 20px (label, workspaces, sessions); session panel dividers are inset 6px, as wide as the text; code in steps is 12px/18px plus dsh's code size setting; Context Insights figures weigh 500.
+    why: The owner asked for it, 2026-12-29
+    from: p0#1
 - id: 11
   grade: ASSUMED
   text: |-

@@ -107,7 +107,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="sidebar.se
   min-height: 32px;
   /* Same box as the nav rows below (they sit 4 px further out). */
   margin-inline: -4px;
-  padding: 6px 12px;
+  padding: 6px 12px 6px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -181,6 +181,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > :is(div, span) >
      (spec 0002 p1#14, owner: shorter rows). */
   min-height: 32px;
   padding-block: 5px;
+  padding-inline-start: 7px;
   gap: 10px;
   border-radius: 8px;
 }
@@ -256,7 +257,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspac
   line-height: 18px;
   font-weight: 500;
   color: var(--dsw-alias-label-secondary);
-  margin-left: 1px; /* 20px, where workspace and session names start (spec 0023) */
+  margin-left: -1px; /* 18px, where icons and the names of workspaces and sessions start (spec 0023) */
 }
 @media (hover: hover) {
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspace-header] > :is(div, span:not(:first-child)) {
@@ -271,8 +272,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-sidebar-workspac
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="workspace"] {
   height: auto;
   min-height: 34px;
-  padding-top: 12px;
-  padding-bottom: 4px;
+  padding: 12px 9px 4px calc(7px + var(--dsh-workspace-indent, 0px));
   gap: 4px;
   color: var(--dsw-alias-label-secondary);
   background: transparent;
@@ -324,7 +324,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   align-items: center;
   height: auto;
   min-height: 34px;
-  padding: 7px 10px 7px 9px;
+  padding: 7px 10px 7px 7px;
   border-radius: 8px;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"]:hover {
@@ -558,12 +558,12 @@ html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-
   background-color: var(--hui-hover);
 }
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] {
-  padding: 0 10px;
+  padding: 0 10px 0 8px;
 }
 /* Signed out, dsh shows a 14px "More" icon in place of the avatar. */
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"][data-signed-out="true"] {
   gap: 11px;
-  padding-left: 13px;
+  padding-left: 11px;
   border-inline: 0;
 }
 html[data-hookah-ui][data-hui-side] [data-slot="settings.launcher"] button[aria-haspopup="menu"] > span:first-child {
@@ -643,7 +643,7 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-slot="settings.l
   z-index: 1;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   column-gap: 8px;
-  padding: 0 0 0 10px;
+  padding: 0 0 0 8px;
   border: 0;
   border-radius: 8px;
   background: none;

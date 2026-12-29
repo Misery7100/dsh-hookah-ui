@@ -2181,3 +2181,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ a model override is validated against the live catalog at spawn
   action: decided
+- n: 227
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:11:04Z"
+  attempt: 1
+  claim: |-
+    Three left paddings of the sidebar's list only, 12px to 10px; nothing else in Projects changed (0023 row 10)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
+  action: decided

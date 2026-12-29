@@ -10,6 +10,7 @@ const stubs = {
   '@deepseek-ai/dsh-client-ui-primitives/client': `export const Button = props => ({ type: 'button', props }), Tooltip = props => ({ type: 'Tooltip', props }), IconFlatListOutlineRegular = props => ({ type: 'list', props })`,
   '@deepseek-ai/dsh-client-store': `export const shallowEqual = () => false; export const createSnapshotStore = value => { const heard = new Set(); return { getSnapshot: () => value, set: next => { value = next; for (const f of [...heard]) f() }, subscribe: f => { heard.add(f); return () => { heard.delete(f) } } } }`,
 }
+stubs['@deepseek-ai/dsh-client-ui-slots/client'] ??= 'export const resolveSlotLabel = label => label'
 const plugin = { name: 'stubs', setup(b) {
   b.onResolve({ filter: /^(react(\/jsx-runtime)?|@deepseek-ai\/.*)$/ }, ({ path }) => ({ path, namespace: 'stub' }))
   b.onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({ contents: stubs[path] ?? '' }))
@@ -19,10 +20,11 @@ const out = await build({ bundle: true, format: 'esm', write: false, outdir: 'ou
   export { SessionPanelToggle } from '${F}/SessionPanelToggle.tsx'
   export { SessionPanelState } from '${F}/visibility.ts'
   export { insideWords } from '${F}/fold.ts'
+  export { sectionSource } from '${F}/sections.ts'
   export { EndedRequests } from '${F}/EndedRequests.tsx'
   export { EndedHeld, PanelFold } from '${F}/PanelFold.tsx'
   export { en } from '${F}/locales.ts'` } })
-const { SessionPanelToggle, SessionPanelState, insideWords, EndedRequests, EndedHeld, PanelFold, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
+const { SessionPanelToggle, SessionPanelState, sectionSource, insideWords, EndedRequests, EndedHeld, PanelFold, en } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles.find(file => file.path.endsWith('.js')).text).toString('base64')}`)
 
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), en[key])
 const walk = node => Array.isArray(node) ? node.flatMap(walk) : node === null || typeof node !== 'object' ? [node] : [node, ...walk(node.props.children)]
@@ -35,7 +37,7 @@ const button = ({ subagents = [], there = true, pinned = false, ...over } = {}) 
     useDockable: f => f(new Map(there ? [['s', true]] : [])), useVisibility: f => f({ pinned, overlay: null }),
     useIsland: f => f(new Map([['s', [{ id: 'subagents', title: 'Subagents', count: subagents.filter(({ status }) => status === 'running' || status === 'attention').length }]]])),
     useActivityItems: f => f(new Map([['s', new Map([['subagents', subagents]])]])),
-    useChat: f => f({ legacy: { runningCalls: [] } }), useSession: f => f({ openState: 'open' }), ...over,
+    useBlank: f => f(new Set()), useChat: f => f({ legacy: { runningCalls: [] } }), useSession: f => f({ openState: 'open' }), ...over,
   })
   const { props } = walk(tree).find(x => x?.type === 'button')
   return { hint: tree.props.label, sign: props['data-hui-work'], off: props['aria-disabled'], icons: walk(tree).filter(x => x?.type === 'list').length, press: () => { props.onClick(); return did } }
@@ -127,4 +129,35 @@ test('dsh\'s own fold of the change requests opens by itself and is not drawn', 
   assert.notEqual(fold(false), null); assert.equal(pressed, 0, 'every other list keeps its line')
   EndedHeld.value = true
   assert.equal(fold(false), null); assert.equal(fold(true), null); assert.equal(pressed, 1)
+})
+
+test('without Environment the panel starts with the next section, and it comes back at once (0045)', () => {
+  let shows = false
+  const heard = new Set(), entries = ['environment', 'change-requests'].map((id, order) => ({ options: { id, order, label: id } }))
+  const ctx = { slots: { getVersion: () => 1, entriesOfSlot: () => entries, subscribe: () => () => {} }, locale: { getSnapshot: () => ({ revision: 1 }), subscribe: () => () => {} } }
+  const ids = source => source.getSnapshot().map(({ id }) => id)
+  const source = sectionSource(ctx, undefined, { getSnapshot: () => shows, subscribe: listener => { heard.add(listener); return () => heard.delete(listener) } })
+  const stop = source.subscribe(() => {})
+  assert.deepEqual([ids(source), heard.size], [['change-requests'], 1])
+  shows = true
+  assert.deepEqual(ids(source), ['environment', 'change-requests'])
+  stop()
+  assert.equal(heard.size, 0)
+  assert.deepEqual(ids(sectionSource(ctx)), ['environment', 'change-requests'], 'without the setting it is as dsh has it')
+})
+
+test('a docked panel with nothing in it: the button says so and does nothing until something comes (0045)', () => {
+  const state = new SessionPanelState()
+  state.setBlank('s', true)
+  const blanks = state.blank.getSnapshot()
+  state.setBlank('s', true)
+  assert.equal(state.blank.getSnapshot(), blanks, 'said twice it is no news')
+  const useBlank = f => f(state.blank.getSnapshot())
+  const idle = button({ pinned: true, useBlank })
+  assert.deepEqual([idle.hint, idle.off, idle.press()], ['Nothing here yet', true, []])
+  // Closed, it is a button as ever: nobody has looked what the panel has.
+  const closed = button({ useBlank })
+  assert.deepEqual([closed.hint, closed.off, closed.press()], ['Show session panel', undefined, ['toggle']])
+  state.setBlank('s', false)
+  assert.equal(button({ pinned: true, useBlank }).hint, 'Hide session panel')
 })

@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar.
 
+- The session panel no longer has the section Environment, whose folder, branch and changes stand under the input field. A docked panel with nothing in it takes no room until something comes. Settings, Hookah Harness, Look brings the section back.
+
+- Icons and names in the sidebar start 2px further left.
+
 - A finished turn says "Completed · 5s", as the other lines of its kind do. Opened, it shows the steps at once where one group of them is all there is, without a second line to open.
 
 - The session panel's headings are smaller and lighter. Merged and closed change requests, once shown, stand under the open ones.

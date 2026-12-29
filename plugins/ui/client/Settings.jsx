@@ -4,7 +4,7 @@ import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SettingsRow } from './replies/SettingsRow.jsx'
 import { RESTYLED, switched } from './restyle.js'
 
-function Restyled({ title, about, on, disabled, set }) {
+function Choice({ title, about, on, disabled, set }) {
   const [failed, setFailed] = useState(false)
   const change = async (next) => { setFailed(false); setFailed(!await set(next).catch(() => false)) }
   return <div className="hui-r-setting">
@@ -24,8 +24,11 @@ export function Settings({ useSettings, set }) {
   const save = async (next) => { setSaving(true); try { return await set('stockLook', next) } finally { setSaving(false) } }
   return <>
     <SettingsRow useReplies={useSettings} setReplies={next => set('replies', next)} />
+    <h3 className="hui-r-group">Session panel</h3>
+    <Choice title="Environment" about="Folder, branch and local changes, which the line under the input field shows too" on={value?.environment === true}
+      disabled={status !== 'ready' || !writable} set={on => set('environment', on)} />
     <h3 className="hui-r-group">Restyle other plugins</h3>
-    {RESTYLED.map(plugin => <Restyled key={plugin.id} {...plugin} on={!stock.includes(plugin.id)} disabled={saving || status !== 'ready' || !writable}
+    {RESTYLED.map(plugin => <Choice key={plugin.id} {...plugin} on={!stock.includes(plugin.id)} disabled={saving || status !== 'ready' || !writable}
       set={on => save(switched(stock, plugin.id, on))} />)}
   </>
 }
