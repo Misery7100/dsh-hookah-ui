@@ -91,7 +91,7 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
       go(CODE)
     }
     const leaves = !arrived && arrive(screen.getSnapshot())
-    const { session, panel } = screen.getSnapshot()
+    const { session, blank, panel } = screen.getSnapshot()
     if (snapshot.home !== homeNow()) tell()
     const to = panel === null ? session && modeOf(session) : [...entries.values()].find(entry => entry.panel === panel)?.id
     // Still there until the other one comes, it says nothing of the mode.
@@ -99,6 +99,12 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     if (panel === null && to !== undefined) last.set(to, session)
     // Left from its page, a mode comes back to the page.
     else if (panel !== null) last.delete(to)
+    // Left from its start screen, a new session, it comes back to that. One with a page has that for its start screen.
+    else if (session === undefined && blank !== undefined) {
+      const of = modeOf(blank)
+      if (entries.get(of)?.panel === undefined) last.delete(of)
+      else last.set(of, blank)
+    }
     if (to === undefined) { if (panel !== null || session === undefined) seen = undefined; return }
     const shown = `${panel ?? session} ${to}`
     if (shown === seen) return
@@ -112,8 +118,8 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     const already = snapshot.mode === id
     go(id)
     if (quiet && !already) return
-    const { session, panel } = screen.getSnapshot(), entry = entries.get(id)
-    if (id !== CODE) return entry?.open(last.get(id), panel === null ? session !== undefined && session === last.get(id) : panel === entry.panel)
+    const { session, blank, panel } = screen.getSnapshot(), entry = entries.get(id), there = session ?? blank
+    if (id !== CODE) return entry?.open(last.get(id), panel === null ? there !== undefined && there === last.get(id) : panel === entry.panel)
     // Asked again: a session kept before its mode was here may turn out to be that mode's.
     show([session, last.get(CODE)].find(one => one !== undefined && [CODE, undefined].includes(modeOf(one))))
   }

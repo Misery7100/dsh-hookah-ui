@@ -3807,7 +3807,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..766f801 100644
+index fc64245..0e02569 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3852,7 +3852,7 @@ index fc64245..766f801 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,859 @@
+@@ -461,3 +441,851 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4638,16 +4638,8 @@ index fc64245..766f801 100644
 +  --dsh-composer-model-icon-display: none;
 +}
 +
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] button:not(:disabled)) {
-+  color: var(--dsw-alias-label-primary);
-+}
-+
 +:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] button) {
 +  padding-inline: 8px;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
-+  color: var(--dsw-alias-label-secondary);
 +}
 +
 +:global(html[data-hui-plain] [data-conversation-variant='main']) .huiSeats :global([data-slot='conversation.input.model'] [class*='_chevron']) {

@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Under the input field a project's session names the project, not its folder.
 
-- Projects comes back to the coordinator or thread you left, as Chat and Code do. Press it again for the overview.
+- Chat, Code and Projects each come back to where you left them: the session, or the start screen. Press Projects again for the overview.
 
 - The input field on the start screen of Projects is as wide as in Chat and Code.
 

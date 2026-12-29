@@ -224,3 +224,34 @@ entries:
   - |-
     the same in Code and Projects: no room for workspace and mode in the line
   lean: one line in Chat only
+- n: 18
+  decision: 36
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:09:35Z"
+  attempt: 1
+  claim: |-
+    A mode left from its start screen came back to the session before it, for a new session was not remembered
+  evidence: plugins/ui/client/modes.js
+  action: departed
+  proposal: |-
+    ASSUMED: Each mode comes back to where it was left in this tab: to its last session, or to its start screen when it was left from there or has no session yet. The start screen is a new session in Code and Chat, the overview in Projects; a coordinator's session that has not begun counts as a session. Projects pressed while its session is on screen opens the overview. In the phone's drawer the first press changes the list only and a second one opens.
+  options:
+  - always the last session
+  lean: where the reader left
+- n: 19
+  decision: 45
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:09:35Z"
+  attempt: 1
+  claim: |-
+    The model's name was in the primary colour in Chat's field; the owner wants it dimmed
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: In Chat's main view the input field is one line of 48px with nothing under it: plus, the text, the model with its effort in the grey they have in Code and no chevron, the context meter once the chat has one, send. A longer text takes the first rows and the controls stand in a row below it. Under 480px the effort is left out and stands in the model's menu. On the start screen the model's menu opens below the field, and above it in a window too low for that. Code and Projects keep the row under the field for the workspace, mode or project.
+  options:
+  - the primary colour, as on the canvas
+  lean: the grey of Code

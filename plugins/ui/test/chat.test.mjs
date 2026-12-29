@@ -44,6 +44,21 @@ test('Chat opens the last chat, or a new one when that is gone', () => {
   p.modes.getSnapshot().modes[0].first.run(); assert.equal(p.begun.length, 3)
 })
 
+test('a mode left from its start screen comes back to it, not to the session before (0163 row 36)', () => {
+  const p = page(); p.bring()
+  p.on('c1'); p.on(undefined, 'nc'); p.on('s1'); p.modes.pick('chat')
+  assert.deepEqual([p.begun, p.shown], [['wc'], []], 'Chat')
+  p.on(undefined, 'n1'); p.on('c1'); p.modes.pick('code')
+  assert.deepEqual(p.shown, [undefined], 'Code')
+  p.on('s1'); p.on('c1'); p.modes.pick('code')
+  assert.deepEqual(p.shown, [undefined, 's1'], 'a session opened after that counts again')
+  // A mode with a page of its own: a session of it that has not begun is a session like any.
+  const opened = []
+  p.modes.register({ id: 'projects', order: 20, label: () => '', Icon: null, first: {}, panel: 'board', open: (...said) => { opened.push(said) }, holds: id => id === 'hub', heard: () => () => {}, waits: store(false) })
+  p.on(undefined, 'hub'); p.on('s1'); p.modes.pick('projects'); p.on(undefined, 'hub'); p.modes.pick('projects')
+  assert.deepEqual(opened, [['hub', false], ['hub', true]])
+})
+
 test('its folders, old ones too, are its own; new chats go to the first', () => {
   const p = page()
   assert.deepEqual(['/c', '/old', '/repo'].map(path => p.entry.keeps({ path })), [true, true, false])
