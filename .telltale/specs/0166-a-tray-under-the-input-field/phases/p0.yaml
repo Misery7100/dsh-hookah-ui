@@ -1,0 +1,42 @@
+# telltale: the log of spec 0166 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 166
+phase: 0
+entries:
+- n: 1
+  at: "2026-12-29T10:31:21Z"
+  note: |-
+    The owner, 2026-12-29: 'Should we pick better background color for tray? To reduce visual weight. And.. maybe we can introduce some hotkey and command to hide tray manually? Then we don't have to worry about jumping input and chat as any hide/show for tray would be deliberate. On phone we can allow only command. Or for simplicity we can put it into this menu (screenshot)', the plus card.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:31:21Z"
+  attempt: 1
+  claim: A fill of its own made the tray a second surface beside the field.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The tray has the page's own colour, so only its outline shows. The field, and the cards that take its place, are white in light and #303030 in dark. The page's first frame shows the field without the tray.
+  options:
+  - "a fainter fill: hardly seen in light"
+  - "no outline: it is no longer one piece with the field"
+  lean: "the page's colour, outline kept"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T10:31:22Z"
+  attempt: 1
+  claim: "Nobody could put the tray away; the owner wants to, by hand only."
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The "+" card of a session has a row 'Tray' with a switch under the access choice. Off, the field stands alone, 16px from the window's edge on a computer, in every session of this browser, also after a reload; nothing brings the tray back by itself. A start screen has no such row and keeps its tray, since the folder and the model are chosen there, and so does a field that waits for a model. '/' still has the model, the access and compact.
+  options:
+  - |-
+    a hotkey and a command as well: more to learn for something changed rarely
+  - "a setting for every device: a phone and a computer want it differently"
+  lean: the switch alone, per browser

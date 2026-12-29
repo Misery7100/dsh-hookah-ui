@@ -20,7 +20,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The field, and the cards that take its place, are white in light and #303030 in dark, the tray #f7f7f7 and #252525. The page's first frame shows the field without the tray.
+    The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The tray has the page's own colour, so only its outline shows. The field, and the cards that take its place, are white in light and #303030 in dark. The page's first frame shows the field without the tray.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   - plugins/ui/client/styles/tokens.css
@@ -31,6 +31,12 @@ decisions:
       The row under the field is a tray, one piece with it: 38px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The field is white in light and #303030 in dark, the tray #f7f7f7 and #252525.
     why: found while building
     from: p1#7
+  - at: "2026-12-29T10:31:22Z"
+    field: text
+    was: |-
+      The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The field, and the cards that take its place, are white in light and #303030 in dark, the tray #f7f7f7 and #252525. The page's first frame shows the field without the tray.
+    why: "the owner: less visual weight"
+    from: p0#2
 - id: 3
   grade: ASSUMED
   text: |-
@@ -78,3 +84,8 @@ decisions:
   text: |-
     On a phone's start screen the tray has the model alone, and the folder, the preset and the worktree keep their rows under it.
   from: p1#4
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The "+" card of a session has a row 'Tray' with a switch under the access choice. Off, the field stands alone, 16px from the window's edge on a computer, in every session of this browser, also after a reload; nothing brings the tray back by itself. A start screen has no such row and keeps its tray, since the folder and the model are chosen there, and so does a field that waits for a model. '/' still has the model, the access and compact.
+  from: p0#3

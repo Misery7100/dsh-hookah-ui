@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New chat, New session and New project have the same plus icon, and a workspace's own button for a new session has it too. In English Code says "New session", no longer "New Session".
 
+- "+" in a session has a switch that puts the tray under the field away, for all sessions in that browser. "/" still leads to the model, access and compact.
+
 - In the light theme the input field is white, and so are the cards that take its place, such as an approval or a question.
 
 - The tray also shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has nothing more. On a phone the tray no longer comes and goes with the keyboard.

@@ -1399,10 +1399,10 @@ index 6d1af8d..ee25fbd 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..5c675da 100644
+index 7781523..094ac69 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -73,14 +73,23 @@ export const zh = {
+@@ -73,14 +73,24 @@ export const zh = {
    'context.system': '系统提示词',
    'context.tools': '工具定义',
    'context.messages': '对话消息',
@@ -1412,6 +1412,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': '立即压缩',
 +  'hui.command.none': '此会话无法使用 {command}',
 +  'hui.access': '权限',
++  'hui.tray': '底栏',
 +  'hui.reply': '回复',
 +  'hui.build': '想构建什么',
    'settings.enter.title': '繁忙时的发送行为',
@@ -1427,7 +1428,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': '会话层级',
    'session.moreViews': '更多会话视图',
    'todo.title': '任务',
-@@ -324,7 +333,7 @@ export const zh = {
+@@ -324,7 +334,7 @@ export const zh = {
    'row.preparing': '正在准备调用',
    'row.failed': '失败',
    'row.stopped': '已停止',
@@ -1436,7 +1437,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': '命令参数',
    'row.input': '输入',
    'row.output': '输出',
-@@ -379,27 +388,29 @@ export const zh = {
+@@ -379,27 +389,29 @@ export const zh = {
    'tool.autoReviewRejected': 'Auto review 已拒绝',
    'tool.autoReviewNotExecuted': '工具未执行。原因：{reason}',
    'tool.autoReviewReasonFallback': 'Auto review 未授权此次操作',
@@ -1475,7 +1476,7 @@ index 7781523..5c675da 100644
    'queue.sending': '发送中…',
    'queue.image': '排队消息图片',
    'queue.file': '排队文件 {name}',
-@@ -422,9 +433,10 @@ export const zh = {
+@@ -422,9 +434,10 @@ export const zh = {
    'terminal.failed': '失败',
    'terminal.done': '已完成',
    'terminal.noOutput': '无输出',
@@ -1489,7 +1490,7 @@ index 7781523..5c675da 100644
    'terminal.sendInput': '（发送输入）',
    'terminal.session': '终端 {sessionId}',
  } satisfies Record<string, string>
-@@ -498,14 +510,23 @@ export const en = {
+@@ -498,14 +511,24 @@ export const en = {
    'context.system': 'System prompt',
    'context.tools': 'Tool definitions',
    'context.messages': 'Messages',
@@ -1499,6 +1500,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Compact now',
 +  'hui.command.none': '{command} is not available in this session',
 +  'hui.access': 'Access',
++  'hui.tray': 'Tray',
 +  'hui.reply': 'Reply',
 +  'hui.build': 'What to build',
    'settings.enter.title': 'Send behavior while busy',
@@ -1514,7 +1516,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Session hierarchy',
    'session.moreViews': 'More conversation views',
    'todo.title': 'To-dos',
-@@ -515,17 +536,18 @@ export const en = {
+@@ -515,17 +538,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1543,7 +1545,7 @@ index 7781523..5c675da 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +601,41 @@ export const en = {
+@@ -579,41 +603,41 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
@@ -1620,7 +1622,7 @@ index 7781523..5c675da 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +725,8 @@ export const en = {
+@@ -703,8 +727,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1631,7 +1633,7 @@ index 7781523..5c675da 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +750,7 @@ export const en = {
+@@ -728,7 +752,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1640,7 +1642,7 @@ index 7781523..5c675da 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -749,7 +771,7 @@ export const en = {
+@@ -749,7 +773,7 @@ export const en = {
    'row.preparing': 'Preparing tool call',
    'row.failed': 'Failed',
    'row.stopped': 'Stopped',
@@ -1649,7 +1651,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Command arguments',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -762,17 +784,17 @@ export const en = {
+@@ -762,17 +786,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1677,7 +1679,7 @@ index 7781523..5c675da 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
-@@ -804,27 +826,29 @@ export const en = {
+@@ -804,27 +828,29 @@ export const en = {
    'tool.autoReviewRejected': 'Rejected by Auto review',
    'tool.autoReviewNotExecuted': 'Tool was not executed. Reason: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review did not authorize this action',
@@ -1716,7 +1718,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Sending…',
    'queue.image': 'Queued message image',
    'queue.file': 'Queued file {name}',
-@@ -847,9 +871,10 @@ export const en = {
+@@ -847,9 +873,10 @@ export const en = {
    'terminal.failed': 'Failed',
    'terminal.done': 'Done',
    'terminal.noOutput': 'No output',
@@ -1730,7 +1732,7 @@ index 7781523..5c675da 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(send input)',
-@@ -922,14 +947,23 @@ export const ja = {
+@@ -922,14 +949,24 @@ export const ja = {
    'context.system': 'システムプロンプト',
    'context.tools': 'ツール定義',
    'context.messages': 'メッセージ',
@@ -1740,6 +1742,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': '今すぐ圧縮',
 +  'hui.command.none': 'このセッションでは {command} を使用できません',
 +  'hui.access': 'アクセス',
++  'hui.tray': 'トレイ',
 +  'hui.reply': '返信',
 +  'hui.build': '何を作る？',
    'settings.enter.title': '実行中の送信動作',
@@ -1755,7 +1758,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'セッション階層',
    'session.moreViews': 'その他の会話ビュー',
    'todo.title': 'ToDo',
-@@ -1173,7 +1207,7 @@ export const ja = {
+@@ -1173,7 +1210,7 @@ export const ja = {
    'row.preparing': 'ツール呼び出しを準備中',
    'row.failed': '失敗',
    'row.stopped': '停止',
@@ -1764,7 +1767,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'コマンド引数',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1228,27 +1262,29 @@ export const ja = {
+@@ -1228,27 +1265,29 @@ export const ja = {
    'tool.autoReviewRejected': '自動認可レビューにより拒否されました',
    'tool.autoReviewNotExecuted': 'ツールは実行されませんでした。理由: {reason}',
    'tool.autoReviewReasonFallback': '自動認可レビューがこの操作を承認しませんでした',
@@ -1803,7 +1806,7 @@ index 7781523..5c675da 100644
    'queue.sending': '送信中…',
    'queue.image': 'キュー済みメッセージの画像',
    'queue.file': 'キュー済みファイル {name}',
-@@ -1271,9 +1307,10 @@ export const ja = {
+@@ -1271,9 +1310,10 @@ export const ja = {
    'terminal.failed': '失敗',
    'terminal.done': '完了',
    'terminal.noOutput': '出力なし',
@@ -1817,7 +1820,7 @@ index 7781523..5c675da 100644
    'terminal.sendInput': '(入力を送信)',
    'terminal.session': 'ターミナル {sessionId}',
  } satisfies Record<keyof typeof en, string>
-@@ -1344,14 +1381,23 @@ export const es = {
+@@ -1344,14 +1384,24 @@ export const es = {
    'context.system': 'Aviso del sistema',
    'context.tools': 'Definiciones de herramientas',
    'context.messages': 'Mensajes',
@@ -1827,6 +1830,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Compactar ahora',
 +  'hui.command.none': '{command} no está disponible en esta sesión',
 +  'hui.access': 'Acceso',
++  'hui.tray': 'Bandeja',
 +  'hui.reply': 'Responder',
 +  'hui.build': 'Qué construir',
    'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
@@ -1842,7 +1846,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Jerarquía de sesiones',
    'session.moreViews': 'Más vistas de conversación',
    'todo.title': 'Tareas pendientes',
-@@ -1590,7 +1636,7 @@ export const es = {
+@@ -1590,7 +1640,7 @@ export const es = {
    'row.preparing': 'Preparando la llamada a la herramienta',
    'row.failed': 'Fallido',
    'row.stopped': 'Detenido',
@@ -1851,7 +1855,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1645,27 +1691,29 @@ export const es = {
+@@ -1645,27 +1695,29 @@ export const es = {
    'tool.autoReviewRejected': 'Rechazado por Auto review',
    'tool.autoReviewNotExecuted': 'La herramienta no fue ejecutada. Razón: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review no autorizó esta acción',
@@ -1890,7 +1894,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagen de mensaje en cola',
    'queue.file': 'Archivo en cola {name}',
-@@ -1688,9 +1736,10 @@ export const es = {
+@@ -1688,9 +1740,10 @@ export const es = {
    'terminal.failed': 'Fallido',
    'terminal.done': 'hecho',
    'terminal.noOutput': 'Sin salida',
@@ -1904,7 +1908,7 @@ index 7781523..5c675da 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
-@@ -1768,14 +1817,23 @@ export const fr = {
+@@ -1768,14 +1821,24 @@ export const fr = {
    'context.system': 'Invite système',
    'context.tools': "Définitions d'outils",
    'context.messages': 'Messages',
@@ -1914,6 +1918,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Compacter maintenant',
 +  'hui.command.none': '{command} n’est pas disponible dans cette session',
 +  'hui.access': 'Accès',
++  'hui.tray': 'Barre du bas',
 +  'hui.reply': 'Répondre',
 +  'hui.build': 'Quoi créer',
    'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
@@ -1929,7 +1934,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Hiérarchie des sessions',
    'session.moreViews': 'Plus de vues de conversations',
    'todo.title': 'À faire',
-@@ -2014,7 +2072,7 @@ export const fr = {
+@@ -2014,7 +2077,7 @@ export const fr = {
    'row.preparing': "Préparation de l'appel à l'outil",
    'row.failed': 'Échec',
    'row.stopped': 'Arrêté',
@@ -1938,7 +1943,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Arguments de commande',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2069,27 +2127,29 @@ export const fr = {
+@@ -2069,27 +2132,29 @@ export const fr = {
    'tool.autoReviewRejected': 'Rejeté par Auto review',
    'tool.autoReviewNotExecuted': "L'outil n'a pas été exécuté. Raison : {reason}",
    'tool.autoReviewReasonFallback': "Auto review n'a pas autorisé cette action",
@@ -1977,7 +1982,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Envoi…',
    'queue.image': "Image du message en file d'attente",
    'queue.file': "Fichier en file d'attente {name}",
-@@ -2112,9 +2172,10 @@ export const fr = {
+@@ -2112,9 +2177,10 @@ export const fr = {
    'terminal.failed': 'Échec',
    'terminal.done': 'Terminé',
    'terminal.noOutput': 'Aucune sortie',
@@ -1991,7 +1996,7 @@ index 7781523..5c675da 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(envoyer une entrée)',
-@@ -2192,14 +2253,23 @@ export const de = {
+@@ -2192,14 +2258,24 @@ export const de = {
    'context.system': 'Systemaufforderung',
    'context.tools': 'Werkzeugdefinitionen',
    'context.messages': 'Nachrichten',
@@ -2001,6 +2006,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Jetzt verdichten',
 +  'hui.command.none': '{command} ist in dieser Sitzung nicht verfügbar',
 +  'hui.access': 'Zugriff',
++  'hui.tray': 'Leiste',
 +  'hui.reply': 'Antworten',
 +  'hui.build': 'Was bauen?',
    'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
@@ -2016,7 +2022,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Sitzungshierarchie',
    'session.moreViews': 'Weitere Konversationsansichten',
    'todo.title': 'Aufgaben',
-@@ -2438,7 +2508,7 @@ export const de = {
+@@ -2438,7 +2514,7 @@ export const de = {
    'row.preparing': 'Werkzeugaufruf wird vorbereitet',
    'row.failed': 'Fehlgeschlagen',
    'row.stopped': 'Angehalten',
@@ -2025,7 +2031,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Befehlsargumente',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2493,27 +2563,29 @@ export const de = {
+@@ -2493,27 +2569,29 @@ export const de = {
    'tool.autoReviewRejected': 'Abgelehnt von Auto review',
    'tool.autoReviewNotExecuted': 'Werkzeug wurde nicht ausgeführt. Grund: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review hat diese Aktion nicht autorisiert',
@@ -2064,7 +2070,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Senden…',
    'queue.image': 'Nachrichtenbild in der Warteschlange',
    'queue.file': 'Datei in der Warteschlange {name}',
-@@ -2536,9 +2608,10 @@ export const de = {
+@@ -2536,9 +2614,10 @@ export const de = {
    'terminal.failed': 'Fehlgeschlagen',
    'terminal.done': 'Fertig',
    'terminal.noOutput': 'Keine Ausgabe',
@@ -2078,7 +2084,7 @@ index 7781523..5c675da 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(Eingabe senden)',
-@@ -2616,14 +2689,23 @@ export const ru = {
+@@ -2616,14 +2695,24 @@ export const ru = {
    'context.system': 'Системная подсказка',
    'context.tools': 'Определения инструментов',
    'context.messages': 'Сообщения',
@@ -2088,6 +2094,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Сжать сейчас',
 +  'hui.command.none': 'Команда {command} недоступна в этой сессии',
 +  'hui.access': 'Доступ',
++  'hui.tray': 'Нижняя панель',
 +  'hui.reply': 'Ответить',
 +  'hui.build': 'Что построить',
    'settings.enter.title': 'Отправлять поведение во время занятости',
@@ -2103,7 +2110,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Иерархия сеансов',
    'session.moreViews': 'Больше просмотров беседы',
    'todo.title': 'Дела',
-@@ -2862,7 +2944,7 @@ export const ru = {
+@@ -2862,7 +2951,7 @@ export const ru = {
    'row.preparing': 'Подготовка вызова инструмента',
    'row.failed': 'Не удалось',
    'row.stopped': 'Остановлено',
@@ -2112,7 +2119,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Аргументы команды',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2917,27 +2999,29 @@ export const ru = {
+@@ -2917,27 +3006,29 @@ export const ru = {
    'tool.autoReviewRejected': 'Отклонено Auto review',
    'tool.autoReviewNotExecuted': 'Инструмент не был выполнен. Причина: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review не санкционировал это действие',
@@ -2151,7 +2158,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Отправка…',
    'queue.image': 'Изображение сообщения в очереди',
    'queue.file': 'Файл в очереди {name}',
-@@ -2960,9 +3044,10 @@ export const ru = {
+@@ -2960,9 +3051,10 @@ export const ru = {
    'terminal.failed': 'Не удалось',
    'terminal.done': 'Готово',
    'terminal.noOutput': 'Нет вывода',
@@ -2165,7 +2172,7 @@ index 7781523..5c675da 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(отправить ввод)',
-@@ -3040,14 +3125,23 @@ export const pt = {
+@@ -3040,14 +3132,24 @@ export const pt = {
    'context.system': 'Alerta do sistema',
    'context.tools': 'Definições de ferramentas',
    'context.messages': 'Mensagens',
@@ -2175,6 +2182,7 @@ index 7781523..5c675da 100644
 +  'hui.compact.now': 'Compactar agora',
 +  'hui.command.none': '{command} não está disponível nesta sessão',
 +  'hui.access': 'Acesso',
++  'hui.tray': 'Bandeja',
 +  'hui.reply': 'Responder',
 +  'hui.build': 'O que criar',
    'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
@@ -2190,7 +2198,7 @@ index 7781523..5c675da 100644
    'session.hierarchy': 'Hierarquia de sessão',
    'session.moreViews': 'Mais visualizações de conversas',
    'todo.title': 'Tarefas',
-@@ -3286,7 +3380,7 @@ export const pt = {
+@@ -3286,7 +3388,7 @@ export const pt = {
    'row.preparing': 'Preparando chamada de ferramenta',
    'row.failed': 'Falha',
    'row.stopped': 'Parado',
@@ -2199,7 +2207,7 @@ index 7781523..5c675da 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -3341,27 +3435,29 @@ export const pt = {
+@@ -3341,27 +3443,29 @@ export const pt = {
    'tool.autoReviewRejected': 'Rejeitado por Auto review',
    'tool.autoReviewNotExecuted': 'A ferramenta não foi executada. Motivo: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review não autorizou esta ação',
@@ -2238,7 +2246,7 @@ index 7781523..5c675da 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagem de mensagem na fila',
    'queue.file': 'Arquivo na fila {name}',
-@@ -3384,9 +3480,10 @@ export const pt = {
+@@ -3384,9 +3488,10 @@ export const pt = {
    'terminal.failed': 'Falha',
    'terminal.done': 'Concluído',
    'terminal.noOutput': 'Sem saída',
@@ -3896,7 +3904,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..d0f72f9 100644
+index fc64245..d5c6d2e 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3941,7 +3949,7 @@ index fc64245..d0f72f9 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,746 @@
+@@ -461,3 +441,763 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4010,7 +4018,7 @@ index fc64245..d0f72f9 100644
 +  align-items: center;
 +  gap: 0 2px; /* each control has room of its own inside it */
 +  padding: 8px 8px 0; /* one line is 44px (spec 0166 row 1) */
-+  background: var(--hui-dock, var(--dsw-specific-bubble));
++  background: var(--dsw-alias-bg-base);
 +  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
 +}
 +
@@ -4682,6 +4690,23 @@ index fc64245..d0f72f9 100644
 +  display: none;
 +}
 +
++/* Spec 0166 row 9: put away in the "+" card. */
++.huiCard[data-hui-bare] {
++  --hui-meta-height: 0px;
++  padding-bottom: 8px;
++}
++
++.huiCard[data-hui-bare] > .huiMeta {
++  display: none;
++}
++
++@media (width < 480px) {
++  /* What stands in it has a margin of its own below. */
++  .huiCard[data-hui-bare] {
++    padding-bottom: 0;
++  }
++}
++
 +@media (width >= 480px) {
 +  /* Spec 0166 row 6: the tray has an edge, which keeps off the window's. */
 +  .root:not(.hero) .huiCard {
@@ -4689,7 +4714,7 @@ index fc64245..d0f72f9 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..57f4435 100644
+index 9ccf870..c620c54 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4716,17 +4741,18 @@ index 9ccf870..57f4435 100644
  import { DraftEditor } from '../input/editor/DraftEditor.tsx'
  import {
    focusDraftEditor, installDraftFilePicker, installDraftKeyboardDismissal, installDraftKeymap, installDraftWheel,
-@@ -39,37 +39,60 @@ import {
+@@ -39,37 +39,61 @@ import {
  import { resolveSubmitMode } from '../input/submission-policy.ts'
  import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 +import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import { ContextMeter } from './ContextMeter.tsx'
-+import { EntryRow, Reading } from './MenuEntries.tsx'
++import { EntryRow, Reading, TrayIcon, TraySwitch } from './MenuEntries.tsx'
 +import { SessionMeter } from './SessionMeter.tsx'
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
++import { setTrayAway, useTrayAway } from './huiTray.ts'
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
@@ -4781,7 +4807,7 @@ index 9ccf870..57f4435 100644
    const [activity, setActivity] = useState(false)
    useEffect(() => { setActivity(false) }, [sessionId])
    const promptError = useSession(s => s.promptError) ?? null
-@@ -86,6 +109,7 @@ export const InputBar = memo(function InputBar({
+@@ -86,6 +110,7 @@ export const InputBar = memo(function InputBar({
    const removed = useSession(s => s.removed) ?? false
    // Plan mode swaps the composer placeholder (the projection is the folded
    // host value; owner-prop placeholders — hero, session-unavailable — win).
@@ -4789,18 +4815,20 @@ index 9ccf870..57f4435 100644
    const planActive = useProjection('plan', plan => plan !== undefined && (plan.pending ? !plan.active : plan.active))
    // Absent (undefined: no frame yet) and cleared (null) both mean no goal.
    const hasGoal = useProjection('goal', goal => goal != null)
-@@ -154,7 +178,9 @@ export const InputBar = memo(function InputBar({
+@@ -154,6 +179,12 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
--
 +  // hookah-harness P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
++  // Spec 0166 row 9: a start screen needs its tray, and a blocked field the model in it.
++  const trayMoves = restyled && variant !== 'hero' && blocked === undefined
++  const trayAway = useTrayAway() && trayMoves
+ 
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-   const locked = disabled
-@@ -204,6 +230,50 @@ export const InputBar = memo(function InputBar({
+@@ -204,6 +235,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4851,7 +4879,7 @@ index 9ccf870..57f4435 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +420,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +425,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4874,7 +4902,7 @@ index 9ccf870..57f4435 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +516,152 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +521,156 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5001,6 +5029,10 @@ index 9ccf870..57f4435 100644
 +  const huiMenu: HuiMenuFace | undefined = !restyled || sessionId === undefined ? undefined : {
 +    rows: [
 +      { key: 'access', group: 'access', node: <EntryRow name={t('hui.access')} icon={<IconShieldOutlineRegular size={14} />} node={permission} /> },
++      ...!trayMoves ? [] : [{
++        key: 'tray', group: 'access' as const,
++        node: <EntryRow name={t('hui.tray')} icon={<TrayIcon />} node={<TraySwitch name={t('hui.tray')} on={!trayAway} set={(on) => { setTrayAway(!on) }} />} />,
++      }],
 +      ...input === undefined ? [] : plugins.filter(entry => !entry.own).map((entry): HuiMenuFace['rows'][number] => ({
 +        key: `${entry.slot}:${entry.id}`, group: 'plugin',
 +        node: <EntryRow name={entry.name} node={renderSlot(entry.slot, {}, { only: entry.id })} />,
@@ -5027,7 +5059,7 @@ index 9ccf870..57f4435 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +686,16 @@ export const InputBar = memo(function InputBar({
+@@ -461,14 +695,17 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5036,6 +5068,7 @@ index 9ccf870..57f4435 100644
          data-composer-card
 +        // Attachments stand on a row of their own, so the draft has its own too, however short it is.
 +        data-hui-multiline={restyled && (multiline || attachments.length > 0) ? '' : undefined}
++        data-hui-bare={trayAway ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
@@ -5046,7 +5079,7 @@ index 9ccf870..57f4435 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +716,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +726,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5054,7 +5087,7 @@ index 9ccf870..57f4435 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +724,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +734,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5063,7 +5096,7 @@ index 9ccf870..57f4435 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +732,64 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +742,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5226,10 +5259,10 @@ index 9ccf870..57f4435 100644
  })
 diff --git a/src/client/skeleton/MenuEntries.module.css b/src/client/skeleton/MenuEntries.module.css
 new file mode 100644
-index 0000000..e8a28a1
+index 0000000..26f67e1
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.module.css
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,133 @@
 +/* hookah-harness (specs 0035, 0161): the access choice, then plugins, each with its name, in the "+" card. What a plugin
 +   draws stays its own; here its control has the row's size and colours. */
 +.entry {
@@ -5326,12 +5359,49 @@ index 0000000..e8a28a1
 +    font-size: 14px;
 +  }
 +}
++
++/* As the switch of Plan mode in the rows above (HuiMenu.module.css). */
++.value .switch {
++  flex: none;
++  box-sizing: border-box;
++  width: 28px;
++  height: 16px;
++  padding: 2px;
++  border: 0;
++  border-radius: 8px;
++  background: var(--dsw-alias-border-l3);
++  cursor: pointer;
++}
++
++.switch::before {
++  content: '';
++  display: block;
++  width: 12px;
++  height: 12px;
++  border-radius: 6px;
++  background: #fff;
++  transition: translate 120ms ease-out;
++}
++
++.value .switch[aria-checked='true'] {
++  background: var(--hui-blue, var(--dsw-alias-brand-primary));
++}
++
++.switch[aria-checked='true']::before {
++  translate: 12px 0;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .switch::before {
++    transition: none;
++  }
++}
 diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
 new file mode 100644
-index 0000000..15e5b20
+index 0000000..98546b8
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.tsx
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,58 @@
 +/**
 + * hookah-harness (specs 0035, 0161): the access choice and what plugins add around the input field, as rows of the "+"
 + * card. Until spec 0161 they were rows of the session card.
@@ -5374,6 +5444,21 @@ index 0000000..15e5b20
 + */
 +export function Reading({ children }: { children: ReactNode }): ReactNode {
 +  return <span className={css.value} inert>{children}</span>
++}
++
++/** A field on its tray, as the icons of the rows beside it. */
++export function TrayIcon(): ReactNode {
++  return (
++    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
++      <rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2.4" />
++      <path d="M1.6 9.4h12.8" />
++    </svg>
++  )
++}
++
++/** The switch of Plan mode's row, as a control of its own (spec 0166 row 9). */
++export function TraySwitch({ name, on, set }: { name: string; on: boolean; set: (on: boolean) => void }): ReactNode {
++  return <button type="button" role="switch" aria-label={name} aria-checked={on} className={css.switch} onClick={() => { set(!on) }} />
 +}
 diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
 new file mode 100644
@@ -5967,6 +6052,34 @@ index 0000000..d1fc5ab
 +  if (i < 0) return undefined
 +  const own = items[i].getAttribute('data-chat-flow-kind') === 'user' || items[i].getAttribute('data-hui-own') !== null
 +  return own ? items[i + 1] : items[i]
++}
+diff --git a/src/client/skeleton/huiTray.ts b/src/client/skeleton/huiTray.ts
+new file mode 100644
+index 0000000..9f606a2
+--- /dev/null
++++ b/src/client/skeleton/huiTray.ts
+@@ -0,0 +1,22 @@
++/** hookah-harness (spec 0166 row 9): whether the reader has put the tray under the field away, for this browser. */
++import { useSyncExternalStore } from 'react'
++
++const KEY = 'hookah-harness:tray'
++const listeners = new Set<() => void>()
++let away = false
++try { away = localStorage.getItem(KEY) === 'away' } catch { /* Storage blocked: the choice lasts this page. */ }
++
++const subscribe = (listener: () => void): (() => void) => {
++  listeners.add(listener)
++  return () => { listeners.delete(listener) }
++}
++
++/** @returns whether the tray is put away. */
++export const useTrayAway = (): boolean => useSyncExternalStore(subscribe, () => away)
++
++/** @param next - whether the tray is put away, in every session. */
++export function setTrayAway(next: boolean): void {
++  away = next
++  try { if (next) localStorage.setItem(KEY, 'away'); else localStorage.removeItem(KEY) } catch { /* As above. */ }
++  for (const listener of listeners) listener()
 +}
 diff --git a/src/client/skeleton/plugin-entries.ts b/src/client/skeleton/plugin-entries.ts
 new file mode 100644

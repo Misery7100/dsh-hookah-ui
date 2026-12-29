@@ -2936,3 +2936,13 @@ entries:
     tokens.css, conversation.css and settings.css changed for the tray of spec 0166; every rule stays scoped under html[data-hookah-ui], and --hui-dock, which the copy's module reads, has dsh's bubble colour as its fallback
   evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
   action: decided
+- n: 281
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:31:22Z"
+  attempt: 1
+  claim: |-
+    tokens.css lost the tray's colour of spec 0166; every rule stays scoped under html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
+  action: decided
