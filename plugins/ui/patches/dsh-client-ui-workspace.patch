@@ -231,7 +231,7 @@ index dabb0b8..402a1a4 100644
        store: viewStore,
        inject: browserInjected,
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index f47ef97..999b053 100644
+index f47ef97..37ca998 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -71,7 +71,7 @@ export const zh = {
@@ -266,6 +266,15 @@ index f47ef97..999b053 100644
    'toast.pinFailed': '置顶失败，请稍后重试',
    'toast.unpinFailed': '取消置顶失败，请稍后重试',
    'toast.createFailed': '新建会话失败：{message}',
+@@ -154,7 +155,7 @@ export const en = {
+   'draft.workspaceRequired': 'Choose a workspace first.',
+   'draft.initializationFailed': 'Could not fill the draft. Please try again shortly.',
+   'group.ungrouped': 'Ungrouped',
+-  'session.new': 'New Session',
++  'session.new': 'New session',
+   'session.untitled': 'Untitled',
+   'shortcut.noSession': 'Select a session first',
+   'shortcut.closeDialog': 'Close the open dialog first',
 @@ -215,7 +216,7 @@ export const en = {
    'menu.archiveAllSessions': 'Archive all sessions',
    'toast.workspaceSessionsArchived.one': 'Archived {n} session',

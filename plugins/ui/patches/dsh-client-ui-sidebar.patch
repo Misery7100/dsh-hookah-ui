@@ -343,6 +343,19 @@ index 878f3b5..3577809 100644
    })
    ctx.slots.inject('sidebar', function* () {
      yield ctx.slots.registerFactory({
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index e6ee027..84dbbdd 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -21,7 +21,7 @@ export type SidebarKey = keyof typeof zh
+ export const en = {
+   'panels.unpinTooltip': 'Unpin from left sidebar',
+   'panels.unpin': 'Unpin {name} from sidebar',
+-  'session.new': 'New Session',
++  'session.new': 'New session',
+   'session.new.label': 'New session',
+   'toggle.open': 'Open sidebar',
+   'toggle.collapse': 'Collapse sidebar',
 diff --git a/src/client/panel-pins.ts b/src/client/panel-pins.ts
 index 72d0157..185d57f 100644
 --- a/src/client/panel-pins.ts

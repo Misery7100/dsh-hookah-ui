@@ -2850,3 +2850,13 @@ entries:
     Only gaps inside the conversation copy's field changed; the rules stay scoped to the look (0163 row 46)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 273
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:54:24Z"
+  attempt: 1
+  claim: |-
+    One icon and one comment changed; the bundle's rules stay scoped to the look (0163 row 41)
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided

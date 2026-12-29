@@ -287,3 +287,18 @@ entries:
   options:
   - keep it for Code alone
   lean: one field in every mode
+- n: 22
+  decision: 41
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:54:24Z"
+  attempt: 1
+  claim: |-
+    The pen stood for new in the sidebar and a plus everywhere else; Code wrote New Session, the other modes New chat and New project
+  evidence: plugins/ui/client/icons.json:7
+  action: departed
+  proposal: |-
+    ASSUMED: In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat, New session and New project have a plus, and so has a workspace's own new-session button; in English only their first word has a capital.
+  options:
+  - keep the pen in the sidebar
+  lean: a plus for every new

@@ -441,7 +441,7 @@ decisions:
 - id: 41
   grade: ASSUMED
   text: |-
-    In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat keeps the pen.
+    In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat, New session and New project have a plus, and so has a workspace's own new-session button; in English only their first word has a capital.
   from: p0#9
   history:
   - at: "2026-12-29T01:38:21Z"
@@ -450,6 +450,12 @@ decisions:
       The icon of Chat in the switch is Lucide's messages-square, two bubbles; New chat keeps the pen.
     why: The owner picked 4A for Projects, 2026-12-29.
     from: p0#10
+  - at: "2026-12-29T02:54:24Z"
+    field: text
+    was: |-
+      In the switch Chat has Lucide's messages-square, two bubbles, and Projects gallery-vertical-end, a stack of cards, which stands for Projects in Settings and the command menu too. New chat keeps the pen.
+    why: The owner asked for it
+    from: p0#22
 - id: 42
   grade: ASSUMED
   text: |-
