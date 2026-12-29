@@ -123,6 +123,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Up to three toasts of the sidebar stand at once, so archiving several sessions in a row keeps each Undo within reach. Before, the next one took the place of the last.
 
+- On a phone's home screen the icon is the logo in one colour, dark on white, or light on near-black when the phone is in dark mode as you add the page. A page saved there before keeps the old icon until it is added again.
+
 - The light theme is brighter and crisper: a white input field with a clear outline and a faint shadow, a lighter sidebar and lighter messages, thinner lines, and darker text. The loading screen follows it.
 
 - Toasts and cards have a softer shadow, most of all in the light theme. Menus have a deeper one than those, so that their edge shows over the input field.

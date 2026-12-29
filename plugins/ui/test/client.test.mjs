@@ -41,7 +41,9 @@ test('bundle registers, scopes, and cleans up', () => {
   const MutationObserver = class { constructor(fn) { this.fn = fn; watchers.push(this) } observe(target) { this.target = target } disconnect() { this.target = null } }
   const window = { __ModuleLoader__: { load: e => { entry = e } }, addEventListener: (name, run) => { listening.add(run) }, removeEventListener: (name, run) => { listening.delete(run) } }
   const timers = { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance: { now: () => 0 } }
-  vm.runInNewContext(readFileSync('plugins/ui/lib/client.js', 'utf8'), { window, document, MutationObserver, ...timers })
+  // The phone's colour scheme, which picks the icon it is offered.
+  const scheme = { matches: false, heard: new Set(), addEventListener(_, run) { this.heard.add(run) }, removeEventListener(_, run) { this.heard.delete(run) } }
+  vm.runInNewContext(readFileSync('plugins/ui/lib/client.js', 'utf8'), { window, document, MutationObserver, matchMedia: () => scheme, ...timers })
 
   assert.equal(entry.id, 'hookah-ui')
   const shared = { 'react': { useEffect() {}, useState() {} }, 'react/jsx-runtime': { jsx() {}, jsxs() {}, Fragment: {} } }
@@ -85,7 +87,10 @@ test('bundle registers, scopes, and cleans up', () => {
   document.title = 'DeepSeek Harness notes — DeepSeek Harness'
   watchers.find(w => w.target === tabTitle).fn()
   assert.equal(document.title, 'DeepSeek Harness notes — Hookah Harness')
-  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?coal'])
+  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?light'])
+  scheme.matches = true
+  for (const run of scheme.heard) run()
+  assert.deepEqual(home(), ['Hookah', './apple-touch-icon.png?dark'])
   assert.match(tabIcon.href, /^data:image\/svg\+xml.*prefers-color-scheme/)
   // Spec 0051 row 17: a plugin that keeps its own look loses its word, and all of them have one until the setting is known.
   const worn = () => document.documentElement.dataset.hookahUi
@@ -110,7 +115,7 @@ test('bundle registers, scopes, and cleans up', () => {
   disposers.forEach(dispose => dispose())
   assert.equal(document.title, 'DeepSeek Harness notes — DeepSeek Harness')
   assert.equal(tabIcon.href, './favicon.svg')
-  assert.deepEqual(home(), ['DSH', './apple-touch-icon.png'])
+  assert.deepEqual([home(), scheme.heard.size], [['DSH', './apple-touch-icon.png'], 0])
   assert.equal(head.children.length, 0)
   for (const s of sprite.children) {
     assert.equal(s.innerHTML, '<path d="dsh"></path>')

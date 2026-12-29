@@ -53,7 +53,7 @@ test('the page as an app has the plugin\'s icon and name, whoever asks', async (
   const routes = homeScreen(new URL('../plugins/ui/home/', import.meta.url))
   // As a page asks: by the path alone, whatever comes after it.
   const ask = async (path) => {
-    const { kind, auth, resource } = routes.find(route => route.path === path), got = resource()
+    const { kind, auth, resource } = routes.find(route => route.path === path.split('?')[0]), got = resource(new Request(`http://dsh.test${path}`))
     assert.deepEqual([kind, auth], ['exact', 'anonymous'])
     return { type: got.headers.get('content-type'), body: Buffer.from(await got.arrayBuffer()) }
   }
@@ -65,5 +65,7 @@ test('the page as an app has the plugin\'s icon and name, whoever asks', async (
     const { type, body } = await ask(`/${src}`)
     assert.deepEqual([type, size(body)], ['image/png', sizes])
   }
+  const [plain, light, dark] = await Promise.all(['', '?light', '?dark'].map(async kind => (await ask(`/apple-touch-icon.png${kind}`)).body))
+  assert.ok(plain.equals(light) && !plain.equals(dark) && size(dark) === '180x180', 'a phone in the dark gets the dark one')
   assert.deepEqual(homeScreen(new URL('../nowhere/', import.meta.url)), [], 'without the files dsh keeps its own')
 })

@@ -21,13 +21,17 @@ export function brandTab(icon) {
   const links = [...document.querySelectorAll('link[rel="icon"]')].map(link => [link, link.getAttribute('href')])
   for (const [link] of links) link.setAttribute('href', icon)
   // iOS reads these two when the page is added to the home screen. The icon is the server half's; its address is new,
-  // so Safari does not take dsh's from its cache.
-  const home = [['meta[name="apple-mobile-web-app-title"]', 'content', () => SHORT], ['link[rel="apple-touch-icon"]', 'href', was => `${was}?coal`]]
+  // so Safari does not take an older one from its cache. iOS keeps one icon and knows no dark one on a page, so the page
+  // offers the one for the scheme the phone is in at that moment.
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const home = [['meta[name="apple-mobile-web-app-title"]', 'content', () => SHORT], ['link[rel="apple-touch-icon"]', 'href', was => `${was}?${dark.matches ? 'dark' : 'light'}`]]
     .flatMap(([selector, name, to]) => {
       const tag = document.querySelector(selector), was = tag?.getAttribute(name)
       if (!was) return []
-      tag.setAttribute(name, to(was))
-      return [() => { tag.setAttribute(name, was) }]
+      const put = () => { tag.setAttribute(name, to(was)) }
+      put()
+      dark.addEventListener('change', put)
+      return [() => { dark.removeEventListener('change', put); tag.setAttribute(name, was) }]
     })
   return () => {
     observer.disconnect()

@@ -13,14 +13,17 @@ const cold = { ...act('cold', 3.2), look: [0, 0], eyes: 'open' }
 /** Him with his feet on (x, y), `k` times his own size. */
 const him = (pose, theme, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${coal({ ...pose, theme })}</g>`
 
-const png = (file, size, k, round) => {
-  const s = 512, svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" rx="${round ? 114 : 0}" fill="#e4ded4"/>${him(cold, 'light', s / 2 - 1.5 * k, s / 2 + 41 * k, k)}</svg>`
+// The home screen's icons: the logo in one colour, on white, and for a phone in the dark on the dark page's colour. `k` is
+// how many of 512 units one of the logo's 24 takes.
+const png = (file, size, k, round, ground = '#ffffff', ink = '#1f1f1f') => {
+  const s = 512, svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" rx="${round ? 114 : 0}" fill="${ground}"/><path transform="translate(${s / 2 - 12 * k} ${s / 2 - 12 * k}) scale(${k})" fill="${ink}" d="${COAL}"/></svg>`
   execFileSync('rsvg-convert', ['-w', size, '-h', size, '-o', at(`plugins/ui/home/${file}`).pathname], { input: svg })
 }
-png('icon-192.png', 192, 3.5, true)
-png('icon-512.png', 512, 3.5, true)
-png('apple-touch-icon.png', 180, 3.4)
-png('icon-maskable-512.png', 512, 2.9) // inside the circle that Android may cut out
+png('icon-192.png', 192, 13.5, true)
+png('icon-512.png', 512, 13.5, true)
+png('apple-touch-icon.png', 180, 13)
+png('apple-touch-icon-dark.png', 180, 13, false, '#191919', '#efefef')
+png('icon-maskable-512.png', 512, 11) // inside the circle that Android may cut out
 
 // The banner: he stands on the input field, heating and cooling, while smoke rolls behind him and round the field's ends.
 const f = v => +v.toFixed(1), rnd = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }

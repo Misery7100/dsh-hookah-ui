@@ -439,11 +439,18 @@ decisions:
 - id: 29
   grade: ASSUMED
   text: |-
-    dsh as an app on a home screen has the plugin's icon and name: the server half answers dsh's own addresses /apple-touch-icon.png, /icon-192.png, /icon-512.png, /icon-maskable-512.png and /manifest.webmanifest with the files in home/, without a sign-in as dsh does (dark tile #1f1f1f, mark #efefef, bowl rim #e08a6b; name 'Hookah Harness', short name 'Hookah'); the browser half sets apple-mobile-web-app-title to 'Hookah' and adds ?hookah to the touch icon's address, past Safari's cache. An icon already on a home screen stays until it is added again. (Owner 2026-12-24: 21A)
+    dsh as an app on a home screen has the plugin's icon and name: the server half answers dsh's own addresses /apple-touch-icon.png, /icon-192.png, /icon-512.png, /icon-maskable-512.png and /manifest.webmanifest with the files in home/, without a sign-in as dsh does (icons: spec 0048 row 10; name 'Hookah Harness', short name 'Hookah'); the browser half sets apple-mobile-web-app-title to 'Hookah' and adds ?light or ?dark to the touch icon's address, by prefers-color-scheme and following it, which also gets past Safari's cache; ?dark answers with apple-touch-icon-dark.png. The manifest's icons are the light ones. An icon already on a home screen stays until it is added again.
   paths:
   - plugins/ui/host/index.js
   - "plugins/ui/home/**"
   - plugins/ui/client/tab.js
+  history:
+  - at: "2026-12-29T11:26:44Z"
+    field: text
+    was: |-
+      dsh as an app on a home screen has the plugin's icon and name: the server half answers dsh's own addresses /apple-touch-icon.png, /icon-192.png, /icon-512.png, /icon-maskable-512.png and /manifest.webmanifest with the files in home/, without a sign-in as dsh does (dark tile #1f1f1f, mark #efefef, bowl rim #e08a6b; name 'Hookah Harness', short name 'Hookah'); the browser half sets apple-mobile-web-app-title to 'Hookah' and adds ?hookah to the touch icon's address, past Safari's cache. An icon already on a home screen stays until it is added again. (Owner 2026-12-24: 21A)
+    why: |-
+      Owner 2026-12-29: 1C, the one-colour logo on white, with a dark one if several can be supplied; iOS takes one touch icon and has no dark one for web pages
 - id: 30
   grade: ASSUMED
   text: |-

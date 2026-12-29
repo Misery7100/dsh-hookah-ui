@@ -2999,3 +2999,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
   action: decided
+- n: 287
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:27:05Z"
+  attempt: 1
+  claim: |-
+    home screen icon by colour scheme: a link's address in the page's head, no dsh class or token touched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
+  action: decided

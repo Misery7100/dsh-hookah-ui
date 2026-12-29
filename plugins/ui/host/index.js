@@ -91,6 +91,7 @@ export function shareSettings(editor, failed = () => {}) {
  * What dsh's page is as an app: its icons, and the manifest that names it (spec 0042 row 29). dsh keeps them outside the
  * page, so the browser half cannot reach them; a route of the same name comes before dsh's own file. Like that file they
  * are for anyone, since a phone asks for them without the sign-in; dsh still checks the host and the site that ask.
+ * The touch icon has a second drawing, which the browser half asks for with ?dark (client/tab.js).
  * @param {URL} dir - the folder that holds them.
  * @returns {{ kind: 'exact', path: string, auth: 'anonymous', resource: () => Response }[]} routes for dsh's web server; for a file that is not there none, so dsh's own stays.
  */
@@ -98,8 +99,10 @@ export function homeScreen(dir) {
   return ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'manifest.webmanifest'].flatMap((name) => {
     let body
     try { body = readFileSync(new URL(name, dir)) } catch { return [] }
+    let dark
+    if (name === 'apple-touch-icon.png') try { dark = readFileSync(new URL('apple-touch-icon-dark.png', dir)) } catch { /* the light one is for both */ }
     const headers = { 'content-type': name.endsWith('.png') ? 'image/png' : 'application/manifest+json', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }
-    return [{ kind: 'exact', path: `/${name}`, auth: 'anonymous', resource: () => new Response(body, { headers }) }]
+    return [{ kind: 'exact', path: `/${name}`, auth: 'anonymous', resource: (request) => new Response(dark !== undefined && new URL(request.url).search === '?dark' ? dark : body, { headers }) }]
   })
 }
 

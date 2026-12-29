@@ -242,7 +242,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    The logo is Mr. Coal in one colour (1A), cut from the same block: his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    The logo is Mr. Coal in one colour (1A), cut from the same block: his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab, icon.svg and the home screen's icons: #1f1f1f on #ffffff, and the touch icon also #efefef on #191919. The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
   paths:
   - plugins/ui/client/brand-art.js
   - icon.svg
@@ -270,6 +270,12 @@ decisions:
     was: |-
       The logo is Mr. Coal in one colour (1A), on the same foot as he has: his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
     why: "Owner 2026-12-28 on the sketch 'How Mr. Coal sits on the field': B"
+  - at: "2026-12-29T11:26:44Z"
+    field: text
+    was: |-
+      The logo is Mr. Coal in one colour (1A), cut from the same block: his three faces parted by lines, two eyes and a crack that starts at the top edge, bends softly and tapers out before the foot, without the ember; at 20 px and less a cut with wider lines and a shorter crack. It is in the sidebar, the first frame, the tab and icon.svg. The home screen's icons are Mr. Coal himself, cold, on #e4ded4 (2B). The README's banner has him on an input field in rolling smoke (spec 0021 rows 4 and 6). logo.py cuts the paths, art.mjs draws the files. The working line's sign for subagents keeps the hookah until he comes to sessions.
+    why: |-
+      Owner 2026-12-29: 1C, the one-colour logo on white, with a dark one if several can be supplied
 - id: 11
   grade: ASSUMED
   text: |-
