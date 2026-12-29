@@ -10,7 +10,7 @@ import { Defaults } from './defaults.jsx'
 import { AddProject } from './dialogs.jsx'
 import { FactoryContext } from './fields.jsx'
 import { Jobs, useJobs } from './jobs.jsx'
-import { leads, owners, panel, useLeads, usePanelState } from './live.js'
+import { askOnNew, leads, owners, panel, useLeads, usePanelState } from './live.js'
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
 import { Side } from './Side.jsx'
@@ -110,6 +110,7 @@ export function apply(ctx) {
     told()
     return () => { stop(); clear?.() }
   }, 'hookah-projects: session owners'))
+  ctx.inject(['sessionOwners', 'sessions'], scope => scope.effect(() => askOnNew(scope.sessions.list), 'hookah-projects: owners of new sessions'))
   // Its place in the sidebar: a mode of its own where the look has the switch (0163 rows 8-11), else an entry of the list.
   const showPage = view => { kept.view = view; kept.notify?.(); ctx.layout.selectPanel(NS) }
   const entry = () => own('sidebar.panellist', { id: NS, order: 20, label: () => t('title') }, Icon)

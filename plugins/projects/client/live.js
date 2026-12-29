@@ -30,6 +30,27 @@ export const panel = shared('/hookah/projects/state', scrubOwn)
 /** Each session of a project by the id of its current coordinator; a coordinator has its own (0144 rows 1, 2). */
 export const owners = shared('/hookah/projects/owners', ({ owners: map }) => map)
 
+/**
+ * Read the owners as soon as dsh's `list` has a session they may name, one not seen yet or one with its first message
+ * since, so a new thread is not a row of Code until the next read (0163 row 11). The host names a thread before it makes
+ * its session. Returns the stop.
+ */
+export function askOnNew(list) {
+  const seen = new Set()
+  const look = () => {
+    let fresh = false
+    for (const { id, blank, origin } of Object.values(list.getSnapshot().byId)) {
+      const key = `${id} ${blank === true}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      fresh ||= origin !== 'subagent' && origin !== 'side' && !Object.hasOwn(owners.getSnapshot().data ?? {}, id)
+    }
+    return fresh
+  }
+  look()
+  return list.subscribe(() => { if (look()) owners.reload() })
+}
+
 export const leads = sessionId => sessionId !== undefined && owners.getSnapshot().data?.[sessionId] === sessionId
 export const projectOf = sessionId => panel.getSnapshot().data?.projects.find(project => project.coordinator?.sessionId === sessionId)
 

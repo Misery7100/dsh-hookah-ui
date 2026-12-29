@@ -102,7 +102,7 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode; until the host's first answer, and for up to one poll after a thread is made, Code can show one.
+    In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode. The owners are read every refreshMs and at once when dsh has a new session or one with its first message; until the host's very first answer Code can show one.
   paths:
   - "plugins/ui/.forks/dsh-client-ui-workspace/**"
   history:
@@ -112,6 +112,11 @@ decisions:
       In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one.
     why: "Phase 2: the search and the first seconds"
     from: p2#12
+  - at: "2026-12-29T00:02:23Z"
+    field: text
+    was: |-
+      In Code the sidebar hides the sessions of projects: every thread and every coordinator, former ones too. A setting shows them as plain rows. In no mode does a session stand under another one. The search finds them in every mode; until the host's first answer, and for up to one poll after a thread is made, Code can show one.
+    why: "Owner 2026-12-29: a new thread must not show for up to one poll"
 - id: 12
   grade: ASSUMED
   text: |-

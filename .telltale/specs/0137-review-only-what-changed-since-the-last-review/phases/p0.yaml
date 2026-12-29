@@ -348,3 +348,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test plugins/core/test test` 389 pass, 0 fail; `node --test plugins/projects/test plugins/providers/test` 141 pass, 0 fail
   action: decided
+- n: 37
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T00:02:35Z"
+  attempt: 1
+  claim: |-
+    Only when the session owners are read again changed; the page and what this row settles were not touched
+  evidence: |-
+    `node --test plugins/projects/test plugins/providers/test` 143 pass, 0 fail; `node --test plugins/ui/test plugins/core/test test` 390 pass, 0 fail
+  action: decided

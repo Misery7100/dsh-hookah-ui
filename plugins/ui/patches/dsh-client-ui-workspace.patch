@@ -931,8 +931,25 @@ index a040d1b..7afefa3 100644
          now={now}
          renderSlot={renderSlot}
          t={t}
+diff --git a/src/client/rows/WorkspaceBrowser.module.css b/src/client/rows/WorkspaceBrowser.module.css
+index c72f0b5..8f9c5c2 100644
+--- a/src/client/rows/WorkspaceBrowser.module.css
++++ b/src/client/rows/WorkspaceBrowser.module.css
+@@ -295,6 +295,12 @@
+   justify-content: flex-start;
+ }
+ 
++/* hookah-harness (spec 0163 row 10): a mode has no button here, so its rail keeps no room for one. */
++.rail .sectionHeader.huiBare {
++  height: 0;
++  margin-bottom: 0;
++}
++
+ .rail .headerActions {
+   max-width: none;
+ }
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..84c7f21 100644
+index c719749..a5dd10a 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -36,7 +36,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -1118,7 +1135,7 @@ index c719749..84c7f21 100644
 -    <div className={clsx(css.root, !wide && css.rail)}>
 -      <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
 +    <div className={clsx(css.root, !wide && css.rail)} data-hui-browser="">
-+      <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header=""
++      <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion, huiMode !== undefined && css.huiBare)} data-sidebar-workspace-header=""
 +        data-hui-open={searchExpanded || optionsOpen || undefined}>
          {wide && (
            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>

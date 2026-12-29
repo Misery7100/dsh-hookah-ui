@@ -231,6 +231,35 @@ test('session owners: read only while the sidebar has the service, set at each r
   }
 })
 
+test('session owners: read at once when dsh has a session they may name (0163 row 11)', async () => {
+  const saved = globalThis.fetch, told = new Set(), said = []
+  let reads = 0, byId = { old: { id: 'old' } }, owners = { c1: 'c1' }
+  globalThis.fetch = async () => { reads += 1; return { ok: true, status: 200, json: async () => ({ refreshMs: 60000, owners }) } }
+  const has = async (id, more) => { byId = { ...byId, [id]: { ...byId[id], id, ...more } }; for (const tell of told) tell(); await settle(); return reads }
+  const stops = [], ctx = {
+    effect: (fn) => { stops.push(fn()) }, locale: { register: () => () => {}, bind: () => (key) => key }, layout: layoutStub(),
+    slots: { inject: (_owner, fn) => fn(), register: () => {} },
+    inject: (names, fn) => { if (names[0] === 'sessionOwners') fn({ ...ctx, sessionOwners: { set: (_source, map) => { said.push(map); return () => {} } }, sessions: { list: { getSnapshot: () => ({ byId }), subscribe: (tell) => { told.add(tell); return () => told.delete(tell) } } } }) },
+  }
+  try {
+    loadClient(hookRuntime().React).api.apply(ctx)
+    await settle()
+    assert.equal(reads, 1, 'those there from the start are in the first read')
+    owners = { c1: 'c1', t1: 'c1' }
+    assert.equal(await has('t1', { blank: true }), 2)
+    assert.deepEqual(said.at(-1), owners)
+    assert.equal(await has('t1', { blank: false }), 2, 'named already')
+    assert.equal(await has('chat', { blank: true }), 3)
+    assert.equal(await has('chat', { title: 'x' }), 3, 'seen')
+    assert.equal(await has('chat', { blank: false }), 4, 'its first message')
+    assert.equal(await has('sub', { origin: 'subagent' }), 4, 'never a row')
+    for (const stop of stops) stop?.()
+    assert.equal(told.size, 0)
+  } finally {
+    globalThis.fetch = saved
+  }
+})
+
 test('panel state: a read its own unmount aborted shows no error, then or when the page is back', async () => {
   const runtime = hookRuntime(), { React } = runtime
   let Page
