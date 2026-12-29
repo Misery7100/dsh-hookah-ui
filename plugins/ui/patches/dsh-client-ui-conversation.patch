@@ -4617,7 +4617,7 @@ index fc64245..3d7fa9c 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..acdd4b9 100644
+index 9ccf870..f0ebc0b 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -5038,7 +5038,7 @@ index 9ccf870..acdd4b9 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +781,65 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +781,66 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5138,7 +5138,8 @@ index 9ccf870..acdd4b9 100644
 +          <div className={css.huiEnd} hidden={activity} data-hui-end="">
 +            {rightSeat}
 +            {modelSeat}
-+            {sessionId === undefined || workspaceTrigger || activity ? null : (
++            {/* The field of Projects' start screen writes to a coordinator that may have a context already (spec 0163 row 46). */}
++            {sessionId === undefined || heroMeta || workspaceTrigger || activity ? null : (
 +              <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
 +                compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
              )}

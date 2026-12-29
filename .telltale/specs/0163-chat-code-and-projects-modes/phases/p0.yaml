@@ -302,3 +302,20 @@ entries:
   options:
   - keep the pen in the sidebar
   lean: a plus for every new
+- n: 23
+  decision: 46
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T07:21:48Z"
+  attempt: 1
+  claim: |-
+    the field on the start screen of Projects writes to a running coordinator, so it showed that session's context ring, which the start screens of Chat and Code never have; the owner wants it gone
+  evidence: plugins/projects/client/Home.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: In every mode the input field at rest is one 48px line: plus, the text, the model with its effort in grey and no chevron, the context ring, send; a longer text takes the first rows and the controls stand in a row below it. The context is a 16px ring in a 28px button, grey, amber from 60%, red from 85%; it opens the session card. No start screen has the ring (owner, 2026-12-29), also not that of Projects, whose field writes to a coordinator that may have a context already. The row under the field is the mode's: Chat has none; Code has the workspace, the branch and '2 files +34 −12', which opens dsh's changes, both from dsh's change-request plugin and left out without it; a coordinator's session has the project and '1 needs you · 2 working', without a branch. In a started session the field's hint is 'Reply'. On a start screen the model's menu opens below the field, and above it in a window too low for that. Under 480px the effort is left out, the row stands also without focus while there is a branch or a count, the folder, preset and worktree are under the field, and the hints are 'What to build' and 'What to do'.
+  options:
+  - |-
+    keep it: says how full the coordinator is before one writes, but only in Projects
+  - no ring on any start screen
+  lean: no ring on any start screen

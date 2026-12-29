@@ -41,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A click on the name hookah opens the start screen in Projects too, not the New project dialog.
 
-- The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar.
+- The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar, and shows in a started session only.
 
 - The session panel no longer has the section Environment, whose folder, branch and changes stand under the input field. A docked panel with nothing in it takes no room until something comes. Settings, Hookah Harness, Look brings the section back.
 
