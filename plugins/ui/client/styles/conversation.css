@@ -353,7 +353,7 @@ html[data-hookah-ui] [data-hui-changes] {
   align-items: center;
   gap: 6px;
   height: 24px;
-  /* Its words end where the field does, its fill 8px further. */
+  /* Its fill is 8px wider than its words. */
   margin: 0 -8px 0 auto;
   padding: 0 8px;
   border: 0;

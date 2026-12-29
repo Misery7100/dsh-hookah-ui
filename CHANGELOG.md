@@ -73,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A click on the name hookah opens the start screen in Projects too, not the New project dialog.
 
-- The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar, and shows in a started session only.
+- The input field is the same in Chat, Code and Projects, and holds only what you write. A tray under it, one piece with the field, has the model and the context at its right end. The context is a ring now, no longer a bar, and shows in a started session only.
 
 - No loader flashes beside the model's name while a new model or effort is saved; the chosen row in the menu has it.
 
@@ -91,7 +91,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New chat, New session and New project have the same plus icon, and a workspace's own button for a new session has it too. In English Code says "New session", no longer "New Session".
 
-- The row under the field shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has no row.
+- In the light theme the input field is white, and so are the cards that take its place, such as an approval or a question.
+
+- The tray also shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has nothing more. On a phone the tray no longer comes and goes with the keyboard.
 
 - Plugins has an electric plug for its icon.
 

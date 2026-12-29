@@ -67,9 +67,11 @@ test('every kind of surface, line and text has the value measured from the refer
   const light = block('html[data-hookah-ui] body'), dark = { ...light, ...block('html[data-hookah-ui] body[data-ds-dark-theme]') }
   const roles = {
     '--dsw-alias-bg-base': ['#ffffff', '#191919'], '--dsw-specific-sidebar-fill': ['#f7f7f7', '#1f1f1f'], '--dsw-specific-bubble': ['#f0f0f0', '#252525'],
-    '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#f5f5f5', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
+    '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#ffffff', '#303030'], '--hui-selected': ['#e4e4e4', '#404040'],
     '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
     '--hui-line-bar': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#e6e6e6', '#303030'], '--hui-ring': ['#e2e2e2', '#383838'],
+    // Spec 0166 row 2.
+    '--hui-dock': ['#f7f7f7', '#252525'],
     // Spec 0165 rows 1 to 3.
     '--hui-win-edge': ['#e2e2e2', '#2a2a2a'], '--hui-win-line': ['#e8e8e8', '#303030'], '--hui-win-nav': ['#f7f7f7', '#191919'], '--hui-fill': ['#f1f1f1', '#2d2d2d'], '--hui-win-lift': ['0 12px 32px rgb(0 0 0 / 14%)', '0 16px 48px rgb(0 0 0 / 32%)'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],
@@ -149,7 +151,7 @@ test('a phone keeps its account row, its hint and its presses', () => {
   assert.match(touch, /:is\(button, a\):active:not\(:disabled\) \{\s*opacity: 0\.6/)
   assert.match(css, /> div > div:last-child \{\s*padding-block: 8px var\(--hui-foot, 8px\)/)
   const field = readFileSync('plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css', 'utf8')
-  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 4px 4px auto;\s*white-space: nowrap;/, 'Safari draws the ellipsis in a block only')
+  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 2px 4px auto;\s*white-space: nowrap;/, 'Safari draws the ellipsis in a block only')
 })
 
 test('a script writes no name that is a token: Mr. Coal got a shadow for a height by it (0163)', () => {

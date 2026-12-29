@@ -3896,7 +3896,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..3d7fa9c 100644
+index fc64245..d0f72f9 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3941,7 +3941,7 @@ index fc64245..3d7fa9c 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,744 @@
+@@ -461,3 +441,746 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3950,10 +3950,9 @@ index fc64245..3d7fa9c 100644
 +   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
 +   transparent + and an orange send square.
-+   .huiCard: the docked composer is also one line (+, the draft, send/stop)
-+   with the meta row at the card's foot; ::before paints the card behind the
-+   line only, so the meta row reads as sitting under the card while staying
-+   inside [data-composer-card] for the seats that look the card up. */
++   .huiCard: the composer is also one line (+, the draft, send/stop) on a tray
++   (spec 0166): the card itself is the tray's surface, ::before paints the
++   field over all of it but the row at its foot. */
 +.huiSkin {
 +  border-radius: 14px;
 +  box-shadow: none;
@@ -4005,15 +4004,14 @@ index fc64245..3d7fa9c 100644
 +
 +.huiCard {
 +  --hui-meta-height: 36px;
-+  --hui-ends: 70px; /* plus, send and three gaps */
-+  --hui-room: 96px; /* the text's least width */
 +  isolation: isolate;
 +  flex-direction: row;
 +  flex-wrap: wrap;
 +  align-items: center;
 +  gap: 0 2px; /* each control has room of its own inside it */
-+  padding: 8px 8px 0; /* one line is 48px (spec 0163 row 46) */
-+  background: transparent;
++  padding: 8px 8px 0; /* one line is 44px (spec 0166 row 1) */
++  background: var(--hui-dock, var(--dsw-specific-bubble));
++  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
 +}
 +
 +/* Spec 0002 row 1: the hairline shows always; focus does not change it. */
@@ -4049,19 +4047,19 @@ index fc64245..3d7fa9c 100644
 +  margin-right: 0;
 +}
 +
-+/* Spec 0163 row 46: the model and the ring, before send in every mode. */
-+.huiCard > .huiEnd {
++/* Spec 0166 row 3: the model and the ring, at the tray's end in every mode. The names at its start give way first. */
++.huiEnd {
 +  display: flex;
-+  flex: 0 1 auto;
-+  order: 1;
++  flex: none;
++  gap: 4px;
 +  align-items: center;
-+  /* A row that wraps does not shrink its parts, so the name's room is said here. */
-+  max-width: calc(100% - var(--hui-ends) - var(--hui-room));
++  max-width: 60%;
++  margin-left: auto;
 +  --dsh-composer-model-text-display: block;
 +  --dsh-composer-model-icon-display: none;
 +}
 +
-+.huiCard > .huiEnd[hidden] {
++.huiEnd[hidden] {
 +  display: none;
 +}
 +
@@ -4093,14 +4091,14 @@ index fc64245..3d7fa9c 100644
 +}
 +
 +.huiCard .input {
-+  min-height: 32px;
-+  padding: 4px;
++  min-height: 28px;
++  padding: 2px 4px;
 +}
 +
-+/* It ends in an ellipsis before the model, which Safari draws only in a block, not in dsh's box of two lines. */
++/* It ends in an ellipsis, which Safari draws only in a block, not in dsh's box of two lines. */
 +.huiCard .placeholder {
 +  display: block;
-+  inset: 4px 4px auto;
++  inset: 2px 4px auto;
 +  white-space: nowrap;
 +}
 +
@@ -4110,8 +4108,8 @@ index fc64245..3d7fa9c 100644
 +
 +.huiCard .add,
 +.huiCard .primary {
-+  width: 32px;
-+  height: 32px;
++  width: 28px;
++  height: 28px;
 +}
 +
 +.huiCard .primary svg {
@@ -4132,14 +4130,12 @@ index fc64245..3d7fa9c 100644
 +}
 +
 +.huiCard[data-hui-multiline] > .huiAdd,
-+.huiCard[data-hui-multiline] > .huiEnd,
 +.huiCard[data-hui-multiline] > .huiActions {
 +  order: 1;
 +  margin-top: 6px;
 +}
 +
-+.huiCard[data-hui-multiline] > .huiEnd,
-+.huiCard[data-hui-multiline] > .huiEnd[hidden] + .huiActions {
++.huiCard[data-hui-multiline] > .huiActions {
 +  margin-left: auto;
 +}
 +
@@ -4276,7 +4272,7 @@ index fc64245..3d7fa9c 100644
 +  border-bottom-right-radius: 8px;
 +}
 +
-+/* The meta row: 10px of card below the line, then the row itself. */
++/* The tray's row. */
 +.huiCard > .huiMeta {
 +  box-sizing: border-box;
 +  display: flex;
@@ -4285,7 +4281,7 @@ index fc64245..3d7fa9c 100644
 +  order: 3;
 +  height: var(--hui-meta-height);
 +  margin: 8px -8px 0;
-+  padding: 8px 8px 0;
++  padding: 0 8px 0 14px; /* its ends under those of the field: plus and send */
 +  container-type: inline-size;
 +}
 +
@@ -4303,7 +4299,12 @@ index fc64245..3d7fa9c 100644
 +/* Docked, the workspace's name gives way before the branch's, and the
 +   controls between them never do. */
 +.huiMeta:not(.huiMetaHome) {
-+  gap: 10px;
++  gap: 16px;
++}
++
++/* dsh's wrappers of nothing would leave their gap. */
++.huiMeta .modes:not(:has(button)) {
++  display: none;
 +}
 +
 +.huiMeta:not(.huiMetaHome) > .huiMetaStart:not([hidden]) {
@@ -4320,7 +4321,7 @@ index fc64245..3d7fa9c 100644
 +  display: none;
 +}
 +
-+/* What a mode tells of the session: the first part after the place, the last at the row's end. */
++/* What a mode tells of the session: the first part after the place, the last before the model. */
 +.huiMeta :global([data-hui-facts]) {
 +  display: flex;
 +  flex: 1 1 auto;
@@ -4374,13 +4375,50 @@ index fc64245..3d7fa9c 100644
 +  font-weight: 400;
 +}
 +
-+/* Spec 0028 row 4: the permission gives up its words first, the model last.
++/* Spec 0028 row 4: the permission gives up its words first.
 +   ponytail: fixed thresholds, measure like control-row-layout.ts if longer
 +   names make them wrong. */
 +@container (max-width: 520px) {
 +  /* A preset without an icon keeps its name. */
 +  .huiMeta:not(.huiMetaHome) .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
 +    display: none;
++  }
++}
++
++/* Spec 0166 row 5: a phone, or a chat in the right sidebar. */
++@container (max-width: 440px) {
++  .huiEnd :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
++    display: none;
++  }
++
++  /* What a session tells takes the place's room: the folder and the project are in the title bar's lists too. */
++  .huiMetaStart:has(:global([data-hui-facts])) .huiWorkspace {
++    display: none;
++  }
++
++  .huiMeta :global([data-hui-facts]) {
++    flex: 1 0 auto;
++    justify-content: flex-start;
++  }
++
++  /* A branch alone may be long. */
++  .huiMeta :global([data-hui-facts]:not(:has([data-hui-changes]), [data-hui-facts='end'])) {
++    flex-shrink: 1000;
++    min-width: 0;
++  }
++
++  .huiMeta :global([data-hui-branch]:has(+ [data-hui-changes])) {
++    display: none;
++  }
++
++  .huiCard > .huiMeta :global([data-hui-changes]) {
++    margin: 0 auto 0 -8px;
++  }
++
++  /* What the session tells is short; the model's name gives way to it. */
++  .huiEnd {
++    flex: 0 1 auto;
++    min-width: 0;
 +  }
 +}
 +
@@ -4427,6 +4465,18 @@ index fc64245..3d7fa9c 100644
 +  flex: 1 1 0;
 +}
 +
++/* The first chip's words begin where the tray's do in a session. */
++.huiMetaHome .huiHeroMeta > :first-child {
++  margin-left: -8px;
++}
++
++/* Spec 0166 row 7: beside a branch and a worktree the preset is its icon; its name is still read out. */
++.huiMetaHome .huiMetaStart:has(:global([class*='_heroOptions'] label)) :global([class*='_seatLabel']) {
++  position: absolute;
++  width: 1px;
++  clip-path: inset(50%);
++}
++
 +/* Wrappers and buttons may shrink; inside a button only text-only spans
 +   do (icon and chevron spans keep the chip's own sizing). */
 +.huiMetaHome .huiMetaStart :is(div, span):not(button *) {
@@ -4463,8 +4513,7 @@ index fc64245..3d7fa9c 100644
 +  white-space: nowrap;
 +}
 +
-+/* Spec 0029 row 5: a phone's input field. One 48px line at rest; the row under
-+   it shows while data-hui-tools is set (InputBar.tsx). 16px text, which also
++/* Spec 0029 row 5: a phone's input field. One 48px line at rest. 16px text, which also
 +   keeps iOS from zooming in on the field. */
 +@media (width < 480px) {
 +  /* Spec 0042 row 31: at rest its ends are half circles. */
@@ -4475,28 +4524,9 @@ index fc64245..3d7fa9c 100644
 +  }
 +
 +  .huiCard {
-+    --hui-ends: 78px;
-+    --hui-room: 56px;
++    --hui-meta-height: 44px;
 +    gap: 0 2px;
 +    padding: 6px 8px 0;
-+  }
-+
-+  /* Spec 0163 row 46: a mode that has something to tell keeps the row there. */
-+  .huiCard:not([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) {
-+    --hui-meta-height: 0px;
-+  }
-+
-+  .huiCard:not([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) > .huiMeta {
-+    display: none;
-+  }
-+
-+  .huiEnd :global([data-slot='conversation.input.model'] [class*='_triggerEffort']) {
-+    display: none;
-+  }
-+
-+  /* The row has room of its own under its words. */
-+  .huiCard:is([data-hui-tools]:has(.huiMeta button), :has(:global([data-hui-facts]))) {
-+    margin-bottom: -8px;
 +  }
 +
 +  .huiCard .input {
@@ -4536,24 +4566,20 @@ index fc64245..3d7fa9c 100644
 +  }
 +
 +  .huiCard[data-hui-multiline] > .huiAdd,
-+  .huiCard[data-hui-multiline] > .huiEnd,
 +  .huiCard[data-hui-multiline] > .huiActions {
 +    margin-top: 0;
 +    padding-bottom: 6px;
 +  }
 +
 +  .huiCard:not([data-hui-multiline]) > .huiAdd,
-+  .huiCard:not([data-hui-multiline]) > .huiEnd,
 +  .huiCard:not([data-hui-multiline]) > .huiActions,
 +  .huiCard:not([data-hui-multiline]) > .scroll {
 +    margin-bottom: 6px;
 +  }
 +
-+  /* The folder is in the session list and the session panel. The permission is
-+     its icon, so the model's name has room. */
 +  .huiCard > .huiMeta {
-+    margin: 0 -4px;
-+    padding: 0 4px;
++    margin: 0 -8px;
++    padding: 0 12px 0 16px;
 +  }
 +
 +  /* 44px to the finger, over what the eye sees. */
@@ -4579,10 +4605,7 @@ index fc64245..3d7fa9c 100644
 +    min-height: 36px;
 +  }
 +
-+  .huiWorkspace {
-+    display: none;
-+  }
-+
++  /* The permission is its icon, so the names have room. */
 +  .huiMeta .modes :global([class*='_triggerIcon'] ~ [class*='_triggerLabel']) {
 +    display: none;
 +  }
@@ -4637,15 +4660,6 @@ index fc64245..3d7fa9c 100644
 +    --hui-meta-height: 44px;
 +  }
 +
-+  .huiCard > .huiMeta {
-+    padding-top: 0;
-+  }
-+
-+  /* In the field's 48px: its padding gives way to a finger's 40px. */
-+  .huiCard > .huiEnd {
-+    margin-block: -4px;
-+  }
-+
 +  :is(.huiMeta, .huiEnd) button {
 +    min-height: 40px;
 +  }
@@ -4663,31 +4677,19 @@ index fc64245..3d7fa9c 100644
 +  }
 +}
 +
-+/* Spec 0163 row 45: a chat has nothing to say under the field. */
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
-+  --hui-meta-height: 0px;
-+  padding-bottom: 8px;
-+}
-+
-+:global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard > .huiMeta {
++/* Spec 0166 row 3: of a chat the tray tells the model and the context alone. */
++:global(html[data-hui-plain] [data-conversation-variant='main']) .huiMeta > .huiMetaStart:not([hidden]) {
 +  display: none;
 +}
 +
 +@media (width >= 480px) {
-+  /* The row that was below kept it off the window's edge. */
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .root:not(.hero) .huiCard {
++  /* Spec 0166 row 6: the tray has an edge, which keeps off the window's. */
++  .root:not(.hero) .huiCard {
 +    margin-bottom: 12px;
 +  }
 +}
-+
-+@media (width < 480px) {
-+  :global(html[data-hui-plain] [data-conversation-variant='main']) .huiCard {
-+    margin-bottom: 0;
-+    padding-bottom: 0;
-+  }
-+}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..f0ebc0b 100644
+index 9ccf870..57f4435 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4787,62 +4789,18 @@ index 9ccf870..f0ebc0b 100644
    const planActive = useProjection('plan', plan => plan !== undefined && (plan.pending ? !plan.active : plan.active))
    // Absent (undefined: no frame yet) and cleared (null) both mean no goal.
    const hasGoal = useProjection('goal', goal => goal != null)
-@@ -154,6 +178,54 @@ export const InputBar = memo(function InputBar({
+@@ -154,7 +178,9 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
+-
 +  // hookah-harness P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
-+  // Spec 0029 row 5: on a phone the meta row stands under the field only while
-+  // the field or the row has the focus, or a menu opened from it is up. A tap on
-+  // a chip blurs the draft before its click, so the row waits before it leaves.
-+  // dsh gives the card itself the focus after a send, which is not typing.
-+  const [tools, setTools] = useState(false)
-+  useEffect(() => {
-+    const card = cardRef.current
-+    if (!phone || card === null) return undefined
-+    let timer = 0
-+    const focused = (): boolean => document.activeElement !== card && card.contains(document.activeElement)
-+    const settle = (): void => {
-+      window.clearTimeout(timer)
-+      timer = window.setTimeout(() => {
-+        // Not every chip says that its menu is open, and a menu closed by a tap
-+        // beside it gives the focus to no one: look again while one is up.
-+        const menu = document.querySelector('[data-menu-material], [data-hui-sheet]') !== null
-+        setTools(was => focused() || (was && menu))
-+        if (menu) settle()
-+      }, 250)
-+    }
-+    // The row lifts the field, so it comes after the press that gave the focus:
-+    // before it, + or send would leave from under the finger and miss its click.
-+    let pressed = false
-+    const enter = (): void => {
-+      if (!focused()) { settle(); return }
-+      window.clearTimeout(timer)
-+      timer = window.setTimeout(() => { if (!pressed) setTools(true) })
-+    }
-+    const press = (): void => { pressed = true }
-+    const release = (): void => { pressed = false; if (focused()) enter() }
-+    card.addEventListener('pointerdown', press)
-+    document.addEventListener('pointerup', release)
-+    document.addEventListener('pointercancel', release)
-+    card.addEventListener('focusin', enter)
-+    card.addEventListener('focusout', settle)
-+    enter()
-+    return () => {
-+      window.clearTimeout(timer)
-+      card.removeEventListener('pointerdown', press)
-+      document.removeEventListener('pointerup', release)
-+      document.removeEventListener('pointercancel', release)
-+      card.removeEventListener('focusin', enter)
-+      card.removeEventListener('focusout', settle)
-+    }
-+  }, [phone])
- 
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +276,51 @@ export const InputBar = memo(function InputBar({
+   const locked = disabled
+@@ -204,6 +230,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4873,9 +4831,8 @@ index 9ccf870..f0ebc0b 100644
 +        if (!oneLine) return true
 +        if (!was) return false
 +        // Two rows now and the draft is one line: go back only when it also fits beside + and send.
-+        // The model and the ring stand in that line too (spec 0163 row 46).
 +        const gap = parseFloat(getComputedStyle(card).columnGap) || 0
-+        const side = [css.huiAdd, css.huiEnd, css.huiActions].map(name => card.querySelector(`.${name}`))
++        const side = [css.huiAdd, css.huiActions].map(name => card.querySelector(`.${name}`))
 +          .reduce<number>((sum, el) => sum + (el instanceof HTMLElement ? el.offsetWidth + gap : 0), 0)
 +        const pad = parseFloat(getComputedStyle(input).paddingLeft) + parseFloat(getComputedStyle(input).paddingRight)
 +        return width > input.clientWidth - pad - side - 8
@@ -4894,7 +4851,7 @@ index 9ccf870..f0ebc0b 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +467,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +420,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4917,7 +4874,7 @@ index 9ccf870..f0ebc0b 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +563,152 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +516,152 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5061,7 +5018,7 @@ index 9ccf870..f0ebc0b 100644
 +
 +  // A phone has the start screen's folder, preset and worktree under the field, on two rows where one is too narrow.
 +  const heroBelow = phone && heroMeta && setHeroMetaTarget !== undefined
-+  // Beside the model there is room for a few words (spec 0163 row 46); the field's name keeps dsh's.
++  // A few words are enough (spec 0163 row 46); the field's name keeps dsh's.
 +  const shortPlaceholder = !restyled || disabled || canSteerQueue || planActive ? placeholderText
 +    : placeholder === undefined ? t('hui.reply')
 +      : phone && placeholder === t('placeholder.hero') ? t('hui.build')
@@ -5070,7 +5027,7 @@ index 9ccf870..f0ebc0b 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +733,18 @@ export const InputBar = memo(function InputBar({
+@@ -461,14 +686,16 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5079,8 +5036,6 @@ index 9ccf870..f0ebc0b 100644
          data-composer-card
 +        // Attachments stand on a row of their own, so the draft has its own too, however short it is.
 +        data-hui-multiline={restyled && (multiline || attachments.length > 0) ? '' : undefined}
-+        // A blocked field cannot take the focus, and the model chip is what unblocks it.
-+        data-hui-tools={restyled && (!phone || variant === 'hero' || tools || blocked !== undefined) ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
@@ -5091,7 +5046,7 @@ index 9ccf870..f0ebc0b 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +765,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +716,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5099,7 +5054,7 @@ index 9ccf870..f0ebc0b 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +773,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +724,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5108,7 +5063,7 @@ index 9ccf870..f0ebc0b 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +781,66 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +732,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5143,7 +5098,43 @@ index 9ccf870..f0ebc0b 100644
 -            <div className={css.modes}>
 -              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
--            </div>
++        <div ref={rowRef} className={restyled ? css.huiActions : css.row}>
++          {restyled ? (
++            <>
++              {activitySeat}
++              {stopControl}
++              {primaryControl}
++            </>
++          ) : (
++            <>
++              <div className={css.tools} hidden={activity}>
++                {addControl}
++                {fileInput}
++                {modeSeats}
++                {leftSeat}
++              </div>
++              <div className={clsx(css.trailing, activity && css.trailingActive)}>
++                <div className={css.standardControls} hidden={activity}>
++                  {rightSeat}
++                  {modelSeat}
++                </div>
++                {activitySeat}
++                {stopControl}
++                {primaryControl}
++              </div>
++            </>
++          )}
++        </div>
++        {restyled ? (
++          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
++            <div className={css.huiMetaStart} hidden={activity} data-hui-place="">
++              {heroMeta && setHeroMetaTarget !== undefined
++                ? heroBelow ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
++                : sessionId === undefined ? huiWorkspace : renderSlot('hookah.composer.place', { draw: huiPlace }, { children: huiWorkspace })}
++              {modeSeats}
++              {leftSeat}
++              {sessionId === undefined || heroMeta ? null : renderSlot('hookah.composer.facts', {})}
+             </div>
 -            {input === undefined || sessionId === undefined
 -              ? null
 -              : renderSlot('conversation.input.left', {})}
@@ -5154,7 +5145,15 @@ index 9ccf870..f0ebc0b 100644
 -                ? null
 -                : renderSlot('conversation.input.right', {})}
 -              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
--            </div>
++            <div className={css.huiEnd} hidden={activity}>
++              {rightSeat}
++              {modelSeat}
++              {/* The field of Projects' start screen writes to a coordinator that may have a context already (spec 0163 row 46). */}
++              {sessionId === undefined || heroMeta || workspaceTrigger || activity ? null : (
++                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
++                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
++              )}
+             </div>
 -            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 -              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
 -            </div>}
@@ -5204,63 +5203,17 @@ index 9ccf870..f0ebc0b 100644
 -                  )}
 -                </button>
 -              </Tooltip>
-+        {restyled ? (
-+          <div className={css.huiEnd} hidden={activity} data-hui-end="">
-+            {rightSeat}
-+            {modelSeat}
-+            {/* The field of Projects' start screen writes to a coordinator that may have a context already (spec 0163 row 46). */}
-+            {sessionId === undefined || heroMeta || workspaceTrigger || activity ? null : (
-+              <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
-+                compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
-             )}
+-            )}
            </div>
-+        ) : null}
-+        <div ref={rowRef} className={restyled ? css.huiActions : css.row}>
-+          {restyled ? (
-+            <>
-+              {activitySeat}
-+              {stopControl}
-+              {primaryControl}
-+            </>
-+          ) : (
-+            <>
-+              <div className={css.tools} hidden={activity}>
-+                {addControl}
-+                {fileInput}
-+                {modeSeats}
-+                {leftSeat}
-+              </div>
-+              <div className={clsx(css.trailing, activity && css.trailingActive)}>
-+                <div className={css.standardControls} hidden={activity}>
-+                  {rightSeat}
-+                  {modelSeat}
-+                </div>
-+                {activitySeat}
-+                {stopControl}
-+                {primaryControl}
-+              </div>
-+            </>
-+          )}
-         </div>
-+        {restyled ? (
-+          <div className={clsx(css.huiMeta, heroMeta && setHeroMetaTarget !== undefined && css.huiMetaHome)} data-composer-dock>
-+            <div className={css.huiMetaStart} hidden={activity} data-hui-place="">
-+              {heroMeta && setHeroMetaTarget !== undefined
-+                ? heroBelow ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
-+                : sessionId === undefined ? huiWorkspace : renderSlot('hookah.composer.place', { draw: huiPlace }, { children: huiWorkspace })}
-+              {modeSeats}
-+              {leftSeat}
-+              {sessionId === undefined || heroMeta ? null : renderSlot('hookah.composer.facts', {})}
-+            </div>
-+          </div>
-+        ) : null}
-       </div>
+-        </div>
+-      </div>
 -      <div className={css.dock} data-composer-dock>
 -        {variant === 'composer' && input !== undefined && sessionId !== undefined
 -          ? renderSlot('conversation.composer.dock', {})
 -          : null}
 -        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
--      </div>
++        ) : null}
+       </div>
 +      {heroBelow && <div className={css.huiHeroBelow}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
 +      {restyled ? null : (
 +        <div className={css.dock} data-composer-dock>

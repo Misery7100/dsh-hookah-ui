@@ -594,7 +594,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] [role='switch'] {
 
 /* Spec 0042 rows 21 and 22: the pointer on what dsh gives another colour, or
    none. A fill of its own stays and takes the step over it. */
-html[data-hookah-ui] :is([data-composer-dock], [data-hui-end]) button[aria-haspopup][aria-expanded='true'] {
+html[data-hookah-ui] [data-composer-dock] button[aria-haspopup][aria-expanded='true'] {
   background: var(--hui-hover);
 }
 /* The one accent mark that takes the send button's colour in dsh. */
@@ -643,7 +643,7 @@ html[data-hookah-ui] [data-textpreview-state] {
   html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] nav > span > button[aria-expanded="true"]:hover,
   html[data-hookah-ui] [data-slot="settings.launcher"] button[aria-haspopup][aria-expanded="true"]:hover,
   html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_helpButton"][aria-expanded="true"]:hover,
-  html[data-hookah-ui] :is([data-composer-dock], [data-hui-end], [data-slot='settings.section']) button[aria-haspopup][aria-expanded='true']:hover {
+  html[data-hookah-ui] :is([data-composer-dock], [data-slot='settings.section']) button[aria-haspopup][aria-expanded='true']:hover {
     background: var(--dsw-alias-interactive-bg-active);
   }
 }

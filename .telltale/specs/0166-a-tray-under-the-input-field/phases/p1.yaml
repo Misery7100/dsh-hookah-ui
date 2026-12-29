@@ -1,0 +1,97 @@
+# telltale: the log of phase 1 of spec 0166: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 166
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-29T10:16:03Z"
+  plan: |-
+    Files: InputBar.tsx (huiEnd moves into huiMeta; the phone's focus effect, data-hui-tools and the model's width in the two-row rule go), InputBar.module.css (card is the tray's surface, ::before the field; rules for huiEnd in the field, the phone's coming row and Chat's hidden row go), tokens.css + css.test.mjs (--hui-field, --hui-dock), README/CHANGELOG. Rows 1-6 govern. Unsettled: what a phone's tray has room for at the left, and how a phone's start screen shares folder and preset between the tray and the rows under it; both decided by looking at the real page.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-29T10:20:50Z"
+  attempt: 1
+  claim: |-
+    In Code's start screen the folder, the preset, the branch, New worktree and the model need 723px of the tray's 640px, so three names were cut to a few letters.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: decided
+  proposal: |-
+    ASSUMED: On a start screen that offers a branch and a worktree the preset in the tray is its icon and chevron; its name is still read out and stands in its menu. Without them it keeps its name.
+  options:
+  - "leave the model's effort out: frees 33px, not enough"
+  - "cut the names: the folder reads 'ws…'"
+  lean: the preset as an icon
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:20:50Z"
+  attempt: 1
+  claim: |-
+    A phone's tray holds about 320px: the place, what the session tells, the model and the ring do not fit, and giving way by letters left 'f.' of a branch.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Short of width, the workspace's or project's name gives way first, then the branch; the model and the ring take 60% of the tray at most. In a tray of 440px or less (a phone, a chat in the right sidebar) the effort is left out, the changes or a coordinator's counts stand at the left in place of the workspace or project and the branch, and the model's name ends in dots before they do.
+  options:
+  - "keep the place and hide the counts: hides what needs you"
+  - "two rows: takes height from the chat"
+  lean: what the session tells before the place
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T10:20:50Z"
+  attempt: 1
+  claim: |-
+    A phone's start screen has the folder, the preset, the branch and the worktree on two rows of their own; the tray has room for one of them beside the model.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: decided
+  proposal: |-
+    ASSUMED: On a phone's start screen the tray has the model alone, and the folder, the preset and the worktree keep their rows under it.
+  options:
+  - |-
+    all of them in a taller tray: the field's surface needs a height that is not known
+  lean: their rows stay
+- n: 5
+  at: "2026-12-29T10:26:08Z"
+  note: |-
+    The owner, 2026-12-29, over the built tray: 'I guess we can reduce input height back? because now it's a bit bigger than in 0.7.0'. The field is 44px with 28px buttons again and the tray 36px, 80px in all as the field and its row were in 0.7.0; a phone keeps 48px and 44px.
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:26:08Z"
+  attempt: 1
+  claim: |-
+    The field is 44px on a computer, as in 0.7.0; 48px was for the model inside it, and the owner asked for it back.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: departed
+  proposal: |-
+    ASSUMED: In every mode the input field at rest is one line with plus, the text and send, nothing else: 44px with 28px buttons, 48px with 36px buttons under 480px. A longer text takes the first rows, and plus and send stand in a row below it. Supersedes the first sentence of spec 0163 row 46.
+  options:
+  - keep 48px
+  lean: "44px, asked by the owner"
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:26:08Z"
+  attempt: 1
+  claim: |-
+    The tray is 36px, and white in light is a value of dsh's own token for the field, so the first frame, the approval, question and plan cards and the remove button of a file follow it.
+  evidence: plugins/ui/client/styles/tokens.css
+  action: departed
+  proposal: |-
+    ASSUMED: The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The field, and the cards that take its place, are white in light and #303030 in dark, the tray #f7f7f7 and #252525. The page's first frame shows the field without the tray.
+  options:
+  - |-
+    a token of its own for the field: the cards that take its place stay grey
+  lean: "dsh's token"
+- n: 8
+  at: "2026-12-29T10:26:29Z"
+  review: |-
+    21 findings: 9 fixed (light colour of the first frame, the cards and the remove button; a branch alone gives way before the model; stale comments, dead selectors, changelog wording), 5 logged (p1#2-4 and the entries on rows 1, 2), 7 are older rows this spec supersedes or behaviour kept: amended after done

@@ -56,7 +56,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Phone input field: at rest one line of 48px with plus, the model's name, the context ring and send, 16px text, 24px corners. A 36px row stands under it while a mode has something to tell there (spec 0163 row 46), or while the field or one of the row's controls has the focus or a menu is open and the permission's icon is there; the focus dsh gives the card after a send does not count. The start screen has folder, preset and worktree under the field, on two rows where one is too narrow.
+    Phone input field: at rest one line of 48px with plus, the text and send, 16px text, 24px corners, on a tray of 44px that always stands there (spec 0166 rows 2 to 5). The start screen has folder, preset and worktree under the tray, on two rows where one is too narrow.
   paths:
   - "plugins/ui/client/**"
   - "plugins/ui/patches/**"
@@ -78,6 +78,11 @@ decisions:
       Phone input field: at rest one line of 48px with attach and send, 16px text, 24px corners, nothing under it; its placeholder is the first clause of dsh's. While the field or one of the row's controls has the focus, or a menu is open, a 36px row stands under it, above the keyboard, with the permission as an icon and the model's whole name at the left and the context bar at the right; the focus dsh gives the card after a send does not count, and a field blocked until a model is chosen keeps the row. The start screen always shows its row, with folder and preset above the field. (Owner 2026-12-23: 2A)
     why: "The owner picked A of the canvas: one field for the three modes"
     from: p0#1
+  - at: "2026-12-29T10:26:51Z"
+    field: text
+    was: |-
+      Phone input field: at rest one line of 48px with plus, the model's name, the context ring and send, 16px text, 24px corners. A 36px row stands under it while a mode has something to tell there (spec 0163 row 46), or while the field or one of the row's controls has the focus or a menu is open and the permission's icon is there; the focus dsh gives the card after a send does not count. The start screen has folder, preset and worktree under the field, on two rows where one is too narrow.
+    why: "spec 0166: the owner picked B, a tray under the field"
 - id: 6
   grade: ASSUMED
   text: |-
