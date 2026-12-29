@@ -369,3 +369,7 @@ entries:
   at: "2026-12-29T11:14:42Z"
   note: |-
     New chats run in dsh's preset 'chat' unless the setting chatTools is on (owner, 2026-12-29). Checked live with a scripted model: 3 tools with it off (web_fetch and dsh's two worktree tools), 34 with it on, 34 in Code.
+- n: 29
+  at: "2026-12-29T11:45:22Z"
+  note: |-
+    Owner, 2026-12-29: the figures of the Projects start screen as wide as the field. They stood 12px in, where the rows' text begins; now 640px both, 374px both on a phone.

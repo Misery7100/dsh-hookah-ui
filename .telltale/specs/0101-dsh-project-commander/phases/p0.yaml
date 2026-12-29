@@ -2322,3 +2322,13 @@ entries:
   claim: "the successor's model is chosen as before; no model is named in the code"
   evidence: "`node --test plugins/projects/test/routes.test.js` 0 failed"
   action: decided
+- n: 241
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:45:25Z"
+  attempt: 1
+  claim: |-
+    only the margin of the figures' panel on the start screen changed; the row holds
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

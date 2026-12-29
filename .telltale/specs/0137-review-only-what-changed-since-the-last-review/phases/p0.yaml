@@ -513,3 +513,13 @@ entries:
     projects.js lost only the pin's record; who sets the skip globs is unchanged
   evidence: "`node --test plugins/projects/test/threads.test.js` 0 failed"
   action: decided
+- n: 53
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:45:26Z"
+  attempt: 1
+  claim: |-
+    only the margin of the figures' panel on the start screen changed; the row holds
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

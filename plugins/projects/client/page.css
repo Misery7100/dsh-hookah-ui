@@ -305,7 +305,8 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-home { overflow: hidden; display: flex; flex-direction: column }
 .hui-pj-home > div:not([role]) { flex: 1; min-height: 0 }
 .hui-pj-under { width: 100%; max-width: none; padding: 0 20px 32px }
-.hui-pj-under > .hui-pj-strip { margin: 32px 0 0 }
+/* As wide as the field: it reaches out as the rows do. */
+.hui-pj-under > .hui-pj-strip { margin: 32px -12px 0 }
 /* 640px for four: the week's bars need more than a number does. */
 @container hui-pj (width >= 900px) { .hui-pj-under > .hui-pj-strip { grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)) } }
 .hui-pj-under > .hui-pj-sections { margin-top: 20px }

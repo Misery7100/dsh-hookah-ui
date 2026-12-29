@@ -73,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Chat, Code and Projects each come back to where you left them: the session, or the start screen, also after a reload. Press Projects again for the overview.
 
-- The input field on the start screen of Projects is as wide as in Chat and Code.
+- The input field on the start screen of Projects is as wide as in Chat and Code, and so are the figures below it.
 
 - A click on the name hookah opens the start screen in Projects too, not the New project dialog.
 

@@ -500,7 +500,7 @@ decisions:
 - id: 43
   grade: ASSUMED
   text: |-
-    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there.
+    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. The panel of the figures begins and ends with the field, at every width.
   from: p0#13
   history:
   - at: "2026-12-29T01:51:47Z"
@@ -509,6 +509,11 @@ decisions:
       The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are From the cache and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14, and Today has half as much room again as the others there.
     why: "The owner: Cache hit, and no lines, so the uneven widths do not show"
     from: p0#15
+  - at: "2026-12-29T11:45:22Z"
+    field: text
+    was: |-
+      The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there.
+    why: "Owner, 2026-12-29: figures as wide as the field"
 - id: 44
   grade: ASSUMED
   text: |-
