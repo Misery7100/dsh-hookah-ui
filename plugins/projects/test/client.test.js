@@ -150,7 +150,9 @@ const weekOf = (now, costs, shares = []) => costs.map((cost, i) => {
   return { day: localDay(now - (6 - i) * 86400000), cost, cacheShare: shares[i] ?? null, hit: shares[i] == null ? 0 : shares[i] * 10, input }
 })
 const projectOf = (id, name, extra = {}) => ({ id, name, dirs: [`/w/${id}`], preset: '', checks: {}, memory: 'MEMORY.md', threadModel: none, coordinatorModel: none, threads: [], own: {}, ...extra })
-const threadOf = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `hookah/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: Date.now(), ...extra })
+/** One time for all: threads made a millisecond apart would change places in lists sorted by age. */
+const BORN = Date.now()
+const threadOf = (sessionId, task, state, extra = {}) => ({ sessionId, task, state, live: true, branch: `hookah/${sessionId}`, worktree: `/w/${sessionId}`, dir: '/w/dot', createdAt: BORN, ...extra })
 
 test('a project in the sidebar has a menu: only what can act, and each entry does what its page does (0165 row 14)', async () => {
   const led = (sessionId, more) => ({ sessionId, state: 'idle', live: true, ...more })
