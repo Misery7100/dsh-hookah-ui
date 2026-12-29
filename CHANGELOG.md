@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar, and shows in a started session only.
 
+- No loader flashes beside the model's name while a new model or effort is saved; the chosen row in the menu has it.
+
 - The session panel no longer has the section Environment, whose folder, branch and changes stand under the input field. A docked panel with nothing in it takes no room until something comes. Settings, Hookah Harness, Look brings the section back.
 
 - The card over a change request has a line for each fact, with its own icon: the review, the checks, the branch. "Review required" stands there only where the repository's rules ask for a review.

@@ -75,10 +75,22 @@ index 5f31baa..b7c6f78 100644
 +  color: var(--dsw-alias-label-primary);
 +}
 diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
-index 3cb84c2..986e43d 100644
+index 3cb84c2..85cf7bc 100644
 --- a/src/client/ModelSelect.tsx
 +++ b/src/client/ModelSelect.tsx
-@@ -79,8 +79,8 @@ interface EffortChoice {
+@@ -23,9 +23,8 @@
+  * client-owned vocabulary. A rejected selection announces through the shared
+  * transient Toast anchored to the composer card; the in-menu strip with
+  * Retry remains the catalog-load surface. While the directory's pending
+- * selection is unsettled, the trigger shows a spinner in place of its
+- * chevron, and each row whose value that selection carries shows one in place
+- * of its check mark.
++ * selection is unsettled, each row whose value that selection carries shows
++ * a spinner in place of its check mark.
+  */
+ import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import {
+@@ -79,8 +78,8 @@ interface EffortChoice {
   * @returns the trigger and, while open, the two-level menu.
   */
  export function ModelSelect(
@@ -89,7 +101,7 @@ index 3cb84c2..986e43d 100644
      & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
  ) {
    const state = useSyncExternalStore(
-@@ -88,9 +88,13 @@ export function ModelSelect(
+@@ -88,9 +87,13 @@ export function ModelSelect(
      () => directory.getSnapshot(),
    )
    const mobile = useMobile()
@@ -103,7 +115,7 @@ index 3cb84c2..986e43d 100644
    const [query, setQuery] = useState('')
    const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
    const [selectionFocus, setSelectionFocus] = useState(false)
-@@ -251,10 +255,10 @@ export function ModelSelect(
+@@ -251,10 +254,10 @@ export function ModelSelect(
    }, [available, open, pane, filteredGroups])
  
    useLayoutEffect(() => {
@@ -116,7 +128,7 @@ index 3cb84c2..986e43d 100644
  
    const changeQuery = useCallback((next: string): void => {
      setQuery(next)
-@@ -273,7 +277,8 @@ export function ModelSelect(
+@@ -273,7 +276,8 @@ export function ModelSelect(
      setQuery('')
      setHighlightedIndex(null)
      if (currentChoice === undefined) paneFocus.current = 'drill'
@@ -126,7 +138,7 @@ index 3cb84c2..986e43d 100644
      setOpen(true)
      reload()
    }
-@@ -313,7 +318,7 @@ export function ModelSelect(
+@@ -313,7 +317,7 @@ export function ModelSelect(
  
    const moveFocus = (offset: number): void => {
      const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
@@ -135,7 +147,7 @@ index 3cb84c2..986e43d 100644
      ) ?? [])
      if (items.length === 0) return
      const active = items.findIndex(item => item === document.activeElement)
-@@ -341,7 +346,7 @@ export function ModelSelect(
+@@ -341,7 +345,7 @@ export function ModelSelect(
        close(true)
        return
      }
@@ -144,7 +156,7 @@ index 3cb84c2..986e43d 100644
        event.preventDefault()
        if (!busy && visibleModels.length > 0) {
          const direction = event.key === 'ArrowDown' ? 1 : -1
-@@ -351,7 +356,7 @@ export function ModelSelect(
+@@ -351,7 +355,7 @@ export function ModelSelect(
        return
      }
      // The search field is the model pane's only text input.
@@ -153,7 +165,7 @@ index 3cb84c2..986e43d 100644
        && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
        if (event.key === 'Tab' && visibleModels.length === 0) return
        event.preventDefault()
-@@ -385,7 +390,7 @@ export function ModelSelect(
+@@ -385,7 +389,7 @@ export function ModelSelect(
        }
        if (focused !== triggerRef.current) return
        event.preventDefault()
@@ -162,7 +174,19 @@ index 3cb84c2..986e43d 100644
          setHighlightedIndex(null)
          searchRef.current?.focus()
          return
-@@ -557,11 +562,11 @@ export function ModelSelect(
+@@ -540,9 +544,8 @@ export function ModelSelect(
+           {currentChoice === undefined ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, 'trigger', true)}
+         </span>
+         {effortLabel !== undefined && <span className={css.triggerEffort}>{effortLabel}</span>}
+-        {busy
+-          ? <StateDot state="ongoing" />
+-          : <IconChevronDownOutlineRegular className={clsx(css.chevron, open && css.chevronOpen)} />}
++        {/* hookah-harness (spec 0163 row 46): no loader here, it would look like the context ring; the chosen row has one. */}
++        <IconChevronDownOutlineRegular className={clsx(css.chevron, open && css.chevronOpen)} />
+       </button>
+ 
+       {/* Portaled to the application document's body so the sidebar and
+@@ -557,11 +560,11 @@ export function ModelSelect(
            className={clsx(css.menu, (pane.kind === 'root' || pane.kind === 'detail') && css.settingsMenu)}
            style={anchorStyle}
            // A detail pane holds plugin controls and prose, not menu items.
@@ -176,7 +200,7 @@ index 3cb84c2..986e43d 100644
              <>
                <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill(MODEL_PANE) }}>
                  <span className={css.cellLabel}>{t('menu.model')}</span>
-@@ -577,11 +582,11 @@ export function ModelSelect(
+@@ -577,11 +580,11 @@ export function ModelSelect(
                    <IconChevronRightOutlineRegular className={css.cellChevron} />
                  </button>
                )}
@@ -190,7 +214,7 @@ index 3cb84c2..986e43d 100644
              <>
                {showSearch && <div className={css.searchRow}>
                  <Input
-@@ -684,6 +689,22 @@ export function ModelSelect(
+@@ -684,6 +687,22 @@ export function ModelSelect(
              </>
            )}
  
