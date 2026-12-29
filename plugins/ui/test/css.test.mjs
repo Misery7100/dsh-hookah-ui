@@ -147,7 +147,7 @@ test('a phone keeps its account row, its hint and its presses', () => {
   assert.match(touch, /:is\(button, a\):active:not\(:disabled\) \{\s*opacity: 0\.6/)
   assert.match(css, /> div > div:last-child \{\s*padding-block: 8px var\(--hui-foot, 8px\)/)
   const field = readFileSync('plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css', 'utf8')
-  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 4px 4px auto 6px;\s*white-space: nowrap;/, 'Safari draws the ellipsis in a block only')
+  assert.match(field, /\.huiCard \.placeholder \{\s*display: block;\s*inset: 4px 4px auto;\s*white-space: nowrap;/, 'Safari draws the ellipsis in a block only')
 })
 
 test('a script writes no name that is a token: Mr. Coal got a shadow for a height by it (0163)', () => {

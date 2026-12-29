@@ -2840,3 +2840,13 @@ entries:
     The new part and its rules are scoped under html[data-hookah-ui] and leave with the bundle (0163 row 46)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 272
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T02:50:21Z"
+  attempt: 1
+  claim: |-
+    Only gaps inside the conversation copy's field changed; the rules stay scoped to the look (0163 row 46)
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided
