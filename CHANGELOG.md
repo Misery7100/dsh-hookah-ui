@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
 ### Added
 
 - A switch beside the name in the sidebar has Chat, Code and Projects. Projects lists your projects, each with who waits for you and what works; a click opens its coordinator. The switch follows the session you open and has an amber dot while something waits for you.
@@ -75,8 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The input field on the start screen of Projects is as wide as in Chat and Code, and so are the figures below it.
 
-- A click on the name hookah opens the start screen in Projects too, not the New project dialog.
-
 - The input field is the same in Chat, Code and Projects, and holds only what you write. The row under it has the model and the context at its right end. The context is a ring now, no longer a bar, and shows in a started session only.
 
 - No loader flashes beside the model's name while a new model or effort is saved; the chosen row in the menu has it.
@@ -103,7 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The figures in Projects stand without lines between them, under shorter names: Cache hit and First-try passes.
 
-- The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it still starts something new: a session, a chat or a project.
+- The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it opens the start screen of Chat, Code or Projects, whichever is on.
 
 - In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.
 
@@ -649,7 +649,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/hookah-harness/compare/v0.7.0...HEAD
+[unreleased]: https://github.com/Misery7100/hookah-harness/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Misery7100/hookah-harness/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Misery7100/hookah-harness/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Misery7100/hookah-harness/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Misery7100/hookah-harness/compare/v0.4.0...v0.5.0

@@ -3071,3 +3071,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
   action: decided
+- n: 295
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T13:23:58Z"
+  attempt: 1
+  claim: |-
+    0.8.0 changes only the version in package.json; it is still the one package hookah-harness with the same bundle patches and engines.dsh
+  evidence: |-
+    `node --test plugins/ test/` in two halves: 581 tests, 0 fail; the packed 0.8.0 ran in a throwaway dsh 0.3.0-rc.2, its page opened in Chat, Code and Projects without an error
+  action: decided
