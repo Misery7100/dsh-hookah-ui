@@ -3056,3 +3056,18 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
   action: decided
+- n: 293
+  at: "2026-12-29T11:59:23Z"
+  note: |-
+    Owner, 2026-12-29: Context Insights redrawn too. Its plugin dsh-context draws a sheet of dense lines; ours is a mask over it in the sidebar, under the insights switch, a rounded sheet with three free lines.
+- n: 294
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:59:23Z"
+  attempt: 1
+  claim: |-
+    one more icon as a CSS mask over another plugin's svg; dsh's files stay untouched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
+  action: decided

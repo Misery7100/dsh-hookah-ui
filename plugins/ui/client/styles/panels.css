@@ -449,3 +449,9 @@ html[data-hookah-ui~="requests"] [class*="_primaryAction"] > svg[class*="_mergeC
 html[data-hookah-ui~="requests"] [class*="_primaryAction"] > svg[class*="_mergeCaretOpen"] {
   transform: rotate(180deg);
 }
+
+/* Its entry in the sidebar: the same sheet with air between its lines, as our other icons (spec 0001 row 66). */
+html[data-hookah-ui~="insights"] [data-slot="sidebar"] nav [data-plugin="dsh-context"] > svg {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='2' width='16' height='20' rx='3.5'/%3E%3Cpath d='M8.4 8h3.6M8.4 12h7.2M8.4 16h5.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
