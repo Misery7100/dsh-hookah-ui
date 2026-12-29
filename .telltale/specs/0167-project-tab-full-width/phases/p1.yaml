@@ -1,0 +1,125 @@
+# telltale: the log of phase 1 of spec 0167: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 167
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-29T18:56:03Z"
+  plan: |-
+    Files: plugins/projects/client/Project.jsx (Inside as work and aside, cards, Done in groups, pull requests without a row; rows 2, 3, 5, 6, 8), rows.jsx (bar of stages, line row without a mark, an opened thread in either place; rows 4, 7), numbers.jsx (Meter, weekdays; row 3), state.js (stage of a row, group of a day; rows 4, 6), coordinator.jsx (the field hidden, the way to Chat; rows 1, 8), page.css (rows 2, 3, 4, 9), words.js, tests, CHANGELOG. The line of figures, the strip on a project's page and the folds go. Not settled by the spec: the stage of each state, taken from where the work stands (CI and an opening pull request are the check, a conflict is the merge). LOCKED rows touched by path (0101, 0102, 0104, 0105, 0110, 0116, 0128, 0134, 0137, 0140, 0149): close-outs, no change of meaning.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    The page outside a session needs a widest size, and a project without a coordinator has a start screen of its own in the look.
+  evidence: plugins/projects/client/page.css:6
+  action: departed
+  proposal: |-
+    ASSUMED: From 1080px of its own width the view has two columns that scroll apart: the work, and at the right an aside of 384px with the state of the project. Below that the aside stands on top as three figures in a row, without the week's bars and its sums. The page of a project no session shows has the same under its header, in one scroll and at most 1440px wide. In the look a project without a coordinator has its start screen instead, with the sections alone under the field.
+  options:
+  - |-
+    Two columns on that start screen too: the field would stand off the middle
+  - |-
+    The sections alone: what it spent is read on its settings and the overview
+  lean: The sections alone
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    The old figure Coordinator led to its session; on a page outside one nothing else does.
+  evidence: plugins/projects/client/Project.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over; then, outside its session, Open session; Roll over while one is due; and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one; one archived in dsh reads 'Archived'.
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    An approved pull request that is not ready yet neither waits for the owner nor failed.
+  evidence: plugins/projects/client/rows.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: A thread's row is one line: title, '#12' of its pull request, its one action, a bar of four stages (work, check, review, merge) with the state in words, age, cost. The stages before the thread's own are grey, its own is blue and pulses while something runs, amber when it waits for the owner, red when it failed, green when its pull request is approved, grey when it rests or waits for the coordinator. A queued start has no stage lit. The bar's label and tooltip say 'Stage 2 of 4: check'. A working thread says its step, a thread the coordinator has reviewed 'In review'. The rows have no other mark.
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    A repository that could not be read has to be said somewhere, also with no pull request to list.
+  evidence: plugins/projects/client/Project.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The sections are Needs you, In progress, Pull requests and Done; they do not fold. A pull request of a thread that stands under Needs you or In progress is not repeated: its number, checks and review go to the thread. Pull requests holds the rest, those of other people and of closed threads, and what could not be read; it is not drawn without either.
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    With nine rows or fewer all of Done is on screen, so there is nothing to find.
+  evidence: plugins/projects/client/Project.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: Done stands in groups by the day of the last report (Today, Yesterday, This week, Earlier), newest first, and shows nine until 'Show all <n>' is pressed. A row there has no bar and says its state only when it is Resolved or its pull request was closed. With more than nine, Find at the right end of its heading opens a field that searches all of them by title and pull request number; Escape closes it.
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    Beside the list the row and its actions stand far from the opened thread, and a closed thread is at no stage.
+  evidence: plugins/projects/client/rows.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: A click on a thread's row shows it: with two columns in the aside, in place of the project's state, with its title, a button that closes it and gives the keyboard back to the row, the bar (none for what is done) and the state; else under its row. It shows its actions, the last report, the criteria, and its facts by name (pull request with checks and review, turn and its age, tokens with the cached share and cost, context, a missing check command, a failed push). In the aside Open session and Open PR are always among the actions; under the row those the row has are left out. No branch, path, id or model (0128 row 13).
+- n: 8
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    The look draws the coordinator's real question in a place of its own over the field, which has to be hidden with it.
+  evidence: plugins/projects/client/page.css
+  action: departed
+  proposal: |-
+    ASSUMED: A question, plan or approval the coordinator waits on stands as a card over the sections, 'The coordinator asks you' with the question and Answer in Chat, which shows the view Chat; the look's own card for it is hidden with the field. With no thread open or queued, an idle coordinator, no watched pull request and nothing else that waits, the card says 'Nothing at work. Tell the coordinator in Chat what comes next.' with Go to Chat. In dsh's own look, which offers no way to switch the view, the cards have no button.
+- n: 9
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T19:09:34Z"
+  attempt: 1
+  claim: |-
+    On 390px the words beside the figures and a resolved row's state do not fit.
+  evidence: plugins/projects/client/page.css
+  action: departed
+  proposal: |-
+    ASSUMED: Below 620px of width a row has two lines, the title with its action at the right and under it the bar, the state and the age; the cost and the pull request's number are left out. In Done rows stay one line with the cost, and 'Resolved' is left out beside Archive. The three figures stand without the words beside them and without the coordinator's sentence.
+  options:
+  - |-
+    The figures one under another with their words: the threads start below the first screen
+  - The figures alone
+  lean: The figures alone
+- n: 10
+  at: "2026-12-29T19:09:35Z"
+  note: |-
+    From the review: also fixed the label "Stage 5 of 4", a day of 25 hours, a number that Find did not find, what the coordinator does as dsh knows it, the way to Chat being missing at first, notes at the pane's edge, dead styles, the README. Deliberately kept: below two columns the figures are drawn first and read last.
+- n: 11
+  at: "2026-12-29T19:09:35Z"
+  review: |-
+    25 findings: 14 fixed, 8 logged (p1#1-8), the older rows of finding 25 amended after the phase, 2 kept as they are (the reading order, no unit test of the attribute, which was checked in a browser)

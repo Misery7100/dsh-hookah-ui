@@ -12,6 +12,8 @@ export function useKept() {
   useEffect(() => {
     const tell = () => setTick(n => n + 1)
     told.add(tell)
+    // What was set between the drawing and here.
+    tell()
     return () => { told.delete(tell) }
   }, [])
 }

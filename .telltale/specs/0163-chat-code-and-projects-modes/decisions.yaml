@@ -44,7 +44,7 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    A coordinator's session has a view Project beside Chat and Trajectory: a line of figures with Pause, the proposed rules, and the project's threads, pull requests and what is done in sections that fold (0164 rows 1 to 5). Its settings are behind the gear in the session's header (0164 row 6). It has no New thread: the coordinator starts threads. The input field stays under it.
+    A coordinator's session has a view Project beside Chat and Trajectory: the coordinator's question, the proposed rules, the project's threads, pull requests and what is done, and beside them its state with Pause (spec 0167). Its settings are behind the gear in the session's header (0164 row 6). It has no New thread: the coordinator starts threads. The input field is hidden while it shows (0167 row 1).
   paths:
   - "plugins/projects/client/**"
   history:
@@ -59,6 +59,12 @@ decisions:
     was: |-
       A coordinator's session has a view Project beside Chat and Trajectory: the strip of figures, the tabs Threads, Pull requests and History with their rows, proposed rules, Pause and Settings. It has no New thread: the coordinator starts threads. It is the project page of 0162 without its title and back link, and the input field stays under it.
     why: The layout the owner picked on 2026-12-29 (spec 0164).
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      A coordinator's session has a view Project beside Chat and Trajectory: a line of figures with Pause, the proposed rules, and the project's threads, pull requests and what is done in sections that fold (0164 rows 1 to 5). Its settings are behind the gear in the session's header (0164 row 6). It has no New thread: the coordinator starts threads. The input field stays under it.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 6
   grade: ASSUMED
   text: |-
@@ -294,10 +300,17 @@ decisions:
 - id: 21
   grade: ASSUMED
   text: |-
-    In the view Project the coordinator's own question has no row and the figure Coordinator is no link; its question stands in the input field below.
+    In the view Project the coordinator's own question has no row: it stands as a card over the sections (0167 row 8). The figure Coordinator is no link there.
   paths:
   - "plugins/projects/client/**"
   from: p1#6
+  history:
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      In the view Project the coordinator's own question has no row and the figure Coordinator is no link; its question stands in the input field below.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 22
   grade: ASSUMED
   text: |-

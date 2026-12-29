@@ -2438,3 +2438,13 @@ entries:
   claim: "recording a review names no model; the row holds"
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 252
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T19:10:03Z"
+  attempt: 1
+  claim: |-
+    The new layout of the view Project is in the same factory; the bundle requires only React and the shared controls
+  evidence: "`node build/index.mjs --check` 0 failed"
+  action: decided

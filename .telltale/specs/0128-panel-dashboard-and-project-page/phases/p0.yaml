@@ -2160,3 +2160,43 @@ entries:
   claim: "only the name field of New project moved under its label; the row holds"
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 206
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T19:10:03Z"
+  attempt: 1
+  claim: |-
+    The view Project and the page of an archived project have the new layout; which place shows what did not change
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 207
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T19:10:03Z"
+  attempt: 1
+  claim: |-
+    One row is open at a time over all sections, at the right or in place; no folds are left
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 208
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T19:10:03Z"
+  attempt: 1
+  claim: |-
+    New thread stays only on the page of a project nobody coordinates; the view of the session has none
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided
+- n: 209
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T19:10:03Z"
+  attempt: 1
+  claim: |-
+    The aside and the opened row show no branch, path, id or model; the canvas drew branch and model, and they were left out
+  evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
+  action: decided

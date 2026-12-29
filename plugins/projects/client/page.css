@@ -2,6 +2,8 @@
    Amber waits for the owner, red has failed, grey works, blue measures (0162 rows 3, 5). The page measures itself, not the window. */
 .hui-pj { height: 100%; overflow: auto; container: hui-pj / inline-size; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px }
 .hui-pj-page { box-sizing: border-box; max-width: 1056px; margin: 0 auto; padding: 28px 48px 48px }
+/* One project has two columns where there is room (0167 row 2). */
+.hui-pj-page[data-one] { max-width: 1440px }
 .hui-pj-page h1, .hui-pj-page h2, .hui-pj-page h3, .hui-pj-page p { margin: 0 }
 .hui-pj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .hui-pj-top > h1 { flex: 1; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 500; overflow-wrap: anywhere }
@@ -13,11 +15,12 @@
 .hui-pj-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px }
 .hui-pj-buttons > .hui-pj-note:first-child { flex: 1 1 240px }
 .hui-pj-buttons > .hui-pj-note:first-child::first-letter { text-transform: uppercase }
-/* As a view of the coordinator's session the page ends above the input field, whose height dsh gives. */
-.hui-pj-view { box-sizing: border-box; padding-bottom: calc(var(--dsh-composer-height, 152px) + 8px) }
-.hui-pj-view > .hui-pj-page { max-width: 896px; padding: 12px 32px 24px }
+/* As a view of the coordinator's session it has the whole pane, and the field waits unseen with what was typed (0167 row 1). */
+[data-hookah-whole] :is([data-composer-seat], [data-hui-takeover]) { display: none }
+.hui-pj-view > .hui-pj-page { display: flex; flex-direction: column; max-width: none; height: 100%; padding: 0 }
+.hui-pj-view > .hui-pj-page > :is(.hui-pj-note, .hui-kit-failed) { margin: 0; padding: 16px 32px 0 }
 .hui-pj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:focus-visible, .hui-pj-fold:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--hui-kit-blue); outline-offset: 2px; border-radius: 6px }
+button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-all > button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--hui-kit-blue); outline-offset: 2px; border-radius: 6px }
 
 .hui-pj-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 20px; border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent) }
 .hui-pj-cell { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 11px 16px 12px }
@@ -28,14 +31,6 @@ button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:
 .hui-pj-said b[data-level="soft"] { color: var(--hui-kit-ask) }
 .hui-pj-said b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
 .hui-pj-cell > .hui-kit-button { position: relative; margin: 0 -8px -3px 0; padding: 0 8px }
-/* The coordinator's whole figure leads to its session. */
-.hui-pj-to { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer }
-.hui-pj-to::after { content: ''; position: absolute; inset: 0; border-radius: 12px }
-.hui-pj-to:hover { color: var(--dsw-alias-label-primary) }
-.hui-pj-ring { flex: none; fill: none; stroke-width: 3; stroke: var(--hui-kit-blue) }
-.hui-pj-ring > circle:first-child { stroke: var(--dsw-alias-border-l3) }
-.hui-pj-ring[data-level="soft"] > circle:last-child { stroke: var(--hui-kit-ask) }
-.hui-pj-ring[data-level="cap"] > circle:last-child { stroke: var(--dsw-alias-state-error-primary) }
 .hui-pj-week { flex: none; display: flex; align-items: flex-end; gap: 3px; width: 72px; height: 24px }
 .hui-pj-week i { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--dsw-alias-border-l3) }
 .hui-pj-week i:last-child { background: var(--hui-kit-blue) }
@@ -45,7 +40,6 @@ button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:
 .hui-pj-squares i[data-check="failed"] { background: var(--dsw-alias-state-error-primary) }
 
 .hui-pj-page .hui-pj-head { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 18px; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
-.hui-pj-strip + section > .hui-pj-head.hui-pj-head, .hui-pj-strip + .hui-pj-table > section:first-child > .hui-pj-head.hui-pj-head { margin-top: 0 }
 .hui-pj-head > span { font-weight: 400; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums }
 .hui-pj-head > button { margin-inline: auto -12px }
 /* A page's lists are one table: their rows share the columns, so costs and buttons stand under each other, open or not. */
@@ -88,27 +82,72 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-project > .hui-pj-cost > span { display: block; color: var(--dsw-alias-label-tertiary) }
 .hui-pj-folder { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--dsw-alias-interactive-bg-hover) }
 
-/* A project's own threads: one table of lines, whose last column is the cost (0164 rows 2, 4, 5). */
-.hui-pj-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 28px }
-.hui-pj-one { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); white-space: nowrap; font-variant-numeric: tabular-nums }
-.hui-pj-one > b { margin-inline-start: 2px; font-weight: 500; color: var(--dsw-alias-label-primary) }
-.hui-pj-one > b[data-level="soft"] { color: var(--hui-kit-ask) }
-.hui-pj-one > b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
-.hui-pj-ends { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-inline-start: auto }
-.hui-pj-ends > .hui-kit-quiet:last-child { margin-inline-end: -12px }
-.hui-pj-sections { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(104px, auto) minmax(56px, auto) minmax(56px, auto) }
+/* One project: its threads, and beside them its state or the thread that was clicked (spec 0167). */
+.hui-pj-split { display: grid; grid-template-columns: minmax(0, 1fr) }
+.hui-pj-work, .hui-pj-aside { min-width: 0; padding: 16px 32px 32px }
+.hui-pj-aside { order: -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; padding-bottom: 0 }
+.hui-pj-aside::after { content: ''; order: 2; grid-column: 1 / -1; margin-top: 16px; border-bottom: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-top ~ .hui-pj-split { margin: 16px 0 0 }
+.hui-pj-top ~ .hui-pj-split > div { padding-inline: 0 }
+.hui-pj-top ~ .hui-pj-split:not([data-wide]) > .hui-pj-aside { padding-inline: 0 }
+.hui-pj-page .hui-pj-part > h3 { font-size: 13px; line-height: 20px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
+.hui-pj-figure { margin: 2px 0 0; font-size: 13px; line-height: 32px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums }
+.hui-pj-figure > b { margin-inline-end: 4px; font-size: 24px; font-weight: 500; color: var(--dsw-alias-label-primary) }
+.hui-pj-figure > b[data-level="soft"] { color: var(--hui-kit-ask) }
+.hui-pj-figure > b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
+.hui-pj-meter.hui-pj-meter { display: block; width: 100%; margin: 6px 0 }
+.hui-pj-meter[data-level="soft"] > i { background: var(--hui-kit-ask) }
+.hui-pj-meter[data-level="cap"] > i { background: var(--dsw-alias-state-error-primary) }
+.hui-pj-part > .hui-pj-note { margin-top: 8px }
+.hui-pj-part > .hui-pj-squares { padding: 8px 0 }
+.hui-pj-aside > .hui-pj-buttons { order: 1; grid-column: 1 / -1; margin-top: 12px }
+.hui-pj-split:not([data-wide]) .hui-pj-wide { display: none }
+.hui-pj-weekdays { display: flex; gap: 8px; font-size: 11px; line-height: 16px; text-align: center; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-weekdays > span { flex: 1; min-width: 0; overflow: hidden }
+.hui-pj-weekdays > span:last-child { color: var(--dsw-alias-label-primary) }
+.hui-pj-sums, .hui-pj-known { margin: 10px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-sums > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0 }
+.hui-pj-sums dd { margin: 0; color: var(--dsw-alias-label-primary); font-variant-numeric: tabular-nums }
+.hui-pj-known { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-known > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 3px 0 }
+.hui-pj-known dd { margin: 0; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere }
+
+/* Two columns, each with a scroll of its own where the pane is all theirs. */
+.hui-pj-split[data-wide] { grid-template-columns: minmax(0, 1fr) 384px }
+.hui-pj-split[data-wide] > .hui-pj-aside { order: 0; display: block; margin: 0; padding: 16px 28px 32px; border-inline-start: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-split[data-wide] > .hui-pj-aside::after { content: none }
+.hui-pj-view > .hui-pj-page > .hui-pj-split[data-wide] { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) }
+.hui-pj-view > .hui-pj-page > .hui-pj-split[data-wide] > :is(.hui-pj-work, .hui-pj-aside) { position: relative; overflow: auto }
+.hui-pj-top ~ .hui-pj-split[data-wide] > .hui-pj-work { padding-inline-end: 32px }
+[data-wide] :is(.hui-pj-part, .hui-pj-buttons) + .hui-pj-part { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pj-aside .hui-pj-week { width: auto; gap: 8px; height: 64px; margin-top: 18px }
+.hui-pj-aside .hui-pj-week > i { border-radius: 3px 3px 0 0 }
+.hui-pj-aside .hui-pj-weekdays { margin-top: 4px }
+
+.hui-pj-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 4px 0 12px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent) }
+.hui-pj-card > div { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere }
+.hui-pj-card p:first-child { font-weight: 500 }
+.hui-pj-card p:first-child[data-tone="ask"] { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hui-kit-ask) }
+.hui-pj-card p:not([data-tone]) + p { font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-card p + p { margin-top: 2px }
+
+/* The threads: one table of lines, whose last column is the cost (0167 row 4). */
+.hui-pj-sections { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto) minmax(56px, auto) minmax(56px, auto) }
 .hui-pj-sections > section, .hui-pj-sections > p { grid-column: 1 / -1; min-width: 0 }
 .hui-pj-sections > .hui-pj-list { grid-template-columns: subgrid }
-.hui-pj-sections > .hui-pj-list:not([data-folded]) > .hui-pj-head { margin-bottom: 6px }
 .hui-pj-sections > .hui-pj-note { padding: 18px 0 }
-/* Headings of folded sections stand together. */
-.hui-pj-page .hui-pj-list[data-folded] + .hui-pj-list[data-folded] > .hui-pj-head { margin-top: 0 }
-.hui-pj-list > .hui-kit-failed { grid-column: 1 / -1; padding: 6px 0 }
-.hui-pj-fold.hui-pj-fold { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
-.hui-pj-fold:hover { color: var(--dsw-alias-label-primary) }
-.hui-pj-fold > span { color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums }
-.hui-pj-row[data-line] { padding-block: 6px }
-.hui-pj-row[data-line] > .hui-pj-mark { height: 28px }
+.hui-pj-sections .hui-pj-head.hui-pj-head { margin-top: 20px; font-size: 14px; font-weight: 500; color: var(--dsw-alias-label-primary) }
+.hui-pj-sections > .hui-pj-list:first-child > .hui-pj-head.hui-pj-head { margin-top: 0 }
+.hui-pj-ends { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 4px; margin-inline: auto -12px }
+.hui-pj-ends > input { width: 200px; height: 32px; margin-inline-end: 12px; padding: 0 12px }
+.hui-pj-page .hui-pj-day { grid-column: 1 / -1; margin: 8px 0 0; font-size: 12px; line-height: 24px; font-weight: 400; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-page .hui-pj-head + .hui-pj-day { margin-top: 0 }
+.hui-pj-all, .hui-pj-list > .hui-pj-note, .hui-pj-list > .hui-kit-failed { grid-column: 1 / -1; padding: 6px 0 }
+.hui-pj-all > button { min-height: 28px; border: 0; padding: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.hui-pj-all > button:hover { color: var(--dsw-alias-label-primary) }
+.hui-pj-row[data-line] { padding-block: 7px }
+.hui-pj-list[data-calm] > .hui-pj-row { padding-block: 3px }
+.hui-pj-list[data-calm] > .hui-pj-row:not([data-open]) .hui-pj-name { color: var(--dsw-alias-label-secondary) }
 .hui-pj-row[data-line] > .hui-pj-main { display: flex; align-items: flex-start; gap: 8px; min-height: 28px }
 .hui-pj-row[data-line] .hui-pj-name { flex: 0 1 auto; width: auto; min-width: 0; padding-block: 4px; line-height: 20px }
 .hui-pj-nr { flex: none; font-size: 13px; line-height: 28px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums }
@@ -117,11 +156,21 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-row[data-line] .hui-pj-act > .hui-kit-quiet { min-width: 0 }
 .hui-pj-facts { display: contents }
 .hui-pj-facts > span { margin-inline-start: 20px; font-size: 13px; line-height: 28px; color: var(--dsw-alias-label-secondary); white-space: nowrap; font-variant-numeric: tabular-nums }
-.hui-pj-facts > .hui-pj-cost { grid-column: 5 }
+.hui-pj-facts > .hui-pj-cost { grid-column: 4 }
+.hui-pj-stands { display: flex; align-items: center; gap: 10px }
 /* A pull request has no age or cost. Its words take the room there is and widen no column. */
-.hui-pj-facts > .hui-pj-wide { grid-column: 3 / -1; contain: inline-size; overflow: hidden; text-overflow: ellipsis }
-.hui-pj-facts > .hui-pj-state[data-tone="ask"] { color: var(--hui-kit-ask) }
-.hui-pj-facts > .hui-pj-state[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }
+.hui-pj-stands[data-whole] { grid-column: 2 / -1; contain: inline-size; overflow: hidden }
+.hui-pj-stands[data-whole] > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.hui-pj-track { flex: none; display: flex; gap: 3px; color: var(--hui-kit-blue) }
+.hui-pj-track > i { width: 16px; height: 4px; border-radius: 2px; background: var(--dsw-alias-border-l3) }
+.hui-pj-track > i[data-at="past"] { background: var(--dsw-alias-label-tertiary) }
+.hui-pj-track > i[data-at="here"] { background: currentColor }
+.hui-pj-track:is([data-tone="rest"], [data-tone="done"]) { color: var(--dsw-alias-label-tertiary) }
+.hui-pj-track[data-tone="ask"] { color: var(--hui-kit-ask) }
+.hui-pj-track[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }
+.hui-pj-track[data-tone="good"] { color: var(--dsw-alias-state-success-primary) }
+.hui-pj-track[data-tone="work"] > i[data-at="here"] { animation: hui-pj-work 1s ease-in-out infinite alternate }
+@media (prefers-reduced-motion: reduce) { .hui-pj-track[data-tone="work"] > i[data-at="here"] { animation: none } }
 /* What is done offers its action only to who points at it. */
 @media (hover: hover) {
   .hui-pj-list[data-calm] > .hui-pj-row:not(:hover, :focus-within, [data-open]) .hui-pj-act { position: absolute; opacity: 0; pointer-events: none }
@@ -129,7 +178,16 @@ button.hui-pj-name { cursor: pointer }
 /* As dsh's other buttons of the header. */
 .hui-pj-gear.hui-pj-gear { flex: none; gap: 0; min-width: 28px; padding: 0; color: var(--dsw-alias-label-secondary) }
 
-.hui-pj-more { grid-column: 2 / -1; padding: 10px 0 6px; cursor: auto }
+.hui-pj-more { grid-column: 2 / -1; padding: 4px 0 6px; cursor: auto }
+.hui-pj-row[data-line] > .hui-pj-more { grid-column: 1 / -1 }
+.hui-pj-more > .hui-pj-report { margin-top: 14px }
+/* The thread that was clicked, in the aside. */
+.hui-pj-one { display: flex; align-items: flex-start; gap: 8px }
+.hui-pj-page .hui-pj-one > h2 { flex: 1; min-width: 0; font-size: 15px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere }
+.hui-pj-one > .hui-pj-icon { margin: -3px -6px 0 0 }
+.hui-pj-aside .hui-pj-stands { flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-aside .hui-pj-track > i { width: 22px }
+.hui-pj-aside .hui-pj-report { max-height: none }
 .hui-pj-report { margin: 0; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-criteria { margin: 10px 0; padding: 0; list-style: none; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-criteria li { display: flex; gap: 8px; padding: 2px 0 }
@@ -238,7 +296,7 @@ button.hui-pj-name { cursor: pointer }
 @container hui-pj (width < 620px) {
   .hui-pj-page { padding: 22px 18px 36px }
   .hui-pj-cell { padding: 11px 12px 12px }
-  .hui-pj-cell > .hui-pj-week, .hui-pj-cell > .hui-pj-squares, .hui-pj-cell > .hui-pj-ring { display: none }
+  .hui-pj-cell > .hui-pj-week { display: none }
   .hui-pj-cell { align-content: flex-start }
   .hui-pj-said { white-space: normal; line-height: 20px }
   .hui-pj-list > .hui-pj-row { grid-template-columns: 26px minmax(0, 1fr) fit-content(170px) }
@@ -249,16 +307,31 @@ button.hui-pj-name { cursor: pointer }
   .hui-pj-project > .hui-pj-week { display: none }
   .hui-pj-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere }
   .hui-pj-row[data-open] .hui-pj-name { display: block }
-  .hui-pj-line { gap: 4px 20px }
-  .hui-pj-nr { display: none }
+  .hui-pj-work, .hui-pj-aside { padding-inline: 18px }
+  .hui-pj-aside { gap: 0 16px }
+  .hui-pj-figure > b { font-size: 17px }
+  /* The words beside a figure have no room; its line says how much is used. */
+  .hui-pj-figure > span, .hui-pj-part > .hui-pj-note { display: none }
+  .hui-pj-aside .hui-pj-squares > i { width: 7px; height: 7px }
   .hui-pj-row[data-line] .hui-pj-act { max-width: 160px }
-  .hui-pj-facts > .hui-pj-wide { contain: none }
   .hui-pj-row[data-line] .hui-pj-act > .hui-kit-button { height: 36px }
-  .hui-pj-sections { grid-template-columns: 26px minmax(0, 1fr) }
-  .hui-pj-sections > .hui-pj-list > .hui-pj-row { grid-template-columns: subgrid }
-  .hui-pj-facts { display: block; grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary) }
-  .hui-pj-facts > span { margin: 0; line-height: 18px; color: inherit }
-  .hui-pj-facts > span:not(:first-child, :empty)::before { content: ' · ' }
+  .hui-pj-sections { grid-template-columns: minmax(0, 1fr) auto }
+  .hui-pj-sections > .hui-pj-list:not([data-calm]) > .hui-pj-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center }
+  .hui-pj-sections > .hui-pj-list:not([data-calm]) > .hui-pj-row > .hui-pj-main { display: contents }
+  .hui-pj-sections > .hui-pj-list:not([data-calm]) .hui-pj-act { grid-area: 1 / 2 / span 2 }
+  .hui-pj-sections > .hui-pj-list:not([data-calm]) .hui-pj-nr, .hui-pj-sections > .hui-pj-list:not([data-calm]) .hui-pj-cost { display: none }
+  .hui-pj-list:not([data-calm]) > [data-line] > .hui-pj-facts { grid-area: 2 / 1; min-width: 0; display: flex; align-items: center }
+  .hui-pj-list:not([data-calm]) > [data-line] > .hui-pj-facts > span { margin: 0; line-height: 18px }
+  .hui-pj-list:not([data-calm]) > [data-line] .hui-pj-age:not(:empty)::before { content: ' · '; white-space: pre }
+  .hui-pj-facts > .hui-pj-stands[data-whole] { flex: 1 }
+  .hui-pj-track > i { width: 12px }
+  .hui-pj-sections > .hui-pj-list[data-calm] > .hui-pj-row { grid-template-columns: minmax(0, 1fr) auto auto auto; min-height: 40px }
+  .hui-pj-list[data-calm] .hui-pj-name { display: block; white-space: nowrap }
+  .hui-pj-list[data-calm] > .hui-pj-row > .hui-pj-main { align-items: center }
+  /* Archive says as much as Resolved. */
+  .hui-pj-list[data-calm] .hui-pj-state[data-state="resolved"] { display: none }
+  .hui-pj-list[data-calm] .hui-pj-row .hui-pj-cost { display: block; grid-column: 4 }
+  .hui-pj-list[data-calm] .hui-pj-facts > span { margin-inline-start: 10px }
   .hui-pj-back { min-height: 40px }
 }
 @media (width < 768px) {

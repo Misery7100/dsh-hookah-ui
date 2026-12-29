@@ -156,8 +156,11 @@ message waits for Resume.
 A project you add on the page starts its coordinator by itself. Its session panel lists the
 project's threads, one line each with its state, the resolved ones folded under them. A click
 opens the thread beside the coordinator. The menu that switches between Chat and Trajectory has a third
-view there, Project: spend, threads, pull requests, history, proposed rules, settings and pause,
-with the input field still below.
+view there, Project, which has the whole pane: the input field comes back with Chat. At the left
+stand what the coordinator asks, proposed rules, the threads, open pull requests and what is
+done, by day, with Find once there are more than nine. A bar tells how far a thread is: work,
+check, review, merge. At the right stand spend, the coordinator, pause and first-try passes, or
+the thread you click. A narrow pane has the figures on top and opens a thread under its row.
 
 ## The coordinator's tools
 

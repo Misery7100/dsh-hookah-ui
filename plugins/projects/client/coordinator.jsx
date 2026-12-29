@@ -1,5 +1,5 @@
 // A coordinator's session: its threads in the session panel, and its project as a view beside Chat and Trajectory (0163 rows 1-7).
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button as DshButton, IconSettingsOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Failed } from '../../../kit/kit.jsx'
 import { kept, setArchive } from './api.js'
@@ -89,16 +89,23 @@ export function threadsActivity({ id, status, locale, open, t }) {
 
 export const VIEW = 'hookah-project'
 
-/** The project of the coordinator on screen, under its session's own input field. */
+/** The project of the coordinator on screen, on the whole pane: the session's input field is hidden meanwhile (0167 row 1). */
 export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatus, t }) {
   const { data, error, loading, reload } = usePanelState(), asking = useSessionStatus(all => all)
   const project = projectOf(sessionId)
+  const place = useRef(null)
   useSeen('viewed', sessionId)
-  return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj hui-pj-view" data-conversation-composer-overlay=""><div className="hui-pj-page">
+  useKept()
+  useLayoutEffect(() => {
+    const scrollport = place.current?.closest('[data-conversation-scroll]')
+    scrollport?.setAttribute('data-hookah-whole', '')
+    return () => scrollport?.removeAttribute('data-hookah-whole')
+  }, [])
+  return <FactoryContext.Provider value={renderFactorySlot}><div ref={place} className="hui-kit hui-pj hui-pj-view" data-conversation-composer-overlay=""><div className="hui-pj-page">
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}
     {data && (project === undefined ? <p className="hui-pj-note">{t('notLeading')}</p>
-      : <Inside key={project.id} project={project} {...{ data, asking, now: Date.now(), openSession: openBeside, reload, onArchive: thread => setArchive({ thread }), t }} />)}
+      : <Inside key={project.id} led project={project} {...{ data, asking, now: Date.now(), openSession: openBeside, reload, onArchive: thread => setArchive({ thread }), t }} />)}
   </div></div></FactoryContext.Provider>
 }
 
@@ -108,7 +115,7 @@ export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatu
  */
 export const Gear = props => useLeads(props.sessionId) ? <Settings {...props} /> : null
 
-function Settings({ sessionId, huiShowView, huiMoveDraft, t }) {
+function Settings({ sessionId, huiShowView, huiShowChat, huiMoveDraft, t }) {
   usePanelState()
   const project = projectOf(sessionId), asked = kept.show === sessionId
   useKept()
@@ -119,6 +126,8 @@ function Settings({ sessionId, huiShowView, huiMoveDraft, t }) {
     kept.show = undefined
     huiShowView?.(VIEW)
   }, [asked])
+  // The view's own way back to the field it hides.
+  useEffect(() => { kept.showChat = huiShowChat; kept.notify(); return () => { if (kept.showChat === huiShowChat) kept.showChat = undefined } }, [sessionId, huiShowChat])
   const label = project ? fill(t('settingsOf'), { name: project.name }) : t('settings')
   return <Tooltip label={label} side="bottom" delayMs={500}><DshButton size="sm" className="hui-pj-gear" icon={<IconSettingsOutlineRegular size={16} />} aria-label={label} aria-haspopup="dialog" onClick={() => { if (project) openDialog(project, 'settings') }} /></Tooltip>
 }

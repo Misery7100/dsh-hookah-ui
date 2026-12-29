@@ -1,5 +1,5 @@
 // The strip of figures on top of both pages, and its small charts. The same numbers stand in the label for a screen reader.
-import { dayLabel, money } from './state.js'
+import { dayLabel, money, weekday } from './state.js'
 
 const height = (value, max) => ({ height: `${max > 0 && value > 0 ? Math.max(4, 100 * value / max) : 2}%` })
 const told = days => days.map(day => `${dayLabel(day.day)} ${money(day.cost)}`).join(', ')
@@ -15,9 +15,11 @@ export function Week({ days, label }) {
 /** How much of a limit is used: amber from 80%, red at it. */
 export const levelOf = (value, limit) => !(limit > 0) ? undefined : value >= limit ? 'cap' : value >= 0.8 * limit ? 'soft' : undefined
 
-/** A share of a limit as a ring; the numbers stand beside it. */
-export const Ring = ({ value, limit }) => <svg className="hui-pj-ring" data-level={levelOf(value, limit)} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-  <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength="100" strokeDasharray={`${Math.min(100, 100 * value / limit)} 100`} transform="rotate(-90 12 12)" /></svg>
+/** A share of a limit as a line; the numbers stand over it. */
+export const Meter = ({ value, limit }) => <span className="hui-pj-bar hui-pj-meter" data-level={levelOf(value, limit)} aria-hidden="true"><i style={{ width: `${Math.min(100, 100 * value / limit)}%` }} /></span>
+
+/** The names under a week's bars, which its label tells already. */
+export const Weekdays = ({ days }) => <span className="hui-pj-weekdays" aria-hidden="true">{days.map(({ day }) => <span key={day}>{weekday(day, 'short')}</span>)}</span>
 
 /** One figure: its name, the number with a few words, and a small chart or a button at the end. */
 export const Cell = ({ name, value, words, level, about, children }) => <div className="hui-pj-cell" title={about}>

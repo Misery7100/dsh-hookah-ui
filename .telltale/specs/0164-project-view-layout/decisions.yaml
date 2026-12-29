@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    A project's own threads stand in sections, without tabs: Needs you, In progress, Pull requests, Done (resolved and archived). Each has a heading button with its count and a chevron that folds it; a section without rows is not drawn. Needs you and In progress start open, Pull requests and Done folded. Done starts open when no thread is open, and stays open once the reader opened one of its rows. Pull requests is drawn once it is read, and starts open when a repository could not be read. With nothing at all the page says 'No open threads.'
+    Superseded by 0167 rows 5 and 6: the sections Needs you, In progress, Pull requests and Done do not fold.
   paths:
   - plugins/projects/client/Project.jsx
   history:
@@ -17,10 +17,16 @@ decisions:
       A project's own threads stand in sections, without tabs: Needs you, In progress, Pull requests, Done (resolved and archived). Each has a heading button with its count and a chevron that folds it; a section without rows is not drawn. Needs you and In progress start open, Pull requests and Done folded. Done starts open when no thread is open, and stays open while one of its rows is opened. Pull requests is drawn once it is read, and starts open when a repository could not be read. With nothing at all the page says 'No open threads.'
     why: What building and the review showed.
     from: p1#4
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      A project's own threads stand in sections, without tabs: Needs you, In progress, Pull requests, Done (resolved and archived). Each has a heading button with its count and a chevron that folds it; a section without rows is not drawn. Needs you and In progress start open, Pull requests and Done folded. Done starts open when no thread is open, and stays open once the reader opened one of its rows. Pull requests is drawn once it is read, and starts open when a repository could not be read. With nothing at all the page says 'No open threads.'
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 2
   grade: ASSUMED
   text: |-
-    A row of these sections is one line of at least 40px: mark, title with a grey '#12' for its pull request (left out below 620px), its one action, state, age, cost. All sections share the columns of state, age and cost; the cost is the last one, at the right edge. A row without an action gives that room to its title. The age is short ('12m ago', 'at 02:00' for a queued start); a queued start has no cost.
+    Superseded by 0167 rows 4 and 9: a thread's line has a bar of four stages in place of its mark. Still so: all sections share the columns of state, age and cost, the cost is the last one at the right edge, a row without an action gives that room to its title, the age is short ('12m ago', 'at 02:00' for a queued start), and a queued start has no cost.
   paths:
   - plugins/projects/client/rows.jsx
   history:
@@ -30,10 +36,16 @@ decisions:
       A row of these sections is one line of at least 40px: mark, title with a grey '#12' for its pull request, its one action, state, age, cost. All sections share the columns; the cost is the last one at the right edge. A row without an action gives that room to its title. The age is short ('12m ago', 'at 02:00' for a queued start); a dash stands for no cost only where the thread has none to count, else the cost as before.
     why: What building and the review showed.
     from: p1#3
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      A row of these sections is one line of at least 40px: mark, title with a grey '#12' for its pull request (left out below 620px), its one action, state, age, cost. All sections share the columns of state, age and cost; the cost is the last one, at the right edge. A row without an action gives that room to its title. The age is short ('12m ago', 'at 02:00' for a queued start); a queued start has no cost.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 3
   grade: ASSUMED
   text: |-
-    What a thread row's second line said beside its state (the exit code, whose turn it is, the round, the step) is the state's tooltip and, after the pull request's number, the first fact of the opened row. A row that does not open says it on its line: a queued start reads 'Queued · 0.5×' or 'Queued · not checked'; a pull request reads 'Review required · Draft · by bob' across the columns of state, age and cost, cut to fit with the whole in its tooltip.
+    What a thread row's second line said beside its state (the exit code, whose turn it is, the round, the step) is the state's tooltip and, but for the step, which the line itself says, the first line of the opened row or stands beside the state in the aside. A row that does not open says it on its line: a queued start reads 'Queued · 0.5×' or 'Queued · not checked'; a pull request reads 'Review required · Draft · by bob' across the columns of state, age and cost, cut to fit with the whole in its tooltip.
   paths:
   - plugins/projects/client/rows.jsx
   history:
@@ -43,16 +55,29 @@ decisions:
       What a row's second line said beside its state and age (the exit code, whose turn it is, the round, the step) is the state's tooltip and the first fact of the opened row.
     why: What building and the review showed.
     from: p1#6
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      What a thread row's second line said beside its state (the exit code, whose turn it is, the round, the step) is the state's tooltip and, after the pull request's number, the first fact of the opened row. A row that does not open says it on its line: a queued start reads 'Queued · 0.5×' or 'Queued · not checked'; a pull request reads 'Review required · Draft · by bob' across the columns of state, age and cost, cut to fit with the whole in its tooltip.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 4
   grade: ASSUMED
   text: |-
-    In Done a row's action shows on hover, on keyboard focus and while the row is open; where there is no hover it always shows. 'Archive resolved' stands at the right end of Done's heading while the section is open and has a resolved thread.
+    In Done a row's action shows on hover, on keyboard focus and while the row is open; where there is no hover it always shows. 'Archive resolved' stands at the right end of Done's heading while it has a resolved thread.
   paths:
   - plugins/projects/client/Project.jsx
+  history:
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      In Done a row's action shows on hover, on keyboard focus and while the row is open; where there is no hover it always shows. 'Archive resolved' stands at the right end of Done's heading while the section is open and has a resolved thread.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 5
   grade: ASSUMED
   text: |-
-    The coordinator's view starts with one line of figures: 'Today $1.25', with 'of $5.00' under a budget; '7 days $6.80', the coordinator's part in its tooltip; 'Context 86K of 150K', left out while no context is known, 'Coordinator Archived' for an archived one; 'First try 88%', only with a check command and at least one report, their number in its tooltip. Amber from 80% of a limit, red at it. Pause ends the line, or Unarchive for an archived project; Roll over stands before it while one is due, and while it runs the context reads 'a new one takes over' in place of its limit. Below the line stand why the project is paused and the proposed rules, if any, then the sections. No bars, ring or squares, and no line that says how many need you or work.
+    Superseded by 0167 row 3: the figures stand beside the threads, with bars, squares and the coordinator's sentence. Amber from 80% of a limit and red at it still holds.
   paths:
   - plugins/projects/client/Project.jsx
   history:
@@ -62,6 +87,12 @@ decisions:
       The coordinator's view starts with one line of figures: 'Today $1.25', with 'of $5.00' under a budget; '7 days $6.80', the coordinator's part in its tooltip; 'Context 86K of 150K'; 'First try 88%', only with a check command and at least one report. Amber from 80% of a limit, red at it. Pause ends the line; Roll over stands before it while one is due, and 'a new one takes over' while it runs. No bars, ring or squares, and no line that says how many need you or work.
     why: What building and the review showed.
     from: p1#5
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      The coordinator's view starts with one line of figures: 'Today $1.25', with 'of $5.00' under a budget; '7 days $6.80', the coordinator's part in its tooltip; 'Context 86K of 150K', left out while no context is known, 'Coordinator Archived' for an archived one; 'First try 88%', only with a check command and at least one report, their number in its tooltip. Amber from 80% of a limit, red at it. Pause ends the line, or Unarchive for an archived project; Roll over stands before it while one is due, and while it runs the context reads 'a new one takes over' in place of its limit. Below the line stand why the project is paused and the proposed rules, if any, then the sections. No bars, ring or squares, and no line that says how many need you or work.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 6
   grade: ASSUMED
   text: |-
@@ -70,8 +101,7 @@ decisions:
   - plugins/projects/client/coordinator.jsx
 - id: 7
   grade: ASSUMED
-  text: |-
-    Below 620px of width a row has two lines: the title with its action at the right, and under it state, age and cost in one line, grey but for a state that waits for the owner or failed. A refusal wraps above its button. The figures' line wraps.
+  text: Superseded by 0167 row 9. A refusal still wraps above its button.
   paths:
   - plugins/projects/client/page.css
   history:
@@ -81,3 +111,9 @@ decisions:
       Below 620px of width a row has two lines: the title with its action at the right, and under it state, age and cost in one grey line. The figures' line wraps.
     why: What building and the review showed.
     from: p1#7
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      Below 620px of width a row has two lines: the title with its action at the right, and under it state, age and cost in one line, grey but for a state that waits for the owner or failed. A refusal wraps above its button. The figures' line wraps.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)

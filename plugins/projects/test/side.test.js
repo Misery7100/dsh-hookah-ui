@@ -1,7 +1,7 @@
 // A project's row in the sidebar's mode Projects (0163 row 10).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { projectOnScreen, sideRow, waitsOf } from '../client/state.js'
+import { dayGroup, projectOnScreen, sideRow, waitsOf } from '../client/state.js'
 import { EN } from '../client/words.js'
 
 const now = 1e12, hour = 3600000
@@ -54,4 +54,14 @@ test('the project on screen is the one of its session, also from a subagent\'s a
 
 test('the dot in the switch counts a paused project and a proposed rule too', () => {
   assert.deepEqual([{}, { pausedAt: '2026-01-01' }, { ruleProposals: [{}] }].map(extra => waitsOf(project(extra))), [0, 1, 1])
+})
+
+test('the days of Done are the reader\'s, also after one with 25 hours (0167 row 6)', () => {
+  const zone = process.env.TZ
+  process.env.TZ = 'Europe/Berlin'
+  try {
+    const at = (...of) => new Date(...of).getTime(), now = at(2026, 9, 26, 9)
+    assert.deepEqual([at(2026, 9, 26, 0, 30), at(2026, 9, 25, 0, 30), at(2026, 9, 24, 23), at(2026, 9, 20, 0, 30), at(2026, 9, 19, 23)].map((time) => dayGroup(time, now)),
+      ['dayToday', 'dayYesterday', 'dayWeek', 'dayWeek', 'dayEarlier'])
+  } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone }
 })

@@ -129,7 +129,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    While the section Done of a project is open and at least one of its rows reads Resolved, its heading shows 'Archive resolved' (quiet, no icon) at its right end (0164 row 4). It opens a dialog titled 'Archive resolved threads' with 'Archive {n} resolved threads? Each worktree is removed if it has no uncommitted changes; every branch is kept. Ignored files in the worktrees, such as node_modules or .env, are deleted with them.' and Cancel and Archive (primary). Archive posts /sensencajo/thread/archive { sessionId, stop: false } for each, one at a time in the listed order, then shows 'Archived {k} of {n}.' and one '{task}: {reason}' line per refusal, the task cut to 80 characters. The run lives in the panel module (0128 row 29); no new route.
+    While at least one thread of a project's section Done is Resolved, its heading shows 'Archive resolved' (quiet, no icon) at its right end (0164 row 4). It opens a dialog titled 'Archive resolved threads' with 'Archive {n} resolved threads? Each worktree is removed if it has no uncommitted changes; every branch is kept. Ignored files in the worktrees, such as node_modules or .env, are deleted with them.' and Cancel and Archive (primary). Archive posts /sensencajo/thread/archive { sessionId, stop: false } for each, one at a time in the listed order, then shows 'Archived {k} of {n}.' and one '{task}: {reason}' line per refusal, the task cut to 80 characters. The run lives in the panel module (0128 row 29); no new route.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -143,6 +143,12 @@ decisions:
     was: |-
       While History is selected and at least one History row reads Resolved, the Threads card head shows 'Archive resolved' (outline, no icon) at its right, after the switch, over the rows the card lists (every project's on the dashboard, one project's on its page). It opens a dialog titled 'Archive resolved threads' with 'Archive {n} resolved threads? Each worktree is removed if it has no uncommitted changes; every branch is kept. Ignored files in the worktrees, such as node_modules or .env, are deleted with them.' and Cancel and Archive (primary). Archive posts /sensencajo/thread/archive { sessionId, stop: false } for each, one at a time in the listed order, then shows 'Archived {k} of {n}.' and one '{task}: {reason}' line per refusal, the task cut to 80 characters. The run lives in the panel module (0128 row 29); no new route.
     why: The layout the owner picked on 2026-12-29 (spec 0164).
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      While the section Done of a project is open and at least one of its rows reads Resolved, its heading shows 'Archive resolved' (quiet, no icon) at its right end (0164 row 4). It opens a dialog titled 'Archive resolved threads' with 'Archive {n} resolved threads? Each worktree is removed if it has no uncommitted changes; every branch is kept. Ignored files in the worktrees, such as node_modules or .env, are deleted with them.' and Cancel and Archive (primary). Archive posts /sensencajo/thread/archive { sessionId, stop: false } for each, one at a time in the listed order, then shows 'Archived {k} of {n}.' and one '{task}: {reason}' line per refusal, the task cut to 80 characters. The run lives in the panel module (0128 row 29); no new route.
+    why: |-
+      Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
 - id: 9
   grade: ASSUMED
   text: |-

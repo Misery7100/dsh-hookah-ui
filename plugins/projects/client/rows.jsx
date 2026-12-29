@@ -1,9 +1,9 @@
 // The rows of the pages: a thread, a start in the queue, or a project that waits; a thread's row opens in place (0128 rows 2, 9-13).
 import { useEffect, useState } from 'react'
-import { IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconCloseOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { useSave } from './api.js'
-import { HISTORY, OPENS_SESSION, ago, briefly, clock, goingOn, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stateLabel } from './state.js'
+import { HISTORY, OPENS_SESSION, STAGES, ago, briefly, clock, goingOn, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stageOf, stateLabel } from './state.js'
 import { fill } from './words.js'
 
 // Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
@@ -15,10 +15,8 @@ const TONE = {
 }
 export const toneOf = ({ state, theirs, thread }) => theirs ? 'rest' : saidDone({ state, thread }) ? 'done' : state === 'awaitingReview' && thread?.pr?.review === 'approved' ? 'good' : TONE[state] ?? 'rest'
 
-const Request = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-  <circle cx="3.75" cy="3.5" r="1.5" /><circle cx="3.75" cy="12.5" r="1.5" /><circle cx="12.25" cy="12.5" r="1.5" /><path d="M3.75 5v6M12.25 11V5.5a2 2 0 0 0-2-2H8M9.75 1.75 8 3.5l1.75 1.75" /></svg>
 const Failure = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="m5.75 5.75 4.5 4.5m0-4.5-4.5 4.5" /></svg>
-const MARKS = { bad: Failure, good: IconCheckCircleOutlineRegular, clock: IconClockOutlineRegular, done: IconCheckOutlineRegular, request: Request }
+const MARKS = { bad: Failure, good: IconCheckCircleOutlineRegular, clock: IconClockOutlineRegular, done: IconCheckOutlineRegular }
 
 /** Stands for Projects, and for one of them. */
 export const ProjectIcon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
@@ -26,6 +24,24 @@ export const ProjectIcon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={si
 
 /** The mark before a row: an icon for what has an outcome, else a dot. */
 export const Mark = ({ tone }) => { const Icon = MARKS[tone]; return <span className="hui-pj-mark" data-tone={tone}>{Icon ? <Icon size={14} aria-hidden="true" /> : <i />}</span> }
+
+/** How far a piece of work is, `stage` of four; `tone` colours the stage it is in (0167 row 4). */
+export const Track = ({ stage, tone, t }) => {
+  const label = stage > 0 ? fill(t('stageN'), { n: stage, stage: t(STAGES[stage - 1]) }) : t('stageNone')
+  return <span className="hui-pj-track" role="img" aria-label={label} title={label} data-tone={tone}>{STAGES.map((name, i) => <i key={name} data-at={i < stage - 1 ? 'past' : i === stage - 1 ? 'here' : undefined} />)}</span>
+}
+/** A review Hookah runs is work; every other state has the colour of its mark, and what is ready waits for the owner. */
+const trackTone = row => row.theirs && row.state === 'reviewOwed' ? 'work' : lineTone(row)
+const lineTone = row => row.state === 'readyToMerge' ? 'ask' : toneOf(row)
+const lineLabel = (row, t) => row.state === 'working' && row.thread.step !== undefined ? fill(t('workingStep'), { n: row.thread.step }) : row.theirs && row.state === 'reviewOwed' ? t('inReview') : stateLabel(row, t)
+
+const CHECKS = { success: 'prChecksSuccess', failure: 'prChecksFailure', pending: 'prChecksPending' }
+const REVIEW = { approved: 'reviewApproved', 'changes-requested': 'reviewChangesRequested', 'review-required': 'reviewReviewRequired' }
+/** What a pull request's checks and reviewers say: failed checks first, as in the sidebar; then the approval, then the checks (0162 row 9). */
+export const pullWords = ({ checks, review }, t) => {
+  const words = [CHECKS[checks], REVIEW[review]].filter(Boolean).map(key => t(key))
+  return review === 'approved' && checks !== 'failure' ? words.reverse() : words
+}
 
 /** A button that posts `body` to `url` and reads the pages again; a refusal stands beside it. `busy` is its label while it runs. */
 export function Post({ url, body, failed, wording = reason => reason, reload, t, busy, children, ...rest }) {
@@ -38,10 +54,10 @@ export function Post({ url, body, failed, wording = reason => reason, reload, t,
 }
 
 /** Pause, or Resume while paused (0126 row 7). */
-export function PauseButton({ project, reload, t, ...rest }) {
+export function PauseButton({ project, reload, t, children, ...rest }) {
   const paused = project.pausedAt !== undefined, Icon = paused ? IconPlayOutlineRegular : IconPauseOutlineRegular
   return <Post url="/hookah/projects/project/pause" body={{ projectId: project.id, paused: !paused }} failed={paused ? 'resumeFailed' : 'pauseFailed'} reload={reload} t={t}
-    icon={<Icon size={14} />} aria-label={fill(t(paused ? 'resumeOf' : 'pauseOf'), { name: project.name })} {...rest}>{t(paused ? 'resume' : 'pause')}</Post>
+    icon={<Icon size={14} />} aria-label={fill(t(paused ? 'resumeOf' : 'pauseOf'), { name: project.name })} {...rest}>{children ?? t(paused ? 'resume' : 'pause')}</Post>
 }
 
 /** Roll over: a fresh coordinator from the old one's handoff (0127 row 4). */
@@ -105,18 +121,29 @@ function Action({ row, open, openSession, reload, onToggle, onArchive, t }) {
   return null
 }
 
-/** What an opened row shows: the last report, the criteria, figures, and the actions with no room on the row (0128 rows 12, 13). */
-function Detail({ row, signal, openSession, reload, onArchive, t }) {
-  const { thread, project, state } = row, usage = thread.usage, criteria = thread.criteria ?? [], about = key => fill(t(key), { task: thread.task })
+/** What an opened thread shows, under its row or beside the list: its actions, the last report, the criteria and its facts (0167 row 7). */
+function Detail({ row, beside, openSession, reload, onArchive, now, t }) {
+  const { thread, project, state, pull } = row, usage = thread.usage, criteria = thread.criteria ?? [], about = key => fill(t(key), { task: thread.task }), signal = signalOf(row, now, t)
+  const pr = { ...thread.pr, ...pull }
   const facts = [
-    signal,
-    thread.turn !== undefined && fill(t('turnN'), { n: thread.turn }),
-    usage !== undefined && fill(t('tokensLine'), { total: kilo(usage.total), share: usage.cachedShare }),
-    thread.tokens?.used !== undefined && fill(t('contextK'), { k: kilo(thread.tokens.used) }),
-    !(project.checks?.[thread.dir] ?? '').trim() && t('noCheck'),
-    thread.pr?.state === 'open' && thread.pr.error !== undefined && fill(t('pushFailed'), { error: scrub(thread.pr.error, thread) }),
-  ].filter(Boolean)
+    ['factPull', pr.number !== undefined && [fill(t('prNumber'), { n: pr.number }), ...pullWords(pr, t)].join(', ')],
+    ['factTurn', thread.turn !== undefined && [thread.turn, thread.lastReportAt !== undefined && ago(thread.lastReportAt, now, t)].filter(Boolean).join(', ')],
+    ['factUsed', usage !== undefined && [fill(t('tokensLine'), { total: kilo(usage.total), share: usage.cachedShare }), usage.cost !== undefined && money(usage.cost)].filter(Boolean).join(', ')],
+    ['context', thread.tokens?.used !== undefined && kilo(thread.tokens.used)],
+    ['factCheck', !(project.checks?.[thread.dir] ?? '').trim() && t('noCheck')],
+    ['factPush', thread.pr?.state === 'open' && thread.pr.error !== undefined && fill(t('pushFailed'), { error: scrub(thread.pr.error, thread) })],
+  ].filter(([, value]) => value)
+  // The row keeps its own action, so nothing on it moves as it opens; this has the others.
+  const opens = beside || row.theirs || !(OPENS_SESSION.has(state) || (state === 'blocked' && project.coordinator !== undefined))
   return <div className="hui-pj-more">
+    {signal && !beside && state !== 'working' && <p className="hui-pj-note">{signal}</p>}
+    <div className="hui-pj-buttons">
+      {opens && <OpenSession kind={beside ? 'main' : 'line'} sessionId={thread.sessionId} task={thread.task} openSession={openSession} t={t} />}
+      {pr.url !== undefined && (beside || pullAction(row) !== 'open') && <OpenPr url={pr.url} label={about('openPrOf')} t={t} />}
+      {thread.state !== 'archived' && thread.state !== 'resolved' && thread.state !== 'working' && <Post kind="quiet" url="/hookah/projects/thread/resolve" body={{ sessionId: thread.sessionId }}
+        failed="resolveFailed" wording={reason => scrub(reason, thread)} aria-label={about('resolveOf')} reload={reload} t={t}>{t('resolve')}</Post>}
+      <More thread={thread} onArchive={onArchive} t={t} />
+    </div>
     <pre className="hui-pj-report">{scrub(reportBody(thread.lastReport), thread) || t('noReport')}</pre>
     {criteria.length > 0 && <p className="hui-pj-when">{fill(t('doneWhen'), { k: criteria.filter(c => c.named).length, n: criteria.length })}</p>}
     {criteria.length > 0 && <ul className="hui-pj-criteria">{criteria.map(c => <li key={c.id} data-named={c.named ? '' : undefined}>
@@ -124,16 +151,18 @@ function Detail({ row, signal, openSession, reload, onArchive, t }) {
       {c.by === undefined && <span className="hui-pj-sr">{t(c.named ? 'named' : 'notNamed')}</span>}
       <span>{`${c.id} · ${c.text}${c.by === undefined ? '' : ` · ${t(c.by === 'ci' ? 'settledByCi' : 'settledByOwner')}`}`}</span>
     </li>)}</ul>}
-    <div className="hui-pj-buttons">
-      {facts.length > 0 && <p className="hui-pj-note">{facts.join(' · ')}</p>}
-      {/* The row keeps its own action, so nothing on it moves as it opens; this has the others. */}
-      {(row.theirs || !(OPENS_SESSION.has(state) || (state === 'blocked' && project.coordinator !== undefined))) && <OpenSession sessionId={thread.sessionId} task={thread.task} openSession={openSession} t={t} />}
-      {thread.pr?.url !== undefined && pullAction(row) !== 'open' && <OpenPr url={thread.pr.url} label={about('openPrOf')} t={t} />}
-      {thread.state !== 'archived' && thread.state !== 'resolved' && thread.state !== 'working' && <Post kind="quiet" url="/hookah/projects/thread/resolve" body={{ sessionId: thread.sessionId }}
-        failed="resolveFailed" wording={reason => scrub(reason, thread)} aria-label={about('resolveOf')} reload={reload} t={t}>{t('resolve')}</Post>}
-      <More thread={thread} onArchive={onArchive} t={t} />
-    </div>
+    {facts.length > 0 && <dl className="hui-pj-known">{facts.map(([name, value]) => <div key={name}><dt>{t(name)}</dt><dd>{value}</dd></div>)}</dl>}
   </div>
+}
+
+/** The thread that was clicked, in the place of its project's state. */
+export function Beside({ row, onClose, t, ...act }) {
+  const signal = signalOf(row, act.now, t)
+  return <section aria-label={row.thread.task}>
+    <header className="hui-pj-one"><h2>{row.thread.task}</h2><button type="button" className="hui-pj-icon" aria-label={t('closeThread')} title={t('closeThread')} onClick={onClose}><IconCloseOutlineRegular size={16} aria-hidden="true" /></button></header>
+    <p className="hui-pj-stands">{!HISTORY.includes(row.state) && <Track stage={stageOf(row)} tone={trackTone(row)} t={t} />}<span className="hui-pj-state" data-tone={lineTone(row)}>{lineLabel(row, t)}</span>{signal && row.state !== 'working' && <span>{signal}</span>}</p>
+    <Detail key={row.key} beside row={row} t={t} {...act} />
+  </section>
 }
 
 /** What a thread has cost; calls on a model without a price are not free, and the tooltip names no model (0162 row 4, 0128 row 13). */
@@ -144,10 +173,11 @@ const ageOf = ({ kind, entry, at }, now, t) => kind === 'queued' ? entry.startsA
 
 /**
  * One row: its mark, the title, and below it the state, the project where rows of several stand together, and when.
- * As a `line` the title has its action after it and state, age and cost stand in columns; the rest is told when it opens (0164 rows 2, 3).
+ * As a `line` it has its action after the title, then how far it is, its age and its cost in columns; `beside` tells that
+ * an open one is shown elsewhere (0167 rows 4, 7).
  */
-export function Item({ row, named, line, open, onToggle, now, t, ...act }) {
-  const { kind, thread, project, entry } = row, tone = toneOf(row), about = signalOf(row, now, t)
+export function Item({ row, named, line, beside, open, onToggle, now, t, ...act }) {
+  const { kind, thread, project, entry, state } = row, tone = toneOf(row), about = signalOf(row, now, t), pr = thread?.pr?.number ?? row.pull?.number
   const title = kind === 'thread' ? thread.task : kind === 'queued' ? entry.task.replace(/\s+/g, ' ') : kind === 'paused' ? pausedText(project, t)
     : row.question?.replace(/\s+/g, ' ') ?? t('coordinatorWaits')
   // A click anywhere on a thread's row outside its buttons and its opened part opens or closes it; the title is the keyboard's way.
@@ -155,13 +185,19 @@ export function Item({ row, named, line, open, onToggle, now, t, ...act }) {
   const name = kind === 'thread'
     ? <button type="button" className="hui-pj-name" aria-expanded={open} title={thread.fullTask ?? thread.task} onClick={onToggle}>{title}</button>
     : <span className="hui-pj-name" title={entry?.fullTask ?? title}>{title}</span>
-  const number = thread?.pr?.number !== undefined && fill(t('prNumber'), { n: thread.pr.number }), action = <span className="hui-pj-act"><Action {...{ row, open, onToggle, t }} {...act} /></span>
-  if (line) return <div className="hui-pj-row" data-line="" data-open={open ? '' : undefined} data-click={click && ''} onClick={click}>
-    <Mark tone={tone} />
-    <div className="hui-pj-main">{name}{number && <span className="hui-pj-nr">{number}</span>}{action}</div>
-    <span className="hui-pj-facts"><span className="hui-pj-state" data-tone={tone} title={about || undefined}>{kind === 'queued' ? entry.startsAt === undefined ? t('queuedUnchecked') : fill(t('queuedFactor'), { factor: entry.factor }) : stateLabel(row, t)}</span><span className="hui-pj-age">{ageOf(row, now, t)}</span><Cost thread={thread} t={t} /></span>
-    {open && <Detail {...{ row, signal: [number, about].filter(Boolean).join(' · '), t }} {...act} />}
-  </div>
+  const number = pr !== undefined && fill(t('prNumber'), { n: pr }), action = <span className="hui-pj-act"><Action {...{ row, open, onToggle, t }} {...act} /></span>
+  if (line) {
+    const over = HISTORY.includes(state)
+    return <div className="hui-pj-row" data-line="" data-open={open ? '' : undefined} data-click={click && ''} onClick={click}>
+      <div className="hui-pj-main">{name}{number && <span className="hui-pj-nr">{number}</span>}{action}</div>
+      <span className="hui-pj-facts">
+        <span className="hui-pj-stands">{!over && <Track stage={stageOf(row)} tone={trackTone(row)} t={t} />}
+          {!(over && ['archived', 'merged'].includes(state)) && <span className="hui-pj-state" data-state={state} data-tone={lineTone(row)} title={about || undefined}>
+            {kind === 'queued' ? entry.startsAt === undefined ? t('queuedUnchecked') : fill(t('queuedFactor'), { factor: entry.factor }) : lineLabel(row, t)}</span>}</span>
+        <span className="hui-pj-age">{ageOf(row, now, t)}</span><Cost thread={thread} t={t} /></span>
+      {open && !beside && <Detail {...{ row, now, t }} {...act} />}
+    </div>
+  }
   return <div className="hui-pj-row" data-open={open ? '' : undefined} data-click={click && ''} onClick={click}>
     <Mark tone={tone} />
     <div className="hui-pj-main">
@@ -171,7 +207,7 @@ export function Item({ row, named, line, open, onToggle, now, t, ...act }) {
     </div>
     <Cost thread={thread} t={t} />
     {action}
-    {open && <Detail {...{ row, t }} {...act} />}
+    {open && <Detail {...{ row, now, t }} {...act} />}
   </div>
 }
 

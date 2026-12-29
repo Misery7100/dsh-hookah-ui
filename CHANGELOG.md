@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The view Project of a coordinator's session has the whole pane; the input field is hidden there. Threads stand at the left, each with a bar of four steps: work, check, review, merge. At the right stand spend, the coordinator and first-try passes, or the thread you click.
+
+- In the view Project, Done is grouped by day, shows the newest nine and can be searched. A pull request of a listed thread is on that thread's row and no longer a second time below.
+
+- What the coordinator asks stands on top of the view Project, with a button to answer it in Chat.
+
 - A project in the sidebar is no longer "Idle" while its coordinator waits for something: it says "2 threads working", "1 subagent working" or "1 background job running". "Working" is the coordinator's own turn.
 
 - New threads work on branches named `hookah/<project>-<n>`, and coordinators use that prefix for new remote branches too. Branches you have keep their names.

@@ -63,7 +63,7 @@ function Page({ t, look, retain, openSession, renderSlot, SessionProvider, rende
     </div></FactoryContext.Provider>
   }
   const open = projectId => { const { coordinator, ...one } = data.projects.find(p => p.id === projectId); if (one.archivedAt === undefined && hasCoordinator({ coordinator })) openSession(coordinator.sessionId); else setView({ view: 'project', projectId }) }
-  return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj"><div className="hui-pj-page">
+  return <FactoryContext.Provider value={renderFactorySlot}><div className="hui-kit hui-pj"><div className="hui-pj-page" data-one={archived || alone ? '' : undefined}>
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}
     {data && (archived || alone ? <Project key={project.id} project={project} onBack={() => setView({ view: 'dashboard' })} {...all} />

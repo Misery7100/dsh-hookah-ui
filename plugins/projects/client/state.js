@@ -113,6 +113,18 @@ export function threadRows(projects, { history, projectRows, asking }) {
   }
 }
 
+// How far a thread is: 1 work, 2 check, 3 review, 4 merge (0167 row 4). What is not named here is at work.
+const STAGE = { queued: 0, checkFailed: 2, prOpening: 2, prFailed: 2, checksRunning: 2, ciFailed: 2, fixing: 2, reviewOwed: 3, awaitingReview: 3, reviewNotSettled: 3, readyToMerge: 4, mergeConflict: 4 }
+export const STAGES = ['stageWork', 'stageCheck', 'stageReview', 'stageMerge']
+export const stageOf = ({ state, thread }) => saidDone({ state, thread }) ? 3 : state === 'awaitingReview' && thread.pr.review === 'approved' ? 4 : STAGE[state] ?? 1
+
+/** The group of Done a time belongs to, by the reader's own days (0167 row 6). */
+export const dayGroup = (at, now) => {
+  // Rounded, for a day with a clock change has 23 or 25 hours.
+  const dayOf = time => new Date(time).setHours(0, 0, 0, 0), days = Math.round((dayOf(now) - dayOf(at)) / 86400000)
+  return days <= 0 ? 'dayToday' : days === 1 ? 'dayYesterday' : days < 7 ? 'dayWeek' : 'dayEarlier'
+}
+
 /** How much of a project waits for the owner, a proposed rule too (0140 row 10). */
 export const waitsOf = (project, asking) => threadRows([project], { history: false, projectRows: true, asking }).needs.length + (project.ruleProposals?.length ?? 0)
 

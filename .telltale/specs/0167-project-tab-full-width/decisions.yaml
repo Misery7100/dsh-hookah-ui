@@ -1,0 +1,116 @@
+# telltale: the graded decision rows of spec 0167. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 167
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The view Project of a coordinator's session fills the pane and hides the session's input field while it shows: an attribute on dsh's scrollport, set and taken away by the view, hides the field's seat. What was typed stays. Leaving the view brings the field back.
+  paths:
+  - "plugins/projects/client/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    From 1080px of its own width the view has two columns that scroll apart: the work, and at the right an aside of 384px with the state of the project. Below that the aside stands on top as three figures in a row, without the week's bars and its sums. The page of a project no session shows has the same under its header, in one scroll and at most 1440px wide. In the look a project without a coordinator has its start screen instead, with the sections alone under the field.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      From 1080px of its own width the view has two columns that scroll apart: the work, and at the right an aside of 384px with the state of the project. Below that the aside stands on top as three figures in a row, without the week's bars and its sums. The page of a project no session shows has the same under its header, in one scroll.
+    why: Found in the review of phase 1
+    from: p1#2
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over; then, outside its session, Open session; Roll over while one is due; and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one; one archived in dsh reads 'Archived'.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over, then Roll over while one is due and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one.
+    why: Found in the review of phase 1
+    from: p1#3
+- id: 4
+  grade: ASSUMED
+  text: |-
+    A thread's row is one line: title, '#12' of its pull request, its one action, a bar of four stages (work, check, review, merge) with the state in words, age, cost. The stages before the thread's own are grey, its own is blue and pulses while something runs, amber when it waits for the owner, red when it failed, green when its pull request is approved, grey when it rests or waits for the coordinator. A queued start has no stage lit. The bar's label and tooltip say 'Stage 2 of 4: check'. A working thread says its step, a thread the coordinator has reviewed 'In review'. The rows have no other mark.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      A thread's row is one line: title, '#12' of its pull request, its one action, a bar of four stages (work, check, review, merge) with the state in words, age, cost. The stages before the thread's own are grey, its own is blue and pulses while something runs, amber when it waits for the owner, red when it failed, grey when it rests or waits for the coordinator. A queued start has no stage lit. The bar's label and tooltip say 'Stage 2 of 4: check'. A working thread says its step, a thread the coordinator has reviewed 'In review'. The rows have no other mark.
+    why: Found in the review of phase 1
+    from: p1#4
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The sections are Needs you, In progress, Pull requests and Done; they do not fold. A pull request of a thread that stands under Needs you or In progress is not repeated: its number, checks and review go to the thread. Pull requests holds the rest, those of other people and of closed threads, and what could not be read; it is not drawn without either.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      The sections are Needs you, In progress, Pull requests and Done; they do not fold. A pull request of a thread that stands under Needs you or In progress is not repeated: its number, checks and review go to the thread. Pull requests holds the rest, those of other people and of closed threads, and is not drawn without one.
+    why: Found in the review of phase 1
+    from: p1#5
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Done stands in groups by the day of the last report (Today, Yesterday, This week, Earlier), newest first, and shows nine until 'Show all <n>' is pressed. A row there has no bar and says its state only when it is Resolved or its pull request was closed. With more than nine, Find at the right end of its heading opens a field that searches all of them by title and pull request number; Escape closes it.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      Done stands in groups by the day of the last report (Today, Yesterday, This week, Earlier), newest first, and shows nine until 'Show all <n>' is pressed. A row there has no bar and says its state only when it is Resolved or its pull request was closed. Find at the right end of its heading opens a field that searches all of them by title and pull request number.
+    why: Found in the review of phase 1
+    from: p1#6
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A click on a thread's row shows it: with two columns in the aside, in place of the project's state, with its title, a button that closes it and gives the keyboard back to the row, the bar (none for what is done) and the state; else under its row. It shows its actions, the last report, the criteria, and its facts by name (pull request with checks and review, turn and its age, tokens with the cached share and cost, context, a missing check command, a failed push). In the aside Open session and Open PR are always among the actions; under the row those the row has are left out. No branch, path, id or model (0128 row 13).
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      A click on a thread's row shows it: with two columns in the aside, in place of the project's state, with its title, a button that closes it, the bar and the state; else under its row. It has the same in both places: Open session and the actions the row has not, the last report, the criteria, and its facts by name (pull request with checks and review, turn and its age, tokens with the cached share and cost, context, a missing check command, a failed push). No branch, path, id or model (0128 row 13).
+    why: Found in the review of phase 1
+    from: p1#7
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A question, plan or approval the coordinator waits on stands as a card over the sections, 'The coordinator asks you' with the question and Answer in Chat, which shows the view Chat; the look's own card for it is hidden with the field. With no thread open or queued, an idle coordinator, no watched pull request and nothing else that waits, the card says 'Nothing at work. Tell the coordinator in Chat what comes next.' with Go to Chat. In dsh's own look, which offers no way to switch the view, the cards have no button.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:01Z"
+    field: text
+    was: |-
+      A question, plan or approval the coordinator waits on stands as a card over the sections, 'The coordinator asks you' with the question and Answer in Chat, which shows the view Chat. With no thread open or queued, an idle coordinator and nothing else that waits, the card says 'Nothing at work. Tell the coordinator in Chat what comes next.' with Go to Chat. In dsh's own look, which offers no way to switch the view, the cards have no button.
+    why: Found in the review of phase 1
+    from: p1#8
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Below 620px of width a row has two lines, the title with its action at the right and under it the bar, the state and the age; the cost and the pull request's number are left out. In Done rows stay one line with the cost, and 'Resolved' is left out beside Archive. The three figures stand without the words beside them and without the coordinator's sentence.
+  paths:
+  - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-29T19:10:02Z"
+    field: text
+    was: |-
+      Below 620px of width a row has two lines, the title with its action at the right and under it the bar, the state and the age; the cost is left out except in Done, whose rows stay one line.
+    why: Found in the review of phase 1
+    from: p1#9

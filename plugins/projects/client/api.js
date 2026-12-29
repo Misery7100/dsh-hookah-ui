@@ -51,10 +51,10 @@ export const told = new Set()
  * What outlives the page: DSH unmounts it when it clears an archived session it last showed, and the panel then
  * selects itself again (0128 rows 1, 29). The view, the archives' jobs, `home`, what of a project is on screen,
  * and how long and for what to hold it (0163 row 5). A project's `dialog` is one opened by name, `show` the
- * coordinator's session that is to come up with the view of its project (0165 row 14).
+ * coordinator's session that is to come up with the view of its project (0165 row 14), `showChat` the way from there to Chat.
  */
 export const kept = {
-  view: { view: 'dashboard' }, archive: undefined, bulkArchive: undefined, projectArchive: undefined, dialog: undefined, show: undefined, adding: false,
+  view: { view: 'dashboard' }, archive: undefined, bulkArchive: undefined, projectArchive: undefined, dialog: undefined, show: undefined, showChat: undefined, adding: false,
   home: undefined, held: undefined, holdUntil: 0, notify: () => { for (const tell of [...told]) tell() }, reload: () => {},
 }
 
