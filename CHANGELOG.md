@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A project you add starts its coordinator by itself.
 
+- Nineteen icons, Code review and the dock have air inside: what stands in a frame no longer touches it, as in the icons of the side panel, the archive, plugins, a branch and a copy.
+
 - Projects has a new icon, a stack of cards.
 
 - The menu of projects on the start screen of Projects is that of workspaces in Code: a search, an icon for each, and New project at its end.

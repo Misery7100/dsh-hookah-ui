@@ -31,3 +31,17 @@ export const css = {
   name: 'css',
   setup(b) { b.onLoad({ filter: /\.css$/ }, ({ path }) => ({ contents: withFonts(compile(readCss(path)), dirname(path)), loader: 'text' })) },
 }
+
+const OPEN = JSON.parse(readFileSync('plugins/ui/client/icons-open.json', 'utf8'))
+/**
+ * The drawing of an icon by Lucide's name: our own with air between its parts (spec 0001 row 66), else Lucide's.
+ * @param {string} name - its name in lucide-static.
+ * @returns {string} what stands inside the svg.
+ */
+export function iconOf(name) {
+  const file = `node_modules/lucide-static/icons/${name}.svg`
+  if (!existsSync(file)) return fail(`"${name}" is not a Lucide icon (${file})`)
+  const svg = readFileSync(file, 'utf8')
+  return OPEN[name] ?? svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/\n\s*/g, '')
+}
+for (const name of Object.keys(OPEN)) iconOf(name)

@@ -65,7 +65,7 @@ test('bundle registers, scopes, and cleans up', () => {
   assert.equal(copyRegular.attr('viewBox'), '0 0 24 24')
   assert.equal(copyRegular.attr('stroke-width'), '1.75')
   assert.equal(copyMedium.attr('stroke-width'), '2')
-  assert.match(copyRegular.innerHTML, /^<rect /)
+  assert.equal(copyRegular.innerHTML, JSON.parse(readFileSync(new URL('../client/icons-open.json', import.meta.url), 'utf8')).copy, 'our own drawing goes before Lucide\'s')
   assert.equal(likeRegular.innerHTML, '<path d="dsh"></path>')
   assert.equal(likeFill.attr('fill'), 'currentColor')
   assert.equal(copyRegular.attr('fill'), 'none')

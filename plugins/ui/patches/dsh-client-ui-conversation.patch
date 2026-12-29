@@ -5419,7 +5419,7 @@ index 0000000..26f67e1
 +}
 diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
 new file mode 100644
-index 0000000..dd4cedc
+index 0000000..59f375a
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.tsx
 @@ -0,0 +1,58 @@
@@ -5472,7 +5472,7 @@ index 0000000..dd4cedc
 +  return (
 +    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
 +      <rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2.4" />
-+      <path d="M1.6 9.4h12.8" />
++      <path d="M5 10.3h6" strokeLinecap="round" />
 +    </svg>
 +  )
 +}

@@ -114,7 +114,7 @@ SOFTWARE.
 
 ## Lucide icons
 
-`plugins/ui/lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `plugins/ui/client/icons.json`, and nine for kinds of files, written out in `plugins/ui/client/styles/texts.css`. `plugins/core/lib/client.js` and `plugins/projects/lib/client.js` contain the plugins' own icons from the same package, named in each plugin's `package.json`. The copies of dsh's session panel and Browser tab in `plugins/ui/forks/` draw eight more.
+`plugins/ui/lib/client.js` contains icon drawings from lucide-static 1.94.0 (https://lucide.dev), listed in `plugins/ui/client/icons.json`, some of them redrawn in `plugins/ui/client/icons-open.json`, and nine for kinds of files, written out in `plugins/ui/client/styles/texts.css`. `plugins/core/lib/client.js` and `plugins/projects/lib/client.js` contain the plugins' own icons from the same package, named in each plugin's `package.json`. The copies of dsh's session panel and Browser tab in `plugins/ui/forks/` draw eight more.
 
 ```text
 ISC License

@@ -145,3 +145,10 @@ html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_removeFaile
 html[data-hookah-ui] [data-composer-card] [class*="_item"] [class*="_remove"]:hover {
   color: var(--dsw-alias-label-primary);
 }
+
+/* Code review, which dsh's forge plugin draws itself: icons-open.json's git-pull-request (spec 0001 row 66). */
+html[data-hookah-ui~="requests"] [data-slot="sidebar"] nav [data-forge-glyph] {
+  stroke: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5.7' r='2.3'/%3E%3Ccircle cx='6' cy='18.3' r='2.3'/%3E%3Ccircle cx='18' cy='18.3' r='2.3'/%3E%3Cpath d='M6 10.4v3.2M18 13.6V8.7a3 3 0 0 0-3-3h-2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}

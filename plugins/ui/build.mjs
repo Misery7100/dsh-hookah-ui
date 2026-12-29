@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { splashRows } from '../../build/splash.mjs'
-import { check, dshRoot, fail, minify, put, stale } from '../../build/tools.mjs'
+import { check, dshRoot, fail, iconOf, minify, put, stale } from '../../build/tools.mjs'
 
 const HERE = 'plugins/ui'
 
@@ -36,7 +36,7 @@ const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=hookah-harne
 
 // Lucide drawings for the icon swap (spec 0001 P9): client/icons.json maps
 // each dsh glyph to a lucide-static icon ("name:fill" paints it solid, null
-// keeps dsh's artwork); the bundle imports them as virtual:lucide.
+// keeps dsh's artwork), and client/icons-open.json holds our own drawing for some of those names; the bundle imports them as virtual:lucide.
 const lucide = {
   name: 'lucide',
   setup(b) {
@@ -48,11 +48,7 @@ const lucide = {
         if (!artwork.includes(`\n  '${glyph}': {`)) fail(`client/icons.json: "${glyph}" is not a dsh icon glyph`)
         if (target === null) continue
         const [name, mode] = target.split(':')
-        const file = `node_modules/lucide-static/icons/${name}.svg`
-        if (!existsSync(file)) fail(`client/icons.json: "${name}" is not a Lucide icon (${file})`)
-        const svg = readFileSync(file, 'utf8')
-        const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/\n\s*/g, '')
-        icons[glyph] = { body, fill: mode === 'fill' }
+        icons[glyph] = { body: iconOf(name), fill: mode === 'fill' }
       }
       return { contents: `export default ${JSON.stringify(icons)}`, loader: 'js' }
     })

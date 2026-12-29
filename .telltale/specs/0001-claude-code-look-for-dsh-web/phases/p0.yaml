@@ -3010,3 +3010,34 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
   action: decided
+- n: 288
+  at: "2026-12-29T11:37:13Z"
+  note: |-
+    Owner, 2026-12-29, on sketches of icon sets: icons with breath, parts inside a frame not touching it. Picked A, our own drawings on Lucide's grid; others are redrawn as the owner names them.
+- n: 289
+  decision: 66
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T11:37:13Z"
+  attempt: 1
+  claim: |-
+    Lucide's inner lines run into their frames, which the owner finds heavy; no open set of icons leaves air throughout and covers our glyphs
+  evidence: plugins/ui/client/icons-open.json
+  action: departed
+  proposal: |-
+    ASSUMED: nineteen Lucide names have a drawing of our own in icons-open.json, which the build takes before Lucide's
+  options:
+  - |-
+    Reicon: a finished set, some icons still crossed, no pull request, branch or robot
+  - "CodeX Icons: closest look, only 222 icons"
+  lean: "our own drawings on Lucide's names"
+- n: 290
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:37:14Z"
+  attempt: 1
+  claim: |-
+    changed icon drawings only; the client's look stays in the plugin and dsh's files stay untouched
+  evidence: "`node --test plugins/ui/test/` 397 tests, 0 failed"
+  action: decided

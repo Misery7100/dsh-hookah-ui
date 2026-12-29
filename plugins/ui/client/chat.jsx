@@ -1,10 +1,9 @@
 // Spec 0163 row 12: the mode Chat, conversations in a folder of their own.
 export const CHAT = 'chat'
 
-// Lucide's messages-square: dsh has no bubble (row 41).
+// The bubbles of icons-open.json's messages-square: dsh has none (row 41).
 const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-  <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+  <path d="M8 15.2H7l-4 3.3V7a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v1.2M14.2 11.8h4.3A2.5 2.5 0 0 1 21 14.3v6.5l-2.8-2.3h-4a2.5 2.5 0 0 1-2.5-2.5v-1.7a2.5 2.5 0 0 1 2.5-2.5Z" />
 </svg>
 
 export const chatTexts = {
