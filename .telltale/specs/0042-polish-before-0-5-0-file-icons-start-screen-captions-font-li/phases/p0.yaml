@@ -122,3 +122,17 @@ entries:
   at: "2026-12-28T08:02:42Z"
   note: |-
     Reviewed by a fresh reader: 12 findings, all fixed; the one on ended requests held back with the switch off is named in spec 0051 row 17 instead.
+- n: 31
+  decision: 33
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: Section titles in 14px and 500 were heavier than the rows under them
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open; 13px for a section's title in the session panel (400, as in the session card) and a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
+  options:
+  - keep 14px in 500
+  lean: as amended

@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { accountLeft, keyLeft } from './left.js'
 import { readDeepseek, readHolidays, readQwen } from './hours.js'
 import { readList } from './list.js'
+import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
+import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { checkOwn, isPlan, priceOf } from './prices.js'
 import { quotaLeft, signInOf } from './qwen.js'
 
@@ -206,6 +208,23 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  /**
+   * What a subagent's calls cost so far (0045 row 3): each under today's price, in the hours of its own time. Without
+   * a number while one of its models has no price.
+   */
+  async function spent(query) {
+    const session = query.get('session'), parent = query.get('parent')
+    if (!session || !parent) throw new Error('Say which subagent')
+    const controller = ctx.get('sessionController')
+    if (typeof controller?.events !== 'function') throw new Error('dsh does not show sessions here')
+    const now = await prices(), ledger = {}
+    for (const event of await eventsAfter(controller, subagentAddress(session, parent))) {
+      const call = callOf(now, event)
+      if (call !== undefined) foldUsage(ledger, call.model, call.period, call.usage)
+    }
+    return { cost: usageCost(now, ledger).cost }
+  }
+
   const ACTIONS = {
     async settings(body) {
       for (const key of ['update', 'menu']) if (body[key] !== undefined && typeof body[key] !== 'boolean') throw new Error(`${key} is on or off`)
@@ -252,7 +271,7 @@ export function apply(ctx, config = {}) {
     if (peer?.principal?.kind !== 'owner') return send(403, { error: 'owner access required' })
     if (req.method !== method) return send(405, { error: `${method} only` })
     try {
-      if (method === 'GET') return send(200, await act())
+      if (method === 'GET') return send(200, await act(new URL(req.url ?? '/', 'http://dsh').searchParams))
       if (!/^application\/json\b/i.test(String(req.headers['content-type']))) return send(415, { error: 'content-type must be application/json' })
       const chunks = []
       let size = 0
@@ -273,6 +292,7 @@ export function apply(ctx, config = {}) {
   ctx.inject(['webServer'], (ctx) => {
     const serve = (path, method, act) => ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: `/hookah/providers/${path}`, auth: 'required', handler: route(method, act) }), `hookah-providers: ${path} route`)
     serve('state', 'GET', state)
+    serve('spent', 'GET', spent)
     for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
   })
 

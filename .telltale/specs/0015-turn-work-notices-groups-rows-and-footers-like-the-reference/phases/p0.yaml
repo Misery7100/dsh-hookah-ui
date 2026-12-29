@@ -101,3 +101,17 @@ entries:
   at: "2026-12-22T01:47:49Z"
   note: |-
     Live in Greeting, 2026-12-22, Detailed, positions read every frame through two turns: the reply stayed at 764px while the owner's message above glided from 109px to 559px as the card folded; room below 0 and distance from the end 0 throughout. Rows grew evenly after the keyframes named 'height: auto' at the end (without it the first 25px came at once); isolated test 1 to 37px. Same visit: line shimmer; a one-line Think stays label-secondary on hover, a Bash row turns primary; Compact shows only the tool rows; usage panel without rules. Two test messages.
+- n: 10
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: "'Completed in 5s' stood among lines in the form 'title · 3s'"
+  evidence: plugins/ui/patches/dsh-client-ui-chat.patch
+  action: departed
+  proposal: |-
+    ASSUMED: A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed' line's words (its duration, 'Failed', or without times 'Completed'; a turn that was cut off keeps its duration here, or shows its title alone when that is not known, and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message has 'Completed · 16s'.
+  options:
+  - "keep 'Completed in 5s'"
+  lean: as amended

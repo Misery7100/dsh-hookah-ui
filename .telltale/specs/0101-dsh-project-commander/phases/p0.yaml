@@ -2159,3 +2159,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
   action: decided
+- n: 225
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: |-
+    Reading a log moved to common.js for Providers to use; it appends no event (0045 row 3)
+  evidence: |-
+    `node --test plugins/providers/test/` ✔ what a subagent cost: its own calls, read through its parent, in the hours of each; no number without a price (0045 row 3)
+  action: decided
+- n: 226
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:03:09Z"
+  attempt: 1
+  claim: |-
+    A call's price is looked up by the provider and model its message names; no name is in the code (0045 row 3)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ a model override is validated against the live catalog at spawn
+  action: decided

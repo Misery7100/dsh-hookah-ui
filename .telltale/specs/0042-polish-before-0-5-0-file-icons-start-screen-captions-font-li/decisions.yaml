@@ -506,7 +506,7 @@ decisions:
 - id: 33
   grade: ASSUMED
   text: |-
-    The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open and a section's title; 13px for a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
+    The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open; 13px for a section's title in the session panel (400, as in the session card) and a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
   paths:
   - "plugins/ui/client/styles/**"
   - plugins/ui/patches/dsh-client-ui-session-panel.patch
@@ -518,6 +518,12 @@ decisions:
     - plugins/ui/patches/dsh-client-ui-session-panel.patch
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-29T03:03:08Z"
+    field: text
+    was: |-
+      The lists of the sidebar and the session panel have three text sizes, set once as --hui-size-open, --hui-size-note and --hui-size-second: 14px for what you open and a section's title; 13px for a word about it (the heading 'Workspaces' in 500, workspace names, 'Show more', counts, captions, times); 12px for the second line under a name. On a phone 15, 14 and 13px. (Owner 2026-12-24: 24A)
+    why: The owner asked for it, 2026-12-29
+    from: p0#31
 - id: 34
   grade: ASSUMED
   text: |-

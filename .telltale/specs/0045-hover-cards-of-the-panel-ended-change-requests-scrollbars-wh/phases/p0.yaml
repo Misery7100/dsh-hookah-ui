@@ -1,0 +1,37 @@
+# telltale: the log of spec 0045 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 45
+phase: 0
+entries:
+- n: 1
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: |-
+    A subagent's card said its tokens and a name nobody uses, not what it cost
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The hover card over a row of the session panel has the form of the session card (owner 1A, 2026-12-25): 272px wide, 12px 14px inside, 12px corners; the title, then one line per fact, a 14px icon and its text at one left edge, 13px over 18px, 6px apart. In this order: the state with its duration and age ('Done after 4m 58s · now', 'Running · 2m 34s'), the tokens ('3M tokens'; other languages keep dsh's 'tok'), of a subagent with what its own calls cost while Providers runs and has the price of each model ('1.4M tokens · $0.04', each call at today's price in the hours of its time), a duration only where the state does not say it, then what is particular: where a subagent comes from, a job's exit code ('Exit code 3') and its reason. A subagent's name ('reviewer-2') and mode ('continuable') are left out, and how a job was stopped ('Signal SIGTERM', 'Killed before exit') where a reason stands. A line another plugin gives stands at the same edge without an icon; one that ends in 'head → base' has the branch icon.
+  options:
+  - keep the name and no cost
+  lean: as amended
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: |-
+    Shown again, merged requests stood above the open ones where they were attached earlier
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Change requests have no number beside their title, and merged and closed ones are held back from the first one on (owner 2A, 2026-12-25), behind 'Show 2 merged, 1 closed' and 'Show less', the panel's fold line, whose state lasts as the other lists' does; shown, they stand under the open ones. Every other request stands in the list: dsh's own fold after three is opened and its line not drawn. A request that was open while the reader had the panel open stays in its place when it ends, until the panel or the line is closed. The states are read from dsh's rows (data-forge-glyph), since the plugin that has them is not copied; one whose state is unknown is not held back.
+  options:
+  - "keep dsh's order"
+  lean: as amended

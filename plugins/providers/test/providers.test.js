@@ -180,8 +180,8 @@ function bench({ web = {}, root = mkdtempSync(join(tmpdir(), 'hui-')), ...servic
   apply(ctx, { root, fetch })
   const call = async (path, body, peer = { principal: { kind: 'owner' } }) => {
     const res = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
-    const req = { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)) } }
-    await routes[`/hookah/providers/${path}`].handler(req, res, peer)
+    const req = { url: `/hookah/providers/${path}`, method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)) } }
+    await routes[`/hookah/providers/${path.split('?')[0]}`].handler(req, res, peer)
     return [res.status, res.body]
   }
   return { root, routes, secrets, warnings, asked, events, call, service, stop: () => disposers.forEach((dispose) => dispose?.()) }
@@ -292,6 +292,23 @@ test('Qwen Cloud: connected by a pasted request, kept in dsh\'s key store only, 
   for (const text of [JSON.stringify([connected, refused, broken]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('tick%2B'), 'never repeated')
   await b.call('disconnect', {})
   assert.deepEqual(b.secrets, {})
+  b.stop()
+})
+
+test('what a subagent cost: its own calls, read through its parent, in the hours of each; no number without a price (0045 row 3)', async () => {
+  const addresses = [], said = (seq, model, time) => ({ event: { seq, time, type: 'assistant/message', data: { message: { source: { provider: 'deepseek-account', model } }, usage: { inputTokens: 1e6, cacheReadTokens: 1e6, outputTokens: 1e6 } } } })
+  // The log comes in pages, the newest first; the second call falls in the hours that cost twice.
+  const pages = [{ hasMore: true, records: [said(5, 'deepseek-flash', Date.UTC(2026, 11, 28, 2)), { event: { seq: 6, type: 'turn/end' } }] }, { hasMore: false, records: [said(2, 'deepseek-flash', Date.UTC(2026, 11, 28, 5))] }]
+  let records = pages
+  const b = bench({ sessionController: { events: async ({ address, beforeSeq }) => { addresses.push(address); return records[beforeSeq === undefined ? 0 : 1] } } })
+  await b.call('price', { provider: 'deepseek-account', model: 'deepseek-flash', miss: 1, hit: 0.1, output: 2, hours: 'Mon-Fri 01:00-04:00', peakFactor: 2 })
+  const [status, { cost }] = await b.call('spent?session=child&parent=root')
+  assert.deepEqual([status, Math.round(cost * 100)], [200, 930])
+  assert.deepEqual(addresses[0], { kind: 'subagent', parentSessionId: 'root', childSessionId: 'child', mode: 'unknown' })
+  records = [{ hasMore: false, records: [said(1, 'deepseek-flash', 0), said(2, 'nobody-knows', 0)] }]
+  assert.deepEqual(await b.call('spent?session=child&parent=root'), [200, {}])
+  assert.equal((await b.call('spent?session=child'))[0], 400)
+  assert.equal((await b.call('spent?session=child&parent=root', undefined, { principal: { kind: 'guest' } }))[0], 403)
   b.stop()
 })
 

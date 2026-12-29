@@ -1,6 +1,6 @@
 /** Tokens and money: counting every call once, the budgets, and their alerts. */
-import { MESSAGE_TOOL } from './common.js'
-import { foldUsage, localDay, periodDays, periodOf, priceAt, pricedCost } from './store.js'
+import { MESSAGE_TOOL, callOf, eventsAfter, subagentAddress } from './common.js'
+import { foldUsage, localDay, periodDays, pricedCost } from './store.js'
 
 export function spend(app) {
   const { ctx, store } = app
@@ -97,31 +97,9 @@ export function spend(app) {
     return next
   }
 
-  /** The tracked session's log entries with a seq past `after`, read newest page first, returned oldest first. */
-  async function eventsAfter(sessionId, cursor, after) {
-    // DSH reads a subagent's log through its direct parent.
-    const address = cursor.parent === undefined ? { kind: 'session', sessionId }
-      : { kind: 'subagent', parentSessionId: cursor.parent, childSessionId: sessionId, mode: 'unknown' }
-    const fresh = []
-    let beforeSeq
-    for (;;) {
-      const page = await ctx.get('sessionController').events({ address, maxMessages: 200, ...(beforeSeq === undefined ? {} : { beforeSeq }) }, new AbortController().signal)
-      const events = page.records.map((record) => record.event).filter((event) => Number.isFinite(event?.seq))
-      fresh.push(...events.filter((event) => event.seq > after))
-      if (!page.hasMore || events.length === 0 || events[0].seq <= after) break
-      beforeSeq = events[0].seq
-    }
-    return fresh.sort((a, b) => a.seq - b.seq)
-  }
-
-  /** A model call's { model, period, usage }, or undefined for any other log entry. */
-  function callOf(event) {
-    if (event.type !== 'assistant/message' || event.data?.usage === undefined) return undefined
-    const source = event.data.message?.source ?? {}
-    const model = `${source.provider}/${source.model}`
-    const price = priceAt(store.data.prices, model, event.time)
-    return { model, period: periodOf(price, event.time), usage: event.data.usage }
-  }
+  /** The tracked session's log entries with a seq past `after`, oldest first. */
+  const newer = (sessionId, cursor, after) => eventsAfter(ctx.get('sessionController'),
+    cursor.parent === undefined ? { kind: 'session', sessionId } : subagentAddress(sessionId, cursor.parent), after)
 
   /** Fold the session's log entries past its cursor into its root's ledger, newest page first (0106 rows 1, 4, 5). */
   async function foldNew(sessionId) {
@@ -129,7 +107,7 @@ export function spend(app) {
     const cursor = cursorOf(sessionId)
     if (typeof controller?.events !== 'function' || cursor === undefined || rootOwner(cursor.root) === undefined) return
     const started = app.generation
-    const fresh = await eventsAfter(sessionId, cursor, cursor.seq)
+    const fresh = await newer(sessionId, cursor, cursor.seq)
     // The root may have been removed while the log was read.
     const owner = rootOwner(cursor.root)
     if (fresh.length === 0 || owner === undefined) return
@@ -144,7 +122,7 @@ export function spend(app) {
     // Its coordinators' part by day, for today's split (0128 p1#6).
     const coordinatorSpend = owner[1] === 'coordinatorUsage' ? (owner[0].coordinatorSpend ??= {}) : undefined
     for (const event of fresh) {
-      const call = callOf(event)
+      const call = callOf(store.data.prices, event)
       if (call === undefined) continue
       const { model, period } = call
       foldUsage(ledger, model, period, event.data.usage)
@@ -244,12 +222,12 @@ export function spend(app) {
     const counts = Object.entries(store.data.usageCursors).filter(([, cursor]) => rootOwner(cursor.root)?.[1] === 'coordinatorUsage')
       .map(([id, cursor]) => ({ id, cursor, upTo: cursor.seq }))
       .map(async ({ id, cursor, upTo }) => {
-        const events = (await eventsAfter(id, cursor, -1)).filter((event) => event.seq <= upTo && localDay(event.time) >= oldest)
+        const events = (await newer(id, cursor, -1)).filter((event) => event.seq <= upTo && localDay(event.time) >= oldest)
         const owner = rootOwner(cursor.root)
         // A recount since rebuilds coordinatorSpend itself.
         if (app.generation !== started || owner?.[1] !== 'coordinatorUsage') return
         for (const event of events) {
-          const call = callOf(event)
+          const call = callOf(store.data.prices, event)
           if (call !== undefined) foldUsage((owner[0].coordinatorSpend ??= {})[localDay(event.time)] ??= {}, call.model, call.period, call.usage)
         }
       }).map((count) => count.catch((error) => ctx.logger?.warn?.(`hookah-projects: a coordinator's past spend not counted: ${error?.message ?? error}`)))

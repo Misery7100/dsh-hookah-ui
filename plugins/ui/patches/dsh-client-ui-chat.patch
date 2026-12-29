@@ -514,7 +514,7 @@ index 2c169ba..f2d626c 100644
      ...pendingRows,
    ]
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..3c062f8 100644
+index ba9f481..8b7e1d2 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
 @@ -1,5 +1,5 @@
@@ -613,7 +613,7 @@ index ba9f481..3c062f8 100644
    const firstKey = members?.[0]?.key ?? ''
    const bottom = props.useChatNodeBottom(firstKey)
    const deferCollapse = bottom === true && props.deferCollapse
-@@ -148,9 +158,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -148,9 +158,20 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
      const location = node?.location
      return location?.kind === 'turn' || location?.kind === 'step' ? location.turn : undefined
    })
@@ -626,7 +626,10 @@ index ba9f481..3c062f8 100644
 +  const live = props.usePresentation(policy =>
 +    stepRunsLive(policy.stepGrouping, turnLocation?.status === 'open', deferCollapse))
 +  const [liveClosed, setLiveClosed] = useState(false)
-+  const open = live ? !liveClosed : expanded
++  // hookah-harness (spec 0016 row 6): alone under an open Turn line it shows its rows, without a line of its own to
++  // open. What else that line shows is known once all of it is drawn; while it folds the group stays as it was.
++  const [alone, setAlone] = useState(false)
++  const open = alone || (live ? !liveClosed : expanded)
 +  const setOpen = useCallback((next: boolean) => {
 +    if (live) setLiveClosed(!next)
 +    else setExpanded(next)
@@ -634,7 +637,7 @@ index ba9f481..3c062f8 100644
    const reason = turnLocation?.end?.data.reason.kind
    const alwaysOpen = presentation?.turnClosed === false || presentation?.hasInterleavedInput === true
      || reason === 'aborted' || reason === 'interrupted' || reason === 'error'
-@@ -158,8 +176,17 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -158,12 +179,27 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const selectOpen = useCallback((state: Readonly<ChatStoreState>) => spec !== undefined
      && turnProcessOpen(state, spec, deferCollapse), [spec, deferCollapse])
    const storedOpen = props.useStore(selectOpen)
@@ -653,17 +656,28 @@ index ba9f481..3c062f8 100644
    const revealOuter = useCallback(() => {
      if (spec !== undefined && !alwaysOpen) props.actions.setTurnProcessOpen(spec.turn, spec.answerStep ?? 0, true)
    }, [props.actions, spec, alwaysOpen])
-@@ -177,6 +204,9 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+   const rootRef = props.useGroupAction(outerHidden, revealOuter)
++  useLayoutEffect(() => {
++    if (!nested) { if (!outerHidden) setAlone(false); return }
++    const seats = [...rootRef.current?.parentElement?.children ?? []].filter(seat => seat.getAttribute('data-chat-turn') === String(turn))
++    setAlone(seats.some(seat => seat.getAttribute('data-hui-line-state') === 'open')
++      && seats.filter(seat => seat.hasAttribute('data-hui-nested') && seat.childElementCount > 0).length === 1)
++  }, [nested, outerHidden, members, turn, rootRef])
+   // The header appears when a flat latest Turn becomes historical; it grows on the fold clock while the
+   // body closes. A group whose whole Turn is folding never shows one in the frame it starts closing.
+   const headerRef = useRef<HTMLDivElement>(null)
+@@ -177,6 +213,10 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const contentRef = useRef<HTMLDivElement>(null)
    const bodyId = useId()
    const { edges, events, initialize } = useProcessScroll(bodyRef, contentRef, open, grouped)
 +  useKindWidth(contentRef, open && grouped)
 +  // A live card opens at its newest row and follows it, like one the reader opens while it runs.
 +  useLayoutEffect(() => { if (live && open) initialize('bottom') }, [live, open, initialize])
++  useLayoutEffect(() => { if (alone) initialize('top') }, [alone, initialize])
    const toggle = useCallback(() => {
      if (!open) initialize(closed === false ? 'bottom' : 'top')
      setOpen(!open)
-@@ -188,16 +218,18 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
+@@ -188,16 +228,18 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
    const [closingCap, setClosingCap] = useState(shownCap ?? true)
    if (shownCap !== undefined && shownCap !== closingCap) setClosingCap(shownCap)
    if (members === undefined) return null
@@ -677,10 +691,11 @@ index ba9f481..3c062f8 100644
        data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
        data-chat-paging-anchor={grouped && !open || undefined}
 -      data-step-process data-group-expanded-mode={!grouped || undefined}>
+-      <div ref={headerRef}>
+-        <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
 +      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined}
 +      data-hui-live={closed === false || undefined}>
-       <div ref={headerRef}>
--        <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
++      <div ref={headerRef} hidden={alone}>
 +        <ProcessGroupHeader asks={asks} groupKey={groupKey} useChatGroup={useChatGroup}
            usePresentation={props.usePresentation} t={props.t} open={open} bodyId={bodyId} toggle={toggle} />
        </div>
@@ -2600,7 +2615,7 @@ index 857651e..5773b50 100644
      return cacheHitText === null ? null : <PlainPill stat="usage" icon={icon} {...reading(cacheHitText, null)} />
    }
 diff --git a/src/client/chat/TurnProcessNodeView.tsx b/src/client/chat/TurnProcessNodeView.tsx
-index 3c601ef..9cbce41 100644
+index 3c601ef..1af0315 100644
 --- a/src/client/chat/TurnProcessNodeView.tsx
 +++ b/src/client/chat/TurnProcessNodeView.tsx
 @@ -3,6 +3,7 @@ import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primit
@@ -2628,9 +2643,11 @@ index 3c601ef..9cbce41 100644
 +  // screen and to a screen reader.
 +  const label = stopped ? t('message.turnProcess.workedFor')
      : reason === 'error' ? t('message.turnProcess.failed')
-       : duration === undefined ? t('message.turnProcess.worked')
-         : t('message.turnProcess.took')
+-      : duration === undefined ? t('message.turnProcess.worked')
+-        : t('message.turnProcess.took')
 -  const announcement = stopped ? t('message.stopped')
++      // In the form of every other line of its kind: 'Subagent run completed · 6s'.
++      : `${t('message.turnProcess.worked')}${duration === undefined ? '' : t('message.turnProcess.separator')}`
 +  const announcement = stopped ? undefined
      : reason === 'error' ? t('message.turnProcess.failed')
        : t('message.turnProcess.worked')

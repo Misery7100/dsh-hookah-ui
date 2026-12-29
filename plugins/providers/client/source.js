@@ -12,6 +12,9 @@ async function call(path, body) {
 /** How often an open page asks; the server half reads anew what is older than ten minutes (0158 row 9). */
 const AGAIN_MS = 5 * 60_000, BUSY_MS = 1500
 
+/** What a subagent has cost so far, or undefined without a price for its model. */
+export const spentOf = async (session, parent) => (await call(`spent?${new URLSearchParams({ session, parent })}`)).cost
+
 export function openSource(page = document) {
   let state, timer, over = false, guest = false, turn = 0, sending = 0
   const listeners = new Set()

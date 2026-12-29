@@ -642,3 +642,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 69
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:03:09Z"
+  attempt: 1
+  claim: |-
+    Only the reading of session logs moved; git and gh run as before, and no tool changed (0045 row 3)
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` ✔ what a subagent cost: its own calls, read through its parent, in the hours of each; no number without a price (0045 row 3)
+  action: decided

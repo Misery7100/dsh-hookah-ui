@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The input field is the same in Chat, Code and Projects: the model and the context stand inside it, before send. The context is a ring now, no longer a bar.
 
+- A finished turn says "Completed · 5s", as the other lines of its kind do. Opened, it shows the steps at once where one group of them is all there is, without a second line to open.
+
+- The session panel's headings are smaller and lighter. Merged and closed change requests, once shown, stand under the open ones.
+
+- The card of a subagent says what it cost, after its tokens, while Providers is on and knows the price. Its name, such as "reviewer-2", is no longer there.
+
 - New chat, New session and New project have the same plus icon, and a workspace's own button for a new session has it too. In English Code says "New session", no longer "New Session".
 
 - The row under the field shows what the mode needs. Code has the workspace, the branch and the changed files, which open dsh's changes; a coordinator has its project and how many threads need you or work; Chat has no row.

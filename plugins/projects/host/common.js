@@ -1,5 +1,6 @@
 /** Names of the tools, what each kind of session is denied, and small helpers several parts use. */
 import { randomUUID } from 'node:crypto'
+import { periodOf, priceAt } from './store.js'
 
 
 /** The open-thread cap, clamped to 1-8 (0115 row 8). */
@@ -79,3 +80,28 @@ export function userMessage(text, kind, id = randomUUID()) {
 }
 
 export const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+
+/** A session's log entries with a seq past `after`, read newest page first, returned oldest first. */
+export async function eventsAfter(controller, address, after = -1) {
+  const fresh = []
+  let beforeSeq
+  for (;;) {
+    const page = await controller.events({ address, maxMessages: 200, ...(beforeSeq === undefined ? {} : { beforeSeq }) }, new AbortController().signal)
+    const events = page.records.map((record) => record.event).filter((event) => Number.isFinite(event?.seq))
+    fresh.push(...events.filter((event) => event.seq > after))
+    if (!page.hasMore || events.length === 0 || events[0].seq <= after) break
+    beforeSeq = events[0].seq
+  }
+  return fresh.sort((a, b) => a.seq - b.seq)
+}
+
+/** DSH reads a subagent's log through its direct parent. */
+export const subagentAddress = (sessionId, parent) => ({ kind: 'subagent', parentSessionId: parent, childSessionId: sessionId, mode: 'unknown' })
+
+/** A model call's { model, period, usage } under the price in force at its time, or undefined for any other log entry. */
+export function callOf(prices, event) {
+  if (event.type !== 'assistant/message' || event.data?.usage === undefined) return undefined
+  const source = event.data.message?.source ?? {}
+  const model = `${source.provider}/${source.model}`
+  return { model, period: periodOf(priceAt(prices, model, event.time), event.time), usage: event.data.usage }
+}

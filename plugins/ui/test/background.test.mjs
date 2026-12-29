@@ -173,8 +173,8 @@ test('what a show more or less control is called starts with what it reads', asy
 })
 
 // Spec 0045 row 3.
-test('a card names a job\'s exit code and the reason somebody gave, and a subagent by its name alone', async () => {
-  const { jobNotes, subagentName } = await load({ entryPoints: ['plugins/ui/.forks/dsh-client-ui-session-panel/src/client/card.ts'] })
+test('a card names a job\'s exit code and the reason somebody gave, and leaves a subagent\'s name out', async () => {
+  const { jobNotes, namesSubagent } = await load({ entryPoints: ['plugins/ui/.forks/dsh-client-ui-session-panel/src/client/card.ts'] })
   const says = detail => jobNotes(detail).map(({ icon, text }) => `${icon}: ${text}`)
   assert.deepEqual(says('signal: SIGTERM; Hanging; run suites separately.'), ['reason: Hanging; run suites separately.'])
   assert.deepEqual(says('killed before exit; cancelled by the user'), ['reason: cancelled by the user'])
@@ -187,8 +187,8 @@ test('a card names a job\'s exit code and the reason somebody gave, and a subage
   const dsh = readFileSync(join(dshRoot, 'node_modules/@deepseek-ai/dsh-client-ui-subagent/src/client/locales.ts'), 'utf8')
   const lines = key => [...dsh.matchAll(new RegExp(`'hover\\.${key}': '([^']+)'`, 'g'))].map(([, text]) => text.replace(/\{\w+\}/, 'agent-60'))
   assert.equal(lines('name').length, 8)
-  assert.deepEqual(new Set(lines('name').map(subagentName)), new Set(['agent-60']))
-  assert.deepEqual(new Set(lines('from').map(subagentName)), new Set([undefined]), 'where it comes from stays a sentence')
+  assert.ok(lines('name').every(namesSubagent))
+  assert.ok(!lines('from').some(namesSubagent), 'where it comes from stays')
 })
 
 test('of a coordinator\'s threads the line tells those at work, not those that wait for the owner (0163 row 1)', () => {

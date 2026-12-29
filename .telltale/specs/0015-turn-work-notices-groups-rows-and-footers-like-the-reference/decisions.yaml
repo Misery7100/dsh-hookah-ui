@@ -125,7 +125,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed in' line's words (its duration, 'Failed', or without times 'Completed'; a turn that was cut off keeps its duration here, or shows its title alone when that is not known, and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed in' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message keeps 'Completed in 16s'.
+    A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed' line's words (its duration, 'Failed', or without times 'Completed'; a turn that was cut off keeps its duration here, or shows its title alone when that is not known, and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message has 'Completed · 16s'.
   paths:
   - "plugins/ui/.forks/dsh-client-ui-chat/src/client/**"
   history:
@@ -145,6 +145,12 @@ decisions:
     was: |-
       A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed in' line's words (its duration, 'Failed', or without times 'Completed' or 'Stopped'; a turn that was cut off keeps its duration here and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed in' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message keeps 'Completed in 16s'.
     why: "Review of spec 0043 P1: no doubled Stopped"
+  - at: "2026-12-29T03:03:08Z"
+    field: text
+    was: |-
+      A turn woken by a notice opens with one line (owner 3A, 2026-12-21): the notice title, ' · ', then how the Turn ended in the 'Completed in' line's words (its duration, 'Failed', or without times 'Completed'; a turn that was cut off keeps its duration here, or shows its title alone when that is not known, and says 'Stopped' in its last line, spec 0043), the chevron; no icon and no clock. The chevron opens the notice text and the Turn's work together: the notice seat owns the Turn's fold, and the text shows exactly when the chevron is down. The Turn's own 'Completed in' button is hidden beside a notice marked data-hui-turn-line, its seat (margin 0) keeping dsh's role=status announcement. A running Turn shows the title alone; a Turn opened by the user's message keeps 'Completed in 16s'.
+    why: The owner asked for it, 2026-12-29
+    from: p0#10
 - id: 9
   grade: ASSUMED
   text: |-

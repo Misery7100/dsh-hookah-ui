@@ -2860,3 +2860,13 @@ entries:
     One icon and one comment changed; the bundle's rules stay scoped to the look (0163 row 41)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 274
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:03:08Z"
+  attempt: 1
+  claim: |-
+    Rules in the panel and chat copies only; the bundle's own stay scoped to the look (0045 rows 3, 4)
+  evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
+  action: decided
