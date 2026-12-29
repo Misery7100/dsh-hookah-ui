@@ -5419,7 +5419,7 @@ index 0000000..26f67e1
 +}
 diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
 new file mode 100644
-index 0000000..59f375a
+index 0000000..d35d7ad
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.tsx
 @@ -0,0 +1,58 @@
@@ -5471,8 +5471,8 @@ index 0000000..59f375a
 +export function DockIcon(): ReactNode {
 +  return (
 +    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
-+      <rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2.4" />
-+      <path d="M5 10.3h6" strokeLinecap="round" />
++      <rect x="1.35" y="2.4" width="13.3" height="11.2" rx="2.5" />
++      <path d="M4.9 10.4h6.2" strokeLinecap="round" />
 +    </svg>
 +  )
 +}

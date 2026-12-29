@@ -1197,7 +1197,7 @@ decisions:
 - id: 66
   grade: ASSUMED
   text: |-
-    src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks. icons-open.json holds our own drawing, on Lucide's 24-unit grid, for nineteen Lucide names (parts inside a frame end about 2 units before it); build/tools.mjs iconOf takes it before Lucide's, for icons.json and for the plugins' own icons, and fails on a name lucide-static lacks.
+    src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks. icons-open.json holds our own drawing, on Lucide's 24-unit grid, for nineteen Lucide names (parts inside a frame end about 2 units before it); build/tools.mjs iconOf takes it before Lucide's, for icons.json and for the plugins' own icons, and fails on a name lucide-static lacks. Each of these spans 20 of the 24 units on its longer side, as Lucide's circle does.
   paths:
   - plugins/ui/client/icons.json
   - plugins/ui/build.mjs
@@ -1209,6 +1209,11 @@ decisions:
       src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks.
     why: "Owner's pick, 2026-12-29: air between the parts"
     from: p0#289
+  - at: "2026-12-29T11:43:22Z"
+    field: text
+    was: |-
+      src/client/icons.json maps all 118 dsh glyphs to lucide-static 1.94.0 icons (a build-only, exact-pinned devDependency; licence in THIRD_PARTY_NOTICES.md). 'name:fill' paints the Lucide shape solid (like-fill, dislike-fill, stop-fill, pin-fill); null keeps dsh's drawing for 7 glyphs: triangle-right-fill, close-circle-fill, check-circle-fill, tree-corner, nowrap-fill, wrap-fill, drag-dots-fill. Swapped symbols take Lucide's 24-unit viewBox, round caps and joins, and stroke-width 1.75 for the regular weight and 2 for medium. build.mjs fails on a glyph dsh does not ship or a Lucide name lucide-static lacks. icons-open.json holds our own drawing, on Lucide's 24-unit grid, for nineteen Lucide names (parts inside a frame end about 2 units before it); build/tools.mjs iconOf takes it before Lucide's, for icons.json and for the plugins' own icons, and fails on a name lucide-static lacks.
+    why: "Owner, 2026-12-29: they looked smaller than Lucide's"
 - id: 67
   grade: ASSUMED
   text: |-

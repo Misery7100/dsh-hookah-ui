@@ -3,7 +3,7 @@ export const CHAT = 'chat'
 
 // The bubbles of icons-open.json's messages-square: dsh has none (row 41).
 const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-  <path d="M8 15.2H7l-4 3.3V7a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v1.2M14.2 11.8h4.3A2.5 2.5 0 0 1 21 14.3v6.5l-2.8-2.3h-4a2.5 2.5 0 0 1-2.5-2.5v-1.7a2.5 2.5 0 0 1 2.5-2.5Z" />
+  <path d="M7.56 15.11H6.44l-4.44 3.67V6a3.33 3.33 0 0 1 3.33-3.33h10a3.33 3.33 0 0 1 3.33 3.33v1.33M14.44 11.33h4.78A2.78 2.78 0 0 1 22 14.11v7.22l-3.11-2.56h-4.44a2.78 2.78 0 0 1-2.78-2.78v-1.89a2.78 2.78 0 0 1 2.78-2.78Z" />
 </svg>
 
 export const chatTexts = {

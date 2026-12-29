@@ -3041,3 +3041,18 @@ entries:
     changed icon drawings only; the client's look stays in the plugin and dsh's files stay untouched
   evidence: "`node --test plugins/ui/test/` 397 tests, 0 failed"
   action: decided
+- n: 291
+  at: "2026-12-29T11:43:22Z"
+  note: |-
+    Owner, 2026-12-29: the redrawn icons looked smaller than Lucide's. All nineteen now span 20 of the 24 units, as Lucide's clock; the line kept its width.
+- n: 292
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T11:43:22Z"
+  attempt: 1
+  claim: |-
+    enlarged icon drawings only; the client's look stays in the plugin and dsh's files stay untouched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 415 tests, 0 failed
+  action: decided
