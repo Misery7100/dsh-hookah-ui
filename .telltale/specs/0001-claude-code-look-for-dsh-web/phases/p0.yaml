@@ -2880,3 +2880,14 @@ entries:
     The sidebar's paddings and a settings row; every rule of the bundle stays scoped (0023 row 10)
   evidence: "`node --test plugins/ui/test/` ✔ bundle registers, scopes, and cleans up"
   action: decided
+- n: 276
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T03:25:50Z"
+  attempt: 1
+  claim: |-
+    requests.js gained pure functions for the card over a change request; the look's client module still registers and scopes as decided
+  evidence: |-
+    `node --test plugins/ui/test/` ✔ "bundle registers, scopes, …", part of 411 tests, 0 fail
+  action: decided

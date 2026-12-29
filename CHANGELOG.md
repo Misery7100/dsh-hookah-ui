@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The session panel no longer has the section Environment, whose folder, branch and changes stand under the input field. A docked panel with nothing in it takes no room until something comes. Settings, Hookah Harness, Look brings the section back.
 
+- The card over a change request has a line for each fact, with its own icon: the review, the checks, the branch. "Review required" stands there only where the repository's rules ask for a review.
+
 - Icons and names in the sidebar start 2px further left.
 
 - A finished turn says "Completed · 5s", as the other lines of its kind do. Opened, it shows the steps at once where one group of them is all there is, without a second line to open.

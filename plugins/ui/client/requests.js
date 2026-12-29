@@ -66,13 +66,58 @@ export function choices({ ref, snapshot }) {
   ].filter(group => group.length > 0)
 }
 
+/**
+ * What the card over a request says, one line for each (spec 0045 row 3): `key` ends the name of dsh's word for it.
+ * A review is waited for only where the code host's rules ask for one, which GitHub says as 'review-required'.
+ * @returns {{ icon: string, tone: 'bad' | 'warn' | 'good' | 'quiet', key: string, values?: object }[] | undefined}
+ *   undefined for a request that is not open: dsh's own word has the time it ended.
+ */
+export function cardFacts(snapshot) {
+  if (snapshot?.state !== 'open') return undefined
+  const { draft, reviewDecision: review, checksRollup: checks } = snapshot, [[key, values]] = heard(snapshot), all = []
+  if (draft) all.push({ icon: 'draft', tone: 'quiet', key: 'flag.draft' })
+  if (snapshot.mergeability === 'conflicting') all.push({ icon: 'conflict', tone: 'warn', key: 'flag.conflicting' })
+  if (review === 'approved') all.push({ icon: 'approved', tone: 'good', key: 'review.approved' })
+  if (review === 'changes-requested') all.push({ icon: 'changes', tone: 'warn', key: 'review.changesRequested' })
+  if (review === 'review-required' && !draft) all.push({ icon: 'review', tone: 'quiet', key: 'review.required' })
+  // dsh's words have no singular: '1 checks failed'.
+  if (checks === 'failure') all.push({ icon: 'failed', tone: 'bad', ...key === 'ci.failed' && values.count === 1 ? { key: 'ci.failedUnlisted' } : { key, values } })
+  if (checks === 'pending') all.push({ icon: 'running', tone: 'quiet', key })
+  if (checks === 'success') all.push({ icon: 'passed', tone: 'good', key })
+  return all.length > 0 ? all : [{ icon: 'open', tone: 'quiet', key: 'state.open' }]
+}
+
+/**
+ * The request a card is about. dsh tells the card its title and a line that ends in the branches, no address.
+ * @param {object[]} requests - the section's entries.
+ * @returns {{ head: string, base: string, ended?: 'merged' | 'closed', facts?: object[] } | undefined} without `facts`
+ *   dsh's own state stands: the request has ended, or its last read failed.
+ */
+export function cardOf(requests, title, line) {
+  const one = requests?.find(({ snapshot }) => snapshot?.title === title && line?.endsWith(`${snapshot.headBranch} → ${snapshot.baseBranch}`))
+  if (one === undefined) return undefined
+  const { update, snapshot } = one, stale = Boolean(update && 'failure' in update)
+  return { head: snapshot.headBranch, base: snapshot.baseBranch, ended: stale || snapshot.state === 'open' ? undefined : snapshot.state, facts: stale ? undefined : cardFacts(snapshot) }
+}
+
+/**
+ * The panel's way to the request a card is about, with the words in the reader's language.
+ * @param {() => string | undefined} dressed - the parts Settings, Look dress (spec 0051 row 17); without 'requests' among
+ *   them the card stays dsh's.
+ */
+export const requestOf = (ctx, sessionId, dressed) => (title, line) => {
+  if (!dressed()?.split(' ').includes('requests')) return undefined
+  const card = cardOf(requestSection(ctx.slots, sessionId).hooks.panel.getSnapshot().state?.changeRequests, title, line), say = ctx.locale.bind('forgePanel')
+  return card && { ...card, facts: card.facts?.map(({ icon, tone, key, values }) => ({ icon, tone, text: say(`change.${key}`, values) })) }
+}
+
 const WAITS = { none: 'ci.none', pending: 'ci.running', success: 'ci.passed' }
 /** An open request's status for assistive technology: dsh's words, and the values they take. */
 export function heard(snapshot) {
   if (snapshot?.state !== 'open') return []
-  const failed = snapshot.checksTruncated ? 0 : snapshot.checks.filter(check => check.state === 'failure').length, flag = verdict({ ...snapshot, checksRollup: 'none' })?.flag
+  const count = state => snapshot.checksTruncated ? 0 : snapshot.checks.filter(check => check.state === state).length, failed = count('failure'), cancelled = count('cancelled'), flag = verdict({ ...snapshot, checksRollup: 'none' })?.flag
   return [
-    snapshot.checksRollup === 'failure' ? failed > 0 ? ['ci.failed', { count: failed }] : ['ci.failedUnlisted'] : [WAITS[snapshot.checksRollup] ?? 'ci.none'],
+    snapshot.checksRollup === 'failure' ? failed > 0 ? ['ci.failed', { count: failed }] : cancelled > 0 ? ['ci.cancelled', { count: cancelled }] : ['ci.failedUnlisted'] : [WAITS[snapshot.checksRollup] ?? 'ci.none'],
     ...flag ? [[`flag.${flag}`]] : [], ...approved(snapshot) ? [['review.approved']] : [], ...snapshot.autoMerge?.enabled ? [['autoMergeOn']] : [],
   ]
 }

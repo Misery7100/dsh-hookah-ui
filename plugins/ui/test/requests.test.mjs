@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { approved, approvedOnes, carryOut, choices, heard, notes, requestSection, verdict } from '../client/requests.js'
+import { approved, approvedOnes, cardFacts, cardOf, carryOut, choices, heard, notes, requestOf, requestSection, verdict } from '../client/requests.js'
 import { RESTYLED, switched, words } from '../client/restyle.js'
 
 const checks = (...states) => states.map(state => ({ state }))
@@ -94,4 +94,36 @@ test('a plugin is switched without losing what is not known here', () => {
   assert.equal(words(undefined), 'requests insights'); assert.equal(words(['requests', 'artifacts']), 'insights')
   assert.deepEqual(switched(['later', 'insights'], 'insights', true), ['later']); assert.deepEqual(switched(['later', 'insights'], 'insights', false), ['later', 'insights'])
   assert.deepEqual(switched(undefined, 'artifacts', false), ['artifacts']); assert.equal(RESTYLED.length, 3)
+})
+
+test('the card over a request: a line for each fact, and a review is waited for only where the rules ask for one (0045 row 3)', () => {
+  const says = over => cardFacts({ state: 'open', draft: false, reviewDecision: 'none', mergeability: 'mergeable', checksRollup: 'none', checks: [], checksTruncated: false, reviewers: [], ...over })?.map(({ icon, tone, key, values }) => [icon, tone, key, ...values ? [values.count] : []])
+  const ran = (...states) => states.map(state => ({ state }))
+  assert.deepEqual(says({ reviewDecision: 'review-required', checksRollup: 'pending' }), [['review', 'quiet', 'review.required'], ['running', 'quiet', 'ci.running']])
+  assert.deepEqual(says({ reviewers: [{ login: 'kim', requested: true }], checksRollup: 'success' }), [['passed', 'good', 'ci.passed']], 'someone was asked, the rules do not ask')
+  assert.deepEqual(says({ draft: true, reviewDecision: 'review-required' }), [['draft', 'quiet', 'flag.draft']], 'a draft waits for its author')
+  assert.deepEqual(says({ reviewDecision: 'approved', checksRollup: 'failure', checks: ran('failure', 'failure', 'success') }), [['approved', 'good', 'review.approved'], ['failed', 'bad', 'ci.failed', 2]])
+  assert.deepEqual(says({ reviewDecision: 'changes-requested', mergeability: 'conflicting' }), [['conflict', 'warn', 'flag.conflicting'], ['changes', 'warn', 'review.changesRequested']])
+  assert.deepEqual([says({ checksRollup: 'failure', checks: ran('failure') }), says({ checksRollup: 'failure', checks: ran('cancelled', 'cancelled') })], [[['failed', 'bad', 'ci.failedUnlisted']], [['failed', 'bad', 'ci.cancelled', 2]]])
+  assert.deepEqual([says({}), says({ state: 'merged' })], [[['open', 'quiet', 'state.open']], undefined])
+})
+
+test('the card finds its request by title and branches, and keeps what dsh says of one that ended or cannot be read (0045 row 3)', () => {
+  const one = (title, headBranch, more) => ({ update: null, snapshot: { title, headBranch, baseBranch: 'main', state: 'open', reviewDecision: 'none', mergeability: 'unknown', checksRollup: 'none', checks: [], ...more } })
+  const all = [{ update: null, snapshot: null }, one('Same', 'a'), one('Same', 'b', { state: 'merged' }), { ...one('Lost', 'c'), update: { failure: { code: 'network' } } }]
+  assert.deepEqual(cardOf(all, 'Same', '#2 · b → main'), { head: 'b', base: 'main', ended: 'merged', facts: undefined })
+  assert.equal(cardOf(all, 'Same', '#1 · a → main').facts.length, 1)
+  assert.deepEqual(cardOf(all, 'Lost', '#3 · c → main'), { head: 'c', base: 'main', ended: undefined, facts: undefined })
+  assert.deepEqual([cardOf(all, 'Other', '#1 · a → main'), cardOf(all, 'Same', undefined), cardOf(undefined, 'Same', '#1 · a → main')], [undefined, undefined, undefined])
+})
+
+test('the panel hands a card its request from dsh\'s own section, unless Settings leave requests as dsh has them (0045 row 3)', () => {
+  const snapshot = { title: 'Fix', headBranch: 'a', baseBranch: 'main', state: 'open', reviewDecision: 'review-required', mergeability: 'mergeable', checksRollup: 'none', checks: [] }
+  const hook = value => ({ getSnapshot: () => value, subscribe: () => () => {} }), asked = []
+  const section = { options: { id: 'change-requests' }, inject: id => { asked.push(id); return { hooks: { panel: hook({ state: { changeRequests: [{ update: null, snapshot }] } }), locale: hook('en') } } } }
+  const ctx = { slots: { entries: () => [section] }, locale: { bind: ns => key => `${ns}:${key}` } }
+  assert.deepEqual(requestOf(ctx, 's1', () => 'requests insights')('Fix', '#7 · a → main'), { head: 'a', base: 'main', ended: undefined, facts: [{ icon: 'review', tone: 'quiet', text: 'forgePanel:change.review.required' }] })
+  assert.deepEqual(asked, ['s1'])
+  assert.deepEqual([requestOf(ctx, 's1', () => 'insights')('Fix', '#7 · a → main'), requestOf(ctx, 's1', () => undefined)('Fix', '#7 · a → main')], [undefined, undefined])
+  assert.equal(requestOf({ ...ctx, slots: { entries: () => [] } }, 's1', () => 'requests')('Fix', '#7 · a → main'), undefined, 'without dsh\'s plugin')
 })
