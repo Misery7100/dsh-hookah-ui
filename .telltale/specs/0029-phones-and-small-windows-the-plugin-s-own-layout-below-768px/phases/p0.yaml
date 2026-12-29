@@ -1,0 +1,22 @@
+# telltale: the log of spec 0029 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 29
+phase: 0
+entries:
+- n: 1
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T02:30:38Z"
+  attempt: 1
+  claim: "The model and the ring are in a phone's field at rest"
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.module.css
+  action: departed
+  proposal: |-
+    ASSUMED: Phone input field: at rest one line of 48px with plus, the model's name, the context ring and send, 16px text, 24px corners. A 36px row stands under it while a mode has something to tell there (spec 0163 row 46), or while the field or one of the row's controls has the focus or a menu is open and the permission's icon is there; the focus dsh gives the card after a send does not count. The start screen has folder, preset and worktree under the field, on two rows where one is too narrow.
+  options:
+  - keep it for Code alone
+  lean: one field in every mode
