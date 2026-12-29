@@ -453,3 +453,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` ✔ project settings: six pages, saved as you go
   action: decided
+- n: 47
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:37:34Z"
+  attempt: 1
+  claim: |-
+    The word Threads put back on the Models page; Skip review is still saved only by the owner's route
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ project settings: six pages, saved as you go
+  action: decided

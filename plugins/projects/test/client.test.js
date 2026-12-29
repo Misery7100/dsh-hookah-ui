@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { hookRuntime, layoutStub, loadClient, menuItems, nodes, pills, settle, textOf } from './helpers.js'
+import { EN } from '../client/words.js'
 
 const flat = (tree) => textOf(tree).replace(/\s+/g, ' ').trim()
 const inClass = (tree, name) => nodes(tree).filter((n) => String(n.props.className ?? '').split(' ').includes(name))
@@ -10,7 +11,10 @@ const labelOf = (n) => n.props['aria-label'] ?? flat(n)
 const buttonsIn = (tree) => nodes(tree).filter((n) => n.type === 'button')
 
 /** A component of the browser half over a polled state: the page unless `slot` names another. Clicks, picks and what each POST sent. */
-async function mount(state, { slot = 'main', onPost, t = (key) => key, navigatorValue, models = [], providers, presets = [] } = {}) {
+/** The words' names in place of the words; a name without a word would reach the owner as it is. */
+const named = (key) => { assert.ok(Object.hasOwn(EN, key), `no word for ${key}`); return key }
+
+async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, models = [], providers, presets = [] } = {}) {
   const runtime = hookRuntime(), registered = {}, opened = [], layout = layoutStub(), posted = [], copied = []
   let dictionary, mode, toView, offView
   loadClient(runtime.React).api.apply({

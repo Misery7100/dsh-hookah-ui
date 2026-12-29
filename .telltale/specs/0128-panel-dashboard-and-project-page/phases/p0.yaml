@@ -1812,3 +1812,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/client.test.js` ✔ the view Project: there only while a coordinator is on screen (asserts that no button reads New thread)
   action: decided
+- n: 170
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:37:34Z"
+  attempt: 1
+  claim: |-
+    The word Threads put back on the Models page; where a project stands did not change
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ the view Project: there only while a coordinator is on screen; no title, no way back, no question of its own
+  action: decided
+- n: 171
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:37:34Z"
+  attempt: 1
+  claim: |-
+    The word Threads put back on the Models page; what opens in place did not change
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ Done starts open with nothing else there, folds when a thread starts, and stays once a row of it was opened
+  action: decided
+- n: 172
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:37:34Z"
+  attempt: 1
+  claim: |-
+    The word Threads put back on the Models page; no New thread button was added
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ the view Project: there only while a coordinator is on screen (asserts that no button reads New thread)
+  action: decided
+- n: 173
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T08:37:34Z"
+  attempt: 1
+  claim: |-
+    The word Threads put back on the Models page; the opened row's words did not change
+  evidence: |-
+    `node --test plugins/projects/test/client.test.js` ✔ a thread's own branch, path and id in its task and criteria are worded, as in its report
+  action: decided

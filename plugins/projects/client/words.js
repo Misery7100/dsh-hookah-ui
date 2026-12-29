@@ -103,6 +103,7 @@ export const EN = {
   deleteDots: 'Delete…',
   modelsHint: 'One menu holds the model and its effort, by provider, as in the input field.',
   reviewer: 'Reviewer',
+  threadList: 'Threads',
   threadModel: 'Thread model',
   coordinatorModel: 'Coordinator model',
   inheritModel: 'Default model',
