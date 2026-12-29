@@ -2124,3 +2124,39 @@ entries:
     a row of In review has the task, state, number and project, no branch, path or model
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 202
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:32:01Z"
+  attempt: 1
+  claim: "only the name field of New project moved under its label; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 203
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:32:01Z"
+  attempt: 1
+  claim: "only the name field of New project moved under its label; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 204
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:32:01Z"
+  attempt: 1
+  claim: "only the name field of New project moved under its label; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided
+- n: 205
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:32:01Z"
+  attempt: 1
+  claim: "only the name field of New project moved under its label; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

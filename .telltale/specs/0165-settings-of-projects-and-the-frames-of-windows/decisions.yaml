@@ -194,3 +194,10 @@ decisions:
   text: |-
     Hookah pins and unpins no session, a coordinator's among them: the mode Projects has them. A pin that is there stays until dsh drops it with the archive. This replaces 0113 rows 9-11 and 0127 row 20.
   from: p0#2
+- id: 22
+  grade: ASSUMED
+  text: |-
+    In our dialogs a text field takes the dialog's width, unless it stands at the end of a row, and a hint under a field keeps 8px off it. The name in New project stands above its field. Radio buttons are the look's blue (#2a7bdc).
+  paths:
+  - kit/kit.css
+  from: p0#3

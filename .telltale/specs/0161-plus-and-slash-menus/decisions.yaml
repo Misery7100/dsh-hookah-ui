@@ -104,7 +104,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
+    The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up. What a plugin draws inside its own row (role dialog, menu or listbox) does so at every width, at most 360px wide with the card's corners and shadow; without room beside the card it stands over it, from its left edge. A plugin that places its popup by inline styles keeps its place.
   paths:
   - plugins/ui/client/styles/overlays.css
   history:
@@ -120,6 +120,12 @@ decisions:
       The lists of models and access levels a command opens over the field are at most 320px wide and min(320px, half the window less 60px) high. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
     why: "rows of 42px beside the card's 28px (owner, 2026-12-28)"
     from: p3#2
+  - at: "2026-12-29T18:31:29Z"
+    field: text
+    was: |-
+      The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up.
+    why: owner, 2026-12-29
+    from: p0#5
 - id: 9
   grade: ASSUMED
   text: |-

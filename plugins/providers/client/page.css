@@ -30,7 +30,7 @@
 .hui-pv-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .hui-pv-radio { display: flex; gap: 12px; padding: 12px 0; cursor: pointer }
 .hui-pv-radio + .hui-pv-radio { border-top: 1px solid var(--dsw-alias-border-l1) }
-.hui-pv-radio > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--dsw-alias-state-business-primary) }
+.hui-pv-radio > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--hui-kit-blue) }
 .hui-pv-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 0 12px 28px; font-size: 13px; color: var(--dsw-alias-label-secondary) }
 :is(.hui-pv-three, .hui-pv-hours) .hui-kit-input.hui-kit-input { width: 100%; margin-top: 4px }
 .hui-pv-hours { padding: 12px 0 0; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 13px; color: var(--dsw-alias-label-secondary) }

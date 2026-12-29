@@ -35,3 +35,15 @@ entries:
   options:
   - "pin them only without the look: two behaviours for one sidebar"
   lean: none
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T18:31:30Z"
+  attempt: 1
+  claim: |-
+    a field of ours outside a row was 200px wide in a dialog, with its hint right under it
+  evidence: kit/kit.css
+  action: decided
+  proposal: |-
+    ASSUMED: In our dialogs a text field takes the dialog's width, unless it stands at the end of a row, and a hint under a field keeps 8px off it. The name in New project stands above its field. Radio buttons are the look's blue (#2a7bdc).

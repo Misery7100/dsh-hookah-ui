@@ -202,6 +202,13 @@ test("a provider's name: a proper one where dsh has only the id, the owner's own
   b.stop()
 })
 
+test('plans stand first, then what has a balance, then the rest, whatever dsh lists first and before any number is read (0158 row 2)', async () => {
+  const groups = ['gw', 'deepseek-official', 'anthropic', 'qwen-token-plan-individual', 'odd'].map((id) => ({ id, name: id, models: [] }))
+  const b = bench({ modelController: { catalog: async () => ({ groups, failures: [] }) } })
+  assert.deepEqual((await b.call('state'))[1].providers.map(({ name }) => name), ['Qwen Token Plan', 'DeepSeek API', 'Anthropic', 'gw', 'odd'])
+  b.stop()
+})
+
 test('prices: read once a day, own ones win, and who watches is told of a change only (0158 rows 4-7)', async () => {
   const b = bench({ web: { [LIST_URL]: () => Response.json(LIST), ...PAGES } })
   let told = 0

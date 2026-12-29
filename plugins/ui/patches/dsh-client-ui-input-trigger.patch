@@ -1,9 +1,9 @@
 diff --git a/src/client/HuiMenu.module.css b/src/client/HuiMenu.module.css
 new file mode 100644
-index 0000000..f6a7c3f
+index 0000000..efbff1a
 --- /dev/null
 +++ b/src/client/HuiMenu.module.css
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,263 @@
 +/* hookah-harness (spec 0161). Colours are the plugin's roles, dsh's where they are missing. */
 +
 +/* A line on the field's upper edge, as wide as the field: the lists stand on it. */
@@ -153,6 +153,32 @@ index 0000000..f6a7c3f
 +
 +.entry {
 +  border-radius: 8px;
++}
++
++/* What a plugin's control opens inside its own row, such as Tersio's modes: beside the card, where the card cannot cut
++   it off; over the card where there is no room beside it. */
++.entry.entry :is([role='dialog'], [role='menu'], [role='listbox']) {
++  position: fixed;
++  inset: 48px 12px anchor(--hui-plus bottom) calc(anchor(--hui-plus right) + 4px);
++  place-self: end start;
++  box-sizing: border-box;
++  width: max-content;
++  max-width: min(360px, 100vw - 24px);
++  margin: 0;
++  overflow-y: auto;
++  transform: none;
++  border-radius: 12px;
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-menu-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
++  position-try-fallbacks: --hui-over;
++}
++
++@position-try --hui-over {
++  left: anchor(--hui-plus left);
++}
++
++/* The fade would take it away with the rows. */
++.view[data-more]:has(.entry :is([role='dialog'], [role='menu'], [role='listbox'])) {
++  mask-image: none;
 +}
 +
 +/* A part whose controls draw nothing, such as Plugins without plugins, has no heading and no line. */

@@ -21,7 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The dot of a change request in the session panel is as small as a session's, and pulses while checks run.
 
+- Providers lists plans first, then balances, on its page and in the card at the ring.
+
 ### Fixed
+
+- What a plugin's control in the "+" menu opens, such as Tersio's modes, stands beside the menu, on a phone over it. Before, the menu cut it off.
+
+- In dialogs a text field takes the whole width and the hint under it keeps its distance, as when you rename a provider or add a project.
 
 - A Qwen Cloud sign-in that was refused once and connected again is used again. Before, it counted as signed out until dsh started anew.
 

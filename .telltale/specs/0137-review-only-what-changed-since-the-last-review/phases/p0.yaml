@@ -532,3 +532,12 @@ entries:
   claim: review skips are untouched
   evidence: "`node --test plugins/projects/test/reviews.test.js` 0 failed"
   action: decided
+- n: 55
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:32:01Z"
+  attempt: 1
+  claim: "only the name field of New project moved under its label; the row holds"
+  evidence: "`node --test plugins/projects/test/` 0 failed"
+  action: decided

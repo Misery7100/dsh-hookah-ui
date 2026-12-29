@@ -26,7 +26,7 @@ const CONSOLES = {
 }
 const BODY_LIMIT = 256 * 1024
 /** What a provider is called when dsh has nothing but its id for a name (0158 row 21). */
-const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek' }
+const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek', anthropic: 'Anthropic' }
 
 /** The version of dsh this package is built for, which DeepSeek is told. */
 const version = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).config.dsh
@@ -204,6 +204,7 @@ export function apply(ctx, config = {}) {
 
   // ---- routes ----
 
+  const rank = ({ id }) => isPlan(id) ? 0 : READERS[id] ? 1 : 2
   async function state() {
     update()
     const { update: updates, menu, own, names } = store.read(), known = lists(), all = await catalog()
@@ -211,7 +212,8 @@ export function apply(ctx, config = {}) {
     tell().catch((error) => warn('prices not told', error))
     return {
       update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key]).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
-      providers: all.map(({ id, name, models }) => {
+      // Plans first, then what has a balance, then the rest; by id, so that no line moves when a number comes.
+      providers: all.toSorted((one, other) => rank(one) - rank(other)).map(({ id, name, models }) => {
         const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
         const usual = name === id && Object.hasOwn(NAMES, id) ? NAMES[id] : name, shown = Object.hasOwn(names, id) ? names[id] : usual
         // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.

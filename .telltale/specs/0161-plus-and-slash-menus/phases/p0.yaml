@@ -58,3 +58,15 @@ entries:
   - |-
     a gradient in the heading's own box: it takes the presses of the row under it
   lean: a shadow
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T18:31:29Z"
+  attempt: 1
+  claim: |-
+    a plugin's popup drawn inside its own row was cut off by the card (Tersio's modes)
+  evidence: plugins/ui/patches/dsh-client-ui-input-trigger.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up. What a plugin draws inside its own row (role dialog, menu or listbox) does so at every width, at most 360px wide with the card's corners and shadow; without room beside the card it stands over it, from its left edge. A plugin that places its popup by inline styles keeps its place.
