@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { build } from 'esbuild'
 import { chat, chatFolders, folderRoute, makeFolder } from '../host/chat.js'
+import { presetOf } from '../host/preset.js'
 import { createModes, opens } from '../client/modes.js'
 
 const out = await build({ entryPoints: [new URL('../client/chat.jsx', import.meta.url).pathname], bundle: true, write: false, format: 'esm', external: ['react'] })
@@ -154,5 +155,13 @@ test('the host makes the folder while Chat is on, and tells the owner\'s page', 
   await new Promise(done => setTimeout(done, 50)); assert.deepEqual(made, [join(dir, 'hookah-harness', 'chat')])
   assert.deepEqual([heard.route.path, heard.route.auth], ['/hookah/ui/chat-folder', 'required'])
   const table = []; heard['webserver/index-inject'](table, { principal: { kind: 'guest' } }); assert.equal(table.length, 0)
-  heard['webserver/index-inject'](table, { principal: { kind: 'owner' } }); assert.deepEqual(table[0].value, { chat: true, folders: [join(dir, 'hookah-harness', 'chat')], openAt: undefined })
+  heard['webserver/index-inject'](table, { principal: { kind: 'owner' } }); assert.deepEqual(table[0].value, { chat: true, folders: [join(dir, 'hookah-harness', 'chat')], openAt: undefined, preset: 'chat' })
+})
+
+test('new chats get dsh\'s preset for conversation, or by the setting the one with files and commands', () => {
+  assert.deepEqual([undefined, {}, { chatTools: false }, { chatTools: true }].map(presetOf), ['chat', 'chat', 'chat', 'standard'])
+  const heard = {}, table = []
+  chat({ on: (name, run) => { heard[name] = run }, inject() {} }, { chatTools: { get: () => true } }, dir)
+  heard['webserver/index-inject'](table, { principal: { kind: 'owner' } })
+  assert.equal(table[0].value.preset, 'standard', 'the page knows it before its settings come')
 })

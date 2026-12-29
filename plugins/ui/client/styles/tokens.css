@@ -83,6 +83,8 @@ html[data-hookah-ui] body {
   --hui-win-lift: 0 12px 32px rgb(0 0 0 / 14%);
   --hui-fill: #f1f1f1;
   --hui-lift: 0 4px 12px rgb(0 0 0 / 8%);
+  /* A menu often stands on the input field, which has its colour: it needs more than a toast does. */
+  --hui-menu-lift: 0 6px 20px rgb(0 0 0 / 14%);
   --dsw-alias-label-primary: #1f1f1f;
   --dsw-alias-label-secondary: #5f5f5f;
   --dsw-alias-label-tertiary: #737373;
@@ -192,6 +194,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --hui-win-lift: 0 16px 48px rgb(0 0 0 / 32%);
   --hui-fill: #2d2d2d;
   --hui-lift: 0 4px 12px rgb(0 0 0 / 20%);
+  --hui-menu-lift: 0 6px 20px rgb(0 0 0 / 44%);
   --hui-rail: rgb(255 255 255 / 9%);
   --hui-menu-line: rgb(255 255 255 / 14%);
   --hui-seg: rgb(255 255 255 / 5%);

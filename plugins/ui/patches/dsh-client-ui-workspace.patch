@@ -106,7 +106,7 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..b0e67ee 100644
+index dabb0b8..1bee9a4 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
@@ -142,7 +142,7 @@ index dabb0b8..b0e67ee 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +174,56 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +174,63 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -164,9 +164,10 @@ index dabb0b8..b0e67ee 100644
 +  const offered = (items: readonly WorkspaceView[]): readonly WorkspaceView[] =>
 +    huiOffered(items.filter(item => !huiOwn.keeps(item)), sessions.list.getSnapshot(), ownersNow(), workspaces.list.getSnapshot().archivedSessionIds)
 +  let startOf = (): WorkspaceId | undefined => undefined
++  let presetOf = (_workspace: WorkspaceView): string | undefined => undefined
    const uiWorkspace = new UiWorkspaceService(
      ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
-+    offered, () => startOf(),
++    offered, () => startOf(), workspace => presetOf(workspace),
    )
 +  // hookah-harness (spec 0163 rows 8 to 11): the sidebar's modes, for the copy of ui-sidebar and for the plugins that bring one.
 +  const modes = createModes({
@@ -194,6 +195,12 @@ index dabb0b8..b0e67ee 100644
 +    },
 +  })
 +  startOf = () => { const { mode, modes: all } = modes.getSnapshot(); return all.find(({ id }) => id === mode)?.start?.() as WorkspaceId | undefined }
++  presetOf = (workspace) => {
++    const mode = modes.getSnapshot().modes.find(({ keeps }) => keeps?.(workspace) === true) as { preset?: () => string } | undefined
++    // dsh brings the last chat back before the mode is here; the host told the page of its folders.
++    const told = (globalThis as { __HOOKAH_UI_MODES__?: { chat?: boolean, folders?: readonly string[], preset?: string } }).__HOOKAH_UI_MODES__
++    return mode !== undefined ? mode.preset?.() : told?.chat !== false && told?.folders?.includes(workspace.path) === true ? told.preset : undefined
++  }
 +  huiOwn.keeps = workspace => modes.getSnapshot().modes.some(({ keeps }) => keeps?.(workspace) === true)
 +  huiOwn.offers = items => everywhere.getSnapshot() ? items.filter(item => !huiOwn.keeps(item)) : offered(items)
 +  ctx.provide('hookahModes' as never, modes as never)
@@ -201,7 +208,7 @@ index dabb0b8..b0e67ee 100644
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +376,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -327,7 +383,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -210,7 +217,7 @@ index dabb0b8..b0e67ee 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +441,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +448,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -218,7 +225,7 @@ index dabb0b8..b0e67ee 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +458,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -408,7 +465,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
@@ -229,7 +236,7 @@ index dabb0b8..b0e67ee 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +477,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -425,6 +484,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
@@ -564,20 +571,69 @@ index f47ef97..37ca998 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..4e0a170 100644
+index 4a7051e..94657a9 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
-@@ -204,6 +204,9 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -171,6 +171,12 @@ export class DirectoryBrowseError extends Error {
+   }
+ }
+ 
++/** hookah-harness: whether a Session could not be made because its preset is gone or does not load. */
++function presetGone(error: unknown): boolean {
++  const code = sessionCreateErrorOf(error)?.rpcError.code
++  return code === 'agent-preset/not-found' || code === 'agent-preset/invalid'
++}
++
+ /** Implements Workspace archive and directory UI operations. */
+ class UiWorkspaceService extends Service implements UiWorkspace {
+   /** The latest in-flight connection per Workspace; a request joins it only when both name the same preset. */
+@@ -204,6 +210,11 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
      private readonly notify: (toast: RowToast) => void,
      recentViewLimit: ObservableSnapshot<number | undefined>,
 +    private readonly huiOffered: (items: readonly WorkspaceView[]) => readonly WorkspaceView[] = items => items,
 +    /** hookah-harness (spec 0163 row 12): where a new session of the mode goes that has a workspace of its own. */
 +    private readonly huiStart: () => WorkspaceId | undefined = () => undefined,
++    /** hookah-harness (spec 0163 row 12): the preset new sessions of a workspace get when none is asked for; undefined for dsh's default. */
++    private readonly huiPreset: (workspace: WorkspaceView) => string | undefined = () => undefined,
    ) {
      super(ctx, 'uiWorkspace')
      this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
-@@ -378,13 +381,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -249,6 +260,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+ 
+   /** Name the first reusable member blank; a requested preset also skips blanks listing another preset. */
+   private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
++    const own = options.agentPreset === undefined ? this.huiPreset(workspace) : undefined
++    if (own === undefined) return this.createPreset(workspace, options)
++    // Taken out of dsh's presets, it must not keep a chat from starting.
++    return this.createPreset(workspace, { agentPreset: own }).catch((error: unknown) => {
++      if (!presetGone(error)) throw error
++      return this.createPreset(workspace, options)
++    })
++  }
++
++  private createPreset(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
+     const archived = this.workspaces.list.getSnapshot().archivedSessionIds
+     const sessions = this.sessions.list.getSnapshot()
+     const blank = sessions.ids.find((id) => {
+@@ -296,12 +317,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+     await this.sessions.refreshProjections(sessionId)
+     const recorded = this.sessions.list.getSnapshot().byId[sessionId]?.projectionValues?.agentPreset
+     const request = { workspaceId, sessionId }
++    const workspace = this.workspaces.list.getSnapshot().items.find(item => item.workspaceId === workspaceId)
++    const own = workspace === undefined ? undefined : this.huiPreset(workspace)
++    if (workspace !== undefined && own !== undefined && recorded !== own) return this.createInWorkspace(workspace, {})
+     if (typeof recorded !== 'string') return this.createNamed(request)
+     try {
+       return await this.createNamed({ ...request, agentPreset: recorded })
+     } catch (error: unknown) {
+-      const code = sessionCreateErrorOf(error)?.rpcError.code
+-      if (code !== 'agent-preset/not-found' && code !== 'agent-preset/invalid') throw error
++      if (!presetGone(error)) throw error
+       return this.createNamed(request)
+     }
+   }
+@@ -378,13 +401,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      const workspace = this.workspaces.list.getSnapshot()
      const sessions = this.sessions.list.getSnapshot()
      const current = this.mainReference?.sessionId
@@ -596,7 +652,7 @@ index 4a7051e..4e0a170 100644
      if (target === undefined) {
        if (initializeDraft) {
          this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
-@@ -417,7 +422,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -417,7 +442,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
      await this.workspaces.archiveSession(sessionId, options)
@@ -605,7 +661,7 @@ index 4a7051e..4e0a170 100644
    }
  
    async unarchiveSession(sessionId: SessionId): Promise<void> {
-@@ -427,7 +432,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -427,7 +452,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
      const archived = await this.workspaces.archiveAllSessions(workspaceId)
      const current = this.mainReference?.sessionId
@@ -614,7 +670,7 @@ index 4a7051e..4e0a170 100644
      return archived
    }
  
-@@ -486,7 +491,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -486,7 +511,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        }
        initial = 'connecting'
        void this.restoreSelection(workspace, sessions).then(
@@ -624,7 +680,7 @@ index 4a7051e..4e0a170 100644
          (reason: unknown) => {
            if (this.lifetime.signal.aborted) return
            initial = 'waiting'
-@@ -525,7 +531,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -525,7 +551,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        && !workspaces.archivedSessionIds.includes(summary.id)) {
        sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
      }
@@ -633,7 +689,7 @@ index 4a7051e..4e0a170 100644
      if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
        const prepared = await this.initializeDefaultWorkspace(navigation)
        if (navigation.aborted) return
-@@ -546,12 +552,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -546,12 +572,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      }
    }
  

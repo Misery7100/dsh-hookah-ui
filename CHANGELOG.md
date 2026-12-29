@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Chat is for talk without a workspace: its chats stand in one list, and the page has the messages and the input field alone. Their files go to one folder, which Settings, Hookah Harness, Modes shows and lets you change. Chat can be switched off there.
 
+- New chats run in dsh's Chat mode: they talk and look on the web, without files or commands. "Files and commands in chats" in Settings, Hookah Harness, Modes gives new ones both. Chats you already have stay as they are.
+
 - The start screen of Projects has an input field that writes to the coordinator of the project you choose under it. Below stand what needs you, what works now and four figures.
 
 - A project without a coordinator opens with its own input field, and your first message starts the coordinator. A thread can be started there without one.
@@ -83,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Icons and names in the sidebar start 2px further left.
 
-- A finished turn says "Completed · 5s", as the other lines of its kind do. Opened, it shows the steps at once where one group of them is all there is, without a second line to open.
+- A finished turn says "Completed · 5s", as the other lines of its kind do. Opened, it shows the steps at once where one group of them is all there is, without a second line to open or a rule at its left.
 
 - The session panel's headings are smaller and lighter. Merged and closed change requests, once shown, stand under the open ones.
 
@@ -121,7 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Up to three toasts of the sidebar stand at once, so archiving several sessions in a row keeps each Undo within reach. Before, the next one took the place of the last.
 
-- Toasts, menus and cards have a softer shadow, most of all in the light theme.
+- Toasts and cards have a softer shadow, most of all in the light theme. Menus have a deeper one than those, so that their edge shows over the input field.
 
 - With the look on, a project has no page of its own beside its coordinator's session: a click opens the session, and the way back from a thread leads there too. Without the look the list and the page stay in the panel.
 
@@ -144,6 +146,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts slide in and out, and only fade where reduced motion is asked for.
 
 ### Fixed
+
+- The time of a turn that has nothing to open, as one you stopped, no longer lights up under the pointer.
 
 - On a first visit, or after the window changed its size, the page no longer starts with a wider input field that then shrinks.
 

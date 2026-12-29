@@ -27,14 +27,14 @@ export const chatTexts = {
  * @param {(session: string) => boolean} page.known - whether a session can still be opened.
  * @param {(session: string) => void} page.show @param {(workspace: string) => void} page.begin @param {(key: string) => string} page.t
  */
-export function chatMode({ folders, workspaces, status, known, show, begin, t }) {
+export function chatMode({ folders, workspaces, status, known, show, begin, preset, t }) {
   const keeps = ({ path }) => folders.includes(path), own = () => workspaces.getSnapshot().items.filter(keeps)
   const start = () => workspaces.getSnapshot().items.find(({ path }) => path === folders[0])?.workspaceId
   const run = () => { const to = start(); if (to !== undefined) begin(to) }
   return {
     id: CHAT, order: 0, label: () => t('chat'), Icon, first: { label: () => t('newChat'), run },
     lists: { pinned: () => t('pinned'), recents: () => t('recents'), none: () => t('noChats') },
-    keeps, start, home: { headline: () => t('chatHeadline'), placeholder: () => t('chatPlaceholder'), reply: () => t('chatReply') },
+    keeps, start, preset, home: { headline: () => t('chatHeadline'), placeholder: () => t('chatPlaceholder'), reply: () => t('chatReply') },
     open: last => { if (last !== undefined && known(last)) show(last); else run() },
     holds: session => workspaces.getSnapshot().phase === 'ready' ? own().some(({ sessionIds }) => sessionIds.includes(session)) : undefined,
     heard: told => workspaces.subscribe(told),

@@ -141,7 +141,8 @@ html[data-hookah-ui] [data-turn-trigger] > button {
   min-height: 24px;
   line-height: 24px;
 }
-html[data-hookah-ui] [data-turn-process]:hover {
+/* A turn with nothing to fold, as one stopped early, is only its time: dsh disables the button. */
+html[data-hookah-ui] [data-turn-process]:hover:not(:disabled) {
   color: var(--dsw-alias-label-primary);
 }
 html[data-hookah-ui] [data-turn-process] > svg {

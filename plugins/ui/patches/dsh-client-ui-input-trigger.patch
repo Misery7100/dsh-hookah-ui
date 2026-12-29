@@ -1,6 +1,6 @@
 diff --git a/src/client/HuiMenu.module.css b/src/client/HuiMenu.module.css
 new file mode 100644
-index 0000000..5e2c0d4
+index 0000000..f6a7c3f
 --- /dev/null
 +++ b/src/client/HuiMenu.module.css
 @@ -0,0 +1,237 @@
@@ -37,7 +37,7 @@ index 0000000..5e2c0d4
 +  overflow: hidden;
 +  border: 0;
 +  border-radius: 12px;
-+  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-menu-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
 +  color: var(--dsw-alias-label-primary);
 +  font-size: 13px;
 +  line-height: 20px;
@@ -178,7 +178,7 @@ index 0000000..5e2c0d4
 +  padding: 5px 9px;
 +  border-radius: 8px;
 +  background: var(--dsw-menu-surface-fill, var(--dsw-specific-menu));
-+  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
++  box-shadow: 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2)), var(--hui-menu-lift, 0 4px 12px rgba(0, 0, 0, 0.16));
 +  color: var(--dsw-alias-label-primary);
 +  font-size: 12px;
 +  line-height: 18px;

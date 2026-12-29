@@ -72,6 +72,7 @@ function Modes({ form, set, projects }) {
     <h3 className="hui-core-title" id={id}>Modes</h3>
     <p className="hui-core-about">What the switch above the sidebar shows.</p>
     {row('chat', 'Chat', 'Conversations without a repository, in a folder of their own.', chat)}
+    {chat && row('chatTools', 'Files and commands in chats', 'New chats can read and change files and run commands. Without it they talk and search the web.', value.chatTools === true)}
     {projects && row('projectSessions', 'Show project sessions in Code', 'Coordinators and threads also stand in their workspaces, as plain rows.', value.projectSessions === true)}
     {chat && told?.folders && <ChatFolder folder={folder} broken={folder === told.folders[0] ? told.broken : undefined} set={set} off={off} />}
     <div className="hui-core-item hui-core-line">

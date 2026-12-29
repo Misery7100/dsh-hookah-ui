@@ -96,7 +96,7 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Opened turn lines (owner 4A), at 768px and wider: what an open turn line shows (its notice text; top-level seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a group that is all a 'Completed' line shows has no line of its own and shows its steps at once, and under a notice line, which shows its notice too, it keeps it; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there.
+    Opened turn lines (owner 4A), at 768px and wider: what an open turn line shows (its notice text; top-level seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a group that is all a 'Completed' line shows (data-hui-alone) has no line of its own, shows its steps at once, and stands at the left edge without the hairline and the 21px, and under a notice line, which shows its notice too, it keeps all of them; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there. A turn line with nothing to open does not light up under the pointer.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -119,6 +119,12 @@ decisions:
       Opened turn lines (owner 4A), at 768px and wider: what an open turn line shows (its notice text; top-level seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there.
     why: The owner asked for it, 2026-12-29
     from: p0#5
+  - at: "2026-12-29T11:14:42Z"
+    field: text
+    was: |-
+      Opened turn lines (owner 4A), at 768px and wider: what an open turn line shows (its notice text; top-level seats the chat copy marks data-hui-nested) sits 21px in; a 1px hairline (label-primary at 12%) at 5px is drawn by ::before from 12px above each such box to its bottom, so consecutive boxes join into one line; a group that is all a 'Completed' line shows has no line of its own and shows its steps at once, and under a notice line, which shows its notice too, it keeps it; a kept reply between them (foldedReplies all) stays at the main level and the line breaks there.
+    why: |-
+      Owner 2026-12-29: with only one table under the line no vertical line is needed
 - id: 7
   grade: ASSUMED
   text: |-

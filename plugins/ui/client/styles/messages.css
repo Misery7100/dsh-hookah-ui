@@ -278,6 +278,13 @@ html[data-hookah-ui] [data-hui-turn-line] > button + div::before {
   left: -16px;
   top: -8px;
 }
+/* One card alone needs no line that holds it together with others, nor the room for it. */
+html[data-hookah-ui] [data-hui-nested][data-hui-alone]:not([data-step-process] *) {
+  padding-left: 0;
+}
+html[data-hookah-ui] [data-hui-nested][data-hui-alone]:not([data-step-process] *)::before {
+  content: none;
+}
 /* Spec 0017 row 4: what an opened 'Completed in' line shows starts 8px
    under it, the rail with it. Under a notice line the hidden turn line sits
    between, and the first nested seat follows the notice's own card: 24px. */

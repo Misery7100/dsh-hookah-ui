@@ -514,7 +514,7 @@ index 2c169ba..f2d626c 100644
      ...pendingRows,
    ]
 diff --git a/src/client/chat/ChatGroupSeat.tsx b/src/client/chat/ChatGroupSeat.tsx
-index ba9f481..8b7e1d2 100644
+index ba9f481..df170cd 100644
 --- a/src/client/chat/ChatGroupSeat.tsx
 +++ b/src/client/chat/ChatGroupSeat.tsx
 @@ -1,5 +1,5 @@
@@ -693,7 +693,7 @@ index ba9f481..8b7e1d2 100644
 -      data-step-process data-group-expanded-mode={!grouped || undefined}>
 -      <div ref={headerRef}>
 -        <ProcessGroupHeader groupKey={groupKey} useChatGroup={useChatGroup}
-+      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined}
++      data-step-process data-group-expanded-mode={!grouped || undefined} data-hui-nested={nested || undefined} data-hui-alone={(nested && alone) || undefined}
 +      data-hui-live={closed === false || undefined}>
 +      <div ref={headerRef} hidden={alone}>
 +        <ProcessGroupHeader asks={asks} groupKey={groupKey} useChatGroup={useChatGroup}

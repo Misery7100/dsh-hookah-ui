@@ -8,7 +8,7 @@
    corners, a hairline, rows with 8px corners. Row heights stay dsh's. */
 html[data-hookah-ui] [data-menu-material] {
   border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-lift);
+  box-shadow: 0 0 0 1px var(--hui-ring), var(--hui-menu-lift);
 }
 /* The menu over the input field fades its last row into dsh's colour for what docks at the field, which is darker. */
 html[data-hookah-ui] [data-trigger-menu] {

@@ -162,6 +162,8 @@ export const Config = z?.object({
   /** The mode Chat (spec 0163 rows 12, 13; host/chat.js): there unless it is off, its folders, that of new chats first. */
   chat: z.boolean().volatile(),
   chatFolders: z.array(z.string()).volatile(),
+  /** Whether new chats have files and commands, dsh's preset 'standard' instead of 'chat' (host/preset.js). */
+  chatTools: z.boolean().volatile(),
   /** The mode a new window starts in, 'last' when not set. */
   openAt: z.union(['last', 'code', 'chat', 'projects']).loose().volatile(),
   /** What the reader has unpinned in the sidebar and in the views' menu (spec 0046 row 1; client/pins.js). */

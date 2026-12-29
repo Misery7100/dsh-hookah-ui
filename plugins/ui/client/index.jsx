@@ -23,6 +23,7 @@ import { Here, NS, Offline, texts } from './here.jsx'
 import { ownerSource, requestSource, taskSource, watchEnds } from './desk.js'
 import { Desk, deskTexts, times } from './desk.jsx'
 import { chatMode, chatTexts, watchPlain } from './chat.jsx'
+import { presetOf } from '../host/preset.js'
 import { updateSource, watchUpdates } from './updates.js'
 
 export const inject = ['slots']
@@ -172,6 +173,7 @@ export function apply(ctx) {
         const mode = chatMode({
           folders, workspaces, status: c.uiSession.sessionStatus, known, t,
           show: id => { c.uiWorkspace.openSession(id) }, begin: id => { c.uiWorkspace.startSession(id) },
+          preset: () => { const { status, value } = form.getSnapshot(); return status === 'ready' ? presetOf(value) : told.preset },
         })
         off = c.hookahModes.register(mode)
         const main = () => Object.values(c.sessions.list.getSnapshot().byId).find(({ retainedBy }) => (retainedBy?.mainView ?? 0) > 0)?.id
