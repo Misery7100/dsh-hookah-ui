@@ -64,8 +64,7 @@ html[data-hookah-ui] body {
   --dsw-specific-sidebar-fill: #f7f7f7;
   --dsw-alias-bg-layer-2: #f0f0f0;
   --dsw-specific-bubble: #f0f0f0;
-  /* Spec 0166 row 2: the input field and what takes its place. */
-  --dsw-specific-input-major: #ffffff;
+  --dsw-specific-input-major: #f5f5f5;
   --dsw-specific-sidebar-nav-item-active: var(--hui-selected);
   --dsw-specific-sidebar-nav-item-active-accent: var(--hui-selected);
   /* Lines. dsh's border-l1 is the divider; its l2 to l4 (buttons, inputs,

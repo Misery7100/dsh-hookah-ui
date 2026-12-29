@@ -2946,3 +2946,13 @@ entries:
     tokens.css lost the tray's colour of spec 0166; every rule stays scoped under html[data-hookah-ui]
   evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
   action: decided
+- n: 282
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T10:48:02Z"
+  attempt: 1
+  claim: |-
+    tokens.css: the field's light grey is back; every rule stays scoped under html[data-hookah-ui]
+  evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
+  action: decided

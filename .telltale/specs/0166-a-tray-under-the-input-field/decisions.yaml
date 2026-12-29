@@ -20,7 +20,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The tray has the page's own colour, so only its outline shows. The field, and the cards that take its place, are white in light and #303030 in dark. The page's first frame shows the field without the tray.
+    The row under the field is the dock (the tray of the other rows): 36px high, 44px where a finger is used, with no surface and no outline, on the page itself; its ends stand under plus and send. The field alone has a fill and an outline, #f5f5f5 in light and #303030 in dark, as have the cards that take its place.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
   - plugins/ui/client/styles/tokens.css
@@ -37,6 +37,12 @@ decisions:
       The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The field, and the cards that take its place, are white in light and #303030 in dark, the tray #f7f7f7 and #252525. The page's first frame shows the field without the tray.
     why: "the owner: less visual weight"
     from: p0#2
+  - at: "2026-12-29T10:48:01Z"
+    field: text
+    was: |-
+      The row under the field is a tray, one piece with it: 36px high (44px where a finger is used), as wide as the field, one outline and the same corners around both, the field's lower corners round on the tray. The tray has the page's own colour, so only its outline shows. The field, and the cards that take its place, are white in light and #303030 in dark. The page's first frame shows the field without the tray.
+    why: "the owner: back to the first layout, hidden by hand"
+    from: p0#5
 - id: 3
   grade: ASSUMED
   text: |-
@@ -71,9 +77,15 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    In a session the tray's lower edge is 16px from the window's edge on a computer.
+    In a session on a computer the dock's row ends 4px from the window's edge, as the row under the field did in 0.7.0.
   paths:
   - plugins/ui/patches/dsh-client-ui-conversation.patch
+  history:
+  - at: "2026-12-29T10:48:01Z"
+    field: text
+    was: |-
+      In a session the tray's lower edge is 16px from the window's edge on a computer.
+    why: the dock has no edge of its own any more
 - id: 7
   grade: ASSUMED
   text: |-
@@ -87,5 +99,12 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    The "+" card of a session has a row 'Tray' with a switch under the access choice. Off, the field stands alone, 16px from the window's edge on a computer, in every session of this browser, also after a reload; nothing brings the tray back by itself. A start screen has no such row and keeps its tray, since the folder and the model are chosen there, and so does a field that waits for a model. '/' still has the model, the access and compact.
+    The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. It counts for every field in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
   from: p0#3
+  history:
+  - at: "2026-12-29T10:48:01Z"
+    field: text
+    was: |-
+      The "+" card of a session has a row 'Tray' with a switch under the access choice. Off, the field stands alone, 16px from the window's edge on a computer, in every session of this browser, also after a reload; nothing brings the tray back by itself. A start screen has no such row and keeps its tray, since the folder and the model are chosen there, and so does a field that waits for a model. '/' still has the model, the access and compact.
+    why: "the owner: back to the first layout, hidden by hand"
+    from: p0#6

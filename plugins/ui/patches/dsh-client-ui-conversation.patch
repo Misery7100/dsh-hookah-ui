@@ -1399,7 +1399,7 @@ index 6d1af8d..ee25fbd 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..094ac69 100644
+index 7781523..e4c513a 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -73,14 +73,24 @@ export const zh = {
@@ -1412,7 +1412,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': '立即压缩',
 +  'hui.command.none': '此会话无法使用 {command}',
 +  'hui.access': '权限',
-+  'hui.tray': '底栏',
++  'hui.dock': '底栏',
 +  'hui.reply': '回复',
 +  'hui.build': '想构建什么',
    'settings.enter.title': '繁忙时的发送行为',
@@ -1500,7 +1500,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Compact now',
 +  'hui.command.none': '{command} is not available in this session',
 +  'hui.access': 'Access',
-+  'hui.tray': 'Tray',
++  'hui.dock': 'Dock',
 +  'hui.reply': 'Reply',
 +  'hui.build': 'What to build',
    'settings.enter.title': 'Send behavior while busy',
@@ -1742,7 +1742,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': '今すぐ圧縮',
 +  'hui.command.none': 'このセッションでは {command} を使用できません',
 +  'hui.access': 'アクセス',
-+  'hui.tray': 'トレイ',
++  'hui.dock': 'ドック',
 +  'hui.reply': '返信',
 +  'hui.build': '何を作る？',
    'settings.enter.title': '実行中の送信動作',
@@ -1830,7 +1830,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Compactar ahora',
 +  'hui.command.none': '{command} no está disponible en esta sesión',
 +  'hui.access': 'Acceso',
-+  'hui.tray': 'Bandeja',
++  'hui.dock': 'Barra inferior',
 +  'hui.reply': 'Responder',
 +  'hui.build': 'Qué construir',
    'settings.enter.title': 'Enviar comportamiento mientras está ocupado',
@@ -1918,7 +1918,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Compacter maintenant',
 +  'hui.command.none': '{command} n’est pas disponible dans cette session',
 +  'hui.access': 'Accès',
-+  'hui.tray': 'Barre du bas',
++  'hui.dock': 'Barre du bas',
 +  'hui.reply': 'Répondre',
 +  'hui.build': 'Quoi créer',
    'settings.enter.title': "Comportement d'envoi lorsque vous êtes occupé",
@@ -2006,7 +2006,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Jetzt verdichten',
 +  'hui.command.none': '{command} ist in dieser Sitzung nicht verfügbar',
 +  'hui.access': 'Zugriff',
-+  'hui.tray': 'Leiste',
++  'hui.dock': 'Leiste',
 +  'hui.reply': 'Antworten',
 +  'hui.build': 'Was bauen?',
    'settings.enter.title': 'Sendeverhalten, während beschäftigt ist',
@@ -2094,7 +2094,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Сжать сейчас',
 +  'hui.command.none': 'Команда {command} недоступна в этой сессии',
 +  'hui.access': 'Доступ',
-+  'hui.tray': 'Нижняя панель',
++  'hui.dock': 'Нижняя панель',
 +  'hui.reply': 'Ответить',
 +  'hui.build': 'Что построить',
    'settings.enter.title': 'Отправлять поведение во время занятости',
@@ -2182,7 +2182,7 @@ index 7781523..094ac69 100644
 +  'hui.compact.now': 'Compactar agora',
 +  'hui.command.none': '{command} não está disponível nesta sessão',
 +  'hui.access': 'Acesso',
-+  'hui.tray': 'Bandeja',
++  'hui.dock': 'Barra inferior',
 +  'hui.reply': 'Responder',
 +  'hui.build': 'O que criar',
    'settings.enter.title': 'Enviar comportamento enquanto estiver ocupado',
@@ -3904,7 +3904,7 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..d5c6d2e 100644
+index fc64245..7b30274 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
 @@ -91,26 +91,12 @@
@@ -3949,7 +3949,7 @@ index fc64245..d5c6d2e 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,763 @@
+@@ -461,3 +441,773 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -3958,9 +3958,10 @@ index fc64245..d5c6d2e 100644
 +   .huiSkin: every composer card (docked and hero) takes the canvas look:
 +   14px radius, no elevation, a hairline ring while the draft has focus, a
 +   transparent + and an orange send square.
-+   .huiCard: the composer is also one line (+, the draft, send/stop) on a tray
-+   (spec 0166): the card itself is the tray's surface, ::before paints the
-+   field over all of it but the row at its foot. */
++   .huiCard: the composer is also one line (+, the draft, send/stop) with the
++   dock at the card's foot (spec 0166); ::before paints the field behind the
++   line only, so the dock stands on the page while staying inside
++   [data-composer-card] for the seats that look the card up. */
 +.huiSkin {
 +  border-radius: 14px;
 +  box-shadow: none;
@@ -4018,8 +4019,7 @@ index fc64245..d5c6d2e 100644
 +  align-items: center;
 +  gap: 0 2px; /* each control has room of its own inside it */
 +  padding: 8px 8px 0; /* one line is 44px (spec 0166 row 1) */
-+  background: var(--dsw-alias-bg-base);
-+  box-shadow: inset 0 0 0 1px var(--hui-ring, var(--dsw-alias-border-l2));
++  background: transparent;
 +}
 +
 +/* Spec 0002 row 1: the hairline shows always; focus does not change it. */
@@ -4055,7 +4055,7 @@ index fc64245..d5c6d2e 100644
 +  margin-right: 0;
 +}
 +
-+/* Spec 0166 row 3: the model and the ring, at the tray's end in every mode. The names at its start give way first. */
++/* Spec 0166 row 3: the model and the ring, at the dock's end in every mode. The names at its start give way first. */
 +.huiEnd {
 +  display: flex;
 +  flex: none;
@@ -4280,7 +4280,7 @@ index fc64245..d5c6d2e 100644
 +  border-bottom-right-radius: 8px;
 +}
 +
-+/* The tray's row. */
++/* The dock: 8px of page, then its controls. */
 +.huiCard > .huiMeta {
 +  box-sizing: border-box;
 +  display: flex;
@@ -4289,7 +4289,7 @@ index fc64245..d5c6d2e 100644
 +  order: 3;
 +  height: var(--hui-meta-height);
 +  margin: 8px -8px 0;
-+  padding: 0 8px 0 14px; /* its ends under those of the field: plus and send */
++  padding: 8px 8px 0 14px; /* its ends under those of the field: plus and send */
 +  container-type: inline-size;
 +}
 +
@@ -4473,7 +4473,7 @@ index fc64245..d5c6d2e 100644
 +  flex: 1 1 0;
 +}
 +
-+/* The first chip's words begin where the tray's do in a session. */
++/* The first chip's words begin where the dock's do in a session. */
 +.huiMetaHome .huiHeroMeta > :first-child {
 +  margin-left: -8px;
 +}
@@ -4668,6 +4668,10 @@ index fc64245..d5c6d2e 100644
 +    --hui-meta-height: 44px;
 +  }
 +
++  .huiCard > .huiMeta {
++    padding-top: 0;
++  }
++
 +  :is(.huiMeta, .huiEnd) button {
 +    min-height: 40px;
 +  }
@@ -4685,7 +4689,7 @@ index fc64245..d5c6d2e 100644
 +  }
 +}
 +
-+/* Spec 0166 row 3: of a chat the tray tells the model and the context alone. */
++/* Spec 0166 row 3: of a chat the dock tells the model and the context alone. */
 +:global(html[data-hui-plain] [data-conversation-variant='main']) .huiMeta > .huiMetaStart:not([hidden]) {
 +  display: none;
 +}
@@ -4696,7 +4700,8 @@ index fc64245..d5c6d2e 100644
 +  padding-bottom: 8px;
 +}
 +
-+.huiCard[data-hui-bare] > .huiMeta {
++.huiCard[data-hui-bare] > .huiMeta,
++.huiHeroBelow[hidden] {
 +  display: none;
 +}
 +
@@ -4705,16 +4710,21 @@ index fc64245..d5c6d2e 100644
 +  .huiCard[data-hui-bare] {
 +    padding-bottom: 0;
 +  }
++
++  /* The dock has room of its own under its words. */
++  .huiCard:not([data-hui-bare]) {
++    margin-bottom: -8px;
++  }
 +}
 +
 +@media (width >= 480px) {
-+  /* Spec 0166 row 6: the tray has an edge, which keeps off the window's. */
-+  .root:not(.hero) .huiCard {
++  /* Spec 0166 row 6: the dock that was below kept it off the window's edge. */
++  .root:not(.hero) .huiCard[data-hui-bare] {
 +    margin-bottom: 12px;
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..c620c54 100644
+index 9ccf870..df2279b 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4747,12 +4757,12 @@ index 9ccf870..c620c54 100644
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 +import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import { ContextMeter } from './ContextMeter.tsx'
-+import { EntryRow, Reading, TrayIcon, TraySwitch } from './MenuEntries.tsx'
++import { DockIcon, DockSwitch, EntryRow, Reading } from './MenuEntries.tsx'
 +import { SessionMeter } from './SessionMeter.tsx'
  import { observeControlRow } from './control-row-layout.ts'
  import css from './InputBar.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
-+import { setTrayAway, useTrayAway } from './huiTray.ts'
++import { setDockAway, useDockAway } from './huiDock.ts'
  
  export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
  
@@ -4815,20 +4825,28 @@ index 9ccf870..c620c54 100644
    const planActive = useProjection('plan', plan => plan !== undefined && (plan.pending ? !plan.active : plan.active))
    // Absent (undefined: no frame yet) and cleared (null) both mean no goal.
    const hasGoal = useProjection('goal', goal => goal != null)
-@@ -154,6 +179,12 @@ export const InputBar = memo(function InputBar({
+@@ -154,7 +179,9 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
+-
 +  // hookah-harness P10: the card keeps one row (+, draft, send) while the draft
 +  // fits one line there, and moves + and send under the draft once it does not.
 +  const [multiline, setMultiline] = useState(false)
-+  // Spec 0166 row 9: a start screen needs its tray, and a blocked field the model in it.
-+  const trayMoves = restyled && variant !== 'hero' && blocked === undefined
-+  const trayAway = useTrayAway() && trayMoves
- 
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
-@@ -204,6 +235,50 @@ export const InputBar = memo(function InputBar({
+   const locked = disabled
+@@ -171,6 +198,9 @@ export const InputBar = memo(function InputBar({
+   // exists; the trigger itself is read-only rather than disabled so pointer
+   // and keyboard users can reach the recovery action.
+   const workspaceTrigger = inert && !removed && onRequestWorkspace !== undefined
++  // Spec 0166 row 9: a field that waits for a model or a workspace needs its dock.
++  const dockMoves = restyled && sessionId !== undefined && blocked === undefined && !workspaceTrigger
++  const dockAway = useDockAway() && dockMoves
+   const editorDisabled = removed || (locked && !workspaceTrigger)
+   const editable = live && !locked && !machineBusy
+   const steeringAvailable = subagent === null || subagent.address.mode === 'continuable'
+@@ -204,6 +234,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4879,7 +4897,7 @@ index 9ccf870..c620c54 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +425,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +424,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4902,7 +4920,7 @@ index 9ccf870..c620c54 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +521,156 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +520,156 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5029,9 +5047,9 @@ index 9ccf870..c620c54 100644
 +  const huiMenu: HuiMenuFace | undefined = !restyled || sessionId === undefined ? undefined : {
 +    rows: [
 +      { key: 'access', group: 'access', node: <EntryRow name={t('hui.access')} icon={<IconShieldOutlineRegular size={14} />} node={permission} /> },
-+      ...!trayMoves ? [] : [{
-+        key: 'tray', group: 'access' as const,
-+        node: <EntryRow name={t('hui.tray')} icon={<TrayIcon />} node={<TraySwitch name={t('hui.tray')} on={!trayAway} set={(on) => { setTrayAway(!on) }} />} />,
++      ...!dockMoves ? [] : [{
++        key: 'dock', group: 'access' as const,
++        node: <EntryRow name={t('hui.dock')} icon={<DockIcon />} node={<DockSwitch name={t('hui.dock')} on={!dockAway} set={(on) => { setDockAway(!on) }} />} />,
 +      }],
 +      ...input === undefined ? [] : plugins.filter(entry => !entry.own).map((entry): HuiMenuFace['rows'][number] => ({
 +        key: `${entry.slot}:${entry.id}`, group: 'plugin',
@@ -5059,7 +5077,7 @@ index 9ccf870..c620c54 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +695,17 @@ export const InputBar = memo(function InputBar({
+@@ -461,14 +694,17 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5068,7 +5086,7 @@ index 9ccf870..c620c54 100644
          data-composer-card
 +        // Attachments stand on a row of their own, so the draft has its own too, however short it is.
 +        data-hui-multiline={restyled && (multiline || attachments.length > 0) ? '' : undefined}
-+        data-hui-bare={trayAway ? '' : undefined}
++        data-hui-bare={dockAway ? '' : undefined}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
@@ -5079,7 +5097,7 @@ index 9ccf870..c620c54 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +726,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +725,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5087,7 +5105,7 @@ index 9ccf870..c620c54 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +734,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +733,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5096,7 +5114,7 @@ index 9ccf870..c620c54 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +742,64 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +741,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5247,7 +5265,7 @@ index 9ccf870..c620c54 100644
 -        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
 +        ) : null}
        </div>
-+      {heroBelow && <div className={css.huiHeroBelow}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
++      {heroBelow && <div className={css.huiHeroBelow} hidden={dockAway}><span className={css.huiHeroMeta} ref={setHeroMetaTarget} /></div>}
 +      {restyled ? null : (
 +        <div className={css.dock} data-composer-dock>
 +          {dockSeat}
@@ -5398,7 +5416,7 @@ index 0000000..26f67e1
 +}
 diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
 new file mode 100644
-index 0000000..98546b8
+index 0000000..dd4cedc
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.tsx
 @@ -0,0 +1,58 @@
@@ -5446,8 +5464,8 @@ index 0000000..98546b8
 +  return <span className={css.value} inert>{children}</span>
 +}
 +
-+/** A field on its tray, as the icons of the rows beside it. */
-+export function TrayIcon(): ReactNode {
++/** A field and its dock, as the icons of the rows beside it. */
++export function DockIcon(): ReactNode {
 +  return (
 +    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
 +      <rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2.4" />
@@ -5457,7 +5475,7 @@ index 0000000..98546b8
 +}
 +
 +/** The switch of Plan mode's row, as a control of its own (spec 0166 row 9). */
-+export function TraySwitch({ name, on, set }: { name: string; on: boolean; set: (on: boolean) => void }): ReactNode {
++export function DockSwitch({ name, on, set }: { name: string; on: boolean; set: (on: boolean) => void }): ReactNode {
 +  return <button type="button" role="switch" aria-label={name} aria-checked={on} className={css.switch} onClick={() => { set(!on) }} />
 +}
 diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
@@ -5998,6 +6016,34 @@ index 46b5826..0a84149 100644
 +  backdrop-filter: none;
 +  box-shadow: inset 0 0 0 1px var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
+diff --git a/src/client/skeleton/huiDock.ts b/src/client/skeleton/huiDock.ts
+new file mode 100644
+index 0000000..c5c5b1b
+--- /dev/null
++++ b/src/client/skeleton/huiDock.ts
+@@ -0,0 +1,22 @@
++/** hookah-harness (spec 0166 row 9): whether the reader has put the dock under the field away, for this browser. */
++import { useSyncExternalStore } from 'react'
++
++const KEY = 'hookah-harness:dock'
++const listeners = new Set<() => void>()
++let away = false
++try { away = localStorage.getItem(KEY) === 'away' } catch { /* Storage blocked: the choice lasts this page. */ }
++
++const subscribe = (listener: () => void): (() => void) => {
++  listeners.add(listener)
++  return () => { listeners.delete(listener) }
++}
++
++/** @returns whether the dock is put away. */
++export const useDockAway = (): boolean => useSyncExternalStore(subscribe, () => away)
++
++/** @param next - whether the dock is put away, in every session. */
++export function setDockAway(next: boolean): void {
++  away = next
++  try { if (next) localStorage.setItem(KEY, 'away'); else localStorage.removeItem(KEY) } catch { /* As above. */ }
++  for (const listener of listeners) listener()
++}
 diff --git a/src/client/skeleton/huiHeroMeta.ts b/src/client/skeleton/huiHeroMeta.ts
 new file mode 100644
 index 0000000..13bffcb
@@ -6052,34 +6098,6 @@ index 0000000..d1fc5ab
 +  if (i < 0) return undefined
 +  const own = items[i].getAttribute('data-chat-flow-kind') === 'user' || items[i].getAttribute('data-hui-own') !== null
 +  return own ? items[i + 1] : items[i]
-+}
-diff --git a/src/client/skeleton/huiTray.ts b/src/client/skeleton/huiTray.ts
-new file mode 100644
-index 0000000..9f606a2
---- /dev/null
-+++ b/src/client/skeleton/huiTray.ts
-@@ -0,0 +1,22 @@
-+/** hookah-harness (spec 0166 row 9): whether the reader has put the tray under the field away, for this browser. */
-+import { useSyncExternalStore } from 'react'
-+
-+const KEY = 'hookah-harness:tray'
-+const listeners = new Set<() => void>()
-+let away = false
-+try { away = localStorage.getItem(KEY) === 'away' } catch { /* Storage blocked: the choice lasts this page. */ }
-+
-+const subscribe = (listener: () => void): (() => void) => {
-+  listeners.add(listener)
-+  return () => { listeners.delete(listener) }
-+}
-+
-+/** @returns whether the tray is put away. */
-+export const useTrayAway = (): boolean => useSyncExternalStore(subscribe, () => away)
-+
-+/** @param next - whether the tray is put away, in every session. */
-+export function setTrayAway(next: boolean): void {
-+  away = next
-+  try { if (next) localStorage.setItem(KEY, 'away'); else localStorage.removeItem(KEY) } catch { /* As above. */ }
-+  for (const listener of listeners) listener()
 +}
 diff --git a/src/client/skeleton/plugin-entries.ts b/src/client/skeleton/plugin-entries.ts
 new file mode 100644

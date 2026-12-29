@@ -40,3 +40,35 @@ entries:
     a hotkey and a command as well: more to learn for something changed rarely
   - "a setting for every device: a phone and a computer want it differently"
   lean: the switch alone, per browser
+- n: 4
+  at: "2026-12-29T10:48:01Z"
+  note: |-
+    The owner, 2026-12-29, over the tray without its fill: 'But it's not actually lighter to be honest. Maybe go back to our very first layout and remove background and outline for dock? So it will be kinda transparent, but we would be able to hide it. And allow hiding dock on start screens'.
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:48:01Z"
+  attempt: 1
+  claim: The outline made the weight, not the fill.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The row under the field is the dock (the tray of the other rows): 36px high, 44px where a finger is used, with no surface and no outline, on the page itself; its ends stand under plus and send. The field alone has a fill and an outline, #f5f5f5 in light and #303030 in dark, as have the cards that take its place.
+  options:
+  - "a fainter outline: still two boxes"
+  lean: neither, asked by the owner
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-29T10:48:01Z"
+  attempt: 1
+  claim: The owner wants the switch on start screens too.
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The "+" card has a row 'Dock' with a switch under the access choice, in sessions and on start screens. Off, the field stands alone, 16px from the window's edge in a session on a computer, and on a phone's start screen the rows of folder, preset and worktree go too. It counts for every field in this browser, also after a reload; nothing brings the dock back by itself. A field that waits for a model or a workspace keeps its dock and has no such row. '/' still has the model, the access and compact.
+  options:
+  - "one switch for sessions and one for start screens: two for one thing"
+  lean: one
