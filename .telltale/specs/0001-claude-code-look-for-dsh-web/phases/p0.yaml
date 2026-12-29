@@ -3091,3 +3091,12 @@ entries:
   claim: the look still changes dsh through its own copies and slots only
   evidence: "`node --test plugins/ui/test/` 0 failed"
   action: decided
+- n: 297
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T18:36:18Z"
+  attempt: 1
+  claim: "one colour of the dark theme changed; the row holds"
+  evidence: "`node --test plugins/ui/test/` 0 failed"
+  action: decided

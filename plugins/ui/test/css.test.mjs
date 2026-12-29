@@ -70,7 +70,7 @@ test('every kind of surface, line and text has the value measured from the refer
     '--hui-hover': ['rgb(0 0 0 / 6%)', 'rgb(255 255 255 / 8%)'], '--hui-step': ['#000000 6%', '#ffffff 8%'], '--dsw-alias-button-primary-fill': ['#2b2b2b', '#e6e6e6'], '--dsw-alias-button-primary-hover': ['#000000', '#ffffff'], '--dsw-specific-input-major': ['#ffffff', '#303030'], '--hui-selected': ['#e2e2e2', '#404040'],
     '--hui-line-card': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 4.5%)'], '--dsw-alias-border-l1': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 5%)'],
     '--hui-line-bar': ['rgb(0 0 0 / 7%)', 'rgb(255 255 255 / 12%)'], '--hui-edge': ['#ebebeb', '#303030'], '--hui-ring': ['#e2e2e2', '#383838'],
-    '--hui-field-ring': ['#dadada', '#383838'], '--hui-field-shade': ['rgb(0 0 0 / 5%)', 'transparent'],
+    '--hui-field-ring': ['#dadada', '#404040'], '--hui-field-shade': ['rgb(0 0 0 / 5%)', 'transparent'],
     // Spec 0165 rows 1 to 3.
     '--hui-win-edge': ['#e2e2e2', '#2a2a2a'], '--hui-win-line': ['#e8e8e8', '#303030'], '--hui-win-nav': ['#fafafa', '#191919'], '--hui-fill': ['#f1f1f1', '#2d2d2d'], '--hui-win-lift': ['0 12px 32px rgb(0 0 0 / 14%)', '0 16px 48px rgb(0 0 0 / 32%)'],
     '--hui-rail': ['rgb(0 0 0 / 9%)', 'rgb(255 255 255 / 9%)'], '--hui-menu-line': ['rgb(0 0 0 / 12%)', 'rgb(255 255 255 / 14%)'],

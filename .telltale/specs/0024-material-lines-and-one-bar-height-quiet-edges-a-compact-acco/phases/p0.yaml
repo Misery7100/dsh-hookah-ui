@@ -9,3 +9,15 @@ entries:
   at: "2026-12-29T11:19:17Z"
   note: |-
     Light theme to the owner's screenshot of 2026-12-29: sidebar #fafafa, messages #f4f4f4, white field with #dadada and a shade, text #141414, open row and tray #e2e2e2, lines 7%.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T18:35:15Z"
+  attempt: 1
+  claim: |-
+    the reference's field has the same fill and corners, and an outline of about #404040, measured on the owner's screenshot
+  evidence: plugins/ui/client/styles/tokens.css
+  action: departed
+  proposal: |-
+    ASSUMED: The composer and the question, approval and plan cards in its place have one outline, --hui-field-ring (#404040 dark, #dadada light), and in light a shade, 0 2px 16px black at 5% (--hui-field-shade, none in dark), because they are white on a white page; the loading screen's field has both too. An answered question is a card in the conversation and has the card outline.

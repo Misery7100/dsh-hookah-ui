@@ -191,7 +191,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] {
   --hui-line-bar: rgb(255 255 255 / 12%);
   --hui-edge: #303030;
   --hui-ring: #383838;
-  --hui-field-ring: #383838;
+  --hui-field-ring: #404040;
   --hui-field-shade: transparent;
   --hui-win-edge: #2a2a2a;
   --hui-win-line: #303030;

@@ -196,7 +196,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    The composer and the question, approval and plan cards in its place have one outline, --hui-field-ring (#383838 dark, #dadada light), and in light a shade, 0 2px 16px black at 5% (--hui-field-shade, none in dark), because they are white on a white page; the loading screen's field has both too. An answered question is a card in the conversation and has the card outline.
+    The composer and the question, approval and plan cards in its place have one outline, --hui-field-ring (#404040 dark, #dadada light), and in light a shade, 0 2px 16px black at 5% (--hui-field-shade, none in dark), because they are white on a white page; the loading screen's field has both too. An answered question is a card in the conversation and has the card outline.
   from: p2#4
   history:
   - at: "2026-12-29T11:19:17Z"
@@ -205,6 +205,12 @@ decisions:
       Question and plan cards have the composer's outline, #3d3d3d dark and #dedede light; an answered question is a card in the conversation and has the card outline.
     why: |-
       Owner 2026-12-29: 'Polish light theme to be closer to reference', values measured in the owner's screenshot of it
+  - at: "2026-12-29T18:35:15Z"
+    field: text
+    was: |-
+      The composer and the question, approval and plan cards in its place have one outline, --hui-field-ring (#383838 dark, #dadada light), and in light a shade, 0 2px 16px black at 5% (--hui-field-shade, none in dark), because they are white on a white page; the loading screen's field has both too. An answered question is a card in the conversation and has the card outline.
+    why: "owner, 2026-12-29: match the reference"
+    from: p0#2
 - id: 9
   grade: ASSUMED
   text: |-
