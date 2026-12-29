@@ -2,13 +2,14 @@
 import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { creditsLeft, signInOf as anthropicSignIn } from './anthropic.js'
 import { accountLeft, keyLeft } from './left.js'
 import { readDeepseek, readHolidays, readQwen } from './hours.js'
 import { readList } from './list.js'
 import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { checkOwn, isPlan, priceOf } from './prices.js'
-import { quotaLeft, signInOf } from './qwen.js'
+import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
 
 export const name = 'hookah-providers'
 
@@ -18,8 +19,11 @@ const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeep
 const HOUR = 3600_000, DAY = 24 * HOUR
 /** A reading older than this is taken again when a page asks (0158 row 9). */
 const FRESH_MS = 10 * 60_000
-/** Where dsh keeps the Qwen Cloud sign-in, beside its other keys. */
-const QWEN_KEY = 'HOOKAH_QWEN_CLOUD_SIGN_IN'
+/** Providers that say what is left to their own console page only, by dsh's id: where dsh keeps that sign-in, beside its other keys, and how it is read and used (0158 rows 11, 23). */
+const CONSOLES = {
+  'qwen-token-plan-individual': { key: 'HOOKAH_QWEN_CLOUD_SIGN_IN', signInOf: qwenSignIn, left: quotaLeft, again: 'Qwen Cloud does not take this sign-in. Load its page again and copy the line api.json anew.' },
+  anthropic: { key: 'HOOKAH_CLAUDE_CONSOLE_SIGN_IN', signInOf: anthropicSignIn, left: creditsLeft, again: 'The Claude Console does not take this sign-in. Load its page again and copy the line credits anew. If that changes nothing, it takes the sign-in from your browser only.' },
+}
 const BODY_LIMIT = 256 * 1024
 /** What a provider is called when dsh has nothing but its id for a name (0158 row 21). */
 const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek' }
@@ -152,24 +156,32 @@ export function apply(ctx, config = {}) {
   // ---- what is left ----
 
   const credentials = () => ctx.get('credentials')
-  /** The sign-in Qwen refused last: it is not sent again, and another one is as soon as there is one. */
-  let refused
-  async function qwenLeft() {
-    const kept = await credentials()?.resolve(QWEN_KEY)
+  /** By provider the sign-in its console refused last: it is not sent again, and another one is as soon as there is one. */
+  const refused = new Map()
+  async function consoleLeft(provider) {
+    const { key, left: ask } = CONSOLES[provider], kept = await credentials()?.resolve(key)
     if (kept === undefined) return { state: 'not-connected' }
-    if (kept.value === refused) return { state: 'signed-out' }
-    let cookies
-    // The parser's own words would repeat a part of it.
-    try { cookies = JSON.parse(kept.value) } catch { throw new Error('the sign-in kept by dsh is damaged; connect again') }
-    const left = await quotaLeft(cookies, fetch)
-    refused = left.state === 'signed-out' ? kept.value : undefined
+    if (kept.value === refused.get(provider)) return { state: 'signed-out' }
+    let signIn
+    // The parser's own words would repeat a part of it, and so would fetch's of a character no header takes.
+    try { signIn = JSON.parse(kept.value) } catch {}
+    if (!sound(signIn)) throw new Error('the sign-in kept by dsh is damaged; connect again')
+    const left = await ask(signIn, fetch)
+    if (left.state === 'signed-out') refused.set(provider, kept.value)
+    else refused.delete(provider)
     return left
+  }
+  /** Whether what is kept holds only texts that can be sent. */
+  const sound = (value) => typeof value === 'string' ? /^[\x21-\x7e]*$/.test(value) : value !== null && typeof value === 'object' && Object.values(value).every(sound)
+  const consoleOf = (provider) => {
+    if (!Object.hasOwn(CONSOLES, provider)) throw new Error('There is nothing to connect for this provider')
+    return CONSOLES[provider]
   }
   /** How to learn what is left, by dsh's provider. */
   const READERS = {
     'deepseek-account': () => accountLeft(ctx, { version, locale: 'en', timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60 }),
     'deepseek-official': () => keyLeft(ctx, fetch),
-    'qwen-token-plan-individual': qwenLeft,
+    ...Object.fromEntries(Object.keys(CONSOLES).map((provider) => [provider, () => consoleLeft(provider)])),
   }
 
   /** By provider: { state, wallets | windows, at, error }; `at` is when the number was read, `asked` when it was last tried. */
@@ -203,7 +215,7 @@ export function apply(ctx, config = {}) {
         const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
         const usual = name === id && Object.hasOwn(NAMES, id) ? NAMES[id] : name, shown = Object.hasOwn(names, id) ? names[id] : usual
         // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.
-        return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
+        return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), connects: Object.hasOwn(CONSOLES, id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
       }),
     }
   }
@@ -247,18 +259,20 @@ export function apply(ctx, config = {}) {
       if (READERS[provider] === undefined) throw new Error('What is left there is not known')
       await read(provider, true)
     },
-    async connect({ request }) {
+    async connect({ provider, request }) {
+      const { key, signInOf, left: ask, again } = consoleOf(provider)
       if (typeof request !== 'string') throw new Error('Paste the copied request')
-      const cookies = signInOf(request), left = await quotaLeft(cookies, fetch)
-      if (left.state === 'signed-out') throw new Error('Qwen Cloud does not take this sign-in. Load its page again and copy the line api.json anew.')
+      const signIn = signInOf(request), left = await ask(signIn, fetch)
+      if (left.state === 'signed-out') throw new Error(again)
       if (credentials() === undefined) throw new Error('dsh has no key store here')
-      await credentials().set(QWEN_KEY, JSON.stringify(cookies))
-      forget('qwen-token-plan-individual')
-      readings.set('qwen-token-plan-individual', { ...left, at: Date.now(), asked: Date.now() })
+      await credentials().set(key, JSON.stringify(signIn))
+      forget(provider)
+      refused.delete(provider)
+      readings.set(provider, { ...left, at: Date.now(), asked: Date.now() })
     },
-    async disconnect() {
-      await credentials()?.unset(QWEN_KEY)
-      forget('qwen-token-plan-individual')
+    async disconnect({ provider }) {
+      await credentials()?.unset(consoleOf(provider).key)
+      forget(provider)
     },
   }
 

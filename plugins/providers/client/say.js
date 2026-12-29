@@ -18,6 +18,15 @@ const money = (amount, currency) => {
 /** ', resets <when>' of a window that has not begun anew since it was read. */
 const until = ({ resetsAt }, now = Date.now()) => resetsAt > now ? `, resets ${day(resetsAt, now)}` : ''
 
+/** 'expires 1 Jan', with the sum that does when it is not all there is; empty without a date to come. */
+export function expiry({ wallets = [] }, now = Date.now()) {
+  const [first] = wallets.filter(({ expiresAt }) => expiresAt > now).sort((a, b) => a.expiresAt - b.expiresAt)
+  if (first === undefined) return ''
+  const { currency, paid, bonus, expiring, expiresAt } = first
+  // A cent off is the console's own rounding.
+  return `${wallets.length > 1 || paid + bonus - expiring > .015 ? `${money(expiring, currency)} ` : ''}expires ${day(expiresAt, now)}`
+}
+
 /** Of a plan's windows the one with the least left: it is the one that stops the work. */
 const tightest = windows => windows.reduce((least, one) => one.left < least.left ? one : least)
 
@@ -39,11 +48,11 @@ export function menuText(left) {
 }
 
 /** The second line under a provider's name. */
-export function about({ id, left }, now = Date.now()) {
+export function about({ id, connects, left }, now = Date.now()) {
   if (left.error) return left.at ? `Not read again: ${left.error} · ${ago(left.at, now)}` : `Not read: ${left.error}`
   return {
     reading: 'Reading…', unknown: 'Cannot tell what is left', 'not-connected': 'Not connected', 'signed-out': id === 'deepseek-account' ? 'Signed out of dsh\'s DeepSeek account' : 'Signed out',
-    ready: [id === 'deepseek-account' ? 'dsh account' : id === 'deepseek-official' ? 'API key' : left.windows && `Connected${until(tightest(left.windows), now)}`, ago(left.at, now)].filter(Boolean).join(' · '),
+    ready: [id === 'deepseek-account' ? 'dsh account' : id === 'deepseek-official' ? 'API key' : left.windows ? `Connected${until(tightest(left.windows), now)}` : connects && ['Connected', expiry(left, now)].filter(Boolean).join(', '), ago(left.at, now)].filter(Boolean).join(' · '),
   }[left.state] ?? ''
 }
 
@@ -90,11 +99,11 @@ export function when(time, now = Date.now()) {
 }
 
 /** What the sidebar's card says of each provider; one that has nothing to say is left out. The shortest window comes first. */
-export const inFoot = (providers = []) => providers.flatMap(({ id, name, plan, left }) => {
+export const inFoot = (providers = []) => providers.flatMap(({ id, name, connects, left }) => {
   const { state, wallets, windows, error, at } = left, out = state === 'signed-out'
   if (!wallets && !windows && !out && !(error && state !== 'not-connected')) return []
   const bonus = wallets?.filter(({ bonus }) => bonus > 0).map(({ bonus, currency }) => money(bonus, currency)).join(' + ')
-  return [{ id, name, at, again: !out, ...out && plan && { signIn: true }, ...windows && { windows: windows.toReversed() }, ...wallets && { sum: amount({ wallets }).text }, ...bonus && { bonus },
+  return [{ id, name, at, again: !out, ...out && connects && { signIn: true }, ...windows && { windows: windows.toReversed() }, ...wallets && { sum: amount({ wallets }).text }, ...bonus && { bonus }, ...expiry(left) && { expires: expiry(left) },
     ...(out || error) && { bad: out ? 'Signed out' : `${at ? 'Not read again' : 'Not read'}: ${error}` } }]
 })
 

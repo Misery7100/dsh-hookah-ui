@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Providers shows what is left of your prepaid credits at Anthropic, and when the next of them expire, beside the other balances and in the model menu.
+
+- To see it, you paste a request copied from the Claude Console's Billing page. Its sign-in part and your organization's id stay with dsh's keys, where dsh runs, and go to platform.claude.com only. Anthropic has no official way to ask, so this can stop working.
+
 ### Changed
 
 - A project in the sidebar is no longer "Idle" while its coordinator waits for something: it says "2 threads working", "1 subagent working" or "1 background job running". "Working" is the coordinator's own turn.
@@ -16,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dot of a change request in the session panel is as small as a session's, and pulses while checks run.
 
 ### Fixed
+
+- A Qwen Cloud sign-in that was refused once and connected again is used again. Before, it counted as signed out until dsh started anew.
 
 - The start screen of Projects lists threads "In review": those Hookah reviews, and those with an open pull request, also one the coordinator had opened. Before, such a thread was on no list.
 

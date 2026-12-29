@@ -14,8 +14,8 @@ const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10
 
 const Wallet = () => <svg className="hui-pv-wallet" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 6V4H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 13h8a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 12 6H3.3M10.8 9.5h.01" /></svg>
 
-const One = ({ name, sum, bonus, windows = [], bad, signIn, toPage }) => <li>
-  <div className="hui-pv-foot-name"><span>{name}</span>{bonus && <span>{bonus} bonus</span>}{sum && <span>{sum}</span>}</div>
+const One = ({ name, sum, bonus, expires, windows = [], bad, signIn, toPage }) => <li>
+  <div className="hui-pv-foot-name"><span>{name}</span>{bonus && <span>{bonus} bonus</span>}{expires && <span>{expires}</span>}{sum && <span>{sum}</span>}</div>
   {windows.map(({ name, left, resetsAt }) => <div key={name} className="hui-pv-foot-line" data-low={low(100 - left)}>
     <span>{name}</span><span>{resetsAt > Date.now() && `Resets ${when(resetsAt)}`}</span><span>{100 - left}% used</span><span className="hui-pv-meter"><span style={{ width: `${100 - left}%` }} /></span>
   </div>)}

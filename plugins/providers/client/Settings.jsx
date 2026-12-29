@@ -7,7 +7,14 @@ import { about, ago, amount, dollars, from, hoursLine, low, parts, priceLine } f
 
 /** The dialogs of a line that are not a model's: no model has such an id. */
 const RENAME = '\0name'
-const QWEN = 'qwen-token-plan-individual', QWEN_PAGE = 'https://home.qwencloud.com/billing/subscription/token-plan-individual'
+/** What the dialog says of each provider that is connected by a request copied from its console, by dsh's id. */
+const CONSOLES = {
+  'qwen-token-plan-individual': { name: 'Qwen Cloud', page: 'https://home.qwencloud.com/billing/subscription/token-plan-individual', link: "your plan's page in Qwen Cloud", line: 'api.json', placeholder: "curl 'https://cs-data.qwencloud.com/…",
+    warn: 'This is your sign-in to Qwen Cloud: with it, one can act in your account. Only its sign-in part is kept, with dsh\'s other keys on the computer dsh runs on, and it is sent to qwencloud.com only. Qwen offers no official way to ask for the quota, so this can stop working.' },
+  anthropic: { name: 'the Claude Console', page: 'https://platform.claude.com/settings/billing', link: 'Billing in the Claude Console', line: 'credits', placeholder: "curl 'https://platform.claude.com/api/organizations/…",
+    warn: 'This is your sign-in to the Claude Console: with it, one can act in your account, API keys and billing included. Only its sign-in part and your organization\'s id are kept, with dsh\'s other keys on the computer dsh runs on, and they are sent to platform.claude.com only. Anthropic offers no official way to ask for the balance, so this can stop working.' },
+}
+const CONNECT = 'connect'
 
 /** A button that keeps the keyboard while something runs: a press then does nothing. */
 const Act = ({ busy, onClick, ...rest }) => <Button aria-disabled={busy || undefined} onClick={busy ? undefined : onClick} {...rest} />
@@ -74,20 +81,21 @@ function NameDialog({ provider, source, onClose }) {
   </Dialog>
 }
 
-function ConnectDialog({ source, onClose }) {
+function ConnectDialog({ provider, source, onClose }) {
+  const { name, page, link, line, placeholder, warn } = CONSOLES[provider]
   const [request, setRequest] = useState(''), [state, send] = useSend(source)
-  const connect = async () => { if (await send('connect', { request })) onClose(true) }
+  const connect = async () => { if (await send('connect', { provider, request })) onClose(true) }
   // Once sent it cannot be taken back, so the dialog stays until there is an answer.
-  return <Dialog title="Connect Qwen Cloud" close="Close" onClose={() => { if (state.busy === undefined) onClose() }}
+  return <Dialog title={`Connect ${name}`} close="Close" onClose={() => { if (state.busy === undefined) onClose() }}
     footer={<Footer state={state} idle="Connect" busy="Connecting…" disabled={request.trim() === ''} onClose={onClose} onSubmit={connect} />}>
     <ol className="hui-pv-steps">
-      <li>Open <a href={QWEN_PAGE} target="_blank" rel="noopener noreferrer">your plan's page in Qwen Cloud</a> and sign in.</li>
+      <li>Open <a href={page} target="_blank" rel="noopener noreferrer">{link}</a> and sign in.</li>
       <li>Press F12, choose Network, and load the page again.</li>
-      <li>Right-click a line named <b>api.json</b> and choose Copy, Copy as cURL.</li>
+      <li>Right-click a line named <b>{line}</b> and choose Copy, Copy as cURL.</li>
       <li>Paste it here.</li>
     </ol>
-    <Area code rows={4} label="Copied request" placeholder="curl 'https://cs-data.qwencloud.com/…" value={request} onChange={setRequest} autoComplete="off" />
-    <p className="hui-pv-warn">This is your sign-in to Qwen Cloud: with it, one can act in your account. Only its sign-in part is kept, with dsh's other keys on the computer dsh runs on, and it is sent to qwencloud.com only. Qwen offers no official way to ask for the quota, so this can stop working.</p>
+    <Area code rows={4} label="Copied request" placeholder={placeholder} value={request} onChange={setRequest} autoComplete="off" />
+    <p className="hui-pv-warn">{warn}</p>
   </Dialog>
 }
 
@@ -106,9 +114,9 @@ function Prices({ provider, onEdit }) {
 function Provider({ provider, source }) {
   const id = useId(), [open, setOpen] = useState(false), [dialog, setDialog] = useState(undefined), [state, send] = useSend(source)
   const { left } = provider, said = amount(left), more = parts(left), line = useRef(null)
-  const qwen = provider.id === QWEN, connected = qwen && !['not-connected', 'reading'].includes(left.state)
+  const { connects } = provider, connected = connects && !['not-connected', 'reading'].includes(left.state)
   // The button that was pressed goes away with what it did, so the line takes the keyboard.
-  const connect = () => setDialog(QWEN), closed = done => { setDialog(undefined); if (done) line.current?.focus() }
+  const connect = () => setDialog(CONNECT), closed = done => { setDialog(undefined); if (done) line.current?.focus() }
   const model = provider.models.find(one => one.id === dialog)
   return <li>
     <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
@@ -122,17 +130,17 @@ function Provider({ provider, source }) {
       {provider.plan && <p className="hui-kit-hint">A plan has no price per token. Spend is counted at these prices.</p>}
       <Prices provider={provider} onEdit={setDialog} />
       <div className="hui-pv-acts">
-        {qwen && left.state === 'not-connected' && <Button aria-haspopup="dialog" onClick={connect}>Connect</Button>}
+        {connects && left.state === 'not-connected' && <Button aria-haspopup="dialog" onClick={connect}>Connect</Button>}
         {connected && (left.state === 'signed-out' || left.error) && <Button aria-haspopup="dialog" onClick={connect}>Sign in again</Button>}
         {(connected ? left.state !== 'signed-out' : provider.id.startsWith('deepseek-')) && <Act busy={state.busy !== undefined} onClick={() => send('refresh', { provider: provider.id })}>{state.busy === 'refresh' ? 'Reading…' : 'Refresh'}</Act>}
         <Button kind="quiet" aria-haspopup="dialog" onClick={() => setDialog(RENAME)}>Rename</Button>
-        {connected && <Act kind="quiet" busy={state.busy !== undefined} onClick={async () => { if (await send('disconnect', {})) line.current?.focus() }}>Disconnect</Act>}
+        {connected && <Act kind="quiet" busy={state.busy !== undefined} onClick={async () => { if (await send('disconnect', { provider: provider.id })) line.current?.focus() }}>Disconnect</Act>}
         <span role="status" className="hui-pv-heard">{state.done === 'refresh' && [said?.text, about(provider)].filter(Boolean).join(', ')}</span>
         {state.error && <Failed>{state.error}</Failed>}
       </div>
     </div>}
     {dialog === RENAME && <NameDialog provider={provider} source={source} onClose={() => setDialog(undefined)} />}
-    {dialog === QWEN && <ConnectDialog source={source} onClose={closed} />}
+    {dialog === CONNECT && <ConnectDialog provider={provider.id} source={source} onClose={closed} />}
     {model && <PriceDialog provider={provider} model={model} source={source} onClose={() => setDialog(undefined)} />}
   </li>
 }

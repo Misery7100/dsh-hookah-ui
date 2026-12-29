@@ -1,0 +1,81 @@
+# telltale: the log of phase 4 of spec 0158: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 158
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-29T15:18:21Z"
+  plan: |-
+    Anthropic's prepaid credits, connected as Qwen Cloud is (row 11): plugins/providers/host/anthropic.js reads the sign-in out of a pasted cURL and asks platform.claude.com for prepaid/credits; host/index.js gets one table of connectors (key, signInOf, left) and connect/disconnect take the provider; client/Settings.jsx one dialog with the words of each, client/say.js the date credits expire. Governed by rows 2, 9, 10, 11, 12, 19. Not settled by the spec: which cookies are kept (those named sessionKey…, undocumented), and that credits show as one sum with the soonest expiry.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T15:20:47Z"
+  attempt: 1
+  claim: |-
+    Anthropic has no public call for the prepaid balance; the Console's own page has one that takes its sign-in
+  evidence: plugins/providers/host/anthropic.js
+  action: decided
+  proposal: |-
+    ASSUMED: Anthropic (dsh's provider anthropic) is connected as Qwen Cloud is, by the request credits copied as cURL from the Claude Console's Billing page. Of it only the cookies sessionKey and __Host-authSessionKey and the organization's id are kept, in dsh's key store as HOOKAH_CLAUDE_CONSOLE_SIGN_IN; they go to platform.claude.com over https and nowhere else, and never into a log, an error text, our own files or a page. The cookies that tie a sign-in to a browser (__Host-sessionBinding, __Host-sessionBindingGrace) are not taken: where the Console asks for them, the balance stays unknown. A refused sign-in is not sent again, as in row 12. The provider's API key is never used for this.
+  options:
+  - |-
+    an estimate from dsh's own calls: wrong as soon as another app uses the key
+  - "the Usage and Cost API with an Admin key: spend only, no balance"
+  lean: "the Console's request"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T15:20:47Z"
+  attempt: 1
+  claim: "the Console's credits are one amount made of lots with their own dates"
+  evidence: plugins/providers/host/anthropic.js
+  action: decided
+  proposal: |-
+    ASSUMED: Anthropic's credits show as one sum, without a split into paid and bonus. The soonest date a lot of them expires, as the Console shows it, stands in the provider's line ('Connected, expires 1 Jan') and in grey in the card at the ring; with the sum that expires before it ('$5.00 expires 1 Jan') when it is not all, a cent of rounding aside.
+  options:
+  - |-
+    paid and bonus apart, as at DeepSeek: the Console's lots miss the amount by a cent
+  lean: one sum with the date
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:24:21Z"
+  attempt: 1
+  claim: Anthropic is connected as Qwen Cloud is
+  evidence: plugins/providers/host/anthropic.js
+  action: departed
+  proposal: |-
+    ASSUMED: The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen or Anthropic account that is signed out or could not be read also has Sign in again.
+- n: 5
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:24:21Z"
+  attempt: 1
+  claim: |-
+    the rule holds for both consoles, and Connect may send a refused sign-in once more
+  evidence: plugins/providers/host/anthropic.js
+  action: departed
+  proposal: |-
+    ASSUMED: A sign-in to Qwen Cloud or the Claude Console that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there. Connect always asks, also with the one that was refused; taken this time, it is used again.
+- n: 6
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T15:24:36Z"
+  attempt: 1
+  claim: |-
+    Anthropic has a reader now, so its line says more than that nothing is known
+  evidence: plugins/providers/host/anthropic.js
+  action: departed
+  proposal: |-
+    ASSUMED: DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own; a refused key shows as signed out. Amounts keep their currency. The line of a provider without a reader here (row 11, and Anthropic's), and a route without a key or to another server, says that what is left is not known.
+- n: 7
+  at: "2026-12-29T15:24:36Z"
+  review: |-
+    15 findings: 10 fixed (a sign-in taken again stayed refused, other 403s asked again, two on expiry dates, the guessed unit, lots in another currency, damaged sign-ins, cookies of other requests, README, CHANGELOG), 5 logged (p4#2-5, p4#6): the Console's connector in rows 2, 8 and 12, Connect with a refused sign-in, whose credits are shown

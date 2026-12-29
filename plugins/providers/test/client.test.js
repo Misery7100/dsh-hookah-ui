@@ -3,12 +3,22 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
 import { pageOpener } from '../../../kit/page.js'
-import { about, ago, amount, dollars, from, gauge, hoursLine, inFoot, low, menuCss, menuText, parts, when } from '../client/say.js'
+import { about, ago, amount, dollars, expiry, from, gauge, hoursLine, inFoot, low, menuCss, menuText, parts, when } from '../client/say.js'
 import { openSource } from '../client/source.js'
 
 const NOW = Date.UTC(2026, 11, 27, 12), RESETS = Date.UTC(2027, 0, 12, 12)
 const usd = { state: 'ready', at: NOW - 120_000, wallets: [{ currency: 'USD', paid: 12.5, bonus: 2.32 }] }
 const plan = { state: 'ready', at: NOW, windows: [{ name: 'Month', left: 27, resetsAt: RESETS }, { name: '5 hours', left: 80 }] }
+
+test('credits say when they expire, and how much of them when it is not all (0158 P4)', () => {
+  const credits = (paid, expiring, more) => ({ state: 'ready', at: NOW, wallets: [{ currency: 'USD', paid, bonus: 0, expiresAt: NOW + 5 * 86400_000, expiring, ...more }] })
+  assert.deepEqual([expiry(credits(199.85, 199.84), NOW), expiry(credits(20, 5), NOW), expiry(credits(20, 5, { expiresAt: NOW - 1 }), NOW), expiry(usd, NOW), expiry(plan, NOW)], ['expires 1 Jan', '$5.00 expires 1 Jan', '', '', ''])
+  const one = { id: 'anthropic', name: 'Anthropic', connects: true }
+  assert.deepEqual([about({ ...one, left: credits(20, 20) }, NOW), about({ ...one, left: usd }, NOW)], ['Connected, expires 1 Jan · just now', 'Connected · 2 min ago'])
+  const soon = credits(20, 5, { expiresAt: Date.now() + 9 * 86400_000 })
+  assert.match(inFoot([{ ...one, left: soon }])[0].expires, /^\$5\.00 expires \d+ \w+$/)
+  assert.equal(inFoot([{ ...one, left: { state: 'signed-out' } }])[0].signIn, true)
+})
 
 test('hours that cost less are said as a discount, a lowered list price as such (0158 row 16)', () => {
   assert.equal(hoursLine({ hours: '14:00-00:00', peakFactor: 0.4, hoursFrom: 'Qwen Cloud' }), '60% off 14:00–00:00 UTC (Qwen Cloud)')
@@ -106,7 +116,7 @@ const price = (miss, source, rest) => ({ miss, hit: miss / 10, output: miss * 4,
 const listed = price(1.413, { kind: 'seller', name: 'Alibaba' })
 const STATE = { update: true, menu: true, listAt: Date.now(), unread: [{ list: 'LiteLLM', why: 'LiteLLM answered 500', at: Date.now() - 3 * 86400_000 }], busy: false, providers: [
   { id: 'deepseek-account', name: 'DeepSeek', plan: false, left: { ...usd, at: Date.now() }, models: [{ id: 'flash', name: 'Flash', price: price(0.15, { kind: 'own' }), list: price(0.2, { kind: 'provider', name: 'DeepSeek' }) }] },
-  { id: 'qwen-token-plan-individual', name: 'Qwen Token Plan', plan: true, left: { state: 'not-connected' }, models: [{ id: 'max', name: 'Max', price: listed, list: listed }] },
+  { id: 'qwen-token-plan-individual', name: 'Qwen Token Plan', plan: true, connects: true, left: { state: 'not-connected' }, models: [{ id: 'max', name: 'Max', price: listed, list: listed }] },
   { id: 'gw', name: 'My gateway', plan: false, left: { state: 'unknown' }, models: [{ id: 'mine', name: 'Mine' }] }] }
 
 test('the page: a line per provider, each opened on its own, prices edited and Qwen Cloud connected in dialogs (0158 rows 2, 6)', async () => {
@@ -152,7 +162,19 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   assert.equal(all('button', 'Connect').at(-1).props.disabled, true)
   type('Copied request', 'curl x')
   await press('Connect')
-  assert.deepEqual([sent.pop(), all('dialog', '').length], [['connect', { request: 'curl x' }], 0])
+  assert.deepEqual([sent.pop(), all('dialog', '').length], [['connect', { provider: 'qwen-token-plan-individual', request: 'curl x' }], 0])
+
+  // The same dialog has the words of the console it is for.
+  now = { ...STATE, providers: STATE.providers.map((one, i) => i === 1 ? { ...one, id: 'anthropic', plan: false } : one) }
+  tell(now); render()
+  await press('Qwen Token Plan')
+  await press('Connect')
+  assert.ok(textOf(tree).includes('Billing in the Claude Console') && textOf(tree).includes('sent to platform.claude.com only') && !textOf(tree).includes('Qwen Cloud: with it'))
+  type('Copied request', 'curl y')
+  await press('Connect')
+  assert.deepEqual(sent.pop(), ['connect', { provider: 'anthropic', request: 'curl y' }])
+  now = STATE; tell(now); render()
+  await press('Qwen Token Plan')
 
   // Hours kept up to date are said under the field and never saved as typed ones.
   const auto = { hours: 'Mon-Fri 01:00-04:00', peakFactor: 2, except: ['2027-01-01'], hoursFrom: 'Qwen Cloud' }, timed = price(1, { kind: 'seller', name: 'Alibaba' }, auto)
@@ -201,7 +223,7 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   assert.deepEqual(await buttons(2, { state: 'unknown' }), [])
 })
 
-const qwen = (left) => ({ id: 'qwen-token-plan-individual', name: 'Qwen', plan: true, left }), deepseek = (left) => ({ id: 'deepseek-official', name: 'DeepSeek', left })
+const qwen = (left) => ({ id: 'qwen-token-plan-individual', name: 'Qwen', plan: true, connects: true, left }), deepseek = (left) => ({ id: 'deepseek-official', name: 'DeepSeek', left })
 
 test("a provider with another name than dsh's has it in the model menu, also where amounts are switched off (0158 row 21)", () => {
   const providers = [{ id: 'a', name: 'My "plan"', renamed: true, left: plan }, { id: 'b', name: 'B', renamed: false, left: usd }]

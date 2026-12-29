@@ -8,10 +8,12 @@ const TICKETS = ['login_qwencloud_ticket', 'login_aliyunid_ticket', 'qwen_sso_ti
 const CSRF = ['login_aliyunid_csrf', 'csrf']
 const COOKIES = [...TICKETS, 'login_aliyunid_pk', ...CSRF, 'cna', 'isg']
 
+/** A command as it was before a shell's quoting: Windows' cmd puts ^ before special characters, bash writes some as \u0021. */
+export const plainOf = (text) => (text.includes('^"') ? text.replace(/\^(.)/g, '$1') : text).replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+
 /** The kept cookies of a request copied as cURL, as { name: value }. Never puts any of the text into an error. */
 export function signInOf(text) {
-  // Windows' cmd puts ^ before special characters, bash writes some as \u0021.
-  const plain = (text.includes('^"') ? text.replace(/\^(.)/g, '$1') : text).replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+  const plain = plainOf(text)
   const cookies = Object.fromEntries(COOKIES.flatMap((name) => {
     const found = new RegExp(`(?:^|[\\s;'":])${name}=([\\x21\\x23-\\x26\\x28-\\x3a\\x3c-\\x5b\\x5d-\\x7e]{1,4096})`).exec(plain)
     return found ? [[name, found[1]]] : []

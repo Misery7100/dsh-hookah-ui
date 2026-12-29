@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { creditsLeft, signInOf as consoleSignIn } from '../host/anthropic.js'
 import { apply } from '../host/index.js'
 import { accountLeft, keyLeft } from '../host/left.js'
 import { DEEPSEEK_URL, QWEN_URL, deepseekHours, holidaysUrl, peakOf, qwenHours, readHolidays } from '../host/hours.js'
@@ -274,7 +275,7 @@ test('Qwen Cloud: connected by a pasted request, kept in dsh\'s key store only, 
   assert.equal(line(await b.call('state'), 'qwen-token-plan-individual').left.state, 'reading')
   await wait(10)
   assert.equal(line(await b.call('state'), 'qwen-token-plan-individual').left.state, 'not-connected')
-  const connected = await b.call('connect', { request: CURL })
+  const connected = await b.call('connect', { provider: 'qwen-token-plan-individual', request: CURL })
   assert.deepEqual(line(connected, 'qwen-token-plan-individual').left.windows, [{ name: 'Month', left: 50 }])
   assert.deepEqual(Object.keys(b.secrets), ['HOOKAH_QWEN_CLOUD_SIGN_IN'])
   usage = Response.json({ code: 'ConsoleNeedLogin' })
@@ -286,12 +287,75 @@ test('Qwen Cloud: connected by a pasted request, kept in dsh\'s key store only, 
   assert.equal(b.asked.length, times, 'signed out: the same sign-in is not sent again')
   b.secrets.HOOKAH_QWEN_CLOUD_SIGN_IN = 's3cret'
   assert.match(line(await b.call('refresh', { provider: 'qwen-token-plan-individual' }), 'qwen-token-plan-individual').left.error, /damaged; connect again$/)
-  const refused = await b.call('connect', { request: CURL })
+  const refused = await b.call('connect', { provider: 'qwen-token-plan-individual', request: CURL })
   assert.equal(refused[0], 400)
-  const broken = await b.call('connect', `{"request": "${SECRET}`)
+  const broken = await b.call('connect', `{"provider": "qwen-token-plan-individual", "request": "${SECRET}`)
   for (const text of [JSON.stringify([connected, refused, broken]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('tick%2B'), 'never repeated')
-  await b.call('disconnect', {})
+  await b.call('disconnect', { provider: 'qwen-token-plan-individual' })
   assert.deepEqual(b.secrets, {})
+  b.stop()
+})
+
+const ORG = 'a1b2c3d4-0000-4000-8000-00000000abcd', KEY = 'sk-ant-sid01-S3cret_x-y'
+const BILLING = `curl 'https://platform.claude.com/api/organizations/${ORG}/prepaid/credits' -H 'accept: */*' -b 'theme=dark; sessionKeyLC=1; sessionKey=${KEY}; __cf_bm=private; __Host-sessionBinding=private; __Host-authSessionKey=${KEY}2; lastActiveOrg=x'`
+/** The Console's answer, as its Billing page got it on 2026-12-29. */
+const lot = (left, shown, more) => ({ remaining_amount_minor_units: left, currency: 'USD', expires_at: '2099-01-04T00:00:00Z', ...shown && { shown_expires_at: shown }, ...more })
+const credits = (more) => ({ amount: 19985, currency: 'USD', balance: { money: null, credits: { amount_minor: 19985, exponent: 2 } }, tranches: [], promo_tranches: [lot(19984, '2099-01-01T09:46:00Z')], ...more })
+
+test('the Claude Console: of a pasted request the sign-in and the organization are kept, and none of it is repeated (0158 P4)', () => {
+  const kept = { org: ORG, cookies: { sessionKey: KEY, '__Host-authSessionKey': `${KEY}2` } }
+  assert.deepEqual(consoleSignIn(BILLING), kept)
+  assert.deepEqual(consoleSignIn(BILLING.replace('platform.claude', 'console.anthropic').replace("-b '", "-H 'Cookie: ")), kept, 'the older address, as a header')
+  assert.deepEqual(consoleSignIn(BILLING.replaceAll("'", '^"')), kept, 'from Windows')
+  assert.deepEqual(consoleSignIn(`curl 'https://claude.ai/a' -b 'sessionKey=other' ;\n${BILLING} ;\ncurl 'https://claude.ai/b' -b 'sessionKey=other'`), kept, 'of several requests its own cookies')
+  for (const [text, says] of [[`${BILLING.replace('platform.claude.com', 'example.com')} -H 'referer: https://platform.claude.com/settings/billing'`, /not the request for your credits/], [BILLING.replace('/prepaid/credits', '/members'), /not the request for your credits/], [BILLING.replace('sessionKey=', 'other=').replace('authSessionKey', 'other'), /no sign-in/]]) {
+    assert.throws(() => consoleSignIn(text), (error) => says.test(error.message) && !error.message.includes('S3cret') && !error.message.includes(ORG))
+  }
+})
+
+test('the Claude Console: credits in the currency\'s own unit with the soonest date; signed out, refused and unknown answers are told apart (0158 P4)', async () => {
+  const signIn = consoleSignIn(BILLING), seen = [], ask = (answer) => creditsLeft(signIn, async (...what) => { seen.push(what); return answer instanceof Response ? answer : Response.json(answer) })
+  assert.deepEqual(await ask(credits()), { state: 'ready', wallets: [{ currency: 'USD', paid: 199.85, bonus: 0, expiresAt: Date.UTC(2099, 0, 1, 9, 46), expiring: 199.84 }] })
+  assert.equal(seen[0][0], `https://platform.claude.com/api/organizations/${ORG}/prepaid/credits`)
+  assert.deepEqual([seen[0][1].redirect, seen[0][1].headers.cookie], ['manual', `sessionKey=${KEY}; __Host-authSessionKey=${KEY}2`])
+  const only = async (more) => (await ask(credits(more))).wallets[0]
+  assert.deepEqual(await only({ amount: 0, balance: { credits: null, money: { amount_minor: 0, exponent: 2 } }, promo_tranches: [lot(0)] }), { currency: 'USD', paid: 0, bonus: 0 })
+  assert.deepEqual(await only({ promo_tranches: [lot(500, '2099-02-01T00:00:00Z'), lot(9, undefined, { expires_at: '2020-01-01T00:00:00Z' }), null, {}], tranches: [lot(300)] }), { currency: 'USD', paid: 199.85, bonus: 0, expiresAt: Date.UTC(2099, 0, 4), expiring: 3 }, 'the soonest to come')
+  assert.deepEqual(await only({ promo_tranches: undefined, tranches: 'x' }), { currency: 'USD', paid: 199.85, bonus: 0 })
+  assert.equal((await only({ promo_tranches: [lot(500, '2099-02-01T09:00:00Z'), lot(700, '2099-02-01T10:00:00Z'), lot(900, '2099-02-01T10:00:00Z', { currency: 'EUR' })] })).expiring, 12, 'all that goes that day')
+  assert.equal((await only({ promo_tranches: [lot(500, '2020-01-01T00:00:00Z')] })).expiresAt, Date.UTC(2099, 0, 4), 'the shown date is over, the credits are not')
+  const refusal = (code) => Response.json({ type: 'error', error: { type: 'permission_error', message: 'x', details: { error_code: code } } }, { status: 403 })
+  for (const out of [refusal('account_session_invalid'), refusal('other'), new Response('<!DOCTYPE html>', { status: 403 }), new Response('<html>'), new Response('', { status: 401 }), new Response('', { status: 302 })]) assert.deepEqual(await ask(out), { state: 'signed-out' })
+  await assert.rejects(ask(new Response('', { status: 500 })), /answered 500/)
+  for (const odd of [{}, null, credits({ amount: 199.85 }), credits({ amount: '19985' }), credits({ currency: 'dollars' }), credits({ balance: undefined }), credits({ amount: 5 }), new Response('ok')]) await assert.rejects(ask(odd), /does not know/)
+})
+
+test('each console has its own sign-in: one that is refused or taken away leaves the other alone (0158 P4)', async () => {
+  let out = false
+  const models = [{ id: 'm', name: 'M' }], groups = ['qwen-token-plan-individual', 'anthropic', 'my-gateway'].map((id) => ({ id, name: id, models }))
+  const b = bench({ web: { qwencloud: (...what) => qwen({ per1MonthPercentage: 0.5 })(...what), 'platform.claude': async () => out ? new Response('', { status: 401 }) : Response.json(credits()) }, modelController: { catalog: async () => ({ groups, failures: [] }) } })
+  const of = (answer, id = 'anthropic') => line(answer, id).left
+  await b.call('connect', { provider: 'qwen-token-plan-individual', request: CURL })
+  const connected = await b.call('connect', { provider: 'anthropic', request: BILLING })
+  assert.deepEqual([of(connected).wallets[0].paid, line(connected, 'anthropic').connects, line(connected, 'my-gateway').connects], [199.85, true, false])
+  assert.deepEqual(Object.keys(b.secrets).sort(), ['HOOKAH_CLAUDE_CONSOLE_SIGN_IN', 'HOOKAH_QWEN_CLOUD_SIGN_IN'])
+  out = true
+  assert.equal(of(await b.call('refresh', { provider: 'anthropic' })).state, 'signed-out')
+  const times = b.asked.length
+  await b.call('refresh', { provider: 'anthropic' })
+  assert.equal(b.asked.length, times, 'the same sign-in is not sent again')
+  out = false
+  await b.call('connect', { provider: 'anthropic', request: BILLING })
+  assert.equal(of(await b.call('refresh', { provider: 'anthropic' })).state, 'ready', 'the same one, taken again, is used again')
+  b.secrets.HOOKAH_CLAUDE_CONSOLE_SIGN_IN = JSON.stringify({ org: ORG, cookies: { sessionKey: `${KEY}\n` } })
+  assert.match(of(await b.call('refresh', { provider: 'anthropic' })).error, /damaged; connect again$/)
+  out = true
+  const refused = await b.call('connect', { provider: 'anthropic', request: BILLING })
+  assert.deepEqual([refused[0], /copy the line credits anew/.test(refused[1].error)], [400, true])
+  for (const text of [JSON.stringify([connected, refused]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('S3cret') && !text.includes(ORG), 'never repeated')
+  const gone = await b.call('disconnect', { provider: 'anthropic' })
+  assert.deepEqual([Object.keys(b.secrets), of(gone, 'qwen-token-plan-individual').state], [['HOOKAH_QWEN_CLOUD_SIGN_IN'], 'ready'])
+  for (const provider of ['my-gateway', 'constructor', undefined]) assert.match((await b.call('connect', { provider, request: BILLING }))[1].error, /nothing to connect/)
   b.stop()
 })
 

@@ -14,7 +14,7 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen account that is signed out or could not be read also has Sign in again.
+    The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen or Anthropic account that is signed out or could not be read also has Sign in again.
   paths:
   - "plugins/providers/client/**"
   history:
@@ -29,6 +29,12 @@ decisions:
       The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect. One line is open at a time (sketch 1A). A Qwen account that is signed out or could not be read also has Sign in again.
     why: "The owner, 2026-12-28: both open at once"
     from: p3#6
+  - at: "2026-12-29T15:24:36Z"
+    field: text
+    was: |-
+      The page shows one line per provider that dsh lists: name, a short state (signed in how, how old), and what is left at the right, a plan with a bar. A click opens its models with input, cached and output in dollars per million tokens, an Edit button each, and Refresh, Connect or Disconnect; each line opens and closes on its own. A Qwen account that is signed out or could not be read also has Sign in again.
+    why: the same buttons for both
+    from: p4#4
 - id: 3
   grade: ASSUMED
   text: |-
@@ -140,7 +146,7 @@ decisions:
 - id: 8
   grade: ASSUMED
   text: |-
-    DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own; a refused key shows as signed out. Amounts keep their currency. Another provider's line, and a route without a key or to another server, says that what is left is not known.
+    DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own; a refused key shows as signed out. Amounts keep their currency. The line of a provider without a reader here (row 11, and Anthropic's), and a route without a key or to another server, says that what is left is not known.
   paths:
   - plugins/providers/host/left.js
   history:
@@ -149,6 +155,12 @@ decisions:
     was: |-
       DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own. Amounts keep their currency. Another provider's line says that what is left is not known.
     why: p1#6
+  - at: "2026-12-29T15:24:36Z"
+    field: text
+    was: |-
+      DeepSeek: with dsh's account (provider deepseek-account) dsh is asked for the balance, paid and bonus apart; with a key (deepseek-official) https://api.deepseek.com/user/balance is asked with that key, and only while the route's address is DeepSeek's own; a refused key shows as signed out. Amounts keep their currency. Another provider's line, and a route without a key or to another server, says that what is left is not known.
+    why: P4
+    from: p4#6
 - id: 9
   grade: ASSUMED
   text: |-
@@ -170,8 +182,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    A Qwen Cloud sign-in that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there.
+    A sign-in to Qwen Cloud or the Claude Console that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there. Connect always asks, also with the one that was refused; taken this time, it is used again.
   from: p1#7
+  history:
+  - at: "2026-12-29T15:24:36Z"
+    field: text
+    was: |-
+      A Qwen Cloud sign-in that was refused is not sent again while dsh runs, also not by Refresh; another one is as soon as it is there.
+    why: review of P4
+    from: p4#5
 - id: 13
   grade: ASSUMED
   text: |-
@@ -284,3 +303,17 @@ decisions:
   paths:
   - plugins/providers/client/page.css
   from: p0#12
+- id: 23
+  grade: ASSUMED
+  text: |-
+    Anthropic (dsh's provider anthropic) is connected as Qwen Cloud is, by the request credits copied as cURL from the Claude Console's Billing page. Of it only the cookies sessionKey and __Host-authSessionKey and the organization's id are kept, in dsh's key store as HOOKAH_CLAUDE_CONSOLE_SIGN_IN; they go to platform.claude.com over https and nowhere else, and never into a log, an error text, our own files or a page. The cookies that tie a sign-in to a browser (__Host-sessionBinding, __Host-sessionBindingGrace) are not taken: where the Console asks for them, the balance stays unknown. A refused sign-in is not sent again, as in row 12. The provider's API key is never used for this. Every 401, 403, redirect or page in place of an answer counts as refused. The balance is of the organization the request was copied for; nothing checks that dsh's key bills to it.
+  paths:
+  - "plugins/providers/host/**"
+  from: p4#2
+- id: 24
+  grade: ASSUMED
+  text: |-
+    Anthropic's credits show as one sum, without a split into paid and bonus. The soonest date a lot of them expires, as the Console shows it, stands in the provider's line ('Connected, expires 1 Jan') and in grey in the card at the ring; with the sum that expires before it ('$5.00 expires 1 Jan') when it is not all, a cent of rounding aside. Lots that go on the same day are one sum. The date the Console shows lies some days before the credits go; once it is over, the later one counts. An amount whose balance does not repeat it with its unit is an error.
+  paths:
+  - "plugins/providers/**"
+  from: p4#3
