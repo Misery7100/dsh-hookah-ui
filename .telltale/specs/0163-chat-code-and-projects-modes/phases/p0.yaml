@@ -175,3 +175,18 @@ entries:
   options:
   - "plug-2: its shape is lost at 16px"
   lean: plug
+- n: 15
+  decision: 43
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-29T01:51:47Z"
+  attempt: 1
+  claim: |-
+    The owner asked for the label Cache hit and for no lines between the figures, as their widths differ
+  evidence: plugins/projects/client/page.css
+  action: departed
+  proposal: |-
+    ASSUMED: The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there.
+  options:
+  - "lines with four equal widths: the week's bars cut the sum of Today"
+  lean: no lines

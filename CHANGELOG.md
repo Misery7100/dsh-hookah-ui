@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Plugins has an electric plug for its icon.
 
+- The figures in Projects stand without lines between them, under shorter names: Cache hit and First-try passes.
+
 - The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it still starts something new: a session, a chat or a project.
 
 - In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.

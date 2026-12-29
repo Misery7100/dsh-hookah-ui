@@ -1579,3 +1579,43 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
   action: decided
+- n: 148
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:51:50Z"
+  attempt: 1
+  claim: "The figures' label and lines only (0163 row 43)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 149
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:51:50Z"
+  attempt: 1
+  claim: "The figures' label and lines only (0163 row 43)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 150
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:51:50Z"
+  attempt: 1
+  claim: "The figures' label and lines only (0163 row 43)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 151
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:51:50Z"
+  attempt: 1
+  claim: "The figures' label and lines only (0163 row 43)"
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided

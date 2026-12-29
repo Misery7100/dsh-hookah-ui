@@ -683,7 +683,7 @@ test('the overview: figures, only what the owner can do under Needs you, the pro
     // 0128 row 3: the header has Add project only.
     assert.deepEqual(buttonsIn(inClass(page.tree, 'hui-pj-top')[0]).map(flat), ['Add project'])
     // Cached: today's share over every project's input. First try: every project's reports (0163 row 14).
-    assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'From the cache 60% today', 'First-try passes 5 of 8'])
+    assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'Cache hit 60% today', 'First-try passes 5 of 8'])
     const week = nodes(inClass(page.tree, 'hui-pj-strip')[0]).find((n) => n.props.role === 'img')
     assert.equal(nodes(week).filter((n) => n.type === 'i').length, 7)
     assert.ok(week.props['aria-label'].endsWith('$6.00'), 'the values are read out')
@@ -1580,7 +1580,7 @@ test('the start screen: a field to the coordinator chosen, what waits, what work
     // The one with something to answer, until another is chosen.
     assert.deepEqual([held, given.name, given.home.headline(), given.home.lists], [['cb'], 'hookah.projects.field', 'What are we building?', true])
     assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Working now'])
-    assert.deepEqual(page.cells().map((text) => text.split(' ')[0]), ['Today', 'Last', 'From', 'First-try'])
+    assert.deepEqual(page.cells().map((text) => text.split(' ')[0]), ['Today', 'Last', 'Cache', 'First-try'])
     // It stays the one, whoever waits next.
     projects[0].threads.push(threadOf('a2', 'merge me too', 'resolved', { pr: { number: 8, url: 'u', state: 'open', checks: 'success', mergeReady: true } }), threadOf('a3', 'and me', 'resolved', { pr: { number: 9, url: 'u', state: 'open', checks: 'success', mergeReady: true } }))
     await page.refresh()

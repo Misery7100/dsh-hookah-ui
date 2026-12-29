@@ -20,8 +20,7 @@
 button.hui-pj-name:focus-visible, .hui-pj-to:focus-visible::after, .hui-pj-back:focus-visible, .hui-pj-tabs button:focus-visible, .hui-pj-settings nav button:focus-visible { outline: 2px solid var(--hui-kit-blue); outline-offset: 2px; border-radius: 6px }
 
 .hui-pj-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 20px; border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent) }
-.hui-pj-cell { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 11px 16px 12px; border-inline-start: 1px solid var(--dsw-alias-border-l2) }
-.hui-pj-cell:first-child { border-inline-start: 0 }
+.hui-pj-cell { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 11px 16px 12px }
 .hui-pj-said { flex: 1; min-width: 0; font-size: 12px; line-height: 26px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-what { flex: 1 0 100%; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-said b { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary) }
@@ -139,8 +138,6 @@ button.hui-pj-name { cursor: pointer }
 
 @container hui-pj (width < 900px) {
   .hui-pj-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .hui-pj-cell:nth-child(odd) { border-inline-start: 0 }
-  .hui-pj-cell:nth-child(n + 3) { border-top: 1px solid var(--dsw-alias-border-l2) }
 }
 @container hui-pj (width < 620px) {
   .hui-pj-page { padding: 22px 18px 36px }

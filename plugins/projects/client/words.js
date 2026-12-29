@@ -334,7 +334,7 @@ export const EN = {
   figures: 'Figures',
   today: 'Today',
   week: 'Last 7 days',
-  cached: 'From the cache',
+  cached: 'Cache hit',
   thatDay: 'today',
   nothingRead: 'Nothing yet today',
   coordinatorPart: 'coordinator {cost}',
