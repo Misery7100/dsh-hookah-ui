@@ -6,12 +6,12 @@ import { Button, Failed, Select } from '../../../kit/kit.jsx'
 import { kept, post } from './api.js'
 import { Figures } from './Overview.jsx'
 import { ProjectDialogs, Threads } from './Project.jsx'
-import { List, PauseButton } from './rows.jsx'
+import { List, PauseButton, ProjectIcon } from './rows.jsx'
 import { hasCoordinator, pausedText, shortNames, threadRows, waitsOf } from './state.js'
 import { fill } from './words.js'
 
 export const FIELD = 'hookah.projects.field'
-const Nothing = () => null
+const Nothing = () => null, ADD = 'add'
 
 /** Inside the field's session: dsh's start screen with `home` in it. A message that is on its way leads to the session. */
 export function FieldBody({ sessionId, home, onSent, useSession, renderFactorySlot }) {
@@ -75,8 +75,12 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
   const { needs, progress } = threadRows(projects, { history: false, projectRows: true, asking }), list = { named: true, opened, setOpened, t, ...rest }
   const home = {
     lists: true, headline: () => t('homeHeadline'), placeholder: () => t('homePlaceholder'),
-    row: <span className="hui-kit hui-pj-place"><Select label={t('projectLabel')} value={project.id} onChange={onChoose} options={projects.map(({ id, name }) => ({ id, label: name }))}
-      face={<><IconFolderOpenOutlineRegular size={14} aria-hidden="true" />{project.name}</>} /></span>,
+    row: <span className="hui-kit hui-pj-place">{/* As dsh's menu of workspaces. */}
+      <Select label={t('projectLabel')} value={project.id} onChange={id => { if (id === ADD) onAdd(); else onChoose(id) }}
+        options={projects.map(({ id, name, dirs }) => ({ id, label: name, title: dirs.join('\n'), icon: <ProjectIcon /> }))}
+        search={projects.length > 1 ? { label: t('projectSearch'), emptyMessage: t('projectNone') } : undefined}
+        menu={{ align: 'start', maxVisibleRows: 6, footer: [{ id: ADD, label: t('newProjectMore'), icon: <IconPlusOutlineRegular size={16} /> }] }}
+        face={<><ProjectIcon size={14} />{project.name}</>} /></span>,
     after: under(<>
       <div className="hui-pj-table"><List title={t('needsYou')} rows={needs} {...list} />
         {/* What rests or is queued stands in its coordinator's session. */}

@@ -20,6 +20,10 @@ const Request = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none
 const Failure = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="m5.75 5.75 4.5 4.5m0-4.5-4.5 4.5" /></svg>
 const MARKS = { bad: Failure, good: IconCheckCircleOutlineRegular, clock: IconClockOutlineRegular, done: IconCheckOutlineRegular, request: Request }
 
+/** Stands for Projects, and for one of them. */
+export const ProjectIcon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+  /* global ICON -- written by build.mjs */ dangerouslySetInnerHTML={{ __html: ICON }} />
+
 /** The mark before a row: an icon for what has an outcome, else a dot. */
 export const Mark = ({ tone }) => { const Icon = MARKS[tone]; return <span className="hui-pj-mark" data-tone={tone}>{Icon ? <Icon size={14} aria-hidden="true" /> : <i />}</span> }
 

@@ -192,10 +192,12 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-under > .hui-pj-strip { margin: 32px 0 0 }
 .hui-pj-under > .hui-pj-tabs { margin-top: 20px }
 .hui-pj-place { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-place:not(.hui-kit) { padding-inline: 8px }
 .hui-pj-place svg { flex: none }
-.hui-pj-place > .hui-kit-choice.hui-kit-choice { flex: none; max-width: none; margin-inline-start: -8px }
-.hui-pj-place .hui-kit-select { flex: none; max-width: none; margin-inline: 0 }
-.hui-pj-place .hui-kit-select > span { display: inline-flex; align-items: center; gap: 6px }
+.hui-pj-place > .hui-kit-choice.hui-kit-choice { flex: none; max-width: none }
+.hui-pj-place .hui-kit-select { flex: none; max-width: none; gap: 4px; margin-inline: 0 }
+.hui-pj-place .hui-kit-select > svg { width: 12px; height: 12px }
+.hui-pj-place .hui-kit-select > span { display: inline-flex; align-items: center; gap: 4px }
 .hui-pj-alone.hui-pj-alone { margin: -16px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
 @media (width < 768px) { .hui-pj-alone.hui-pj-alone { margin-top: -4px } }
 .hui-pj-ways { justify-content: center }

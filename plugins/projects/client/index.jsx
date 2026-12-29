@@ -1,5 +1,5 @@
 // The browser half of Projects: its start screens, the way back from a session, and its part of the settings page.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button as DshButton, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import kitCss from '../../../kit/kit.css'
 import { Failed, wear } from '../../../kit/kit.jsx'
@@ -14,15 +14,13 @@ import { Jobs, useJobs } from './jobs.jsx'
 import { askOnNew, leads, owners, panel, useLeads, usePanelState } from './live.js'
 import { Overview } from './Overview.jsx'
 import { Project } from './Project.jsx'
+import { ProjectIcon as Icon } from './rows.jsx'
 import { Side } from './Side.jsx'
 import { hasCoordinator, waitsOf } from './state.js'
 import { EN, fill } from './words.js'
 import { faced } from './command.js'
 
 const NS = 'hookah-projects', THREADS = 'hookah-threads', MODE = 'projects'
-
-const Icon = ({ size = 16 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-  /* global ICON -- written by build.mjs */ dangerouslySetInnerHTML={{ __html: ICON }} />
 
 /** Hold a session once dsh's list has it: one the host has just made can come after the answer that names it. Returns what stops the wait. */
 function hold(sessions, sessionId, got) {
@@ -73,17 +71,30 @@ function Page({ t, look, retain, openSession, renderSlot, SessionProvider, rende
   </div></div></FactoryContext.Provider>
 }
 
-/** In a thread's session, or a former coordinator's: the way to its project (0129 rows 2-4, 0163 row 7). */
-function SessionBack({ sessionId, back, t }) {
-  const [owner, setOwner] = useState(undefined), leading = useLeads(sessionId)
+/** The project a session belongs to, as the host says; undefined while it is asked, null for none. */
+function useOwner(sessionId, ask = true) {
+  const [owner, setOwner] = useState(undefined)
   useEffect(() => {
     let live = true
     setOwner(undefined)
-    getJson(`/hookah/projects/session?id=${encodeURIComponent(sessionId)}`).then(body => { if (live) setOwner(body) }, () => {})
+    if (ask) getJson(`/hookah/projects/session?id=${encodeURIComponent(sessionId)}`).then(body => { if (live) setOwner(body) }, () => { if (live) setOwner(null) })
     return () => { live = false }
-  }, [sessionId])
+  }, [sessionId, ask])
+  return owner
+}
+
+/** Under the field of a project's session: the project, where dsh has the workspace (0163 row 42). */
+export function Place({ sessionId, draw, children }) {
+  const owned = Object.hasOwn(useSyncExternalStore(owners.subscribe, owners.getSnapshot).data ?? {}, sessionId), owner = useOwner(sessionId, owned)
+  if (!owned || owner === null) return children
+  return owner && draw(<Icon size={14} />, owner.name)
+}
+
+/** In a thread's session, or a former coordinator's: the way to its project (0129 rows 2-4, 0163 row 7). */
+function SessionBack({ sessionId, back, t }) {
+  const owner = useOwner(sessionId), leading = useLeads(sessionId)
   // Its first message may have made it the coordinator since the owners were read.
-  if (owner === undefined || leading || owner.coordinator === sessionId) return null
+  if (!owner || leading || owner.coordinator === sessionId) return null
   const label = fill(t('backTo'), { name: owner.name })
   return <DshButton size="sm" className="hui-pj-session" icon={<IconChevronLeftOutlineRegular size={14} />} aria-label={label} title={label} onClick={() => back({ ...owner, sessionId })}><span>{owner.name}</span></DshButton>
 }
@@ -121,6 +132,7 @@ export function apply(ctx) {
     ctx.layout.selectPanel(NS)
   }
   own('conversation.session.header.actions', { id: NS, order: -20, inject: sessionId => ({ sessionId, t, back }) }, SessionBack)
+  own('hookah.composer.place', { id: NS, inject: sessionId => ({ sessionId }) }, Place)
   // The plugin's part of the package's settings page, which has its title and its switch (0051 row 3).
   own('hookah.settings.module', { id: NS, inject: () => ({ t }) }, Defaults)
   // dsh gives only its own commands a name and an icon in the menu, and has no way in for a plugin's.

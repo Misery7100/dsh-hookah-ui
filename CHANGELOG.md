@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Projects has a new icon, a stack of cards.
 
+- The menu of projects on the start screen of Projects is that of workspaces in Code: a search, an icon for each, and New project at its end.
+
+- Under the input field a project's session names the project, not its folder.
+
 - The mark in the sidebar's top row folds the sidebar, as it already unfolds it; the button at the other end of the row is gone. The name beside it still starts something new: a session, a chat or a project.
 
 - In Projects a thread that rests has a dash before its name, and one that is done a check and the word Done.

@@ -2106,3 +2106,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ a model override is validated against the live catalog at spawn
   action: decided
+- n: 220
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:45:20Z"
+  attempt: 1
+  claim: |-
+    The menu and the icons come from the kit and dsh's shared controls; the docked field is reached through its slot, not required (0163 row 42)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ client module: React and dsh's controls come from the module table; the slots it registers
+  action: decided

@@ -1494,3 +1494,46 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
   action: decided
+- n: 140
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:45:14Z"
+  attempt: 1
+  claim: |-
+    The start screen keeps its parts; only the chooser's menu changed (0163 row 42)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 141
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:45:14Z"
+  attempt: 1
+  claim: What waits, what works and the figures stand as before (0163 row 42)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 142
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:45:14Z"
+  attempt: 1
+  claim: |-
+    The chooser still writes to the project's coordinator and no New thread button came; its menu ends with New project… as Code's ends with Add workspace…, as the owner asked, beside the one in the sidebar (0163 row 42)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)
+  action: decided
+- n: 143
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-29T01:45:14Z"
+  attempt: 1
+  claim: |-
+    The place under the field has the project's name only: no model, session id, branch or path; the menu has a project's folders as a search text, not on screen (0163 row 42)
+  evidence: |-
+    `node --test plugins/projects/test/` ✔ under the field of a project's session stands the project, elsewhere what dsh has there (0163 row 42)
+  action: decided

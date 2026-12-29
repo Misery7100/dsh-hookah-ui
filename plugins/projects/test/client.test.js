@@ -1306,6 +1306,23 @@ test('way back: a thread\'s session leads to its coordinator\'s, or without one 
   })
 })
 
+test('under the field of a project\'s session stands the project, elsewhere what dsh has there (0163 row 42)', async () => {
+  const sessions = { w1: { projectId: 'dot', name: 'Dot', kind: 'thread' }, hub: { projectId: 'dot', name: 'Dot', kind: 'coordinator' } }
+  await over({ projects: [projectOf('dot', 'Dot')], sessions, owners: { hub: 'hub', w1: 'hub', gone: 'hub' } }, { t: 'en' }, async (page) => {
+    const seat = page.registered['hookah.composer.place']
+    const place = async (sessionId) => {
+      const props = { ...seat.options.inject(sessionId), draw: (icon, name) => ['icon', name] }, seen = []
+      const Seat = () => page.runtime.React.createElement(seat.component, props, 'the folder')
+      for (let i = 0; i < 4; i += 1) { seen.push(flat(page.runtime.render(Seat, {}))); await settle() }
+      return seen
+    }
+    await place('hub')
+    for (const id of ['hub', 'w1']) { const seen = await place(id); assert.deepEqual([seen.at(-1), seen.includes('the folder')], ['icon Dot', false], id) }
+    assert.deepEqual(new Set(await place('stranger')), new Set(['the folder']))
+    assert.equal((await place('gone')).at(-1), 'the folder', 'the host knows it no more')
+  })
+})
+
 test('Archive resolved, on History: every resolved thread of the project, one at a time, and what was refused (0130 P2)', async () => {
   const long = `long ${'x'.repeat(100)}`, thread = (sessionId, task, state) => threadOf(sessionId, task, state, { lastReportAt: Date.now() - 60000 })
   const project = projectOf('dot', 'dot', { threads: [thread('r1', 'alpha', 'resolved'), thread('a1', 'gone', 'archived'), thread('w1', 'working one', 'working'), thread('r2', long, 'resolved')] })
@@ -1567,10 +1584,18 @@ test('the start screen: a field to the coordinator chosen, what waits, what work
     assert.deepEqual(held, ['cb'])
     const moved = []
     given.home.mover((id) => moved.push(id))
-    assert.deepEqual(page.menu('Project').map(flat), ['Alpha', 'Bravo', 'Charlie'])
+    assert.deepEqual(page.menu('Project').map(flat), ['Alpha', 'Bravo', 'Charlie', 'New project…'])
+    // By name or folder; the way to a new one stays (row 42).
+    const look = (value) => { page.find((n) => n.props['aria-label'] === 'Search projects').props.onChange({ target: { value } }); page.render(); return menuItems(page.tree).map(flat) }
+    assert.deepEqual([look('RAV'), look('nowhere'), look('')], [['Bravo', 'New project…'], ['New project…'], ['Alpha', 'Bravo', 'Charlie', 'New project…']])
     menuItems(page.tree).find((n) => flat(n) === 'Alpha').props.onClick()
     await page.refresh()
     assert.deepEqual([held, moved], [['ca'], ['ca']], 'the session before is let go, after what was typed went to the next')
+    page.menu('Project').at(-1).props.onClick()
+    page.render()
+    assert.equal(page.dialog().props['aria-label'], 'New project')
+    await page.confirm('Cancel')
+    assert.deepEqual(held, ['ca'])
     given.onSent('ca')
     assert.deepEqual(page.opened, ['ca'])
     page.runtime.unmount()
@@ -1579,7 +1604,7 @@ test('the start screen: a field to the coordinator chosen, what waits, what work
   // A coordinator that cannot start leaves the choice of another project.
   await inLook({ projects: [projectOf('c', 'Charlie')] }, { onPost: () => 'no model' }, async (page, { held }) => {
     assert.deepEqual([page.alerts(), held], [['Not started: no model'], []])
-    assert.deepEqual(page.menu('Project').map(flat), ['Charlie'])
+    assert.deepEqual([page.menu('Project').map(flat), page.find((n) => n.props['aria-label'] === 'Search projects')], [['Charlie', 'New project…'], undefined], 'nothing to search in')
   })
   for (const [list, text] of [[[], 'A project is a name and one or more folders.'], [[projects[3]], 'Every project is archived.']]) {
     await inLook({ projects: list }, {}, async (page, { held }) => {

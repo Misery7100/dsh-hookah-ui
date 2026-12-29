@@ -113,3 +113,20 @@ entries:
   - "4C a briefcase"
   - "4D orbit"
   lean: "4A"
+- n: 11
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-29T01:44:47Z"
+  attempt: 1
+  claim: |-
+    The menu of projects had bare rows, hung off to the left and had a folder on its button; the docked field of a project's session named the workspace. The owner asked for Code's layout and another icon in both
+  evidence: plugins/projects/client/Home.jsx
+  action: decided
+  proposal: |-
+    ASSUMED: The project under the field of the start screen is chosen in dsh's menu as the workspace is in Code: a search from two projects on, by name or folder, the icon of Projects before each, New project… at the end, its left edge on the button's. Under the docked field a session of a project, coordinator or thread, has that icon and the project's name in place of the workspace, as a label like Code's. The look's copy of ui-conversation has the hoc slot hookah.composer.place for it.
+  options:
+  - |-
+    a menu under the docked field that goes to another coordinator: Code has none there
+  - "coordinators only: a thread would name a folder"
+  lean: a label, for threads too

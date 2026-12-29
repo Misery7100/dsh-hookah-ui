@@ -198,7 +198,7 @@ index 302ba21..cbdd90f 100644
  
  declare module '@deepseek-ai/cordis' {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..9d5f6cb 100644
+index ea9c713..0ec7980 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -247,7 +247,16 @@ index ea9c713..9d5f6cb 100644
      /**
       * Ambient entries below the composer card; fixed overlays must portal to the document body
       * because the docked composer contains them.
-@@ -391,6 +398,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -322,6 +329,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * document body because the docked composer contains them.
+      */
+     'conversation.input.left': { kind: 'list'; scope: 'session' }
++    /** hookah-harness (spec 0163 row 42): where the session belongs, under the docked field; forwarded content is its workspace. */
++    'hookah.composer.place': { kind: 'hoc'; scope: 'session'; owner: HuiPlaceOwnerProps }
+     /**
+      * Compact controls before the composer submit action; fixed overlays must portal to the
+      * document body because the docked composer contains them.
+@@ -391,6 +400,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
          'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
          'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
          'conversation.hero.options': { kind: 'list'; scope: 'session' }
@@ -255,7 +264,7 @@ index ea9c713..9d5f6cb 100644
        }
        inject: ConversationInjected
        locale: 'conversation'
-@@ -435,6 +443,8 @@ export interface HeroAgentPresetOwnerProps {
+@@ -435,6 +445,8 @@ export interface HeroAgentPresetOwnerProps {
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
@@ -264,7 +273,7 @@ index ea9c713..9d5f6cb 100644
  }
  
  /** The header corner's occupant derives its state from standard Session props. */
-@@ -509,7 +519,31 @@ export interface ConversationInjected {
+@@ -509,7 +521,31 @@ export interface ConversationInjected {
     */
    moveDraft: WorkspaceSessionAdopter
    /** Session-addressed composer block source, or the stable absent source. */
@@ -297,7 +306,7 @@ index ea9c713..9d5f6cb 100644
  }
  
  /** Business callbacks injected into the strict Session body. */
-@@ -563,7 +597,7 @@ export interface ConversationSessionHeaderInjected {
+@@ -563,7 +599,7 @@ export interface ConversationSessionHeaderInjected {
    /** Package-owned View roster source bound only for the Conversation header. */
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
@@ -306,7 +315,7 @@ index ea9c713..9d5f6cb 100644
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
-@@ -578,6 +612,8 @@ export interface ConversationSessionHeaderInjected {
+@@ -578,6 +614,8 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -315,7 +324,7 @@ index ea9c713..9d5f6cb 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -622,6 +658,20 @@ export interface ComposerFileIntakeTarget {
+@@ -622,6 +660,20 @@ export interface ComposerFileIntakeTarget {
   */
  export type ComposerFileIntake = (target: ComposerFileIntakeTarget) => () => void
  
@@ -336,7 +345,7 @@ index ea9c713..9d5f6cb 100644
  /** Package-private operations injected into the resident composer bar. */
  export interface ComposerBarInjected {
    /** Document paste routing across mounted composers. */
-@@ -639,14 +689,23 @@ export interface ComposerBarInjected {
+@@ -639,14 +691,23 @@ export interface ComposerBarInjected {
    resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
    /** Restart one failed file upload; absent without a session. */
    retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
@@ -361,7 +370,27 @@ index ea9c713..9d5f6cb 100644
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
-@@ -743,6 +802,8 @@ export interface ConversationContentInputProps {
+@@ -674,6 +735,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
+   onActiveChange: (active: boolean) => void
+ }
+ 
++/** hookah-harness: an occupant says the place in its own words, drawn as the workspace is. */
++export interface HuiPlaceOwnerProps {
++  draw: (icon: ReactNode, name: string) => ReactNode
++}
++
+ /** Adding a key here changes the default render keys for plugins using ComposerBarProps. */
+ const baseComposerChildren = {
+   'conversation.input.attachments': { kind: 'single', scope: 'session-maybe' },
+@@ -691,6 +757,7 @@ const baseComposerChildren = {
+ export const inputBarChildren = {
+   ...baseComposerChildren,
+   'conversation.input.placeholder': { kind: 'chain', scope: 'session', inline: true },
++  'hookah.composer.place': { kind: 'hoc', scope: 'session' },
+ } as const satisfies ChildrenDecl
+ 
+ /** Composer bar props for a registration's child keys. The default preserves the original child slots. */
+@@ -743,6 +810,8 @@ export interface ConversationContentInputProps {
    onWorkspaceSelected: WorkspaceSelectedHandler
    /** Text the blank-session Hero shows instead of its default headline and preview badge. */
    headline?: string | undefined
@@ -4556,7 +4585,7 @@ index fc64245..e2f74f3 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..42c9b12 100644
+index 9ccf870..055e589 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4564,8 +4593,9 @@ index 9ccf870..42c9b12 100644
   */
  
 -import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
 +import { Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
- import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
++import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
  import clsx from 'clsx'
  import {
 -  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
@@ -4783,7 +4813,7 @@ index 9ccf870..42c9b12 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +561,147 @@ export const InputBar = memo(function InputBar({
+@@ -437,6 +561,150 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -4887,6 +4917,9 @@ index 9ccf870..42c9b12 100644
 +      </button>
 +    </Tooltip>
 +  )
++  const huiPlace = (icon: ReactNode, name: string): ReactNode => <span className={css.huiWorkspace}>{icon}<span>{name}</span></span>
++  const huiWorkspace = workspaceTitle === undefined ? null
++    : huiPlace(<IconFolderCloseRegular size={14} />, workspaceDisplayTitle(workspaceTitle, t('workspace.defaultName')))
 +  const dockSeat = variant === 'composer' && input !== undefined && sessionId !== undefined
 +    // hookah-harness (spec 0028 row 2): ui-chat's entries draw a section of the session card for `huiCard`.
 +    ? restyled
@@ -4931,7 +4964,7 @@ index 9ccf870..42c9b12 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -458,17 +723,22 @@ export const InputBar = memo(function InputBar({
+@@ -458,17 +726,22 @@ export const InputBar = memo(function InputBar({
            their pointer events), so the WHOLE capsule is the pick target.
            pointerdown stops here so the Menu's outside-close cannot race the
            click's reopen (close-then-open flickers the chip's open echo). */}
@@ -4956,7 +4989,7 @@ index 9ccf870..42c9b12 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +759,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +762,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -4964,7 +4997,7 @@ index 9ccf870..42c9b12 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +767,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +770,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -4973,7 +5006,7 @@ index 9ccf870..42c9b12 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +775,68 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +778,63 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5040,12 +5073,7 @@ index 9ccf870..42c9b12 100644
 +            <div className={css.huiMetaStart} hidden={activity} data-hui-place="">
 +              {heroMeta && setHeroMetaTarget !== undefined
 +                ? heroAbove ? null : <span className={css.huiHeroMeta} ref={setHeroMetaTarget} />
-+                : workspaceTitle === undefined ? null : (
-+                <span className={css.huiWorkspace}>
-+                  <IconFolderCloseRegular size={14} />
-+                  <span>{workspaceDisplayTitle(workspaceTitle, t('workspace.defaultName'))}</span>
-+                </span>
-+              )}
++                : sessionId === undefined ? huiWorkspace : renderSlot('hookah.composer.place', { draw: huiPlace }, { children: huiWorkspace })}
 +              {modeSeats}
 +              {leftSeat}
              </div>

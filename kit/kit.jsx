@@ -35,15 +35,18 @@ export const Row = ({ title, hint, about, tall = false, children }) => <div clas
 /**
  * A choice out of `options` ({ id, label, short, title }, dsh's headings, separators and submenus among them): dsh's menu
  * under a button that shows the chosen one. `also` are other chosen ids, `said` and `face` what the button says and shows.
+ * `search` ({ label, emptyMessage }) puts a field over the rows, which looks in their labels and titles; `menu` goes to dsh's menu.
  */
-export function Select({ label, value, options, onChange, disabled = false, also, said, face }) {
-  const [open, setOpen] = useState(false)
+export function Select({ label, value, options, onChange, disabled = false, also, said, face, search, menu }) {
+  const [open, setOpen] = useState(false), [query, setQuery] = useState('')
+  const found = search === undefined ? options : options.filter(({ label: name, title = '' }) => `${name}\n${title}`.toLowerCase().includes(query.trim().toLowerCase()))
   const rows = options.filter(option => option.type === undefined), at = rows.findIndex(option => option.id === value), current = rows[at]
   // dsh's menu starts on its first row and Tab picks the row it is on, so start on the chosen one.
-  useEffect(() => { if (open && at > 0) document.querySelectorAll('.hui-kit-menu [role^="menuitem"]')[at]?.focus() }, [open])
+  useEffect(() => { if (open) setQuery(''); if (open && at > 0 && !search) document.querySelectorAll('.hui-kit-menu [role^="menuitem"]')[at]?.focus() }, [open])
   return <Menu portal autoFocus align="end" className="hui-kit-choice" open={open} onClose={() => setOpen(false)} {...also ? { selectedIds: [value, ...also] } : { selectedId: value }} listClassName="hui-kit-menu"
-    items={options.map(({ short: _short, title: _title, ...item }) => item)}
+    items={found.map(({ short: _short, title: _title, ...item }) => item)}
     onSelect={id => { setOpen(false); if (id !== value) onChange(id) }}
+    search={search && { ...search, value: query, onChange: setQuery, skipAutoFocusOnTouch: true }} {...menu}
     anchor={<button type="button" className="hui-kit-select" disabled={disabled} aria-haspopup="menu" aria-expanded={open}
       aria-label={`${label}: ${said ?? current?.label ?? ''}`} title={current?.title ?? (current?.short && current.label)} onClick={() => setOpen(!open)}>
       <span>{face ?? current?.short ?? current?.label}</span><IconChevronDownOutlineRegular size={14} aria-hidden="true" />

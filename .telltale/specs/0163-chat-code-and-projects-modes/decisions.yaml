@@ -431,6 +431,11 @@ decisions:
       The icon of Chat in the switch is Lucide's messages-square, two bubbles; New chat keeps the pen.
     why: The owner picked 4A for Projects, 2026-12-29.
     from: p0#10
+- id: 42
+  grade: ASSUMED
+  text: |-
+    The project under the field of the start screen is chosen in dsh's menu as the workspace is in Code: a search from two projects on, by name or folder, the icon of Projects before each, New project… at the end, its left edge on the button's. Under the docked field a session of a project, coordinator or thread, has that icon and the project's name in place of the workspace, as a label like Code's. The look's copy of ui-conversation has the hoc slot hookah.composer.place for it.
+  from: p0#11
 declined:
 - from: p2#2
   at: "2026-12-28T23:55:55Z"
